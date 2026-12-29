@@ -63,7 +63,7 @@ end
 return 0
 `;
 
-const RELEASE_SCRIPT = `
+export const RELEASE_LOCK_SCRIPT = `
 if redis.call("get", KEYS[1]) == ARGV[1] then
   return redis.call("del", KEYS[1])
 end
@@ -108,7 +108,7 @@ export const getOrFillJson = <T, E, R, SE extends Error>(
       return filled;
     }).pipe(
       Effect.ensuring(
-        Effect.ignore(store.eval(RELEASE_SCRIPT, [lockKey], [token])),
+        Effect.ignore(store.eval(RELEASE_LOCK_SCRIPT, [lockKey], [token])),
       ),
     );
 

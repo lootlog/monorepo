@@ -38,10 +38,6 @@ describe("LogsSettingsTab", () => {
       configurable: true,
       value: clipboard,
     });
-    Object.defineProperty(globalThis.navigator, "clipboard", {
-      configurable: true,
-      value: clipboard,
-    });
     Object.defineProperty(window.URL, "createObjectURL", {
       configurable: true,
       value: mockCreateObjectURL.mockReturnValue("blob:logs"),

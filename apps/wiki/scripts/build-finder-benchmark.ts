@@ -301,9 +301,7 @@ const report = (
   const gains = rows.flatMap((row) => {
     const previous = before.get(keyOf(row));
 
-    const gain = previous
-      ? row.applied - (previous.applied ?? previous.found)
-      : undefined;
+    const gain = previous ? row.applied - previous.applied : undefined;
 
     print(
       [

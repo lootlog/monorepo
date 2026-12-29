@@ -66,10 +66,6 @@ const respond = (harness: Harness) =>
     if (init?.method === "PATCH") {
       patchBodies.push(String(init.body));
       patchKeepalive.push(init.keepalive);
-
-      return Promise.resolve(
-        Response.json(readSeededSettingsDocuments(harness.queryClient)),
-      );
     }
 
     return Promise.resolve(

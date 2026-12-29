@@ -29,8 +29,5 @@ export const makeBattlelogTestBoundary = (
     { middleware: httpServerMetrics },
   );
 
-  return {
-    dispose: boundary.dispose,
-    handler: boundary.handler,
-  };
+  return boundary;
 };

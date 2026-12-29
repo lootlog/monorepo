@@ -325,8 +325,6 @@ export const socketItemStat = (
   bonus: SocketBonus,
   level: number,
 ) => {
-  if (!hasItemStat(stat, "socket_content")) return stat;
-
   return [
     ...parseItemStatEntries(stat).flatMap(({ key, value }) => {
       if (SOCKET_BONUS_STATS.has(key)) return [];

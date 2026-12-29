@@ -47,19 +47,11 @@ describe("useVisibleNotifications", () => {
 
     useNotificationsStore.setState({
       notifications: [
-        createStoredNotification({
-          notificationId: "notification-1",
-          listKey: "notification-1",
-          recentReportIds: ["notification-1"],
-          reportCountByGuildId: {},
-          receivedAtMs: Date.now(),
-        }),
+        createStoredNotification(),
         createStoredNotification({
           notificationId: "notification-2",
           listKey: "notification-2",
           recentReportIds: ["notification-2"],
-          reportCountByGuildId: {},
-          receivedAtMs: Date.now(),
         }),
       ],
       notificationAutoHideByListKey: {
@@ -76,7 +68,7 @@ describe("useVisibleNotifications", () => {
       },
     });
 
-    renderHook(() => useVisibleNotifications({ autoCleanup: true }), {
+    renderHook(() => useVisibleNotifications(), {
       wrapper: test.wrapper,
     });
 
@@ -111,15 +103,7 @@ describe("useVisibleNotifications", () => {
     const deadlineMs = Date.now() + 1_000;
 
     useNotificationsStore.setState({
-      notifications: [
-        createStoredNotification({
-          notificationId: "notification-1",
-          listKey: "notification-1",
-          recentReportIds: ["notification-1"],
-          reportCountByGuildId: {},
-          receivedAtMs: Date.now(),
-        }),
-      ],
+      notifications: [createStoredNotification()],
       notificationAutoHideByListKey: {
         "notification-1": {
           deadlineMs,
@@ -129,7 +113,7 @@ describe("useVisibleNotifications", () => {
       },
     });
 
-    renderHook(() => useVisibleNotifications({ autoCleanup: true }), {
+    renderHook(() => useVisibleNotifications(), {
       wrapper: test.wrapper,
     });
 
@@ -162,7 +146,7 @@ describe("useVisibleNotifications", () => {
       },
     });
 
-    renderHook(() => useVisibleNotifications({ autoCleanup: true }), {
+    renderHook(() => useVisibleNotifications(), {
       wrapper: test.wrapper,
     });
 
@@ -177,15 +161,7 @@ describe("useVisibleNotifications", () => {
 
   it("does not auto-remove paused notifications", () => {
     useNotificationsStore.setState({
-      notifications: [
-        createStoredNotification({
-          notificationId: "notification-1",
-          listKey: "notification-1",
-          recentReportIds: ["notification-1"],
-          reportCountByGuildId: {},
-          receivedAtMs: Date.now(),
-        }),
-      ],
+      notifications: [createStoredNotification()],
       notificationAutoHideByListKey: {
         "notification-1": {
           deadlineMs: null,
@@ -195,7 +171,7 @@ describe("useVisibleNotifications", () => {
       },
     });
 
-    renderHook(() => useVisibleNotifications({ autoCleanup: true }), {
+    renderHook(() => useVisibleNotifications(), {
       wrapper: test.wrapper,
     });
 
@@ -242,7 +218,7 @@ describe("useVisibleNotifications", () => {
       },
     });
 
-    renderHook(() => useVisibleNotifications({ autoCleanup: true }), {
+    renderHook(() => useVisibleNotifications(), {
       wrapper: test.wrapper,
     });
 
@@ -261,19 +237,11 @@ describe("useVisibleNotifications", () => {
 
   it("falls back to notification timeout when auto-hide state is missing", () => {
     useNotificationsStore.setState({
-      notifications: [
-        createStoredNotification({
-          notificationId: "notification-1",
-          listKey: "notification-1",
-          recentReportIds: ["notification-1"],
-          reportCountByGuildId: {},
-          receivedAtMs: Date.now(),
-        }),
-      ],
+      notifications: [createStoredNotification()],
       notificationAutoHideByListKey: {},
     });
 
-    renderHook(() => useVisibleNotifications({ autoCleanup: true }), {
+    renderHook(() => useVisibleNotifications(), {
       wrapper: test.wrapper,
     });
 

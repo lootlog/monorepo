@@ -189,13 +189,7 @@ describe("Discord delivery", () => {
     const client = {
       users: { createDM: mock() },
       channels: {
-        fetch: mock(async () => ({
-          guildId: "guild-123",
-          type: ChannelType.GuildText,
-          isTextBased: () => true,
-          isSendable: () => true,
-          send,
-        })),
+        fetch: mock(async () => sendableChannel(send)),
       },
     } satisfies DiscordDeliveryClient;
 
@@ -222,13 +216,7 @@ describe("Discord delivery", () => {
     const client = {
       users: { createDM: mock() },
       channels: {
-        fetch: mock(async () => ({
-          guildId: "guild-123",
-          type: ChannelType.GuildText,
-          isTextBased: () => true,
-          isSendable: () => true,
-          send,
-        })),
+        fetch: mock(async () => sendableChannel(send)),
       },
     } satisfies DiscordDeliveryClient;
 

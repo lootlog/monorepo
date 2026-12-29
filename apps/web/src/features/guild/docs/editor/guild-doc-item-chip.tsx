@@ -19,7 +19,7 @@ import { useTranslation } from "react-i18next";
 import {
   $isGuildDocItemNode,
   EDIT_GUILD_DOC_ITEM_COMMAND,
-  lootItemToGuildDocSnapshot,
+  toGuildDocItemSnapshot,
   type GuildDocItem,
 } from "./guild-doc-item-node";
 import { GuildDocItemFindableId } from "./guild-doc-item-findable-id";
@@ -54,7 +54,7 @@ export const GuildDocItemChip = ({ item, nodeKey }: GuildDocItemChipProps) => {
 
       if ($isGuildDocItemNode(node) && !node.getItem().snapshot) {
         node.setItem({
-          snapshot: lootItemToGuildDocSnapshot(lootItem),
+          snapshot: toGuildDocItemSnapshot(lootItem),
           itemId: node.getItem().itemId,
         });
       }
@@ -62,7 +62,7 @@ export const GuildDocItemChip = ({ item, nodeKey }: GuildDocItemChipProps) => {
   }, [editable, editor, lootItem, nodeKey]);
 
   const snapshot =
-    savedSnapshot ?? (lootItem ? lootItemToGuildDocSnapshot(lootItem) : null);
+    savedSnapshot ?? (lootItem ? toGuildDocItemSnapshot(lootItem) : null);
 
   const label = snapshot?.name ?? itemId ?? t("docs.item.unknown");
 

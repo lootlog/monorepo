@@ -33,12 +33,10 @@ import { showRuntimeMessage } from "@/lib/margonem-runtime/adapters/legacy-ui-ru
 import { getFixedT } from "@/i18n/translation";
 
 type NotificationsListProps = {
-  notifications?: StoredNotification[];
+  notifications: StoredNotification[];
   npcTypeColors?: NpcTypeColors;
   settings?: Partial<NotificationsSettings>;
 };
-
-const EMPTY_NOTIFICATIONS: StoredNotification[] = [];
 
 const EMPTY_NOTIFICATION_SETTINGS: Partial<NotificationsSettings> = {};
 
@@ -49,14 +47,12 @@ export const NotificationsList: FC<NotificationsListProps> = ({
   npcTypeColors,
   settings = EMPTY_NOTIFICATION_SETTINGS,
 }) => {
-  const visibleNotifications = notifications ?? EMPTY_NOTIFICATIONS;
-
   const {
     guildsQuery: { data: guilds },
   } = useLootlogGuilds();
 
   const guildNamesById = getGuildNamesById(guilds);
-  const notificationsCount = visibleNotifications.length;
+  const notificationsCount = notifications.length;
 
   const [fullyRenderedAnimationCycle, setFullyRenderedAnimationCycle] =
     useState(-1);
@@ -65,7 +61,7 @@ export const NotificationsList: FC<NotificationsListProps> = ({
     useState<ReadonlySet<string>>(() => new Set());
 
   const manualRemovalTimeoutsRef = useRef(new Map<string, number>());
-  const membersByGuildId = useNotificationGuildMembers(visibleNotifications);
+  const membersByGuildId = useNotificationGuildMembers(notifications);
   const { isReady: isMutesReady, mutes } = useCurrentUserNotificationMutes();
 
   const { isPending: isJoiningReadyRoom, mutate: applyToReadyRoom } =
@@ -106,8 +102,8 @@ export const NotificationsList: FC<NotificationsListProps> = ({
     fullyRenderedAnimationCycle !== latestNotificationAnimationCycle;
 
   const renderedNotifications = shouldStageBulkRender
-    ? visibleNotifications.slice(0, INITIAL_BULK_RENDER_COUNT)
-    : visibleNotifications;
+    ? notifications.slice(0, INITIAL_BULK_RENDER_COUNT)
+    : notifications;
 
   const renderedListKeys = renderedNotifications
     .map((notification) => notification.listKey)

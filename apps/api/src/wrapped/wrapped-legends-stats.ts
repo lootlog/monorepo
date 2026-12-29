@@ -30,12 +30,10 @@ const droppedAt = (legend: LegendRow) => Date.parse(legend.droppedAt);
 
 export const mainLegendLanguage = (
   legends: readonly LegendRow[],
-): GameVersion | null => {
+): GameVersion => {
   const rows = countBy(legends, (legend) => legend.itemLanguage);
 
-  return (
-    maxBy(["pl", "en"] as const, (language) => rows[language] ?? 0) ?? null
-  );
+  return maxBy(["pl", "en"] as const, (language) => rows[language] ?? 0);
 };
 
 export const namedInLanguage = (

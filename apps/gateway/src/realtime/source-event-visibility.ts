@@ -19,8 +19,6 @@ import {
 import type { UserGuildData } from "#src/guilds/guild";
 import type { SessionData } from "#src/realtime/session";
 
-type Event = ServerEvent;
-
 const isString = Schema.is(Schema.String);
 
 const missesFeature = (session: SessionData, type: ServerEvent["type"]) =>
@@ -68,7 +66,7 @@ const canReadLootSource = (
   });
 };
 
-export const eventOrganizationId = (event: Event): string | undefined => {
+export const eventOrganizationId = (event: ServerEvent): string | undefined => {
   if ("organizationId" in event.data) return event.data.organizationId;
 
   if ("guildId" in event.data) return event.data.guildId;
@@ -105,20 +103,20 @@ const canReadLootEvent = (
   return canReadLootSource(session, guild, npcs, false);
 };
 
-const GAME_CLIENT_EVENTS: ReadonlySet<Event["type"]> = new Set([
+const GAME_CLIENT_EVENTS: ReadonlySet<ServerEvent["type"]> = new Set([
   "battle-ping.received",
   "loot-split.received",
   "loot-split.auto-accepted",
   "air-tag.map-threat-updated",
 ]);
 
-const GAME_CLIENT_NPC_EVENTS: ReadonlySet<Event["type"]> = new Set([
+const GAME_CLIENT_NPC_EVENTS: ReadonlySet<ServerEvent["type"]> = new Set([
   "party-gathering.state-updated",
   "npc-presence.updated",
 ]);
 
 export const prepareSourceEventVisibility = (
-  event: Event,
+  event: ServerEvent,
   sourceNpcs: readonly LootVisibilityNpc[] = [],
   gatheringSource?: PartyGatheringEventSource,
 ) => {
@@ -184,10 +182,9 @@ export const prepareSourceEventVisibility = (
 
 export const canReadSourceEvent = (
   session: SessionData,
-  event: Event,
-  sourceNpcs: readonly LootVisibilityNpc[] = [],
+  event: ServerEvent,
 ): boolean =>
-  prepareSourceEventVisibility(event, sourceNpcs)(
+  prepareSourceEventVisibility(event)(
     session,
     findEventGuild(session, eventOrganizationId(event)),
   );

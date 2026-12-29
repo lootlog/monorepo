@@ -2,7 +2,7 @@ import type { Variants } from "framer-motion";
 import type { ReactNode } from "react";
 import { EASE_EMPHASIZED, MOTION_DURATION } from "@/lib/motion";
 
-export const containerVariants: Variants = {
+const containerVariants: Variants = {
   hidden: { opacity: 0, y: 4 },
   visible: {
     opacity: 1,
@@ -18,6 +18,13 @@ export const containerVariants: Variants = {
     transition: { duration: MOTION_DURATION.short, ease: EASE_EMPHASIZED },
   },
 };
+
+export const SEARCH_PANEL_MOTION = {
+  variants: containerVariants,
+  initial: "hidden",
+  animate: "visible",
+  exit: "exit",
+} as const;
 
 export const allTrue = (...values: boolean[]) => values.every(Boolean);
 

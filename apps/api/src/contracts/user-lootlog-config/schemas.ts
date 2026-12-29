@@ -63,8 +63,6 @@ export const PlayersCatchingOrganizationsResponse = Schema.Struct({
   identifier: "UserLootlogPlayersCatchingGuildsResponseDto",
 });
 
-export type LootlogAccountPath = typeof LootlogAccountPath.Type;
-
 export const LootlogAccountPath = Schema.Struct({
   accountId: Schema.String.annotate({ examples: ["account_123"] }),
 });

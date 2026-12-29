@@ -46,6 +46,3 @@ export const GameClientBootstrapResponse = Schema.Struct({
   characterAura: Schema.NullOr(OwnCharacterAuraResponse),
   characterAuras: Schema.NullOr(CharacterAurasResponse),
 }).annotate({ identifier: "GameClientBootstrapResponseDto" });
-
-export type GameClientBootstrapResponse =
-  typeof GameClientBootstrapResponse.Type;

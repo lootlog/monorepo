@@ -1,3 +1,8 @@
+import {
+  getLocalDate,
+  MARGONEM_TIME_ZONE,
+  toUtcDateFromLocal,
+} from "@lootlog/datetime";
 import type { RpcReservationSpot } from "@lootlog/rpc/api";
 import {
   ActionRowBuilder,
@@ -28,68 +33,23 @@ const RESERVATION_CANCEL_PREFIX = "ll:res:cancel";
 
 type Spot = typeof RpcReservationSpot.Type;
 
-const spotState = (spot: Spot) => {
-  const current = spot.currentReservation;
-  const next = spot.nextReservation;
-
-  const state = current
+export const spotAvailability = ({
+  currentReservation: current,
+}: Pick<Spot, "currentReservation">) =>
+  current
     ? COMMAND_TEXT.reservations.taken(
         escapeMarkdown(current.author.displayName),
         discordTime(current.endsAt, "t"),
       )
     : COMMAND_TEXT.reservations.free;
 
+const spotState = (spot: Spot) => {
+  const next = spot.nextReservation;
+  const state = spotAvailability(spot);
+
   return next
     ? `${state}\n${COMMAND_TEXT.reservations.next(escapeMarkdown(next.author.displayName), discordTime(next.startsAt))}`
     : state;
-};
-
-const MARGONEM_TZ = "Europe/Warsaw";
-
-const warsawDateParts = (date: Date) => {
-  const parts = new Intl.DateTimeFormat("en-GB", {
-    timeZone: MARGONEM_TZ,
-    year: "numeric",
-    month: "2-digit",
-    day: "2-digit",
-    hour: "2-digit",
-    minute: "2-digit",
-    hour12: false,
-  }).formatToParts(date);
-
-  const read = (type: string) =>
-    Number(parts.find((part) => part.type === type)?.value ?? 0);
-
-  return {
-    year: read("year"),
-    month: read("month"),
-    day: read("day"),
-    hour: read("hour") % 24,
-    minute: read("minute"),
-  };
-};
-
-const warsawWallTimeToUtc = (
-  year: number,
-  month: number,
-  day: number,
-  hour: number,
-  minute: number,
-): Date => {
-  const utcGuess = Date.UTC(year, month - 1, day, hour, minute, 0, 0);
-  const actual = warsawDateParts(new Date(utcGuess));
-
-  const actualAsUtc = Date.UTC(
-    actual.year,
-    actual.month - 1,
-    actual.day,
-    actual.hour,
-    actual.minute,
-    0,
-    0,
-  );
-
-  return new Date(utcGuess - (actualAsUtc - utcGuess));
 };
 
 const parseStartTime = (raw: string | null, nowMs: number): Date | null => {
@@ -117,23 +77,21 @@ const parseStartTime = (raw: string | null, nowMs: number): Date | null => {
     const minutes = Number(clockMatch[2]);
 
     if (hours >= 0 && hours <= 23 && minutes >= 0 && minutes <= 59) {
-      const today = warsawDateParts(new Date(nowMs));
+      const today = getLocalDate(new Date(nowMs), MARGONEM_TIME_ZONE);
 
-      let candidate = warsawWallTimeToUtc(
-        today.year,
-        today.month,
-        today.day,
+      let candidate = toUtcDateFromLocal(
+        today,
         hours,
         minutes,
+        MARGONEM_TIME_ZONE,
       );
 
       if (candidate.getTime() < nowMs - 60_000) {
-        candidate = warsawWallTimeToUtc(
-          today.year,
-          today.month,
-          today.day + 1,
+        candidate = toUtcDateFromLocal(
+          { ...today, day: today.day + 1 },
           hours,
           minutes,
+          MARGONEM_TIME_ZONE,
         );
       }
 
@@ -285,7 +243,7 @@ export const reservationsCommand: SlashCommand = {
                   cancellable.slice(0, 25).map((item) => ({
                     label: `${item.spotName}`.slice(0, 100),
                     description:
-                      `${new Date(item.startsAt).toLocaleString("pl-PL", { timeZone: MARGONEM_TZ })}`.slice(
+                      `${new Date(item.startsAt).toLocaleString("pl-PL", { timeZone: MARGONEM_TIME_ZONE })}`.slice(
                         0,
                         100,
                       ),

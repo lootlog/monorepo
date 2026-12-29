@@ -4,13 +4,7 @@ import viteReact from "@vitejs/plugin-react";
 import { tanstackStart } from "@tanstack/react-start/plugin/vite";
 import { defineConfig } from "vite";
 
-type WikiViteConfigOptions = {
-  workerVars?: Record<string, string>;
-};
-
-export function createWikiViteConfig({
-  workerVars,
-}: WikiViteConfigOptions = {}) {
+export function createWikiViteConfig() {
   return defineConfig({
     server: {
       host: "0.0.0.0",
@@ -27,9 +21,6 @@ export function createWikiViteConfig({
       tailwindcss(),
       cloudflare({
         viteEnvironment: { name: "ssr" },
-        config: workerVars
-          ? (config) => ({ vars: { ...config.vars, ...workerVars } })
-          : undefined,
       }),
       tanstackStart(),
       viteReact({ compiler: true }),

@@ -40,7 +40,6 @@ type CharacterSelectorProps = (
   | MultipleCharacterSelection
 ) & {
   characters: readonly SelectableCharacter[];
-  size?: "sm" | "default" | "lg";
   className?: string;
 };
 
@@ -51,7 +50,7 @@ const renderPlaceholderAvatar = () => (
 );
 
 export function CharacterSelector(props: CharacterSelectorProps) {
-  const { characters, size = "lg", className } = props;
+  const { characters, className } = props;
   const [open, setOpen] = useState(false);
   const listId = useId();
   const { t } = useTranslation();
@@ -97,7 +96,6 @@ export function CharacterSelector(props: CharacterSelectorProps) {
               Boolean(props.multiple || allowAllCharacters) &&
               selectedCharacters.length > 0
             }
-            size={size}
             className={className}
             aria-controls={listId}
             aria-expanded={open}

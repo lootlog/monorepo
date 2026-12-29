@@ -194,12 +194,7 @@ export const resolvePlayerSnapshots = Effect.fnUntraced(function* (
   for (const input of inputs) {
     const snapshot = byContent.get(contentKey(input));
 
-    if (
-      !snapshot ||
-      snapshot.name !== input.name ||
-      snapshot.prof !== input.prof ||
-      (snapshot.icon ?? "") !== (input.icon ?? "")
-    ) {
+    if (!snapshot) {
       return yield* new DependencyUnavailableError(
         "Failed to resolve player snapshot",
       );

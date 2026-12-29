@@ -14,14 +14,6 @@ export const processBattleWithStatisticsParity = (
   expect(statisticsOnly).toEqual({
     ...detailed,
     battleTimeline: [],
-    actionCoverage: {
-      totalActions: 0,
-      handledActions: 0,
-      unhandledActions: 0,
-      handledPercentage: 100,
-      actions: [],
-      unknown: [],
-    },
   });
 
   return detailed;
@@ -55,6 +47,13 @@ export const duel = (moves: string[]): BattlePayload => ({
     },
   ],
 });
+
+export const unknownActions = ({
+  battleTimeline,
+}: ReturnType<BattleProcessor["processBattle"]>) =>
+  battleTimeline.flatMap(({ actions }) =>
+    actions.filter(({ category }) => category === "unknown"),
+  );
 
 export const findWarrior = (
   result: ReturnType<BattleProcessor["processBattle"]>,

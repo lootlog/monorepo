@@ -60,14 +60,9 @@ function getOneVsOneBattleLabel(battle: BattleLabel | undefined, t: Translate) {
 
 function getRouteBattle(
   match: BattleRouteLabelMatch | undefined,
+  battleId: string,
   options: BattleRouteLabelOptions,
 ) {
-  const battleId = match?.params?.battleId;
-
-  if (!battleId) {
-    return;
-  }
-
   const loaderBattle = Option.getOrUndefined(
     decodeBattleRouteLoaderData(match?.loaderData),
   )?.battle;
@@ -103,5 +98,5 @@ export function getBattleRouteLabel(
     return;
   }
 
-  return getBattleLabel(getRouteBattle(match, options), battleId, t);
+  return getBattleLabel(getRouteBattle(match, battleId, options), battleId, t);
 }

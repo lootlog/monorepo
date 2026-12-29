@@ -19,7 +19,10 @@ import { useGameStore } from "@/store/game.store";
 import { useOnlineCharacterOwnersStore } from "@/store/online-character-owners.store";
 import { useOthersStore } from "@/store/others.store";
 import { useSettingsStore } from "@/store/settings.store";
-import { testRuntimeWindow } from "@/test/test-runtime-window";
+import {
+  testRuntimeWindow,
+  setTestRuntimeGame,
+} from "@/test/test-runtime-window";
 
 import { createCatchingGuildsHttp } from "@/test/catching-guilds-http";
 import { createNativeCharacterTips } from "@/test/native-character-tips";
@@ -31,10 +34,6 @@ import { useCharacterTooltipCatchingGuilds } from "./use-character-tooltip-catch
 import { useWhoIsHereLootlogHighlight } from "./use-who-is-here-lootlog-highlight";
 
 const originalWindowEngine = testRuntimeWindow.Engine;
-
-const jqueryWindow: Window & { $?: unknown } = window;
-
-const originalWindowDollar = jqueryWindow.$;
 
 const originalWindowApi = testRuntimeWindow.API;
 
@@ -185,23 +184,8 @@ function setRuntime(
 }
 
 function setSelectedGuild(): void {
-  useGameStore.getState().replaceGame({
-    hero: {
-      accountId: "1",
-      characterId: "hero-1",
-      currentHp: 1,
-      icon: "hero.gif",
-      level: 300,
-      maxHp: 1,
-      name: "Hero",
-      profession: "w",
-      stasis: false,
-      x: 1,
-      y: 2,
-    },
-    gameVersion: "pl",
-    interface: "ni",
-    map: { id: 1, name: "Map", visibility: 30 },
+  setTestRuntimeGame({
+    hero: { characterId: "hero-1" },
     world: "tempest",
   });
   useSettingsStore.setState({
@@ -273,10 +257,6 @@ describe("useWhoIsHereLootlogHighlight", () => {
     Object.defineProperty(window, "Engine", {
       configurable: true,
       value: originalWindowEngine,
-    });
-    Object.defineProperty(window, "$", {
-      configurable: true,
-      value: originalWindowDollar,
     });
   });
 

@@ -1,6 +1,5 @@
 import type { Battle } from "@/lib/api/battlelog-types";
 import type { BattleTimelineResponseDto } from "@lootlog/client/battlelog";
-import { BATTLE_HEX_COLORS } from "@lootlog/battle-ui/lib/battle-color-palette";
 import { BattleHpTimelineEventMarker } from "@/features/user/battle-panel/battle-panel-single-battle/components/battle-hp-timeline-event-marker";
 import {
   buildBattleHpTimelineEventMarkerGroups,
@@ -121,18 +120,9 @@ export function BattleHpTimelinePlot({
     (left, right) => Number(right.isAverage) - Number(left.isAverage),
   );
 
-  const chartConfig = {
-    ...Object.fromEntries(
-      series.map((item) => [
-        item.key,
-        { label: item.label, color: item.color },
-      ]),
-    ),
-    momentum: {
-      label: t("battlePanel.single.chart.momentum"),
-      color: BATTLE_HEX_COLORS.chart.momentum,
-    },
-  } satisfies ChartConfig;
+  const chartConfig = Object.fromEntries(
+    series.map((item) => [item.key, { label: item.label, color: item.color }]),
+  ) satisfies ChartConfig;
 
   const tooltipLegendaryMarkerGroups = buildLegendaryBonusMarkerGroups(
     timeline,

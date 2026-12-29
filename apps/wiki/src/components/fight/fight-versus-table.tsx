@@ -19,7 +19,11 @@ export type VersusSection = {
   rows: readonly VersusRow[];
 };
 
-const leads = (own: number, other: number, better: VersusRow["better"]) => {
+export const leads = (
+  own: number,
+  other: number,
+  better: VersusRow["better"],
+) => {
   if (better === undefined) return false;
 
   return better === "higher" ? own > other : own < other;

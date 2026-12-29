@@ -1,4 +1,5 @@
 import { defineRule } from "@oxlint/plugins";
+import { propertyName } from "../ast.ts";
 
 const SHARED_HOOKS: ReadonlyMap<string, string> = new Map([
   ["useLocalStorage", "@lootlog/ui/hooks/use-local-storage"],
@@ -28,14 +29,10 @@ export const preferSharedHookRule = defineRule({
         for (const specifier of node.specifiers) {
           if (specifier.type !== "ImportSpecifier") continue;
 
-          const imported =
-            specifier.imported.type === "Identifier"
-              ? specifier.imported.name
-              : specifier.imported.value;
+          const imported = propertyName(specifier.imported);
+          const shared = imported && SHARED_HOOKS.get(imported);
 
-          const shared = SHARED_HOOKS.get(imported);
-
-          if (shared === undefined) continue;
+          if (!shared) continue;
 
           context.report({
             node: specifier,

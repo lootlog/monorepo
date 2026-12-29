@@ -22,14 +22,6 @@ export const BattlePanelChartFrame = ({
 
     measure();
 
-    if (typeof ResizeObserver === "undefined") {
-      const animationFrame = window.requestAnimationFrame(measure);
-
-      return () => {
-        window.cancelAnimationFrame(animationFrame);
-      };
-    }
-
     const resizeObserver = new ResizeObserver(measure);
 
     if (elementRef.current) {

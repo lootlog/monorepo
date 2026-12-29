@@ -358,8 +358,6 @@ const UserOnlineHealthV1 = Schema.Struct({
   status: Schema.Literals(["healthy", "degraded"]),
 });
 
-type UserOnlineHealthV1 = typeof UserOnlineHealthV1.Type;
-
 export const UserOnlineEventV1 = Schema.Union([
   UserOnlineCheckpointV1,
   UserOnlineHealthV1,

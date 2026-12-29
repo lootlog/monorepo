@@ -19,10 +19,5 @@ export const getBattleTeams = (battle: BattleListItem) => {
   return { leftTeam, rightTeam, userWarrior, duel };
 };
 
-export const formatBattleTeamNames = (team: BattleListWarrior[]) => {
-  if (team.length === 0) {
-    return "";
-  }
-
-  return team.map((warrior) => warrior.name).join(", ");
-};
+export const formatBattleTeamNames = (team: BattleListWarrior[]) =>
+  team.map((warrior) => warrior.name).join(", ");

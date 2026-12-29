@@ -83,16 +83,6 @@ const getNormalizedMentionColorsByName = <T extends NamedMentionValue>(
   );
 };
 
-const getChatMentionMemberColorsByName = (
-  members?: MemberSummaryResponseDto[],
-) => {
-  return getNormalizedMentionColorsByName(members);
-};
-
-const getChatMentionRoleColorsByName = (roles?: RoleResponseDto[]) => {
-  return getNormalizedMentionColorsByName(roles);
-};
-
 const buildMentionEntities = (context: ChatMentionContext): MentionEntity[] => {
   const entitiesByName = new Map<string, MentionEntity>();
 
@@ -132,40 +122,21 @@ const buildMentionEntities = (context: ChatMentionContext): MentionEntity[] => {
     });
   };
 
-  context.memberNames?.forEach((name) =>
-    upsertEntity({
-      name,
-      isCurrentUserTarget: false,
-      kind: "member",
-      color:
-        context.memberColorsByName?.[normalizeChatMentionName(name)] ?? null,
-    }),
-  );
-  context.roleNames?.forEach((name) =>
-    upsertEntity({
-      name,
-      isCurrentUserTarget: false,
-      kind: "role",
-      color: context.roleColorsByName?.[normalizeChatMentionName(name)] ?? null,
-    }),
-  );
-  context.currentUserNames?.forEach((name) =>
-    upsertEntity({
-      name,
-      isCurrentUserTarget: true,
-      kind: "member",
-      color:
-        context.memberColorsByName?.[normalizeChatMentionName(name)] ?? null,
-    }),
-  );
-  context.currentUserRoleNames?.forEach((name) =>
-    upsertEntity({
-      name,
-      isCurrentUserTarget: true,
-      kind: "role",
-      color: context.roleColorsByName?.[normalizeChatMentionName(name)] ?? null,
-    }),
-  );
+  const sources = [
+    ["member", context.memberNames, context.memberColorsByName, false],
+    ["role", context.roleNames, context.roleColorsByName, false],
+    ["member", context.currentUserNames, context.memberColorsByName, true],
+    ["role", context.currentUserRoleNames, context.roleColorsByName, true],
+  ] as const;
+
+  for (const [kind, names, colorsByName, isCurrentUserTarget] of sources)
+    for (const name of names ?? [])
+      upsertEntity({
+        name,
+        isCurrentUserTarget,
+        kind,
+        color: colorsByName?.[normalizeChatMentionName(name)] ?? null,
+      });
 
   return [...entitiesByName.values()].sort((left, right) => {
     return right.name.length - left.name.length;
@@ -385,8 +356,8 @@ export const buildChatMentionContext = ({
   messages?: ChatMessageResponseDto[];
   roles?: RoleResponseDto[];
 }): ChatMentionContext => {
-  const memberColorsByName = getChatMentionMemberColorsByName(members);
-  const roleColorsByName = getChatMentionRoleColorsByName(roles);
+  const memberColorsByName = getNormalizedMentionColorsByName(members);
+  const roleColorsByName = getNormalizedMentionColorsByName(roles);
 
   return {
     memberNames: getChatMentionMemberNames({ members, messages }),

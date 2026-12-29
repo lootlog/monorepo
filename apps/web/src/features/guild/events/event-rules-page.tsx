@@ -10,7 +10,7 @@ import { BookOpen, Scale } from "lucide-react";
 import { ScoringRulesOverview } from "./components/stats/scoring-rules-overview";
 import { normalizeEventScoringRules } from "@lootlog/domain/scoring-normalization";
 import { EventHeader } from "./components/header/event-header";
-import { useEventEditRoute } from "./hooks/queries/use-event-edit-route";
+import { useEventRoute } from "./hooks/queries/use-event-route";
 
 const getHeroRules = (
   hero: EventHeroNpc,
@@ -52,7 +52,7 @@ const getHeroRules = (
 
 export function EventRulesPage() {
   const { t } = useTranslation();
-  const { event } = useEventEditRoute();
+  const { event } = useEventRoute();
   const { rulebookMarkdown, scoringMode } = event ?? {};
   const hasRulebook = Boolean(rulebookMarkdown?.trim());
   const scoringRules = normalizeEventScoringRules(event?.scoringRules);

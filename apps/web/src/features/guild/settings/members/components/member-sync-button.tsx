@@ -6,7 +6,7 @@ import {
 import { Button } from "@lootlog/ui/components/button";
 import { SuccessCheckIcon } from "@lootlog/ui/components/success-check-icon";
 import { RefreshCw } from "lucide-react";
-import { useContext, type FC } from "react";
+import type { FC } from "react";
 import {
   type MemberResponseDto as GuildMember,
   getFetchLootsByGuildIdQueryKey,
@@ -21,7 +21,6 @@ import {
 import { useSuccessFlash } from "@/hooks/utils/use-success-flash";
 import { useGuildId } from "@/hooks/context/use-guild-id";
 import { useQueryClient } from "@tanstack/react-query";
-import { RefreshStatusContext } from "@/features/guild/settings/members/contexts/refresh-status-context";
 import { replaceCachedGuildMember } from "@/features/guild/settings/members/member-query-cache";
 import { toast } from "@lootlog/ui/lib/toast";
 
@@ -46,14 +45,12 @@ export const MemberSyncButton: FC<MemberSyncButtonProps> = ({
   const { t } = useTranslation();
   const guildId = useGuildId();
   const queryClient = useQueryClient();
-  const refreshStatusContext = useContext(RefreshStatusContext);
   const refreshed = useSuccessFlash();
 
   const { mutate: refreshMember, isPending } = useRefreshMember({
     mutation: {
       onSuccess: (data, variables) => {
         const currentGuildId = String(variables.pathParams.guildId);
-        const memberId = String(variables.pathParams.discordId);
 
         if (data) {
           replaceCachedGuildMember(queryClient, currentGuildId, data);
@@ -62,10 +59,8 @@ export const MemberSyncButton: FC<MemberSyncButtonProps> = ({
         const warning = getPermissionRefreshWarning(data);
 
         if (warning) {
-          refreshStatusContext?.clearRefreshedId(memberId);
           toast.warning(t(warning));
         } else if (data?.active) {
-          refreshStatusContext?.markAsRefreshed([memberId]);
           refreshed.flash();
           toast.success(t("settings.members.refreshSuccess"));
         } else if (data) {
@@ -88,13 +83,7 @@ export const MemberSyncButton: FC<MemberSyncButtonProps> = ({
           }),
         ]);
       },
-      onError: (error, variables) => {
-        const memberId = variables?.pathParams.discordId;
-
-        if (memberId && refreshStatusContext) {
-          refreshStatusContext.markAsFailed([memberId]);
-        }
-
+      onError: (error) => {
         toast.error(
           getApiErrorStringField(error, "code") === "MEMBER_TTL_ACTIVE"
             ? t("settings.members.refreshRateLimit")

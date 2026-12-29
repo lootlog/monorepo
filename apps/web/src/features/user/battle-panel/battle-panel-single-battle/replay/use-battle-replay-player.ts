@@ -74,7 +74,6 @@ export const useBattleReplayPlayer = ({
     moves: rawBattle.events,
     world: battle.world,
     battleType: battle.type,
-    matchmaking: battle.matchmaking,
     winner: battle.winner,
     winningTeam: battle.winningTeam,
     hasFlee: battle.hasFlee,

@@ -34,10 +34,6 @@ export class RealtimeEventListeners<Events extends object> {
     this.listeners.get(event)?.delete(listener);
   }
 
-  has(event: keyof Events): boolean {
-    return (this.listeners.get(event)?.size ?? 0) > 0;
-  }
-
   clear(): void {
     this.listeners.clear();
   }

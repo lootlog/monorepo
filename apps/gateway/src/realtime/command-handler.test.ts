@@ -143,8 +143,6 @@ test.each([
         set: async () => "OK",
         del: unexpectedRegistryCommand,
         sadd: unexpectedRegistryCommand,
-        srem: unexpectedRegistryCommand,
-        expire: unexpectedRegistryCommand,
         smembers: unexpectedRegistryCommand,
         mget: unexpectedRegistryCommand,
       },

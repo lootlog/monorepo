@@ -2,7 +2,10 @@ import {
   OperationError,
   adapterOperation,
 } from "@lootlog/instrumentation/operation";
-import { selectTimersWithActors } from "#src/timers/timer-query";
+import {
+  selectTimersWithActors,
+  withTimerActors,
+} from "#src/timers/timer-query";
 import { and, desc, eq, inArray, isNull, or, sql } from "drizzle-orm";
 import { Effect } from "effect";
 import type { ApiDatabaseValue } from "#src/database/drizzle/database";
@@ -35,13 +38,7 @@ export const makeEventTimerStore = (database: ApiDatabaseValue) => {
           Effect.map((rows) => {
             const row = rows[0];
 
-            return row
-              ? {
-                  ...row.timer,
-                  member: row.member,
-                  actorCharacter: row.actorCharacter,
-                }
-              : null;
+            return row ? withTimerActors(row) : null;
           }),
         ),
     );
@@ -169,7 +166,7 @@ export const makeEventTimerStore = (database: ApiDatabaseValue) => {
             inArray(timerTable.timerKey, timerKeys),
           ),
         ),
-    ).pipe(Effect.map((timers) => timers));
+    );
 
   const findEventHeroTimersByNames = (
     guildId: string,
@@ -190,7 +187,7 @@ export const makeEventTimerStore = (database: ApiDatabaseValue) => {
           ),
         )
         .orderBy(desc(timerTable.maxSpawnTime)),
-    ).pipe(Effect.map((timers) => timers));
+    );
 
   return {
     findTimer,

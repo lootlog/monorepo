@@ -2,6 +2,30 @@ import { describe, expect, it } from "bun:test";
 import { SendNotificationRequest } from "./schemas.js";
 import { Result, Schema } from "effect";
 
+const gatheringRequest = {
+  npc: {
+    id: 911169,
+    location: "Glusza Swistu",
+    name: "Debug Tytan #228",
+    wt: 102,
+    lvl: 306,
+    icon: "tyt/maddok-tytan2.gif",
+    type: 2,
+  },
+  world: "gordion",
+  guildIds: ["guild-1"],
+  isGatheringParty: true,
+};
+
+const organizer = {
+  lvl: 250,
+  nick: "Organizer",
+  accountId: "account-1",
+  characterId: "character-1",
+  prof: "w",
+  icon: "organizer.gif",
+};
+
 describe("SendNotificationRequest", () => {
   it("keeps npc coordinates when present", () => {
     const result = Schema.decodeSync(SendNotificationRequest)({
@@ -28,18 +52,7 @@ describe("SendNotificationRequest", () => {
 
   it("requires the organizer character for party gathering notifications", () => {
     const result = Schema.decodeResult(SendNotificationRequest)({
-      npc: {
-        id: 911169,
-        location: "Glusza Swistu",
-        name: "Debug Tytan #228",
-        wt: 102,
-        lvl: 306,
-        icon: "tyt/maddok-tytan2.gif",
-        type: 2,
-      },
-      world: "gordion",
-      guildIds: ["guild-1"],
-      isGatheringParty: true,
+      ...gatheringRequest,
     });
 
     expect(Result.isFailure(result)).toBe(true);
@@ -47,26 +60,8 @@ describe("SendNotificationRequest", () => {
 
   it("accepts a party gathering notification with an organizer character", () => {
     const result = Schema.decodeResult(SendNotificationRequest)({
-      npc: {
-        id: 911169,
-        location: "Glusza Swistu",
-        name: "Debug Tytan #228",
-        wt: 102,
-        lvl: 306,
-        icon: "tyt/maddok-tytan2.gif",
-        type: 2,
-      },
-      world: "gordion",
-      guildIds: ["guild-1"],
-      isGatheringParty: true,
-      character: {
-        lvl: 250,
-        nick: "Organizer",
-        accountId: "account-1",
-        characterId: "character-1",
-        prof: "w",
-        icon: "organizer.gif",
-      },
+      ...gatheringRequest,
+      character: organizer,
     });
 
     expect(Result.isSuccess(result)).toBe(true);
@@ -74,26 +69,9 @@ describe("SendNotificationRequest", () => {
 
   it("rejects a party gathering notification addressed to several Lootlogs", () => {
     const result = Schema.decodeResult(SendNotificationRequest)({
-      npc: {
-        id: 911169,
-        location: "Glusza Swistu",
-        name: "Debug Tytan #228",
-        wt: 102,
-        lvl: 306,
-        icon: "tyt/maddok-tytan2.gif",
-        type: 2,
-      },
-      world: "gordion",
+      ...gatheringRequest,
       guildIds: ["guild-1", "guild-2"],
-      isGatheringParty: true,
-      character: {
-        lvl: 250,
-        nick: "Organizer",
-        accountId: "account-1",
-        characterId: "character-1",
-        prof: "w",
-        icon: "organizer.gif",
-      },
+      character: organizer,
     });
 
     expect(Result.isFailure(result)).toBe(true);

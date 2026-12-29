@@ -1,8 +1,8 @@
 import { gameClientFetch } from "./game-client-platform";
-import { AUTH_SERVICE_URL } from "@/config/auth";
+import { AUTH_API_URL } from "@/config/api";
 import { createLootlogAuthClient } from "@lootlog/client/auth-session";
 
-export const authClient = createLootlogAuthClient(AUTH_SERVICE_URL, {
+export const authClient = createLootlogAuthClient(AUTH_API_URL, {
   fetch: gameClientFetch,
 });
 

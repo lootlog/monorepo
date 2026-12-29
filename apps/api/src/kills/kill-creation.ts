@@ -14,7 +14,6 @@ import { Clock, Effect, Option, Result } from "effect";
 import { normalizeNpcIcon } from "@lootlog/domain/npc-icon";
 import { getNpcType, isDropSourceBossType } from "@lootlog/domain/npc-type";
 import { getKillLootRolls } from "@lootlog/domain/loot-rolls";
-import { NpcTypeEnum as NpcType } from "@lootlog/schema/npc-type";
 import { Capability } from "@lootlog/schema/permissions";
 import type { ApiDatabase } from "#src/database/drizzle/database";
 import type { RedisService } from "#src/redis/redis.service";
@@ -104,7 +103,7 @@ export const makeKillCreation = (
     discordId: string,
     data: CreateKillRequest,
   ) {
-    const npcType = getNpcType(NpcType, {
+    const npcType = getNpcType({
       wt: data.npc.wt,
       prof: data.npc.prof,
       icon: data.npc.icon,

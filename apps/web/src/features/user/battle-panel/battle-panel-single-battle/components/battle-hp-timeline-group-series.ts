@@ -28,7 +28,6 @@ type BattleHpTimelineGroupMember = {
 
 export type BattleHpTimelineGroupTeam = {
   team: number;
-  isFocusTeam: boolean;
   color: string;
   members: BattleHpTimelineGroupMember[];
 };
@@ -38,7 +37,6 @@ export type BattleHpTimelineGroupSeries =
       kind: "average";
       key: string;
       team: number;
-      isFocusTeam: boolean;
       color: string;
     }
   | {
@@ -152,7 +150,6 @@ export const buildBattleHpTimelineGroupTeams = (
 
     return {
       team,
-      isFocusTeam,
       color: teamColor,
       members,
     };
@@ -172,7 +169,6 @@ export const getBattleHpTimelineGroupSeries = (
             kind: "average" as const,
             key: `team${team.team}`,
             team: team.team,
-            isFocusTeam: team.isFocusTeam,
             color: team.color,
           },
         ]

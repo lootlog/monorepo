@@ -22,12 +22,9 @@ describe("log actions retry", () => {
 
   it("retries network errors and logs each attempt in one action", async () => {
     const execute = vi
-      .fn<() => Promise<{ status: number; data: { ok: boolean } }>>()
+      .fn<() => Promise<{ ok: boolean }>>()
       .mockRejectedValueOnce(new Error("net::ERR_CONNECTION_CLOSED"))
-      .mockResolvedValueOnce({
-        status: 201,
-        data: { ok: true },
-      });
+      .mockResolvedValueOnce({ ok: true });
 
     await expect(
       runSingleLoggedAction({
@@ -41,10 +38,7 @@ describe("log actions retry", () => {
         execute,
         retry,
       }),
-    ).resolves.toEqual({
-      status: 201,
-      data: { ok: true },
-    });
+    ).resolves.toEqual({ ok: true });
 
     expect(execute).toHaveBeenCalledTimes(2);
 
@@ -61,7 +55,7 @@ describe("log actions retry", () => {
       }),
       expect.objectContaining({
         status: "success",
-        statusCode: 201,
+        statusCode: null,
         response: { ok: true },
       }),
     ]);
@@ -89,7 +83,7 @@ describe("log actions retry", () => {
       endpoint: "/guilds/456/chat-messages",
       method: "POST",
       payload: {},
-      request: () => Promise.resolve({ data: { id: "message-1" } }),
+      request: () => Promise.resolve({ id: "message-1" }),
     });
     action.complete({ status: "partial" });
 
@@ -112,16 +106,13 @@ describe("log actions retry", () => {
 
   it("retries transient HTTP statuses", async () => {
     const execute = vi
-      .fn<() => Promise<{ status: number; data: { battleId: string } }>>()
+      .fn<() => Promise<{ battleId: string }>>()
       .mockRejectedValueOnce({
         message: "Bad gateway",
         status: 502,
         data: { message: "upstream closed" },
       })
-      .mockResolvedValueOnce({
-        status: 201,
-        data: { battleId: "battle-1" },
-      });
+      .mockResolvedValueOnce({ battleId: "battle-1" });
 
     await runSingleLoggedAction({
       actionType: "create_battle",

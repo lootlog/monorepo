@@ -42,7 +42,6 @@ export const OnlinePlayers = () => {
       id="online-players"
       title={title}
       onClose={() => setOpen("online-players", false)}
-      variant="default"
       contentClassName="ll:-mx-1 ll:-mb-1"
       minHeight={108}
       minWidth={242}

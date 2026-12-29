@@ -161,6 +161,16 @@ export class OnlineHistory {
     );
   }
 
+  private readOldest(key: string) {
+    return Effect.tryPromise(() =>
+      this.redis.eval<string[]>(
+        "return redis.call('ZRANGE', KEYS[1], 0, 0, 'WITHSCORES')",
+        1,
+        key,
+      ),
+    );
+  }
+
   get flush() {
     return Effect.gen({ self: this }, function* () {
       const startedAt = this.now();
@@ -213,13 +223,7 @@ export class OnlineHistory {
 
       const now = this.now();
 
-      const oldestDue = yield* Effect.tryPromise(() =>
-        this.redis.eval<string[]>(
-          "return redis.call('ZRANGE', KEYS[1], 0, 0, 'WITHSCORES')",
-          1,
-          DUE,
-        ),
-      );
+      const oldestDue = yield* this.readOldest(DUE);
 
       yield* Metric.update(
         lag,
@@ -229,13 +233,7 @@ export class OnlineHistory {
       );
 
       if (now - this.lastHealthAt >= INTERVAL_MS) {
-        const oldest = yield* Effect.tryPromise(() =>
-          this.redis.eval<string[]>(
-            "return redis.call('ZRANGE', KEYS[1], 0, 0, 'WITHSCORES')",
-            1,
-            AGE,
-          ),
-        );
+        const oldest = yield* this.readOldest(AGE);
 
         yield* this.publish({
           version: 1,

@@ -246,10 +246,8 @@ export const makeEventKillHistoryStore = (
       );
   };
 
-  const findPoints = (killIds: string[]) => {
-    if (killIds.length === 0) return Effect.succeed([]);
-
-    return database
+  const findPoints = (killIds: string[]) =>
+    database
       .select({ point: eventKillPointTable, member: memberTable })
       .from(eventKillPointTable)
       .innerJoin(
@@ -282,7 +280,6 @@ export const makeEventKillHistoryStore = (
           })),
         ),
       );
-  };
 
   const findKill = (heroId: string, killId: string) =>
     database
@@ -402,6 +399,22 @@ export const makeEventKillHistoryStore = (
         ),
       );
 
+  const assignmentOverlap = (params: {
+    mapIds: string[];
+    killedAt: Date;
+    overlapStart: Date;
+  }) =>
+    and(
+      inArray(eventMapAssignmentHistoryTable.heroNpcId, scopedHeroes),
+      eq(memberTable.guildId, scope.guildId),
+      inArray(eventMapAssignmentHistoryTable.mapId, params.mapIds),
+      lte(eventMapAssignmentHistoryTable.assignedAt, params.killedAt),
+      or(
+        isNull(eventMapAssignmentHistoryTable.unassignedAt),
+        gte(eventMapAssignmentHistoryTable.unassignedAt, params.overlapStart),
+      ),
+    );
+
   const findAssignments = (params: {
     mapIds: string[];
     memberIds: number[];
@@ -417,18 +430,8 @@ export const makeEventKillHistoryStore = (
       )
       .where(
         and(
-          inArray(eventMapAssignmentHistoryTable.heroNpcId, scopedHeroes),
-          eq(memberTable.guildId, scope.guildId),
-          inArray(eventMapAssignmentHistoryTable.mapId, params.mapIds),
           inArray(eventMapAssignmentHistoryTable.memberId, params.memberIds),
-          lte(eventMapAssignmentHistoryTable.assignedAt, params.killedAt),
-          or(
-            isNull(eventMapAssignmentHistoryTable.unassignedAt),
-            gte(
-              eventMapAssignmentHistoryTable.unassignedAt,
-              params.overlapStart,
-            ),
-          ),
+          assignmentOverlap(params),
         ),
       )
       .orderBy(
@@ -475,21 +478,7 @@ export const makeEventKillHistoryStore = (
         memberTable,
         eq(memberTable.id, eventMapAssignmentHistoryTable.memberId),
       )
-      .where(
-        and(
-          inArray(eventMapAssignmentHistoryTable.heroNpcId, scopedHeroes),
-          eq(memberTable.guildId, scope.guildId),
-          inArray(eventMapAssignmentHistoryTable.mapId, params.mapIds),
-          lte(eventMapAssignmentHistoryTable.assignedAt, params.killedAt),
-          or(
-            isNull(eventMapAssignmentHistoryTable.unassignedAt),
-            gte(
-              eventMapAssignmentHistoryTable.unassignedAt,
-              params.overlapStart,
-            ),
-          ),
-        ),
-      )
+      .where(assignmentOverlap(params))
       .orderBy(
         asc(eventMapAssignmentHistoryTable.mapId),
         asc(eventMapAssignmentHistoryTable.assignedAt),

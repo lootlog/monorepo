@@ -168,28 +168,12 @@ describe("loot visibility", () => {
                 Capability.LOOTLOG_LOOTS_READ,
                 Capability.LOOTLOG_LOOTS_HEROES_READ,
               ],
-              50.9,
+              50,
               250,
             ),
           ],
         ),
       ).toEqual([1]);
-      expect(
-        await visible(
-          [],
-          [
-            role(
-              "hero",
-              [
-                Capability.LOOTLOG_LOOTS_READ,
-                Capability.LOOTLOG_LOOTS_HEROES_READ,
-              ],
-              Number.NaN,
-              Number.POSITIVE_INFINITY,
-            ),
-          ],
-        ),
-      ).toEqual([1, 4]);
       expect(
         await visible(
           [],

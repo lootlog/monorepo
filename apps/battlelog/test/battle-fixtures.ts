@@ -52,7 +52,6 @@ const unexpectedRedisOperation = () =>
   Effect.die(new Error("Unexpected Redis operation"));
 
 export const unusedRedisStore = {
-  set: unexpectedRedisOperation,
   get: unexpectedRedisOperation,
   getOrSetJson: unexpectedRedisOperation,
   setNX: unexpectedRedisOperation,

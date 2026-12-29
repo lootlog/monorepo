@@ -58,12 +58,12 @@ export const moveMasteryAction = (
 
 const MASTERY_PART = /^mb(r?)((?:a|s|\d{1,5})(?:\.(?:a|s|\d{1,5})){0,19})?$/;
 
-const ACTION_CODES: ReadonlyMap<number, string> = new Map([
+export const ACTION_CODES: ReadonlyMap<number, string> = new Map([
   [NORMAL_ATTACK, "a"],
   [STEP_FORWARD, "s"],
 ]);
 
-const CODED_ACTIONS: ReadonlyMap<string, number> = new Map(
+export const CODED_ACTIONS: ReadonlyMap<string, number> = new Map(
   [...ACTION_CODES].map(([action, code]) => [code, action]),
 );
 

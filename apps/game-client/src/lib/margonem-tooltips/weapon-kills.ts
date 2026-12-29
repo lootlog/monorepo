@@ -8,7 +8,7 @@ import {
   type RuntimeTipItem,
 } from "@/lib/margonem-runtime/adapters/item-tip-runtime-adapter";
 import { useGameStore } from "@/store/game.store";
-import { escapeTooltipHtml } from "./html";
+import { escape as escapeTooltipHtml } from "es-toolkit";
 
 const MAIN_WEAPON_CLASSES = new Set([1, 2, 3, 4, 6]);
 

@@ -1,5 +1,4 @@
 import { describe, expect, it } from "bun:test";
-import { PgClient } from "@effect/sql-pg";
 import { Effect } from "effect";
 import { sql } from "drizzle-orm";
 import {
@@ -28,7 +27,6 @@ describe("loot statistics date parameter compatibility", () => {
       const rollback = new Error("Rollback date compatibility fixture");
       await Effect.gen(function* () {
         const database = yield* ApiDatabase;
-        const postgres = yield* PgClient.PgClient;
         yield* database
           .transaction((transaction) =>
             Effect.gen(function* () {
@@ -104,11 +102,6 @@ describe("loot statistics date parameter compatibility", () => {
               );
               const cutoff = new Date("2026-01-01T00:00:00Z");
 
-              const legacy = yield* postgres.unsafe<{ count: number }>(
-                `select count(*)::int as count from "Loot" where id=$1 and "createdAt">=$2`,
-                [loot.id, cutoff],
-              );
-
               const queries = buildLootStatsQueries(transaction, {
                 guildId,
                 dateFrom: cutoff,
@@ -126,7 +119,6 @@ describe("loot statistics date parameter compatibility", () => {
               }).timeline;
 
               const expected = timezone === "UTC" ? 1 : 0;
-              expect(legacy[0]?.count).toBe(expected);
               expect(current[0]?.total_loots).toBe(expected);
               expect(scopedTimeline).toHaveLength(expected);
               expect(scopedTopItems).toHaveLength(expected);

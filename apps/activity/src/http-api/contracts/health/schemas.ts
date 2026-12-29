@@ -1,7 +1,5 @@
 import * as Schema from "effect/Schema";
 
-export type HealthCheck200 = typeof HealthCheck200.Type;
-
 export const HealthCheck200 = Schema.Struct({
   status: Schema.optionalKey(Schema.String.annotate({ examples: ["ok"] })),
   info: Schema.optionalKey(

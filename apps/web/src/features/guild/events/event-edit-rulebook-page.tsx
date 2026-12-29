@@ -1,20 +1,16 @@
 import { EventEditRulebookSkeleton } from "./event-edit-rulebook-skeleton";
 import { EventLoadError } from "./components/event-load-error";
-import { useEventEditRoute } from "./hooks/queries/use-event-edit-route";
+import { useEventRoute } from "./hooks/queries/use-event-route";
 import { BandSection } from "@lootlog/ui/components/band-section";
 import { useId } from "react";
-import { useQueryClient } from "@tanstack/react-query";
 import { useForm } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 import { toast } from "@lootlog/ui/lib/toast";
 import { UnsavedChangesBar } from "@/components/ui/unsaved-changes-bar";
 import { Textarea } from "@lootlog/ui/components/textarea";
-import {
-  type EventOverviewResponseDto,
-  useUpdateEvent,
-} from "@lootlog/client/main";
+import type { EventOverviewResponseDto } from "@lootlog/client/main";
 
-import { invalidateEventDetailQueries } from "./hooks/mutations/invalidate-event-queries";
+import { useUpdateEventDetails } from "./hooks/mutations/use-update-event-details";
 
 interface EventRulebookFormData {
   rulebookMarkdown: string;
@@ -29,21 +25,9 @@ const toRulebookDefaults = (
 export const EventEditRulebookPage = () => {
   const { t } = useTranslation();
   const rulebookFieldId = useId();
-  const { event, error, isLoading, refetch, routeParams } = useEventEditRoute();
+  const { event, error, isLoading, refetch, routeParams } = useEventRoute();
 
-  const queryClient = useQueryClient();
-
-  const updateEvent = useUpdateEvent({
-    mutation: {
-      onSuccess: () => {
-        invalidateEventDetailQueries(
-          queryClient,
-          routeParams.guildId,
-          routeParams.eventId,
-        );
-      },
-    },
-  });
+  const updateEvent = useUpdateEventDetails(routeParams);
 
   const form = useForm<EventRulebookFormData>({
     values: event ? toRulebookDefaults(event) : undefined,
@@ -51,10 +35,7 @@ export const EventEditRulebookPage = () => {
   });
 
   const onSubmit = async (data: EventRulebookFormData) => {
-    const normalizedRulebookMarkdown =
-      data.rulebookMarkdown.trim().length > 0
-        ? data.rulebookMarkdown.trim()
-        : "";
+    const normalizedRulebookMarkdown = data.rulebookMarkdown.trim();
 
     try {
       await updateEvent.mutateAsync({

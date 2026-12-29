@@ -19,7 +19,6 @@ export const boundedHttpGet = Effect.fnUntraced(function* <
   retries: number;
   operationId: string;
   adapter: string;
-  response: "successful" | "raw";
   failure: (reason: FailureReason, retryable: boolean, status?: number) => E;
   decode: (body: ArrayBuffer, status: number) => A;
 }) {
@@ -35,16 +34,12 @@ export const boundedHttpGet = Effect.fnUntraced(function* <
         .get(String(options.url))
         .pipe(Effect.mapError(() => options.failure("transport", true)));
 
-      if (
-        options.response === "successful" &&
-        (response.status < 200 || response.status >= 300)
-      ) {
+      if (response.status < 200 || response.status >= 300) {
         return yield* Effect.fail(
           options.failure("status", response.status >= 500, response.status),
         );
       }
 
-      const status = options.response === "raw" ? response.status : undefined;
       let bytes = new Uint8Array(0);
       let byteLength = 0;
 
@@ -54,21 +49,13 @@ export const boundedHttpGet = Effect.fnUntraced(function* <
           "EmptyBodyError",
           () => Stream.empty,
         ),
-        Stream.mapError(() =>
-          options.failure(
-            "invalid-response",
-            options.response === "raw" && response.status >= 500,
-            status,
-          ),
-        ),
+        Stream.mapError(() => options.failure("invalid-response", false)),
         Stream.runForEach((chunk) =>
           Effect.suspend(() => {
             const nextByteLength = byteLength + chunk.byteLength;
 
             if (nextByteLength > responseLimitBytes) {
-              return Effect.fail(
-                options.failure("response-too-large", false, status),
-              );
+              return Effect.fail(options.failure("response-too-large", false));
             }
 
             if (nextByteLength > bytes.byteLength) {

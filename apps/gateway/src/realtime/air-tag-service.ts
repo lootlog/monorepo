@@ -1,17 +1,17 @@
+import type {
+  AirTagObservationAck,
+  AirTagSubscriptionAck,
+  SubscriptionScope,
+} from "@lootlog/protocol/realtime";
 import {
   AIR_TAG_MAX_BATCH_SIZE,
   AIR_TAG_MAX_MAP_NAME_LENGTH,
-  isAirTagDeparture,
-  isAirTagObservation,
   isAirTagClanEnemy,
   type AirTagDeparture,
-  type AirTagObservationAck,
   type AirTagMapThreatEvent,
   type AirTagObservation,
-  type AirTagSubscriptionAck,
   type AirTagScopeUpdateEvent,
 } from "@lootlog/schema/air-tag";
-import type { SubscriptionScope } from "@lootlog/protocol/realtime";
 import { chunk } from "es-toolkit";
 import {
   Context,
@@ -563,14 +563,9 @@ export class AirTagService {
     const departures = payload.departures ?? [];
 
     return (
-      Number.isInteger(payload.expectedMapId) &&
-      payload.expectedMapId >= 0 &&
-      payload.expectedMapId <= 65_535 &&
       payload.observations.length + departures.length > 0 &&
       payload.observations.length <= AIR_TAG_MAX_BATCH_SIZE &&
-      departures.length <= AIR_TAG_MAX_BATCH_SIZE &&
-      payload.observations.every(isAirTagObservation) &&
-      departures.every(isAirTagDeparture)
+      departures.length <= AIR_TAG_MAX_BATCH_SIZE
     );
   }
 

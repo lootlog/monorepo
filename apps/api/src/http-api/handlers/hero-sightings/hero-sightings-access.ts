@@ -1,3 +1,4 @@
+import { Capability } from "@lootlog/schema/permissions";
 import type { ForwardAuthIdentity } from "#src/runtime/auth/forward-auth-identity";
 import {
   type ReauthenticationRequired,
@@ -10,7 +11,6 @@ import type {
 import { statusCodeResponse } from "#src/shared/http/handler-response";
 import { TaggedError as TaggedErrorClass } from "effect/Schema";
 import { Context, Effect, Schema } from "effect";
-import type { Capability } from "@lootlog/schema/permissions";
 import { applicationErrorResponse } from "../../application-error-response.js";
 
 import type {
@@ -52,7 +52,7 @@ export const identity = Effect.flatMap(
   (service) => service.identity,
 );
 
-export const requireGuild = (guildId: string, capability: Capability) =>
+const requireGuild = (guildId: string, capability: Capability) =>
   Effect.flatMap(HeroSightingsAuthorization, (service) =>
     service.requireGuild({ guildId, capability }),
   );
@@ -72,3 +72,9 @@ export const toHttpResponse = <A, R>(
     ReauthenticationRequired: reauthenticationRequiredResponse,
     HeroSightingsInfrastructureError: (error) => Effect.die(error.cause),
   });
+
+export const readable = (guildId: string) =>
+  requireGuild(guildId, Capability.LOOTLOG_HERO_SIGHTINGS_READ);
+
+export const writable = (guildId: string) =>
+  requireGuild(guildId, Capability.LOOTLOG_HERO_SIGHTINGS_WRITE);

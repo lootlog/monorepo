@@ -3,7 +3,7 @@ import type { AnySchema } from "@tanstack/react-router";
 import { useEffect, useRef } from "react";
 import { useDebouncedQuery } from "@lootlog/ui/hooks/use-debounced-query";
 import { useGuildWorld } from "@/hooks/context/use-guild-world";
-import type { KilledNpcType } from "@/constants/npc";
+import { findKilledNpcType, type KilledNpcType } from "@/constants/npc";
 import type { KillStatsPeriod } from "@/features/kills/kill-stats-period";
 import {
   type SearchParamsPatch,
@@ -91,8 +91,13 @@ export const useStatsSettings = () => {
     },
     setMinLvl: (minLvl: string) => updateFilters({ minLvl: minLvl || null }),
     setMaxLvl: (maxLvl: string) => updateFilters({ maxLvl: maxLvl || null }),
-    setNpcType: (npcType: KilledNpcType | "ALL") =>
-      updateFilters({ npcType: npcType === "ALL" ? null : npcType }),
+    setNpcType: (value: string | null) => {
+      if (value === null) return;
+      const npcType = findKilledNpcType(value);
+
+      if (value !== "ALL" && !npcType) return;
+      updateFilters({ npcType: npcType ?? null });
+    },
     setPeriod: (period: KillStatsPeriod) =>
       updateFilters({ period: period === "all" ? null : period }),
     setSearch: setSearchDraft,

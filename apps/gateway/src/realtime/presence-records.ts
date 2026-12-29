@@ -48,7 +48,7 @@ if redis.call('GET', KEYS[1]) == ARGV[1] then return redis.call('DEL', KEYS[1]) 
 return 0
 `;
 
-export const releaseLease = (
+const releaseLease = (
   redis: PresenceRedis,
   operation: string,
   key: string,
@@ -57,6 +57,34 @@ export const releaseLease = (
   storeCall(operation, () =>
     redis.command.eval(RELEASE_LEASE, 1, key, token),
   ).pipe(Effect.interruptible, Effect.timeout("1 second"), Effect.ignore);
+
+export const withSweepLease = <Failure>(
+  redis: PresenceRedis,
+  lease: {
+    readonly key: string;
+    readonly ttlMs: number;
+    readonly acquire: string;
+    readonly release: string;
+  },
+  drain: (token: string) => Effect.Effect<void, Failure>,
+) =>
+  Effect.suspend(() => {
+    const token = crypto.randomUUID();
+
+    return storeCall(lease.acquire, () =>
+      redis.command.set(lease.key, token, "PX", lease.ttlMs, "NX"),
+    ).pipe(
+      Effect.flatMap((acquired) =>
+        acquired === "OK"
+          ? drain(token).pipe(
+              Effect.ensuring(
+                releaseLease(redis, lease.release, lease.key, token),
+              ),
+            )
+          : Effect.void,
+      ),
+    );
+  });
 
 export const decodeStoredKeys = Schema.decodeUnknownEffect(
   Schema.fromJsonString(Schema.Array(Schema.String)),

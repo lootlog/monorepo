@@ -340,6 +340,28 @@ test("realtime policy snapshots round-trip through the v1 codec", () => {
     expect(decodeRealtimeFrame(encodeRealtimeFrame(frame))).toEqual(frame);
 });
 
+test.each([
+  {
+    type: "loot-split.send",
+    data: {
+      splitId: "1200653658",
+      choices: { "<script>": 1 },
+      accepted: false,
+      recipientCharacterIds: ["789"],
+    },
+  },
+  {
+    type: "map-ping.send",
+    data: { expectedMapId: 7, type: "enemy", x: 10, y: 11, npcId: 0 },
+  },
+])("rejects a $type command whose ids break the contract", (command) => {
+  expect(() =>
+    decodeRealtimeFrame(
+      JSON.stringify({ v: 1, requestId: "request-1", ...command }),
+    ),
+  ).toThrow(RealtimeCodecError);
+});
+
 describe("command success decoding", () => {
   test("decodes the gateway presence snapshot and rejects malformed ones", () => {
     const snapshot = {

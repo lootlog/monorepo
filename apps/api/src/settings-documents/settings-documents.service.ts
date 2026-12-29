@@ -60,10 +60,6 @@ export interface SettingsDocuments {
     userId: string,
     payload: PatchSettingsDocuments,
   ) => Effect.Effect<SettingsDocumentsResponse, SettingsDocumentsFailure>;
-  readonly applyOperations: (
-    userId: string,
-    operations: PatchSettingsDocuments["operations"],
-  ) => Effect.Effect<void, SettingsDocumentsFailure>;
   readonly parseDomains: (
     domainsValue: string,
   ) => Effect.Effect<SettingsDomain[], SettingsRequestError>;
@@ -350,23 +346,6 @@ export const makeSettingsDocuments = (
         ),
       );
 
-  const applyOperations: SettingsDocuments["applyOperations"] = (
-    userId,
-    operations,
-  ) =>
-    Effect.gen(function* () {
-      yield* validateDocumentUniqueness(operations);
-      yield* validateScopes(
-        repository,
-        userId,
-        uniqBy(
-          operations.map((operation) => operation.scope),
-          getScopeKey,
-        ),
-      );
-      yield* writeOperations(userId, operations);
-    });
-
   const patchPreferences: SettingsDocuments["patchPreferences"] = (
     userId,
     payload,
@@ -412,7 +391,6 @@ export const makeSettingsDocuments = (
     getPreferences,
     getGuildPreferences,
     patchPreferences,
-    applyOperations,
     parseGuildIds: (guildIdsValue) => {
       const guildIds = [
         ...new Set(

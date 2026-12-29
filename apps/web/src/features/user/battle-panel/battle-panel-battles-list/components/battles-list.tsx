@@ -17,13 +17,11 @@ type BattlesListProps = {
   onFiltersChange?: (filters: BattleFilters) => void;
   pageIndex?: number;
   pageSize?: number;
-  showPagination?: boolean;
   isLoading?: boolean;
   isRefreshing?: boolean;
   hasError?: boolean;
   isRetrying?: boolean;
   onRetry?: () => void;
-  enableScrollToTop?: boolean;
   search?: ReactNode;
   toolbar?: ReactNode;
   stackedFilters?: ReactNode;
@@ -70,13 +68,11 @@ export const BattlesList = ({
   onFiltersChange,
   pageIndex = 0,
   pageSize,
-  showPagination = false,
   isLoading = false,
   isRefreshing = false,
   hasError,
   isRetrying,
   onRetry,
-  enableScrollToTop = false,
   search,
   toolbar,
   stackedFilters,
@@ -104,19 +100,15 @@ export const BattlesList = ({
     <BattlesTable
       activeFilterChips={activeFilterChips}
       battles={tableState.battles}
-      pagination={
-        showPagination
-          ? {
-              hasNext: tableState.hasNext,
-              hasPrev: tableState.hasPrev,
-              pageIndex,
-              pageSize: tableState.pageSize ?? 20,
-              totalCount: tableState.totalCount,
-              onNextPage: handleNextPage,
-              onPreviousPage: handlePreviousPage,
-            }
-          : undefined
-      }
+      pagination={{
+        hasNext: tableState.hasNext,
+        hasPrev: tableState.hasPrev,
+        pageIndex,
+        pageSize: tableState.pageSize ?? 20,
+        totalCount: tableState.totalCount,
+        onNextPage: handleNextPage,
+        onPreviousPage: handlePreviousPage,
+      }}
       clearFiltersLabel={clearFiltersLabel}
       isLoading={isLoading}
       isRefreshing={isRefreshing}
@@ -131,7 +123,7 @@ export const BattlesList = ({
       search={search}
       toolbar={toolbar}
       stackedFilters={stackedFilters}
-      scrollResetKey={enableScrollToTop ? (params?.cursor ?? "") : undefined}
+      scrollResetKey={params?.cursor ?? ""}
     />
   );
 };

@@ -3,41 +3,20 @@ import {
   getBattleStatsTableColumns,
   type BattleStatsExpansionType,
 } from "./battle-stats-table-columns-full";
-import { OneVsOneStatsTable } from "./one-vs-one-stats-table";
 import { BattleStatsTableHeader } from "./battle-stats-table-header";
-import { useId, useState, type ReactNode } from "react";
+import { useId, useState } from "react";
 import { ScrollArea } from "@lootlog/ui/components/scroll-area";
-import { cn } from "cn";
 import { useTranslation } from "react-i18next";
-import type { StatsCustomizationConfig } from "@/types/stats-customization.types";
 import type { Battle } from "@/lib/api/battlelog-types";
 
 interface BattleStatsTableProps {
   battle: Battle;
-  className?: string;
-  compact?: boolean;
-  scrollClassName?: string;
-  showHeader?: boolean;
-  headerTitle?: string;
-  headerActions?: ReactNode;
-  hideZeros?: boolean;
-  onHideZerosChange?: (value: boolean) => void;
-  pinnedHeader?: boolean;
-  statsCustomizationConfig?: StatsCustomizationConfig;
+  headerTitle: string;
 }
 
 export function BattleStatsTable({
   battle,
-  className,
-  compact,
-  scrollClassName,
-  showHeader = true,
   headerTitle,
-  headerActions,
-  hideZeros,
-  onHideZerosChange,
-  pinnedHeader,
-  statsCustomizationConfig,
 }: BattleStatsTableProps) {
   const { t } = useTranslation();
   const headingId = useId();
@@ -87,42 +66,10 @@ export function BattleStatsTable({
     userTeam,
   });
 
-  if (battle.type === "1v1") {
-    return (
-      <OneVsOneStatsTable
-        battle={battle}
-        compact={compact}
-        scrollClassName={scrollClassName}
-        showHeader={showHeader}
-        headerTitle={headerTitle}
-        headerActions={headerActions}
-        hideZeros={hideZeros}
-        onHideZerosChange={onHideZerosChange}
-        pinnedHeader={pinnedHeader}
-        statsCustomizationConfig={statsCustomizationConfig}
-      />
-    );
-  }
-
   return (
-    <section
-      aria-labelledby={showHeader ? headingId : undefined}
-      className="isolate w-full"
-    >
-      {showHeader && (
-        <BattleStatsTableHeader
-          id={headingId}
-          title={headerTitle ?? t("battlePanel.single.statistics.title")}
-          actions={headerActions}
-        />
-      )}
-      <ScrollArea
-        className={cn(
-          "min-h-0 w-full max-w-screen",
-          className,
-          scrollClassName,
-        )}
-      >
+    <section aria-labelledby={headingId} className="isolate w-full">
+      <BattleStatsTableHeader id={headingId} title={headerTitle} />
+      <ScrollArea className="min-h-0 w-full max-w-screen">
         <ExpandableDataTable
           columns={currentColumns}
           data={sortedWarriors}

@@ -8,18 +8,13 @@ import { Crosshair, Hourglass, Sword, Trophy } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { formatDuration } from "@/utils/date/format-duration";
 import { CombatProfileRewardTile } from "./combat-profile-reward-tile";
-import { PRODUCT_LOCALE } from "@lootlog/domain/locale";
+import { formatCompactNumber } from "@lootlog/domain/locale";
 
 type CombatProfileOverviewProps = {
   data: CombatProfileResponseDto | undefined;
   isLoading: boolean;
   rated?: boolean;
 };
-
-const compactFormatter = new Intl.NumberFormat(PRODUCT_LOCALE, {
-  notation: "compact",
-  maximumFractionDigits: 1,
-});
 
 export function CombatProfileOverview({
   data,
@@ -78,9 +73,7 @@ export function CombatProfileOverview({
         icon={Sword}
         label={t("battlePanel.statistics.combatProfile.cards.damage")}
         value={
-          summary
-            ? compactFormatter.format(summary.damagePerTurn)
-            : loading("w-16")
+          summary ? formatCompactNumber(summary.damagePerTurn) : loading("w-16")
         }
         detail={t("battlePanel.statistics.combatProfile.details.damage")}
       />

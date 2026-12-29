@@ -225,16 +225,12 @@ const CURSOR_OFFSETS: CursorTooltipOffsets = {
 };
 
 type TooltipContentProps = React.ComponentProps<"div"> & {
-  collisionPadding?: number;
-  sideOffset?: number;
   growsWhileOpen?: boolean;
 };
 
 function TooltipContent({
   children,
   className,
-  collisionPadding = CURSOR_OFFSETS.padding,
-  sideOffset = CURSOR_OFFSETS.sideOffset,
   growsWhileOpen = false,
   ...props
 }: TooltipContentProps) {
@@ -251,8 +247,6 @@ function TooltipContent({
     if (followsCursor && getCursorPoint()) {
       return registerCursorFollower(element, {
         ...CURSOR_OFFSETS,
-        sideOffset,
-        padding: collisionPadding,
         growsWhileOpen,
       });
     }
@@ -263,9 +257,9 @@ function TooltipContent({
       placeFloating(element, trigger, {
         side: "bottom",
         align: "end",
-        sideOffset,
+        sideOffset: CURSOR_OFFSETS.sideOffset,
         alignOffset: CURSOR_OFFSETS.alignOffset,
-        collisionPadding,
+        collisionPadding: CURSOR_OFFSETS.padding,
       });
 
     place();

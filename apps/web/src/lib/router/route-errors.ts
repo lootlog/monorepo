@@ -1,13 +1,6 @@
 import { isCancelledError } from "@tanstack/react-query";
 import { notFound } from "@tanstack/react-router";
-import {
-  getApiErrorMessage,
-  getApiErrorStatus,
-} from "@lootlog/client/transport";
-
-export const getRouteErrorStatus = getApiErrorStatus;
-
-export const getRouteErrorMessage = getApiErrorMessage;
+import { getApiErrorStatus } from "@lootlog/client/transport";
 
 export type RouteErrorKind = 401 | 403 | 404 | "failed";
 
@@ -54,13 +47,11 @@ export const withRouteLoaderCancellation = async <T>(
 };
 
 export const throwForbiddenRouteError = (message = ""): never => {
-  const forbiddenError = Object.assign(new Error(message), { status: 403 });
-
-  throw forbiddenError;
+  throw Object.assign(new Error(message), { status: 403 });
 };
 
 export const rethrowNotFoundOrError = (cause: unknown): never => {
-  if (getRouteErrorStatus(cause) === 404) {
+  if (getApiErrorStatus(cause) === 404) {
     throw notFound({ throw: true });
   }
 

@@ -1,3 +1,4 @@
+import { HeroFromEventFlag } from "#src/contracts/kills/schemas";
 import {
   MapPlayersSnapshot,
   LootItemResponse as LootItem,
@@ -22,7 +23,6 @@ import {
   levelRangeCheck,
   NpcTypes,
   Period,
-  BooleanQuery,
   WorldParam,
   SearchText,
 } from "@lootlog/schema/http-scalars";
@@ -65,8 +65,6 @@ const LootRecord = Schema.Struct({
     LootStandingDrawResponse.annotate({ identifier: "LootStandingDrawDto" }),
   ),
 });
-
-export type LootResponse = typeof LootResponse.Type;
 
 export const LootResponse = LootRecord.annotate({
   identifier: "LootResponseDto",
@@ -263,12 +261,7 @@ export const CreateLootRequest = Schema.Struct({
       hpp: Schema.optionalKey(FiniteNumber),
       icon: NonEmptyString,
       type: FiniteNumber,
-      isHeroFromEvent: Schema.optionalKey(
-        Schema.Boolean.annotate({
-          description:
-            "Margonem template flag (`isHeroFromEvent`) of a hero spawned by an event; omitted when the client did not observe it.",
-        }),
-      ),
+      isHeroFromEvent: HeroFromEventFlag,
       mapId: Schema.optionalKey(
         PositiveSafeInteger.annotate({
           description: "Margonem id of the map the NPC stood on.",
@@ -377,8 +370,6 @@ export const LootShareResponse = LootShare.annotate({
   identifier: "LootShareResponseDto",
 });
 
-export type LootOrganizationPath = typeof LootOrganizationPath.Type;
-
 export const LootOrganizationPath = Schema.Struct({
   guildId: Schema.String,
 });
@@ -422,7 +413,7 @@ export const LootStatsQuery = Schema.Struct({
   period: Schema.optionalKey(Period),
   world: Schema.optionalKey(WorldParam),
   npcTypes: Schema.optionalKey(NpcTypes),
-  excludeColossus: Schema.optionalKey(BooleanQuery),
+  excludeColossus: Schema.optionalKey(Schema.Boolean),
 });
 
 export type ResolveLootItemQuery = typeof ResolveLootItemQuery.Type;
@@ -432,8 +423,6 @@ export const ResolveLootItemQuery = Schema.Struct({
   world: Schema.optionalKey(WorldParam),
 });
 
-export type LootPath = typeof LootPath.Type;
-
 export const LootPath = Schema.Struct({
   lootId: FiniteNumber,
   guildId: Schema.String,
@@ -442,8 +431,6 @@ export const LootPath = Schema.Struct({
 export type LootCommentsResponse = typeof LootCommentsResponse.Type;
 
 export const LootCommentsResponse = Schema.Array(LootCommentResponse);
-
-export type LootSharePath = typeof LootSharePath.Type;
 
 export const LootSharePath = Schema.Struct({
   id: FiniteNumber,
@@ -535,8 +522,6 @@ export const LootDrawResponse = Schema.Struct({
 export type LootDrawsResponse = typeof LootDrawsResponse.Type;
 
 export const LootDrawsResponse = Schema.Array(LootDrawResponse);
-
-export type LootDrawPath = typeof LootDrawPath.Type;
 
 export const LootDrawPath = Schema.Struct({
   lootId: FiniteNumber,

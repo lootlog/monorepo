@@ -1,3 +1,4 @@
+import { useBattleHpTimelineSettingsStore } from "./battle-hp-timeline-settings.store";
 import type { Battle } from "@/lib/api/battlelog-types";
 import { ListGroupHeading } from "@lootlog/ui/components/list-group-heading";
 import {
@@ -14,7 +15,6 @@ import {
 } from "@/features/user/battle-panel/battle-panel-single-battle/components/battle-hp-timeline-legendary-markers";
 import { BattleHpTimelinePlot } from "@/features/user/battle-panel/battle-panel-single-battle/components/battle-hp-timeline-plot";
 import { BATTLE_HP_TIMELINE_PLOT_HEIGHT_CLASS_NAME } from "@/features/user/battle-panel/battle-panel-single-battle/components/battle-hp-timeline-settings.store";
-import { useBattleHpTimelineLayers } from "@/features/user/battle-panel/battle-panel-single-battle/components/use-battle-hp-timeline-layers";
 import {
   buildBattleHpTimelineGroupTeams,
   getDefaultBattleHpTimelineGroupSelection,
@@ -52,8 +52,15 @@ export function BattleHpTimelineChart({
   const { t } = useTranslation();
   const headingId = useId();
 
-  const { config, setLayerVisibility, resetLayers } =
-    useBattleHpTimelineLayers();
+  const config = useBattleHpTimelineSettingsStore((state) => state.layers);
+
+  const setLayerVisibility = useBattleHpTimelineSettingsStore(
+    (state) => state.setLayerVisibility,
+  );
+
+  const resetLayers = useBattleHpTimelineSettingsStore(
+    (state) => state.resetLayers,
+  );
 
   const [customGroupSelection, setCustomGroupSelection] =
     useState<BattleHpTimelineCustomGroupSelection | null>(null);

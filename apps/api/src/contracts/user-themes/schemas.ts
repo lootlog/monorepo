@@ -15,8 +15,6 @@ export const UserThemeResponse = Schema.Struct({
   updatedAt: IsoDateTime,
 }).annotate({ identifier: "UserThemeResponseDto" });
 
-export type UserThemeResponse = typeof UserThemeResponse.Type;
-
 export const UserThemesResponse = Schema.Array(UserThemeResponse);
 
 export const CreateUserThemeRequest = Schema.Struct({

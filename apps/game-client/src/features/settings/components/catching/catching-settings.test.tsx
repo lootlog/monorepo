@@ -1,3 +1,4 @@
+import { MEMBER_GUILD, MEMBER_SESSION } from "@/test/member-session-fixtures";
 import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { QueryClientProvider } from "@tanstack/react-query";
@@ -11,35 +12,6 @@ import { queryClient } from "@/lib/query-client";
 import { setTestRuntimeGame } from "@/test/test-runtime-window";
 import { useSettingsSaveStatusStore } from "@/lib/settings-persistence/settings-save-status.store";
 import { CatchingSettings } from "./catching-settings";
-
-const GUILD = {
-  id: "guild-1",
-  name: "Test guild",
-  icon: null,
-  ownerId: "discord-1",
-  publicStatsCardEnabled: false,
-  hasLootlogAccess: true,
-  isAccessDataStale: false,
-};
-
-const SESSION = {
-  user: {
-    id: "user",
-    discordId: "discord-1",
-    name: "Tester",
-    email: "member@example.test",
-    emailVerified: true,
-    createdAt: "2026-01-01T00:00:00.000Z",
-    updatedAt: "2026-01-01T00:00:00.000Z",
-  },
-  session: {
-    id: "session",
-    userId: "user",
-    expiresAt: "2099-01-01T00:00:00.000Z",
-    createdAt: "2026-01-01T00:00:00.000Z",
-    updatedAt: "2026-01-01T00:00:00.000Z",
-  },
-};
 
 const characterConfig = (characterId: string, catchingGuildIds: string[]) => ({
   id: Number(characterId),
@@ -60,14 +32,15 @@ const serve = () => {
     const request = new Request(input, init);
     const path = decodeURIComponent(new URL(request.url).pathname);
 
-    if (path.endsWith("/get-session")) return Response.json(SESSION);
+    if (path.endsWith("/get-session")) return Response.json(MEMBER_SESSION);
 
-    if (path === "/users/@me/guilds/accessible") return Response.json([GUILD]);
+    if (path === "/users/@me/guilds/accessible")
+      return Response.json([MEMBER_GUILD]);
 
     if (path === "/users/@me/preferences")
       return Response.json({
         userId: "user",
-        guildsOrder: [GUILD.id],
+        guildsOrder: [MEMBER_GUILD.id],
         hiddenGuildIds: [],
       });
 
@@ -148,7 +121,9 @@ describe("CatchingSettings", () => {
       </QueryClientProvider>,
     );
 
-    await user.click(await screen.findByRole("button", { name: GUILD.name }));
+    await user.click(
+      await screen.findByRole("button", { name: MEMBER_GUILD.name }),
+    );
     await waitFor(() => expect(pendingWrites).toHaveLength(1));
     expect(isSaving(characterCard("Alpha"))).toBe(true);
 

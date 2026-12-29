@@ -360,8 +360,6 @@ const mapsReply = (
     const displayed = heroes.filter((hero) => hero.maps.length).slice(0, 4);
 
     for (const hero of displayed) {
-      if (hero.maps.length === 0) continue;
-
       const lines = hero.maps.slice(0, 12).map((map) => {
         const assigned = map.assignedMembers
           .map((member) =>

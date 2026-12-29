@@ -8,11 +8,9 @@ type PageHeaderProps = {
   media?: ReactNode;
   title: ReactNode;
   description?: ReactNode;
-  metadata?: ReactNode;
   status?: ReactNode;
   actions?: ReactNode;
   children?: ReactNode;
-  id?: string;
   className?: string;
 };
 
@@ -21,11 +19,9 @@ export const PageHeader = ({
   media,
   title,
   description,
-  metadata,
   status,
   actions,
   children,
-  id,
   className,
 }: PageHeaderProps) => (
   <SectionCard className={cn("shrink-0", className)}>
@@ -38,21 +34,13 @@ export const PageHeader = ({
         ))}
       <div className="min-w-0 grow basis-48">
         <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-          <h1
-            id={id}
-            className="min-w-0 break-words text-base font-semibold leading-tight"
-          >
+          <h1 className="min-w-0 break-words text-base font-semibold leading-tight">
             {title}
           </h1>
           {status}
         </div>
         {description && (
           <p className="mt-1 text-xs text-muted-foreground">{description}</p>
-        )}
-        {metadata && (
-          <div className="mt-2.5 flex flex-wrap items-center gap-x-3 gap-y-1.5 text-xs text-muted-foreground">
-            {metadata}
-          </div>
         )}
       </div>
       {actions && (

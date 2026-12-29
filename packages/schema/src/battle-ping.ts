@@ -57,26 +57,6 @@ export const isBattleTeamPingType = Schema.is(
   Schema.Literals(BATTLE_TEAM_PING_TYPES),
 );
 
-export interface BattlePingSendPayload {
-  expectedMapId: number;
-  type: BattlePingType;
-  warriorId: number;
-  recipientCharacterIds: readonly string[];
-}
-
-export interface BattlePingEvent {
-  pingId: string;
-  world: string;
-  mapId: number;
-  type: BattlePingType;
-  warriorId: number;
-  sender: {
-    characterId: string;
-    name: string;
-  };
-  createdAt: number;
-}
-
 export const BattlePingSendPayloadSchema = Schema.Struct({
   expectedMapId: NonNegativeInt,
   type: BattlePingTypeSchema,
@@ -86,6 +66,8 @@ export const BattlePingSendPayloadSchema = Schema.Struct({
     Schema.isMaxLength(MAX_BATTLE_PING_RECIPIENTS),
   ),
 });
+
+export type BattlePingSendPayload = typeof BattlePingSendPayloadSchema.Type;
 
 export const BattlePingEventSchema = Schema.Struct({
   pingId: Schema.NonEmptyString,
@@ -99,3 +81,5 @@ export const BattlePingEventSchema = Schema.Struct({
   }),
   createdAt: NonNegativeInt,
 });
+
+export type BattlePingEvent = typeof BattlePingEventSchema.Type;

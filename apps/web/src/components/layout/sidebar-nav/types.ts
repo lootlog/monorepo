@@ -6,7 +6,6 @@ export interface MenuItem {
   label: string;
   icon: ReactNode;
   path: string;
-  available: boolean;
   enabled: boolean;
   group?: string;
   badge?: SidebarNavBadge;

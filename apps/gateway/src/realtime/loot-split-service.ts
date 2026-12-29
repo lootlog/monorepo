@@ -1,14 +1,12 @@
-import {
-  LootSplitAutoAcceptPayloadSchema,
-  LootSplitSendPayloadSchema,
-  type LootSplitAck,
-  type LootSplitAutoAcceptedEvent,
-  type LootSplitAutoAcceptPayload,
-  type LootSplitEvent,
-  type LootSplitSendPayload,
+import type {
+  LootSplitAck,
+  LootSplitAutoAcceptedEvent,
+  LootSplitAutoAcceptPayload,
+  LootSplitEvent,
+  LootSplitSendPayload,
 } from "@lootlog/schema/loot-split";
 import type { ServerEvent } from "@lootlog/protocol/realtime";
-import { Schema, Context, Effect, Layer } from "effect";
+import { Context, Effect, Layer } from "effect";
 import {
   relayWithRateLimit,
   getPingScopes,
@@ -22,12 +20,6 @@ import type { CommandRoutes } from "#src/realtime/command-routes";
 const RATE_LIMIT = 30;
 
 const RATE_LIMIT_WINDOW_MS = 10_000;
-
-const isLootSplitSendPayload = Schema.is(LootSplitSendPayloadSchema);
-
-const isLootSplitAutoAcceptPayload = Schema.is(
-  LootSplitAutoAcceptPayloadSchema,
-);
 
 type LootSplitRelayedEvent = Extract<
   ServerEvent,
@@ -44,9 +36,6 @@ export class LootSplitService {
     socket: GatewaySocket,
     payload: LootSplitSendPayload,
   ): Effect.Effect<LootSplitAck> {
-    if (!isLootSplitSendPayload(payload))
-      return Effect.succeed({ status: "rejected", code: "invalid-payload" });
-
     return this.relay(
       socket,
       payload.recipientCharacterIds,
@@ -69,9 +58,6 @@ export class LootSplitService {
     socket: GatewaySocket,
     payload: LootSplitAutoAcceptPayload,
   ): Effect.Effect<LootSplitAck> {
-    if (!isLootSplitAutoAcceptPayload(payload))
-      return Effect.succeed({ status: "rejected", code: "invalid-payload" });
-
     return this.relay(
       socket,
       payload.recipientCharacterIds,

@@ -10,12 +10,10 @@ interface MultipliersCardProps {
   t: TFunction;
 }
 
-const EMPTY_RULE_IDS: string[] = [];
-
 export const MultipliersCard = ({
   eventConfig,
   hasAnalysis = true,
-  highlightedRuleIds = EMPTY_RULE_IDS,
+  highlightedRuleIds,
   t,
 }: MultipliersCardProps) => {
   const { firstSpawnPoints, pointsMultiplier } = eventConfig;

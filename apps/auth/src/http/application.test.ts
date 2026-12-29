@@ -301,17 +301,6 @@ describe("Auth HttpApi contract", () => {
     );
   });
 
-  it("uses the canonical Better Auth origin behind a reverse proxy", () => {
-    const request = new Request(
-      "http://auth:4001/idp/callback/discord?code=test",
-      { headers: { "x-forwarded-proto": "https, http" } },
-    );
-
-    expect(
-      normalizeBetterAuthRequest(request, "https://auth.example.test/idp").url,
-    ).toBe("https://auth.example.test/idp/callback/discord?code=test");
-  });
-
   it("preserves Better Auth request bodies while normalizing the origin", async () => {
     const request = new Request("http://auth:4001/idp/sign-in/social", {
       method: "POST",

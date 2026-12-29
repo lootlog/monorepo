@@ -6,7 +6,7 @@ type ScrollableDialogContentProps = Pick<
   ComponentProps<typeof DialogContent>,
   "children" | "initialFocus" | "finalFocus" | "aria-describedby"
 > & {
-  width?: "md" | "lg" | "xl" | "2xl" | "3xl" | "4xl";
+  width?: "md" | "lg" | "xl" | "2xl" | "4xl";
 };
 
 const widths = {
@@ -14,7 +14,6 @@ const widths = {
   lg: "sm:max-w-lg",
   xl: "sm:max-w-xl",
   "2xl": "sm:max-w-2xl",
-  "3xl": "sm:max-w-3xl",
   "4xl": "sm:max-w-4xl",
 };
 

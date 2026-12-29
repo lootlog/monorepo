@@ -32,7 +32,7 @@ export const scheduleNotificationOccurrence = (
             target,
             scheduledFor: scheduledAt,
           }),
-          forceBlocked: !permitted || !target.canSend || !target.active,
+          forceBlocked: !permitted,
         })
         .pipe(
           Effect.flatMap((job) =>

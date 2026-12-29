@@ -14,11 +14,7 @@ interface UserRateLimitData {
 }
 
 interface DiscordRateLimitState {
-  bucket: string | null;
-  limit: number | null;
-  remaining: number | null;
   resetAt: number;
-  retryAfter: number;
   isBlocked: boolean;
 }
 
@@ -111,11 +107,7 @@ export const makeDiscordRateLimiter = (
       const remaining = rateLimitData.remaining ?? null;
 
       return {
-        bucket: rateLimitData.bucket ?? null,
-        limit: rateLimitData.limit ?? null,
-        remaining,
         resetAt: rateLimitData.resetAt,
-        retryAfter: rateLimitData.retryAfter,
         isBlocked:
           remaining !== null ? remaining <= 0 : rateLimitData.retryAfter > 0,
       };

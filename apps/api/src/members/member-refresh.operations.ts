@@ -4,10 +4,7 @@ import {
   isRetryableMemberRefreshStatus,
   MEMBER_DISCORD_SYNC_STATUS,
 } from "./member-discord-sync-status.js";
-import type {
-  MemberRefreshScheduleResult,
-  MemberRefreshScheduler,
-} from "./member-refresh-scheduler.js";
+import type { MemberRefreshScheduler } from "./member-refresh-scheduler.js";
 import type { MemberRefreshAttempt, MemberSyncResult } from "./member.types.js";
 
 export interface MemberRefreshPorts {
@@ -30,14 +27,7 @@ export const makeMemberRefresh = (
   scheduler: MemberRefreshScheduler,
   ports: MemberRefreshPorts,
 ) => {
-  const queueMemberRefresh = (options: {
-    readonly discordId: string;
-    readonly guildId: string;
-    readonly userId: string;
-    readonly priority: number;
-    readonly reason: string;
-  }): Effect.Effect<MemberRefreshScheduleResult, unknown> =>
-    scheduler.enqueueRefresh(options);
+  const queueMemberRefresh = scheduler.enqueueRefresh;
 
   const refreshGuildMemberWithinBudget = Effect.fn(
     "members.refresh.withinBudget",

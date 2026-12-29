@@ -1,5 +1,4 @@
 import {
-  getGetMyScopesQueryKey,
   getGetMyScopesQueryOptions,
   useGetMyScopes,
 } from "@lootlog/client/auth";
@@ -25,17 +24,14 @@ const normalizeAuthScopes = Schema.decodeUnknownSync(
 export const authScopesQueryOptions = () =>
   getGetMyScopesQueryOptions({
     query: {
-      queryKey: getGetMyScopesQueryKey(),
       select: normalizeAuthScopes,
     },
   });
 
 export const useAuthScopes = () => {
-  const query = useGetMyScopes({
+  return useGetMyScopes({
     query: {
       select: normalizeAuthScopes,
     },
   });
-
-  return query;
 };

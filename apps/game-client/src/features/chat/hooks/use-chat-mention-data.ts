@@ -1,7 +1,4 @@
-import {
-  getChatMentionMemberSuggestions,
-  getChatMentionRoleSuggestions,
-} from "@/features/chat/chat-mention-suggestions.helpers";
+import { getChatMentionSuggestionEntries } from "@/features/chat/chat-mention-suggestions.helpers";
 import { buildChatMentionContext } from "@/features/chat/chat-mentions.helpers";
 import { CHAT_QUERY_GC_TIME_MS } from "@/features/chat/chat.constants";
 import { useGuildMembersSummary } from "@/hooks/api/guild-members-summary-query";
@@ -13,17 +10,6 @@ const shouldLoadChatMentionData = (
   hasMentionInput: boolean,
   isCommandInput: boolean,
 ) => guildId !== "" && hasMentionInput && !isCommandInput;
-
-const getChatMentionQueryData = <MemberItem, RoleItem>({
-  members,
-  roles,
-}: {
-  members: MemberItem[] | undefined;
-  roles: RoleItem[] | undefined;
-}) => ({
-  members: members ?? [],
-  roles: roles ?? [],
-});
 
 export function useChatMentionData({
   guildId,
@@ -64,10 +50,8 @@ export function useChatMentionData({
     },
   );
 
-  const { members: guildMembers, roles: guildRoles } = getChatMentionQueryData({
-    members: guildMembersQuery.data,
-    roles: guildRolesQuery.data,
-  });
+  const guildMembers = guildMembersQuery.data ?? [];
+  const guildRoles = guildRolesQuery.data ?? [];
 
   const { data: currentMember } = useGetCurrentMember(
     { guildId },
@@ -83,8 +67,8 @@ export function useChatMentionData({
   return {
     isFetchingMemberNames: guildMembersQuery.isFetching,
     isFetchingRoleNames: guildRolesQuery.isFetching,
-    memberSuggestions: getChatMentionMemberSuggestions(guildMembers),
-    roleSuggestions: getChatMentionRoleSuggestions(guildRoles),
+    memberSuggestions: getChatMentionSuggestionEntries(guildMembers),
+    roleSuggestions: getChatMentionSuggestionEntries(guildRoles),
     mentionContext: buildChatMentionContext({
       currentCharacterNick,
       currentMember,

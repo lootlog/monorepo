@@ -12,8 +12,6 @@ export type ReplayScene = {
   readonly height: number;
   readonly unit: number;
   readonly isVertical: boolean;
-  readonly playTop: number;
-  readonly playBottom: number;
   readonly spriteScale: number;
   readonly frameWidth: number;
   readonly frameHeight: number;
@@ -175,8 +173,6 @@ const buildScene = (
     height,
     unit: canvasWidth / width,
     isVertical: layout === "9:16",
-    playTop: top,
-    playBottom: bottom,
     spriteScale,
     frameWidth: frame.width,
     frameHeight: frame.height,

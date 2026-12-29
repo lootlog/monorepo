@@ -5,30 +5,10 @@ import type {
   PartyGatheringVolunteer,
   PartyGatheringUpdateEnvelope,
   PartyReadyRoomClientUpdate,
-  PartyReadyRoomParticipant,
   PartyReadyRoomProjection,
   PartyReadyRoomProjectionBase,
 } from "@lootlog/schema/party-ready-room";
 import type { ReadyRoomAggregate } from "#src/messaging/ready-room/ready-room.types";
-
-function cloneCharacter(
-  character: PartyReadyRoomCharacter,
-): PartyReadyRoomCharacter {
-  const cloned = { ...character };
-
-  if (character.clan) cloned.clan = { ...character.clan };
-
-  return cloned;
-}
-
-function cloneParticipant(
-  participant: PartyReadyRoomParticipant,
-): PartyReadyRoomParticipant {
-  return {
-    ...participant,
-    character: cloneCharacter(participant.character),
-  };
-}
 
 function createProjectionBase(
   aggregate: ReadyRoomAggregate,
@@ -38,7 +18,7 @@ function createProjectionBase(
     schemaVersion: 3,
     notificationId: aggregate.notificationId,
     organizerDiscordId: aggregate.organizerDiscordId,
-    organizerCharacter: cloneCharacter(aggregate.organizerCharacter),
+    organizerCharacter: structuredClone(aggregate.organizerCharacter),
     guildIds,
     world: aggregate.world,
     status: "ACTIVE",
@@ -100,7 +80,7 @@ export function createReadyRoomProjection(
         Object.entries(aggregate.participants).map(
           ([participantId, participant]) => [
             participantId,
-            cloneParticipant(participant),
+            structuredClone(participant),
           ],
         ),
       ),
@@ -115,7 +95,7 @@ export function createReadyRoomProjection(
       .filter(({ discordId }) => discordId === viewerDiscordId)
       .map((participant) => [
         participant.participantId,
-        cloneParticipant(participant),
+        structuredClone(participant),
       ]),
   );
 

@@ -15,24 +15,16 @@ export const FrozenButton = ({
   children,
   isHovered,
   isActive,
-  className = "",
-  subtle = false,
-  rounded = "rounded-md",
 }: {
   children: ReactNode;
   isHovered: boolean;
   isActive: boolean;
-  className?: string;
-  subtle?: boolean;
-  rounded?: string;
 }) => {
   const prefersReducedMotion = usePrefersReducedMotion();
   const isFrozen = isHovered || isActive;
 
   return (
-    <div
-      className={`relative overflow-hidden ${rounded} flex flex-col ${className}`}
-    >
+    <div className="relative overflow-hidden rounded-md flex flex-col">
       {isFrozen && (
         <>
           <FrostFilter />
@@ -40,10 +32,9 @@ export const FrozenButton = ({
           {!isActive && (
             <>
               <m.div
-                className={`absolute inset-0 ${rounded} pointer-events-none overflow-hidden`}
+                className="absolute inset-0 rounded-md pointer-events-none overflow-hidden"
                 initial={{ opacity: 0 }}
-                animate={{ opacity: subtle ? 0.15 : 0.3 }}
-                exit={{ opacity: 0 }}
+                animate={{ opacity: 0.3 }}
                 transition={{ duration: 0.4 }}
               >
                 <div
@@ -56,10 +47,9 @@ export const FrozenButton = ({
               </m.div>
 
               <m.div
-                className={`absolute inset-0 ${rounded} pointer-events-none overflow-hidden`}
+                className="absolute inset-0 rounded-md pointer-events-none overflow-hidden"
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
-                exit={{ opacity: 0 }}
                 transition={{ duration: 0.3 }}
               >
                 <m.div
@@ -73,14 +63,13 @@ export const FrozenButton = ({
                   }}
                   initial={{ scale: 0.8, opacity: 0 }}
                   animate={{ scale: 1, opacity: 1 }}
-                  exit={{ scale: 0.8, opacity: 0 }}
                   transition={{ duration: 0.5, ease: "easeOut" }}
                 />
               </m.div>
             </>
           )}
 
-          <IceCracks isVisible />
+          <IceCracks />
 
           {buttonCrystalPositions.map((crystal) => (
             <ScatteredCrystal
@@ -89,7 +78,6 @@ export const FrozenButton = ({
               y={crystal.y}
               size={crystal.size}
               rotation={crystal.rotation}
-              isVisible
               delay={crystal.delay}
             />
           ))}
@@ -100,28 +88,24 @@ export const FrozenButton = ({
               x={snowflake.x}
               y={snowflake.y}
               size={snowflake.size}
-              isVisible
               delay={snowflake.delay}
             />
           ))}
 
           <m.div
-            className={`absolute inset-0 ${rounded} pointer-events-none`}
+            className="absolute inset-0 rounded-md pointer-events-none"
             initial={{ opacity: 0 }}
             animate={{
               opacity: 1,
               boxShadow:
                 "inset 0 0 8px 1px rgba(200, 230, 255, 0.25), 0 0 12px 2px rgba(180, 220, 255, 0.2)",
             }}
-            exit={{ opacity: 0 }}
             transition={{ duration: 0.3 }}
           />
 
-          {isActive && !subtle && (
+          {isActive && (
             <>
-              <m.div
-                className={`absolute inset-0 ${rounded} pointer-events-none overflow-hidden`}
-              >
+              <m.div className="absolute inset-0 rounded-md pointer-events-none overflow-hidden">
                 <m.div
                   key={String(prefersReducedMotion)}
                   className="absolute inset-0"
@@ -143,7 +127,7 @@ export const FrozenButton = ({
                 />
               </m.div>
               <m.div
-                className={`absolute inset-0 ${rounded} pointer-events-none border border-cyan-200/30`}
+                className="absolute inset-0 rounded-md pointer-events-none border border-cyan-200/30"
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
                 transition={{ duration: 0.2 }}
@@ -151,9 +135,9 @@ export const FrozenButton = ({
             </>
           )}
 
-          {isActive && !subtle && (
+          {isActive && (
             <m.div
-              className={`absolute inset-0 ${rounded} pointer-events-none`}
+              className="absolute inset-0 rounded-md pointer-events-none"
               style={{
                 background:
                   "radial-gradient(circle at center, rgba(255, 255, 255, 0.3) 0%, rgba(220, 240, 255, 0.15) 30%, transparent 60%)",

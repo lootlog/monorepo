@@ -28,11 +28,6 @@ export interface SettingsControlManifestItem<TId extends string = string> {
   descriptionKey?: string;
   aliases?: string[];
   settingKeys?: SettingsCatalogKey[];
-  help?: {
-    recommendationKey?: string;
-    exampleKey?: string;
-    dependencyKey?: string;
-  };
 }
 
 interface SettingsSubsectionManifestItem<TControlId extends string = string> {

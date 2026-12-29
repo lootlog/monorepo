@@ -50,7 +50,6 @@ it("loads one initial timer snapshot after joining so pre-join changes cannot be
     act(() => gateway.wire.open());
     await gateway.join(["guild-1"]);
     await waitFor(() => expect(fixture.requests).toHaveLength(1));
-    expect(fixture.requests).toHaveLength(1);
   } finally {
     view.unmount();
     gateway.cleanup();

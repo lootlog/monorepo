@@ -76,8 +76,7 @@ const getTimerColorEditData = (
   return {
     name:
       defaultColorNames[selection.id] ??
-      getDefaultColorName(selection.id, legacyAppearance) ??
-      selection.id,
+      getDefaultColorName(selection.id, legacyAppearance),
     borderColor: borderColor.toUpperCase(),
     backgroundColor: stripAlphaChannel(backgroundColor).toUpperCase(),
     backgroundAlpha: hexToAlpha(backgroundColor),

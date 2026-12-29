@@ -1,11 +1,7 @@
-import { afterAll, beforeAll, beforeEach, expect, it } from "bun:test";
-import {
-  PostgreSqlContainer,
-  type StartedPostgreSqlContainer,
-} from "@testcontainers/postgresql";
+import { beforeEach, expect, it } from "bun:test";
 import { makePostgresLayer } from "@lootlog/database";
 import { Effect, Redacted } from "effect";
-import pg from "pg";
+import { setupBattleDatabase } from "../../../test/battle-database.fixture.js";
 import { makeBattleReadBudget } from "#src/database/battle-read-budget";
 import { drizzleDatabaseEffect } from "#src/database/database";
 import {
@@ -13,42 +9,10 @@ import {
   type RecordWeaponKillsInput,
 } from "./weapon-kills.js";
 
-let postgres: StartedPostgreSqlContainer;
-
-let pool: pg.Pool;
-
-beforeAll(async () => {
-  postgres = await new PostgreSqlContainer(
-    "timescale/timescaledb:2.32.0-pg18",
-  ).start();
-  pool = new pg.Pool({ connectionString: postgres.getConnectionUri() });
-
-  const child = Bun.spawn(["bun", "src/database/migrate.ts"], {
-    cwd: new URL("../../../", import.meta.url).pathname,
-    env: {
-      ...process.env,
-      POSTGRESQL_CONNECTION_URI: postgres.getConnectionUri(),
-    },
-    stdout: "pipe",
-    stderr: "pipe",
-  });
-
-  const [exit, stdout, stderr] = await Promise.all([
-    child.exited,
-    new Response(child.stdout).text(),
-    new Response(child.stderr).text(),
-  ]);
-
-  if (exit !== 0) throw new Error(`Migration failed: ${stdout}\n${stderr}`);
-}, 60_000);
-
-afterAll(async () => {
-  await pool?.end();
-  await postgres?.stop();
-});
+const battles = setupBattleDatabase();
 
 beforeEach(async () => {
-  await pool.query("TRUNCATE weapon_kills");
+  await battles.pool.query("TRUNCATE weapon_kills");
 });
 
 const run = <A, E>(
@@ -63,7 +27,9 @@ const run = <A, E>(
       );
     }).pipe(
       Effect.provide(
-        makePostgresLayer({ url: Redacted.make(postgres.getConnectionUri()) }),
+        makePostgresLayer({
+          url: Redacted.make(battles.postgres.getConnectionUri()),
+        }),
       ),
     ),
   );

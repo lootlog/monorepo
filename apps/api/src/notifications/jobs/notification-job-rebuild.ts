@@ -1,3 +1,4 @@
+import type { NotificationRecurrenceContent } from "./notification-job-recurrence.js";
 import { scheduleNotificationOccurrence } from "./notification-scheduled-occurrence.js";
 import { Clock, Effect, Predicate } from "effect";
 import type {
@@ -36,9 +37,7 @@ export interface TimerUpdatedEvent {
   } | null;
 }
 
-type RuleWithTargets = NotificationRuleWithTargets;
-
-type RuleTarget = RuleWithTargets["targets"][number];
+type RuleTarget = NotificationRuleWithTargets["targets"][number];
 
 type Timer = Effect.Success<
   ReturnType<NotificationJobStore["findTimers"]>
@@ -47,19 +46,19 @@ type Timer = Effect.Success<
 export interface NotificationRebuildStore {
   readonly findRule: (
     ruleId: number,
-  ) => Effect.Effect<RuleWithTargets | null, unknown, never>;
+  ) => Effect.Effect<NotificationRuleWithTargets | null, unknown, never>;
   readonly findRules: (
     ruleIds: readonly number[],
-  ) => Effect.Effect<readonly RuleWithTargets[], unknown, never>;
+  ) => Effect.Effect<readonly NotificationRuleWithTargets[], unknown, never>;
   readonly timers: (
     guildId: string,
     world: string | null,
   ) => Effect.Effect<readonly Timer[], unknown, never>;
 }
 
-export interface NotificationRebuildContent {
+export interface NotificationRebuildContent extends NotificationRecurrenceContent {
   readonly timer: (options: {
-    readonly notificationRule: RuleWithTargets;
+    readonly notificationRule: NotificationRuleWithTargets;
     readonly target: RuleTarget["target"];
     readonly npcId: number;
     readonly npcName: string | null;
@@ -67,11 +66,6 @@ export interface NotificationRebuildContent {
     readonly timerKey: string;
     readonly minSpawnTime: Date;
     readonly maxSpawnTime: Date;
-    readonly scheduledFor: Date;
-  }) => JsonValue;
-  readonly scheduledMessage: (options: {
-    readonly notificationRule: RuleWithTargets;
-    readonly target: RuleTarget["target"];
     readonly scheduledFor: Date;
   }) => JsonValue;
 }
@@ -164,7 +158,7 @@ export const makeNotificationJobRebuild = (
   };
 
   const createTimerJob = (
-    rule: RuleWithTargets,
+    rule: NotificationRuleWithTargets,
     target: RuleTarget["target"],
     schedule: NonNullable<ReturnType<typeof timerSchedule>>,
     isPermitted: boolean,
@@ -210,8 +204,6 @@ export const makeNotificationJobRebuild = (
     ruleIds: readonly number[],
     event: TimerUpdatedEvent,
   ) {
-    if (ruleIds.length === 0) return [];
-
     const schedulable = (yield* store.findRules(ruleIds))
       .filter(isSchedulableTimerRule)
       .filter((rule) =>
@@ -258,7 +250,7 @@ export const makeNotificationJobRebuild = (
   });
 
   const rebuildScheduled = Effect.fnUntraced(function* (
-    rule: RuleWithTargets,
+    rule: NotificationRuleWithTargets,
     scheduledAt: Date,
   ) {
     if (scheduledAt < new Date(yield* Clock.currentTimeMillis)) return;

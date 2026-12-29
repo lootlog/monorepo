@@ -1,24 +1,18 @@
 import { Effect } from "effect";
 import { HttpApiBuilder } from "effect/http-api";
-import { Capability } from "@lootlog/schema/permissions";
 import { HeroRunsData } from "#src/hero-runs/hero-runs-data";
 import type { DataEffect } from "#src/hero-sightings/hero-sightings-data";
 import { LootlogApi } from "../../lootlog-api.js";
 import {
   identity,
-  requireGuild,
+  readable,
   toHttpResponse,
+  writable,
 } from "../hero-sightings/hero-sightings-access.js";
 
 const data = <A>(
   operation: (service: HeroRunsData["Service"]) => DataEffect<A>,
 ) => Effect.flatMap(HeroRunsData, operation);
-
-const readable = (guildId: string) =>
-  requireGuild(guildId, Capability.LOOTLOG_HERO_SIGHTINGS_READ);
-
-const writable = (guildId: string) =>
-  requireGuild(guildId, Capability.LOOTLOG_HERO_SIGHTINGS_WRITE);
 
 const runId = (value: string) => Number.parseInt(value, 10);
 

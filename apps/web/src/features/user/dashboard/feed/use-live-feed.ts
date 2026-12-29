@@ -17,8 +17,6 @@ import {
   type FeedFilters,
 } from "./live-feed-state";
 
-type FeedItem = UserFeedItem;
-
 const feedParams = (filters: FeedFilters): GetUserFeedParams => ({
   ...(filters.excludedGuildIds.length > 0 && {
     excludedGuildIds: [...filters.excludedGuildIds],
@@ -36,7 +34,7 @@ type LiveFeedOptions = {
 };
 
 export function useLiveFeed({ filters, paused, ready }: LiveFeedOptions) {
-  const { socket, connected } = useGateway();
+  const { socket } = useGateway();
   const { data: guilds } = useGetCurrentUserAccessibleGuilds();
   const hasNoGuilds = guilds?.length === 0;
   const queryClient = useQueryClient();
@@ -66,7 +64,7 @@ export function useLiveFeed({ filters, paused, ready }: LiveFeedOptions) {
     let fetching = false;
     let revalidatingAccess = false;
     let permissionsChanged = false;
-    let buffered: readonly FeedItem[] = [];
+    let buffered: readonly UserFeedItem[] = [];
     let accessRefreshTimer: ReturnType<typeof setTimeout> | undefined;
     const queryKey = getGetUserFeedQueryKey();
 
@@ -146,7 +144,7 @@ export function useLiveFeed({ filters, paused, ready }: LiveFeedOptions) {
       void refresh(true);
     };
 
-    const onEntry = (item: FeedItem) => {
+    const onEntry = (item: UserFeedItem) => {
       if (isPaused || !matchesFeedFilters(item, getFilters())) return;
 
       if (accessRefreshTimer !== undefined) return;
@@ -201,7 +199,6 @@ export function useLiveFeed({ filters, paused, ready }: LiveFeedOptions) {
 
   return {
     state: { ...state, isFetching: !paused && state.isFetching },
-    connected,
     setAtTop: (atTop: boolean) => dispatch({ type: "position", atTop }),
     applyPending: () => dispatch({ type: "apply" }),
     refresh: () => controlsRef.current?.refresh(),

@@ -32,7 +32,6 @@ export type SettingsPatchQueueConfig<TResponse = unknown> = {
   reconcile: (queryKeys: QueryKey[]) => Promise<void>;
   onStatus: (status: SettingsSaveStatus) => void;
   onError?: (cause: unknown) => void;
-  debounceMs?: number;
 };
 
 export type SettingsPatchQueue = {
@@ -133,10 +132,11 @@ const groupIntoBatches = (patches: QueuedSettingsPatch[]) => {
   });
 };
 
+const DEBOUNCE_MS = 300;
+
 export const createSettingsPatchQueue = <TResponse>(
   config: SettingsPatchQueueConfig<TResponse>,
 ): SettingsPatchQueue => {
-  const debounceMs = config.debounceMs ?? 300;
   const pending = new Map<string, QueuedSettingsPatch[]>();
   let retained = new Map<string, QueuedSettingsPatch[]>();
   let timeoutId: ReturnType<typeof setTimeout> | null = null;
@@ -269,7 +269,7 @@ export const createSettingsPatchQueue = <TResponse>(
     timeoutId = setTimeout(() => {
       timeoutId = null;
       void run();
-    }, debounceMs);
+    }, DEBOUNCE_MS);
   };
 
   return {

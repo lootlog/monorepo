@@ -1,6 +1,5 @@
 import { getSubtleBackgroundColor } from "@/utils/notifications-and-detector/background";
 import { getNpcType } from "@lootlog/domain/npc-type";
-import { NpcType } from "@/api/npcs.api";
 import { Message } from "@/components/ui/message";
 import { cn } from "cn";
 import { format } from "@/utils/local-date";
@@ -51,7 +50,7 @@ export const ChatNpcMessageView: FC<ChatNpcMessageViewProps> = (props) => {
   const npcTextColor = getChatNpcTextColor(npc, npcTypeColors);
 
   const npcBackgroundColor = getSubtleBackgroundColor(
-    getNpcType(NpcType, npc),
+    getNpcType(npc),
     npcTypeColors,
   );
 

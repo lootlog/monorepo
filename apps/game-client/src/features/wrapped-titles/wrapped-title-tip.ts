@@ -1,4 +1,4 @@
-import { escapeTooltipHtml } from "@/lib/margonem-tooltips/html";
+import { escape as escapeTooltipHtml } from "es-toolkit";
 
 export const TITLE_TIP_MARKER = "data-ll-title";
 

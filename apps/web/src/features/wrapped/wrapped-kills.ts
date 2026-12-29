@@ -1,10 +1,10 @@
+import { formatStatisticsHour } from "@/components/common/kill-analytics/format-statistics-date";
 import { formatWrappedCount } from "@lootlog/schema/wrapped-headline";
 import { compact, maxBy, upperFirst } from "es-toolkit";
 import type { TFunction } from "i18next";
 import {
   formatDayMonth,
   formatMonth,
-  formatTime,
   localDateOfInstant,
 } from "./wrapped-format";
 import {
@@ -30,7 +30,7 @@ const killRecords = ({ kills }: WrappedStats, t: TFunction): WrappedFact[] =>
     kills.recordHour && {
       label: t("wrapped.story.killRecords.recordHour", {
         date: formatDayMonth(localDateOfInstant(kills.recordHour.start)),
-        time: formatTime(kills.recordHour.start),
+        time: formatStatisticsHour(kills.recordHour.start),
       }),
       value: formatWrappedCount(kills.recordHour.kills),
     },

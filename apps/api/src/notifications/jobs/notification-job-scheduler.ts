@@ -74,6 +74,29 @@ export const notificationJobIdempotencyKey = (options: NotificationJobInput) =>
         options.sourceEventId ?? crypto.randomUUID(),
       ].join(":");
 
+export const recreateCanceledNotificationJob = (
+  database: ApiDatabaseValue,
+  canceledJobId: string,
+  values: typeof notificationJobTable.$inferInsert,
+) =>
+  database.transaction((transaction) =>
+    Effect.gen(function* () {
+      yield* transaction
+        .update(notificationJobTable)
+        .set({
+          idempotencyKey: `${values.idempotencyKey}:canceled:${crypto.randomUUID()}`,
+        })
+        .where(eq(notificationJobTable.id, canceledJobId));
+
+      const created = yield* transaction
+        .insert(notificationJobTable)
+        .values(values)
+        .returning();
+
+      return created[0] ?? null;
+    }),
+  );
+
 export const makeNotificationJobScheduler = (
   database: ApiDatabaseValue,
   queue: NotificationQueue,
@@ -237,31 +260,17 @@ export const makeNotificationJobScheduler = (
       return null;
     }
 
-    return yield* database
-      .transaction((transaction) =>
-        Effect.gen(function* () {
-          yield* transaction
-            .update(notificationJobTable)
-            .set({
-              idempotencyKey: `${idempotencyKey}:canceled:${crypto.randomUUID()}`,
-            })
-            .where(eq(notificationJobTable.id, existing.id));
-
-          const created = yield* transaction
-            .insert(notificationJobTable)
-            .values(values)
-            .returning();
-
-          return created[0] ?? null;
-        }),
-      )
-      .pipe(
-        Effect.mapError(failure("notifications.scheduler.recreateCanceled")),
-        withAdapterSpan(
-          "notifications.scheduler.create.transaction",
-          "notifications.drizzle",
-        ),
-      );
+    return yield* recreateCanceledNotificationJob(
+      database,
+      existing.id,
+      values,
+    ).pipe(
+      Effect.mapError(failure("notifications.scheduler.recreateCanceled")),
+      withAdapterSpan(
+        "notifications.scheduler.create.transaction",
+        "notifications.drizzle",
+      ),
+    );
   });
 
   const enqueue = Effect.fn("notifications.scheduler.enqueue")(

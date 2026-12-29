@@ -1,3 +1,4 @@
+import { readReadyRoomCache } from "@/features/party-finder/hooks/use-ready-rooms";
 import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
@@ -6,7 +7,6 @@ import { configureApiClients } from "@lootlog/client/transport";
 import { setTestRuntimeGame } from "@/test/test-runtime-window";
 import {
   createReadyRoomParticipant,
-  readSeededReadyRoomCache,
   readyRoomOrganizerFixture,
   seedReadyRoomCache,
 } from "@/features/party-finder/ready-room-fixtures";
@@ -119,7 +119,7 @@ it("shows and cancels an owned gathering after switching character and world wit
   );
   expect(await request.json()).toEqual({ expectedRevision: 1 });
   await waitFor(() =>
-    expect(readSeededReadyRoomCache(client).projections).toEqual({}),
+    expect(readReadyRoomCache(client).projections).toEqual({}),
   );
   client.clear();
 });

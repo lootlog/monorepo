@@ -35,7 +35,6 @@ export const buildReplayRenderLabels = (t: TFunction): ReplayRenderLabels => ({
     lastHeal: t("battlePanel.single.chart.legendary.lastHeal"),
     puncture: t("battlePanel.single.chart.legendary.puncture"),
     retaliation: t("battlePanel.single.chart.legendary.retaliation"),
-    unknown: t("battlePanel.single.chart.legendary.unknown"),
     veryCrit: t("battlePanel.single.chart.legendary.veryCrit"),
   },
 });

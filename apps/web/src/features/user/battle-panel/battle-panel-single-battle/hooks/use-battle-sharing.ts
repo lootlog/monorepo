@@ -8,7 +8,7 @@ import { useClipboardCopy } from "@lootlog/ui/hooks/use-clipboard-copy";
 import { toast } from "@lootlog/ui/lib/toast";
 import { useTranslation } from "react-i18next";
 
-const composeBattleUrl = (battleId: string) => {
+export const composeBattleUrl = (battleId: string) => {
   return `${BATTLELOG_PUBLIC_URL}/battles/${battleId}`;
 };
 
@@ -26,19 +26,15 @@ export const useBattleSharing = () => {
   const { t } = useTranslation();
 
   const handleCopy = async (url: string) => {
-    try {
-      if (!(await copy(url))) {
-        toast.error(t("battlePanel.toasts.linkCopyError"));
-
-        return;
-      }
-
-      toast.success(t("battlePanel.toasts.linkCopied"), {
-        duration: 3000,
-      });
-    } catch {
+    if (!(await copy(url))) {
       toast.error(t("battlePanel.toasts.linkCopyError"));
+
+      return;
     }
+
+    toast.success(t("battlePanel.toasts.linkCopied"), {
+      duration: 3000,
+    });
   };
 
   const runAction = async (

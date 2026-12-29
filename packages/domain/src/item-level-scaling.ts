@@ -1,4 +1,6 @@
 import { minBy, range } from "es-toolkit";
+import { ABSORB_FACTOR, ARMOR_FACTOR } from "./item-creation-factors.js";
+import { canonicalProfessions } from "./profession.js";
 import {
   itemStatValue,
   type ItemStatEntry,
@@ -181,43 +183,6 @@ export type ScalableItem = {
 
 const ARMOR_PIECES = new Set(["ARMOR", "HELMET", "GLOVES", "BOOTS", "SHIELD"]);
 
-const ARMOR_FACTOR = new Map(
-  Object.entries({
-    b: 0.1125,
-    w: 0.135,
-    p: 0.125,
-    m: 0.0625,
-    t: 0.0875,
-    h: 0.1,
-    bw: 0.12375,
-    bp: 0.11875,
-    bt: 0.1,
-    bh: 0.10625,
-    pw: 0.13,
-    mp: 0.09375,
-    pt: 0.115,
-    mt: 0.075,
-    ht: 0.09375,
-    bpw: 0.12,
-    bhw: 0.11625,
-    bht: 0.1,
-    mpt: 0.09375,
-    bhpw: 0.12,
-    bhmptw: 0.1125,
-  }),
-);
-
-const ABSORB_FACTOR = new Map(
-  Object.entries({
-    m: 0.375,
-    t: 0.25,
-    mp: 0.1875,
-    pt: 0.075,
-    mt: 0.3125,
-    mpt: 0.21,
-  }),
-);
-
 const DEFENSE_STATS = new Map(
   Object.entries({
     ac: { scale: 8, factors: ARMOR_FACTOR, perBonus: 0.15 },
@@ -239,13 +204,14 @@ export const defenseScale = (
 
   if (!defense) return undefined;
 
-  const professions = [...(itemStatValue(item.stat, "reqp") ?? "bhmptw")]
-    .sort()
-    .join("");
+  const professions = canonicalProfessions(
+    itemStatValue(item.stat, "reqp") ?? "bhmptw",
+  );
 
-  const factor = ARMOR_PIECES.has(item.type ?? "")
-    ? (defense.factors.get(professions) ?? 0)
-    : 0;
+  const factor =
+    professions !== "" && ARMOR_PIECES.has(item.type ?? "")
+      ? (defense.factors.get(professions) ?? 0)
+      : 0;
 
   const classPower = itemClassPower(item.type);
   const rarity = itemRarityFactor(item.rarity);

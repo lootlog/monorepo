@@ -33,8 +33,6 @@ export type MargonemCharacter = {
   world?: string;
 };
 
-type RawCharacterData = Record<string, unknown>;
-
 const toStringOrNull = (value: unknown) => {
   if (typeof value === "string") {
     return value;
@@ -45,48 +43,6 @@ const toStringOrNull = (value: unknown) => {
   }
 
   return null;
-};
-
-const findValueByAliases = (
-  characterData: RawCharacterData,
-  aliases: string[],
-) => {
-  for (const alias of aliases) {
-    const directValue = characterData[alias];
-
-    if (directValue !== undefined) {
-      return directValue;
-    }
-  }
-
-  const loweredAliases = new Set(aliases.map((alias) => alias.toLowerCase()));
-
-  for (const [key, value] of Object.entries(characterData)) {
-    if (loweredAliases.has(key.toLowerCase())) {
-      return value;
-    }
-  }
-
-  return undefined;
-};
-
-const unwrapCharacterData = (characterData: RawCharacterData) => {
-  const nestedCharacterCandidates = [
-    characterData.character,
-    characterData.char,
-    characterData.hero,
-    characterData.data,
-    characterData.d,
-    characterData.value,
-  ];
-
-  for (const nestedCharacterCandidate of nestedCharacterCandidates) {
-    if (isPlainObject(nestedCharacterCandidate)) {
-      return nestedCharacterCandidate;
-    }
-  }
-
-  return characterData;
 };
 
 const normalizeCharacter = (character: unknown): MargonemCharacter | null => {
@@ -112,43 +68,17 @@ const normalizeCharacter = (character: unknown): MargonemCharacter | null => {
     return null;
   }
 
-  const characterData = unwrapCharacterData(character);
+  const normalizedId = toNumberOrNull(character.id);
 
-  const normalizedId = toNumberOrNull(
-    findValueByAliases(characterData, ["id", "charId", "characterId"]),
-  );
+  const normalizedIcon = toStringOrNull(character.icon);
 
-  const normalizedIcon = toStringOrNull(
-    findValueByAliases(characterData, [
-      "icon",
-      "image",
-      "imageUrl",
-      "iconUrl",
-      "avatar",
-    ]),
-  );
+  const normalizedLevel = toNumberOrNull(character.lvl);
 
-  const normalizedLevel = toNumberOrNull(
-    findValueByAliases(characterData, ["lvl", "level"]),
-  );
+  const normalizedNick = toStringOrNull(character.nick);
 
-  const normalizedNick = toStringOrNull(
-    findValueByAliases(characterData, ["nick", "nickname", "name"]),
-  );
+  const normalizedProfession = toStringOrNull(character.prof);
 
-  const normalizedProfession = toStringOrNull(
-    findValueByAliases(characterData, ["prof", "profession", "class"]),
-  );
-
-  const normalizedWorld = toStringOrNull(
-    findValueByAliases(characterData, [
-      "world",
-      "server",
-      "worldName",
-      "worldname",
-      "serverName",
-    ]),
-  );
+  const normalizedWorld = toStringOrNull(character.world);
 
   if (
     normalizedId === null ||
@@ -161,22 +91,16 @@ const normalizeCharacter = (character: unknown): MargonemCharacter | null => {
     return null;
   }
 
-  const normalizedClan = toNumberOrNull(
-    findValueByAliases(characterData, ["clan", "clanId"]),
-  );
+  const normalizedClan = toNumberOrNull(character.clan);
 
-  const normalizedClanRank = toNumberOrNull(
-    findValueByAliases(characterData, ["clan_rank", "clanRank"]),
-  );
+  const normalizedClanRank = toNumberOrNull(character.clan_rank);
 
-  const normalizedLast = toNumberOrNull(
-    findValueByAliases(characterData, ["last", "lastSeen", "lastLogin"]),
-  );
-
-  const rawGender = findValueByAliases(characterData, ["gender", "sex"]);
+  const normalizedLast = toNumberOrNull(character.last);
 
   const normalizedGender =
-    rawGender === "m" || rawGender === "f" ? rawGender : undefined;
+    character.gender === "m" || character.gender === "f"
+      ? character.gender
+      : undefined;
 
   return {
     clan: normalizedClan ?? undefined,
@@ -394,18 +318,14 @@ const readMargonemCharacterListCache = ({
     getLocalStorageItem(MARGONEM_LOCAL_STORAGE_KEY),
   );
 
-  const accountIdKey = String(accountId);
-
   const charlist =
     isPlainObject(parsed) && isPlainObject(parsed.charlist)
       ? parsed.charlist
       : null;
 
-  const rawCachedCharacters = accountId
-    ? (charlist?.[accountIdKey] ?? null)
-    : null;
-
-  const cached = accountId ? normalizeCharacterList(rawCachedCharacters) : [];
+  const cached = accountId
+    ? normalizeCharacterList(charlist?.[String(accountId)])
+    : [];
 
   return filterCharactersByWorld(cached, world);
 };

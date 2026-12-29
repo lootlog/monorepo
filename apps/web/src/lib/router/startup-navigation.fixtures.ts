@@ -1,7 +1,7 @@
 import { Capability } from "@lootlog/schema/permissions";
 import { authFetch } from "./startup-navigation.fetch.fixtures";
 import type { RouterContext } from "@/App";
-import type { SessionData } from "@/hooks/auth/use-session";
+import { createTestSession } from "@/lib/testing/session";
 import { handleWebApiError } from "@/lib/configure-api-clients";
 import { loadOrganizationRoute } from "@/lib/router/organization-loader";
 import { useAuthRecoveryStore } from "@/store/auth-recovery.store";
@@ -26,33 +26,13 @@ import { Route as SigninRoute } from "../../routes/signin";
 
 beforeEach(() => {
   localStorage.clear();
-  useAuthRecoveryStore.getState().clearFailure();
+  useAuthRecoveryStore.setState({ failure: null });
 });
 
 afterEach(() => {
   onlineManager.setOnline(true);
   vi.restoreAllMocks();
   vi.unstubAllGlobals();
-});
-
-const sessionFor = (userId: string): SessionData => ({
-  user: {
-    id: userId,
-    discordId: `discord-${userId}`,
-    name: "Member",
-    email: `${userId}@example.test`,
-    emailVerified: true,
-    createdAt: new Date(0),
-    updatedAt: new Date(0),
-  },
-  session: {
-    id: `session-${userId}`,
-    userId,
-    token: "fixture-token",
-    expiresAt: new Date("2099-01-01"),
-    createdAt: new Date(0),
-    updatedAt: new Date(0),
-  },
 });
 
 export const guildFor = (id: string): GuildResponseDto => ({
@@ -109,7 +89,7 @@ export const createNavigation = ({
     const path = new URL(input instanceof Request ? input.url : input).pathname;
 
     if (path === "/idp/get-session") {
-      return Response.json(sessionFor(userId));
+      return Response.json(createTestSession(userId));
     }
 
     const customized = organizationResponse?.(path);

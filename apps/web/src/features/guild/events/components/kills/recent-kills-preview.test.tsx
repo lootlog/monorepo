@@ -57,29 +57,13 @@ const recentKillsResponse = () =>
   );
 
 describe("RecentKillsPreview", () => {
-  it("starts on all heroes and keeps the fetched history and header destination on the selected tab", async () => {
+  it("fetches the kills of the given hero and links to their history", async () => {
     const requests: string[] = [];
     renderPreview(
       <RecentKillsPreview
         guildId="guild-1"
         eventId="event-1"
-        heroNpcs={[
-          {
-            id: "hero-1",
-            npcIcon: null,
-            npcId: null,
-            npcLvl: null,
-            npcName: "Zorin",
-          },
-          {
-            id: "hero-2",
-            npcIcon: null,
-            npcId: null,
-            npcLvl: null,
-            npcName: "Maddok",
-          },
-        ]}
-        showHeroTabs
+        heroId="hero-2"
       />,
       (input) => {
         requests.push(input instanceof Request ? input.url : String(input));
@@ -87,13 +71,6 @@ describe("RecentKillsPreview", () => {
         return recentKillsResponse();
       },
     );
-    expect(
-      (
-        await screen.findByRole("link", { name: "events.kills.viewAll" })
-      ).getAttribute("href"),
-    ).toBe("/guild-1/events/event-1/kills");
-    expect(requests[requests.length - 1]).not.toContain("heroId");
-    fireEvent.click(screen.getByRole("tab", { name: "Maddok" }));
     await waitFor(() =>
       expect(requests[requests.length - 1]).toContain(
         "/kill-history?limit=5&heroId=hero-2",
@@ -104,12 +81,6 @@ describe("RecentKillsPreview", () => {
         await screen.findByRole("link", { name: "events.kills.viewAll" })
       ).getAttribute("href"),
     ).toContain("/heroes/hero-2/kills");
-    fireEvent.click(screen.getByRole("tab", { name: "events.heroTabs.all" }));
-    expect(
-      (
-        await screen.findByRole("link", { name: "events.kills.viewAll" })
-      ).getAttribute("href"),
-    ).toBe("/guild-1/events/event-1/kills");
   });
 
   it("keeps recent kills visible and recovers from a failed refresh", async () => {

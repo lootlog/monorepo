@@ -90,15 +90,8 @@ export const organizationContextLookup = Layer.unwrap(
   }),
 ).pipe(Layer.provide(membersData));
 
-type AccountOrganizationOperationsValue = AccountOrganizationData["Service"];
-
-export class AccountOrganizationOperations extends Context.Service<
-  AccountOrganizationOperations,
-  AccountOrganizationOperationsValue
->()("@lootlog/api/http-api/AccountOrganizationOperations") {}
-
-export const accountOrganizationOperationsLive = Layer.effect(
-  AccountOrganizationOperations,
+export const accountOrganizationData = Layer.effect(
+  AccountOrganizationData,
   Effect.gen(function* () {
     const { discord, refresh, removal } = yield* MemberServices;
     const discordSync = yield* GuildDiscordSync;
@@ -166,7 +159,7 @@ export const accountOrganizationOperationsLive = Layer.effect(
       config.environment,
     );
 
-    return AccountOrganizationOperations.of({
+    return AccountOrganizationData.of({
       deleteAccount,
       ...discordSync,
       getManageableUserGuilds,
@@ -176,13 +169,6 @@ export const accountOrganizationOperationsLive = Layer.effect(
     });
   }),
 ).pipe(Layer.provide(SettingsDocumentsRepository.layerDatabase));
-
-export const accountOrganizationData = Layer.effect(
-  AccountOrganizationData,
-  Effect.map(AccountOrganizationOperations, (operations) =>
-    AccountOrganizationData.of(operations),
-  ),
-);
 
 export const internalGuildsData = Layer.unwrap(
   Effect.map(ApiRedis, (redis) =>

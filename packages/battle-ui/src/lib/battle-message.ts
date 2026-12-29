@@ -220,6 +220,16 @@ const withSecondValue =
     }
   };
 
+const firstWithValue =
+  (key: string): Handler =>
+  ({ value }, { say, first }) =>
+    say(1, key, { "%name%": first.name, "%val%": value });
+
+const secondNamed =
+  (key: string): Handler =>
+  (_action, { say, second }) =>
+    say(1, key, { "%name%": second.name });
+
 const crush =
   (color: BattleMessageColor): Handler =>
   ({ value }, { say }) => {
@@ -469,17 +479,6 @@ const healAll: Handler = ({ name, part0, part1, isMultiple }, { say }) => {
     });
   } else {
     say(1, "msg_healall_per %name% %val%", { "%name%": name, "%val%": part0 });
-  }
-};
-
-const vampTime: Handler = ({ part0, part1, isMultiple }, { say }) => {
-  if (isMultiple) {
-    say(1, "eng_game_only_val_vamp_time %val% %val2%", {
-      "%val%": part0,
-      "%val2%": part1,
-    });
-  } else {
-    say(1, "eng_game_only_val_vamp_time %val%", { "%val%": part0 });
   }
 };
 
@@ -829,11 +828,7 @@ const HANDLERS = new Map<string, Handler>([
   ["physical", namedValue("msg_physical %name% %val%")],
   [
     "poison_lowdmg_per-enemies",
-    ({ value }, { say, first }) =>
-      say(1, "msg_poison_lowdmg_per-enemies %val%", {
-        "%name%": first.name,
-        "%val%": value,
-      }),
+    firstWithValue("msg_poison_lowdmg_per-enemies %val%"),
   ],
   ["doubleshoot", named("msg_doubleshoot %name%")],
   ["thunder", named("msg_thunder %name%")],
@@ -1026,7 +1021,13 @@ const HANDLERS = new Map<string, Handler>([
         "%name%": name.replace(/\(.+?\)/, ""),
       }),
   ],
-  ["vamp_time", vampTime],
+  [
+    "vamp_time",
+    withSecondValue(
+      "eng_game_only_val_vamp_time %val%",
+      "eng_game_only_val_vamp_time %val% %val2%",
+    ),
+  ],
   [
     "+spell-taken_dmg",
     ({ value }, { say }) =>
@@ -1034,61 +1035,29 @@ const HANDLERS = new Map<string, Handler>([
   ],
   [
     "+spell-vamp_time",
-    (_action, { say, second }) =>
-      say(1, "eng_game_only_nick_+spell-vamp_time %name%", {
-        "%name%": second.name,
-      }),
+    secondNamed("eng_game_only_nick_+spell-vamp_time %name%"),
   ],
-  [
-    "distortion",
-    (_action, { say, second }) =>
-      say(1, "eng_game_only_nick_distortion %name%", { "%name%": second.name }),
-  ],
-  [
-    "stinkbomb_crit",
-    (_action, { say, second }) =>
-      say(1, "eng_game_only_nick_stinkbomb_crit %name%", {
-        "%name%": second.name,
-      }),
-  ],
+  ["distortion", secondNamed("eng_game_only_nick_distortion %name%")],
+  ["stinkbomb_crit", secondNamed("eng_game_only_nick_stinkbomb_crit %name%")],
   [
     "stinkbomb_pierce",
-    (_action, { say, second }) =>
-      say(1, "eng_game_only_nick_stinkbomb_pierce %name%", {
-        "%name%": second.name,
-      }),
+    secondNamed("eng_game_only_nick_stinkbomb_pierce %name%"),
   ],
   [
     "heal_per-allies",
-    ({ value }, { say, first }) =>
-      say(1, "eng_game_nick_and_value_heal_per-allies %name% %val%", {
-        "%name%": first.name,
-        "%val%": value,
-      }),
+    firstWithValue("eng_game_nick_and_value_heal_per-allies %name% %val%"),
   ],
   [
     "heal_per-enemies",
-    ({ value }, { say, first }) =>
-      say(1, "eng_game_nick_and_value_heal_per-enemies %name% %val%", {
-        "%name%": first.name,
-        "%val%": value,
-      }),
+    firstWithValue("eng_game_nick_and_value_heal_per-enemies %name% %val%"),
   ],
   [
     "hp_per-allies",
-    ({ value }, { say, first }) =>
-      say(1, "eng_game_nick_and_value_hp_per-allies %name% %val%", {
-        "%name%": first.name,
-        "%val%": value,
-      }),
+    firstWithValue("eng_game_nick_and_value_hp_per-allies %name% %val%"),
   ],
   [
     "hp_per-enemies",
-    ({ value }, { say, first }) =>
-      say(1, "eng_game_nick_and_value_hp_per-enemies %name% %val%", {
-        "%name%": first.name,
-        "%val%": value,
-      }),
+    firstWithValue("eng_game_nick_and_value_hp_per-enemies %name% %val%"),
   ],
   [
     "dmg-target_physical",

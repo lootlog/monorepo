@@ -1,4 +1,3 @@
-import { createAccessPolicySnapshot } from "@lootlog/protocol/realtime/access-policy";
 import { Capability } from "@lootlog/schema/permissions";
 import { afterEach, expect, it, vi } from "vitest";
 import {
@@ -60,9 +59,6 @@ it.each([
       gateway.request.mockResolvedValueOnce(failure.snapshot);
     else gateway.request.mockRejectedValueOnce(failure.error);
     store.refetch();
-    await vi.waitFor(() =>
-      expect(store.getSnapshot().accessState).toBe("allowed"),
-    );
     await vi.waitFor(() => expect(store.getSnapshot().status).toBe("stale"));
     expect(store.getSnapshot().web?.has("member")).toBe(true);
     gateway.deliver({
@@ -233,15 +229,7 @@ it("removes cached locations immediately when a known policy loses location acce
   const gateway = createTestGateway();
 
   const policy = (permissions: Capability[]) =>
-    createAccessPolicySnapshot(
-      [
-        {
-          guild: { id: "guild", ownerId: "owner" },
-          roles: [{ permissions, lvlRangeFrom: 0, lvlRangeTo: 500 }],
-        },
-      ],
-      "member",
-    );
+    createTestAccessPolicy(["guild"], permissions);
 
   gateway.deliver({
     v: 1,

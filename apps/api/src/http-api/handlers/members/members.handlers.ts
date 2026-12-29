@@ -9,10 +9,7 @@ import {
 } from "#src/members/members-data";
 import { AccessRequirement } from "@lootlog/domain/access-policy";
 
-import {
-  pathString,
-  statusCodeResponse,
-} from "#src/shared/http/handler-response";
+import { statusCodeResponse } from "#src/shared/http/handler-response";
 import { TaggedError as TaggedErrorClass } from "effect/Schema";
 import { Context, Effect, Schema } from "effect";
 import { HttpApiBuilder } from "effect/http-api";
@@ -177,25 +174,19 @@ export const MembersHandlers = HttpApiBuilder.group(
       )
       .handle("refreshMember", ({ params }) =>
         toMembersHttpResponse(
-          Effect.flatMap(pathString(params.guildId, "guildId"), (guildId) =>
-            refreshGuildMember(guildId, params.discordId),
-          ),
+          refreshGuildMember(params.guildId, params.discordId),
         ),
       )
       .handle("deactivateMember", ({ params }) =>
         toMembersHttpResponse(
-          Effect.flatMap(pathString(params.guildId, "guildId"), (guildId) =>
-            deactivateGuildMember(guildId, params.discordId),
-          ),
+          deactivateGuildMember(params.guildId, params.discordId),
         ),
       )
       .handle("getMemberLootlogConfigSummary", ({ params }) =>
         toMembersHttpResponse(
           Effect.gen(function* () {
-            const guildId = yield* pathString(params.guildId, "guildId");
-
             const access = yield* requireGuild(
-              guildId,
+              params.guildId,
               AccessRequirement.ADMINISTER,
             );
 
@@ -210,14 +201,12 @@ export const MembersHandlers = HttpApiBuilder.group(
       .handle("getGuildMembers", ({ params, query }) =>
         toMembersHttpResponse(
           Effect.gen(function* () {
-            const guildId = yield* pathString(params.guildId, "guildId");
-
-            const access = yield* requireGuild(guildId, [
+            const access = yield* requireGuild(params.guildId, [
               Capability.LOOTLOG_ACCESS,
             ]);
 
             if (query.includeInactive === true) {
-              yield* requireGuild(guildId, AccessRequirement.ADMINISTER);
+              yield* requireGuild(params.guildId, AccessRequirement.ADMINISTER);
             }
 
             const value = yield* readData((service) =>
@@ -234,9 +223,7 @@ export const MembersHandlers = HttpApiBuilder.group(
       .handle("getGuildMemberReferences", ({ params, query }) =>
         toMembersHttpResponse(
           Effect.gen(function* () {
-            const guildId = yield* pathString(params.guildId, "guildId");
-
-            const access = yield* requireGuild(guildId, [
+            const access = yield* requireGuild(params.guildId, [
               Capability.LOOTLOG_ACCESS,
             ]);
 
@@ -254,9 +241,7 @@ export const MembersHandlers = HttpApiBuilder.group(
       .handle("getGuildMembersSummary", ({ params }) =>
         toMembersHttpResponse(
           Effect.gen(function* () {
-            const guildId = yield* pathString(params.guildId, "guildId");
-
-            const access = yield* requireGuild(guildId, [
+            const access = yield* requireGuild(params.guildId, [
               Capability.LOOTLOG_ACCESS,
             ]);
 
@@ -271,10 +256,8 @@ export const MembersHandlers = HttpApiBuilder.group(
       .handle("refreshAllMembers", ({ params }) =>
         toMembersHttpResponse(
           Effect.gen(function* () {
-            const guildId = yield* pathString(params.guildId, "guildId");
-
             const access = yield* requireGuild(
-              guildId,
+              params.guildId,
               AccessRequirement.ADMINISTER,
             );
 
@@ -289,10 +272,8 @@ export const MembersHandlers = HttpApiBuilder.group(
       .handle("getLatestRefreshJob", ({ params }) =>
         toMembersHttpResponse(
           Effect.gen(function* () {
-            const guildId = yield* pathString(params.guildId, "guildId");
-
             const access = yield* requireGuild(
-              guildId,
+              params.guildId,
               AccessRequirement.ADMINISTER,
             );
 
@@ -310,10 +291,8 @@ export const MembersHandlers = HttpApiBuilder.group(
       .handle("getRefreshJobStatus", ({ params }) =>
         toMembersHttpResponse(
           Effect.gen(function* () {
-            const guildId = yield* pathString(params.guildId, "guildId");
-
             const access = yield* requireGuild(
-              guildId,
+              params.guildId,
               AccessRequirement.ADMINISTER,
             );
 

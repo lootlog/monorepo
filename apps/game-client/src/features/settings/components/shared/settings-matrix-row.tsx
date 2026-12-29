@@ -14,7 +14,6 @@ type SettingsMatrixRowProps = {
   title: ReactNode;
   cells: readonly ReactNode[];
   dimmed?: boolean;
-  className?: string;
 };
 
 const forwardCellClick = (event: MouseEvent<HTMLTableCellElement>) => {
@@ -44,17 +43,13 @@ export const SettingsMatrixRow: FC<SettingsMatrixRowProps> = ({
   title,
   cells,
   dimmed = false,
-  className,
 }) => {
   const hoveredColumn = useContext(SettingsMatrixHoveredColumnContext);
 
   return (
     <tr
       data-dimmed={dimmed ? "true" : undefined}
-      className={cn(
-        "ll:border-0 ll:border-b ll:border-solid ll:border-separator-subtle ll:transition-colors ll:last:border-b-0 ll:hover:bg-white/5",
-        className,
-      )}
+      className="ll:border-0 ll:border-b ll:border-solid ll:border-separator-subtle ll:transition-colors ll:last:border-b-0 ll:hover:bg-white/5"
     >
       <th
         scope="row"

@@ -41,7 +41,7 @@ export const Route = createFileRoute("/_authenticated/$guildId/notifications/")(
               guildId: params.guildId,
             }),
           ),
-        ]).catch(() => undefined);
+        ]);
 
         return null;
       }),

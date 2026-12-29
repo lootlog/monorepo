@@ -5,28 +5,18 @@ import { cn } from "cn";
 import { usePrefersReducedMotion } from "@lootlog/ui/hooks/use-prefers-reduced-motion";
 import { EASE_EMPHASIZED, MOTION_DURATION } from "@/lib/motion";
 
-type CollapseAxis = "vertical" | "horizontal";
+const COLLAPSED = { gridTemplateRows: "0fr", opacity: 0 };
 
-const collapsedTrack = {
-  vertical: { gridTemplateRows: "0fr", opacity: 0 },
-  horizontal: { gridTemplateColumns: "0fr", opacity: 0 },
-} as const;
-
-const expandedTrack = {
-  vertical: { gridTemplateRows: "1fr", opacity: 1 },
-  horizontal: { gridTemplateColumns: "1fr", opacity: 1 },
-} as const;
+const EXPANDED = { gridTemplateRows: "1fr", opacity: 1 };
 
 interface CollapsePresenceProps {
   open: boolean;
-  axis?: CollapseAxis;
   className?: string;
   children: ReactNode;
 }
 
 export const CollapsePresence = ({
   open,
-  axis = "vertical",
   className,
   children,
 }: CollapsePresenceProps) => {
@@ -36,9 +26,9 @@ export const CollapsePresence = ({
     <AnimatePresence initial={false}>
       {open && (
         <m.div
-          initial={collapsedTrack[axis]}
-          animate={expandedTrack[axis]}
-          exit={collapsedTrack[axis]}
+          initial={COLLAPSED}
+          animate={EXPANDED}
+          exit={COLLAPSED}
           transition={
             prefersReducedMotion
               ? { duration: 0 }

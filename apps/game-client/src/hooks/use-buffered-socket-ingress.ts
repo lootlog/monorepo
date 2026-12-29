@@ -22,7 +22,6 @@ type BufferedSocketIngressBaseOptions<Event extends AppSocketEvent> = {
   isReady: boolean;
   event: Event;
   onProcessBatch: (payloads: readonly AppSocketEvents[Event][]) => void;
-  maxPendingItems?: number;
   isPayloadAllowed?: (payload: AppSocketEvents[Event]) => boolean;
 };
 
@@ -31,7 +30,6 @@ type BufferedSocketIngressWithoutCancel = {
   onCancel?: undefined;
   getPayloadId?: undefined;
   getCancelId?: undefined;
-  maxPendingCancels?: undefined;
 };
 
 type BufferedSocketIngressWithCancel<
@@ -42,7 +40,6 @@ type BufferedSocketIngressWithCancel<
   onCancel: (payload: AppSocketEvents[CancelEvent]) => void;
   getPayloadId: (payload: AppSocketEvents[Event]) => string;
   getCancelId: (payload: AppSocketEvents[CancelEvent]) => string;
-  maxPendingCancels?: number;
 };
 
 type UseBufferedSocketIngressOptions<
@@ -54,9 +51,9 @@ type UseBufferedSocketIngressOptions<
     | BufferedSocketIngressWithCancel<Event, CancelEvent>
   );
 
-const DEFAULT_MAX_PENDING_ITEMS = 100;
+const MAX_PENDING_ITEMS = 100;
 
-const DEFAULT_MAX_PENDING_CANCELS = 100;
+const MAX_PENDING_CANCELS = 100;
 
 export const useBufferedSocketIngress = <
   Event extends AppSocketEvent,
@@ -68,7 +65,6 @@ export const useBufferedSocketIngress = <
   isReady,
   event,
   onProcessBatch,
-  maxPendingItems = DEFAULT_MAX_PENDING_ITEMS,
   isPayloadAllowed,
   ...cancelOptions
 }: UseBufferedSocketIngressOptions<Event, CancelEvent>) => {
@@ -171,7 +167,7 @@ export const useBufferedSocketIngress = <
     listenerGenerationRef.current = listenerGeneration;
 
     const handleEvent = (payload: TPayload) => {
-      if (pendingItemsRef.current.length >= maxPendingItems) {
+      if (pendingItemsRef.current.length >= MAX_PENDING_ITEMS) {
         pendingItemsRef.current.shift();
       }
 
@@ -203,7 +199,7 @@ export const useBufferedSocketIngress = <
         flushScheduledRef.current = false;
       }
     };
-  }, [connected, event, maxPendingItems, socket]);
+  }, [connected, event, socket]);
 
   // oxlint-disable-next-line lootlog/no-unreasoned-state-sync -- gateway socket listener for cancel events that drops matching payloads
   useEffect(() => {
@@ -215,9 +211,6 @@ export const useBufferedSocketIngress = <
     ) {
       return;
     }
-
-    const maxPendingCancels =
-      cancelOptions.maxPendingCancels ?? DEFAULT_MAX_PENDING_CANCELS;
 
     const handleCancelEvent = (payload: TCancelPayload) => {
       const {
@@ -234,7 +227,7 @@ export const useBufferedSocketIngress = <
       const cancelId = getCancelId(payload);
 
       if (!ready) {
-        if (pendingCancelIdsRef.current.size >= maxPendingCancels) {
+        if (pendingCancelIdsRef.current.size >= MAX_PENDING_CANCELS) {
           const oldestPendingCancelId = pendingCancelIdsRef.current
             .values()
             .next().value;
@@ -264,13 +257,7 @@ export const useBufferedSocketIngress = <
     return () => {
       socket.off(cancelOptions.cancelEvent, handleCancelEvent);
     };
-  }, [
-    cancelOptions.cancelEvent,
-    cancelOptions.maxPendingCancels,
-    cancelOptions.onCancel,
-    connected,
-    socket,
-  ]);
+  }, [cancelOptions.cancelEvent, cancelOptions.onCancel, connected, socket]);
 
   // oxlint-disable-next-line lootlog/no-unreasoned-state-sync -- flushes the buffered payloads once the consumer becomes ready
   useEffect(() => {

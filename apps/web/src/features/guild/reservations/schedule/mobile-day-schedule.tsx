@@ -1,3 +1,4 @@
+import { getDayLaneStyle } from "./week-schedule-layout";
 import { ScrollArea } from "@lootlog/ui/components/scroll-area";
 import { cn } from "cn";
 import type { ReactNode } from "react";
@@ -228,64 +229,52 @@ export function MobileDaySchedule({
                   />
                 )}
 
-                {daySegments.map((segment) => {
-                  const laneFraction = segment.lane / segment.laneCount;
+                {daySegments.map((segment) => (
+                  <ReservationBlock
+                    key={segment.id}
+                    segment={segment}
+                    onSelect={() => {
+                      if (suppressClickRef.current) {
+                        suppressClickRef.current = false;
 
-                  return (
-                    <ReservationBlock
-                      key={segment.id}
-                      segment={segment}
-                      onSelect={() => {
-                        if (suppressClickRef.current) {
-                          suppressClickRef.current = false;
-
-                          return;
-                        }
-
-                        onReservationSelect(segment.reservation.id);
-                      }}
-                      onCancel={
-                        segment.reservation.canCancel && onReservationCancel
-                          ? () => onReservationCancel(segment.reservation.id)
-                          : undefined
+                        return;
                       }
-                      cancelDisabled={
-                        cancellingReservationId !== null &&
-                        cancellingReservationId !== undefined
-                      }
-                      isCancelPending={
-                        cancellingReservationId === segment.reservation.id
-                      }
-                      onContextMenuOpenChange={(open) => {
-                        contextMenuOpenRef.current = open;
 
-                        if (open) resetSwipe();
-                      }}
-                      onContextMenuOutsidePress={(event) => {
-                        const grid = gridRef.current;
+                      onReservationSelect(segment.reservation.id);
+                    }}
+                    onCancel={
+                      segment.reservation.canCancel && onReservationCancel
+                        ? () => onReservationCancel(segment.reservation.id)
+                        : undefined
+                    }
+                    cancelDisabled={
+                      cancellingReservationId !== null &&
+                      cancellingReservationId !== undefined
+                    }
+                    isCancelPending={
+                      cancellingReservationId === segment.reservation.id
+                    }
+                    onContextMenuOpenChange={(open) => {
+                      contextMenuOpenRef.current = open;
 
-                        if (!grid || !isEventInsideElement(event, grid)) return;
-                        suppressClickRef.current = true;
-                        touchSessionRef.current = null;
-                        updateSelection(null);
-                        resetSwipe();
-                      }}
-                      className={cn(
-                        "absolute z-10",
-                        segment.laneCount > 1 && "px-1",
-                      )}
-                      style={{
-                        left: `calc(${laneFraction * 100}% + ${LABEL_COLUMN_WIDTH * (1 - laneFraction)}px + 1px)`,
-                        width: `calc(${100 / segment.laneCount}% - ${LABEL_COLUMN_WIDTH / segment.laneCount + 2}px)`,
-                        top: segment.startHour * MIN_ROW_HEIGHT + 1,
-                        height: Math.max(
-                          24,
-                          segment.durationHours * MIN_ROW_HEIGHT - 2,
-                        ),
-                      }}
-                    />
-                  );
-                })}
+                      if (open) resetSwipe();
+                    }}
+                    onContextMenuOutsidePress={(event) => {
+                      const grid = gridRef.current;
+
+                      if (!grid || !isEventInsideElement(event, grid)) return;
+                      suppressClickRef.current = true;
+                      touchSessionRef.current = null;
+                      updateSelection(null);
+                      resetSwipe();
+                    }}
+                    className={cn(
+                      "absolute z-10",
+                      segment.laneCount > 1 && "px-1",
+                    )}
+                    style={getDayLaneStyle(segment)}
+                  />
+                ))}
               </div>
             </div>
             {isDaySwipeEnabled && (

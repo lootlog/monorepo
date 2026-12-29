@@ -361,7 +361,9 @@ export const AirTagSubscriptionAck = Schema.Union([
   }),
 ]);
 
-const AirTagObservationAck = Schema.Union([
+export type AirTagSubscriptionAck = typeof AirTagSubscriptionAck.Type;
+
+export const AirTagObservationAck = Schema.Union([
   Schema.Struct({
     status: Schema.Literal("accepted"),
     acceptedScopes: NonNegativeInt,
@@ -374,6 +376,8 @@ const AirTagObservationAck = Schema.Union([
     retryAfterMs: Schema.optional(NonNegativeInt),
   }),
 ]);
+
+export type AirTagObservationAck = typeof AirTagObservationAck.Type;
 
 export const ClientCommand = Schema.Union([
   SessionJoinCommand,
@@ -457,8 +461,6 @@ const RealtimeError = Schema.Struct({
   retryAfterMs: Schema.optional(NonNegativeInt),
   details: Schema.optional(Schema.Record(Schema.String, Schema.Unknown)),
 });
-
-type RealtimeError = typeof RealtimeError.Type;
 
 export const Response = Schema.Union([
   Schema.Struct({

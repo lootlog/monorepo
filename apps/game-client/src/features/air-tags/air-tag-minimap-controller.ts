@@ -100,8 +100,6 @@ export class AirTagMinimapController {
   private hoverCanvas: HTMLCanvasElement | null = null;
   private readonly images = new Map<string, HTMLCanvasElement>();
 
-  constructor(private readonly now: () => number = () => Date.now()) {}
-
   setEnabled(enabled: boolean, labels: MarkerLabels): void {
     this.labels = labels;
 
@@ -175,7 +173,7 @@ export class AirTagMinimapController {
       return;
     }
 
-    const now = this.now();
+    const now = Date.now();
 
     if (now - this.refreshedAt >= REFRESH_INTERVAL_MS) {
       this.refreshedAt = now;
@@ -277,7 +275,7 @@ export class AirTagMinimapController {
 
     const seconds = Math.max(
       0,
-      Math.floor((this.now() - enemy.observedAt) / 1_000),
+      Math.floor((Date.now() - enemy.observedAt) / 1_000),
     );
 
     const seen = document.createElement("div");

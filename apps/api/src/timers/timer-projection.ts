@@ -85,27 +85,25 @@ export const timerNpcIdentity = (timer: {
 
 export const mapTimerNpc = (npc: unknown) => {
   if (!Predicate.isObject(npc)) return null;
-  const value = npc;
 
-  const rawType =
-    typeof value.type === "string" ? value.type.toUpperCase() : null;
+  const rawType = typeof npc.type === "string" ? npc.type.toUpperCase() : null;
 
   const type = isNpcType(rawType) ? rawType : NpcType.NPC;
 
   return {
-    id: typeof value.id === "number" ? value.id : 0,
-    templateId: timerNpcTemplateId(value),
-    name: typeof value.name === "string" ? value.name : "",
-    prof: typeof value.prof === "string" ? value.prof : "",
-    location: typeof value.location === "string" ? value.location : "",
-    wt: typeof value.wt === "string" ? value.wt : String(value.wt ?? ""),
-    lvl: typeof value.lvl === "number" ? value.lvl : 0,
+    id: typeof npc.id === "number" ? npc.id : 0,
+    templateId: timerNpcTemplateId(npc),
+    name: typeof npc.name === "string" ? npc.name : "",
+    prof: typeof npc.prof === "string" ? npc.prof : "",
+    location: typeof npc.location === "string" ? npc.location : "",
+    wt: typeof npc.wt === "string" ? npc.wt : String(npc.wt ?? ""),
+    lvl: typeof npc.lvl === "number" ? npc.lvl : 0,
     type,
-    icon: typeof value.icon === "string" ? value.icon : null,
+    icon: typeof npc.icon === "string" ? npc.icon : null,
     margonemType:
-      typeof value.margonemType === "string"
-        ? value.margonemType
-        : String(value.margonemType ?? ""),
+      typeof npc.margonemType === "string"
+        ? npc.margonemType
+        : String(npc.margonemType ?? ""),
   };
 };
 
@@ -125,12 +123,6 @@ export const parseTimerNpc = (
   const mapped = mapTimerNpc(value);
 
   return mapped === null ? null : { lvl: mapped.lvl, type: mapped.type };
-};
-
-const toTimerDate = (value: Date | string | null | undefined) => {
-  if (!value) return null;
-
-  return value instanceof Date ? value : new Date(value);
 };
 
 export const mapTimerCharacter = (
@@ -161,8 +153,8 @@ export const mapTimerMember = (member: CachedTimerProjection["member"]) =>
         active: member.active,
         roles: [],
         globalUserId: member.globalUserId,
-        lastDiscordSyncAt: toTimerDate(member.lastDiscordSyncAt),
-        updatedAt: toTimerDate(member.updatedAt) ?? new Date(),
+        lastDiscordSyncAt: member.lastDiscordSyncAt,
+        updatedAt: member.updatedAt,
       }
     : undefined;
 
@@ -192,13 +184,13 @@ export const mapTimerResponse = (timer: CachedTimerProjection) => {
     npcId: timer.npcId,
     timerKey: timer.timerKey,
     world: timer.world,
-    minSpawnTime: toTimerDate(timer.minSpawnTime) ?? new Date(),
-    maxSpawnTime: toTimerDate(timer.maxSpawnTime) ?? new Date(),
+    minSpawnTime: timer.minSpawnTime,
+    maxSpawnTime: timer.maxSpawnTime,
     npc: mapTimerNpc(timer.npc),
     wasReset: timer.wasReset,
-    deletedAt: toTimerDate(timer.deletedAt),
-    entranceClosesAt: toTimerDate(timer.entranceClosesAt),
-    updatedAt: toTimerDate(timer.updatedAt) ?? new Date(),
+    deletedAt: timer.deletedAt,
+    entranceClosesAt: timer.entranceClosesAt ?? null,
+    updatedAt: timer.updatedAt,
   };
 };
 

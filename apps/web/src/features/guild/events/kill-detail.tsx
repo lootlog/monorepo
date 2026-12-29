@@ -19,7 +19,7 @@ import { KillDetailColumns } from "./components/kills/kill-detail-columns";
 import { QueryErrorNotice } from "@/components/common/query-error-notice";
 import { EventLoadError } from "./components/event-load-error";
 import { EventKillDetailSkeleton } from "./event-kill-detail-skeleton";
-import { getKillDetailErrorKind } from "./utils/kill-detail-error";
+import { isKillDetailUnavailable } from "./utils/kill-detail-error";
 import {
   getKillParticipantScoring,
   settlementWindow,
@@ -55,7 +55,7 @@ export const KillDetail = () => {
     return <EventKillDetailSkeleton />;
   }
 
-  const isUnavailable = getKillDetailErrorKind(error) !== "failure";
+  const isUnavailable = isKillDetailUnavailable(error);
 
   if (!data || isUnavailable) {
     return (
@@ -76,7 +76,7 @@ export const KillDetail = () => {
   }
 
   const { kill, eventConfig } = data;
-  const participants = kill.points ?? [];
+  const participants = kill.points;
   const window = settlementWindow(kill);
 
   const scoring = Number.isFinite(eventConfig.firstSpawnPoints)

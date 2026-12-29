@@ -1,8 +1,6 @@
 import { useSecondClockValue } from "@/hooks/utils/use-second-clock-value";
 
 interface TimeRemaining {
-  minutes: number;
-  seconds: number;
   label: string;
   isExpired: boolean;
 }
@@ -23,15 +21,13 @@ export const useCountdown = (
   }, hasTarget);
 
   if (remainingSeconds === EXPIRED_SECONDS) {
-    return { minutes: 0, seconds: 0, label: "0:00", isExpired: true };
+    return { label: "0:00", isExpired: true };
   }
 
   const minutes = Math.floor(remainingSeconds / 60);
   const seconds = remainingSeconds % 60;
 
   return {
-    minutes,
-    seconds,
     label: `${minutes}:${seconds.toString().padStart(2, "0")}`,
     isExpired: false,
   };

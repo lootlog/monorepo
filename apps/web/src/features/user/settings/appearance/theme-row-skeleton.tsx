@@ -7,7 +7,7 @@ import { SkeletonLine } from "@lootlog/ui/components/skeleton-line";
 import { Skeleton } from "@lootlog/ui/components/skeleton";
 import { cn } from "cn";
 
-export const ThemeRowSkeleton = ({ action = false }: { action?: boolean }) => (
+export const ThemeRowSkeleton = ({ action }: { action: boolean }) => (
   <li
     data-list-tile
     className={cn("@container/theme flex items-center", LIST_TILE_RULE_CLASS)}

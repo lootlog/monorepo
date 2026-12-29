@@ -10,8 +10,8 @@ import { getCookies } from "better-auth/cookies";
 import { admin } from "better-auth/plugins/admin";
 import { bearer } from "better-auth/plugins/bearer";
 import { jwt } from "better-auth/plugins/jwt";
-import { Context, Effect, Layer, Schema } from "effect";
-import { AppConfig, reveal, type AuthConfig } from "#src/config/env";
+import { Context, Effect, Layer, Redacted, Schema } from "effect";
+import { AppConfig, type AuthConfig } from "#src/config/env";
 import { PostgresPool } from "#src/database/postgres";
 import { drizzle } from "drizzle-orm/node-postgres";
 import { betterAuthSchema } from "#src/database/drizzle.schema";
@@ -101,7 +101,7 @@ export const createLootlogAuth = ({
 
   const discordAuthOptions = createDiscordAuthOptions({
     clientId: config.discordClientId,
-    clientSecret: reveal(config.discordClientSecret),
+    clientSecret: Redacted.value(config.discordClientSecret),
     redirectURI: `${betterAuthBaseURL}/callback/discord`,
     scopes: [...DISCORD_AUTH_SCOPES],
     ...(refreshCoordination !== undefined && { refreshCoordination }),
@@ -128,7 +128,7 @@ export const createLootlogAuth = ({
     ...storageOptions,
     ...discordAuthOptions,
     account: { ...discordAuthOptions.account, encryptOAuthTokens: true },
-    secret: reveal(config.authSecret),
+    secret: Redacted.value(config.authSecret),
     session: {
       storeSessionInDatabase: true,
       cookieCache: {

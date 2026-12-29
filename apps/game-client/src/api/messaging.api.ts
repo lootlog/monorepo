@@ -9,11 +9,9 @@ import { requireLocation } from "./require-location";
 
 export type CreateNotificationOptions = CreateNotificationDto;
 
-export type CreateNotificationResponse = NotificationResponseDto;
-
 export function createNotification(
   options: CreateNotificationOptions,
-): Promise<CreateNotificationResponse> {
+): Promise<NotificationResponseDto> {
   return runSingleLoggedAction({
     actionType: "create_notification",
     actionPayload: options,

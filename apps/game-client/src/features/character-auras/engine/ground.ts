@@ -125,7 +125,7 @@ export function drawGround(
       break;
     case "circle":
       softEllipse(lit, x, y, rx * 1.1, ry * 1.1, color, a * 0.35);
-      drawMagicCircle(b, x, y, rx, ry, 1);
+      drawMagicCircle(b, x, y, rx, ry);
       break;
     case "dust":
       softEllipse(lit, x, y, rx * 1.1, ry * 1.1, dark, a * 0.45);

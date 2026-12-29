@@ -1,13 +1,12 @@
+import { nextWindowOpacity, OPACITY_LEVELS } from "./next-window-opacity";
 import { Blend, Maximize2, Minimize2, X } from "lucide-react";
 import { getFixedT } from "@/i18n/translation";
 import { IconButton } from "@/components/ui/icon-button";
 import type { MobilePanelWindowId } from "@/lib/mobile-ui/mobile-windows";
 import { useMobileUiStore } from "@/store/mobile-ui.store";
-import { useWindowsStore, type WindowOpacity } from "@/store/windows.store";
+import { useWindowsStore } from "@/store/windows.store";
 
 const t = getFixedT("common");
-
-const OPACITY_LEVELS: WindowOpacity[] = [1, 2, 3, 4, 5];
 
 const ICON_SIZE = 16;
 
@@ -33,9 +32,7 @@ export const MobilePanelControls = ({
   );
 
   const handleOpacityCycle = () => {
-    const currentIndex = OPACITY_LEVELS.indexOf(opacity);
-    const nextIndex = (currentIndex + 1) % OPACITY_LEVELS.length;
-    setOpacity(id, OPACITY_LEVELS[nextIndex] ?? 4);
+    setOpacity(id, nextWindowOpacity(opacity));
   };
 
   return (

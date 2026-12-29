@@ -30,7 +30,6 @@ const getStableMembersLookup = (
   const cachedLookup = cacheOwner.lookup;
 
   const unchanged =
-    guildIds.length === memberDataByGuildId.length &&
     cachedLookup?.memberDataByGuildId.size === guildIds.length &&
     guildIds.every(
       (guildId, index) =>

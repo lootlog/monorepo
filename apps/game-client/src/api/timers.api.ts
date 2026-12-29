@@ -39,18 +39,13 @@ type CreateTimerOptions = {
   accountId: string;
   world: string;
   gameVersion?: CreateTimerFromGameClientDto["gameVersion"];
-  customMinSpawnTime?: Date;
-  customMaxSpawnTime?: Date;
   entranceSecondsLeft?: number;
   npc: CreateTimerNpc;
-  actorCharacter?: ReturnType<typeof buildCurrentTimerActorCharacterPayload>;
 };
-
-export type CreateAutoTimerResponse = CreateAutoTimerResponseDto;
 
 export function createAutoTimer(
   timer: CreateTimerOptions,
-): Promise<CreateAutoTimerResponse> {
+): Promise<CreateAutoTimerResponseDto> {
   const payload = {
     respBaseSeconds: timer.respBaseSeconds,
     ...(timer.respawnRandomness !== undefined && {
@@ -61,15 +56,7 @@ export function createAutoTimer(
     npc: timer.npc,
     characterId: timer.characterId,
     accountId: timer.accountId,
-    actorCharacter:
-      timer.actorCharacter ??
-      buildCurrentTimerActorCharacterPayload(timer.world),
-    ...(timer.customMinSpawnTime && {
-      customMinSpawnTime: timer.customMinSpawnTime.toISOString(),
-    }),
-    ...(timer.customMaxSpawnTime && {
-      customMaxSpawnTime: timer.customMaxSpawnTime.toISOString(),
-    }),
+    actorCharacter: buildCurrentTimerActorCharacterPayload(timer.world),
     ...(timer.entranceSecondsLeft !== undefined && {
       entranceSecondsLeft: timer.entranceSecondsLeft,
     }),
@@ -97,7 +84,6 @@ export function createAutoTimer(
 export type CreateManualTimerOptions = ManualTimerRequest & {
   world: string;
   guildIds: string[];
-  actorCharacter?: ReturnType<typeof buildCurrentTimerActorCharacterPayload>;
 };
 
 export type CreateManualTimerResult = {
@@ -117,7 +103,7 @@ export async function createManualTimer({
     },
   });
 
-  if (!guildIds || guildIds.length === 0) {
+  if (guildIds.length === 0) {
     action.complete({
       status: "error",
       details: {
@@ -133,9 +119,7 @@ export async function createManualTimer({
     guildIds.map(async (guildId) => {
       const payload: CreateManualTimerDto = {
         ...rest,
-        actorCharacter:
-          rest.actorCharacter ??
-          buildCurrentTimerActorCharacterPayload(rest.world),
+        actorCharacter: buildCurrentTimerActorCharacterPayload(rest.world),
       };
 
       await runLoggedRequest({

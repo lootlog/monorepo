@@ -25,7 +25,7 @@ export const makeReservationReadDataLayer = (
     Effect.map(ApiDatabase, (database) => {
       const findReservations = (
         guildIds: ReadonlyArray<string>,
-        condition: Exclude<ReturnType<typeof and>, undefined>,
+        condition: ReturnType<typeof and>,
       ) =>
         Effect.gen(function* () {
           const keyScope = yield* apiKeyOrganizationFilter(
@@ -147,12 +147,6 @@ export const makeReservationReadDataLayer = (
                 lt(reservationTable.startsAt, to),
                 gt(reservationTable.endsAt, from),
               );
-
-              if (!windowCondition) {
-                return yield* Effect.die(
-                  "Reservation window condition is empty",
-                );
-              }
 
               const reservations = yield* findReservations(
                 guildIds,

@@ -1,8 +1,6 @@
 import * as Schema from "effect/Schema";
 import { FiniteNumber } from "@lootlog/schema/http-scalars";
 
-type GameMapResponse = typeof GameMapResponse.Type;
-
 const GameMapResponse = Schema.Struct({
   id: FiniteNumber,
   name: Schema.String,

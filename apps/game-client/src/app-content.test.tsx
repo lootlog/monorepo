@@ -1,5 +1,4 @@
 import type { UserGameAccountPreferences } from "@lootlog/schema/account-preferences";
-import { ownerAccessPolicy } from "@/test/realtime-wire";
 import {
   accountPreferenceValues,
   createSettingsDocuments,
@@ -15,13 +14,12 @@ import {
 } from "@testing-library/react";
 import { afterEach, expect, it, vi } from "vitest";
 import { createNativeRuntime } from "@/test/native-runtime";
-import { createRealtimeTest } from "@/test/realtime-test";
+import { createRealtimeTest, acceptAppJoin } from "@/test/realtime-test";
 import {
   createDetectorSettings,
   createNotificationsSettings,
 } from "@/lib/game-account-preferences";
 import { useWindowsStore } from "@/store/windows.store";
-import { useGlobalStore } from "@/store/global.store";
 import { pingInteractionController } from "@/features/pings/ping-interaction-controller";
 
 vi.stubGlobal("Engine", createNativeRuntime());
@@ -50,9 +48,6 @@ it("opens the map ping wheel from the configured hotkey and cancels it on Escape
     airTags: { enabled: false, minimap: false },
     hasStoredNotifications: true,
     hasStoredDetector: true,
-    hasStoredPings: true,
-    hasStoredAirTags: true,
-    hasStoredPreferences: true,
   };
 
   useWindowsStore.getState().setOpen("quick-access", true);
@@ -72,37 +67,7 @@ it("opens the map ping wheel from the configured hotkey and cancels it on Escape
   const view = render(<AppContent />, { wrapper: test.wrapper });
   test.open();
 
-  await waitFor(() =>
-    expect(
-      test.wire.frames.some(
-        (frame) => "type" in frame && frame.type === "session.join",
-      ),
-    ).toBe(true),
-  );
-
-  const join = test.wire.frames.findLast(
-    (frame) => "type" in frame && frame.type === "session.join",
-  );
-
-  if (!join || !("requestId" in join) || !join.requestId)
-    throw new Error("Expected the initialized character's join request");
-  const requestId = join.requestId;
-  await act(() =>
-    test.wire.receive({
-      v: 1,
-      requestId,
-      status: "success",
-      data: {
-        connectionId: "test",
-        organizationIds: ["guild-1"],
-        subscriptionScopes: [],
-        accessPolicy: ownerAccessPolicy(["guild-1"]),
-      },
-    }),
-  );
-  await waitFor(() =>
-    expect(useGlobalStore.getState().socketState.joined).toBe(true),
-  );
+  await acceptAppJoin(test.wire);
   await waitFor(() =>
     expect(useSettingsSaveStatusStore.getState().status).not.toBe("saving"),
   );

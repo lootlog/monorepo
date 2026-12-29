@@ -1,4 +1,4 @@
-import { MARGONEM_TIME_ZONE } from "@lootlog/datetime";
+import { getDateFormatter, MARGONEM_TIME_ZONE } from "@lootlog/datetime";
 
 export type ActivityDay = {
   date: string;
@@ -36,15 +36,8 @@ export function activityLevel(
   return 4;
 }
 
-const calendarDateFormatter = new Intl.DateTimeFormat("en-CA", {
-  timeZone: MARGONEM_TIME_ZONE,
-  year: "numeric",
-  month: "2-digit",
-  day: "2-digit",
-});
-
 export function calendarRange(now = new Date(), count = 365) {
-  const endDate = calendarDateFormatter.format(now);
+  const endDate = getDateFormatter(MARGONEM_TIME_ZONE).format(now);
   const start = new Date(`${endDate}T12:00:00Z`);
   start.setUTCDate(start.getUTCDate() - count + 1);
 

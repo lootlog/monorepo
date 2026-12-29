@@ -54,16 +54,6 @@ const releaseAfterBlockedWrites = async (count: number) => {
   }
 };
 
-const makeServices = async () => {
-  const documents = makeSettingsDocuments(
-    await runtime.runPromise(SettingsDocumentsRepository),
-  );
-
-  return {
-    documents,
-  };
-};
-
 it.each([false, true])(
   "preserves both concurrent patches when the settings document exists: %s",
   async (existing) => {
@@ -202,7 +192,10 @@ it("applies a batch mixing stored, outdated, emptied, repeated and new documents
 });
 
 it("rejects a settings patch based on a stale read", async () => {
-  const { documents } = await makeServices();
+  const documents = makeSettingsDocuments(
+    await runtime.runPromise(SettingsDocumentsRepository),
+  );
+
   const userId = crypto.randomUUID();
   const scope = { type: "USER", id: userId } as const;
 

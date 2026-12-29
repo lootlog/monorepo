@@ -1,20 +1,20 @@
 import {
+  removeNotificationTarget,
+  findNotificationTarget,
+  requireNotificationTarget,
+} from "./notification-target.repository.js";
+import {
   OperationError,
   withAdapterSpan,
 } from "@lootlog/instrumentation/operation";
 import { apiKeyAccessibleGuilds } from "#src/runtime/auth/organization-scope";
 import { notificationRulesInApiKeyScope } from "../notification-api-key-scope.js";
-import {
-  deleteNotificationTargetAndOrphanedRules,
-  readNotificationTargetRuleIds,
-  readSingleTargetNotificationRuleIds,
-  updateNotificationTarget,
-} from "#src/notifications/targets/notification-target.repository";
+import { updateNotificationTarget } from "#src/notifications/targets/notification-target.repository";
 import {
   getNotificationTestUsageResponse,
   readNotificationTestUsage,
 } from "../jobs/notification-test-usage.js";
-import { and, desc, eq, isNotNull } from "drizzle-orm";
+import { and, desc, eq } from "drizzle-orm";
 import { Clock, Effect } from "effect";
 import type { ApiDatabaseValue } from "#src/database/drizzle/database";
 import {
@@ -27,7 +27,6 @@ import {
   InvalidRequestError,
   PermissionDeniedError,
   ResourceConflictError,
-  ResourceNotFoundError,
 } from "@lootlog/protocol/http/errors";
 import {
   USER_DM_TEST_MESSAGE,
@@ -86,29 +85,15 @@ export const makeNotificationUserTargets = (
     new OperationError({ operation, cause });
 
   const find = (discordId: string, targetId: number) =>
-    database
-      .select()
-      .from(notificationTargetTable)
-      .where(
-        and(
-          eq(notificationTargetTable.id, targetId),
-          eq(notificationTargetTable.ownerType, NotificationOwnerType.USER),
-          eq(notificationTargetTable.ownerId, discordId),
-        ),
-      )
-      .limit(1)
-      .pipe(
-        Effect.mapError(databaseFailure("notifications.userTargets.find")),
-        Effect.flatMap((rows) =>
-          rows[0]
-            ? Effect.succeed(rows[0])
-            : Effect.fail(
-                new ResourceNotFoundError({
-                  code: NotificationError.NOTIFICATION_TARGET_NOT_FOUND,
-                }),
-              ),
-        ),
-      );
+    findNotificationTarget(
+      database,
+      targetId,
+      NotificationOwnerType.USER,
+      discordId,
+    ).pipe(
+      Effect.mapError(databaseFailure("notifications.userTargets.find")),
+      Effect.flatMap(requireNotificationTarget),
+    );
 
   const requireTargetScope = (targetId: number) =>
     Effect.gen(function* () {
@@ -249,21 +234,13 @@ export const makeNotificationUserTargets = (
           if (!created) return yield* Effect.fail("target-not-returned");
 
           const watchedRules = yield* transaction
-            .select({
-              ruleId: watchedItemTable.notificationRuleId,
-              rule: notificationRuleTable,
-            })
+            .select({ rule: notificationRuleTable })
             .from(watchedItemTable)
             .innerJoin(
               notificationRuleTable,
               eq(watchedItemTable.notificationRuleId, notificationRuleTable.id),
             )
-            .where(
-              and(
-                eq(watchedItemTable.userId, discordId),
-                isNotNull(watchedItemTable.notificationRuleId),
-              ),
-            );
+            .where(eq(watchedItemTable.userId, discordId));
 
           const allowed = yield* notificationRulesInApiKeyScope(
             transaction,
@@ -317,40 +294,19 @@ export const makeNotificationUserTargets = (
     return rows[0] ?? null;
   });
 
-  const orphanedRules = (targetId: number) =>
-    Effect.gen(function* () {
-      const ruleIds = yield* readNotificationTargetRuleIds(database, targetId);
-
-      return yield* readSingleTargetNotificationRuleIds(database, ruleIds);
-    }).pipe(
-      Effect.mapError(databaseFailure("notifications.userTargets.ruleUsage")),
-    );
-
   const remove = Effect.fn("notifications.userTargets.delete")(function* (
     discordId: string,
     targetId: number,
   ) {
     yield* find(discordId, targetId);
     yield* requireTargetScope(targetId);
-    const ruleIds = yield* orphanedRules(targetId);
-    yield* jobs.cancel({ targetId });
-    yield* Effect.forEach(ruleIds, (ruleId) => jobs.cancel({ ruleId }), {
-      concurrency: "unbounded",
-      discard: true,
-    });
-    yield* deleteNotificationTargetAndOrphanedRules(
-      database,
-      targetId,
-      ruleIds,
-    ).pipe(
-      Effect.mapError(databaseFailure("notifications.userTargets.delete")),
-      withAdapterSpan(
-        "notifications.userTargets.delete.transaction",
-        "notifications.drizzle",
-      ),
-    );
 
-    return { success: true as const };
+    return yield* removeNotificationTarget(
+      database,
+      jobs,
+      targetId,
+      "notifications.userTargets",
+    );
   });
 
   const getOrCreateTestRule = (discordId: string, targetId: number) =>

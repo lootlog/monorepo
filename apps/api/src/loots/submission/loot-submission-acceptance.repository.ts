@@ -1,3 +1,4 @@
+import { selectCharacterCatchingGuildIds } from "#src/members/character-catching-guilds";
 import type { LootAcceptanceConfig } from "@lootlog/domain/loot-acceptance";
 import {
   captureLootMapPlayers,
@@ -14,7 +15,7 @@ import {
   selectActiveGuildMembers,
 } from "#src/members/member-access-query";
 import { DependencyUnavailableError } from "@lootlog/protocol/http/errors";
-import { and, desc, eq, inArray, isNull, ne, or } from "drizzle-orm";
+import { and, eq, inArray, isNull, ne, or } from "drizzle-orm";
 import { Clock, Effect } from "effect";
 import { zip } from "es-toolkit";
 import { lootPublicationOutboxTable } from "#src/database/drizzle/loot-publication-outbox.schema";
@@ -32,7 +33,6 @@ import {
   npcSnapshotTable,
   organizationLootRecordTable,
 } from "#src/database/drizzle/loot.schema";
-import { userCharactersLootlogSettingsTable } from "#src/database/drizzle/user.schema";
 import { organizationLootRecordFactsOf } from "#src/loots/loot-record-facts";
 import type { Capability } from "@lootlog/schema/permissions";
 import type { NpcIdentityNamespace } from "@lootlog/schema/npc-identity";
@@ -108,14 +108,10 @@ export interface LootSubmissionAcceptancePersistence {
     discordId: string,
     permissions: Capability[],
   ) => Effect.Effect<Array<typeof guildTable.$inferSelect>, unknown>;
-  readonly findCharacterConfig: (
+  readonly findCatchingGuildIds: (
     userId: string,
-    accountId: string,
-    characterId: string,
-  ) => Effect.Effect<
-    typeof userCharactersLootlogSettingsTable.$inferSelect | null,
-    unknown
-  >;
+    character: { accountId: string; characterId: string },
+  ) => Effect.Effect<readonly string[], unknown>;
   readonly findLootlogConfigs: (
     guildIds: string[],
     npcType: NpcType,
@@ -211,6 +207,25 @@ const readLootFacts = (
       }),
     );
 
+const selectLootRecords = (
+  database: Pick<typeof ApiDatabase.Service, "select">,
+  lootId: number,
+  guildIds: string[],
+) =>
+  database
+    .select({
+      id: organizationLootRecordTable.id,
+      guildId: organizationLootRecordTable.guildId,
+      archivedAt: organizationLootRecordTable.archivedAt,
+    })
+    .from(organizationLootRecordTable)
+    .where(
+      and(
+        eq(organizationLootRecordTable.lootId, lootId),
+        inArray(organizationLootRecordTable.guildId, guildIds),
+      ),
+    );
+
 export const makeLootSubmissionAcceptancePersistence = (
   database: typeof ApiDatabase.Service,
 ): LootSubmissionAcceptancePersistence => ({
@@ -219,20 +234,8 @@ export const makeLootSubmissionAcceptancePersistence = (
       Effect.map((rows) => rows.map(({ guild }) => guild)),
     ),
 
-  findCharacterConfig: (userId, accountId, characterId) =>
-    database
-      .select()
-      .from(userCharactersLootlogSettingsTable)
-      .where(
-        and(
-          eq(userCharactersLootlogSettingsTable.userId, userId),
-          eq(userCharactersLootlogSettingsTable.accountId, accountId),
-          eq(userCharactersLootlogSettingsTable.characterId, characterId),
-        ),
-      )
-      .orderBy(desc(userCharactersLootlogSettingsTable.createdAt))
-      .limit(1)
-      .pipe(Effect.map((rows) => rows[0] ?? null)),
+  findCatchingGuildIds: (userId, character) =>
+    selectCharacterCatchingGuildIds(database, userId, character),
 
   findLootlogConfigs: (guildIds, npcType) => {
     if (guildIds.length === 0) return Effect.succeed([]);
@@ -298,19 +301,7 @@ export const makeLootSubmissionAcceptancePersistence = (
 
     return Effect.all(
       {
-        records: database
-          .select({
-            id: organizationLootRecordTable.id,
-            guildId: organizationLootRecordTable.guildId,
-            archivedAt: organizationLootRecordTable.archivedAt,
-          })
-          .from(organizationLootRecordTable)
-          .where(
-            and(
-              eq(organizationLootRecordTable.lootId, lootId),
-              inArray(organizationLootRecordTable.guildId, guildIds),
-            ),
-          ),
+        records: selectLootRecords(database, lootId, guildIds),
         submissions: database
           .select({
             organizationLootRecordId:
@@ -391,19 +382,7 @@ export const makeLootSubmissionAcceptancePersistence = (
         const records =
           guildIds.length === 0
             ? []
-            : yield* transaction
-                .select({
-                  id: organizationLootRecordTable.id,
-                  guildId: organizationLootRecordTable.guildId,
-                  archivedAt: organizationLootRecordTable.archivedAt,
-                })
-                .from(organizationLootRecordTable)
-                .where(
-                  and(
-                    eq(organizationLootRecordTable.lootId, lootId),
-                    inArray(organizationLootRecordTable.guildId, guildIds),
-                  ),
-                );
+            : yield* selectLootRecords(transaction, lootId, guildIds);
 
         const snapshotGuildIds = mapPlayersSnapshot
           ? yield* captureLootMapPlayers(

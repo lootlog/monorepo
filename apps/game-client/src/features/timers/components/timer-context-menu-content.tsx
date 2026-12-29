@@ -1,3 +1,4 @@
+import type { CustomTimerColor } from "@lootlog/schema/timer-settings";
 import { DeleteTimerPopover } from "@/features/timers/components/delete-timer-popover";
 import {
   isManualTimer,
@@ -10,7 +11,7 @@ import { Footprints, Loader2 } from "lucide-react";
 import type { FC } from "react";
 import { getFixedT } from "@/i18n/translation";
 import { TimerActionConfirmation } from "./timer-action-confirmation";
-import { TimerColorPicker } from "./timer-color-picker";
+import { TimerColorPicker, type OverriddenColor } from "./timer-color-picker";
 import { TimerHistoryPopover } from "./timer-history-popover";
 import { TimerListsPopover } from "./timer-lists-popover";
 import { TimerAlwaysVisibleMenuItem } from "./timer-always-visible-menu-item";
@@ -19,18 +20,6 @@ import { TimerSoundMenuItem } from "./timer-sound-menu-item";
 import { getTimerResetScopes } from "../utils/get-timer-reset-scopes";
 
 const t = getFixedT("timers");
-
-type CustomColor = {
-  id: string;
-  name: string;
-  backgroundColor: string;
-  borderColor: string;
-};
-
-type OverriddenColor = {
-  backgroundColor: string;
-  borderColor: string;
-};
 
 const getResetScopeLabel = (
   timer: TimerWithTimeLeft,
@@ -56,7 +45,7 @@ export type TimerContextMenuContentProps = {
   guildNamesById: Record<string, string>;
   timersGrouping: boolean;
   selectedColor: string;
-  customColors: Record<string, CustomColor>;
+  customColors: Record<string, CustomTimerColor>;
   defaultColorNames: Record<string, string>;
   overriddenDefaultColors: Record<string, OverriddenColor>;
   hiddenDefaultColors: string[];

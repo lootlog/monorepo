@@ -74,7 +74,6 @@ function buildContext(params: {
     assignedMembersCount: params.assignedMembers,
     killTime,
     respawnStartTime,
-    respawnDurationSeconds,
     respawnProgressPercentage,
     minutesSinceLeaveToKill,
     memberPresentAtKill: params.presentAtKill,

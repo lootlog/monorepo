@@ -18,23 +18,14 @@ export function TacticRuleUsage({ usage }: { usage: number | null }) {
             : "bg-background/60 text-muted-foreground",
         )}
       >
-        {usage === 0 ? (
-          <>
-            <span className="sm:hidden">
-              {t("skills.tactics.usageShort", { uses: usageText })}
-            </span>
-            <span className="max-sm:hidden">{t("skills.tactics.unused")}</span>
-          </>
-        ) : (
-          <>
-            <span className="sm:hidden">
-              {t("skills.tactics.usageShort", { uses: usageText })}
-            </span>
-            <span className="max-sm:hidden">
-              {t("skills.tactics.usage", { uses: usageText })}
-            </span>
-          </>
-        )}
+        <span className="sm:hidden">
+          {t("skills.tactics.usageShort", { uses: usageText })}
+        </span>
+        <span className="max-sm:hidden">
+          {usage === 0
+            ? t("skills.tactics.unused")
+            : t("skills.tactics.usage", { uses: usageText })}
+        </span>
       </span>
     </Hint>
   );

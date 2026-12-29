@@ -12,7 +12,7 @@ import { buildWrappedScreens } from "./wrapped-screens";
 import { WrappedStatus } from "./wrapped-status";
 import { WrappedStory } from "./wrapped-story";
 import type { WrappedStyle } from "@lootlog/schema/wrapped";
-import { wrappedTitleStyle } from "./wrapped-title";
+import { wrappedTitleDefaultStyle } from "@lootlog/domain/wrapped";
 import { WRAPPED_STALE_MS, WRAPPED_YEAR } from "./wrapped-year";
 
 export const WrappedPage = () => {
@@ -86,7 +86,8 @@ export const WrappedPage = () => {
     );
   }
 
-  const style = pickedStyle ?? wrapped.style ?? wrappedTitleStyle(wrapped);
+  const style =
+    pickedStyle ?? wrapped.style ?? wrappedTitleDefaultStyle(wrapped.title);
 
   const pickStyle = (next: WrappedStyle) => {
     setPickedStyle(next);

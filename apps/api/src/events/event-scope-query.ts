@@ -41,14 +41,7 @@ export const queryEventHero = (
     .select({ hero: eventHeroNpcTable, event: eventTable })
     .from(eventHeroNpcTable)
     .innerJoin(eventTable, eq(eventTable.id, eventHeroNpcTable.eventId))
-    .where(
-      and(
-        isNull(eventHeroNpcTable.retiredAt),
-        eq(eventHeroNpcTable.id, heroId),
-        eq(eventTable.id, eventId),
-        eq(eventTable.guildId, guildId),
-      ),
-    )
+    .where(eventHeroScope(guildId, eventId, heroId))
     .limit(1);
 
 export const activeEventCondition = (referenceTime: Date) =>

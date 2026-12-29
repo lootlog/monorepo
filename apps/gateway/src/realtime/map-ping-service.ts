@@ -1,10 +1,9 @@
-import {
-  MapPingSendPayloadSchema,
-  type MapPingAck,
-  type MapPingEvent,
-  type MapPingSendPayload,
+import type {
+  MapPingAck,
+  MapPingEvent,
+  MapPingSendPayload,
 } from "@lootlog/schema/map-ping";
-import { Schema, Context, Effect, Layer } from "effect";
+import { Context, Effect, Layer } from "effect";
 import {
   relayWithRateLimit,
   getPingScopes,
@@ -21,8 +20,6 @@ const RATE_LIMIT = 5;
 const RATE_LIMIT_WINDOW_MS = 15_000;
 
 const MAX_COORDINATE = 65_535;
-
-const isMapPingSendPayload = Schema.is(MapPingSendPayloadSchema);
 
 export class MapPingService {
   constructor(
@@ -92,7 +89,6 @@ export class MapPingService {
 
   private hasValidPayload(payload: MapPingSendPayload): boolean {
     return (
-      isMapPingSendPayload(payload) &&
       (payload.npcId === undefined || payload.playerId === undefined) &&
       payload.x <= MAX_COORDINATE &&
       payload.y <= MAX_COORDINATE

@@ -13,7 +13,7 @@ export const Route = createFileRoute("/_authenticated/$guildId/reservations")({
       await prefetchRouteQuery(
         context.queryClient,
         reservationSpotsQueryOptions(params.guildId),
-      ).catch(() => undefined);
+      );
 
       return null;
     }),

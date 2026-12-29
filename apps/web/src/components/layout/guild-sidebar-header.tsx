@@ -68,10 +68,6 @@ export const GuildSidebarHeader = ({
   const refreshMember = useRefreshCurrentMember({
     mutation: {
       onSuccess: async (data, variables) => {
-        if (!variables?.pathParams.guildId) {
-          return;
-        }
-
         const warning = getPermissionRefreshWarning(data);
 
         if (warning) {

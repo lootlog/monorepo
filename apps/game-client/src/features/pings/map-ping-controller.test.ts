@@ -119,17 +119,9 @@ describe("map ping coordinates", () => {
     const canvas = document.createElement("canvas");
     canvas.width = 600;
     canvas.height = 400;
-    vi.spyOn(canvas, "getBoundingClientRect").mockReturnValue({
-      left: 100,
-      top: 50,
-      width: 300,
-      height: 200,
-      right: 400,
-      bottom: 250,
-      x: 100,
-      y: 50,
-      toJSON: () => ({}),
-    });
+    vi.spyOn(canvas, "getBoundingClientRect").mockReturnValue(
+      new DOMRect(100, 50, 300, 200),
+    );
 
     expect(
       resolveMainMapTile(canvas, 148, 82, {
@@ -144,17 +136,9 @@ describe("map ping coordinates", () => {
     const canvas = document.createElement("canvas");
     canvas.width = 320;
     canvas.height = 320;
-    vi.spyOn(canvas, "getBoundingClientRect").mockReturnValue({
-      left: 0,
-      top: 0,
-      width: 320,
-      height: 320,
-      right: 320,
-      bottom: 320,
-      x: 0,
-      y: 0,
-      toJSON: () => ({}),
-    });
+    vi.spyOn(canvas, "getBoundingClientRect").mockReturnValue(
+      new DOMRect(0, 0, 320, 320),
+    );
 
     expect(
       resolveMainMapTile(canvas, 319, 319, {
@@ -176,17 +160,9 @@ describe("map ping coordinates", () => {
     const canvas = document.createElement("canvas");
     canvas.width = 300;
     canvas.height = 300;
-    vi.spyOn(canvas, "getBoundingClientRect").mockReturnValue({
-      left: 0,
-      top: 0,
-      width: 300,
-      height: 300,
-      right: 300,
-      bottom: 300,
-      x: 0,
-      y: 0,
-      toJSON: () => ({}),
-    });
+    vi.spyOn(canvas, "getBoundingClientRect").mockReturnValue(
+      new DOMRect(0, 0, 300, 300),
+    );
 
     const geometry = {
       margin: { left: 30, top: 0 },
@@ -282,7 +258,6 @@ describe("map ping coordinates", () => {
       {
         addDrawable: (drawable) => added.push(drawable),
         findPingableCharacterAt: () => null,
-        getHandheldMiniMap: () => null,
         getHighestOrder: () => 20_007,
         getMapGeometry: () => ({
           id: 42,
@@ -346,7 +321,6 @@ describe("map ping coordinates", () => {
       {
         addDrawable: (drawable) => added.push(drawable),
         findPingableCharacterAt: () => null,
-        getHandheldMiniMap: () => null,
         getHighestOrder: () => 20_007,
         getMapGeometry: () => ({
           id: 42,

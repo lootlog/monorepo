@@ -1,3 +1,4 @@
+import { activeMemberWhere } from "#src/members/member-access-query";
 import type {
   AdminOrganizationStatus,
   OrganizationAuditDetails,
@@ -8,10 +9,7 @@ import { type SQL, and, eq, isNotNull, isNull, sql } from "drizzle-orm";
 import { Effect, Schema } from "effect";
 import { TaggedError as TaggedErrorClass } from "effect/Schema";
 import type { ApiDatabase } from "#src/database/drizzle/database";
-import {
-  guildTable,
-  memberTable,
-} from "#src/database/drizzle/organization.schema";
+import { guildTable } from "#src/database/drizzle/organization.schema";
 import {
   isOperationalGuild,
   operationalGuild,
@@ -66,10 +64,7 @@ export const statusOf = (guild: {
       ? "active"
       : "inactive";
 
-export const activeMember = and(
-  eq(memberTable.active, true),
-  isNotNull(memberTable.globalUserId),
-);
+export const activeMember = activeMemberWhere();
 
 export const auditEntry = (row: {
   readonly id: number;

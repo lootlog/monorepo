@@ -20,14 +20,6 @@ const newer = {
 };
 
 describe("featured gathering target", () => {
-  it("keeps the hovered or focused target when a newer gathering arrives", () => {
-    expect(selectFeaturedGathering([newer, first], first)?.notificationId).toBe(
-      "first",
-    );
-    expect(selectFeaturedGathering([newer, first], null)?.notificationId).toBe(
-      "newer",
-    );
-  });
   it("does not substitute another target when the frozen gathering expires or loses access", () => {
     expect(selectFeaturedGathering([newer], first)).toBeNull();
     expect(selectFeaturedGathering([], first)).toBeNull();

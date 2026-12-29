@@ -1,5 +1,5 @@
 import { weaponDamageTypes } from "../build-finder/reference-archetypes";
-import { maxBy } from "es-toolkit";
+import { maxBy, sum } from "es-toolkit";
 import { itemStatValue } from "@lootlog/domain/item-stat";
 import { upgradedItemLevel } from "@lootlog/domain/item-upgrade";
 import {
@@ -112,7 +112,6 @@ const EXTRA_SKILL_KEYS = [
   "dmg_from_player_per",
   "dmgmulabsolute",
   "energygain",
-  "redstun",
   "pcontra",
   "rage",
   "rage_3turns",
@@ -145,7 +144,7 @@ const resourceDrain = (items: readonly FighterItem[], key: string) => {
   return {
     chance: Math.min(
       MAX_DRAIN_CHANCE,
-      totalOf(drains.map((drain) => drain.chance)),
+      sum(drains.map((drain) => drain.chance)),
     ),
     amount: Math.max(0, ...drains.map((drain) => drain.amount)),
   };
@@ -243,9 +242,6 @@ const itemNumber = ({ item }: FighterItem, key: string) => {
 
   return Number.isFinite(number) ? number : 0;
 };
-
-const totalOf = (values: readonly number[]) =>
-  values.reduce((total, value) => total + value, 0);
 
 const durationOf = (raw: string) => {
   const turns = Number(raw.split("@")[1]);
@@ -407,8 +403,6 @@ const learnedSkillEffects = (
 
       if (isSimulatedActive(active)) actives.push(active);
       else ignoredActives.push(skill.name);
-
-      continue;
     }
   }
 
@@ -542,7 +536,7 @@ export const fighterProfile = ({
 
   extra.shields = items.filter((item) => item.item.type === "SHIELD").length;
 
-  extra.shieldArmor = totalOf(
+  extra.shieldArmor = sum(
     items.flatMap((item) =>
       item.item.type === "SHIELD" ? [itemNumber(item, "ac")] : [],
     ),
@@ -550,15 +544,15 @@ export const fighterProfile = ({
 
   extra.redstun =
     (bonuses.get("redstun") ?? 0) +
-    totalOf(items.map((item) => itemNumber(item, "redstun")));
+    sum(items.map((item) => itemNumber(item, "redstun")));
 
-  extra.itemDamage = totalOf(items.map((item) => itemNumber(item, "dmgmul")));
+  extra.itemDamage = sum(items.map((item) => itemNumber(item, "dmgmul")));
 
-  extra.itemLightDamage = totalOf(
+  extra.itemLightDamage = sum(
     items.map((item) => itemNumber(item, "dmgmullight")),
   );
 
-  extra.itemUnavoidable = totalOf(
+  extra.itemUnavoidable = sum(
     items.map((item) => itemNumber(item, "dmgmulabsolute")),
   );
 

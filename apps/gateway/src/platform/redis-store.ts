@@ -205,13 +205,9 @@ export class RedisGatewayStore {
       set: (key, value, ...options) =>
         run(redis.send("SET", prefix(key), value, ...options.map(String))),
       del: (...keys) => run(redis.send("DEL", ...keys.map(prefix))),
-      expire: (key, seconds) =>
-        run(redis.send("EXPIRE", prefix(key), String(seconds))),
       incr: (key) => run(redis.send("INCR", prefix(key))),
       sadd: (key, ...members) =>
         run(redis.send("SADD", prefix(key), ...members)),
-      srem: (key, ...members) =>
-        run(redis.send("SREM", prefix(key), ...members)),
       smembers: (key) => run(redis.send("SMEMBERS", prefix(key))),
       mget: (keys) => run(redis.send("MGET", ...keys.map(prefix))),
       eval: <A>(
@@ -227,7 +223,6 @@ export class RedisGatewayStore {
 
         return run(redis.eval(descriptor)(...parameters));
       },
-      flushdb: () => run(redis.send("FLUSHDB")),
     };
     this.channel = `${config.keyPrefix}:realtime:federation:v1`;
     this.sequenceKey = prefix(FEDERATION_SEQUENCE_KEY);
@@ -414,10 +409,8 @@ export interface RedisGatewayCommands {
     ...options: ReadonlyArray<string | number>
   ) => Promise<string | null>;
   readonly del: (...keys: string[]) => Promise<number>;
-  readonly expire: (key: string, seconds: number) => Promise<number>;
   readonly incr: (key: string) => Promise<number>;
   readonly sadd: (key: string, ...members: string[]) => Promise<number>;
-  readonly srem: (key: string, ...members: string[]) => Promise<number>;
   readonly smembers: (key: string) => Promise<string[]>;
   readonly mget: (keys: string[]) => Promise<Array<string | null>>;
   readonly eval: <A = unknown>(
@@ -425,7 +418,6 @@ export interface RedisGatewayCommands {
     numberOfKeys: number,
     ...keysAndArgs: ReadonlyArray<string | number>
   ) => Promise<A>;
-  readonly flushdb: () => Promise<"OK">;
 }
 
 export class GatewayRedis extends Context.Service<

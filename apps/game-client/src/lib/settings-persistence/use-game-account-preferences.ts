@@ -42,13 +42,6 @@ export const getGameAccountPreferences = (
     "gameData.detector",
   );
 
-  const hasStoredPings = hasStoredSettingsValue(documents, "gameData.pings");
-
-  const hasStoredAirTags = hasStoredSettingsValue(
-    documents,
-    "gameData.airTags",
-  );
-
   const preferences: UserGameAccountPreferences = {
     accountId,
     notifications: normalizeNotifications(
@@ -63,13 +56,6 @@ export const getGameAccountPreferences = (
     ),
     hasStoredNotifications,
     hasStoredDetector,
-    hasStoredPings,
-    hasStoredAirTags,
-    hasStoredPreferences:
-      hasStoredNotifications ||
-      hasStoredDetector ||
-      hasStoredPings ||
-      hasStoredAirTags,
   };
 
   cachedByAccount.set(accountId, preferences);

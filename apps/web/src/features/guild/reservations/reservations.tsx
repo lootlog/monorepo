@@ -1,3 +1,5 @@
+import { useQuery } from "@tanstack/react-query";
+import { reservationSpotsQueryOptions } from "./reservations-api";
 import { CardListSkeleton } from "@lootlog/ui/components/card-list-skeleton";
 import { EmptyState } from "@lootlog/ui/components/empty-state";
 import { ResultsSurface } from "@/components/common/results-surface";
@@ -8,7 +10,6 @@ import { useState } from "react";
 import { useNavigate } from "@tanstack/react-router";
 import { AlertCircle, ListFilter } from "lucide-react";
 import { useTranslation } from "react-i18next";
-import { useListReservationSpots } from "@lootlog/client/main";
 
 import { ScrollArea } from "@lootlog/ui/components/scroll-area";
 import { ViewModeToggle } from "@lootlog/ui/components/view-mode-toggle";
@@ -45,10 +46,7 @@ export function Reservations() {
     "grid",
   );
 
-  const spotsQuery = useListReservationSpots(
-    { guildId },
-    { query: { enabled: Boolean(guildId), staleTime: 30_000 } },
-  );
+  const spotsQuery = useQuery(reservationSpotsQueryOptions(guildId));
 
   const { isPinning, isSpotPinning, changePin } =
     useReservationSpotPinning(guildId);

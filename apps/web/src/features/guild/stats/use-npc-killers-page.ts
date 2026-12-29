@@ -65,7 +65,6 @@ export function useNpcKillersPage() {
     isLoading,
     data,
     t,
-    npcId,
     killers,
     search: searchDraft,
     handleSearchChange: setSearch,

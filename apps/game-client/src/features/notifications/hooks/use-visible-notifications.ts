@@ -17,13 +17,8 @@ import {
 import { getNotificationAutoHideDeadlineMs } from "@/features/notifications/notification-auto-hide";
 import { getHeroTrackerEntranceClosesAtMs } from "@/utils/notifications-and-detector/hero-tracker-notification";
 
-interface UseVisibleNotificationsOptions {
-  autoCleanup?: boolean;
-}
-
 interface UseVisibleNotificationsResult {
   notifications: StoredNotification[];
-  all: StoredNotification[];
   settings: Partial<NotificationsSettings>;
 }
 
@@ -183,9 +178,7 @@ const selectVisibleNotifications = (
   return selection;
 };
 
-export const useVisibleNotifications = ({
-  autoCleanup = true,
-}: UseVisibleNotificationsOptions = {}): UseVisibleNotificationsResult => {
+export const useVisibleNotifications = (): UseVisibleNotificationsResult => {
   const { notifications, notificationAutoHideByListKey, removeNotifications } =
     useNotificationsStore(
       useShallow((state) => ({
@@ -211,7 +204,7 @@ export const useVisibleNotifications = ({
 
   // oxlint-disable-next-line lootlog/no-unreasoned-state-sync -- timer and visibility listener that remove expired notifications
   useEffect(() => {
-    if (!autoCleanup || nearestExpirationTimeMs === null) {
+    if (nearestExpirationTimeMs === null) {
       return;
     }
 
@@ -270,7 +263,7 @@ export const useVisibleNotifications = ({
       window.clearTimeout(timeoutId);
       document.removeEventListener("visibilitychange", sweepWhenVisible);
     };
-  }, [autoCleanup, nearestExpirationTimeMs, removeNotifications]);
+  }, [nearestExpirationTimeMs, removeNotifications]);
 
-  return { notifications: visible, all: notifications, settings };
+  return { notifications: visible, settings };
 };

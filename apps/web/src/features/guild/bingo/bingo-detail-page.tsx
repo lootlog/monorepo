@@ -1,3 +1,4 @@
+import { invalidateBingoBoardQueries } from "./invalidate-bingo-board-queries";
 import { useResetScrollTop } from "@/hooks/utils/use-virtual-infinite-scroll";
 import {
   ViewModeToggle,
@@ -5,7 +6,6 @@ import {
 } from "@lootlog/ui/components/view-mode-toggle";
 import { QueryErrorNotice } from "@/components/common/query-error-notice";
 import {
-  getGetBingoBoardQueryKey,
   getGetBingoBoardQueryOptions,
   getListBingoBoardsQueryKey,
   useDeleteBingoBoard,
@@ -153,16 +153,8 @@ export const BingoDetailPage = ({
     isInspectingOther,
   } = resolveBoardView(data, inspectedMemberId);
 
-  const invalidate = async () => {
-    await Promise.all([
-      queryClient.invalidateQueries({
-        queryKey: getListBingoBoardsQueryKey({ guildId }),
-      }),
-      queryClient.invalidateQueries({
-        queryKey: getGetBingoBoardQueryKey({ guildId, boardId }),
-      }),
-    ]);
-  };
+  const invalidate = () =>
+    invalidateBingoBoardQueries(queryClient, { guildId, boardId });
 
   const changeStatus = async (status: BingoBoardSummaryResponseDtoStatus) => {
     try {

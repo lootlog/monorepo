@@ -9,7 +9,7 @@ import {
   REALTIME_ERROR_REASONS,
   type ClientCommand,
   type CommandSuccess,
-  type Response,
+  type Response as RealtimeResponse,
 } from "@lootlog/protocol/realtime";
 import type { MargonemAccountVerifiedV1 } from "@lootlog/protocol/rabbit/events";
 import {
@@ -74,10 +74,6 @@ import {
 } from "#src/realtime/realtime-errors";
 import { RabbitMessaging, eventMessage } from "@lootlog/messaging";
 import { RabbitRoutingKey } from "@lootlog/protocol/rabbit/topology";
-
-type Command = ClientCommand;
-
-type RealtimeResponse = Response;
 
 const temporarilyUnavailable = {
   reason: REALTIME_ERROR_REASONS.temporarilyUnavailable,
@@ -245,7 +241,7 @@ export class CommandHandler {
       return Effect.sync(() => socket.close(1007, "malformed realtime frame"));
     }
 
-    let command: Command;
+    let command: ClientCommand;
 
     try {
       command = decodeClientCommand(decoded);
@@ -356,8 +352,8 @@ export class CommandHandler {
 
   private dispatch(
     socket: GatewaySocket,
-    command: Command,
-  ): Effect.Effect<CommandSuccess<Command["type"]>, CommandFailure> {
+    command: ClientCommand,
+  ): Effect.Effect<CommandSuccess<ClientCommand["type"]>, CommandFailure> {
     if (!hasValidApiKeyLease(socket.data))
       return Effect.fail(new OrganizationAccessDenied());
 

@@ -97,9 +97,7 @@ const StatisticsSearchSchema = Schema.Struct({
   ),
   world: searchText((world) => world.trim()),
   characterId: searchText((id) => id.trim()),
-  npcType: optionalSearchValue(Schema.Literals(TRACKABLE_NPC_TYPES), (type) =>
-    TRACKABLE_NPC_TYPES.find((value) => value === type),
-  ),
+  npcType: optionalSearchValue(Schema.Literals(TRACKABLE_NPC_TYPES), toNpcType),
   sort: optionalOrUndefined(Schema.Literals(STATISTICS_SORTS)),
   q: searchText((q) => q),
   asc: optionalOrUndefined(

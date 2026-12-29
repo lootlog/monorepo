@@ -1,3 +1,4 @@
+import { WHITE } from "./composite";
 import { clamp } from "es-toolkit";
 import { mulberry32, rgba, smoothstep, TAU, type Rgb } from "./math";
 import { pixelDisc, pixelEllipse, pixelGlint, pixelLine, plot } from "./paint";
@@ -5,8 +6,6 @@ import type { Brush, TipFrame } from "./decor";
 import { groundRadius, type AuraPlacement } from "./placement";
 import { context2d, createCanvas } from "./silhouette";
 import { scatter, wash, washAround, wrap, type MapScene } from "./sky";
-
-const WHITE: Rgb = [255, 255, 255];
 
 export const SUPERNOVA_BLAST = 0.4;
 

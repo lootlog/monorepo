@@ -100,7 +100,6 @@
   --sidebar-ring: var(--ring);
 }
 
-/* Yamato Theme - Ice blue/silver with crimson red accents */
 /* Rukia Kuchiki - Hakka no Togame (白霞罸) - Absolute Zero Ice */
 .rukia {
   --background: oklch(0.12 0.019 230);
@@ -173,13 +172,11 @@
 
 /* ===== RIAS GREMORY: Custom Effects ===== */
 
-/* Selection */
 .rias ::selection {
   background: oklch(0.45 0.18 15 / 0.4);
   color: oklch(0.98 0.01 350);
 }
 
-/* Scrollbar */
 .rias .custom-scrollbar {
   scrollbar-color: oklch(0.4 0.15 15 / 0.4) transparent;
 }
@@ -193,9 +190,8 @@
   box-shadow: 0 0 8px oklch(0.5 0.2 15 / 0.3);
 }
 
-/* Skeleton shimmer */
 .rias [data-slot="skeleton"] {
-  animation: rias-shimmer 2.5s ease-in-out infinite;
+  animation: skeleton-shimmer 2.5s ease-in-out infinite;
   background: linear-gradient(
     90deg,
     oklch(0.15 0.035 350) 0%,
@@ -207,7 +203,7 @@
   background-size: 200% 100%;
 }
 
-@keyframes rias-shimmer {
+@keyframes skeleton-shimmer {
   0% {
     background-position: -200% 0;
   }
@@ -216,7 +212,6 @@
   }
 }
 
-/* Tooltip & Popover */
 .rias [data-slot="tooltip-content"] {
   border-color: oklch(0.4 0.12 15 / 0.5);
   box-shadow:
@@ -233,13 +228,11 @@
 
 /* ===== RUKIA THEME: Custom Effects ===== */
 
-/* Selection */
 .rukia ::selection {
   background: oklch(0.55 0.12 220 / 0.4);
   color: oklch(0.98 0.01 230);
 }
 
-/* Scrollbar */
 .rukia .custom-scrollbar {
   scrollbar-color: oklch(0.5 0.1 220 / 0.4) transparent;
 }
@@ -253,18 +246,8 @@
   box-shadow: 0 0 8px oklch(0.6 0.14 220 / 0.3);
 }
 
-/* Skeleton shimmer */
-@keyframes rukia-shimmer {
-  0% {
-    background-position: -200% 0;
-  }
-  100% {
-    background-position: 200% 0;
-  }
-}
-
 .rukia [data-slot="skeleton"] {
-  animation: rukia-shimmer 2.5s ease-in-out infinite;
+  animation: skeleton-shimmer 2.5s ease-in-out infinite;
   background: linear-gradient(
     90deg,
     oklch(0.18 0.03 230) 0%,
@@ -276,7 +259,6 @@
   background-size: 200% 100%;
 }
 
-/* Tooltip & Popover frost border */
 .rukia [data-slot="tooltip-content"] {
   border-color: oklch(0.45 0.08 220 / 0.5);
   box-shadow:
@@ -403,12 +385,10 @@
 }
 
 /* ===== CAT THEME: Wspólne dekoracje ===== */
-/* Cat paw spinner — tinted via theme filter */
 .cat-paw-spinner {
   filter: var(--cat-spinner-filter);
 }
 
-/* Cat paw overlay — hidden by default, shown in cat themes */
 .cat-paw-overlay {
   display: none;
   position: absolute;

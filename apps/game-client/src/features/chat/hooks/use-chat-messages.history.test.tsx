@@ -15,6 +15,22 @@ import {
 import { useChatMessagesListener } from "./use-chat-messages";
 import { useChatGuildData } from "./use-chat-guild-data";
 
+const readerPolicy = createAccessPolicySnapshot(
+  [
+    {
+      guild: { id: "guild-1", ownerId: "owner" },
+      roles: [
+        {
+          permissions: [Capability.LOOTLOG_CHAT_READ],
+          lvlRangeFrom: 0,
+          lvlRangeTo: 500,
+        },
+      ],
+    },
+  ],
+  "reader",
+);
+
 describe("useChatMessagesListener history recovery", () => {
   it("defers initial history until join, serves REST when unreachable, and recovers the first offline gap", async () => {
     fixture.harness.queryClient.removeQueries({ queryKey: key() });
@@ -49,24 +65,7 @@ describe("useChatMessagesListener history recovery", () => {
     history = [before, missed];
     act(() => getSocket().connect());
     fixture.harness.open();
-    await fixture.harness.join(
-      ["guild-1"],
-      createAccessPolicySnapshot(
-        [
-          {
-            guild: { id: "guild-1", ownerId: "owner" },
-            roles: [
-              {
-                permissions: [Capability.LOOTLOG_CHAT_READ],
-                lvlRangeFrom: 0,
-                lvlRangeTo: 500,
-              },
-            ],
-          },
-        ],
-        "reader",
-      ),
-    );
+    await fixture.harness.join(["guild-1"], readerPolicy);
     await waitFor(() =>
       expect(result.current.messagesByGuildId["guild-1"]).toEqual(history),
     );
@@ -115,23 +114,7 @@ describe("useChatMessagesListener history recovery", () => {
 
     fixture.harness.open();
 
-    const policy = createAccessPolicySnapshot(
-      [
-        {
-          guild: { id: "guild-1", ownerId: "owner" },
-          roles: [
-            {
-              permissions: [Capability.LOOTLOG_CHAT_READ],
-              lvlRangeFrom: 0,
-              lvlRangeTo: 500,
-            },
-          ],
-        },
-      ],
-      "user",
-    );
-
-    await fixture.harness.join(["guild-1"], policy);
+    await fixture.harness.join(["guild-1"], readerPolicy);
     const response = Promise.withResolvers<Response>();
     fixture.harness.chatHistoryRequest.mockReturnValue(response.promise);
     act(() => fixture.harness.wire.close());
@@ -140,11 +123,11 @@ describe("useChatMessagesListener history recovery", () => {
       fixture.harness.wire.open();
     });
     expect(fixture.harness.chatHistoryRequest).not.toHaveBeenCalled();
-    await fixture.harness.join(["guild-1"], policy);
+    await fixture.harness.join(["guild-1"], readerPolicy);
     await waitFor(() =>
       expect(fixture.harness.chatHistoryRequest).toHaveBeenCalledOnce(),
     );
-    await fixture.harness.join(["guild-1"], policy);
+    await fixture.harness.join(["guild-1"], readerPolicy);
     expect(fixture.harness.chatHistoryRequest).toHaveBeenCalledOnce();
     expect(result.current.messagesByGuildId["guild-1"]).toEqual([before]);
     await fixture.harness.receive(created(live));
@@ -168,23 +151,7 @@ describe("useChatMessagesListener history recovery", () => {
   it("keeps accepted messages across a socket reconnect", async () => {
     mount();
 
-    const policy = createAccessPolicySnapshot(
-      [
-        {
-          guild: { id: "guild-1", ownerId: "owner" },
-          roles: [
-            {
-              permissions: [Capability.LOOTLOG_CHAT_READ],
-              lvlRangeFrom: 0,
-              lvlRangeTo: 500,
-            },
-          ],
-        },
-      ],
-      "user",
-    );
-
-    await fixture.harness.join(["guild-1"], policy);
+    await fixture.harness.join(["guild-1"], readerPolicy);
     await fixture.harness.receive(created(message("during-reconnect")));
     flushFrame();
     act(() => {
@@ -192,7 +159,7 @@ describe("useChatMessagesListener history recovery", () => {
       fixture.harness.realtime.connect();
     });
     fixture.harness.open();
-    await fixture.harness.join(["guild-1"], policy);
+    await fixture.harness.join(["guild-1"], readerPolicy);
     expect(cached()).toEqual([message("during-reconnect")]);
   });
 });

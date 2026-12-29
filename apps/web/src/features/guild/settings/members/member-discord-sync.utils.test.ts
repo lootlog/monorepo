@@ -11,7 +11,6 @@ describe("getMemberDiscordSyncPresentation", () => {
     ).toEqual({
       copyKey: "success",
       tone: "success",
-      badgeKey: "confirmed",
       showListIndicator: false,
     });
   });
@@ -39,7 +38,6 @@ describe("getMemberDiscordSyncPresentation", () => {
     ).toMatchObject({
       copyKey: "notFound",
       tone: "danger",
-      badgeKey: "blocked",
       showListIndicator: true,
     });
   });
@@ -53,7 +51,6 @@ describe("getMemberDiscordSyncPresentation", () => {
     ).toMatchObject({
       copyKey: "rateLimited",
       tone: "warning",
-      badgeKey: "issue",
       showListIndicator: true,
     });
   });
@@ -67,7 +64,6 @@ describe("getMemberDiscordSyncPresentation", () => {
     ).toMatchObject({
       copyKey: "discordHttp",
       tone: "warning",
-      badgeKey: "issue",
       showListIndicator: true,
     });
   });
@@ -81,7 +77,6 @@ describe("getMemberDiscordSyncPresentation", () => {
     ).toEqual({
       copyKey: "noHistory",
       tone: "neutral",
-      badgeKey: "unknown",
       showListIndicator: false,
     });
   });

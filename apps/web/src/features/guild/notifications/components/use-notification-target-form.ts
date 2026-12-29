@@ -1,8 +1,6 @@
 import { useGuildId } from "@/hooks/context/use-guild-id";
 import { standardSchemaResolver } from "@hookform/resolvers/standard-schema";
 import {
-  getGetAvailableGuildTargetsQueryKey,
-  getGetAvailableGuildTargetsQueryOptions,
   useCreateGuildTarget,
   useGetAvailableGuildTargets,
   useUpdateGuildTarget,
@@ -15,7 +13,7 @@ import { useForm } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 import { toast } from "@lootlog/ui/lib/toast";
 import { Schema } from "effect";
-import { invalidateGuildNotificationQueries } from "../notifications-api";
+import { getGuildNotificationMutationCallbacks } from "../notifications-api";
 
 const TargetFormFields = Schema.Struct({
   externalId: Schema.String,
@@ -60,28 +58,17 @@ export const useNotificationTargetForm = ({
   const guildId = useGuildId();
   const queryClient = useQueryClient();
 
-  const createTarget = useCreateGuildTarget({
-    mutation: {
-      onSuccess: async () => {
-        if (!guildId) {
-          return;
-        }
+  const { onSuccess } = getGuildNotificationMutationCallbacks(
+    queryClient,
+    guildId,
+  );
 
-        await invalidateGuildNotificationQueries(queryClient, guildId);
-      },
-    },
+  const createTarget = useCreateGuildTarget({
+    mutation: { onSuccess },
   });
 
   const updateTarget = useUpdateGuildTarget({
-    mutation: {
-      onSuccess: async () => {
-        if (!guildId) {
-          return;
-        }
-
-        await invalidateGuildNotificationQueries(queryClient, guildId);
-      },
-    },
+    mutation: { onSuccess },
   });
 
   const isCreateMode = mode === "create";
@@ -90,17 +77,7 @@ export const useNotificationTargetForm = ({
     useGetAvailableGuildTargets(
       { guildId: guildId ?? "" },
       {
-        query: getGetAvailableGuildTargetsQueryOptions(
-          { guildId: guildId ?? "" },
-          {
-            query: {
-              enabled: open && isCreateMode && Boolean(guildId),
-              queryKey: getGetAvailableGuildTargetsQueryKey({
-                guildId: guildId ?? "",
-              }),
-            },
-          },
-        ),
+        query: { enabled: open && isCreateMode && Boolean(guildId) },
       },
     );
 
@@ -199,7 +176,6 @@ export const useNotificationTargetForm = ({
 
   return {
     open,
-    onOpenChange,
     handleDialogOpenChange,
     t,
     isCreateMode,

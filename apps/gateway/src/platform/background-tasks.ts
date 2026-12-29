@@ -25,20 +25,8 @@ const makeBackgroundTaskRunner =
       ),
     );
 
-export const unmanagedBackgroundTaskRunner: BackgroundTaskRunner = (
-  label,
-  task,
-) => {
-  runLogEffect(
-    task.pipe(
-      Effect.catch((error) =>
-        Effect.logError("Gateway background task failed", error).pipe(
-          Effect.annotateLogs({ task: label }),
-        ),
-      ),
-    ),
-  );
-};
+export const unmanagedBackgroundTaskRunner =
+  makeBackgroundTaskRunner(runLogEffect);
 
 export class Background extends Context.Service<
   Background,

@@ -33,6 +33,28 @@ import { EMPTY_BATTLE_TACTICS } from "@lootlog/domain/battle-tactics";
 
 const RUNS = { runs: 20, seed: 7 };
 
+const energySkill = (
+  name: string,
+  effects: Record<string, readonly [value: number, turns: number]>,
+  attacks = true,
+): ActiveSkill => ({
+  id: 1,
+  name,
+  resource: "energy",
+  cost: 0,
+  cooldown: 0,
+  selfCast: false,
+  melee: false,
+  attacks,
+  logged: [],
+  effects: new Map(
+    Object.entries(effects).map(([key, [value, turns]]) => [
+      key,
+      { value, turns },
+    ]),
+  ),
+});
+
 describe("simulateFights", () => {
   test("lets a full-evasion defender dodge a hunter but never a mage", () => {
     const dodger = fighter({ name: "unik", evadePoints: 10_000 });
@@ -1223,28 +1245,6 @@ describe("skill effects", () => {
     expect(buffTotal(state, "perdmg", "critval-allies")).toBe(90);
   });
 
-  const skill = (
-    name: string,
-    effects: Record<string, readonly [value: number, turns: number]>,
-    attacks = true,
-  ): ActiveSkill => ({
-    id: 1,
-    name,
-    resource: "energy",
-    cost: 0,
-    cooldown: 0,
-    selfCast: false,
-    melee: false,
-    attacks,
-    logged: [],
-    effects: new Map(
-      Object.entries(effects).map(([key, [value, turns]]) => [
-        key,
-        { value, turns },
-      ]),
-    ),
-  });
-
   const fightOf = (mine: Partial<Combatant>, theirs: Partial<Combatant>) => {
     const events: FightEvent[] = [];
     const tough = { hp: 10_000_000, physical: { min: 1000, max: 1000 } };
@@ -1271,7 +1271,7 @@ describe("skill effects", () => {
     );
 
   test("casts a spell skill without attacking in the same turn", () => {
-    const barrier = skill("bariera", { lightshield_per: [15, 8] }, false);
+    const barrier = energySkill("bariera", { lightshield_per: [15, 8] }, false);
 
     const events = fightOf(
       { mastery: { steps: [barrier, "attack"], repeat: true } },
@@ -1288,7 +1288,7 @@ describe("skill effects", () => {
   });
 
   test("adds the taken-damage bonus from the damage done before armor", () => {
-    const mark = skill("piętno", { "taken_dmg_per-all": [15, 8] }, false);
+    const mark = energySkill("piętno", { "taken_dmg_per-all": [15, 8] }, false);
 
     const events = fightOf(
       { mastery: { steps: [mark, "attack"], repeat: false } },
@@ -1302,7 +1302,7 @@ describe("skill effects", () => {
   });
 
   test("counts the forced turns of a counter towards the defender's debuffs", () => {
-    const mark = skill("piętno", { "taken_dmg_per-all": [15, 3] }, false);
+    const mark = energySkill("piętno", { "taken_dmg_per-all": [15, 3] }, false);
 
     const events = fightOf(
       {
@@ -1320,7 +1320,7 @@ describe("skill effects", () => {
   });
 
   test("keeps the forced turns of a counter out of the defender's cooldowns", () => {
-    const bash = { ...skill("cios", {}), cooldown: 2 };
+    const bash = { ...energySkill("cios", {}), cooldown: 2 };
 
     const events = fightOf(
       { critChance: 100 },
@@ -1357,7 +1357,7 @@ describe("skill effects", () => {
   });
 
   test("heals a quarter of the base share less with every further use", () => {
-    const bandage = skill("bandaż", { bandage_per: [10, 1] }, false);
+    const bandage = energySkill("bandaż", { bandage_per: [10, 1] }, false);
 
     const events = fightOf(
       {
@@ -1376,7 +1376,7 @@ describe("skill effects", () => {
   });
 
   test("takes the next turn from a stunned fighter, who cannot evade meanwhile", () => {
-    const blow = skill("ogłuszenie", { stun: [100, 1] });
+    const blow = energySkill("ogłuszenie", { stun: [100, 1] });
 
     const events = fightOf(
       {
@@ -1399,7 +1399,7 @@ describe("skill effects", () => {
   });
 
   test("lets stun reduction bring the lost turn forward instead of the turn after it", () => {
-    const blow = skill("ogłuszenie", { stun: [100, 1] });
+    const blow = energySkill("ogłuszenie", { stun: [100, 1] });
 
     const strikesBeforeLostTurn = (stunReduction: number) => {
       const events = fightOf(
@@ -1462,7 +1462,7 @@ describe("skill effects", () => {
   );
 
   test("lifts the stun of the very hit that triggers Płomienne oczyszczenie", () => {
-    const blow = skill("ogłuszenie", { stun: [100, 1] });
+    const blow = energySkill("ogłuszenie", { stun: [100, 1] });
 
     const events = fightOf(
       { mastery: { steps: [blow], repeat: true } },
@@ -1479,8 +1479,8 @@ describe("skill effects", () => {
   });
 
   test("stuns a fighter that is immune to damage without hurting it", () => {
-    const blow = skill("ogłuszenie", { stun: [100, 1] });
-    const calm = skill("spokój", { immunity_to_dmg: [1, 50] }, false);
+    const blow = energySkill("ogłuszenie", { stun: [100, 1] });
+    const calm = energySkill("spokój", { immunity_to_dmg: [1, 50] }, false);
 
     const events = fightOf(
       { mastery: { steps: [blow], repeat: true } },
@@ -1495,7 +1495,7 @@ describe("skill effects", () => {
   });
 
   test("destroys absorption with a skill only when its strike is not evaded", () => {
-    const lance = skill("pocisk", { active_absorbdest_per: [10, 1] });
+    const lance = energySkill("pocisk", { active_absorbdest_per: [10, 1] });
 
     const strikes = strikesBy(
       fightOf(
@@ -1516,7 +1516,11 @@ describe("skill effects", () => {
   });
 
   test("adds up the caster's damage bonuses on flat skill damage, cut by the target's damage reduction and floored", () => {
-    const orb = skill("kula", { "dmg-target_absolute": [4350, 1] }, false);
+    const orb = energySkill(
+      "kula",
+      { "dmg-target_absolute": [4350, 1] },
+      false,
+    );
 
     const events = fightOf(
       {
@@ -1533,7 +1537,7 @@ describe("skill effects", () => {
   });
 
   test("adds all damage to the light bonus on light health damage over time and to the unavoidable bonus on unavoidable", () => {
-    const shock = skill("porazenie", {
+    const shock = energySkill("porazenie", {
       "dmg_evade_hpp-target_light": [1, 3],
       "dmg_evade_hpp-target": [1, 3],
     });
@@ -1559,7 +1563,7 @@ describe("skill effects", () => {
   });
 
   test("destroys the same armor with a crushing skill whether or not the strike crits", () => {
-    const crusher = skill("niszczyciel", {
+    const crusher = energySkill("niszczyciel", {
       "active_acdmg_physical-perw": [4, 1],
     });
 
@@ -1580,7 +1584,7 @@ describe("skill effects", () => {
 
   test("gives the Aura ochrony caster half its resistance floored and allies full power", () => {
     const aura: ActiveSkill = {
-      ...skill(
+      ...energySkill(
         "aura",
         { "aura-ac_per": [20, 8], "aura-resall": [15, 8] },
         false,
@@ -1734,7 +1738,7 @@ describe("skill effects", () => {
 
   test("lets a buff cast on oneself without a strike cover the enemy's next turn", () => {
     const shield: ActiveSkill = {
-      ...skill("tarcza", { immunity_to_dmg: [1, 1] }, false),
+      ...energySkill("tarcza", { immunity_to_dmg: [1, 1] }, false),
       selfCast: true,
     };
 
@@ -1760,7 +1764,7 @@ describe("skill effects", () => {
 
   test("adds Tarcza słońca to the heal decay in full on the first heal after the cast", () => {
     const sunShield: ActiveSkill = {
-      ...skill("tarcza słońca", { sunshield_per: [48, 5] }, false),
+      ...energySkill("tarcza słońca", { sunshield_per: [48, 5] }, false),
       selfCast: true,
     };
 
@@ -2076,18 +2080,7 @@ describe("fightBattleLog", () => {
   });
 
   test("groups a skill with its strikes into one turn and gives a counter its own", () => {
-    const doubleShot: ActiveSkill = {
-      id: 1,
-      name: "podwójny",
-      resource: "energy",
-      cost: 0,
-      cooldown: 0,
-      selfCast: false,
-      melee: false,
-      attacks: true,
-      logged: [],
-      effects: new Map([["add_attacks", { value: 1, turns: 1 }]]),
-    };
+    const doubleShot = energySkill("podwójny", { add_attacks: [1, 1] });
 
     const setup = {
       teams: [
@@ -2129,18 +2122,7 @@ describe("fightBattleLog", () => {
   });
 
   test("shows a skill's cooldown as its own value on the cast and its strike", () => {
-    const volley: ActiveSkill = {
-      id: 1,
-      name: "salwa",
-      resource: "energy",
-      cost: 0,
-      cooldown: 5,
-      selfCast: false,
-      melee: false,
-      attacks: true,
-      logged: [],
-      effects: new Map(),
-    };
+    const volley = { ...energySkill("salwa", {}), cooldown: 5 };
 
     const setup = {
       teams: [
@@ -2176,12 +2158,11 @@ describe("fightBattleLog", () => {
       legendary: { ...NO_LEGENDARY_BONUSES, puncture: 12 },
     });
 
-    const target = (name: string) =>
-      fighter({ name, hp: 10_000_000, attackSpeed: 1, physical: NO_DAMAGE });
+    const target = (name: string, hp: number) =>
+      fighter({ name, hp, attackSpeed: 1, physical: NO_DAMAGE });
 
     const setup = {
-      teams: [[piercing], [target("pierwszy"), target("drugi")]],
-      targeting: "random" as const,
+      teams: [[piercing], [target("pierwszy", 10_000_000), target("drugi", 1)]],
     };
 
     const events: FightEvent[] = [];
@@ -2252,18 +2233,9 @@ describe("fightBattleLog", () => {
   });
 
   test("shows a defender's absorption destruction reduction once, on the first strike that destroys its absorption", () => {
-    const drain: ActiveSkill = {
-      id: 1,
-      name: "pchnięcie",
-      resource: "energy",
-      cost: 0,
-      cooldown: 0,
-      selfCast: false,
-      melee: false,
-      attacks: true,
-      logged: [],
-      effects: new Map([["active_absorbdest_per", { value: 10, turns: 1 }]]),
-    };
+    const drain = energySkill("pchnięcie", {
+      active_absorbdest_per: [10, 1],
+    });
 
     const setup = {
       teams: [

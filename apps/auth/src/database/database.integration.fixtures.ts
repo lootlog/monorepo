@@ -1,5 +1,9 @@
 import { ApiRpcGroup, type RpcAccessibleGuild } from "@lootlog/rpc/api";
-import { makeRpcTestHttpClient, testRpcUpstream } from "@lootlog/rpc/testing";
+import {
+  makeRpcTestHttpClient,
+  testRpcUpstream,
+  unusedApiRpcHandlers,
+} from "@lootlog/rpc/testing";
 import { RuntimeEnvironment } from "@lootlog/schema/runtime-environment";
 import type { StartedPostgreSqlContainer } from "@testcontainers/postgresql";
 import { drizzle } from "drizzle-orm/node-postgres";
@@ -16,10 +20,37 @@ import {
   AuthRedisStorage,
   createAuthRedisConnection,
 } from "#src/auth/storage/auth-redis-storage";
-import { AppConfig } from "#src/config/env";
+import { AppConfig, type AuthConfig } from "#src/config/env";
 import { AuthDatabase, type AuthDatabaseValue } from "./drizzle.js";
 
-const unused = () => Effect.die("unused");
+export const makeAuthTestConfig = (
+  postgres: StartedPostgreSqlContainer,
+): AuthConfig => ({
+  environment: RuntimeEnvironment.LOCAL,
+  port: 4000,
+  rpc: { port: 0, callerTokens: {}, api: testRpcUpstream },
+  serviceName: "auth-adapter-test",
+  appUrl: "https://auth.example.test",
+  webAppUrl: "https://web.example.test",
+  trustedOrigins: ["https://example.test"],
+  cookieDomain: ".example.test",
+  cookiePrefix: "test",
+  adminAccountIds: [],
+  authSecret: Redacted.make("integration-only-secret-01234567890123456789"),
+  discordClientId: "test-discord-client",
+  discordClientSecret: Redacted.make("test-discord-secret"),
+  postgresql: {
+    host: postgres.getHost(),
+    port: postgres.getPort(),
+    user: postgres.getUsername(),
+    password: Redacted.make(postgres.getPassword()),
+    database: postgres.getDatabase(),
+    sslCa: undefined,
+  },
+  redisUrl: Redacted.make("redis://unused:6379"),
+  serviceNamespace: "test",
+  commitSha: undefined,
+});
 
 export const makeAuthAdapterOptions = (
   postgres: StartedPostgreSqlContainer,
@@ -34,32 +65,7 @@ export const makeAuthAdapterOptions = (
       },
     },
   }),
-  config: {
-    environment: RuntimeEnvironment.LOCAL,
-    port: 4000,
-    rpc: { port: 0, callerTokens: {}, api: testRpcUpstream },
-    serviceName: "auth-adapter-test",
-    appUrl: "https://auth.example.test",
-    webAppUrl: "https://web.example.test",
-    trustedOrigins: ["https://example.test"],
-    cookieDomain: ".example.test",
-    cookiePrefix: "test",
-    adminAccountIds: [],
-    authSecret: Redacted.make("integration-only-secret-01234567890123456789"),
-    discordClientId: "test-discord-client",
-    discordClientSecret: Redacted.make("test-discord-secret"),
-    postgresql: {
-      host: postgres.getHost(),
-      port: postgres.getPort(),
-      user: postgres.getUsername(),
-      password: Redacted.make(postgres.getPassword()),
-      database: postgres.getDatabase(),
-      sslCa: undefined,
-    },
-    redisUrl: Redacted.make("redis://unused:6379"),
-    serviceNamespace: "test",
-    commitSha: undefined,
-  },
+  config: makeAuthTestConfig(postgres),
 });
 
 export const makeApiKeysRuntimeFactory = ({
@@ -90,9 +96,7 @@ export const makeApiKeysRuntimeFactory = ({
   const apiRpcHttpLayer = makeRpcTestHttpClient(
     ApiRpcGroup,
     ApiRpcGroup.toLayer({
-      getUserGuildPermissions: unused,
-      getGuildByIdOrVanityUrl: unused,
-      getMemberIdentity: unused,
+      ...unusedApiRpcHandlers,
       getUserAccessibleGuilds: () => Effect.succeed(getGrantOrganizations()),
       getUserLimits: () =>
         Effect.succeed({
@@ -102,46 +106,6 @@ export const makeApiKeysRuntimeFactory = ({
           apiKeys: getApiKeyLimit(),
           equipmentSets: 10,
         }),
-      listGuildEvents: unused,
-      getEventRanking: unused,
-      getEventTimers: unused,
-      getEventAnalytics: unused,
-      listEventActions: unused,
-      listGuildTimers: unused,
-      getGuildKillStats: unused,
-      getGuildTopKilledNpcs: unused,
-      getNpcKillers: unused,
-      listGuildLoots: unused,
-      listGuildMembersSummary: unused,
-      getGuildMemberLootSummary: unused,
-      listUserReservations: unused,
-      listGuildReservationSpots: unused,
-      getGuildStatsCard: unused,
-      listGuildBingoBoards: unused,
-      getGuildBingoBoard: unused,
-      listGuildDocs: unused,
-      getGuildDoc: unused,
-      listUserWatchedItems: unused,
-      createUserWatchedItem: unused,
-      deleteUserWatchedItem: unused,
-      listGuildRoles: unused,
-      listGuildNotificationTargets: unused,
-      getGuildBingoBoardImage: unused,
-      updateBingoTileProgress: unused,
-      createGuildReservation: unused,
-      deleteUserReservation: unused,
-      resetGuildTimer: unused,
-      deleteGuildTimer: unused,
-      listEventMaps: unused,
-      selfAssignEventMap: unused,
-      selfUnassignEventMap: unused,
-      getUserAbyssSummary: unused,
-      getUserRecentBattles: unused,
-      getUserOpponentRecords: unused,
-      listLiveBoards: unused,
-      claimDiscordDelivery: unused,
-      claimLiveBoard: unused,
-      finishLiveBoard: unused,
     }),
     ["auth"],
   );

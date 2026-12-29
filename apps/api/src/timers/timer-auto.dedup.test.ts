@@ -4,24 +4,18 @@ import { RedisError } from "effect/persistence/Redis";
 import { eq } from "drizzle-orm";
 import { RabbitRoutingKey } from "@lootlog/protocol/rabbit/topology";
 import {
-  guildTable,
-  memberTable,
-} from "#src/database/drizzle/organization.schema";
-import {
   timerHistoryEntryTable,
   timerTable,
 } from "#src/database/drizzle/timer.schema";
 import { eventHeroCheckOutboxTable } from "#src/database/drizzle/event-hero-check-outbox.schema";
-import { userCharactersLootlogSettingsTable } from "#src/database/drizzle/user.schema";
 import { buildTimerKey } from "./timer-key.js";
 import { createDatabaseBoundary } from "../../test/database-fixtures.js";
-import {
-  createGuildFixture,
-  createMemberFixture,
-} from "../../test/organization-fixtures.js";
 import { makeAutoTimer } from "./timer-auto.data-layer.js";
 import { TimerHistoryAction } from "./timers.types.js";
-import { singleFlightLocks } from "./timer-auto.fixtures.js";
+import {
+  singleFlightLocks,
+  seedCatchingMember,
+} from "./timer-auto.fixtures.js";
 
 const fixedNow = new Date("2026-12-01T12:00:00.000Z");
 
@@ -34,25 +28,9 @@ it("writes a kill within the dedup window of an event respawn window that has no
 
   try {
     const { database } = boundary;
-    const guild = createGuildFixture();
 
-    const member = createMemberFixture({
-      userId: guild.ownerId,
-      globalUserId: "user",
-    });
-
+    const { guild, member } = await boundary.run(seedCatchingMember(database));
     const now = new Date(fixedNow);
-    await boundary.run(database.insert(guildTable).values(guild));
-    await boundary.run(database.insert(memberTable).values(member));
-    await boundary.run(
-      database.insert(userCharactersLootlogSettingsTable).values({
-        userId: member.userId,
-        accountId: "1",
-        characterId: "2",
-        catchingGuildIds: [guild.id],
-        updatedAt: now,
-      }),
-    );
     await boundary.run(
       database.insert(timerTable).values({
         guildId: guild.id,
@@ -140,23 +118,9 @@ it.each([false, true])(
 
     try {
       const { database } = boundary;
-      const guild = createGuildFixture();
 
-      const member = createMemberFixture({
-        userId: guild.ownerId,
-        globalUserId: "user",
-      });
-
-      await boundary.run(database.insert(guildTable).values(guild));
-      await boundary.run(database.insert(memberTable).values(member));
-      await boundary.run(
-        database.insert(userCharactersLootlogSettingsTable).values({
-          userId: member.userId,
-          accountId: "1",
-          characterId: "2",
-          catchingGuildIds: [guild.id],
-          updatedAt: fixedNow,
-        }),
+      const { guild, member } = await boundary.run(
+        seedCatchingMember(database),
       );
 
       let failCacheWrite = true;

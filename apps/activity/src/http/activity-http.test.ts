@@ -14,7 +14,11 @@ import {
 import { RuntimeEnvironment } from "@lootlog/schema/runtime-environment";
 import { ApiRpcGroup } from "@lootlog/rpc/api";
 import { RpcUnavailableError } from "@lootlog/rpc/errors";
-import { makeRpcTestHttpClient, testRpcUpstream } from "@lootlog/rpc/testing";
+import {
+  makeRpcTestHttpClient,
+  testRpcUpstream,
+  unusedApiRpcHandlers,
+} from "@lootlog/rpc/testing";
 import { Redis } from "effect/persistence";
 import { ActivityConfig } from "#src/config/activity-config";
 import { OnlineRepository } from "#src/online/online-repository";
@@ -105,12 +109,7 @@ const makeBoundary = (
     Layer.provide(HttpServer.layerServices),
   );
 
-  const boundary = HttpRouter.toWebHandler(routes, { disableLogger: true });
-
-  return {
-    dispose: boundary.dispose,
-    handler: boundary.handler,
-  };
+  return HttpRouter.toWebHandler(routes, { disableLogger: true });
 };
 
 const headers = {
@@ -307,9 +306,8 @@ it("returns 503 while permissions are unavailable and recovers without caching t
     signatureSecret: Redacted.make("a".repeat(32)),
   });
 
-  const unused = () => Effect.die("unused");
-
   const apiRpcHandlers = ApiRpcGroup.toLayer({
+    ...unusedApiRpcHandlers,
     getGuildByIdOrVanityUrl: () =>
       Effect.succeed({ id: "g", name: "Guild", ownerId: "discord" }),
     getUserGuildPermissions: () => {
@@ -321,49 +319,6 @@ it("returns 503 while permissions are unavailable and recovers without caching t
         { guild: { id: "g", ownerId: "discord" }, roles: [] },
       ]);
     },
-    getMemberIdentity: unused,
-    getUserLimits: unused,
-    getUserAccessibleGuilds: unused,
-    listGuildEvents: unused,
-    getEventRanking: unused,
-    getEventTimers: unused,
-    getEventAnalytics: unused,
-    listEventActions: unused,
-    listGuildTimers: unused,
-    getGuildKillStats: unused,
-    getGuildTopKilledNpcs: unused,
-    getNpcKillers: unused,
-    listGuildLoots: unused,
-    listGuildMembersSummary: unused,
-    getGuildMemberLootSummary: unused,
-    listUserReservations: unused,
-    listGuildReservationSpots: unused,
-    getGuildStatsCard: unused,
-    listGuildBingoBoards: unused,
-    getGuildBingoBoard: unused,
-    listGuildDocs: unused,
-    getGuildDoc: unused,
-    listUserWatchedItems: unused,
-    createUserWatchedItem: unused,
-    deleteUserWatchedItem: unused,
-    listGuildRoles: unused,
-    listGuildNotificationTargets: unused,
-    getGuildBingoBoardImage: unused,
-    updateBingoTileProgress: unused,
-    createGuildReservation: unused,
-    deleteUserReservation: unused,
-    resetGuildTimer: unused,
-    deleteGuildTimer: unused,
-    listEventMaps: unused,
-    selfAssignEventMap: unused,
-    selfUnassignEventMap: unused,
-    getUserAbyssSummary: unused,
-    getUserRecentBattles: unused,
-    getUserOpponentRecords: unused,
-    listLiveBoards: unused,
-    claimDiscordDelivery: unused,
-    claimLiveBoard: unused,
-    finishLiveBoard: unused,
   });
 
   const permissions = Permissions.layer.pipe(
@@ -385,10 +340,8 @@ it("returns 503 while permissions are unavailable and recovers without caching t
     { disableLogger: true },
   );
 
-  const handler = boundary.handler;
-
   try {
-    const response = await handler(
+    const response = await boundary.handler(
       new Request("https://activity/guilds/g/activity-logs", { headers }),
     );
 
@@ -397,10 +350,9 @@ it("returns 503 while permissions are unavailable and recovers without caching t
       code: "SERVICE_UNAVAILABLE",
       message: "Service unavailable",
     });
-    expect(cache.has("permissions:user:discord")).toBe(false);
     unavailable = false;
 
-    const recovered = await handler(
+    const recovered = await boundary.handler(
       new Request("https://activity/guilds/g/activity-logs", { headers }),
     );
 

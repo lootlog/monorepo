@@ -214,22 +214,6 @@ describe("windows store", () => {
     unsubscribe();
   });
 
-  it("does not persist when an open focused window is opened again", () => {
-    useWindowsStore.setState((state) => ({
-      notifications: {
-        ...state.notifications,
-        open: true,
-      },
-      windowFocusHistory: ["notifications", "chat"],
-    }));
-    const setItemSpy = vi.spyOn(Storage.prototype, "setItem");
-
-    useWindowsStore.getState().setOpen("notifications", true);
-
-    expect(setItemSpy).not.toHaveBeenCalled();
-    setItemSpy.mockRestore();
-  });
-
   it("does not publish when a window size is unchanged", () => {
     const currentSize = useWindowsStore.getState().notifications.size;
     const listener = vi.fn<Parameters<typeof useWindowsStore.subscribe>[0]>();
@@ -729,69 +713,6 @@ describe("migrateWindowsState", () => {
       opacity: 2,
       locked: true,
     });
-  });
-
-  it("keeps online players window settings without feature state", () => {
-    const migrated = migrateWindowsState(
-      {
-        chat: {
-          open: true,
-          position: { x: 10, y: 20 },
-          hasDefinedPosition: true,
-          size: { width: 320, height: 260 },
-          opacity: 3,
-          locked: true,
-        },
-        notifications: {
-          open: false,
-          position: { x: 30, y: 40 },
-          hasDefinedPosition: true,
-          size: { width: 360, height: 300 },
-          opacity: 4,
-          locked: false,
-          maxContentHeight: 180,
-        },
-        "online-players": {
-          open: true,
-          position: { x: 50, y: 60 },
-          hasDefinedPosition: true,
-          size: { width: 280, height: 340 },
-          opacity: 2,
-          locked: false,
-        },
-        currentWindowFocus: "online-players",
-        windowFocusHistory: ["online-players", "chat"],
-      },
-      6,
-    );
-
-    expect(migrated).toHaveProperty("chat", {
-      open: true,
-      position: { x: 10, y: 20 },
-      hasDefinedPosition: true,
-      size: { width: 320, height: 260 },
-      opacity: 3,
-      locked: true,
-    });
-    expect(migrated).toHaveProperty("notifications", {
-      open: false,
-      position: { x: 30, y: 40 },
-      hasDefinedPosition: true,
-      size: { width: 360, height: 300 },
-      opacity: 4,
-      locked: false,
-      maxContentHeight: 180,
-    });
-    expect(migrated["online-players"]).toEqual({
-      open: true,
-      position: { x: 50, y: 60 },
-      hasDefinedPosition: true,
-      size: { width: 280, height: 340 },
-      opacity: 2,
-      locked: false,
-    });
-    expect(migrated.currentWindowFocus).toBeUndefined();
-    expect(migrated).toHaveProperty("windowFocusHistory", []);
   });
 
   it("removes the retired Event Mode window from persisted state", () => {

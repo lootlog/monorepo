@@ -43,17 +43,6 @@ export interface AirTagObservation {
 
 export type AirTagDepartureReason = "left-map" | "out-of-sight";
 
-export interface AirTagDeparture {
-  targetId: string;
-  reason: AirTagDepartureReason;
-}
-
-export interface AirTagObservationBatch {
-  expectedMapId: number;
-  observations: AirTagObservation[];
-  departures?: AirTagDeparture[];
-}
-
 export interface AirTagSubscriptionPayload {
   requestId: string;
   enabled: boolean;
@@ -74,69 +63,6 @@ export interface AirTagScopeSnapshot {
   targets: AirTagTarget[];
   serverTime: number;
 }
-
-export interface AirTagScopeUpdateEvent {
-  guildId: string;
-  world: string;
-  mapId: number;
-  epochId: string;
-  epochStartedAt: number;
-  revision: number;
-  targets: readonly AirTagTarget[];
-  removedTargetIds: readonly string[];
-  unreportedTargetIds?: readonly string[];
-}
-
-export interface AirTagMapThreatEnemy {
-  targetId: string;
-  nickname: string;
-  clan?: AirTagClan;
-  lvl?: number;
-  prof?: string;
-  stasis?: boolean;
-  ageMs: number;
-}
-
-export interface AirTagMapThreatEvent {
-  guildId: string;
-  world: string;
-  mapId: number;
-  mapName: string;
-  revision: number;
-  enemies: readonly AirTagMapThreatEnemy[];
-}
-
-type AirTagRejectCode =
-  | "forbidden"
-  | "invalid-context"
-  | "invalid-payload"
-  | "rate-limited"
-  | "temporarily-unavailable";
-
-export type AirTagSubscriptionAck =
-  | {
-      status: "accepted";
-      requestId: string;
-      scopes: AirTagScopeSnapshot[];
-    }
-  | {
-      status: "rejected";
-      requestId: string;
-      code: AirTagRejectCode;
-    };
-
-export type AirTagObservationAck =
-  | {
-      status: "accepted";
-      acceptedScopes: number;
-      acceptedTargets: number;
-      standbyTargetIds?: string[];
-    }
-  | {
-      status: "rejected";
-      code: AirTagRejectCode;
-      retryAfterMs?: number;
-    };
 
 const ShortString = Schema.NonEmptyString.check(Schema.isMaxLength(64));
 
@@ -180,11 +106,15 @@ const AirTagDepartureSchema = Schema.Struct({
   reason: Schema.Literals(["left-map", "out-of-sight"]),
 });
 
+export type AirTagDeparture = typeof AirTagDepartureSchema.Type;
+
 export const AirTagObservationBatchSchema = Schema.Struct({
   expectedMapId: Coordinate,
   observations: Schema.Array(AirTagObservationSchema),
   departures: Schema.optionalKey(Schema.Array(AirTagDepartureSchema)),
 });
+
+export type AirTagObservationBatch = typeof AirTagObservationBatchSchema.Type;
 
 export const AirTagTargetSchema = Schema.Struct({
   ...AirTagObservationSchema.fields,
@@ -213,6 +143,8 @@ export const AirTagScopeUpdateEventSchema = Schema.Struct({
   unreportedTargetIds: Schema.optionalKey(Schema.Array(ShortString)),
 });
 
+export type AirTagScopeUpdateEvent = typeof AirTagScopeUpdateEventSchema.Type;
+
 export const AirTagMapThreatEventSchema = Schema.Struct({
   guildId: GuildId,
   world: ShortString,
@@ -234,6 +166,10 @@ export const AirTagMapThreatEventSchema = Schema.Struct({
   ),
 });
 
+export type AirTagMapThreatEvent = typeof AirTagMapThreatEventSchema.Type;
+
+export type AirTagMapThreatEnemy = AirTagMapThreatEvent["enemies"][number];
+
 export const isAirTagObservation = Schema.is(AirTagObservationSchema);
 
 export const isAirTagRelation = Schema.is(AirTagRelationSchema);
@@ -241,5 +177,3 @@ export const isAirTagRelation = Schema.is(AirTagRelationSchema);
 export const isAirTagScopeSnapshot = Schema.is(AirTagScopeSnapshotSchema);
 
 export const isAirTagScopeUpdateEvent = Schema.is(AirTagScopeUpdateEventSchema);
-
-export const isAirTagDeparture = Schema.is(AirTagDepartureSchema);

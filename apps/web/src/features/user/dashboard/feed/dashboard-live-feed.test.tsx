@@ -1,7 +1,7 @@
 import type { GatewayClientEvent } from "@/lib/gateway-client";
 import {
-  createTestAccessPolicy,
   createTestGateway,
+  deliverGatewayLifecycleEvent,
 } from "@/lib/testing/gateway";
 import { configureApiClients } from "@lootlog/client/transport";
 import {
@@ -99,53 +99,34 @@ function seedAccount(queryClient: QueryClient) {
 
 let gateway: ReturnType<typeof createTestGateway>;
 
-function deliverLifecycleEvent(
+const deliverLifecycleEvent = (
   event: GatewayClientEvent,
   organizationIds = [feedKill.guild.id],
-) {
-  if (event === "connect") {
-    gateway.setConnectionState("ready");
+) => deliverGatewayLifecycleEvent(gateway, event, organizationIds);
 
-    return;
-  }
+async function renderFeed() {
+  const root = createRootRoute({ component: DashboardLiveFeed });
 
-  if (event === "disconnect") {
-    gateway.setConnectionState("disconnected");
+  const router = createRouter({
+    routeTree: root,
+    history: createMemoryHistory({ initialEntries: ["/"] }),
+  });
 
-    return;
-  }
+  const queryClient = new QueryClient({
+    defaultOptions: { queries: { staleTime: Infinity } },
+  });
 
-  if (event === "join") {
-    gateway.deliver({
-      v: 1,
-      type: "session.joined",
-      data: {
-        connectionId: "connection-1",
-        organizationIds,
-        subscriptionScopes: [],
-        accessPolicy: createTestAccessPolicy(organizationIds),
-      },
-    });
-
-    return;
-  }
-
-  if (event === "access.updated") {
-    gateway.deliver({
-      v: 1,
-      type: "permissions.updated",
-      data: {
-        changes: [],
-        organizationIds,
-        subscriptionScopes: [],
-        accessPolicy: createTestAccessPolicy(organizationIds),
-      },
-    });
-
-    return;
-  }
-
-  throw new Error("Unexpected gateway lifecycle event");
+  seedAccount(queryClient);
+  onTestFinished(() => queryClient.clear());
+  const GatewayWrapper = gateway.wrapper;
+  render(
+    <GatewayWrapper>
+      <QueryClientProvider client={queryClient}>
+        <RouterProvider router={router} />
+      </QueryClientProvider>
+    </GatewayWrapper>,
+  );
+  await act(() => vi.advanceTimersByTimeAsync(0));
 }
 
 beforeEach(() => {
@@ -188,33 +169,10 @@ afterEach(() => {
 });
 
 it("keeps focused visible rows until the reader applies a grouped update and stores pause on the account", async () => {
-  vi.useFakeTimers();
-  vi.setSystemTime(new Date("2026-09-06T12:01:00Z"));
   mocks.request
     .mockResolvedValueOnce(feedResponse())
     .mockResolvedValueOnce(feedResponse(4));
-  const root = createRootRoute({ component: DashboardLiveFeed });
-
-  const router = createRouter({
-    routeTree: root,
-    history: createMemoryHistory({ initialEntries: ["/"] }),
-  });
-
-  const queryClient = new QueryClient({
-    defaultOptions: { queries: { staleTime: Infinity } },
-  });
-
-  seedAccount(queryClient);
-  onTestFinished(() => queryClient.clear());
-  const GatewayWrapper = gateway.wrapper;
-  render(
-    <GatewayWrapper>
-      <QueryClientProvider client={queryClient}>
-        <RouterProvider router={router} />
-      </QueryClientProvider>
-    </GatewayWrapper>,
-  );
-  await act(() => vi.advanceTimersByTimeAsync(0));
+  await renderFeed();
   const link = screen.getByRole("link", { name: "Bicie: Heros" });
   link.focus();
   act(() => intersect(false));
@@ -251,8 +209,6 @@ it("keeps focused visible rows until the reader applies a grouped update and sto
 });
 
 it("adds organization copies to one row and preserves that row during an HTTP refresh", async () => {
-  vi.useFakeTimers();
-  vi.setSystemTime(new Date("2026-09-06T12:01:00Z"));
   const response = feedResponse();
   response.items = response.items.map((item) => ({
     ...item,
@@ -268,28 +224,7 @@ it("adds organization copies to one row and preserves that row during an HTTP re
           finish = resolve;
         }),
     );
-  const root = createRootRoute({ component: DashboardLiveFeed });
-
-  const router = createRouter({
-    routeTree: root,
-    history: createMemoryHistory({ initialEntries: ["/"] }),
-  });
-
-  const queryClient = new QueryClient({
-    defaultOptions: { queries: { staleTime: Infinity } },
-  });
-
-  seedAccount(queryClient);
-  onTestFinished(() => queryClient.clear());
-  const GatewayWrapper = gateway.wrapper;
-  render(
-    <GatewayWrapper>
-      <QueryClientProvider client={queryClient}>
-        <RouterProvider router={router} />
-      </QueryClientProvider>
-    </GatewayWrapper>,
-  );
-  await act(() => vi.advanceTimersByTimeAsync(0));
+  await renderFeed();
   const link = screen.getByRole("link", { name: "Bicie: Heros" });
   const row = link.closest("li");
   const item = response.items[0];
@@ -327,10 +262,6 @@ it("adds organization copies to one row and preserves that row during an HTTP re
     expect(screen.queryByRole("status", { name: "Ładowanie..." })).toBeNull();
   }
 
-  expect(screen.getByRole("link", { name: "Bicie: Heros" }).closest("li")).toBe(
-    row,
-  );
-  expect(screen.queryByRole("status", { name: "Ładowanie..." })).toBeNull();
   await act(async () => {
     await vi.advanceTimersByTimeAsync(0);
     finish(response);
@@ -343,8 +274,6 @@ it("adds organization copies to one row and preserves that row during an HTTP re
 });
 
 it("keeps the same focused row throughout debounced permission revalidation", async () => {
-  vi.useFakeTimers();
-  vi.setSystemTime(new Date("2026-09-06T12:01:00Z"));
   let finish: (data: ReturnType<typeof feedResponse>) => void = () => undefined;
   mocks.request
     .mockReset()
@@ -355,28 +284,7 @@ it("keeps the same focused row throughout debounced permission revalidation", as
           finish = resolve;
         }),
     );
-  const root = createRootRoute({ component: DashboardLiveFeed });
-
-  const router = createRouter({
-    routeTree: root,
-    history: createMemoryHistory({ initialEntries: ["/"] }),
-  });
-
-  const queryClient = new QueryClient({
-    defaultOptions: { queries: { staleTime: Infinity } },
-  });
-
-  seedAccount(queryClient);
-  onTestFinished(() => queryClient.clear());
-  const GatewayWrapper = gateway.wrapper;
-  render(
-    <GatewayWrapper>
-      <QueryClientProvider client={queryClient}>
-        <RouterProvider router={router} />
-      </QueryClientProvider>
-    </GatewayWrapper>,
-  );
-  await act(() => vi.advanceTimersByTimeAsync(0));
+  await renderFeed();
   const link = screen.getByRole("link", { name: "Bicie: Heros" });
   const row = link.closest("li");
   link.focus();

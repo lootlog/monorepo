@@ -6,7 +6,7 @@ import {
   type GameFactKind,
 } from "@lootlog/game-facts/facts";
 import { Context, Effect, Layer } from "effect";
-import { chunk, groupBy } from "es-toolkit";
+import { chunk } from "es-toolkit";
 import {
   CatalogDatabase,
   type CatalogDatabaseValue,
@@ -87,22 +87,19 @@ export const makeFactsModule = (database: CatalogDatabaseValue) => {
     gameVersion: CatalogFactSubmissionRequest["gameVersion"],
     variants: ReadonlyArray<Variant>,
   ) => {
-    const subjectsByKind = Object.entries(
-      groupBy(variants, ({ kind }) => kind),
-    ).flatMap(([, group]) => {
-      const kind = group[0]?.kind;
-
-      return kind === undefined
-        ? []
-        : [
-            and(
-              eq(catalogFactTable.kind, kind),
-              inArray(catalogFactTable.subject, [
-                ...new Set(group.map(({ subject }) => subject)),
-              ]),
+    const subjectsByKind = [...new Set(variants.map(({ kind }) => kind))].map(
+      (kind) =>
+        and(
+          eq(catalogFactTable.kind, kind),
+          inArray(catalogFactTable.subject, [
+            ...new Set(
+              variants.flatMap((variant) =>
+                variant.kind === kind ? [variant.subject] : [],
+              ),
             ),
-          ];
-    });
+          ]),
+        ),
+    );
 
     return database
       .selectDistinctOn([catalogFactTable.kind, catalogFactTable.subject], {

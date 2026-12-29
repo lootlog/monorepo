@@ -13,7 +13,6 @@ export const useSession = () => {
   return {
     data: query.data,
     isPending: query.isPending,
-    isLoading: query.isLoading,
     error: query.error,
   };
 };

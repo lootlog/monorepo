@@ -9,7 +9,7 @@ import {
 } from "@/test/settings-documents-fixtures";
 import type { SoundSettings } from "@/lib/settings-persistence/use-sound-settings";
 import { useSettingsStore } from "@/store/settings.store";
-import { disposeSoundPlayback } from "@/lib/sound-playback";
+import { disposeSoundPlayback } from "@/lib/shared-audio-playback";
 import { useSoundPlayback } from "@/hooks/use-sound-playback";
 import type { DetectorNpcType } from "@lootlog/schema/account-preferences";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -200,7 +200,6 @@ describe("NpcsDetectionProcessor", () => {
 
     soundValues = soundSettingValues(sound);
     processor = new NpcsDetectionProcessor();
-    processor.cleanup();
     useNpcsStore.getState().clearNpcs();
     useGameStore.getState().clearGame();
     setInitialNpcs([]);
@@ -474,7 +473,6 @@ describe("NpcsDetectionProcessor", () => {
 
   it("updates a detected NPC in place instead of alerting again", () => {
     readyPreferences({ notifySound: true });
-    setInitialNpcs([]);
 
     processor.handle(createNpcEvent());
 

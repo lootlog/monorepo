@@ -5,8 +5,6 @@ import type { GameEvent } from "@lootlog/margonem/game-events";
 
 export class ChatEventProcessor {
   async handle(event: GameEvent): Promise<void> {
-    if (!event.chat) return;
-
     const lootDistributionMessage = getLootDistributionMessage(event);
 
     if (!lootDistributionMessage) return;

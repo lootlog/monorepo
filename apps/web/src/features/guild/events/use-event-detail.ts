@@ -1,3 +1,4 @@
+import { useEventRoute } from "./hooks/queries/use-event-route";
 import {
   type EventOverviewResponseDto,
   useDeleteEventHero,
@@ -5,7 +6,6 @@ import {
   useListEventHeroTimers,
   useListEventMaps,
   useListEventRanking,
-  useShowEvent,
 } from "@lootlog/client/main";
 import { useQueryClient } from "@tanstack/react-query";
 import { useParams } from "@tanstack/react-router";
@@ -53,42 +53,20 @@ const getEventHeroes = (
   });
 };
 
-const getEventRouteQuery = (
-  guildId: string | undefined,
-  eventId: string | undefined,
-) => ({
-  guildId: guildId ?? "",
-  eventId: eventId ?? "",
-});
-
 export const useEventDetail = () => {
   const { t } = useTranslation();
   const { guildId, eventId } = useParams({ strict: false });
-
-  const { guildId: queryGuildId, eventId: queryEventId } = getEventRouteQuery(
-    guildId,
-    eventId,
-  );
 
   const queryClient = useQueryClient();
   const hasEventRouteParams = Boolean(guildId && eventId);
 
   const {
-    data: event,
+    event,
     isLoading,
     error,
     refetch: refetchEvent,
-  } = useShowEvent(
-    {
-      guildId: queryGuildId,
-      eventId: queryEventId,
-    },
-    {
-      query: {
-        enabled: hasEventRouteParams,
-      },
-    },
-  );
+    routeParams: { guildId: queryGuildId, eventId: queryEventId },
+  } = useEventRoute();
 
   const {
     data: eventMaps,

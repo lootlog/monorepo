@@ -36,19 +36,13 @@ export const useNotificationChatOrchestration = () => {
       },
     });
 
-    const resolvedGuildIds = response.guildIds ?? guildIds;
-
-    const result = await sendChatMessage(resolvedGuildIds).catch(
+    const result = await sendChatMessage(response.guildIds).catch(
       (cause: unknown) => {
         throw new NotificationChatPublishError(cause);
       },
     );
 
-    return {
-      guildIds: resolvedGuildIds,
-      notificationId: response.notificationId,
-      result,
-    };
+    return { result };
   };
 
   const startNotificationMessage = <TResult>(

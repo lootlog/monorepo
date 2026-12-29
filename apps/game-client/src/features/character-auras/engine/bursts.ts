@@ -372,7 +372,7 @@ function drawAscendBurst(
   const ry = Math.max(2, Math.round(rx * 0.36));
 
   if (front) pixelArc(b.lit(), cx, y, rx, ry, light, fade, true);
-  else drawMagicCircle(b, cx, y, rx, ry, 1);
+  else drawMagicCircle(b, cx, y, rx, ry);
 }
 
 function drawConquerorBurst(

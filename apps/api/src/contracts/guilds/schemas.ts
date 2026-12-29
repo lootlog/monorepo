@@ -30,9 +30,6 @@ const OrganizationPermissionsResponse = Schema.Struct({
   ),
 }).annotate({ identifier: "UserGuildPermissionsDto" });
 
-type ManageableOrganizationResponse =
-  typeof ManageableOrganizationResponse.Type;
-
 const ManageableOrganizationResponse = Schema.Struct({
   id: Schema.String,
   name: Schema.String,
@@ -83,9 +80,6 @@ export const UpdateOrganizationConfigRequest = Schema.Struct({
   ),
 }).annotate({ identifier: "UpdateGuildConfigDto" });
 
-export type DiscordGuildSyncStateResponse =
-  typeof DiscordGuildSyncStateResponse.Type;
-
 export const DiscordGuildSyncStateResponse = Schema.Struct({
   guildId: Schema.String,
   status: DiscordGuildSyncStatus,
@@ -106,25 +100,15 @@ export const UserOrganizationPermissionsResponse = Schema.Array(
   OrganizationPermissionsResponse,
 );
 
-export type ManageableOrganizationsResponse =
-  typeof ManageableOrganizationsResponse.Type;
-
 export const ManageableOrganizationsResponse = Schema.Array(
   ManageableOrganizationResponse,
 );
-
-export type OrganizationPath = typeof OrganizationPath.Type;
 
 export const OrganizationPath = Schema.Struct({
   guildId: Schema.String,
 });
 
-export type OrganizationWorldsResponse = typeof OrganizationWorldsResponse.Type;
-
 export const OrganizationWorldsResponse = Schema.Array(Schema.String);
-
-export type OrganizationCapabilitiesResponse =
-  typeof OrganizationCapabilitiesResponse.Type;
 
 export const OrganizationCapabilitiesResponse = Schema.Array(CapabilitySchema);
 
@@ -135,9 +119,6 @@ export const OrganizationAnnouncement = Schema.Struct({
   enabled: Schema.Boolean,
   updatedAt: DateTimeString,
 }).annotate({ identifier: "OrganizationAnnouncementDto" });
-
-export type OrganizationAnnouncementResponse =
-  typeof OrganizationAnnouncementResponse.Type;
 
 export const OrganizationAnnouncementResponse = Schema.NullOr(
   OrganizationAnnouncement,

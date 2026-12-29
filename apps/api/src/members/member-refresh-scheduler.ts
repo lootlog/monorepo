@@ -15,11 +15,6 @@ export interface MemberRefreshJobData {
   readonly reason: string;
 }
 
-export interface MemberRefreshScheduleResult {
-  readonly queued: boolean;
-  readonly nextRefreshAt: Date | null;
-}
-
 type MemberRefreshJobState =
   | "active"
   | "completed"

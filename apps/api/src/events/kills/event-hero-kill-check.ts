@@ -4,7 +4,6 @@ import { withEventAdapterSpan } from "#src/events/event-adapter";
 import type { KillTimerData } from "#src/events/respawn/kill-timer-data";
 import {
   buildEventHeroKillDedupKey,
-  buildEventHeroKillHeroDedupKey,
   buildEventHeroKillRecentDedupKey,
   getEventHeroKillWindowKey,
 } from "#src/events/kills/event-hero-kill-job";
@@ -41,17 +40,17 @@ export const makeEventHeroKillCheck = (
       const lockKey = getEventKillLockKey(guildId, world, npcId);
       const windowKey = getEventHeroKillWindowKey(timerData);
 
-      const dedupKey = getEventKillDedupKey(
+      const dedupKey = buildEventHeroKillDedupKey({
         guildId,
         world,
         npcId,
         windowKey,
         isManualClose,
-      );
+      });
 
       const recentDedupKey = isManualClose
         ? null
-        : getEventKillRecentDedupKey(guildId, world, npcId);
+        : buildEventHeroKillRecentDedupKey({ guildId, world, npcId });
 
       const readDedupHits = () =>
         Effect.all(
@@ -161,13 +160,15 @@ export const makeEventHeroKillCheck = (
               let { eventHero } = match;
               const { event } = match;
 
-              const heroDedupKey = getEventKillHeroDedupKey(
-                guildId,
-                world,
-                npcId,
+              const heroDedupKey = buildEventHeroKillDedupKey(
+                {
+                  guildId,
+                  world,
+                  npcId,
+                  windowKey,
+                  isManualClose,
+                },
                 eventHero.id,
-                windowKey,
-                isManualClose,
               );
 
               const heroDedupHit = yield* redis
@@ -291,48 +292,6 @@ export const makeEventHeroKillCheck = (
     npcId: number,
   ): string {
     return `event:hero:kill:lock:${guildId}:${world}:${npcId}`;
-  }
-
-  function getEventKillDedupKey(
-    guildId: string,
-    world: string,
-    npcId: number,
-    windowKey: string,
-    isManualClose: boolean,
-  ): string {
-    return buildEventHeroKillDedupKey({
-      guildId,
-      world,
-      npcId,
-      windowKey,
-      isManualClose,
-    });
-  }
-
-  function getEventKillHeroDedupKey(
-    guildId: string,
-    world: string,
-    npcId: number,
-    heroId: string,
-    windowKey: string,
-    isManualClose: boolean,
-  ): string {
-    return buildEventHeroKillHeroDedupKey({
-      guildId,
-      world,
-      npcId,
-      heroId,
-      windowKey,
-      isManualClose,
-    });
-  }
-
-  function getEventKillRecentDedupKey(
-    guildId: string,
-    world: string,
-    npcId: number,
-  ): string {
-    return buildEventHeroKillRecentDedupKey({ guildId, world, npcId });
   }
 
   return checkAndRecordEventHeroKill;

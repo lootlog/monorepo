@@ -413,12 +413,6 @@ describe("API client transport", () => {
     ).resolves.toBeUndefined();
   });
 
-  it("requires a base URL when neither defaults nor an override provide one", async () => {
-    await expect(executeApiRequest("main", "/users")).rejects.toThrow(
-      "Missing base URL for main API request",
-    );
-  });
-
   it("uses the global fetch fallback", async () => {
     const fetchImplementation = vi
       .fn<TestFetch>()

@@ -88,10 +88,6 @@ export const buildEnvContent = (variables: EnvVariable[]): string => {
         return "";
       }
 
-      if (variable.isComment) {
-        return variable.originalLine;
-      }
-
       if (!variable.key) {
         return variable.originalLine;
       }

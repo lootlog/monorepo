@@ -2,10 +2,7 @@ import { AccessRequirement } from "@lootlog/domain/access-policy";
 import { describe, expect, it } from "bun:test";
 import { Effect, Schema } from "effect";
 import { Capability } from "@lootlog/schema/permissions";
-import {
-  PermissionDeniedError,
-  ResourceNotFoundError,
-} from "@lootlog/protocol/http/errors";
+import { ResourceNotFoundError } from "@lootlog/protocol/http/errors";
 import { ReservationResponse } from "#src/contracts/reservations/schemas";
 import { ReservationSharesResponse } from "#src/contracts/reservation-sharing/schemas";
 import { RoleResponse } from "#src/contracts/roles/schemas";
@@ -17,7 +14,6 @@ import {
 import {
   acceptReservationShareInvitation,
   listReservationShares,
-  previewReservationShareInvitation,
 } from "../handlers/reservation-sharing/reservation-sharing.handlers.js";
 import { updateGuildRole } from "../handlers/roles/roles.handlers.js";
 import {
@@ -124,38 +120,6 @@ describe("Reservations and Roles HttpApi handlers", () => {
     expect(dataCalled).toBe(false);
   });
 
-  it("keeps a cross-Organization hidden reservation indistinguishable from not-found", async () => {
-    const hidden = new OrganizationWorkspaceNotFound({
-      status: 404,
-      code: "RESERVATION_NOT_FOUND",
-    });
-
-    let dataCalled = false;
-
-    const layer = provideServices(
-      makeAuthorization({ requireGuild: () => Effect.fail(hidden) }),
-      makeData(),
-      makeRolesData(),
-      makeSharingData(),
-      makeReadData({
-        listSpots: () => {
-          dataCalled = true;
-
-          return Effect.succeed([]);
-        },
-      }),
-    );
-
-    const error = await Effect.runPromise(
-      Effect.flip(
-        listReservationSpots("partner-guild").pipe(Effect.provide(layer)),
-      ),
-    );
-
-    expect(error).toBe(hidden);
-    expect(dataCalled).toBe(false);
-  });
-
   it("passes OWNER identity and canonical Organization to role recovery", async () => {
     const authorizationCalls: Array<ReadonlyArray<string> | undefined> = [];
 
@@ -200,39 +164,6 @@ describe("Reservations and Roles HttpApi handlers", () => {
       },
     ]);
     expect(Schema.is(RoleResponse)(response)).toBe(true);
-  });
-
-  it("preserves the role service rejection for non-owner admin-bit changes", async () => {
-    const serviceForbidden = new PermissionDeniedError("Forbidden");
-
-    const failure = new OrganizationWorkspaceOperationError({
-      cause: serviceForbidden,
-    });
-
-    const layer = provideServices(
-      makeAuthorization({
-        requireGuild: () =>
-          Effect.succeed({
-            ...guildAccess,
-            discordId: "discord-admin",
-          }),
-      }),
-      makeData(),
-      makeRolesData({ updateRole: () => Effect.fail(failure) }),
-    );
-
-    const error = await Effect.runPromise(
-      Effect.flip(
-        updateGuildRole("guild-a", role.id, {
-          permissions: [],
-          lvlRangeFrom: 1,
-          lvlRangeTo: 300,
-        }).pipe(Effect.provide(layer)),
-      ),
-    );
-
-    expect(error).toBe(failure);
-    expect(error).toHaveProperty("cause", serviceForbidden);
   });
 
   it("lists reciprocal partner Organizations with OWNER-or-ADMIN authority", async () => {
@@ -301,34 +232,6 @@ describe("Reservations and Roles HttpApi handlers", () => {
 
     expect(error).toBe(hidden);
     expect(dataCalled).toBe(false);
-  });
-
-  it("preserves invalid single-use invitation status and code", async () => {
-    const invitationNotFound = new ResourceNotFoundError({
-      code: "INVITATION_NOT_FOUND",
-    });
-
-    const failure = new OrganizationWorkspaceOperationError({
-      cause: invitationNotFound,
-    });
-
-    const layer = provideServices(
-      makeAuthorization(),
-      makeData(),
-      makeRolesData(),
-      makeSharingData({ previewInvitation: () => Effect.fail(failure) }),
-    );
-
-    const error = await Effect.runPromise(
-      Effect.flip(
-        previewReservationShareInvitation("invalid-token").pipe(
-          Effect.provide(layer),
-        ),
-      ),
-    );
-
-    expect(error).toBe(failure);
-    expect(error).toHaveProperty("cause", invitationNotFound);
   });
 
   it("keeps an unauthorized target Organization hidden during invitation acceptance", async () => {

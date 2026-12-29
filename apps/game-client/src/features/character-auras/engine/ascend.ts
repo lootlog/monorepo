@@ -1,10 +1,9 @@
+import { WHITE } from "./composite";
 import { mulberry32, rgba, type Rgb } from "./math";
 import { jagged, pixelLine } from "./paint";
 import type { Brush } from "./decor";
 import type { AuraPlacement } from "./placement";
 import { scatter, wash, washAround, type MapScene } from "./sky";
-
-const WHITE: Rgb = [255, 255, 255];
 
 export const POWER_RELEASE = 0.45;
 

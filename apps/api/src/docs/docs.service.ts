@@ -8,10 +8,7 @@ import {
   ResourceNotFoundError,
 } from "@lootlog/protocol/http/errors";
 import { Effect, Predicate, Schema } from "effect";
-import {
-  GUILD_DOCUMENT_CONTENT_MAX_LENGTH,
-  GUILD_DOCUMENT_TITLE_MAX_LENGTH,
-} from "./docs-limits.js";
+import { GUILD_DOCUMENT_CONTENT_MAX_LENGTH } from "./docs-limits.js";
 import type {
   CreateDocumentRequest,
   UpdateDocumentRequest,
@@ -36,10 +33,6 @@ const normalizeTitle = (title: string) => {
     return Effect.fail(new InvalidRequestError("Document title is required"));
   }
 
-  if (normalizedTitle.length > GUILD_DOCUMENT_TITLE_MAX_LENGTH) {
-    return Effect.fail(new InvalidRequestError("Document title is too long"));
-  }
-
   return Effect.succeed(normalizedTitle);
 };
 
@@ -54,17 +47,8 @@ const normalizeContent = (content: JsonValue) => {
     return Effect.fail(new InvalidRequestError("Invalid document content"));
   }
 
-  let stringifiedContent: string;
-
-  try {
-    stringifiedContent = JSON.stringify(decodedContent);
-  } catch {
-    return Effect.fail(
-      new InvalidRequestError("Document content is not serializable"),
-    );
-  }
-
-  return stringifiedContent.length > GUILD_DOCUMENT_CONTENT_MAX_LENGTH
+  return JSON.stringify(decodedContent).length >
+    GUILD_DOCUMENT_CONTENT_MAX_LENGTH
     ? Effect.fail(new InvalidRequestError("Document content is too long"))
     : Effect.succeed(decodedContent);
 };

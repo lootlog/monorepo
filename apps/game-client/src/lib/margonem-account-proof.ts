@@ -125,14 +125,12 @@ function isMargonemAccountProofResponse(
     return false;
   }
 
-  const data = value;
-
   return (
-    (typeof data.user_id === "string" || typeof data.user_id === "number") &&
-    typeof data.token === "string" &&
-    typeof data.ts === "number" &&
-    typeof data.validatedString === "string" &&
-    typeof data.signatureBase64 === "string"
+    (typeof value.user_id === "string" || typeof value.user_id === "number") &&
+    typeof value.token === "string" &&
+    typeof value.ts === "number" &&
+    typeof value.validatedString === "string" &&
+    typeof value.signatureBase64 === "string"
   );
 }
 

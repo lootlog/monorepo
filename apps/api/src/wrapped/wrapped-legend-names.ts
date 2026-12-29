@@ -24,7 +24,7 @@ export const readWrappedLegends = Effect.fnUntraced(function* (
 
   const foreign = legends.filter((legend) => legend.itemLanguage !== language);
 
-  if (!language || foreign.length === 0) return legends;
+  if (foreign.length === 0) return legends;
 
   const names = yield* runLootStatsQuery(
     "wrapped.legend-item-names",

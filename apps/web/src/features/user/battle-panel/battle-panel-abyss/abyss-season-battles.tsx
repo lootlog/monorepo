@@ -60,13 +60,11 @@ export function AbyssSeasonBattles() {
       }
       pageIndex={getBattlePanelPageIndex(queryState.page)}
       pageSize={BATTLE_PANEL_PAGE_SIZE}
-      showPagination
       isLoading={isLoading}
       isRefreshing={isRefreshing}
       hasError={isError}
       isRetrying={isFetching}
       onRetry={() => void refetch()}
-      enableScrollToTop
     />
   );
 }

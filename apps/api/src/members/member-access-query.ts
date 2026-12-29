@@ -34,7 +34,7 @@ export const isActiveMember = (
   member: Pick<typeof memberTable.$inferSelect, "active" | "globalUserId">,
 ) => member.active && member.globalUserId !== null;
 
-const activeMemberWhere = (user: SQL) =>
+export const activeMemberWhere = (user?: SQL) =>
   and(user, eq(memberTable.active, true), isNotNull(memberTable.globalUserId));
 
 const activeMember = (discordId: string) =>

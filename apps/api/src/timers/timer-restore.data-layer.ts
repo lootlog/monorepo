@@ -1,3 +1,4 @@
+import { selectTimersWithActors } from "#src/timers/timer-query";
 import { pruneTimerHistory } from "./timer-history-retention.js";
 import { canViewTimer, findActiveTimerEventHeroes } from "./timer-selection.js";
 import {
@@ -11,8 +12,6 @@ import { and, desc, eq, isNotNull } from "drizzle-orm";
 import { findActiveGuildMember } from "#src/members/member-access-query";
 import { Clock, Effect } from "effect";
 import type { ApiDatabase } from "#src/database/drizzle/database";
-import { memberTable } from "#src/database/drizzle/organization.schema";
-import { playerSnapshotTable } from "#src/database/drizzle/loot.schema";
 import {
   timerHistoryEntryTable,
   timerTable,
@@ -226,26 +225,19 @@ export const makeRestoreTimer = (
           entry.timerKey,
         );
 
-        const creators = yield* transaction
-          .select()
-          .from(memberTable)
-          .where(eq(memberTable.id, restored.createdById))
+        const [stored] = yield* selectTimersWithActors(transaction)
+          .where(timerScope)
           .limit(1);
 
-        const characters = restored.actorCharacterSnapshotId
-          ? yield* transaction
-              .select()
-              .from(playerSnapshotTable)
-              .where(
-                eq(playerSnapshotTable.id, restored.actorCharacterSnapshotId),
-              )
-              .limit(1)
-          : [];
+        if (!stored)
+          return yield* Effect.die(
+            new TimersInvariantViolation({ code: "RESTORED_TIMER_NOT_FOUND" }),
+          );
 
         return {
-          ...restored,
-          member: creators[0] ?? null,
-          actorCharacter: characters[0] ?? null,
+          ...stored.timer,
+          member: stored.member,
+          actorCharacter: stored.actorCharacter,
         };
       }),
     );

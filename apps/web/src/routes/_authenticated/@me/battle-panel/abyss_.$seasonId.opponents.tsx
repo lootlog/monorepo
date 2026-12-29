@@ -36,7 +36,7 @@ export const Route = createFileRoute(
               season: { startDate: season.startedAt, endDate: season.endedAt },
             }),
           ),
-        ).catch(() => undefined);
+        );
       }
 
       return null;

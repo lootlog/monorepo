@@ -87,10 +87,8 @@ export const accountPreferenceValues = (
     preferences.hasStoredNotifications === false
       ? undefined
       : preferences.notifications,
-  "gameData.pings":
-    preferences.hasStoredPings === false ? undefined : preferences.pings,
-  "gameData.airTags":
-    preferences.hasStoredAirTags === false ? undefined : preferences.airTags,
+  "gameData.pings": preferences.pings,
+  "gameData.airTags": preferences.airTags,
 });
 
 type SoundSettingValuesInput = {

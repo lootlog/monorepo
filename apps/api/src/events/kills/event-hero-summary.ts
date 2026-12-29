@@ -1,9 +1,6 @@
 import { alias } from "drizzle-orm/pg-core";
-import {
-  adapterOperation,
-  withAdapterSpan,
-} from "@lootlog/instrumentation/operation";
-import { eventReadCacheEntry } from "#src/events/catalog/event-read-cache.service";
+import { adapterOperation } from "@lootlog/instrumentation/operation";
+import type { EventReadCache } from "#src/events/catalog/event-read-cache.service";
 import { indexEventTimers } from "#src/events/respawn/event-timer-npc";
 import { getEventHeroNpcId } from "@lootlog/domain/npc-identity";
 import {
@@ -25,14 +22,13 @@ import {
   eventTable,
 } from "#src/database/drizzle/event.schema";
 import { guildKillTotalTable as organizationKills } from "#src/database/drizzle/kill-statistics.schema";
-import { makeTypeJsonCodec, type RedisService } from "#src/redis/redis.service";
 import { ResourceNotFoundError } from "@lootlog/protocol/http/errors";
 import type { EventTimersPort } from "#src/events/respawn/event-timers.port";
 import { EventHeroStatsResponse } from "#src/events/kills/event-kill-response.schema";
 
 export const makeEventHeroSummary = (
   database: typeof ApiDatabase.Service,
-  redis: Pick<RedisService, "getOrSetJson">,
+  readCache: EventReadCache,
   timers: EventTimersPort,
 ) => {
   const query = adapterOperation("events.hero-summary.drizzle");
@@ -77,26 +73,6 @@ export const makeEventHeroSummary = (
         heroNpcs: rows.flatMap(({ hero }) => (hero ? [hero] : [])),
       };
     });
-
-  const cachedStats = <S extends Schema.ConstraintDecoder<unknown>>(
-    guildId: string,
-    eventId: string,
-    schema: S,
-    load: Effect.Effect<S["Type"], unknown>,
-  ) => {
-    const codec = makeTypeJsonCodec(schema);
-
-    return redis
-      .getOrSetJson({
-        ...eventReadCacheEntry(guildId, eventId, "hero-stats-v2"),
-        codec,
-        ttlSeconds: 10,
-        factory: load,
-        onError: (error) =>
-          Effect.logWarning("Event hero stats cache unavailable", error),
-      })
-      .pipe(withAdapterSpan("events.heroSummary.cache", "events.redis"));
-  };
 
   return {
     getTimers: Effect.fn("listEventHeroTimers")(function* (
@@ -189,84 +165,93 @@ export const makeEventHeroSummary = (
     }),
 
     getStats: (guild: { id: string }, eventId: string) =>
-      cachedStats(
-        guild.id,
-        eventId,
-        Schema.Array(EventHeroStatsResponse),
-        Effect.gen(function* () {
-          const { world, heroNpcs } = yield* eventWithHeroes(guild.id, eventId);
-          const heroIds = heroNpcs.map(({ id }) => id);
+      readCache
+        .getOrSet(
+          readCache.getEventEntry(guild.id, eventId, "hero-stats-v2"),
+          Schema.Array(EventHeroStatsResponse),
+          () =>
+            Effect.gen(function* () {
+              const { world, heroNpcs } = yield* eventWithHeroes(
+                guild.id,
+                eventId,
+              );
 
-          const counts =
-            heroIds.length === 0
-              ? []
-              : yield* query(
-                  "events.heroSummary.killCounts",
-                  database
-                    .select({
-                      heroNpcId: eventHeroKillTable.heroNpcId,
-                      count: sql<number>`count(*)`,
-                    })
-                    .from(eventHeroKillTable)
-                    .where(
-                      and(
-                        inArray(eventHeroKillTable.heroNpcId, heroIds),
-                        eq(eventHeroKillTable.outcome, "KILL"),
-                      ),
-                    )
-                    .groupBy(eventHeroKillTable.heroNpcId),
-                );
+              const heroIds = heroNpcs.map(({ id }) => id);
 
-          const npcIds = heroNpcs.flatMap(({ npcId }) =>
-            npcId === null ? [] : [npcId],
-          );
+              const counts =
+                heroIds.length === 0
+                  ? []
+                  : yield* query(
+                      "events.heroSummary.killCounts",
+                      database
+                        .select({
+                          heroNpcId: eventHeroKillTable.heroNpcId,
+                          count: sql<number>`count(*)`,
+                        })
+                        .from(eventHeroKillTable)
+                        .where(
+                          and(
+                            inArray(eventHeroKillTable.heroNpcId, heroIds),
+                            eq(eventHeroKillTable.outcome, "KILL"),
+                          ),
+                        )
+                        .groupBy(eventHeroKillTable.heroNpcId),
+                    );
 
-          const npcStats =
-            npcIds.length === 0
-              ? []
-              : yield* query(
-                  "events.heroSummary.npcStats",
-                  database
-                    .selectDistinctOn([organizationKills.npcId], {
-                      npcId: organizationKills.npcId,
-                      npcProf: organizationKills.npcProf,
-                    })
-                    .from(organizationKills)
-                    .where(
-                      and(
-                        eq(organizationKills.guildId, guild.id),
-                        eq(organizationKills.world, world),
-                        inArray(organizationKills.npcId, npcIds),
-                        isNotNull(organizationKills.npcProf),
-                      ),
-                    )
-                    .orderBy(
-                      organizationKills.npcId,
-                      desc(organizationKills.lastKilledAt),
-                    ),
-                );
+              const npcIds = heroNpcs.flatMap(({ npcId }) =>
+                npcId === null ? [] : [npcId],
+              );
 
-          const killsByHero = new Map(
-            counts.map(({ heroNpcId, count }) => [heroNpcId, Number(count)]),
-          );
+              const npcStats =
+                npcIds.length === 0
+                  ? []
+                  : yield* query(
+                      "events.heroSummary.npcStats",
+                      database
+                        .selectDistinctOn([organizationKills.npcId], {
+                          npcId: organizationKills.npcId,
+                          npcProf: organizationKills.npcProf,
+                        })
+                        .from(organizationKills)
+                        .where(
+                          and(
+                            eq(organizationKills.guildId, guild.id),
+                            eq(organizationKills.world, world),
+                            inArray(organizationKills.npcId, npcIds),
+                            isNotNull(organizationKills.npcProf),
+                          ),
+                        )
+                        .orderBy(
+                          organizationKills.npcId,
+                          desc(organizationKills.lastKilledAt),
+                        ),
+                    );
 
-          const professions = new Map(
-            npcStats.map(({ npcId, npcProf }) => [npcId, npcProf]),
-          );
+              const killsByHero = new Map(
+                counts.map(({ heroNpcId, count }) => [
+                  heroNpcId,
+                  Number(count),
+                ]),
+              );
 
-          return heroNpcs.map((hero) => ({
-            heroId: hero.id,
-            npcId: hero.npcId,
-            npcName: hero.npcName,
-            npcLvl: hero.npcLvl,
-            npcProf:
-              hero.npcId === null
-                ? null
-                : (professions.get(hero.npcId) ?? null),
-            killCount: killsByHero.get(hero.id) ?? 0,
-          }));
-        }),
-      ).pipe(Effect.withSpan("getEventHeroStats")),
+              const professions = new Map(
+                npcStats.map(({ npcId, npcProf }) => [npcId, npcProf]),
+              );
+
+              return heroNpcs.map((hero) => ({
+                heroId: hero.id,
+                npcId: hero.npcId,
+                npcName: hero.npcName,
+                npcLvl: hero.npcLvl,
+                npcProf:
+                  hero.npcId === null
+                    ? null
+                    : (professions.get(hero.npcId) ?? null),
+                killCount: killsByHero.get(hero.id) ?? 0,
+              }));
+            }),
+        )
+        .pipe(Effect.withSpan("getEventHeroStats")),
   };
 };
 

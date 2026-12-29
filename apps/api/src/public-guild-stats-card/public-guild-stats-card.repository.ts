@@ -18,7 +18,7 @@ export type GuildStatsCardGuild = {
   readonly publicStatsCardEnabled: boolean;
 };
 
-type GuildStatsCardLootStats = {
+export type GuildStatsCardLootStats = {
   readonly totalLoots: number;
   readonly legendaryItems: number;
   readonly heroicItems: number;

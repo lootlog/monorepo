@@ -57,12 +57,43 @@ describe("useChatGuildData", () => {
     restoreApi();
   });
 
-  it("merges a socket message received during the initial history request", async () => {
+  const createQueryClient = () => {
     const queryClient = new QueryClient({
       defaultOptions: { queries: { retry: false } },
     });
 
     queryClients.push(queryClient);
+
+    return queryClient;
+  };
+
+  const renderGuildData = (
+    queryClient: QueryClient,
+    scope: Pick<
+      Parameters<typeof useChatGuildData>[0],
+      "guilds" | "selectedGuildId"
+    > = {
+      guilds: [{ id: "guild-1", name: "Guild" }],
+      selectedGuildId: "guild-1",
+    },
+  ) =>
+    renderHook(
+      () =>
+        useChatGuildData({
+          currentCharacterNick: "Hero",
+          ...scope,
+        }),
+      {
+        wrapper: ({ children }: { children: ReactNode }) => (
+          <QueryClientProvider client={queryClient}>
+            {children}
+          </QueryClientProvider>
+        ),
+      },
+    );
+
+  it("merges a socket message received during the initial history request", async () => {
+    const queryClient = createQueryClient();
     let resolveRequest: (messages: ChatMessageType[]) => void = () => undefined;
     historyRequests.mockReturnValue(
       new Promise<ChatMessageType[]>((resolve) => {
@@ -70,19 +101,7 @@ describe("useChatGuildData", () => {
       }).then((messages) => Response.json(messages)),
     );
 
-    const wrapper = ({ children }: { children: ReactNode }) => (
-      <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>
-    );
-
-    const { result } = renderHook(
-      () =>
-        useChatGuildData({
-          currentCharacterNick: "Hero",
-          guilds: [{ id: "guild-1", name: "Guild" }],
-          selectedGuildId: "guild-1",
-        }),
-      { wrapper },
-    );
+    const { result } = renderGuildData(queryClient);
 
     await waitFor(() => {
       expect(historyRequests).toHaveBeenCalledTimes(1);
@@ -112,27 +131,11 @@ describe("useChatGuildData", () => {
   });
 
   it("finishes the initial history request once and excludes messages hidden by the joining policy", async () => {
-    const queryClient = new QueryClient({
-      defaultOptions: { queries: { retry: false } },
-    });
-
-    queryClients.push(queryClient);
+    const queryClient = createQueryClient();
     const response = Promise.withResolvers<Response>();
     historyRequests.mockReturnValue(response.promise);
 
-    const wrapper = ({ children }: { children: ReactNode }) => (
-      <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>
-    );
-
-    const { result } = renderHook(
-      () =>
-        useChatGuildData({
-          currentCharacterNick: "Hero",
-          guilds: [{ id: "guild-1", name: "Guild" }],
-          selectedGuildId: "guild-1",
-        }),
-      { wrapper },
-    );
+    const { result } = renderGuildData(queryClient);
 
     await waitFor(() => expect(historyRequests).toHaveBeenCalledTimes(1));
     const visible = createMessage("visible", "2026-01-01T10:01:00.000Z");
@@ -183,28 +186,12 @@ describe("useChatGuildData", () => {
   });
 
   it("keeps the mention context identity when a message from a known sender arrives", async () => {
-    const queryClient = new QueryClient({
-      defaultOptions: { queries: { retry: false } },
-    });
-
-    queryClients.push(queryClient);
+    const queryClient = createQueryClient();
     historyRequests.mockResolvedValue(
       Response.json([createMessage("message-1", "2026-01-01T10:01:00.000Z")]),
     );
 
-    const wrapper = ({ children }: { children: ReactNode }) => (
-      <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>
-    );
-
-    const { result } = renderHook(
-      () =>
-        useChatGuildData({
-          currentCharacterNick: "Hero",
-          guilds: [{ id: "guild-1", name: "Guild" }],
-          selectedGuildId: "guild-1",
-        }),
-      { wrapper },
-    );
+    const { result } = renderGuildData(queryClient);
 
     await waitFor(() => {
       expect(result.current.messagesByGuildId["guild-1"]).toHaveLength(1);
@@ -266,11 +253,7 @@ describe("useChatGuildData", () => {
   });
 
   it("keeps the remaining messages when a full history drops its oldest one", async () => {
-    const queryClient = new QueryClient({
-      defaultOptions: { queries: { retry: false } },
-    });
-
-    queryClients.push(queryClient);
+    const queryClient = createQueryClient();
     historyRequests.mockResolvedValue(
       Response.json(
         Array.from({ length: CHAT_MESSAGE_LIMIT }, (_, index) =>
@@ -282,19 +265,7 @@ describe("useChatGuildData", () => {
       ),
     );
 
-    const wrapper = ({ children }: { children: ReactNode }) => (
-      <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>
-    );
-
-    const { result } = renderHook(
-      () =>
-        useChatGuildData({
-          currentCharacterNick: "Hero",
-          guilds: [{ id: "guild-1", name: "Guild" }],
-          selectedGuildId: "guild-1",
-        }),
-      { wrapper },
-    );
+    const { result } = renderGuildData(queryClient);
 
     await waitFor(() => {
       expect(result.current.messagesByGuildId["guild-1"]).toHaveLength(
@@ -333,11 +304,7 @@ describe("useChatGuildData", () => {
   });
 
   it("merges a reconnect response with a socket message received during refetch", async () => {
-    const queryClient = new QueryClient({
-      defaultOptions: { queries: { retry: false } },
-    });
-
-    queryClients.push(queryClient);
+    const queryClient = createQueryClient();
 
     const chatQueryKey = getGetChatMessagesQueryKey({
       guildId: "guild-1",
@@ -357,19 +324,7 @@ describe("useChatGuildData", () => {
       }).then((messages) => Response.json(messages)),
     );
 
-    const wrapper = ({ children }: { children: ReactNode }) => (
-      <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>
-    );
-
-    const { result } = renderHook(
-      () =>
-        useChatGuildData({
-          currentCharacterNick: "Hero",
-          guilds: [{ id: "guild-1", name: "Guild" }],
-          selectedGuildId: "guild-1",
-        }),
-      { wrapper },
-    );
+    const { result } = renderGuildData(queryClient);
 
     await waitFor(() => {
       expect(historyRequests).toHaveBeenCalledTimes(1);
@@ -410,11 +365,7 @@ describe("useChatGuildData", () => {
   });
 
   it("keeps successful guild histories when another guild fails", async () => {
-    const queryClient = new QueryClient({
-      defaultOptions: { queries: { retry: false } },
-    });
-
-    queryClients.push(queryClient);
+    const queryClient = createQueryClient();
     historyRequests.mockImplementation((guildId) => {
       if (guildId === "guild-2") {
         return Promise.resolve(
@@ -427,22 +378,13 @@ describe("useChatGuildData", () => {
       );
     });
 
-    const wrapper = ({ children }: { children: ReactNode }) => (
-      <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>
-    );
-
-    const { result } = renderHook(
-      () =>
-        useChatGuildData({
-          currentCharacterNick: "Hero",
-          guilds: [
-            { id: "guild-1", name: "Guild 1" },
-            { id: "guild-2", name: "Guild 2" },
-          ],
-          selectedGuildId: "all",
-        }),
-      { wrapper },
-    );
+    const { result } = renderGuildData(queryClient, {
+      guilds: [
+        { id: "guild-1", name: "Guild 1" },
+        { id: "guild-2", name: "Guild 2" },
+      ],
+      selectedGuildId: "all",
+    });
 
     await waitFor(() => {
       expect(result.current.failedGuildIds).toEqual(["guild-2"]);
@@ -454,26 +396,10 @@ describe("useChatGuildData", () => {
   });
 
   it("exposes an initial error when no guild history loads", async () => {
-    const queryClient = new QueryClient({
-      defaultOptions: { queries: { retry: false } },
-    });
-
-    queryClients.push(queryClient);
+    const queryClient = createQueryClient();
     historyRequests.mockRejectedValue(new Error("network"));
 
-    const wrapper = ({ children }: { children: ReactNode }) => (
-      <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>
-    );
-
-    const { result } = renderHook(
-      () =>
-        useChatGuildData({
-          currentCharacterNick: "Hero",
-          guilds: [{ id: "guild-1", name: "Guild" }],
-          selectedGuildId: "guild-1",
-        }),
-      { wrapper },
-    );
+    const { result } = renderGuildData(queryClient);
 
     expect(result.current.initialLoading).toBe(true);
 

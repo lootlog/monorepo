@@ -1,3 +1,4 @@
+import { nextWindowOpacity, OPACITY_LEVELS } from "./next-window-opacity";
 import { WindowTitle } from "./window-title";
 import type { FC } from "react";
 import { Blend, Lock, Unlock, X } from "lucide-react";
@@ -6,8 +7,6 @@ import type { WindowOpacity } from "@/store/windows.store";
 import { getFixedT } from "@/i18n/translation";
 
 const t = getFixedT("common");
-
-const OPACITY_LEVELS: WindowOpacity[] = [1, 2, 3, 4, 5];
 
 const ICON_SIZE = 14;
 
@@ -39,9 +38,7 @@ export const WindowTitleBar: FC<WindowTitleBarProps> = ({
   onPointerDown,
 }) => {
   const handleOpacityChange = () => {
-    const currentIndex = OPACITY_LEVELS.indexOf(opacity);
-    const nextIndex = (currentIndex + 1) % OPACITY_LEVELS.length;
-    onOpacityChange(OPACITY_LEVELS[nextIndex] ?? 1);
+    onOpacityChange(nextWindowOpacity(opacity));
   };
 
   const lockLabel = isLocked

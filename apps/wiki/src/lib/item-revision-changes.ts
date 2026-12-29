@@ -4,7 +4,7 @@ import {
   type ItemDisplayValue,
   mapStatsToDisplaySections,
 } from "@lootlog/ui/components/item-stat-utils";
-import { PRODUCT_LOCALE } from "@lootlog/domain/locale";
+import { longDay } from "./catalog-days";
 
 type StatRevision = {
   key: string;
@@ -51,11 +51,6 @@ export const countRevisionChanges = (revision: CatalogItemRevisionDto) =>
   Number(revision.previousName !== revision.name) +
   Number(revision.previousIcon !== revision.icon);
 
-const dayFormat = new Intl.DateTimeFormat(PRODUCT_LOCALE, {
-  dateStyle: "long",
-  timeZone: "UTC",
-});
-
 const toDate = (day: string) => new Date(`${day}T00:00:00Z`);
 
 export const formatRevisionDays = ({
@@ -63,5 +58,5 @@ export const formatRevisionDays = ({
   changedBy,
 }: Pick<CatalogItemRevisionDto, "changedAfter" | "changedBy">) =>
   changedAfter === changedBy
-    ? dayFormat.format(toDate(changedBy))
-    : dayFormat.formatRange(toDate(changedAfter), toDate(changedBy));
+    ? longDay.format(toDate(changedBy))
+    : longDay.formatRange(toDate(changedAfter), toDate(changedBy));

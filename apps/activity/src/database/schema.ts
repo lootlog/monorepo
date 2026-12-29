@@ -142,15 +142,6 @@ export const memberActivitySessions = pgTable(
   ],
 );
 
-export const activitySchema = {
-  activities,
-  activityActorSnapshots,
-  memberActivitySessions,
-  memberActivityStats,
-};
-
-export const oneDay = sql`INTERVAL '1 day'`;
-
 export const userOnlineIntervals = pgTable(
   "UserOnlineInterval",
   {

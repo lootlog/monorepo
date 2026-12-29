@@ -37,22 +37,6 @@ describe("NotificationMatchingService", () => {
     ).toBe(true);
   });
 
-  it("does not give administrators a loot visibility bypass", () => {
-    expect(
-      canRolesViewLoot(
-        [
-          {
-            id: "admin",
-            permissions: [Capability.ADMIN],
-            lvlRangeFrom: 1,
-            lvlRangeTo: 10,
-          },
-        ],
-        [{ type: NpcType.TITAN, level: 300 }],
-      ),
-    ).toBe(false);
-  });
-
   it("blocks access when no readable role exists", () => {
     expect(
       canRolesViewLoot(

@@ -22,8 +22,6 @@ import {
   type PermissionViewer,
 } from "#src/realtime/subscription-policy";
 
-type Event = ServerEvent;
-
 export const scopedGuilds = (
   session: SessionData,
   guilds: SessionData["guilds"],
@@ -123,7 +121,7 @@ export const announceAccess = (
       subscriptionScopes: scopes,
       ...lootSettingsSubscription(socket.data),
     },
-  } satisfies Event;
+  } satisfies ServerEvent;
 
   try {
     hub.sendEvent(socket, event);

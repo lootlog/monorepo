@@ -46,10 +46,6 @@ export function getAuthTokenCachePattern(userId: string): string {
   return `${AUTH_TOKEN_CACHE_KEY_PREFIX}:${userId}:*`;
 }
 
-export function getLegacyAuthTokenCacheKey(userId: string): string {
-  return `${AUTH_TOKEN_CACHE_KEY_PREFIX}:${userId}`;
-}
-
 export function getUserGuildPermissionsCacheScope(discordId: string): string {
   return `user-guild-permissions:${discordId}`;
 }

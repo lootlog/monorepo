@@ -142,8 +142,7 @@ export const getRuleFormDefaultValues = (
     return getEmptyRuleFormValues();
   }
 
-  const triggerType =
-    rule.triggerType ?? NotificationTriggerType.TIMER_BEFORE_SPAWN;
+  const { triggerType } = rule;
 
   const npcIds = getGuildNotificationRuleNpcIds(rule);
 

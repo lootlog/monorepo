@@ -39,9 +39,7 @@ const HEADLINE: HeadlineBox = {
 };
 
 const frame = (inset: number, attributes: string) =>
-  [
-    `<rect x="${FRAME.left + inset}" y="${FRAME.top + inset}" width="${FRAME.width - 2 * inset}" height="${FRAME.height - 2 * inset}" rx="${FRAME.radius - inset}" ${attributes}/>`,
-  ].join("");
+  `<rect x="${FRAME.left + inset}" y="${FRAME.top + inset}" width="${FRAME.width - 2 * inset}" height="${FRAME.height - 2 * inset}" rx="${FRAME.radius - inset}" ${attributes}/>`;
 
 export const cardCard = (
   content: WrappedCardContent,

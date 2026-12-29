@@ -32,7 +32,7 @@ export function RecentOpponentBattlesList({
 }: RecentOpponentBattlesListProps) {
   const { t } = useTranslation();
 
-  const { battles, context, isError, isFetching, isLoading, refetch } =
+  const { battles, isError, isFetching, isLoading, refetch } =
     useRecentOpponentBattles(battle);
 
   const { pendingBattleId, prefetchBattle, openBattle } = useBattleSwitch();
@@ -40,17 +40,7 @@ export function RecentOpponentBattlesList({
   return (
     <ScrollArea className={cn("min-h-0 flex-1", className)}>
       <div className="divide-y divide-sidebar-border">
-        {!context ? (
-          <EmptyState
-            compact
-            scene="history"
-            icon={History}
-            title={t("battlePanel.single.recentOpponent.unsupported")}
-            description={t(
-              "battlePanel.single.recentOpponent.unsupportedDescription",
-            )}
-          />
-        ) : isLoading ? (
+        {isLoading ? (
           Array.from({ length: 4 }).map((_, index) => (
             <div
               key={index}

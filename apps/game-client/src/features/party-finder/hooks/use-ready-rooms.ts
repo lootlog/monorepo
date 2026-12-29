@@ -1,7 +1,4 @@
-import {
-  decodePartyReadyRoomProjection,
-  type PartyReadyRoomProjection,
-} from "@lootlog/schema/party-ready-room";
+import { decodePartyReadyRoomProjection } from "@lootlog/schema/party-ready-room";
 import {
   useQuery,
   useQueryClient,
@@ -51,15 +48,6 @@ export const clearReadyRoomCache = (
   );
 };
 
-const decodeProjections = (
-  projections: Awaited<ReturnType<typeof listReadyRooms>>,
-): PartyReadyRoomProjection[] =>
-  projections.flatMap((projection) =>
-    projection.schemaVersion === 3
-      ? [decodePartyReadyRoomProjection(projection)]
-      : [],
-  );
-
 export const useReadyRooms = <TData = ReadyRoomCache>(
   select?: (cache: ReadyRoomCache) => TData,
 ) => {
@@ -83,7 +71,9 @@ export const useReadyRooms = <TData = ReadyRoomCache>(
       return {
         ...applyAuthoritativeReadyRoomSync(
           readReadyRoomCache(queryClient),
-          decodeProjections(projections),
+          projections.map((projection) =>
+            decodePartyReadyRoomProjection(projection),
+          ),
           baseline,
         ),
         listAppliedAt: Date.now(),

@@ -1,3 +1,4 @@
+import { ItemRaritySchema } from "@lootlog/schema/item-rarity";
 import * as Schema from "effect/Schema";
 import {
   FiniteNumber,
@@ -8,12 +9,8 @@ import { NpcTypeSchema } from "@lootlog/schema/npc-type";
 const npcLootlogConfigFields = {
   id: FiniteNumber,
   npcType: NpcTypeSchema,
-  allowedRarities: Schema.Array(
-    Schema.Literals(["UNIQUE", "HEROIC", "LEGENDARY", "UPGRADED"]),
-  ),
+  allowedRarities: Schema.Array(ItemRaritySchema),
 };
-
-export type LootlogConfigResponse = typeof LootlogConfigResponse.Type;
 
 export const LootlogConfigResponse = Schema.NullOr(
   Schema.Struct({
@@ -26,25 +23,16 @@ export type UpdateNpcLootlogConfigRequest =
   typeof UpdateNpcLootlogConfigRequest.Type;
 
 export const UpdateNpcLootlogConfigRequest = Schema.Struct({
-  allowedRarities: Schema.Array(
-    Schema.Literals(["UNIQUE", "HEROIC", "LEGENDARY", "UPGRADED"]),
-  ),
+  allowedRarities: npcLootlogConfigFields.allowedRarities,
 }).annotate({ identifier: "UpdateLootlogConfigNpcDto" });
-
-export type NpcLootlogConfigResponse = typeof NpcLootlogConfigResponse.Type;
 
 export const NpcLootlogConfigResponse = Schema.Struct(
   npcLootlogConfigFields,
 ).annotate({ identifier: "LootlogConfigNpcResponseDto" });
 
-export type LootlogConfigOrganizationPath =
-  typeof LootlogConfigOrganizationPath.Type;
-
 export const LootlogConfigOrganizationPath = Schema.Struct({
   guildId: Schema.String,
 });
-
-export type NpcLootlogConfigPath = typeof NpcLootlogConfigPath.Type;
 
 export const NpcLootlogConfigPath = Schema.Struct({
   npcId: PositiveSafeInteger.annotate({ examples: [1] }),

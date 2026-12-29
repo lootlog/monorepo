@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { npcTileData } from "@/components/tiles/npc-tile-data";
 import { ScrollableDialogContent } from "@/components/common/scrollable-dialog-content";
 import { IconDialogHeader } from "@/components/common/icon-dialog-header";
@@ -43,6 +44,26 @@ export const EventParticipationConfirmationDialogContent = ({
     confirmingKillIds.size > 0 ||
     confirmParticipation.isPending;
 
+  const renderKill = (
+    item: Pick<(typeof sortedItems)[number], "heroNpc" | "killedAt">,
+    deadlineLine: ReactNode,
+  ) => (
+    <div className="flex min-w-0 items-center gap-2">
+      {item.heroNpc.npcIcon ? (
+        <NpcTile npc={npcTileData(item.heroNpc)} />
+      ) : null}
+      <div className="min-w-0">
+        <p className="truncate text-sm font-semibold">{item.heroNpc.npcName}</p>
+        <p className="text-xs text-muted-foreground">
+          {timestampToDate(item.killedAt)}
+        </p>
+        <p className="flex items-center gap-1 text-xs text-muted-foreground">
+          {deadlineLine}
+        </p>
+      </div>
+    </div>
+  );
+
   return (
     <Dialog
       open={open}
@@ -82,24 +103,14 @@ export const EventParticipationConfirmationDialogContent = ({
                       className="border-b border-border/70 px-3 py-2.5 last:border-b-0"
                     >
                       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-                        <div className="flex items-center gap-2 min-w-0">
-                          {item.heroNpc.npcIcon ? (
-                            <NpcTile npc={npcTileData(item.heroNpc)} />
-                          ) : null}
-                          <div className="min-w-0">
-                            <p className="text-sm font-semibold truncate">
-                              {item.heroNpc.npcName}
-                            </p>
-                            <p className="text-xs text-muted-foreground">
-                              {timestampToDate(item.killedAt)}
-                            </p>
-                            <p className="text-xs text-muted-foreground flex items-center gap-1">
-                              <Clock className="size-3" />
-                              {t("events.confirmation.deadline")}:{" "}
-                              {timestampToDate(deadline)} ({remaining})
-                            </p>
-                          </div>
-                        </div>
+                        {renderKill(
+                          item,
+                          <>
+                            <Clock className="size-3" />
+                            {t("events.confirmation.deadline")}:{" "}
+                            {timestampToDate(deadline)} ({remaining})
+                          </>,
+                        )}
 
                         <Button
                           type="button"
@@ -138,23 +149,13 @@ export const EventParticipationConfirmationDialogContent = ({
                         key={item.killId}
                         className="rounded-lg border border-signal-timer/30 bg-signal-timer/5 px-3 py-2.5"
                       >
-                        <div className="flex items-center gap-2 min-w-0">
-                          {item.heroNpc.npcIcon ? (
-                            <NpcTile npc={npcTileData(item.heroNpc)} />
-                          ) : null}
-                          <div className="min-w-0">
-                            <p className="text-sm font-semibold truncate">
-                              {item.heroNpc.npcName}
-                            </p>
-                            <p className="text-xs text-muted-foreground">
-                              {timestampToDate(item.killedAt)}
-                            </p>
-                            <p className="text-xs text-muted-foreground">
-                              {t("events.confirmation.deadline")}:{" "}
-                              {timestampToDate(deadline)}
-                            </p>
-                          </div>
-                        </div>
+                        {renderKill(
+                          item,
+                          <>
+                            {t("events.confirmation.deadline")}:{" "}
+                            {timestampToDate(deadline)}
+                          </>,
+                        )}
                       </div>
                     );
                   })}

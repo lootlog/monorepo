@@ -127,7 +127,5 @@ export const exportReplayToGif = async (
   return {
     blob: new Blob([copy], { type: "image/gif" }),
     filename: buildExportFilename(params.battleId, params.layout, "gif"),
-    mimeType: "image/gif",
-    extension: "gif",
   };
 };

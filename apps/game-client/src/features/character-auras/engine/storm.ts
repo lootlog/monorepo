@@ -1,3 +1,4 @@
+import { wrap } from "./sky";
 import { mulberry32, rgba, type Rgb } from "./math";
 import { jagged } from "./paint";
 import { context2d, createCanvas } from "./silhouette";
@@ -32,10 +33,6 @@ function cloud(): HTMLCanvasElement {
   cloudSprite = canvas;
 
   return canvas;
-}
-
-function wrap(value: number, size: number): number {
-  return ((value % size) + size) % size;
 }
 
 export function drawStorm(

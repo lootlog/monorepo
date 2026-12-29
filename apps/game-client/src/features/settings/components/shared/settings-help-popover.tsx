@@ -12,11 +12,9 @@ interface SettingsHelpPopoverProps {
   description?: string;
   recommendation?: string;
   example?: string;
-  dependency?: string;
 }
 
 export const SettingsHelpPopover = ({
-  dependency,
   description,
   example,
   recommendation,
@@ -36,14 +34,6 @@ export const SettingsHelpPopover = ({
       >
         {description ? (
           <p className="ll:m-0 ll:text-popover-foreground">{description}</p>
-        ) : null}
-        {dependency ? (
-          <div>
-            <strong className="ll:text-muted-foreground">
-              {t("settings.help.dependency")}
-            </strong>{" "}
-            <span className="ll:text-muted-foreground">{dependency}</span>
-          </div>
         ) : null}
         {recommendation ? (
           <div>

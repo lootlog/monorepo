@@ -37,9 +37,14 @@ const KilledNpcSummary = Schema.Struct({
   totalKills: FiniteNumber,
 });
 
-const KillPageTotal = FiniteNumber;
-
 export type CreateKillRequest = typeof CreateKillRequest.Type;
+
+export const HeroFromEventFlag = Schema.optionalKey(
+  Schema.Boolean.annotate({
+    description:
+      "Margonem template flag (`isHeroFromEvent`) of a hero spawned by an event; omitted when the client did not observe it.",
+  }),
+);
 
 export const CreateKillRequest = Schema.Struct({
   world: WorldParam,
@@ -50,12 +55,7 @@ export const CreateKillRequest = Schema.Struct({
     prof: Schema.optionalKey(Schema.String),
     wt: FiniteNumber,
     icon: Schema.optionalKey(Schema.String),
-    isHeroFromEvent: Schema.optionalKey(
-      Schema.Boolean.annotate({
-        description:
-          "Margonem template flag (`isHeroFromEvent`) of a hero spawned by an event; omitted when the client did not observe it.",
-      }),
-    ),
+    isHeroFromEvent: HeroFromEventFlag,
   }),
   characterId: NonEmptyString,
   accountId: NonEmptyString,
@@ -146,7 +146,7 @@ export type UserNpcKillsResponse = typeof UserNpcKillsResponse.Type;
 
 export const UserNpcKillsResponse = Schema.Struct({
   ...Page(KilledNpcSummary).fields,
-  total: KillPageTotal,
+  total: FiniteNumber,
 }).annotate({ identifier: "UserNpcKillsResponseDto" });
 
 export type NpcType = typeof NpcType.Type;
@@ -217,11 +217,9 @@ export const MemberKillsResponse = Schema.Struct({
     }),
   ),
   npcs: Schema.Array(KilledNpcSummary),
-  total: KillPageTotal,
+  total: FiniteNumber,
   nextCursor: Schema.NullOr(Schema.String),
 }).annotate({ identifier: "MemberKillsResponseDto" });
-
-export type KillOrganizationPath = typeof KillOrganizationPath.Type;
 
 export const KillOrganizationPath = Schema.Struct({
   guildId: Schema.String,
@@ -250,8 +248,6 @@ export const UserNpcKillsQuery = Schema.Struct({
   period: Schema.optionalKey(Period),
 }).check(NpcLevelRange.check);
 
-export type NpcKillersPath = typeof NpcKillersPath.Type;
-
 export const NpcKillersPath = Schema.Struct({
   npcId: Schema.String.annotate({ examples: ["999"] }),
   guildId: Schema.String,
@@ -268,8 +264,6 @@ export const NpcKillersQuery = Schema.Struct({
   world: Schema.optionalKey(WorldParam),
   period: Schema.optionalKey(Period),
 });
-
-export type MemberKillsPath = typeof MemberKillsPath.Type;
 
 export const MemberKillsPath = Schema.Struct({
   memberId: Schema.String.annotate({ examples: ["123"] }),

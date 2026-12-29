@@ -11,7 +11,6 @@ import {
   spawnWindowFromRespawn,
 } from "@lootlog/domain/timers";
 import { normalizeNpcIcon } from "@lootlog/domain/npc-icon";
-import { NpcTypeEnum as NpcType } from "@lootlog/schema/npc-type";
 import type { timerTable } from "#src/database/drizzle/timer.schema";
 import { getProfByShortname } from "@lootlog/domain/profession";
 import { InvalidRequestError } from "@lootlog/protocol/http/errors";
@@ -145,7 +144,7 @@ export const makeNpc = (
   location: payload.npc.location,
   wt: String(payload.npc.wt),
   lvl: payload.npc.lvl,
-  type: getNpcType(NpcType, {
+  type: getNpcType({
     wt: payload.npc.wt,
     prof: payload.npc.prof ?? "",
     type: payload.npc.type,

@@ -1,10 +1,9 @@
+import { useAutoHeightWindow } from "@/components/draggable-window/use-auto-height-window";
 import { DraggableWindow } from "@/components/draggable-window/draggable-window";
-import { WindowMaxHeightAction } from "@/components/draggable-window/window-max-height-action";
 import { NpcsList } from "@/features/npc-detector/components/npcs-list";
 import { useDetectorWindowNpcs } from "@/features/npc-detector/hooks/use-detector-window-npcs";
 import { useNpcDetectorStore } from "@/store/npc-detector.store";
 import { useWindowsStore } from "@/store/windows.store";
-import { useState } from "react";
 import { getFixedT } from "@/i18n/translation";
 import { useNpcTypeColors } from "@/lib/settings-persistence/use-appearance-settings";
 
@@ -14,28 +13,11 @@ export const NpcDetector = () => {
   const { npcTypeColors } = useNpcTypeColors();
   const open = useWindowsStore((state) => state["npc-detector"].open);
 
-  const defaultWindowHeight = useWindowsStore(
-    (state) => state["npc-detector"].size.height,
-  );
-
-  const storedMaxContentHeight = useWindowsStore(
-    (state) => state["npc-detector"].maxContentHeight,
-  );
-
+  const autoHeightProps = useAutoHeightWindow("npc-detector");
   const setOpen = useWindowsStore((state) => state.setOpen);
-
-  const setMaxContentHeight = useWindowsStore(
-    (state) => state.setMaxContentHeight,
-  );
 
   const clearNpcs = useNpcDetectorStore((state) => state.clearNpcs);
   const { npcs: filteredNpcs, settings } = useDetectorWindowNpcs();
-
-  const [isMaxHeightAdjustmentArmed, setIsMaxHeightAdjustmentArmed] =
-    useState(false);
-
-  const resolvedMaxContentHeight =
-    storedMaxContentHeight ?? defaultWindowHeight;
 
   const handleClose = () => {
     setOpen("npc-detector", false);
@@ -45,23 +27,9 @@ export const NpcDetector = () => {
   return (
     <DraggableWindow
       isOpen={open && filteredNpcs.length > 0}
-      id="npc-detector"
+      {...autoHeightProps}
       title={t("window.title")}
-      actions=<WindowMaxHeightAction
-        currentMaxHeight={resolvedMaxContentHeight}
-        isArmed={isMaxHeightAdjustmentArmed}
-        onClick={() =>
-          setIsMaxHeightAdjustmentArmed((currentValue) => !currentValue)
-        }
-      />
       onClose={handleClose}
-      heightMode="auto-up-to-max"
-      maxContentHeight={resolvedMaxContentHeight}
-      isMaxHeightAdjustmentArmed={isMaxHeightAdjustmentArmed}
-      onMaxHeightAdjustmentArmedChange={setIsMaxHeightAdjustmentArmed}
-      onMaxContentHeightChange={(nextMaxContentHeight) =>
-        setMaxContentHeight("npc-detector", nextMaxContentHeight)
-      }
       contentClassName="ll:-mx-1 ll:-mb-1"
       resizable
       minHeight={82}

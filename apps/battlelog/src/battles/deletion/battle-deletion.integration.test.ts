@@ -1,13 +1,9 @@
-import { afterAll, beforeAll, beforeEach, expect, it } from "bun:test";
-import {
-  PostgreSqlContainer,
-  type StartedPostgreSqlContainer,
-} from "@testcontainers/postgresql";
+import { beforeEach, expect, it } from "bun:test";
 import type { PgClient } from "@effect/sql-pg";
 import { makePostgresLayer } from "@lootlog/database";
 import { Effect, Redacted } from "effect";
 import { TestClock } from "effect/testing";
-import pg from "pg";
+import { setupBattleDatabase } from "../../../test/battle-database.fixture.js";
 import { drizzleDatabaseEffect } from "#src/database/database";
 import { createBattleId } from "#src/battles/battle-id";
 import {
@@ -16,7 +12,7 @@ import {
 } from "#src/battles/submission/battle-submission-retention";
 import { makeBattleDeletion } from "./battle-deletion.js";
 
-let postgres: StartedPostgreSqlContainer;
+const battles = setupBattleDatabase();
 
 const BATTLE_IDS = {
   one: "01a10000-0000-7000-8000-000000000001",
@@ -28,47 +24,16 @@ const battleName = (id: string) =>
   Object.entries(BATTLE_IDS).find(([, battleId]) => battleId === id)?.[0] ?? id;
 
 const storedBattles = async () =>
-  (await pool.query("SELECT id FROM battles ORDER BY id")).rows.map((row) =>
-    battleName(row.id),
+  (await battles.pool.query("SELECT id FROM battles ORDER BY id")).rows.map(
+    (row) => battleName(row.id),
   );
-
-let pool: pg.Pool;
-
-beforeAll(async () => {
-  postgres = await new PostgreSqlContainer(
-    "timescale/timescaledb:2.32.0-pg18",
-  ).start();
-  pool = new pg.Pool({ connectionString: postgres.getConnectionUri() });
-
-  const child = Bun.spawn(["bun", "src/database/migrate.ts"], {
-    cwd: new URL("../../../", import.meta.url).pathname,
-    env: {
-      ...process.env,
-      POSTGRESQL_CONNECTION_URI: postgres.getConnectionUri(),
-    },
-    stdout: "pipe",
-    stderr: "pipe",
-  });
-
-  const [exit, stdout, stderr] = await Promise.all([
-    child.exited,
-    new Response(child.stdout).text(),
-    new Response(child.stderr).text(),
-  ]);
-
-  if (exit !== 0) throw new Error(`Migration failed: ${stdout}\n${stderr}`);
-}, 60_000);
-
-afterAll(async () => {
-  await pool?.end();
-  await postgres?.stop();
-});
 
 beforeEach(async () => {
-  await pool.query(
+  await battles.pool.query(
     "TRUNCATE battles, battle_warriors, battle_warrior_filters, battle_timelines, battle_submissions, user_characters, weapon_kills",
   );
-  await pool.query(`INSERT INTO battles (id, "createdAt", "userId", "accountId", "characterId", world, duration, type, winner, loser, "winningTeam", "losingTeam", public)
+  await battles.pool
+    .query(`INSERT INTO battles (id, "createdAt", "userId", "accountId", "characterId", world, duration, type, winner, loser, "winningTeam", "losingTeam", public)
     SELECT id, battle_id_created_at(id), owner, 'account', 'character', 'world', 1, 'pvp', 'winner', 'loser', 1, 2, true
     FROM (VALUES ('${BATTLE_IDS.one}'::uuid, 'owner'), ('${BATTLE_IDS.two}'::uuid, 'owner'), ('${BATTLE_IDS.other}'::uuid, 'other-owner')) AS seed(id, owner);
     INSERT INTO user_characters (id, "userId", "characterId", name, world) VALUES ('character', 'owner', 'character', 'name', 'world');
@@ -87,7 +52,9 @@ const run = <A, E>(effect: Effect.Effect<A, E, PgClient.PgClient>) =>
   Effect.runPromise(
     effect.pipe(
       Effect.provide(
-        makePostgresLayer({ url: Redacted.make(postgres.getConnectionUri()) }),
+        makePostgresLayer({
+          url: Redacted.make(battles.postgres.getConnectionUri()),
+        }),
       ),
     ),
   );
@@ -111,13 +78,13 @@ for (const mode of ["single", "user"] as const) {
     );
 
     if (mode === "user")
-      expect((await pool.query("SELECT * FROM user_characters")).rows).toEqual(
-        [],
-      );
+      expect(
+        (await battles.pool.query("SELECT * FROM user_characters")).rows,
+      ).toEqual([]);
 
     expect(
       (
-        await pool.query(
+        await battles.pool.query(
           'SELECT "killFingerprint" FROM weapon_kills ORDER BY "killFingerprint"',
         )
       ).rows,
@@ -135,7 +102,7 @@ for (const mode of ["single", "user"] as const) {
     ])
       expect(
         (
-          await pool.query(
+          await battles.pool.query(
             `SELECT "battleId" FROM ${table} ORDER BY "battleId"`,
           )
         ).rows.map((row) => battleName(row.battleId)),
@@ -154,7 +121,7 @@ it("forgets submission ids only after the retry window", async () => {
       .id,
   };
 
-  await pool.query(`TRUNCATE battle_submissions;
+  await battles.pool.query(`TRUNCATE battle_submissions;
     INSERT INTO battle_submissions ("userId", "submissionId", "battleId")
     SELECT 'owner', 'expired-' || n, '${seeds.expired}'::uuid FROM generate_series(1, 5001) n
     UNION ALL SELECT 'owner', 'retained', '${seeds.retained}'::uuid`);
@@ -167,6 +134,7 @@ it("forgets submission ids only after the retry window", async () => {
   );
 
   expect(
-    (await pool.query('SELECT "submissionId" FROM battle_submissions')).rows,
+    (await battles.pool.query('SELECT "submissionId" FROM battle_submissions'))
+      .rows,
   ).toEqual([{ submissionId: "retained" }]);
 });

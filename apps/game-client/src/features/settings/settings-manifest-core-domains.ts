@@ -221,10 +221,6 @@ export const CORE_SETTINGS_DOMAINS = [
             labelKey: "settings.chat.npcLayout.label",
             descriptionKey: "settings.chat.npcLayout.description",
             settingKeys: ["appearance.chat.npcLayout"],
-            help: {
-              recommendationKey: "settings.chat.npcLayout.recommendation",
-              exampleKey: "settings.chat.npcLayout.example",
-            },
           },
           {
             id: "chat-font-scale",

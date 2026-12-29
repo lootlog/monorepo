@@ -34,9 +34,6 @@ export interface MapManageDialogProps {
   };
 }
 
-const getHeroLocations = (hero: MapManageDialogProps["hero"]) =>
-  hero.locations ?? [];
-
 export function useMapManageDialog({
   guildId,
   eventId,
@@ -116,7 +113,7 @@ export function useMapManageDialog({
     null,
   );
 
-  const heroLocations = getHeroLocations(hero);
+  const heroLocations = hero.locations ?? [];
 
   const [reorderedLocationIds, setReorderedLocationIds] = useState<
     string[] | null

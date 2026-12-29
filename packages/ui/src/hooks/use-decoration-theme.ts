@@ -1,3 +1,4 @@
+import { CAT_THEME_VARIANTS } from "@lootlog/ui/themes/catalog";
 import { useSyncExternalStore } from "react";
 
 const listeners = new Set<() => void>();
@@ -5,15 +6,9 @@ const listeners = new Set<() => void>();
 let observer: MutationObserver | undefined;
 
 const getSnapshot = () => {
-  if (typeof document === "undefined") return null;
   const classes = document.documentElement.classList;
 
-  if (
-    ["cat-pink", "cat-purple", "cat-blue"].some((name) =>
-      classes.contains(name),
-    )
-  )
-    return "cat";
+  if (CAT_THEME_VARIANTS.some((name) => classes.contains(name))) return "cat";
 
   if (classes.contains("rukia")) return "rukia";
 
@@ -23,8 +18,6 @@ const getSnapshot = () => {
 };
 
 const subscribe = (listener: () => void) => {
-  if (typeof document === "undefined") return () => {};
-
   listeners.add(listener);
 
   if (!observer) {

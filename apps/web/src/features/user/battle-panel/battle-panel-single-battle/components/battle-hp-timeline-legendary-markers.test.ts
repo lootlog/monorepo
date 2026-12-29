@@ -449,30 +449,6 @@ describe("legendary bonus timeline markers", () => {
     expect(getLegendaryBonusLegendItems(groups)).toHaveLength(0);
   });
 
-  it("does not create markers or legend items for puncture only fights", () => {
-    const groups = buildLegendaryBonusMarkerGroups(
-      [
-        {
-          turn: 4,
-          teamHp: { "1": 63, "2": 37 },
-          actions: [
-            {
-              actionType: "+legbon_puncture",
-              category: "legendary",
-              actorId: "1",
-              targetId: "2",
-              param: "",
-            },
-          ],
-        },
-      ],
-      [{ originalId: "1", team: 1 }],
-    );
-
-    expect(groups).toHaveLength(0);
-    expect(getLegendaryBonusLegendItems(groups)).toHaveLength(0);
-  });
-
   it("shows holy touch activation without showing holy touch healing ticks", () => {
     const groups = buildLegendaryBonusMarkerGroups(
       [

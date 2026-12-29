@@ -14,7 +14,6 @@ import {
   JoinCapacityExceeded,
   OrganizationAccessDenied,
   RealtimeDependencyError,
-  SessionNotJoined,
   SubscriptionLimitExceeded,
 } from "#src/realtime/realtime-errors";
 import {
@@ -27,10 +26,6 @@ import {
 } from "#src/realtime/session-join";
 import type { GatewaySocket } from "#src/realtime/session";
 import { canSubscribe } from "#src/realtime/subscription-policy";
-
-type Command = ClientCommand;
-
-type Scope = SubscriptionScope;
 
 export type SessionCommand =
   | "session.join"
@@ -88,7 +83,7 @@ const recordPresenceActivity = (
 const publishPresence = (
   { activity, hub, presence }: SessionRouteDependencies,
   socket: GatewaySocket,
-  data: Extract<Command, { type: "presence.publish" }>["data"],
+  data: Extract<ClientCommand, { type: "presence.publish" }>["data"],
 ) =>
   Effect.suspend(() => {
     const previousPolicy = sessionAccessPolicy(socket.data);
@@ -131,11 +126,6 @@ const publishPresence = (
       ),
     );
   });
-
-const requireJoined = (
-  socket: GatewaySocket,
-): Effect.Effect<void, SessionNotJoined> =>
-  socket.data.joined ? Effect.void : Effect.fail(new SessionNotJoined());
 
 export const sessionRoutes = (
   dependencies: SessionRouteDependencies,
@@ -202,28 +192,27 @@ export const sessionRoutes = (
         const scope = {
           topic: "organization.presence",
           organizationId: data.organizationId,
-        } satisfies Scope;
+        } satisfies SubscriptionScope;
 
         if (!canSubscribe(socket.data, scope))
           return Effect.fail(new OrganizationAccessDenied());
 
-        return requireJoined(socket).pipe(
-          Effect.andThen(
-            presence.snapshot(socket.data, data.organizationId, data.world),
-          ),
-          Effect.tap((snapshot) =>
-            Effect.sync(() => {
-              if (data.delivery === "response") return;
+        return presence
+          .snapshot(socket.data, data.organizationId, data.world)
+          .pipe(
+            Effect.tap((snapshot) =>
+              Effect.sync(() => {
+                if (data.delivery === "response") return;
 
-              hub.sendEvent(socket, {
-                v: 1,
-                type: "presence.snapshot",
-                sequence: snapshot.revision,
-                data: snapshot,
-              });
-            }),
-          ),
-        );
+                hub.sendEvent(socket, {
+                  v: 1,
+                  type: "presence.snapshot",
+                  sequence: snapshot.revision,
+                  data: snapshot,
+                });
+              }),
+            ),
+          );
       },
     },
     "subscription.subscribe": {
@@ -233,23 +222,20 @@ export const sessionRoutes = (
         if (!canSubscribe(socket.data, scope))
           return Effect.fail(new OrganizationAccessDenied());
 
-        return requireJoined(socket).pipe(
-          Effect.andThen(
-            Effect.try({
-              try: () => {
-                hub.subscribe(socket, scope);
+        return Effect.try({
+          try: () => {
+            hub.subscribe(socket, scope);
 
-                return { scope };
-              },
-              catch: (cause) =>
-                cause instanceof SubscriptionLimitExceeded
-                  ? cause
-                  : new RealtimeDependencyError({
-                      operation: "subscribe",
-                      cause,
-                    }),
-            }),
-          ),
+            return { scope };
+          },
+          catch: (cause) =>
+            cause instanceof SubscriptionLimitExceeded
+              ? cause
+              : new RealtimeDependencyError({
+                  operation: "subscribe",
+                  cause,
+                }),
+        }).pipe(
           Effect.tap(() =>
             scope.topic === "map.air-tags"
               ? sessionFeatures.airTags.registerInterest(scope)

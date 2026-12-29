@@ -80,12 +80,6 @@
   initial-value: #7a1fa2;
 }
 
-.wrapped {
-  --b1: #ffb347;
-  --b2: #ff5a36;
-  --b3: #7a1fa2;
-}
-
 .wrapped[data-tone="gold"] {
   --b1: #ffe08a;
   --b2: #f2b632;
@@ -108,10 +102,6 @@
   --b1: #ffb199;
   --b2: #ff3d6e;
   --b3: #7e22ce;
-}
-
-.wrapped .wrap {
-  display: contents;
 }
 
 .wrapped .stage {

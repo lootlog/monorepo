@@ -72,8 +72,6 @@ const boundary = HttpRouter.toWebHandler(
                 publishedMessages.push(message);
               }),
             consume: () => Effect.never,
-            ack: () => Effect.void,
-            nack: () => Effect.void,
           }),
         ),
         FetchHttpClient.layer,

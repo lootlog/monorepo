@@ -85,9 +85,6 @@ export const useNotificationsOverview = () => {
     limits,
     isRuleLimitReached:
       limits !== undefined && limits.ruleCount >= limits.ruleLimit,
-    jobs: jobsQuery.data,
-    pendingJobs,
-    historyJobs,
     getNextJob: (ruleId: number): PendingJob | undefined =>
       minBy(pendingByRule[ruleId] ?? [], (job) =>
         new Date(job.scheduledFor).getTime(),

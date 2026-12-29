@@ -2,6 +2,7 @@ import { observeScrollAreaInset } from "@lootlog/ui/lib/observe-scroll-area-inse
 import { ListGroupHeading } from "@lootlog/ui/components/list-group-heading";
 import { LIST_BAND_HEADING_CLASS } from "@lootlog/ui/lib/list-tile";
 import { buildBattleLogVisibleText } from "../lib/battle-log-visible-text";
+import { createWarriorLookup } from "../lib/warrior-lookup";
 import type { BattleWarrior as Warrior, RawBattle } from "../lib/battle-types";
 import { BattleLogList } from "./battle-log-list";
 import { BattleLogSearchToolbar } from "./battle-log-search-toolbar";
@@ -74,9 +75,7 @@ export const BattleLog: FC<BattleLogProps> = ({
 
   const { events } = rawBattle;
 
-  const warriorsMap = new Map(
-    warriors.map((warrior) => [warrior.originalId, warrior]),
-  );
+  const findWarrior = createWarriorLookup(warriors);
 
   const hasSearch = deferredQuery.trim().length > 0;
 
@@ -84,15 +83,9 @@ export const BattleLog: FC<BattleLogProps> = ({
     ? events.map((event, eventIndex) => {
         const turn = eventIndex + 1;
 
-        const attacker =
-          event.attackerId === null || event.attackerId === undefined
-            ? undefined
-            : warriorsMap.get(event.attackerId);
+        const attacker = findWarrior(event.attackerId);
 
-        const defender =
-          event.defenderId === null || event.defenderId === undefined
-            ? undefined
-            : warriorsMap.get(event.defenderId);
+        const defender = findWarrior(event.defenderId);
 
         return {
           turn,

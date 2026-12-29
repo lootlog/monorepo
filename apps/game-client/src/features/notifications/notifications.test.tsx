@@ -17,10 +17,6 @@ beforeEach(() => {
   vi.setSystemTime(fixedNow);
 });
 
-afterEach(() => {
-  vi.useRealTimers();
-});
-
 let test: ReturnType<typeof createNotificationTest>;
 
 const createMention = (id: string, message: string): StoredNotification => ({

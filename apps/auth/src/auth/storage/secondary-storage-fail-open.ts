@@ -12,11 +12,9 @@ export type SecondaryStorageErrorHandler = (
   cause: unknown,
 ) => void;
 
-const noopErrorHandler: SecondaryStorageErrorHandler = () => {};
-
 export function createFailOpenSecondaryStorage(
   storage: SecondaryStorage,
-  onError: SecondaryStorageErrorHandler = noopErrorHandler,
+  onError: SecondaryStorageErrorHandler,
 ): SecondaryStorage {
   return {
     async get(key) {

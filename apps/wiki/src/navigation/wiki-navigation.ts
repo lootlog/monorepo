@@ -1,3 +1,4 @@
+import { EMPTY_SET_PICKER_FILTERS } from "@/lib/set-picker-filters";
 import type { NpcsSearch } from "@/lib/npcs-search";
 import { linkOptions } from "@tanstack/react-router";
 import { maxBy } from "es-toolkit";
@@ -33,16 +34,7 @@ export const EMPTY_ITEMS_SEARCH: ItemsSearch = {
   slot: "",
   types: "",
   professions: "",
-  rarities: "",
-  minLevel: undefined,
-  maxLevel: undefined,
-  stats: "",
-  withoutStats: "",
-  events: "",
-  retired: "",
-  world: "",
-  bonuses: "",
-  bosses: "",
+  ...EMPTY_SET_PICKER_FILTERS,
   source: "",
   sort: "",
 };

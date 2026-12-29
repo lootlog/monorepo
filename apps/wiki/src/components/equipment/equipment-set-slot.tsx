@@ -1,7 +1,6 @@
 import { Lock, TriangleAlert, X } from "lucide-react";
 import { EquipmentSlotIcon } from "@/components/equipment/equipment-slot-icon";
 import { ItemTile } from "@lootlog/ui/components/item-tile";
-import { resolveItemRarity } from "@lootlog/domain/item-rarity";
 import { cn } from "cn";
 import { useBuildSlotLocks } from "@/contexts/build-slot-lock-context";
 import { useEquipmentSet } from "@/contexts/equipment-set-context";
@@ -9,7 +8,7 @@ import { useSetItemPicker } from "@/contexts/set-item-picker-context";
 import { useWornItem, type WornItem } from "@/hooks/use-worn-items";
 import { t } from "@/i18n/messages";
 import { buildSlotOf } from "@/lib/build-finder/build-pool";
-import { ITEM_TILE_LABELS } from "@/lib/item-options";
+import { ITEM_TILE_LABELS, itemTileItem } from "@/lib/item-options";
 import {
   type EquipmentSlot,
   weaponTakesBothHands,
@@ -83,13 +82,7 @@ export function EquipmentSetSlot({ slot, worn }: EquipmentSetSlotProps) {
         className="flex scale-100 opacity-100 transition-[opacity,scale] duration-200 ease-out starting:scale-75 starting:opacity-0 motion-reduce:transition-none"
       >
         <ItemTile
-          item={{
-            icon: item.icon,
-            name: item.name,
-            rarity: resolveItemRarity(item.rarity),
-            stat: item.stat,
-            type: item.type,
-          }}
+          item={itemTileItem(item)}
           labels={ITEM_TILE_LABELS}
           render={
             <button

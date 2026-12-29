@@ -1,4 +1,4 @@
-import { DateTimeString } from "#src/battles/battle-response-types";
+import { DateTimeString } from "@lootlog/schema/http-scalars";
 import { Schema } from "effect";
 
 const BattleWarriorResponseSchema = Schema.Struct({

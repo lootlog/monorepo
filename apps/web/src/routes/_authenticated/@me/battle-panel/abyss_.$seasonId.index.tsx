@@ -29,7 +29,7 @@ export const Route = createFileRoute(
           getGetDashboardBattlesQueryOptions(
             buildAbyssSeasonBattlesParams(search, characterId, season),
           ),
-        ).catch(() => undefined);
+        );
       }
 
       return null;

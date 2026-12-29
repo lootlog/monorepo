@@ -1,7 +1,7 @@
+import { getApiErrorStatus } from "@lootlog/client/transport";
 import { useGetSharedWrapped } from "@lootlog/client/main";
 import { useParams } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
-import { getRouteErrorStatus } from "@/lib/router/route-errors";
 import { buildWrappedScreens } from "./wrapped-screens";
 import { WrappedStatus } from "./wrapped-status";
 import { WrappedStory } from "./wrapped-story";
@@ -32,7 +32,7 @@ export const PublicWrappedPage = () => {
 
   if (query.data === undefined || firstScreen === undefined) {
     const isMissing =
-      query.data !== undefined || getRouteErrorStatus(query.error) === 404;
+      query.data !== undefined || getApiErrorStatus(query.error) === 404;
 
     return (
       <WrappedStatus

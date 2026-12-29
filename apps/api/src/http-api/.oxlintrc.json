@@ -64,13 +64,6 @@
           {
             "boundaryFunctions": ["decode"]
           }
-        ],
-        "anti-slop/no-runtime-typeof": [
-          "error",
-          {
-            "allowInTypeGuards": true,
-            "boundaryFunctions": ["authorize"]
-          }
         ]
       }
     },
@@ -119,35 +112,12 @@
       }
     },
     {
-      "files": ["access/records.data-layer.ts"],
-      "rules": {
-        "anti-slop/no-unknown-parameters": [
-          "error",
-          {
-            "boundaryFunctions": ["decode"]
-          }
-        ]
-      }
-    },
-    {
       "files": ["handlers/docs/docs.handlers.ts"],
       "rules": {
         "anti-slop/no-unknown-parameters": [
           "error",
           {
             "boundaryFunctions": ["decode", "execute"]
-          }
-        ]
-      }
-    },
-    {
-      "files": ["access/records.access.ts"],
-      "rules": {
-        "anti-slop/no-runtime-typeof": [
-          "error",
-          {
-            "allowInTypeGuards": true,
-            "boundaryFunctions": ["requireGuild"]
           }
         ]
       }

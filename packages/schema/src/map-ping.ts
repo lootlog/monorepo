@@ -21,49 +21,6 @@ const MapPingRejectCodeSchema = Schema.Literals([
 
 export const isMapPingType = Schema.is(MapPingTypeSchema);
 
-export interface MapPingSendPayload {
-  expectedMapId: number;
-  type: MapPingType;
-  x: number;
-  y: number;
-  npcId?: number;
-  playerId?: number;
-}
-
-type MapPingRejectCode =
-  | "forbidden"
-  | "invalid-context"
-  | "invalid-payload"
-  | "rate-limited"
-  | "temporarily-unavailable";
-
-export type MapPingAck =
-  | {
-      status: "accepted";
-      pingId: string;
-    }
-  | {
-      status: "rejected";
-      code: MapPingRejectCode;
-      retryAfterMs?: number;
-    };
-
-export interface MapPingEvent {
-  pingId: string;
-  world: string;
-  mapId: number;
-  type: MapPingType;
-  x: number;
-  y: number;
-  npcId?: number;
-  playerId?: number;
-  sender: {
-    characterId: string;
-    name: string;
-  };
-  createdAt: number;
-}
-
 const mapPingFields = {
   type: MapPingTypeSchema,
   x: NonNegativeInt,
@@ -77,6 +34,8 @@ export const MapPingSendPayloadSchema = Schema.Struct({
   ...mapPingFields,
 });
 
+export type MapPingSendPayload = typeof MapPingSendPayloadSchema.Type;
+
 export const MapPingAckSchema = Schema.Union([
   Schema.Struct({
     status: Schema.Literal("accepted"),
@@ -89,6 +48,8 @@ export const MapPingAckSchema = Schema.Union([
   }),
 ]);
 
+export type MapPingAck = typeof MapPingAckSchema.Type;
+
 export const MapPingEventSchema = Schema.Struct({
   pingId: Schema.NonEmptyString,
   world: Schema.NonEmptyString,
@@ -100,3 +61,5 @@ export const MapPingEventSchema = Schema.Struct({
   }),
   createdAt: NonNegativeInt,
 });
+
+export type MapPingEvent = typeof MapPingEventSchema.Type;

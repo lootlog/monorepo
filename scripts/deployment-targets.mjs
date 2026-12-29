@@ -237,7 +237,6 @@ function isDockerPackagingChange(target, changedFiles, affectedPackages) {
 function validateProductionState(state, label, targetsById) {
   if (
     state?.schemaVersion !== 1 ||
-    !state.targets ||
     !isObject(state.targets) ||
     Array.isArray(state.targets)
   ) {

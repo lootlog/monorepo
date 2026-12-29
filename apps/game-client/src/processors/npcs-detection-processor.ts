@@ -145,10 +145,6 @@ export class NpcsDetectionProcessor {
       remainingDetections.push(pendingDetection);
     }
 
-    if (pendingDetections.length === 0) {
-      return;
-    }
-
     const deferredDetections: PendingDetection[] = [];
 
     pendingDetections.forEach((pendingDetection) => {
@@ -290,7 +286,7 @@ export class NpcsDetectionProcessor {
 
     if (!tpl) return null;
 
-    const npcType = getNpcType(NpcType, { ...tpl, name: tpl.nick });
+    const npcType = getNpcType({ ...tpl, name: tpl.nick });
 
     if (!isDetectorNpcType(npcType)) return null;
 

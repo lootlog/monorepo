@@ -62,22 +62,11 @@ export const ScoringConditionNumeric = ({
           )}
         />
       </ScoringField>
-      <ScoringField
+      <ScoringOperatorSelect
+        control={control}
+        name={`${path}.operator`}
         label={t("events.scoring.conditionLabel.operator")}
-        htmlFor={`${idPrefix}-operator`}
-      >
-        <Controller
-          control={control}
-          name={`${path}.operator`}
-          render={({ field }) => (
-            <ScoringOperatorSelect
-              id={`${idPrefix}-operator`}
-              value={field.value}
-              onChange={field.onChange}
-            />
-          )}
-        />
-      </ScoringField>
+      />
       <ScoringField
         label={t("events.scoring.conditionLabel.value")}
         htmlFor={`${idPrefix}-value`}

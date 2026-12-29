@@ -14,13 +14,11 @@ import { cn } from "cn";
 const ToggleGroupContext = React.createContext<
   VariantProps<typeof toggleVariants> & {
     spacing?: number;
-    orientation?: "horizontal" | "vertical";
   }
 >({
   size: "default",
   variant: "default",
   spacing: 2,
-  orientation: "horizontal",
 });
 
 function ToggleGroup<Value extends string>({
@@ -28,13 +26,11 @@ function ToggleGroup<Value extends string>({
   variant,
   size,
   spacing = 2,
-  orientation = "horizontal",
   children,
   ...props
 }: ToggleGroupPrimitiveProps<Value> &
   VariantProps<typeof toggleVariants> & {
     spacing?: number;
-    orientation?: "horizontal" | "vertical";
   }) {
   return (
     <ToggleGroupPrimitive
@@ -47,12 +43,11 @@ function ToggleGroup<Value extends string>({
         "ll:group/toggle-group ll:flex ll:w-fit ll:flex-row ll:items-center ll:gap-[--spacing(var(--gap))] ll:rounded-sm ll:data-vertical:flex-col ll:data-vertical:items-stretch",
         className,
       )}
-      orientation={orientation}
       {...props}
     >
       <ToggleGroupContext.Provider
         // oxlint-disable-next-line react-doctor/jsx-no-constructed-context-values -- Vite React Compiler caches this object by its fields (vite.shared.ts enables compiler: true).
-        value={{ variant, size, spacing, orientation }}
+        value={{ variant, size, spacing }}
       >
         {children}
       </ToggleGroupContext.Provider>

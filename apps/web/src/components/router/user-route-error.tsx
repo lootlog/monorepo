@@ -1,11 +1,11 @@
+import {
+  getApiErrorStatus,
+  getApiErrorMessage,
+} from "@lootlog/client/transport";
 import { Button } from "@lootlog/ui/components/button";
 import type { ErrorComponentProps } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
 import { ROUTES } from "@/config/routes";
-import {
-  getRouteErrorMessage,
-  getRouteErrorStatus,
-} from "@/lib/router/route-errors";
 import { RouteRetryButton } from "./route-retry-button";
 import { RouteErrorState } from "./route-error-state";
 import { useRouteErrorRetry } from "./use-route-error-retry";
@@ -17,8 +17,8 @@ export const UserRouteError = ({ error, reset }: ErrorComponentProps) => {
 
   return (
     <RouteErrorState
-      status={getRouteErrorStatus(error)}
-      details={getRouteErrorMessage(error)}
+      status={getApiErrorStatus(error)}
+      details={getApiErrorMessage(error)}
       primaryAction=<RouteRetryButton onRetry={handleRetry} />
       secondaryAction={
         <Button

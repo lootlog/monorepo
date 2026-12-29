@@ -18,28 +18,24 @@ export const TimerDetails: FC<TimerDetailsProps> = ({ timer, phase }) => {
 
   return (
     <>
-      <h3 className={WORKSPACE_LIST_TITLE_CLASS}>
-        {timer.npc?.name ?? timer.timerKey}
-      </h3>
+      <h3 className={WORKSPACE_LIST_TITLE_CLASS}>{timer.npc.name}</h3>
       <TimerSpawnTimes
         minSpawnTime={timer.minSpawnTime}
         maxSpawnTime={timer.maxSpawnTime}
         entranceClosesAt={phase === "entrance" ? timer.entranceClosesAt : null}
       />
-      {timer.npc && (
-        <div className="border-t border-border pt-1">
-          <TextLink
-            href={wikiNpcUrl(timer.npc)}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex h-8 items-center gap-1.5 text-xs"
-          >
-            <BookOpen aria-hidden="true" className="size-3.5" />
-            {t("timers.details.showOnWiki")}
-            <span className="sr-only">{t("ui.externalLink.newTab")}</span>
-          </TextLink>
-        </div>
-      )}
+      <div className="border-t border-border pt-1">
+        <TextLink
+          href={wikiNpcUrl(timer.npc)}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="inline-flex h-8 items-center gap-1.5 text-xs"
+        >
+          <BookOpen aria-hidden="true" className="size-3.5" />
+          {t("timers.details.showOnWiki")}
+          <span className="sr-only">{t("ui.externalLink.newTab")}</span>
+        </TextLink>
+      </div>
     </>
   );
 };

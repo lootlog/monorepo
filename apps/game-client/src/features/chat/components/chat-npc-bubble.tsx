@@ -66,12 +66,7 @@ export const ChatNpcBubble: FC<ChatNpcBubbleProps> = ({
               {npc.name}
             </span>
             {appearance.showNpcLevel ? (
-              <span
-                className={cn(
-                  "ll:shrink-0 ll:select-text ll:text-[length:var(--ll-chat-detail-font-size)] ll:leading-[var(--ll-chat-detail-line-height)] ll:text-foreground/80",
-                  { "ll:text-foreground/80": isMsgYesterday },
-                )}
-              >
+              <span className="ll:shrink-0 ll:select-text ll:text-[length:var(--ll-chat-detail-font-size)] ll:leading-[var(--ll-chat-detail-line-height)] ll:text-foreground/80">
                 ({npc.lvl}
                 {npc.prof})
               </span>
@@ -86,7 +81,6 @@ export const ChatNpcBubble: FC<ChatNpcBubbleProps> = ({
             className={cn(
               "ll:w-full ll:min-w-0 ll:max-w-full ll:select-text ll:whitespace-normal ll:break-words ll:text-[length:var(--ll-chat-detail-font-size)] ll:leading-[var(--ll-chat-detail-line-height)] ll:text-muted-foreground",
               appearance.npcLayout === "inline" && "ll:w-auto ll:flex-none",
-              { "ll:text-muted-foreground": isMsgYesterday },
             )}
           >
             {npcLocationName ? <span>{npcLocationName}</span> : null}

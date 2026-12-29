@@ -6,7 +6,10 @@ import {
   PermissionDeniedError,
   ResourceNotFoundError,
 } from "@lootlog/protocol/http/errors";
-import type { CommitReadyRoomResult } from "./ready-room.repository.js";
+import type {
+  CommitReadyRoomResult,
+  CreateReadyRoomResult,
+} from "./ready-room.repository.js";
 
 export const MAX_CAS_ATTEMPTS = 4;
 
@@ -30,6 +33,34 @@ export const assertCommitted = (result: CommitReadyRoomResult) => {
   }
 
   if (result.status === "conflict") {
+    return Effect.fail(
+      new ResourceConflictError({ code: "REVISION_CONFLICT" }),
+    );
+  }
+
+  return Effect.succeed(result);
+};
+
+export const assertCreated = (result: CreateReadyRoomResult) => {
+  if (result.status === "active-room-exists") {
+    return Effect.fail(
+      new ResourceConflictError({
+        code: "ACTIVE_GATHERING_EXISTS",
+        details: { notificationId: result.notificationId },
+      }),
+    );
+  }
+
+  if (result.status === "joined-elsewhere") {
+    return Effect.fail(
+      new ResourceConflictError({
+        code: "ALREADY_JOINED_ELSEWHERE",
+        details: { notificationId: result.notificationId },
+      }),
+    );
+  }
+
+  if (result.status === "room-exists") {
     return Effect.fail(
       new ResourceConflictError({ code: "REVISION_CONFLICT" }),
     );

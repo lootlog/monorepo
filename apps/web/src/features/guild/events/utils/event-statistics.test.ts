@@ -114,9 +114,5 @@ describe("event statistics", () => {
     const quality = buildAnalyticsQualityModel(analytics);
 
     expect(quality.leaders.topScorer).toBeNull();
-    expect(quality.omissions).toContainEqual({
-      factId: "top-scorer",
-      reason: "tied-winner",
-    });
   });
 });

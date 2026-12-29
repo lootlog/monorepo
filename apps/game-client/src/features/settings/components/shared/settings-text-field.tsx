@@ -7,7 +7,6 @@ type SettingsTextFieldProps = {
   id?: string;
   value: string;
   placeholder?: string;
-  disabled?: boolean;
   variant?: InputVariant;
   "aria-label"?: string;
   className?: string;
@@ -18,7 +17,6 @@ export const SettingsTextField: FC<SettingsTextFieldProps> = ({
   id,
   value,
   placeholder,
-  disabled,
   variant = "default",
   "aria-label": ariaLabel,
   className,
@@ -51,7 +49,6 @@ export const SettingsTextField: FC<SettingsTextFieldProps> = ({
       type="text"
       value={text}
       placeholder={placeholder}
-      disabled={disabled}
       aria-label={ariaLabel}
       variant={variant}
       onChange={(event) => setText(event.target.value)}

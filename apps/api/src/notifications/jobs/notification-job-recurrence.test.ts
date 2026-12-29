@@ -1,3 +1,4 @@
+import type { NotificationRuleWithTargets } from "#src/notifications/jobs/notification-job.repository";
 import { createNotificationRuleFixture } from "../../../test/notification-fixtures.js";
 import {
   afterEach,
@@ -8,10 +9,7 @@ import {
   setSystemTime,
 } from "bun:test";
 import { Effect } from "effect";
-import {
-  makeNotificationJobRecurrence,
-  type NotificationRecurringRule,
-} from "#src/notifications/jobs/notification-job-recurrence";
+import { makeNotificationJobRecurrence } from "#src/notifications/jobs/notification-job-recurrence";
 import { NotificationJobStatus } from "@lootlog/schema/notifications";
 
 const fixedNow = new Date("2026-12-01T12:00:00.000Z");
@@ -20,7 +18,7 @@ beforeEach(() => setSystemTime(fixedNow));
 
 afterEach(() => setSystemTime());
 
-const recurringRule: NotificationRecurringRule = {
+const recurringRule: NotificationRuleWithTargets = {
   ...createNotificationRuleFixture(),
   targets: [],
 };

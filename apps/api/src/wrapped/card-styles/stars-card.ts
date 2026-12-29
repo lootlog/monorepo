@@ -68,9 +68,7 @@ const GLINTS = [
 ] as const;
 
 const glint = ([x, y, reach]: (typeof GLINTS)[number]) =>
-  [
-    `<path d="M${x - reach} ${y}Q${x} ${y} ${x} ${y - reach}Q${x} ${y} ${x + reach} ${y}Q${x} ${y} ${x} ${y + reach}Q${x} ${y} ${x - reach} ${y}Z" fill="#fff"/>`,
-  ].join("");
+  `<path d="M${x - reach} ${y}Q${x} ${y} ${x} ${y - reach}Q${x} ${y} ${x + reach} ${y}Q${x} ${y} ${x} ${y + reach}Q${x} ${y} ${x - reach} ${y}Z" fill="#fff"/>`;
 
 const aurora = (
   id: string,

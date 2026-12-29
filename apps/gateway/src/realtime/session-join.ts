@@ -36,8 +36,6 @@ import {
   organizationIds,
 } from "#src/realtime/subscription-policy";
 
-type Event = ServerEvent;
-
 type JoinData = Extract<ClientCommand, { type: "session.join" }>["data"];
 
 export interface SessionJoinDependencies {
@@ -226,7 +224,7 @@ export const joinSession = (
         subscriptionScopes: scopes,
         ...lootSettingsSubscription(socket.data),
       },
-    } satisfies Event;
+    } satisfies ServerEvent;
 
     hub.sendEvent(socket, event);
 

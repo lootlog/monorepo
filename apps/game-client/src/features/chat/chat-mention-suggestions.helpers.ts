@@ -34,9 +34,8 @@ const sortMentionSuggestionEntries = ({
   query: string;
 }) => {
   const normalizedQuery = normalizeChatMentionName(query);
-  const sortableEntries = Array.isArray(entries) ? entries : [];
 
-  return sortableEntries.slice().sort((left, right) => {
+  return entries.toSorted((left, right) => {
     if (!normalizedQuery) {
       return left.label.localeCompare(right.label);
     }
@@ -55,58 +54,29 @@ const sortMentionSuggestionEntries = ({
   });
 };
 
-const getMentionSuggestionEntries = <T>({
-  values,
-  getLabel,
-  getColor,
-}: {
-  values: readonly T[];
-  getLabel: (value: T) => string;
-  getColor: (value: T) => string | null;
-}) => {
+export const getChatMentionSuggestionEntries = (
+  values: readonly (MemberSummaryResponseDto | RoleResponseDto)[] = [],
+): ChatMentionSuggestionEntry[] => {
   const entriesByNormalizedLabel = new Map<
     string,
     ChatMentionSuggestionEntry
   >();
 
-  const iterableValues = Array.isArray(values) ? values : [];
-
-  iterableValues.forEach((value) => {
-    const label = getLabel(value);
-    const normalizedLabel = normalizeChatMentionName(label);
+  for (const { name, color } of values) {
+    const normalizedLabel = normalizeChatMentionName(name);
 
     if (!normalizedLabel || entriesByNormalizedLabel.has(normalizedLabel)) {
-      return;
+      continue;
     }
 
     entriesByNormalizedLabel.set(normalizedLabel, {
-      label,
+      label: name,
       normalizedLabel,
-      color: getColor(value),
+      color: discordRoleColorHex(color),
     });
-  });
+  }
 
   return [...entriesByNormalizedLabel.values()];
-};
-
-export const getChatMentionMemberSuggestions = (
-  members?: MemberSummaryResponseDto[],
-): ChatMentionSuggestionEntry[] => {
-  return getMentionSuggestionEntries({
-    values: members ?? [],
-    getLabel: (member) => member.name,
-    getColor: (member) => discordRoleColorHex(member.color),
-  });
-};
-
-export const getChatMentionRoleSuggestions = (
-  roles?: RoleResponseDto[],
-): ChatMentionSuggestionEntry[] => {
-  return getMentionSuggestionEntries({
-    values: roles ?? [],
-    getLabel: (role) => role.name,
-    getColor: (role) => discordRoleColorHex(role.color),
-  });
 };
 
 const getMentionTokenEnd = (message: string, caretIndex: number) => {

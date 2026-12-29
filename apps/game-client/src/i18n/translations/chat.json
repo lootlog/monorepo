@@ -135,7 +135,6 @@
     "openSettings": "Ustawienia czatu"
   },
   "contextMenu": {
-    "unknownUser": "Nieznany",
     "sendMessage": "Wyślij wiadomość",
     "reply": "Odpowiedz",
     "delete": "Usuń",

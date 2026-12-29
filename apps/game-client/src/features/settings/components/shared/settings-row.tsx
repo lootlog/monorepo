@@ -1,5 +1,5 @@
 import { cn } from "cn";
-import type { CSSProperties, FC, ReactNode } from "react";
+import type { FC, ReactNode } from "react";
 import {
   getControlSettingKeys,
   type SettingsControlId,
@@ -23,7 +23,6 @@ type SettingsRowProps = {
   control?: "auto" | "wide";
   className?: string;
   labelClassName?: string;
-  labelStyle?: CSSProperties;
   controlClassName?: string;
 };
 
@@ -39,7 +38,6 @@ export const SettingsRow: FC<SettingsRowProps> = ({
   control = "auto",
   className,
   labelClassName,
-  labelStyle,
   controlClassName,
 }) => {
   const { ref, dataAttributes } =
@@ -82,7 +80,6 @@ export const SettingsRow: FC<SettingsRowProps> = ({
         description={description}
         saveBadge={saveBadge}
         labelClassName={labelClassName}
-        labelStyle={labelStyle}
       />
       <div
         className={cn(

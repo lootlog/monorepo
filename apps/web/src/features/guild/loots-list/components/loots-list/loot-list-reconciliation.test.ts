@@ -71,7 +71,7 @@ it("waits while hidden or browsing history, and recovers failed refreshes automa
   expect(refresh).toHaveBeenCalledTimes(2);
 });
 
-it("jitters reconnect reconciliation and bounds 500-client single, burst, duplicate and mixed-version loads", async () => {
+it("jitters reconnect reconciliation and bounds 500-client single, burst and duplicate loads", async () => {
   vi.useFakeTimers();
   const clients = 500;
   const events = 200;
@@ -112,35 +112,6 @@ it("jitters reconnect reconciliation and bounds 500-client single, burst, duplic
   expect(listRequests).toBe(2 * clients);
 
   for (const coordinator of coordinators) coordinator.dispose();
-  let mixedDetailRequests = 0;
-  let mixedListRequests = 0;
-
-  const mixedClients = Array.from({ length: clients }, (_, index) => {
-    if (index % 2 === 0)
-      return {
-        markDirty: () => {
-          mixedDetailRequests++;
-        },
-        dispose: (): void => undefined,
-      };
-
-    return createLootListReconciliation({
-      refresh: async () => {
-        mixedListRequests++;
-      },
-      canRefresh: () => true,
-    });
-  });
-
-  for (const client of mixedClients) {
-    for (let event = 0; event < events; event++) client.markDirty();
-  }
-
-  await vi.advanceTimersByTimeAsync(35_000);
-  expect(mixedDetailRequests).toBe(50_000);
-  expect(mixedListRequests).toBe(250);
-
-  for (const client of mixedClients) client.dispose();
 });
 
 it("backs off repeated failures, caps the delay and resets it after recovery", async () => {

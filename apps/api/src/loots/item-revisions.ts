@@ -1,3 +1,4 @@
+import { getDateFormatter, MARGONEM_TIME_ZONE } from "@lootlog/datetime";
 import type { GameVersion } from "@lootlog/schema/game-version";
 import { MAX_FIXED_LEVELS } from "@lootlog/domain/elastic-level";
 import {
@@ -70,14 +71,8 @@ export type LootedItemRevision = {
   readonly lastLootedAt: Date;
 };
 
-const warsawDay = new Intl.DateTimeFormat("en-CA", {
-  timeZone: "Europe/Warsaw",
-  year: "numeric",
-  month: "2-digit",
-  day: "2-digit",
-});
-
-const toWarsawDay = (instant: Date) => warsawDay.format(instant);
+const toWarsawDay = (instant: Date) =>
+  getDateFormatter(MARGONEM_TIME_ZONE).format(instant);
 
 const statEntries = (stat: string) =>
   new Map(parseItemStatEntries(stat).map(({ key, value }) => [key, value]));

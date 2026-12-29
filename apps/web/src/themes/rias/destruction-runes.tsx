@@ -1,7 +1,7 @@
 /* oxlint-disable react-doctor/no-scale-from-zero -- These zero-scale elements are intentional point-origin decorative particles and SVG crystals, never text or controls; the rule explicitly permits point-origin illustration effects. */
 import * as m from "framer-motion/m";
 
-export const DestructionRunes = ({ isVisible }: { isVisible: boolean }) => (
+export const DestructionRunes = () => (
   <>
     {[
       { x: "12%", y: "75%", size: 10, delay: 0.1, rotate: 15 },
@@ -18,10 +18,10 @@ export const DestructionRunes = ({ isVisible }: { isVisible: boolean }) => (
         }}
         initial={{ opacity: 0, scale: 0.5 }}
         animate={{
-          opacity: isVisible ? 0.3 : 0,
-          scale: isVisible ? 1 : 0.5,
+          opacity: 0.3,
+          scale: 1,
         }}
-        transition={{ duration: 0.5, delay: isVisible ? rune.delay : 0 }}
+        transition={{ duration: 0.5, delay: rune.delay }}
       >
         <svg width={rune.size} height={rune.size} viewBox="0 0 16 16">
           <circle

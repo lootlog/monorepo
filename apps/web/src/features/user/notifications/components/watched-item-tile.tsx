@@ -8,10 +8,7 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from "@lootlog/ui/components/tooltip";
-import {
-  DisplayItemRarity,
-  resolveItemRarity,
-} from "@lootlog/domain/item-rarity";
+import { resolveItemRarity } from "@lootlog/domain/item-rarity";
 import {
   getListTileLinkClassName,
   LIST_TILE_ACTIONS_CLASS,
@@ -39,7 +36,6 @@ export const WatchedItemTile = ({
 
   const snapshot = watchedItem.itemSnapshot;
   const rarity = resolveItemRarity(snapshot?.rarity);
-  const apiRarity = rarity === DisplayItemRarity.COMMON ? null : rarity;
   const displayName = snapshot?.name ?? watchedItem.itemName;
   const displayIcon = snapshot?.icon ?? null;
   const hasMissingGuilds = missingGuildIds.length > 0;
@@ -58,7 +54,7 @@ export const WatchedItemTile = ({
           item={{
             name: displayName,
             icon: displayIcon,
-            rarity: apiRarity,
+            rarity: rarity,
             type: snapshot.type ?? "",
             stat: snapshot.stat,
           }}

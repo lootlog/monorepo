@@ -20,7 +20,7 @@ describe("event hero classification", () => {
       },
     ],
   ])("makes a hero from %s an event hero", (_, npc) => {
-    expect(getNpcType(NpcTypeEnum, { prof: "h", type: 2, ...npc })).toBe(
+    expect(getNpcType({ prof: "h", type: 2, ...npc })).toBe(
       NpcTypeEnum.EVENT_HERO,
     );
   });
@@ -39,9 +39,7 @@ describe("event hero classification", () => {
       "COLOSSUS",
     ],
   ])("keeps %s in its weight tier", (_, npc, expected) => {
-    expect(getNpcType(NpcTypeEnum, { prof: "h", type: 2, ...npc })).toBe(
-      expected,
-    );
+    expect(getNpcType({ prof: "h", type: 2, ...npc })).toBe(expected);
   });
 });
 
@@ -54,15 +52,13 @@ describe("Hero Tracker classification", () => {
     "Initiated Hero Hunter",
     "Experienced Hero Hunter",
   ])("classifies %s, whose template has no weight, as a tracker", (name) => {
-    expect(getNpcType(NpcTypeEnum, { wt: 0, name })).toBe(
-      NpcTypeEnum.HERO_TRACKER,
-    );
+    expect(getNpcType({ wt: 0, name })).toBe(NpcTypeEnum.HERO_TRACKER);
   });
 
   it("keeps the Tuzmer NPC Tropicielka Albiona an ordinary NPC", () => {
-    expect(
-      getNpcType(NpcTypeEnum, { wt: 0, type: 0, name: "Tropicielka Albiona" }),
-    ).toBe(NpcTypeEnum.NPC);
+    expect(getNpcType({ wt: 0, type: 0, name: "Tropicielka Albiona" })).toBe(
+      NpcTypeEnum.NPC,
+    );
   });
 });
 

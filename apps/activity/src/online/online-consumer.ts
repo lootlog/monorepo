@@ -11,15 +11,7 @@ import {
   RabbitRoutingKey,
   deadLetterRoutingKey,
 } from "@lootlog/protocol/rabbit/topology";
-import {
-  Clock,
-  Effect,
-  Layer,
-  Redacted,
-  Result,
-  Schema,
-  Schedule,
-} from "effect";
+import { Effect, Layer, Redacted, Result, Schema, Schedule } from "effect";
 import { ActivityConfig } from "#src/config/activity-config";
 import { OnlineIngestRejected, OnlineRepository } from "./online-repository.js";
 
@@ -61,8 +53,6 @@ export const OnlineConsumer = Layer.effectDiscard(
       },
       (delivery) =>
         Effect.gen(function* () {
-          const now = yield* Clock.currentTimeMillis;
-
           const parsed = yield* Effect.try(() => {
             const payload: unknown = JSON.parse(
               new TextDecoder().decode(delivery.content),
@@ -80,12 +70,8 @@ export const OnlineConsumer = Layer.effectDiscard(
               })
             )
               throw new Error("Invalid checkpoint signature");
-            const event = decode(payload);
 
-            if (Date.parse(event.observedAt) > now + 60_000)
-              throw new Error("Future checkpoint observation");
-
-            return event;
+            return decode(payload);
           }).pipe(Effect.result);
 
           if (Result.isFailure(parsed)) {

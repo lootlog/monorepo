@@ -91,7 +91,6 @@ describe("settings resolver", () => {
         fontScalePercent: 110,
       },
     });
-    expect(SETTINGS_CATALOG.appearance.schemaVersion).toBe(3);
   });
 
   it("lifts the per-type notification server lists into one shared list", () => {
@@ -115,7 +114,6 @@ describe("settings resolver", () => {
         message: { show: true },
       },
     });
-    expect(SETTINGS_CATALOG.notifications.schemaVersion).toBe(2);
     expect(
       SETTINGS_CATALOG.notifications.fields.presentation.isValid({
         guildIds: ["1"],

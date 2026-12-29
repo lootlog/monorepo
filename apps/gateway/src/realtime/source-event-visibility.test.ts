@@ -10,8 +10,6 @@ import type { SessionData } from "./session.js";
 import { canReadSourceEvent } from "./source-event-visibility.js";
 import { canSubscribe } from "./subscription-policy.js";
 
-type Event = ServerEvent;
-
 const role = (permissions: Capability[], from = 200, to = 500) => ({
   id: "role",
   permissions,
@@ -35,7 +33,7 @@ const reader = (
 
 const timer = (
   npc: (NpcRoutingData & { lvl?: number }) | null | undefined,
-): Event => ({
+): ServerEvent => ({
   v: 1,
   type: "timer.created",
   data: {
@@ -46,7 +44,7 @@ const timer = (
 
 const timerDeleted = (
   routing: { tier?: string; npcLevel?: number } | undefined,
-): Event => ({
+): ServerEvent => ({
   v: 1,
   type: "timer.deleted",
   data: {
@@ -69,7 +67,7 @@ describe("source visibility at delivery", () => {
 
     const features = [LOOT_SETTINGS_FEATURE];
 
-    const event: Event = {
+    const event: ServerEvent = {
       v: 1,
       type: "loot-settings.changed",
       data: { guildId: "organization" },
@@ -109,7 +107,7 @@ describe("source visibility at delivery", () => {
       const event = (
         heroNpcLvl: number | string | null | undefined,
         guildId = "organization",
-      ): Event => ({
+      ): ServerEvent => ({
         v: 1,
         type,
         data: {
@@ -279,7 +277,7 @@ describe("source visibility at delivery", () => {
       role([Capability.LOOTLOG_HERO_SIGHTINGS_READ], 200, 300),
     ]);
 
-    const run = (lvl: number): Event => ({
+    const run = (lvl: number): ServerEvent => ({
       v: 1,
       type: "hero-run.updated",
       data: {
@@ -300,7 +298,7 @@ describe("source visibility at delivery", () => {
     const sighting = (
       hero: { readonly lvl: number } | undefined,
       guildId = "organization",
-    ): Event => ({
+    ): ServerEvent => ({
       v: 1,
       type: "hero-sighting.updated",
       data: {
@@ -386,7 +384,7 @@ describe("source visibility at delivery", () => {
 });
 
 test("NPC gathering updates retain source tier and level restrictions after signup", () => {
-  const update = (lvl: number): Event => ({
+  const update = (lvl: number): ServerEvent => ({
     v: 1,
     type: "party-ready-room.updated",
     data: {
@@ -418,7 +416,7 @@ test("gathering organizers retain their own NPC updates with sending permission"
   const update = (
     organizerDiscordId = "member",
     guildIds = ["organization"],
-  ): Event => ({
+  ): ServerEvent => ({
     v: 1,
     type: "party-ready-room.updated",
     data: {

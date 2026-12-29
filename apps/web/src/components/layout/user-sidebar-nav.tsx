@@ -22,7 +22,6 @@ export const UserSidebarNav = () => {
 
     return {
       active: item.active,
-      available: true,
       enabled: item.visible,
       icon: <Icon className="mr-1 size-4" />,
       label: item.label,

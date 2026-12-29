@@ -2,7 +2,6 @@ import {
   HttpErrorResponse,
   ReauthenticationRequired,
 } from "@lootlog/protocol/http/errors";
-import type { JsonValue } from "@lootlog/schema/http-scalars";
 import type { ForwardAuthIdentity } from "#src/runtime/auth/forward-auth-identity";
 import { BearerSecurity } from "@lootlog/protocol/http/bearer-security";
 import {
@@ -18,8 +17,6 @@ export class BearerSecurityMiddleware extends HttpApiMiddleware.Service<
   security: { bearer: BearerSecurity },
   error: ReauthenticationRequired,
 }) {}
-
-export type JsonValue = typeof JsonValue.Type;
 
 export const apiGroup = <Name extends string>(name: Name) =>
   HttpApiGroup.make(name, { topLevel: true });

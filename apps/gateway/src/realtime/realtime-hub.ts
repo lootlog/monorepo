@@ -2,7 +2,7 @@ import {
   type OperationError,
   promiseOperation,
 } from "@lootlog/instrumentation/operation";
-import { canReadApiKeyEvent } from "#src/realtime/api-key-event-visibility";
+import { prepareApiKeyEventVisibility } from "#src/realtime/api-key-event-visibility";
 import type { LootVisibilityNpc } from "@lootlog/domain/loot-visibility";
 import { prepareChatMessagePermissions } from "#src/realtime/chat-message-envelope";
 import {
@@ -15,7 +15,7 @@ import {
   prepareRealtimeFrame,
 } from "@lootlog/protocol/realtime/codec";
 import {
-  type Response as RealtimeResponse,
+  type Response,
   type ServerEvent,
   isServerEventFrame,
   REALTIME_SERVER_CLOSE_CODES,
@@ -73,17 +73,11 @@ import {
 import { closeGradually } from "#src/realtime/close-gradually";
 import { RecentIds } from "#src/realtime/recent-ids";
 
-type Scope = SubscriptionScope;
-
-type Event = ServerEvent;
-
-type Response = RealtimeResponse;
-
 const MAX_SUBSCRIPTIONS = 4_096;
 
 const MAX_SCOPE_BYTES = 1_024;
 
-const exceedsScopeBudget = (scope: Scope) =>
+const exceedsScopeBudget = (scope: SubscriptionScope) =>
   Buffer.byteLength(JSON.stringify(scope)) > MAX_SCOPE_BYTES;
 
 const FEDERATION_GRACE_MS = 15_000;
@@ -106,7 +100,6 @@ export class RealtimeHub {
   >();
   private federated = false;
   private federationGrace: ReturnType<typeof setTimeout> | undefined;
-  private federationEpoch = 0;
   private draining = false;
   readonly instanceId = crypto.randomUUID();
 
@@ -172,7 +165,7 @@ export class RealtimeHub {
     );
   }
 
-  subscribe(socket: GatewaySocket, scope: Scope): void {
+  subscribe(socket: GatewaySocket, scope: SubscriptionScope): void {
     const key = getScopeKey(scope);
     const previous = socket.data.subscriptions.has(key);
 
@@ -189,7 +182,7 @@ export class RealtimeHub {
       this.audiences.addScope(key, scope, socket);
   }
 
-  unsubscribe(socket: GatewaySocket, scope: Scope): void {
+  unsubscribe(socket: GatewaySocket, scope: SubscriptionScope): void {
     const key = getScopeKey(scope);
     const removed = socket.data.subscriptions.get(key);
 
@@ -200,9 +193,9 @@ export class RealtimeHub {
 
   replaceSubscriptions(
     socket: GatewaySocket,
-    scopes: ReadonlyArray<Scope>,
+    scopes: ReadonlyArray<SubscriptionScope>,
   ): void {
-    const replacements = new Map<string, Scope>();
+    const replacements = new Map<string, SubscriptionScope>();
 
     for (const scope of scopes) {
       replacements.set(getScopeKey(scope), scope);
@@ -233,8 +226,8 @@ export class RealtimeHub {
     return this.sendFrame(socket, response);
   }
 
-  sendEvent(socket: GatewaySocket, event: Event): boolean {
-    if (!canReadApiKeyEvent(socket.data, event)) return false;
+  sendEvent(socket: GatewaySocket, event: ServerEvent): boolean {
+    if (!prepareApiKeyEventVisibility(event)(socket.data)) return false;
 
     if (isPingEvent(event)) return false;
 
@@ -244,8 +237,8 @@ export class RealtimeHub {
   }
 
   async publishToScope(
-    scope: Scope,
-    event: Event,
+    scope: SubscriptionScope,
+    event: ServerEvent,
     publicationId?: string,
     options: {
       readonly recipientPlatform?: "web-app";
@@ -278,8 +271,8 @@ export class RealtimeHub {
   }
 
   async publishToScopes(
-    scopes: ReadonlyArray<Scope>,
-    event: Event,
+    scopes: ReadonlyArray<SubscriptionScope>,
+    event: ServerEvent,
     options: {
       readonly excludeConnectionId?: string;
       readonly recipientPlatform?: "game" | "web-app";
@@ -305,7 +298,7 @@ export class RealtimeHub {
     if (!localOnly) await this.redis.publish(message, frames);
   }
 
-  async publishToUser(userId: string, event: Event): Promise<void> {
+  async publishToUser(userId: string, event: ServerEvent): Promise<void> {
     const { message, prepared, frames } = this.createFederatedMessage({
       userId,
       frame: event,
@@ -315,7 +308,7 @@ export class RealtimeHub {
     await this.redis.publish(message, frames);
   }
 
-  async publishToDiscord(discordId: string, event: Event): Promise<void> {
+  async publishToDiscord(discordId: string, event: ServerEvent): Promise<void> {
     const { message, prepared, frames } = this.createFederatedMessage({
       discordId,
       frame: event,
@@ -348,9 +341,9 @@ export class RealtimeHub {
   }
 
   async publishPresence(
-    scope: Scope,
-    basicEvent: Event,
-    preciseEvent: Event,
+    scope: SubscriptionScope,
+    basicEvent: ServerEvent,
+    preciseEvent: ServerEvent,
   ): Promise<void> {
     const organizationId = scope.organizationId;
 
@@ -377,7 +370,7 @@ export class RealtimeHub {
     await this.redis.publish(message, frames);
   }
 
-  getLocalScopes(topic: "map.air-tags"): Scope[] {
+  getLocalScopes(topic: "map.air-tags"): SubscriptionScope[] {
     return this.audiences.localScopes(topic);
   }
 
@@ -401,12 +394,6 @@ export class RealtimeHub {
   }
 
   private restoreFederation(): void {
-    if (this.federationGrace === undefined) {
-      this.markFederated();
-
-      return;
-    }
-
     clearTimeout(this.federationGrace);
     this.federationGrace = undefined;
     this.markFederated();
@@ -421,8 +408,6 @@ export class RealtimeHub {
   }
 
   private interruptFederation(): void {
-    this.federationEpoch++;
-
     if (!this.federated) return;
     this.federated = false;
 
@@ -438,7 +423,6 @@ export class RealtimeHub {
   }
 
   private closeAfterFederationGap(): void {
-    this.federationEpoch++;
     clearTimeout(this.federationGrace);
     this.federationGrace = undefined;
     const sockets = this.getLocalSockets();
@@ -472,8 +456,8 @@ export class RealtimeHub {
     readonly partyGatheringSource?: PartyGatheringEventSource;
     readonly id?: string;
     readonly scopeKey?: string;
-    readonly scope?: Scope;
-    readonly scopes?: ReadonlyArray<Scope>;
+    readonly scope?: SubscriptionScope;
+    readonly scopes?: ReadonlyArray<SubscriptionScope>;
     readonly userId?: string;
     readonly discordId?: string;
     readonly excludeConnectionId?: string;
@@ -483,8 +467,8 @@ export class RealtimeHub {
     readonly recipientCharacterIds?: readonly string[];
     readonly organizationId?: string;
     readonly presenceAudience?: "precise";
-    readonly frame: Event;
-    readonly preciseFrame?: Event;
+    readonly frame: ServerEvent;
+    readonly preciseFrame?: ServerEvent;
   }) {
     const prepared = prepareRealtimeFrame(options.frame);
 
@@ -653,7 +637,10 @@ export class RealtimeHub {
       : null;
   }
 
-  private sendFrame(socket: GatewaySocket, frame: Response | Event): boolean {
+  private sendFrame(
+    socket: GatewaySocket,
+    frame: Response | ServerEvent,
+  ): boolean {
     return this.send(socket, encodeRealtimeFrame(frame));
   }
 

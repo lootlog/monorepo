@@ -4,6 +4,7 @@ import {
   type CacheFillStore,
   getOrFillJson,
   type JsonCodec,
+  RELEASE_LOCK_SCRIPT,
 } from "@lootlog/database/redis-cache-fill";
 import { Effect, Schema } from "effect";
 import * as Redis from "effect/persistence/Redis";
@@ -54,13 +55,6 @@ end
 return values
 `;
 
-const RELEASE_LOCK_SCRIPT = `
-if redis.call("get", KEYS[1]) == ARGV[1] then
-  return redis.call("del", KEYS[1])
-end
-return 0
-`;
-
 const READ_CACHE_GENERATIONS_SCRIPT = `
 local versions = {}
 for i, key in ipairs(KEYS) do
@@ -86,7 +80,7 @@ export interface RedisService {
   readonly setNX: (
     key: string,
     value: string,
-    ttlSeconds?: number,
+    ttlSeconds: number,
   ) => Effect.Effect<boolean, Redis.RedisError>;
   readonly setNxGet: (
     key: string,
@@ -119,7 +113,6 @@ export interface RedisService {
   readonly invalidateScopes: (
     ...scopes: string[]
   ) => Effect.Effect<void, Redis.RedisError>;
-  readonly scan: (pattern: string) => Effect.Effect<string[], Redis.RedisError>;
   readonly deleteByPattern: (
     pattern: string,
     batchSize?: number,
@@ -198,9 +191,6 @@ export const makeRedisService = (
   const prefixKey = (key: string): string =>
     prefix ? `${prefix}:${key}` : key;
 
-  const unprefixKey = (key: string): string =>
-    prefix && key.startsWith(`${prefix}:`) ? key.slice(prefix.length + 1) : key;
-
   const forEachScanBatch = (
     pattern: string,
     onBatch: (keys: string[]) => Effect.Effect<void, Redis.RedisError>,
@@ -251,13 +241,9 @@ export const makeRedisService = (
   };
 
   const setNX: RedisService["setNX"] = (key, value, ttlSeconds) =>
-    ttlSeconds
-      ? redis
-          .send("SET", prefixKey(key), value, "EX", String(ttlSeconds), "NX")
-          .pipe(Effect.map((result) => result === "OK"))
-      : send(IntegerReply, "SETNX", prefixKey(key), value).pipe(
-          Effect.map((result) => result === 1),
-        );
+    redis
+      .send("SET", prefixKey(key), value, "EX", String(ttlSeconds), "NX")
+      .pipe(Effect.map((result) => result === "OK"));
 
   const parseJson = <T>(
     key: string,
@@ -375,16 +361,6 @@ export const makeRedisService = (
           ),
         { concurrency: "unbounded", discard: true },
       ),
-    scan: (pattern) =>
-      Effect.suspend(() => {
-        const keys: string[] = [];
-
-        return forEachScanBatch(pattern, (matchedKeys) =>
-          Effect.sync(() => {
-            keys.push(...matchedKeys);
-          }),
-        ).pipe(Effect.map(() => keys.map(unprefixKey)));
-      }),
     deleteByPattern: (pattern, batchSize = DEFAULT_DELETE_BATCH_SIZE) =>
       Effect.suspend(() => {
         let deletedCount = 0;

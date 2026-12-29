@@ -65,13 +65,11 @@ const formatValue = (
 
 export const getOneVsOneStatsColumns = ({
   booleanLabels,
-  compact,
   opponent,
   statHeader,
   user,
 }: {
   booleanLabels: { yes: string; no: string };
-  compact: boolean | undefined;
   opponent: BattleWarrior | undefined;
   statHeader: string;
   user: BattleWarrior | undefined;
@@ -108,7 +106,6 @@ export const getOneVsOneStatsColumns = ({
 
       return (
         <OneVsOneStatValueCell
-          compact={compact}
           label={withStatRate(
             formatValue(value, row.stat.format, booleanLabels),
             warrior,
@@ -143,10 +140,7 @@ export const getOneVsOneStatsColumns = ({
           <TableCell
             as="th"
             scope="row"
-            className={cn(
-              "text-left font-medium text-muted-foreground whitespace-normal wrap-anywhere",
-              compact && "h-9 py-1",
-            )}
+            className="h-9 py-1 text-left font-medium text-muted-foreground whitespace-normal wrap-anywhere"
           >
             <BattleStatLabel
               className="min-h-6"

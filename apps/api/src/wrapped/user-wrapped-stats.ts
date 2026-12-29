@@ -469,15 +469,10 @@ const TOP_NPCS = 5;
 
 const LEGEND_SOURCE_DROPS = 5;
 
-export type LegendNpcDrops = {
-  readonly name: string;
-  readonly drops: number;
-};
-
 export const summarizeKillNpcs = (
   npcs: readonly KillNpc[],
   legends: readonly Pick<LegendRow, "npcName">[],
-  legendNpcs: readonly LegendNpcDrops[],
+  legendNpcs: LegendDrops,
 ) => {
   const rewarded = new Set(legends.map((legend) => legend.npcName));
 

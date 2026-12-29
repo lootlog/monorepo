@@ -34,7 +34,7 @@ const isMatchingEventPayload = (
 
 export const useEventSocket = (options?: UseEventSocketOptions) => {
   const queryClient = useQueryClient();
-  const { connected, socket } = useGateway();
+  const { socket } = useGateway();
   const { guildId, routeGuildId, eventId } = options ?? {};
 
   const handleMapStatusUpdate = useEffectEvent(
@@ -52,14 +52,6 @@ export const useEventSocket = (options?: UseEventSocketOptions) => {
   );
 
   const handleHeroKilled = useEffectEvent((payload: EventPayload) => {
-    if (!routeGuildId || !isMatchingEventPayload(payload, guildId, eventId)) {
-      return;
-    }
-
-    invalidateKillQueries(queryClient, routeGuildId, payload.eventId);
-  });
-
-  const handleRankingUpdate = useEffectEvent((payload: EventPayload) => {
     if (!routeGuildId || !isMatchingEventPayload(payload, guildId, eventId)) {
       return;
     }
@@ -90,18 +82,16 @@ export const useEventSocket = (options?: UseEventSocketOptions) => {
 
     socket.on("event.map-status-updated", handleMapStatusUpdate);
     socket.on("event.hero-killed", handleHeroKilled);
-    socket.on("event.ranking-updated", handleRankingUpdate);
+    socket.on("event.ranking-updated", handleHeroKilled);
     socket.on("event.respawn-window-opened", handleRespawnWindowChange);
     socket.on("event.respawn-window-closed", handleRespawnWindowChange);
 
     return () => {
       socket.off("event.map-status-updated", handleMapStatusUpdate);
       socket.off("event.hero-killed", handleHeroKilled);
-      socket.off("event.ranking-updated", handleRankingUpdate);
+      socket.off("event.ranking-updated", handleHeroKilled);
       socket.off("event.respawn-window-opened", handleRespawnWindowChange);
       socket.off("event.respawn-window-closed", handleRespawnWindowChange);
     };
   }, [eventId, guildId, routeGuildId, socket]);
-
-  return { connected };
 };

@@ -33,7 +33,7 @@ beforeEach(() => {
 afterEach(() => {
   act(() => {
     battlePingStore.clear();
-    useBattleStore.getState().updateBattleWarriors(null);
+    useBattleStore.getState().applyBatch({ battleWarriors: null });
     useWindowsStore.getState().setOpen("battle-pings", false);
   });
 });
@@ -43,8 +43,10 @@ it("opens with a fight's first ping, stays closed once closed, and opens again i
   expect(screen.queryByText(TITLE)).not.toBeInTheDocument();
 
   act(() =>
-    useBattleStore.getState().updateBattleWarriors({
-      "-5": createBattleWarrior(-5, { name: "Wilk", hpp: 100 }),
+    useBattleStore.getState().applyBatch({
+      battleWarriors: {
+        "-5": createBattleWarrior(-5, { name: "Wilk", hpp: 100 }),
+      },
     }),
   );
   const rejected = ping("Borsuk");

@@ -43,7 +43,6 @@ const TEST_LABELS: ReplayRenderLabels = {
     lastHeal: "Ostatni ratunek",
     puncture: "Przeszywająca skuteczność",
     retaliation: "Aura odwetu",
-    unknown: "Bonus legendarny",
     veryCrit: "Cios bardzo krytyczny",
   },
 };
@@ -114,6 +113,25 @@ const createFakeCanvasContext = (width: number, height: number) => {
 
 const EMPTY_ASSETS = { sprites: new Map(), battleground: null };
 
+const WARRIOR_AND_MAGE = [
+  {
+    originalId: "1",
+    name: "Wojownik",
+    lvl: 190,
+    prof: "w",
+    icon: "/w.gif",
+    team: 1,
+  },
+  {
+    originalId: "2",
+    name: "Mag",
+    lvl: 190,
+    prof: "m",
+    icon: "/m.gif",
+    team: 2,
+  },
+];
+
 describe("battle replay helpers and renderer", () => {
   it("loads outfits from the Margonem character folder like the game does, npc-folder outfits included, and rejects path traversal", () => {
     expect(getReplaySpriteUrl("/vip/12345.gif")).toBe(
@@ -156,24 +174,7 @@ describe("battle replay helpers and renderer", () => {
   it("shows each damage element of a mixed hit as its own number", () => {
     const timeline = buildReplayTimeline({
       characterId: "1",
-      warriors: [
-        {
-          originalId: "1",
-          name: "Wojownik",
-          lvl: 190,
-          prof: "w",
-          icon: "/w.gif",
-          team: 1,
-        },
-        {
-          originalId: "2",
-          name: "Mag",
-          lvl: 190,
-          prof: "m",
-          icon: "/m.gif",
-          team: 2,
-        },
-      ],
+      warriors: WARRIOR_AND_MAGE,
       moves: parseBattleMoves([
         {
           ev: 1000,
@@ -203,24 +204,7 @@ describe("battle replay helpers and renderer", () => {
   it("shows the hit, its damage and both fighters at impact, then the outcome and an MVP card that stays on the last frame", () => {
     const timeline = buildReplayTimeline({
       characterId: "1",
-      warriors: [
-        {
-          originalId: "1",
-          name: "Wojownik",
-          lvl: 190,
-          prof: "w",
-          icon: "/w.gif",
-          team: 1,
-        },
-        {
-          originalId: "2",
-          name: "Mag",
-          lvl: 190,
-          prof: "m",
-          icon: "/m.gif",
-          team: 2,
-        },
-      ],
+      warriors: WARRIOR_AND_MAGE,
       moves: parseBattleMoves([
         {
           ev: 1000,

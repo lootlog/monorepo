@@ -48,13 +48,7 @@ export const useInit = () => {
     runtimeInteractionCoordinator.install();
     margonemRuntimeBridge.install();
 
-    margonemRuntimeBridge.setGameInitCallback(() => {
-      if (!initialized.current) {
-        return checkAndInitialize();
-      }
-
-      return false;
-    });
+    margonemRuntimeBridge.setGameInitCallback(checkAndInitialize);
     checkAndInitialize();
 
     return () => {

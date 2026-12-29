@@ -1,3 +1,4 @@
+import { WorldFormField } from "@/components/common/world-form-field";
 import { NpcLevelFormField } from "@/components/common/npc-level-form-field";
 import { DialogForm } from "@/components/common/dialog-form";
 import { ScrollableDialogContent } from "@/components/common/scrollable-dialog-content";
@@ -26,7 +27,6 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@lootlog/ui/components/select";
-import { upperFirst } from "es-toolkit";
 import { Clock3 } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { IconDialogHeader } from "@/components/common/icon-dialog-header";
@@ -131,40 +131,12 @@ export const TimerAddDialog = ({ open, onOpenChange }: TimerAddDialogProps) => {
             onSubmit={submit}
           >
             {asksForWorld && (
-              <FormField
+              <WorldFormField
                 control={form.control}
                 name="world"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>{t("timers.add.world")}</FormLabel>
-                    <Select
-                      value={field.value || null}
-                      onValueChange={(value) => field.onChange(value ?? "")}
-                      items={worlds.map((value) => ({
-                        value,
-                        label: upperFirst(value),
-                      }))}
-                    >
-                      <FormControl
-                        render={
-                          <SelectTrigger className="w-full">
-                            <SelectValue
-                              placeholder={t("timers.add.worldPlaceholder")}
-                            />
-                          </SelectTrigger>
-                        }
-                      />
-                      <SelectContent>
-                        {worlds.map((value) => (
-                          <SelectItem key={value} value={value}>
-                            {upperFirst(value)}
-                          </SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
-                    <FormMessage />
-                  </FormItem>
-                )}
+                label={t("timers.add.world")}
+                placeholder={t("timers.add.worldPlaceholder")}
+                worlds={worlds}
               />
             )}
 

@@ -1,3 +1,4 @@
+import { AccountOrganizationData } from "#src/guilds/account-organization-data";
 import { ApiDatabase } from "#src/database/drizzle/database";
 import { NOTIFICATIONS_HISTORY_RETENTION_LIMIT } from "#src/notifications/jobs/history";
 import { Error as NotificationError } from "#src/notifications/error";
@@ -45,10 +46,7 @@ import { RabbitRoutingKey } from "@lootlog/protocol/rabbit/topology";
 import { Context, Effect, Layer } from "effect";
 import { notificationDataLayer } from "#src/notifications/notifications.data-layer";
 import { NotificationDispatchQueue } from "#src/runtime/queues/notification-dispatch";
-import {
-  AccountOrganizationOperations,
-  GuildDiscordSync,
-} from "#src/runtime/features/organizations";
+import { GuildDiscordSync } from "#src/runtime/features/organizations";
 import { isOrganizationOperational } from "#src/guilds/organization-operational";
 
 interface NotificationsServicesValue {
@@ -76,7 +74,7 @@ export const notificationsServicesLive = Layer.effect(
     const httpClient = yield* HttpClient.HttpClient;
     const database = yield* ApiDatabase;
     const guildSync = yield* GuildDiscordSync;
-    const userGuilds = yield* AccountOrganizationOperations;
+    const userGuilds = yield* AccountOrganizationData;
 
     const queue = yield* NotificationDispatchQueue;
 
@@ -222,14 +220,7 @@ export const notificationsServicesLive = Layer.effect(
             ),
           rebuildJobs: rebuild.rebuildRule,
           cancelJobs: notificationScheduler.cancel,
-          buildTestPayload: (options) =>
-            testContent({
-              ...options,
-              notificationRule: {
-                ...options.notificationRule,
-                filters: options.notificationRule.filters,
-              },
-            }),
+          buildTestPayload: testContent,
           createTestJob: notificationScheduler.create,
           enqueueJob: notificationScheduler.enqueue,
         }),

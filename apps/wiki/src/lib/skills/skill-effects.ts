@@ -73,9 +73,10 @@ export const skillEffectLine = (
     ],
   ]);
 
-  const text = template.template
-    .replace(/%val\d?%/g, (placeholder) => values.get(placeholder) ?? "")
-    .replace(/%damage_mode(?:_lower)?%/g, "");
+  const text = template.template.replace(
+    /%val\d?%/g,
+    (placeholder) => values.get(placeholder) ?? "",
+  );
 
   const turnCount = Number(turns);
 

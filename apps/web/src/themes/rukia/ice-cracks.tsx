@@ -1,12 +1,12 @@
 import * as m from "framer-motion/m";
 
-export const IceCracks = ({ isVisible }: { isVisible: boolean }) => (
+export const IceCracks = () => (
   <m.svg
     className="absolute inset-0 w-full h-full pointer-events-none"
     viewBox="0 0 100 100"
     preserveAspectRatio="none"
     initial={{ opacity: 0 }}
-    animate={{ opacity: isVisible ? 1 : 0 }}
+    animate={{ opacity: 1 }}
     transition={{ duration: 0.3 }}
   >
     <m.path
@@ -16,7 +16,7 @@ export const IceCracks = ({ isVisible }: { isVisible: boolean }) => (
       strokeWidth="0.5"
       strokeLinecap="round"
       initial={{ pathLength: 0 }}
-      animate={{ pathLength: isVisible ? 1 : 0 }}
+      animate={{ pathLength: 1 }}
       transition={{ duration: 0.6, delay: 0.2 }}
     />
     <m.path
@@ -26,7 +26,7 @@ export const IceCracks = ({ isVisible }: { isVisible: boolean }) => (
       strokeWidth="0.5"
       strokeLinecap="round"
       initial={{ pathLength: 0 }}
-      animate={{ pathLength: isVisible ? 1 : 0 }}
+      animate={{ pathLength: 1 }}
       transition={{ duration: 0.5, delay: 0.3 }}
     />
     <m.path
@@ -36,7 +36,7 @@ export const IceCracks = ({ isVisible }: { isVisible: boolean }) => (
       strokeWidth="0.5"
       strokeLinecap="round"
       initial={{ pathLength: 0 }}
-      animate={{ pathLength: isVisible ? 1 : 0 }}
+      animate={{ pathLength: 1 }}
       transition={{ duration: 0.55, delay: 0.35 }}
     />
     <m.path
@@ -46,7 +46,7 @@ export const IceCracks = ({ isVisible }: { isVisible: boolean }) => (
       strokeWidth="0.5"
       strokeLinecap="round"
       initial={{ pathLength: 0 }}
-      animate={{ pathLength: isVisible ? 1 : 0 }}
+      animate={{ pathLength: 1 }}
       transition={{ duration: 0.5, delay: 0.4 }}
     />
   </m.svg>

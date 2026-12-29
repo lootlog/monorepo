@@ -413,18 +413,17 @@ These keys are known from sampled logs or current coverage sets, but they should
 be read as modifiers or metadata unless a future processor change explicitly
 maps them into a stable warrior metric:
 
-| Key family              | Examples                                                                                | Current status                                            |
-| ----------------------- | --------------------------------------------------------------------------------------- | --------------------------------------------------------- |
-| reduction percentages   | `-redacdmg_per`, `-redabdest_per`, `-poison_lowdmg_per`                                 | visible in timeline/action coverage, not fully aggregated |
-| offensive flags         | `+of_crit`, `+of_wound`                                                                 | visible marker metadata                                   |
-| slow/crit modifiers     | `+critslow_per`, `+critsa_per`                                                          | recognized as control/buff metadata depending key         |
-| active/aura modifiers   | `active_decblock_per`, `active_absorbdest_per`, `aura-sa_per`, `aura-adddmg2_per-meele` | recognized metadata                                       |
-| damage modifiers        | `alllowdmg`, `lowheal_per-enemies`, `active_restoration_enemy`, `achpp_per`             | recognized category metadata                              |
-| unsupported future keys | any unknown action                                                                      | surfaced in `actionCoverage.unknown`                      |
+| Key family              | Examples                                                                                | Current status                                    |
+| ----------------------- | --------------------------------------------------------------------------------------- | ------------------------------------------------- |
+| reduction percentages   | `-redacdmg_per`, `-redabdest_per`, `-poison_lowdmg_per`                                 | visible in the timeline, not fully aggregated     |
+| offensive flags         | `+of_crit`, `+of_wound`                                                                 | visible marker metadata                           |
+| slow/crit modifiers     | `+critslow_per`, `+critsa_per`                                                          | recognized as control/buff metadata depending key |
+| active/aura modifiers   | `active_decblock_per`, `active_absorbdest_per`, `aura-sa_per`, `aura-adddmg2_per-meele` | recognized metadata                               |
+| damage modifiers        | `alllowdmg`, `lowheal_per-enemies`, `active_restoration_enemy`, `achpp_per`             | recognized category metadata                      |
+| unsupported future keys | any unknown action                                                                      | timeline action with the `unknown` category       |
 
-Unknown keys should not be silently ignored in audits. The processor returns
-`actionCoverage` so UI/dev tools can show which actions are known, unknown, and
-how often they appeared.
+Unknown keys should not be silently ignored in audits. Every timeline
+action carries its category, and a key missing from the catalog gets `unknown`.
 
 ## Worked Walkthrough
 
@@ -586,7 +585,7 @@ When adding support for a new action key:
    `packages/battle-processor/src/action-keys.ts`.
 2. Decide whether it should affect warrior aggregates
    (`src/combat-totals.ts`), timeline deltas (`src/timeline.ts`), or only
-   `actionCoverage`.
+   the action category.
 3. Add or update processor tests with one minimal row for that key.
 4. Update this document with the key, target/actor semantics, and aggregation
    behavior.

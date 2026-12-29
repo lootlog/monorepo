@@ -10,7 +10,7 @@ export type SidebarNavBadge = {
 };
 
 type SidebarNavButtonProps = {
-  link?: ReactElement;
+  link: ReactElement;
   isActive: boolean;
   icon: ReactNode;
   label: string;
@@ -33,8 +33,8 @@ export const SidebarNavButton = ({
   <Button
     variant="ghost"
     render={link}
-    nativeButton={!link}
-    role={link ? "link" : undefined}
+    nativeButton={false}
+    role="link"
     data-highlight={isHighlighted || undefined}
     className={cn(
       "justify-between w-full transition-colors duration-200 relative",
@@ -43,7 +43,6 @@ export const SidebarNavButton = ({
         ? "!bg-primary/12 font-semibold text-primary hover:!bg-primary/15 hover:text-primary"
         : "font-medium text-muted-foreground hover:text-primary hover:!bg-primary/10",
     )}
-    disabled={!link}
   >
     <div
       className={cn("flex items-center", isActive && "[&_svg]:text-primary")}

@@ -1,9 +1,5 @@
 import { RolesData } from "#src/guilds/roles-data";
 import type { OrganizationWorkspaceOperationError } from "#src/guilds/organization-workspace-access";
-import {
-  pathString,
-  optionalPathString,
-} from "#src/shared/http/handler-response";
 import { Effect } from "effect";
 import { AccessRequirement } from "@lootlog/domain/access-policy";
 import { Capability } from "@lootlog/schema/permissions";
@@ -50,35 +46,17 @@ const getGuildRoles = Effect.fn("getGuildRoles")(function* (guildId: string) {
   return yield* decode(RolesResponse, value);
 });
 
-const getGuildRolesFromPath = (guildId: string | undefined) =>
-  toOrganizationWorkspaceHttpResponse(
-    Effect.flatMap(pathString(guildId, "guildId"), getGuildRoles),
-  );
-
-const updateGuildRoleFromPath = (
-  guildId: string | undefined,
-  roleId: string,
-  payload: UpdateRolePermissionsRequest,
-) =>
-  toOrganizationWorkspaceHttpResponse(
-    Effect.flatMap(pathString(guildId, "guildId"), (decodedGuildId) =>
-      updateGuildRole(decodedGuildId, roleId, payload),
-    ),
-  );
-
 export const RolesHandlers = HttpApiBuilder.group(
   LootlogApi,
   "roles",
   (handlers) =>
     handlers
       .handle("getGuildRoles", ({ params }) =>
-        getGuildRolesFromPath(optionalPathString(params.guildId)),
+        toOrganizationWorkspaceHttpResponse(getGuildRoles(params.guildId)),
       )
       .handle("updateGuildRole", ({ params, payload }) =>
-        updateGuildRoleFromPath(
-          optionalPathString(params.guildId),
-          params.roleId,
-          payload,
+        toOrganizationWorkspaceHttpResponse(
+          updateGuildRole(params.guildId, params.roleId, payload),
         ),
       ),
 );

@@ -1,6 +1,5 @@
 import { describe, expect, it } from "bun:test";
 import {
-  calculateTrackingDurationSeconds,
   clipIntervalToWindow,
   getTrackingWindowDurationSeconds,
   getTrackingWindowStartTime,
@@ -31,27 +30,6 @@ describe("tracking-window.util", () => {
       });
 
       expect(result).toBeNull();
-    });
-  });
-
-  describe("calculateTrackingDurationSeconds", () => {
-    it("should merge overlapping intervals before summing duration", () => {
-      const result = calculateTrackingDurationSeconds([
-        {
-          start: new Date("2026-03-12T10:00:00.000Z"),
-          end: new Date("2026-03-12T10:10:00.000Z"),
-        },
-        {
-          start: new Date("2026-03-12T10:05:00.000Z"),
-          end: new Date("2026-03-12T10:20:00.000Z"),
-        },
-        {
-          start: new Date("2026-03-12T10:30:00.000Z"),
-          end: new Date("2026-03-12T10:35:00.000Z"),
-        },
-      ]);
-
-      expect(result).toBe(1500);
     });
   });
 

@@ -20,13 +20,7 @@ import {
 } from "@lootlog/ui/components/tooltip";
 import { useRender } from "@base-ui/react/use-render";
 import { cn } from "cn";
-import type {
-  FC,
-  FocusEvent,
-  MouseEvent,
-  ReactElement,
-  ReactNode,
-} from "react";
+import type { FC, FocusEvent, MouseEvent, ReactElement } from "react";
 
 type GameItem = {
   icon: string;
@@ -55,7 +49,6 @@ export type ItemTileProps = {
   item: GameItem;
   labels: ItemTileLabels;
   render?: ReactElement;
-  renderStat?: (displayValue: ItemDisplayValue) => ReactNode;
   shareIndex?: number;
   shareNickname?: string;
 };
@@ -63,17 +56,12 @@ export type ItemTileProps = {
 // oxlint-disable-next-line react-doctor/control-has-associated-label -- Base UI merges this element into the tooltip trigger, which supplies the tile image and its accessible name
 const DEFAULT_RENDER = <button type="button" />;
 
-const renderItemStatLine = (displayValue: ItemDisplayValue) => (
-  <ItemStatLine displayValue={displayValue} />
-);
-
 export const ItemTile: FC<ItemTileProps> = ({
   color = "",
   comparison,
   item: { icon, name, rarity, stat, type },
   labels,
   render = DEFAULT_RENDER,
-  renderStat = renderItemStatLine,
   shareIndex,
   shareNickname,
 }) => {
@@ -108,10 +96,11 @@ export const ItemTile: FC<ItemTileProps> = ({
 
     return diff ? (
       <>
-        {renderStat(displayValue)} <ItemStatDiffValue diff={diff} />
+        <ItemStatLine displayValue={displayValue} />{" "}
+        <ItemStatDiffValue diff={diff} />
       </>
     ) : (
-      renderStat(displayValue)
+      <ItemStatLine displayValue={displayValue} />
     );
   };
 

@@ -19,19 +19,15 @@ import { useThemeMeta } from "@/themes/use-theme-meta";
 
 interface SidebarNavProps {
   items: MenuItem[];
-  basePath?: string;
   header?: ReactNode;
   beforeItems?: ReactNode;
-  footer?: ReactNode;
   ariaLabel: string;
 }
 
 export const SidebarNav = ({
   items,
-  basePath = "",
   header,
   beforeItems,
-  footer,
   ariaLabel,
 }: SidebarNavProps) => {
   const { t } = useTranslation();
@@ -40,11 +36,7 @@ export const SidebarNav = ({
   const groupIdPrefix = useId();
   const enabledItems = items.filter((item) => item.enabled);
 
-  useWarmRouteChunks(
-    enabledItems
-      .filter((item) => item.available)
-      .map((item) => `${basePath}${item.path}`),
-  );
+  useWarmRouteChunks(enabledItems.map((item) => item.path));
 
   const groups: { heading?: string; items: [MenuItem, ...MenuItem[]] }[] = [];
 
@@ -94,7 +86,7 @@ export const SidebarNav = ({
             />
           )}
           {beforeItems}
-          <nav key={basePath} aria-label={ariaLabel} className="pt-3.5">
+          <nav aria-label={ariaLabel} className="pt-3.5">
             {groups.map(({ heading, items: groupItems }, groupIndex) => {
               const headingId = `${groupIdPrefix}-${groupIndex}`;
 
@@ -126,19 +118,10 @@ export const SidebarNav = ({
                     )}
                   >
                     {groupItems.map(
-                      ({
-                        active,
-                        icon,
-                        path,
-                        label,
-                        available,
-                        badge,
-                        isHighlighted,
-                      }) => (
+                      ({ active, icon, path, label, badge, isHighlighted }) => (
                         <SidebarNavItem
                           key={path}
-                          url={`${basePath}${path}`}
-                          available={available}
+                          url={path}
                           isActive={active}
                           icon={icon}
                           label={label}
@@ -160,9 +143,6 @@ export const SidebarNav = ({
         </div>
       </ScrollArea>
       <ThemeScenery slot="navigation" />
-      {footer ? (
-        <div className="relative shrink-0 px-2 pt-1.5 pb-2">{footer}</div>
-      ) : null}
       <ThemeSidebarFooterDecoration />
     </div>
   );

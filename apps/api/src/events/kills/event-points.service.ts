@@ -7,7 +7,6 @@ import { Clock, Effect } from "effect";
 import type { EventEmitter } from "#src/events/event-emitter";
 import { RabbitRoutingKey } from "@lootlog/protocol/rabbit/topology";
 import type { EventReadCache } from "#src/events/catalog/event-read-cache.service";
-import { calculateMemberPoints } from "#src/events/kills/event-member-points";
 import { presenceTotals } from "./event-presence-intervals.js";
 import { makeEventPointsRecalculator } from "#src/events/kills/event-score-replay";
 import type { EventPointsStore } from "#src/events/kills/event-points.repository";
@@ -59,14 +58,6 @@ export const makeEventPoints = (
     repository,
     emitRankingUpdateByEventId,
   );
-
-  function recalculateEventPoints(
-    eventId: string,
-    _newBasePoints: number,
-    scope?: Parameters<typeof recalculateEventPointsWithCurrentRules>[1],
-  ) {
-    return recalculateEventPointsWithCurrentRules(eventId, scope);
-  }
 
   function updateRankingAfterKill(
     eventId: string,
@@ -125,9 +116,8 @@ export const makeEventPoints = (
   }
 
   return {
-    calculateMemberPoints,
     getMembersPresenceStatsPerMap,
-    recalculateEventPoints,
+    recalculateEventPoints: recalculateEventPointsWithCurrentRules,
     updateRankingAfterKill,
   };
 };

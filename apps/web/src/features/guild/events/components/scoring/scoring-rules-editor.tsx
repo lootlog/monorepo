@@ -89,19 +89,13 @@ export const ScoringRulesEditor = ({
     [form],
   );
 
-  const {
-    control: scopedControl,
-    register: scopedRegister,
-    setValue: scopedSetValue,
-  } = form;
-
   const { fields, append, remove, move } = useFieldArray({
-    control: scopedControl,
+    control: form.control,
     name: "scoringRules.rules",
   });
 
   const currentRules = useWatch({
-    control: scopedControl,
+    control: form.control,
     name: "scoringRules",
   });
 
@@ -116,10 +110,7 @@ export const ScoringRulesEditor = ({
 
   return (
     <div ref={containerRef} className="grid gap-5">
-      <ScoringGlobalSettings
-        control={scopedControl}
-        register={scopedRegister}
-      />
+      <ScoringGlobalSettings control={form.control} register={form.register} />
 
       <section className="grid gap-3" aria-labelledby={`${headingId}-rules`}>
         <div className="flex flex-wrap items-center justify-between gap-2">
@@ -150,9 +141,9 @@ export const ScoringRulesEditor = ({
         </div>
 
         <ScoringHowItWorks
-          hardCapPoints={currentRules?.hardCapPoints ?? Number.NaN}
+          hardCapPoints={currentRules.hardCapPoints}
           minTrackingPercentForBonuses={
-            currentRules?.minTrackingPercentForBonuses ?? Number.NaN
+            currentRules.minTrackingPercentForBonuses
           }
         />
 
@@ -160,9 +151,9 @@ export const ScoringRulesEditor = ({
           {fields.map((field, ruleIndex) => (
             <li key={field.id}>
               <ScoringRuleCard
-                control={scopedControl}
-                register={scopedRegister}
-                setValue={scopedSetValue}
+                control={form.control}
+                register={form.register}
+                setValue={form.setValue}
                 ruleIndex={ruleIndex}
                 canRemove={fields.length > 1}
                 onRemove={() => remove(ruleIndex)}
@@ -196,7 +187,7 @@ export const ScoringRulesEditor = ({
 
       <input
         type="hidden"
-        {...scopedRegister("scoringRules.version", { value: 1 })}
+        {...form.register("scoringRules.version", { value: 1 })}
       />
 
       {error && (

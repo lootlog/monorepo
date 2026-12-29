@@ -28,10 +28,6 @@ export const CategoryStatsSection = ({
     return stat ? t(stat.labelKey) : statKey;
   };
 
-  const handleReorder = (newOrder: string[]) => {
-    setLocalOrder(newOrder);
-  };
-
   const propOrderKey = statOrder.join(":");
   const localOrderKey = localOrder.join(":");
 
@@ -50,7 +46,7 @@ export const CategoryStatsSection = ({
     <Reorder.Group
       axis="y"
       values={displayedOrder}
-      onReorder={handleReorder}
+      onReorder={setLocalOrder}
       className="space-y-1"
     >
       {displayedOrder.map((statKey) => (

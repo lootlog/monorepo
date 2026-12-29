@@ -57,7 +57,6 @@ export type FighterSnapshot = {
   readonly absorbMagic: number;
   readonly maxAbsorbMagic: number;
   readonly armor: number;
-  readonly baseArmor: number;
   readonly resistances: {
     readonly fire: number;
     readonly frost: number;
@@ -193,7 +192,6 @@ export const snapshotFighter = (state: FighterState): FighterSnapshot => {
     absorbMagic: Math.round(state.absorbMagicLeft),
     maxAbsorbMagic: c.absorbMagic,
     armor: Math.round(currentArmor(state)),
-    baseArmor: c.armor,
     resistances: {
       fire: percentOf(resistanceReduction(elementResistance(state, "fire"))),
       frost: percentOf(resistanceReduction(elementResistance(state, "frost"))),

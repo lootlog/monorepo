@@ -49,10 +49,6 @@ export const NotificationMuteMenu: FC<NotificationMuteMenuProps> = ({
   };
 
   const handleMutePlayer = () => {
-    if (isDisabled) {
-      return;
-    }
-
     onUpdateMutes({
       players: appendMutedPlayer(mutes, mutedPlayer),
     });
@@ -61,10 +57,6 @@ export const NotificationMuteMenu: FC<NotificationMuteMenuProps> = ({
   };
 
   const handleMuteNpc = () => {
-    if (isDisabled) {
-      return;
-    }
-
     if (!mutedNpc) {
       handleOpenChange(false);
 

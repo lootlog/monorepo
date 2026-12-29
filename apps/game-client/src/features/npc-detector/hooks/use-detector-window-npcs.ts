@@ -1,4 +1,3 @@
-import { NpcType } from "@/api/npcs.api";
 import { useCurrentGameAccountDetectorSettings } from "@/hooks/use-current-game-account-detector-settings";
 import { useNpcDetectorStore } from "@/store/npc-detector.store";
 import { getNpcType } from "@lootlog/domain/npc-type";
@@ -9,7 +8,7 @@ export const useDetectorWindowNpcs = () => {
   const { settings } = useCurrentGameAccountDetectorSettings();
 
   const windowNpcs = npcs.filter((npc) => {
-    const npcType = getNpcType(NpcType, { ...npc, name: npc.nick });
+    const npcType = getNpcType({ ...npc, name: npc.nick });
     const settingsByNpcType = getDetectorNpcSettings(settings, npcType);
 
     return settingsByNpcType?.notifyWindow && settingsByNpcType?.detect;

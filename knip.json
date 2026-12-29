@@ -20,8 +20,7 @@
       "project": ["src/**/*.ts!", "test/**/*.ts"]
     },
     "apps/catalog": {
-      "entry": ["prototypes/*/server.ts"],
-      "project": ["src/**/*.ts!", "test/**/*.ts", "prototypes/**/*.ts"]
+      "project": ["src/**/*.ts!", "test/**/*.ts"]
     },
     "apps/admin": {
       "project": ["src/**/*.{ts,tsx,css}!", "*.{ts,mts,js,mjs}"]

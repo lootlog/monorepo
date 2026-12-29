@@ -72,7 +72,7 @@ export const TimerHistoryPopover: FC<TimerHistoryPopoverProps> = ({
           onRetry={() => void refetch()}
           onRestore={handleRestore}
           restorePending={restorePending}
-          title={`${t("history.title")}${timer.npc?.name ? ` - ${timer.npc.name}` : ""}`}
+          title={`${t("history.title")}${timer.npc.name ? ` - ${timer.npc.name}` : ""}`}
         />
       </PopoverContent>
     </Popover>

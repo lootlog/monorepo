@@ -1,5 +1,4 @@
 import { getMargonemProfileUrl } from "@/constants/margonem";
-import { MARGONEM_CDN_CHARACTERS_URL } from "@lootlog/domain/margonem-cdn";
 import { Button } from "@lootlog/ui/components/button";
 import { IdentityPopover } from "./identity-popover";
 import { cn } from "cn";
@@ -85,7 +84,6 @@ export const PlayerTile: FC<PlayerTileProps> = ({
             "absolute top-0 left-0 origin-top-left scale-75",
           className,
         )}
-        cdnBaseUrl={MARGONEM_CDN_CHARACTERS_URL}
       />
     </IdentityPopover>
   );

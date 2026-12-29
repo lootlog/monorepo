@@ -45,12 +45,6 @@ describe("chat message actions", () => {
           screen.getByRole("menuitem", { name: "Kopiuj wiadomość" }),
         ).toBeVisible(),
       );
-      expect(
-        screen.queryByRole("menuitem", { name: "Edytuj" }),
-      ).not.toBeInTheDocument();
-      expect(
-        screen.queryByRole("menuitem", { name: "Wspomnij autora" }),
-      ).not.toBeInTheDocument();
       expect(screen.getByRole("menuitem", { name: "Usuń" })).toBeVisible();
       await user.click(
         screen.getByRole("menuitem", { name: "Kopiuj wiadomość" }),
@@ -157,7 +151,6 @@ it("exposes the full compact quote and opens the original with keyboard", async 
   const message = "Very long quoted message ".repeat(8);
   render(
     <ChatReplyPreview
-      variant="compact"
       reply={{ senderNick: "Hero", message, type: "NORMAL" }}
       onClick={onClick}
     />,

@@ -1,6 +1,7 @@
 import type {
   EventHeroKillJobData,
   SerializedKillTimerData,
+  CheckEventHeroKillParams,
 } from "#src/events/kills/check-event-hero-kill-params";
 import type { KillTimerData } from "#src/events/respawn/kill-timer-data";
 
@@ -28,7 +29,7 @@ function getEventHeroKillMode(isManualClose: boolean): string {
   return isManualClose ? MANUAL_CLOSE_SUFFIX : TIMER_UPDATE_SUFFIX;
 }
 
-function buildEventHeroKillDedupKeyValue(
+export function buildEventHeroKillDedupKey(
   data: EventHeroKillKeyData,
   heroId?: string,
 ): string {
@@ -137,18 +138,6 @@ export function buildEventHeroKillJobId(data: {
   return parts.map(sanitizeJobIdPart).join(JOB_ID_SEPARATOR);
 }
 
-export function buildEventHeroKillDedupKey(data: EventHeroKillKeyData): string {
-  return buildEventHeroKillDedupKeyValue(data);
-}
-
-export function buildEventHeroKillHeroDedupKey(
-  data: EventHeroKillKeyData & {
-    heroId: string;
-  },
-): string {
-  return buildEventHeroKillDedupKeyValue(data, data.heroId);
-}
-
 export function buildEventHeroKillRecentDedupKey(
   data: Pick<EventHeroKillKeyData, "guildId" | "world" | "npcId">,
 ): string {
@@ -165,15 +154,7 @@ export function buildEventHeroKillRecentDedupKey(
 }
 
 export function createEventHeroKillJobData(
-  params: {
-    guildId: string;
-    world: string;
-    npcId: number;
-    npcName: string;
-    npcIcon: string;
-    npcLvl?: number;
-    timerData: KillTimerData;
-  },
+  params: CheckEventHeroKillParams,
   isManualClose = false,
 ): EventHeroKillJobData {
   return {

@@ -91,9 +91,6 @@ export function projectOpenApi(input: JsonObject, service: PublicApiService) {
       const current = components[group];
       const output: JsonObject = isObject(current) ? { ...current } : {};
       const referenced = collection[name];
-
-      if (referenced === undefined)
-        throw new Error(`Unresolved reference ${value.$ref}`);
       output[name] = referenced;
       components[group] = output;
       visit(referenced);

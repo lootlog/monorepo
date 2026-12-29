@@ -9,10 +9,6 @@ import {
 } from "@lootlog/protocol/realtime";
 import type { SessionData } from "#src/realtime/session";
 
-type Topic = RealtimeLogicalTopic;
-
-type Scope = SubscriptionScope;
-
 export type PermissionViewer = Pick<SessionData, "discordId" | "guilds"> &
   Partial<Pick<SessionData, "platform" | "presence" | "features">>;
 
@@ -28,7 +24,7 @@ export const publishesPresenceTo = (
   viewer.platform !== "game" ||
   (viewer.presence?.organizationIds.includes(organizationId) ?? false);
 
-const TOPIC_PERMISSIONS = new Map<Topic, readonly Capability[]>([
+const TOPIC_PERMISSIONS = new Map<RealtimeLogicalTopic, readonly Capability[]>([
   ["organization.activity", [Capability.LOOTLOG_ACCESS]],
   ["organization.chat", [Capability.LOOTLOG_CHAT_READ]],
   ["organization.loots", [Capability.LOOTLOG_LOOTS_READ]],
@@ -97,7 +93,10 @@ export const hasPermission = (
   return granted === true || granted.has(permission);
 };
 
-export const canSubscribe = (session: SessionData, scope: Scope): boolean => {
+export const canSubscribe = (
+  session: SessionData,
+  scope: SubscriptionScope,
+): boolean => {
   if (!session.joined) return false;
   const organizationId = scope.organizationId;
 
@@ -170,13 +169,13 @@ export const lootSettingsSubscription = (session: SessionData) => {
   return lootSettingsGuildIds.length ? { lootSettingsGuildIds } : {};
 };
 
-export const defaultScopes = (session: SessionData): Scope[] => {
-  const scopes: Scope[] = [];
+export const defaultScopes = (session: SessionData): SubscriptionScope[] => {
+  const scopes: SubscriptionScope[] = [];
 
   for (const organizationId of organizationIds(session)) {
     for (const topic of TOPIC_PERMISSIONS.keys()) {
       if (topic === "map.air-tags") continue;
-      const scope = { topic, organizationId } satisfies Scope;
+      const scope = { topic, organizationId } satisfies SubscriptionScope;
 
       if (canSubscribe(session, scope)) scopes.push(scope);
     }
@@ -184,7 +183,7 @@ export const defaultScopes = (session: SessionData): Scope[] => {
 
   if (!session.apiKeyAccess) scopes.push({ topic: "party.ready-room" });
 
-  const auras = { topic: "global.character-auras" } satisfies Scope;
+  const auras = { topic: "global.character-auras" } satisfies SubscriptionScope;
 
   if (canSubscribe(session, auras)) scopes.push(auras);
 

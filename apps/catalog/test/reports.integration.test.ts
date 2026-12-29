@@ -1,14 +1,8 @@
-import { afterAll, beforeAll, beforeEach, expect, test } from "bun:test";
-import { makePostgresLayer } from "@lootlog/database";
-import {
-  PostgreSqlContainer,
-  type StartedPostgreSqlContainer,
-} from "@testcontainers/postgresql";
+import { beforeEach, expect, test } from "bun:test";
 import { ApplicationError } from "@lootlog/protocol/http/errors";
-import { Effect, Layer, ManagedRuntime, Redacted, Schema } from "effect";
-import pg from "pg";
+import { Effect, Schema } from "effect";
+import { setupCatalogDatabase } from "./catalog-database.fixture.js";
 import { CatalogDatabase } from "#src/database/database";
-import { migrateCatalogDatabase } from "#src/database/migrate";
 import {
   DAILY_REPORT_LIMIT,
   makeReportsModule,
@@ -16,11 +10,7 @@ import {
 } from "#src/reports/reports.service";
 import type { CatalogCaller } from "#src/shared/catalog-caller";
 
-let postgres: StartedPostgreSqlContainer;
-
-let pool: pg.Pool;
-
-let runtime: ManagedRuntime.ManagedRuntime<CatalogDatabase, unknown>;
+const catalog = setupCatalogDatabase();
 
 const moderator: CatalogCaller = {
   userId: "moderator",
@@ -31,41 +21,16 @@ const alice: CatalogCaller = { userId: "alice", roles: [] };
 
 const bob: CatalogCaller = { userId: "bob", roles: [] };
 
-beforeAll(async () => {
-  postgres = await new PostgreSqlContainer("postgres:18.7-alpine")
-    .withDatabase("catalog")
-    .withUsername("lootlog")
-    .withPassword("lootlog")
-    .withStartupTimeout(60_000)
-    .start();
-  pool = new pg.Pool({ connectionString: postgres.getConnectionUri() });
-
-  const postgresLayer = makePostgresLayer({
-    url: Redacted.make(postgres.getConnectionUri()),
-  });
-
-  await Effect.runPromise(
-    migrateCatalogDatabase.pipe(Effect.provide(postgresLayer)),
-  );
-  runtime = ManagedRuntime.make(
-    CatalogDatabase.layer.pipe(Layer.provide(postgresLayer)),
-  );
-}, 90_000);
-
-afterAll(async () => {
-  await runtime?.dispose();
-  await pool?.end();
-  await postgres?.stop();
-});
-
 beforeEach(async () => {
-  await pool.query(`TRUNCATE "CatalogItem", "CatalogNpc", "CatalogReport"`);
-  await pool.query(
+  await catalog.pool.query(
+    `TRUNCATE "CatalogItem", "CatalogNpc", "CatalogReport"`,
+  );
+  await catalog.pool.query(
     `INSERT INTO "CatalogItem" (uid, "gameVersion", "itemId", document)
      VALUES ('pl:7:old', 'pl', 7, '{"name": "Old name", "icon": "old.gif", "firstSeenAt": 1}'),
             ('pl:7:new', 'pl', 7, '{"name": "Miecz", "icon": "sword.gif", "firstSeenAt": 2}')`,
   );
-  await pool.query(
+  await catalog.pool.query(
     `INSERT INTO "CatalogNpc" (uid, "monsterKey", document)
      VALUES ('npc:old', 'm', '{"id": 9, "gameVersion": "pl", "name": "Former", "current": false}'),
             ('npc:new', 'm', '{"id": 9, "gameVersion": "pl", "name": "Barbatos", "icon": "b.gif"}')`,
@@ -75,7 +40,7 @@ beforeEach(async () => {
 const reports = <A>(
   run: (module: ReportsModule) => Effect.Effect<A, unknown>,
 ) =>
-  runtime.runPromise(
+  catalog.runtime.runPromise(
     Effect.gen(function* () {
       return yield* run(makeReportsModule(yield* CatalogDatabase));
     }),
@@ -122,8 +87,8 @@ test("reporting a page again replaces the User's open report instead of adding o
     comment: "Ma inny poziom",
   });
   expect(
-    (await pool.query(`SELECT count(*)::int AS n FROM "CatalogReport"`)).rows[0]
-      .n,
+    (await catalog.pool.query(`SELECT count(*)::int AS n FROM "CatalogReport"`))
+      .rows[0].n,
   ).toBe(1);
   expect(
     (await reports((module) => module.getOwn(bob, sword))).report,
@@ -144,7 +109,7 @@ test("a report names a page the catalog has and explains another problem", async
 });
 
 test("a User files a bounded number of reports a day", async () => {
-  await pool.query(
+  await catalog.pool.query(
     `INSERT INTO "CatalogReport" ("subjectType", "gameVersion", "subjectId", reason, "reporterUserId", status)
      SELECT 'ITEM', 'pl', 7, 'OTHER', 'alice', 'REJECTED' FROM generate_series(1, $1)`,
     [DAILY_REPORT_LIMIT],
@@ -280,9 +245,10 @@ test("a review moves reports between the queue and history, and reopening keeps 
   ).toBe("NOT_FOUND");
   expect(
     (
-      await pool.query(`SELECT status FROM "CatalogReport" WHERE id = $1`, [
-        first.id,
-      ])
+      await catalog.pool.query(
+        `SELECT status FROM "CatalogReport" WHERE id = $1`,
+        [first.id],
+      )
     ).rows[0].status,
   ).toBe("RESOLVED");
 });

@@ -19,7 +19,6 @@ import {
   parseIdentifier,
   toRecordsHttpResponse,
 } from "../../access/records.access.js";
-import { optionalPathString } from "#src/shared/http/handler-response";
 import { HttpApiBuilder } from "effect/http-api";
 import { LootlogApi } from "../../lootlog-api.js";
 
@@ -32,7 +31,7 @@ export const createKill = Effect.fn("kills.createKill")(function* (
 });
 
 const getGuildKillStats = Effect.fn("kills.getGuildKillStats")(function* (
-  guildId: string | undefined,
+  guildId: string,
   query: GuildKillStatsQuery,
 ) {
   const caller = yield* requireGuild(guildId, [Capability.LOOTLOG_ACCESS]);
@@ -55,7 +54,7 @@ const getUserNpcKills = Effect.fn("kills.getUserNpcKills")(function* (
 });
 
 const getGuildTopNpcs = Effect.fn("kills.getGuildTopNpcs")(function* (
-  guildId: string | undefined,
+  guildId: string,
   query: GuildTopNpcsQuery,
 ) {
   const caller = yield* requireGuild(guildId, [Capability.LOOTLOG_ACCESS]);
@@ -64,7 +63,7 @@ const getGuildTopNpcs = Effect.fn("kills.getGuildTopNpcs")(function* (
 });
 
 const getNpcKillers = Effect.fn("kills.getNpcKillers")(function* (
-  guildId: string | undefined,
+  guildId: string,
   npcId: string,
   query: NpcKillersQuery,
 ) {
@@ -84,7 +83,7 @@ const getNpcKillers = Effect.fn("kills.getNpcKillers")(function* (
 });
 
 export const getMemberKills = Effect.fn("kills.getMemberKills")(function* (
-  guildId: string | undefined,
+  guildId: string,
   memberId: string,
   query: MemberKillsQuery,
 ) {
@@ -141,9 +140,7 @@ export const KillsHandlers = HttpApiBuilder.group(
         toRecordsHttpResponse(createKill(payload)),
       )
       .handle("getGuildKillStats", ({ params, query }) =>
-        toRecordsHttpResponse(
-          getGuildKillStats(optionalPathString(params.guildId), query),
-        ),
+        toRecordsHttpResponse(getGuildKillStats(params.guildId, query)),
       )
       .handle("getUserKillAnalytics", ({ query }) =>
         toRecordsHttpResponse(getUserKillAnalytics(query)),
@@ -161,26 +158,16 @@ export const KillsHandlers = HttpApiBuilder.group(
         toRecordsHttpResponse(getUserNpcKills(query)),
       )
       .handle("getGuildTopNpcs", ({ params, query }) =>
-        toRecordsHttpResponse(
-          getGuildTopNpcs(optionalPathString(params.guildId), query),
-        ),
+        toRecordsHttpResponse(getGuildTopNpcs(params.guildId, query)),
       )
       .handle("getNpcKillers", ({ params, query }) =>
         toRecordsHttpResponse(
-          getNpcKillers(
-            optionalPathString(params.guildId),
-            params.npcId,
-            query,
-          ),
+          getNpcKillers(params.guildId, params.npcId, query),
         ),
       )
       .handle("getMemberKills", ({ params, query }) =>
         toRecordsHttpResponse(
-          getMemberKills(
-            optionalPathString(params.guildId),
-            params.memberId,
-            query,
-          ),
+          getMemberKills(params.guildId, params.memberId, query),
         ),
       ),
 );

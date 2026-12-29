@@ -1,5 +1,4 @@
 import { Slider } from "@/components/ui/slider";
-import { cn } from "cn";
 import type { FC } from "react";
 import { useSourceDraft } from "./use-source-draft";
 
@@ -12,7 +11,6 @@ type SettingsSliderFieldProps = {
   unit?: string;
   disabled?: boolean;
   "aria-label": string;
-  className?: string;
   formatValue?: (value: number) => string;
   onValueChange?: (value: number) => void;
   onCommit: (value: number) => void;
@@ -27,7 +25,6 @@ export const SettingsSliderField: FC<SettingsSliderFieldProps> = ({
   unit = "",
   disabled,
   "aria-label": ariaLabel,
-  className,
   formatValue,
   onValueChange,
   onCommit,
@@ -36,12 +33,7 @@ export const SettingsSliderField: FC<SettingsSliderFieldProps> = ({
   const readout = formatValue ? formatValue(current) : `${current}${unit}`;
 
   return (
-    <span
-      className={cn(
-        "ll:inline-flex ll:w-full ll:items-center ll:gap-2",
-        className,
-      )}
-    >
+    <span className="ll:inline-flex ll:w-full ll:items-center ll:gap-2">
       <span className="ll:min-w-0 ll:flex-1">
         <Slider
           id={id}

@@ -84,11 +84,20 @@ export const createSyncBoundary = async () => {
   const events: string[] = [];
   const store = makeMemberStore(boundary.database);
 
-  const clearCaches = () =>
+  const invalidated: string[] = [];
+
+  const clearCaches = ({
+    guildId,
+    discordId,
+  }: {
+    readonly guildId: string;
+    readonly discordId: string;
+  }) =>
     state.failCache
       ? Effect.fail(new RedisError({ cause: "cache unavailable" }))
       : Effect.sync(() => {
           events.push("cache");
+          invalidated.push(`${guildId}:${discordId}`);
         });
 
   const publish = (event: string) =>
@@ -150,6 +159,7 @@ export const createSyncBoundary = async () => {
     ...boundary,
     state,
     events,
+    invalidated,
     logged,
     makeDelivery,
     removal: makeMemberRemoval(boundary.database, delivery),

@@ -1,3 +1,4 @@
+import { isUserBanned } from "#src/auth/api-key-service";
 import {
   type ApplicationError,
   AuthenticationRequiredError,
@@ -37,14 +38,12 @@ export const toUser = (
   discordId: row.discordId,
   createdAt: row.createdAt.toISOString(),
   roles: parsePlatformRoles(row.role),
-  ban:
-    row.banned === true &&
-    (row.banExpires === null || row.banExpires.getTime() > now.getTime())
-      ? {
-          reason: row.banReason,
-          expiresAt: row.banExpires?.toISOString() ?? null,
-        }
-      : null,
+  ban: isUserBanned(row, now.getTime())
+    ? {
+        reason: row.banReason,
+        expiresAt: row.banExpires?.toISOString() ?? null,
+      }
+    : null,
   activeSessions,
 });
 

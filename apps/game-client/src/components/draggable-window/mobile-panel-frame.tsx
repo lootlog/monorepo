@@ -1,3 +1,4 @@
+import { closeWindowOnEscape } from "./close-window-on-escape";
 import { endsWindowAnimation } from "./window-animation-end";
 import { WindowTitle } from "./window-title";
 import { cn } from "cn";
@@ -60,24 +61,16 @@ export const MobilePanelFrame = ({
   );
 
   const handleClose = () => {
-    if (onClose) {
-      onClose();
-    } else {
-      closePanel();
-    }
+    if (onClose) onClose();
+    else closePanel();
   };
 
-  const handleKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
-    if (event.key !== "Escape" || event.nativeEvent.isComposing) return;
-
-    event.stopPropagation();
-
-    if (event.defaultPrevented || !closable) return;
-
-    if (animationPhase === "exit") return;
-    event.preventDefault();
-    handleClose();
-  };
+  const handleKeyDown = (event: KeyboardEvent<HTMLDivElement>) =>
+    closeWindowOnEscape(event, {
+      animationPhase,
+      closable,
+      onClose: handleClose,
+    });
 
   return (
     <>

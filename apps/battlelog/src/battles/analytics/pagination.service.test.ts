@@ -3,7 +3,7 @@ import { eq } from "drizzle-orm";
 import { makeWithDefaults } from "drizzle-orm/effect-pglite";
 import { Effect, ManagedRuntime, Schema } from "effect";
 import { createBattleId } from "#src/battles/battle-id";
-import { BattlePagination } from "#src/http-api/contracts/shared";
+import { CursorPaginationSchema } from "./pagination.js";
 import { relations } from "#src/database/relations";
 import { migratedDatabaseLayer } from "../../../test/migrated-database.js";
 import { battles } from "#src/database/schema";
@@ -112,7 +112,7 @@ describe("battle list pagination against PostgreSQL", () => {
 
       for (const result of [...forward, ...backward]) {
         expect(() =>
-          Schema.encodeUnknownSync(Schema.toCodecJson(BattlePagination))(
+          Schema.encodeUnknownSync(Schema.toCodecJson(CursorPaginationSchema))(
             result.pagination,
           ),
         ).not.toThrow();

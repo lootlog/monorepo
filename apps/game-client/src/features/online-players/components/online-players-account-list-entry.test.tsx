@@ -71,8 +71,6 @@ const createPresence = (
 const getAccountTile = (container: HTMLElement) => {
   const tile = container.querySelector(".ll-custom-cursor-pointer");
 
-  expect(tile).not.toBeNull();
-
   if (!tile) throw new Error("Expected account tile");
 
   return tile;
@@ -80,8 +78,6 @@ const getAccountTile = (container: HTMLElement) => {
 
 const expectTooltipAboveWindows = (tooltip: HTMLElement) => {
   const tooltipPositioner = tooltip.parentElement;
-
-  expect(tooltipPositioner).not.toBeNull();
 
   if (!tooltipPositioner) {
     throw new Error("Tooltip positioner was not rendered");
@@ -222,8 +218,6 @@ describe("OnlinePlayersAccountListEntry", () => {
     const characterTrigger = container.querySelector<HTMLElement>(
       '[style*="hero.gif"]',
     );
-
-    expect(characterTrigger).not.toBeNull();
 
     if (!characterTrigger) {
       throw new Error("Character tooltip trigger was not rendered");

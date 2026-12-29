@@ -33,8 +33,6 @@ import {
   eventMapToMemberTable,
 } from "#src/database/drizzle/event.schema";
 
-type Database = ApiDatabaseValue;
-
 type KillPointInsert = Omit<typeof eventKillPointTable.$inferInsert, "id">;
 
 const isFirstSpawn = Effect.fnUntraced(function* (
@@ -76,33 +74,26 @@ const isFirstSpawn = Effect.fnUntraced(function* (
 });
 
 export const makeEventKillStore = (database: ApiDatabaseValue) => {
-  function run<A>(
-    operation: (database: Database) => Effect.Effect<A, unknown>,
-  ) {
-    return operation(database);
-  }
-
   function updateHero(
     id: string,
     data: Partial<typeof eventHeroNpcTable.$inferInsert>,
   ) {
-    return run((database) =>
-      database
-        .update(eventHeroNpcTable)
-        .set(data)
-        .where(
-          and(
-            eq(eventHeroNpcTable.id, id),
-            data.npcId !== null && data.npcId !== undefined
-              ? or(
-                  isNull(eventHeroNpcTable.npcId),
-                  eq(eventHeroNpcTable.npcId, data.npcId),
-                )
-              : undefined,
-          ),
-        )
-        .returning(),
-    ).pipe(Effect.map((rows) => rows[0]));
+    return database
+      .update(eventHeroNpcTable)
+      .set(data)
+      .where(
+        and(
+          eq(eventHeroNpcTable.id, id),
+          data.npcId !== null && data.npcId !== undefined
+            ? or(
+                isNull(eventHeroNpcTable.npcId),
+                eq(eventHeroNpcTable.npcId, data.npcId),
+              )
+            : undefined,
+        ),
+      )
+      .returning()
+      .pipe(Effect.map((rows) => rows[0]));
   }
 
   const lockTarget = Effect.fnUntraced(function* (params: {
@@ -307,143 +298,141 @@ export const makeEventKillStore = (database: ApiDatabaseValue) => {
       unknown
     >,
   ) {
-    return run((database) =>
-      database.transaction((transaction) =>
-        Effect.gen(function* () {
-          const killId = Bun.randomUUIDv7();
+    return database.transaction((transaction) =>
+      Effect.gen(function* () {
+        const killId = Bun.randomUUIDv7();
 
-          const [existing] = yield* transaction
-            .select({ id: eventHeroKillTable.id })
-            .from(eventHeroKillTable)
-            .where(
-              and(
-                eq(eventHeroKillTable.heroNpcId, params.heroNpcId),
-                eq(eventHeroKillTable.windowKey, params.windowKey),
-              ),
-            )
-            .limit(1);
+        const [existing] = yield* transaction
+          .select({ id: eventHeroKillTable.id })
+          .from(eventHeroKillTable)
+          .where(
+            and(
+              eq(eventHeroKillTable.heroNpcId, params.heroNpcId),
+              eq(eventHeroKillTable.windowKey, params.windowKey),
+            ),
+          )
+          .limit(1);
 
-          if (existing) return null;
+        if (existing) return null;
 
-          const assignments =
-            params.mapIds.length === 0
-              ? []
-              : yield* transaction
-                  .select()
-                  .from(eventMapAssignmentHistoryTable)
-                  .where(
-                    and(
-                      inArray(
-                        eventMapAssignmentHistoryTable.mapId,
-                        params.mapIds,
-                      ),
-                      lte(
-                        eventMapAssignmentHistoryTable.assignedAt,
-                        params.killedAt,
-                      ),
-                      or(
-                        isNull(eventMapAssignmentHistoryTable.unassignedAt),
-                        gte(
-                          eventMapAssignmentHistoryTable.unassignedAt,
-                          params.assignmentOverlapStart,
-                        ),
+        const assignments =
+          params.mapIds.length === 0
+            ? []
+            : yield* transaction
+                .select()
+                .from(eventMapAssignmentHistoryTable)
+                .where(
+                  and(
+                    inArray(
+                      eventMapAssignmentHistoryTable.mapId,
+                      params.mapIds,
+                    ),
+                    lte(
+                      eventMapAssignmentHistoryTable.assignedAt,
+                      params.killedAt,
+                    ),
+                    or(
+                      isNull(eventMapAssignmentHistoryTable.unassignedAt),
+                      gte(
+                        eventMapAssignmentHistoryTable.unassignedAt,
+                        params.assignmentOverlapStart,
                       ),
                     ),
-                  )
-                  .orderBy(asc(eventMapAssignmentHistoryTable.assignedAt));
+                  ),
+                )
+                .orderBy(asc(eventMapAssignmentHistoryTable.assignedAt));
 
-          const { points, evidence, verify } = yield* buildPoints(
-            assignments,
-            killId,
+        const { points, evidence, verify } = yield* buildPoints(
+          assignments,
+          killId,
+        );
+
+        const [kill] = yield* transaction
+          .insert(eventHeroKillTable)
+          .values({
+            id: killId,
+            scoringEvidence: evidence,
+            verificationDueAt: verify
+              ? new Date(params.killedAt.getTime() + 120000)
+              : null,
+            scoringRevisionId: params.scoringRevisionId,
+            outcome: params.outcome,
+            heroNpcId: params.heroNpcId,
+            killedAt: params.killedAt,
+            minSpawnTimeAtKill: params.minSpawnTimeAtKill,
+            maxSpawnTimeAtKill: params.maxSpawnTimeAtKill,
+            timerCreatedById: params.timerCreatedById ?? null,
+            isManualClose: params.isManualClose,
+            windowKey: params.windowKey,
+          })
+          .onConflictDoNothing({
+            target: [
+              eventHeroKillTable.heroNpcId,
+              eventHeroKillTable.windowKey,
+              eventHeroKillTable.isManualClose,
+            ],
+          })
+          .returning();
+
+        if (kill === undefined) return null;
+
+        const createdPoints =
+          points.length === 0
+            ? []
+            : yield* transaction
+                .insert(eventKillPointTable)
+                .values(
+                  points.map((point) => ({
+                    ...point,
+                    id: Bun.randomUUIDv7(),
+                  })),
+                )
+                .returning();
+
+        if (params.mapIds.length > 0 && params.rollover !== "KEEP") {
+          const affected = and(
+            inArray(eventMapAssignmentHistoryTable.mapId, params.mapIds),
+            isNull(eventMapAssignmentHistoryTable.unassignedAt),
+            lte(eventMapAssignmentHistoryTable.assignedAt, params.killedAt),
           );
 
-          const [kill] = yield* transaction
-            .insert(eventHeroKillTable)
-            .values({
-              id: killId,
-              scoringEvidence: evidence,
-              verificationDueAt: verify
-                ? new Date(params.killedAt.getTime() + 120000)
-                : null,
-              scoringRevisionId: params.scoringRevisionId,
-              outcome: params.outcome,
-              heroNpcId: params.heroNpcId,
-              killedAt: params.killedAt,
-              minSpawnTimeAtKill: params.minSpawnTimeAtKill,
-              maxSpawnTimeAtKill: params.maxSpawnTimeAtKill,
-              timerCreatedById: params.timerCreatedById ?? null,
-              isManualClose: params.isManualClose,
-              windowKey: params.windowKey,
-            })
-            .onConflictDoNothing({
-              target: [
-                eventHeroKillTable.heroNpcId,
-                eventHeroKillTable.windowKey,
-                eventHeroKillTable.isManualClose,
-              ],
-            })
-            .returning();
-
-          if (kill === undefined) return null;
-
-          const createdPoints =
-            points.length === 0
-              ? []
-              : yield* transaction
-                  .insert(eventKillPointTable)
-                  .values(
-                    points.map((point) => ({
-                      ...point,
-                      id: Bun.randomUUIDv7(),
-                    })),
-                  )
-                  .returning();
-
-          if (params.mapIds.length > 0 && params.rollover !== "KEEP") {
-            const affected = and(
-              inArray(eventMapAssignmentHistoryTable.mapId, params.mapIds),
-              isNull(eventMapAssignmentHistoryTable.unassignedAt),
-              lte(eventMapAssignmentHistoryTable.assignedAt, params.killedAt),
-            );
-
-            const currentMembers = transaction
-              .select({ memberId: eventMapAssignmentHistoryTable.memberId })
-              .from(eventMapAssignmentHistoryTable)
-              .where(
-                and(
-                  affected,
-                  eq(
-                    eventMapAssignmentHistoryTable.mapId,
-                    eventMapToMemberTable.A,
-                  ),
+          const currentMembers = transaction
+            .select({ memberId: eventMapAssignmentHistoryTable.memberId })
+            .from(eventMapAssignmentHistoryTable)
+            .where(
+              and(
+                affected,
+                eq(
+                  eventMapAssignmentHistoryTable.mapId,
+                  eventMapToMemberTable.A,
                 ),
-              );
-
-            const current = and(
-              inArray(eventMapToMemberTable.A, params.mapIds),
-              inArray(eventMapToMemberTable.B, currentMembers),
+              ),
             );
 
-            if (params.rollover === "CONFIRM") {
-              yield* transaction
-                .update(eventMapToMemberTable)
-                .set({ reconfirmBy: params.reconfirmBy })
-                .where(current);
-            } else {
-              yield* transaction.delete(eventMapToMemberTable).where(current);
-              yield* transaction
-                .update(eventMapAssignmentHistoryTable)
-                .set({ unassignedAt: params.killedAt })
-                .where(affected);
-            }
-          }
+          const current = and(
+            inArray(eventMapToMemberTable.A, params.mapIds),
+            inArray(eventMapToMemberTable.B, currentMembers),
+          );
 
-          return {
-            kill,
-            points: createdPoints,
-          };
-        }),
-      ),
+          if (params.rollover === "CONFIRM") {
+            yield* transaction
+              .update(eventMapToMemberTable)
+              .set({ reconfirmBy: params.reconfirmBy })
+              .where(current);
+          } else {
+            yield* transaction.delete(eventMapToMemberTable).where(current);
+            yield* transaction
+              .update(eventMapAssignmentHistoryTable)
+              .set({ unassignedAt: params.killedAt })
+              .where(affected);
+          }
+        }
+
+        return {
+          kill,
+          points: createdPoints,
+        };
+      }),
     );
   }
 

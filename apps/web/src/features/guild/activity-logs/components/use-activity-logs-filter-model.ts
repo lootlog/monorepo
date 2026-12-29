@@ -1,9 +1,7 @@
 import {
   type ListGuildActivityLogsSourceItem,
   type ListGuildActivityLogsTypeItem,
-  getSuggestActorNamesQueryKey,
   getSuggestActorNamesQueryOptions,
-  getSuggestClanNamesQueryKey,
   getSuggestClanNamesQueryOptions,
 } from "@lootlog/client/activity";
 
@@ -54,10 +52,6 @@ export const useActivityLogsFilterModel = () => {
       {
         query: {
           enabled: Boolean(activityGuildId && trimmedNameSearch.length >= 1),
-          queryKey: getSuggestActorNamesQueryKey(
-            { guildId: activityGuildId },
-            { search: nameSearch, limit: 8 },
-          ),
           staleTime: 5 * 60 * 1000,
         },
       },
@@ -71,10 +65,6 @@ export const useActivityLogsFilterModel = () => {
       {
         query: {
           enabled: Boolean(activityGuildId && trimmedClanSearch.length >= 1),
-          queryKey: getSuggestClanNamesQueryKey(
-            { guildId: activityGuildId },
-            { search: clanSearch, limit: 8 },
-          ),
           staleTime: 5 * 60 * 1000,
         },
       },
@@ -100,19 +90,10 @@ export const useActivityLogsFilterModel = () => {
     return normalizedDate < minSelectableDate || normalizedDate > today;
   };
 
-  const isEndDateDisabled = (date: Date) => {
-    const normalizedDate = startOfDay(date);
-
-    if (normalizedDate < minSelectableDate || normalizedDate > today) {
-      return true;
-    }
-
-    if (normalizedStartDate && normalizedDate < normalizedStartDate) {
-      return true;
-    }
-
-    return false;
-  };
+  const isEndDateDisabled = (date: Date) =>
+    isStartDateDisabled(date) ||
+    (normalizedStartDate !== undefined &&
+      startOfDay(date) < normalizedStartDate);
 
   const updateFilters = (newFilters: Partial<typeof filters>) => {
     const isTyping = "name" in newFilters || "clanName" in newFilters;

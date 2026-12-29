@@ -84,17 +84,9 @@ describe("useDrag", () => {
     );
 
     const element = document.createElement("div");
-    vi.spyOn(element, "getBoundingClientRect").mockReturnValue({
-      bottom: 100,
-      height: 100,
-      left: 0,
-      right: 100,
-      top: 0,
-      width: 100,
-      x: 0,
-      y: 0,
-      toJSON: () => ({}),
-    });
+    vi.spyOn(element, "getBoundingClientRect").mockReturnValue(
+      new DOMRect(0, 0, 100, 100),
+    );
     const ref: RefObject<HTMLDivElement | null> = { current: element };
 
     const { result, unmount } = renderHook(() =>
@@ -134,17 +126,9 @@ describe("useDrag", () => {
       () => undefined,
     );
     const element = document.createElement("div");
-    vi.spyOn(element, "getBoundingClientRect").mockReturnValue({
-      bottom: 100,
-      height: 100,
-      left: 0,
-      right: 100,
-      top: 0,
-      width: 100,
-      x: 0,
-      y: 0,
-      toJSON: () => ({}),
-    });
+    vi.spyOn(element, "getBoundingClientRect").mockReturnValue(
+      new DOMRect(0, 0, 100, 100),
+    );
     const ref: RefObject<HTMLDivElement | null> = { current: element };
     const onDragStop = vi.fn<(position: { x: number; y: number }) => void>();
     const { result } = renderHook(() => useStatefulDrag(ref, onDragStop));
@@ -206,17 +190,9 @@ describe("useDrag", () => {
     });
 
     const element = document.createElement("div");
-    vi.spyOn(element, "getBoundingClientRect").mockReturnValue({
-      bottom: 100,
-      height: 100,
-      left: 0,
-      right: 100,
-      top: 0,
-      width: 100,
-      x: 0,
-      y: 0,
-      toJSON: () => ({}),
-    });
+    vi.spyOn(element, "getBoundingClientRect").mockReturnValue(
+      new DOMRect(0, 0, 100, 100),
+    );
     const ref: RefObject<HTMLDivElement | null> = { current: element };
 
     const { result } = renderHook(() =>
@@ -275,17 +251,9 @@ describe("useDrag", () => {
     });
 
     const element = document.createElement("div");
-    vi.spyOn(element, "getBoundingClientRect").mockReturnValue({
-      bottom: 100,
-      height: 100,
-      left: 0,
-      right: 100,
-      top: 0,
-      width: 100,
-      x: 0,
-      y: 0,
-      toJSON: () => ({}),
-    });
+    vi.spyOn(element, "getBoundingClientRect").mockReturnValue(
+      new DOMRect(0, 0, 100, 100),
+    );
     const ref: RefObject<HTMLDivElement | null> = { current: element };
 
     const { result } = renderHook(() =>
@@ -401,17 +369,9 @@ describe("useDrag", () => {
 
   it("ignores another pointer and ends the session on pointer cancel without saving an unmoved position", () => {
     const element = document.createElement("div");
-    vi.spyOn(element, "getBoundingClientRect").mockReturnValue({
-      bottom: 100,
-      height: 100,
-      left: 0,
-      right: 100,
-      top: 0,
-      width: 100,
-      x: 0,
-      y: 0,
-      toJSON: () => ({}),
-    });
+    vi.spyOn(element, "getBoundingClientRect").mockReturnValue(
+      new DOMRect(0, 0, 100, 100),
+    );
     const onDragStop = vi.fn<(position: { x: number; y: number }) => void>();
     const ref: RefObject<HTMLDivElement | null> = { current: element };
 

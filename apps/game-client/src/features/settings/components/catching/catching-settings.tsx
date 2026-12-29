@@ -167,23 +167,12 @@ export const CatchingSettings = () => {
         }),
       );
     },
-    onError: (_error, variables, context) => {
-      reportSettingsSave.failed(() => applyToAllMutation.mutate(variables));
-
-      if (context?.previousData) {
-        queryClient.setQueryData(queryKey, context.previousData);
-      }
-
-      showRuntimeMessage(t("settings.catching.applyFailed"));
-    },
     onSettled: async () => {
       await queryClient.invalidateQueries({ queryKey });
     },
   });
 
   const handleApplyToAllCharacters = () => {
-    if (characters.length <= 1) return;
-
     const targetCharacterIds = characters.map((character) =>
       String(character.id),
     );

@@ -42,57 +42,14 @@ const LootSplitChoicesSchema = Schema.Record(
   }),
 );
 
-export interface LootSplitSendPayload {
-  splitId: string;
-  choices: Readonly<Record<string, LootSplitChoice>>;
-  accepted: boolean;
-  recipientCharacterIds: readonly string[];
-}
-
-export interface LootSplitEvent {
-  splitId: string;
-  world: string;
-  sender: {
-    characterId: string;
-    name: string;
-  };
-  choices: Readonly<Record<string, LootSplitChoice>>;
-  accepted: boolean;
-  sentAt: number;
-}
-
-export interface LootSplitAutoAcceptPayload {
-  recipientCharacterIds: readonly string[];
-}
-
-export interface LootSplitAutoAcceptedEvent {
-  world: string;
-  sender: {
-    characterId: string;
-    name: string;
-  };
-  sentAt: number;
-}
-
-export type LootSplitAck =
-  | { status: "accepted" }
-  | {
-      status: "rejected";
-      code:
-        | "forbidden"
-        | "invalid-context"
-        | "invalid-payload"
-        | "rate-limited"
-        | "temporarily-unavailable";
-      retryAfterMs?: number;
-    };
-
 export const LootSplitSendPayloadSchema = Schema.Struct({
   splitId: ItemIdSchema,
   choices: LootSplitChoicesSchema,
   accepted: Schema.Boolean,
   recipientCharacterIds: RecipientCharacterIdsSchema,
 });
+
+export type LootSplitSendPayload = typeof LootSplitSendPayloadSchema.Type;
 
 export const LootSplitEventSchema = Schema.Struct({
   splitId: ItemIdSchema,
@@ -103,15 +60,23 @@ export const LootSplitEventSchema = Schema.Struct({
   sentAt: NonNegativeInt,
 });
 
+export type LootSplitEvent = typeof LootSplitEventSchema.Type;
+
 export const LootSplitAutoAcceptPayloadSchema = Schema.Struct({
   recipientCharacterIds: RecipientCharacterIdsSchema,
 });
+
+export type LootSplitAutoAcceptPayload =
+  typeof LootSplitAutoAcceptPayloadSchema.Type;
 
 export const LootSplitAutoAcceptedEventSchema = Schema.Struct({
   world: Schema.NonEmptyString,
   sender: SenderSchema,
   sentAt: NonNegativeInt,
 });
+
+export type LootSplitAutoAcceptedEvent =
+  typeof LootSplitAutoAcceptedEventSchema.Type;
 
 export const LootSplitAckSchema = Schema.Union([
   Schema.Struct({ status: Schema.Literal("accepted") }),
@@ -127,3 +92,5 @@ export const LootSplitAckSchema = Schema.Union([
     retryAfterMs: Schema.optionalKey(NonNegativeInt),
   }),
 ]);
+
+export type LootSplitAck = typeof LootSplitAckSchema.Type;

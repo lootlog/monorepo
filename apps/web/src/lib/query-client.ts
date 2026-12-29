@@ -13,13 +13,9 @@ export const queryClient = new QueryClient({
       retry: shouldRetryQuery,
       placeholderData: keepPreviousData,
       refetchOnWindowFocus: false,
-      refetchOnReconnect: true,
-      refetchOnMount: true,
-      networkMode: "online",
     },
     mutations: {
       retry: 0,
-      networkMode: "online",
     },
   },
 });

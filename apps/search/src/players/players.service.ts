@@ -32,9 +32,7 @@ const uniquePlayers = (players: ReadonlyArray<SearchPlayer>) => {
   return [...unique.values()];
 };
 
-type IndexPlayer = IndexPlayersCommand["players"][number];
-
-const toPlayerDocument = (player: IndexPlayer) => ({
+const toPlayerDocument = (player: SearchPlayer) => ({
   ...player,
   uid: `${player.id}_${player.name.replace(/[^a-zA-Z0-9_-]/g, "")}_${player.world}`,
 });

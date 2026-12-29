@@ -74,6 +74,6 @@ export const filterAndSortHeadToHeadRecords = (
 ) =>
   sortRecords(
     applyRecordFilters(records, query),
-    query.sortBy ?? "totalBattles",
-    query.sortOrder ?? "desc",
+    query.sortBy,
+    query.sortOrder,
   );

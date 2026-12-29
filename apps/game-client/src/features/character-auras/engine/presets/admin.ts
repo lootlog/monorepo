@@ -7,8 +7,6 @@ export const ADMIN_AURAS = {
     id: "sovereign",
     tier: "mythic",
     herald: true,
-    description:
-      "Nad głową lśni złota korona, wokół krążą trzy gwiazdy, za postacią obracają się promienie, a co chwilę z nieba spada słup światła i deszcz złota.",
     particles: ["#fff6c8", "#ffd34a", "#e8a020", "#c8a0ff", "#8a4aff"],
     rim: "#ffe08a",
     haze: "#8a4aff",
@@ -64,8 +62,6 @@ export const ADMIN_AURAS = {
     id: "seraph",
     tier: "mythic",
     herald: true,
-    description:
-      "Nad głową świeci aureola na tle boskich promieni, wokół krążą trzy jasne gwiazdy, z góry opadają pióra, a co chwilę z nieba spada słup światła.",
     particles: ["#ffffff", "#fff6dc", "#ffe39a", "#d8e4ff"],
     rim: "#fff6dc",
     haze: "#ffe39a",
@@ -120,8 +116,6 @@ export const ADMIN_AURAS = {
     id: "eclipse",
     tier: "mythic",
     herald: true,
-    description:
-      "Za głową wschodzi czarne słońce w złotej koronie, wokół trzaskają czarne pioruny, a co chwilę fala mroku podrywa kamienie z ziemi.",
     particles: ["#fff3c0", "#ffc94a", "#ff8a2a", "#140a06", "#c77dff"],
     rim: "#ffc94a",
     haze: "#0a0604",
@@ -177,8 +171,6 @@ export const ADMIN_AURAS = {
     tier: "mythic",
     sky: "storm",
     herald: true,
-    description:
-      "Gdy jest na mapie, niebo nad całą mapą się chmurzy i co chwilę gdzieś bije piorun; nad koroną kłębi się burzowa chmura, a co chwilę trzy pioruny naraz biją wokół postaci.",
     particles: ["#ffffff", "#fff3b0", "#ffd34a", "#7cc8ff", "#3a6bff"],
     rim: "#ffe08a",
     haze: "#3a6bff",
@@ -240,8 +232,6 @@ export const ADMIN_AURAS = {
     id: "phoenix",
     tier: "mythic",
     herald: true,
-    description:
-      "Płomienie liżą sylwetkę, za nią płoną ogniste promienie, wokół krąży ognisty smok, a co chwilę feniks odradza się w słupie ognia.",
     particles: ["#fff3b0", "#ffb22e", "#ff5a14", "#c4160e", "#3a2622"],
     rim: "#ff9a3a",
     haze: "#ff3d10",
@@ -318,8 +308,6 @@ export const ADMIN_AURAS = {
     id: "emperor",
     tier: "mythic",
     herald: true,
-    description:
-      "Wokół postaci owija się lazurowy smok, a czarne pioruny woli trzaskają w fioletowej poświacie.",
     particles: ["#e0a8ff", "#a04cff", "#4a1080", "#221a2a", "#4e4458"],
     rim: "#b45cff",
     haze: "#06000c",
@@ -361,8 +349,6 @@ export const ADMIN_AURAS = {
     id: "quake",
     tier: "mythic",
     herald: true,
-    description:
-      "Powietrze obok postaci pęka jak szkło, ziemia rozstępuje się pod stopami, a każdy wstrząs ciska kamieniami.",
     particles: ["#ffffff", "#d8f0ff", "#8fc8ff", "#5a6a80", "#2a3440"],
     rim: "#e8f6ff",
     haze: "#4a8acc",
@@ -421,8 +407,6 @@ export const ADMIN_AURAS = {
   starlight: {
     id: "starlight",
     tier: "mythic",
-    description:
-      "Wokół postaci spokojnie krążą trzy gwiazdy, srebrny pył mieni się na jej obrysie, a pod stopami lśni cienki krąg.",
     particles: ["#ffffff", "#d8e4ff", "#9ab4ff", "#c8a8ff"],
     rim: "#d8e4ff",
     haze: "#5a6cff",
@@ -465,8 +449,6 @@ export const ADMIN_AURAS = {
   seal: {
     id: "seal",
     tier: "mythic",
-    description:
-      "Pod stopami powoli obraca się złoty krąg z pieczęcią, wokół postaci krążą złote znaki, a w górę unoszą się drobne iskry.",
     particles: ["#fff6c8", "#ffd34a", "#e8a020", "#ffffff"],
     rim: "#ffe08a",
     haze: "#e8a020",

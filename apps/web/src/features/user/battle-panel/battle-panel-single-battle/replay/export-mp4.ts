@@ -99,8 +99,6 @@ const exportWithMediaRecorder = async (
     return {
       blob: new Blob(chunks, { type: mimeType }),
       filename: buildExportFilename(params.battleId, params.layout, extension),
-      mimeType,
-      extension,
     };
   } finally {
     for (const track of stream.getTracks()) track.stop();
@@ -223,7 +221,5 @@ export const exportReplayToMp4 = async (
   return {
     blob: new Blob([buffer], { type: "video/mp4" }),
     filename: buildExportFilename(params.battleId, params.layout, "mp4"),
-    mimeType: "video/mp4",
-    extension: "mp4",
   };
 };

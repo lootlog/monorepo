@@ -40,12 +40,13 @@ export const TurnsBreakdown: FC<TurnsBreakdownProps> = ({ warrior }) => {
     },
   ].filter((item) => item.value > 0);
 
-  const spellBreakdown = Object.entries(warrior.spellsUsedMap || {})
-    .map(([spell, count]) => ({
-      spell,
-      count,
+  const spellBreakdown = Object.entries(warrior.spellsUsedMap)
+    .map(([type, value]) => ({
+      type,
+      value,
+      color: BATTLE_TEXT_COLORS.turn.spell,
     }))
-    .sort((a, b) => b.count - a.count);
+    .sort((a, b) => b.value - a.value);
 
   if (turnsBreakdown.length === 0 && spellBreakdown.length === 0) {
     return (
@@ -72,11 +73,7 @@ export const TurnsBreakdown: FC<TurnsBreakdownProps> = ({ warrior }) => {
         {spellBreakdown.length > 0 && (
           <div>
             <BattleBreakdownTable
-              rows={spellBreakdown.map((item) => ({
-                type: item.spell,
-                value: item.count,
-                color: BATTLE_TEXT_COLORS.turn.spell,
-              }))}
+              rows={spellBreakdown}
               typeLabel={t("battleUi.breakdowns.headers.skill")}
               valueLabel={t("battleUi.breakdowns.headers.uses")}
             />

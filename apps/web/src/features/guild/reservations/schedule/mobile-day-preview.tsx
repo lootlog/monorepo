@@ -1,3 +1,4 @@
+import { getDayLaneStyle } from "./week-schedule-layout";
 import { minutesOfDay } from "./schedule-time";
 import { cn } from "cn";
 import {
@@ -75,23 +76,14 @@ export function MobileDayPreview({
         />
       )}
 
-      {daySegments.map((segment) => {
-        const laneFraction = segment.lane / segment.laneCount;
-
-        return (
-          <ReservationBlock
-            key={segment.id}
-            segment={segment}
-            className="pointer-events-none absolute z-10"
-            style={{
-              left: `calc(${laneFraction * 100}% + ${LABEL_COLUMN_WIDTH * (1 - laneFraction)}px + 1px)`,
-              width: `calc(${100 / segment.laneCount}% - ${LABEL_COLUMN_WIDTH / segment.laneCount + 2}px)`,
-              top: segment.startHour * MIN_ROW_HEIGHT + 1,
-              height: Math.max(24, segment.durationHours * MIN_ROW_HEIGHT - 2),
-            }}
-          />
-        );
-      })}
+      {daySegments.map((segment) => (
+        <ReservationBlock
+          key={segment.id}
+          segment={segment}
+          className="pointer-events-none absolute z-10"
+          style={getDayLaneStyle(segment)}
+        />
+      ))}
     </div>
   );
 }

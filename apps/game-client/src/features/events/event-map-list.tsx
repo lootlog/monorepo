@@ -163,8 +163,6 @@ export function EventMapList({
     return a.rank - b.rank;
   });
 
-  if (!maps.length) return <span>{t("noMaps")}</span>;
-
   const filterButton = (key: "onlyMine" | "onlyGaps", count: number) => (
     <Button
       variant="quiet"

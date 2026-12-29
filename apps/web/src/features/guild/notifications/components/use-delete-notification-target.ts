@@ -8,8 +8,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { toast } from "@lootlog/ui/lib/toast";
 import {
-  getGuildNotificationMutationCallbacks,
-  prepareGuildNotificationMutation,
+  getOptimisticGuildNotificationRemovalCallbacks,
   removeGuildNotificationTargetFromCache,
   type GuildNotificationCacheSnapshot,
 } from "../notifications-api";
@@ -25,27 +24,16 @@ export const useDeleteNotificationTarget = (
     unknown,
     GuildNotificationCacheSnapshot | undefined
   >({
-    mutation: {
-      onMutate: async (variables) => {
-        if (!guildId) {
-          return undefined;
-        }
-
-        const previousNotifications = await prepareGuildNotificationMutation(
-          queryClient,
-          guildId,
-        );
-
+    mutation: getOptimisticGuildNotificationRemovalCallbacks(
+      queryClient,
+      guildId,
+      (organizationId, { targetId }: { targetId: number }) =>
         removeGuildNotificationTargetFromCache(
           queryClient,
-          guildId,
-          variables.pathParams.targetId,
-        );
-
-        return previousNotifications;
-      },
-      ...getGuildNotificationMutationCallbacks(queryClient, guildId),
-    },
+          organizationId,
+          targetId,
+        ),
+    ),
   });
 
   const handleDelete = async () => {

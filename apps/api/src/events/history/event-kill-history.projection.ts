@@ -6,7 +6,6 @@ import {
   normalizeEventScoringRules,
 } from "@lootlog/domain/scoring-normalization";
 import { ResourceNotFoundError } from "@lootlog/protocol/http/errors";
-import { resolveEventWindowStart } from "#src/events/respawn/resolve-event-window-start";
 import {
   clipIntervalToWindow,
   getTrackingWindowDurationSeconds,
@@ -37,17 +36,16 @@ export const makeEventKillHistoryProjection = (
       kill.maxSpawnTimeAtKill,
     );
 
-    const [heroMaps, windowStartByKillId] = yield* Effect.all(
-      [repository.findMaps(heroId), getEffectiveWindowStartByKillId([kill])],
+    const [heroMaps, windowSummary] = yield* Effect.all(
+      [repository.findMaps(heroId), repository.findWindowSummaries([kill.id])],
       { concurrency: "unbounded" },
     );
 
-    const overlapWindowStartTime =
-      windowStartByKillId.get(kill.id) ??
-      getTrackingWindowStartTime({
-        killedAt: effectiveKilledAt,
-        minSpawnTimeAtKill: kill.minSpawnTimeAtKill,
-      });
+    const overlapWindowStartTime = getTrackingWindowStartTime({
+      killedAt: kill.killedAt,
+      minSpawnTimeAtKill:
+        windowSummary[0]?.windowOpenedAt ?? kill.minSpawnTimeAtKill,
+    });
 
     const mapIdToName = new Map(heroMaps.map((map) => [map.id, map.mapName]));
     const mapIds = heroMaps.map((m) => m.id);
@@ -185,25 +183,19 @@ export const makeEventKillHistoryProjection = (
       };
     });
 
-    const respawnDurationSeconds = Math.max(
-      0,
-      getTrackingWindowDurationSeconds({
-        killedAt: effectiveKilledAt,
-        minSpawnTimeAtKill: kill.minSpawnTimeAtKill,
-      }),
-    );
+    const respawnDurationSeconds = getTrackingWindowDurationSeconds({
+      killedAt: effectiveKilledAt,
+      minSpawnTimeAtKill: kill.minSpawnTimeAtKill,
+    });
 
     const resolvedAfterMaxSpawnTimeMs = Math.max(
       0,
       kill.killedAt.getTime() - kill.maxSpawnTimeAtKill.getTime(),
     );
 
-    const windowDurationSeconds = Math.max(
-      0,
-      getSpawnWindowDurationSeconds(
-        kill.minSpawnTimeAtKill,
-        kill.maxSpawnTimeAtKill,
-      ),
+    const windowDurationSeconds = getSpawnWindowDurationSeconds(
+      kill.minSpawnTimeAtKill,
+      kill.maxSpawnTimeAtKill,
     );
 
     const {
@@ -284,47 +276,6 @@ export const makeEventKillHistoryProjection = (
       },
     };
   });
-
-  function getEffectiveWindowStartByKillId(
-    kills: Array<{
-      id: string;
-      killedAt: Date;
-      minSpawnTimeAtKill: Date;
-    }>,
-  ) {
-    return Effect.gen(function* () {
-      const windowStartByKillId = new Map<string, Date>();
-
-      if (kills.length === 0) {
-        return windowStartByKillId;
-      }
-
-      const windowSummaries = yield* repository.findWindowSummaries(
-        kills.map((kill) => kill.id),
-      );
-
-      const windowOpenedAtByKillId = new Map(
-        windowSummaries.flatMap((summary) =>
-          summary.killId
-            ? [[summary.killId, summary.windowOpenedAt] as const]
-            : [],
-        ),
-      );
-
-      for (const kill of kills) {
-        windowStartByKillId.set(
-          kill.id,
-          resolveEventWindowStart({
-            killedAt: kill.killedAt,
-            minSpawnTimeAtKill: kill.minSpawnTimeAtKill,
-            windowOpenedAt: windowOpenedAtByKillId.get(kill.id),
-          }),
-        );
-      }
-
-      return windowStartByKillId;
-    });
-  }
 
   const getKillTimelineData = Effect.fnUntraced(function* (
     heroId: string,
@@ -422,7 +373,6 @@ export function normalizeKillPointTracking<
 
   if (
     rawTrackingDurationSeconds === null ||
-    rawTrackingDurationSeconds === undefined ||
     !Number.isFinite(rawTrackingDurationSeconds)
   ) {
     return {

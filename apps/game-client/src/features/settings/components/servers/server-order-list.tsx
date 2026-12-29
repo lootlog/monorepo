@@ -16,7 +16,6 @@ type ServerOrderListProps = {
   onToggle: (guildId: string) => void;
   onReorder: (guildIds: string[]) => void;
   reorderDisabled?: boolean;
-  disabled?: boolean;
   "aria-label"?: string;
 };
 
@@ -26,7 +25,6 @@ export const ServerOrderList: FC<ServerOrderListProps> = ({
   onToggle,
   onReorder,
   reorderDisabled = false,
-  disabled = false,
   "aria-label": ariaLabel,
 }) => {
   const ids = guilds.map((guild) => guild.id);
@@ -34,7 +32,7 @@ export const ServerOrderList: FC<ServerOrderListProps> = ({
   const sortable = useSortableList({
     ids,
     onReorder,
-    disabled: disabled || reorderDisabled,
+    disabled: reorderDisabled,
   });
 
   const movedGuild = sortable.lastMove
@@ -46,7 +44,6 @@ export const ServerOrderList: FC<ServerOrderListProps> = ({
       <ToggleGroup
         multiple
         aria-label={ariaLabel}
-        disabled={disabled}
         value={selectedGuildIds}
         onValueChange={(nextGuildIds) => {
           const [toggledGuildId] = xor(nextGuildIds, selectedGuildIds);

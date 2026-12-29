@@ -12,7 +12,7 @@ import {
   indexKey,
   metadataKey,
   presenceKey,
-  releaseLease,
+  withSweepLease,
 } from "#src/realtime/presence-records";
 import { storeCall } from "#src/realtime/realtime-errors";
 
@@ -106,34 +106,16 @@ export class PresenceExpiry {
   }
 
   sweep(): Effect.Effect<void, unknown> {
-    return Effect.suspend(() => {
-      const token = crypto.randomUUID();
-
-      return storeCall("presence.acquire-sweep-lock", () =>
-        this.redis.command.set(
-          EXPIRY_SWEEP_LOCK,
-          token,
-          "PX",
-          EXPIRY_LEASE_MS,
-          "NX",
-        ),
-      ).pipe(
-        Effect.flatMap((acquired) =>
-          acquired === "OK"
-            ? this.drain(token).pipe(
-                Effect.ensuring(
-                  releaseLease(
-                    this.redis,
-                    "presence.release-sweep-lock",
-                    EXPIRY_SWEEP_LOCK,
-                    token,
-                  ),
-                ),
-              )
-            : Effect.void,
-        ),
-      );
-    });
+    return withSweepLease(
+      this.redis,
+      {
+        key: EXPIRY_SWEEP_LOCK,
+        ttlMs: EXPIRY_LEASE_MS,
+        acquire: "presence.acquire-sweep-lock",
+        release: "presence.release-sweep-lock",
+      },
+      (token) => this.drain(token),
+    );
   }
 
   private drain = Effect.fnUntraced(function* (

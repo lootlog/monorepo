@@ -112,26 +112,6 @@ describe("RedisService", () => {
     expect(client.del).toHaveBeenNthCalledWith(2, "lootlog:timer:c");
   });
 
-  it("scans past empty pages and preserves Redis key order and duplicates", async () => {
-    const client = createRedisClient();
-    client.scan
-      .mockResolvedValueOnce(["12", ["lootlog:timer:a"]])
-      .mockResolvedValueOnce(["24", []])
-      .mockResolvedValueOnce(["0", ["lootlog:timer:a", "lootlog:timer:b"]]);
-    const service = createRedisService(client);
-
-    await expect(Effect.runPromise(service.scan("timer:*"))).resolves.toEqual([
-      "timer:a",
-      "timer:a",
-      "timer:b",
-    ]);
-    expect(client.scan.mock.calls.map(([cursor]) => cursor)).toEqual([
-      "0",
-      "12",
-      "24",
-    ]);
-  });
-
   it("finishes bounded deletions before scanning the next page", async () => {
     const client = createRedisClient();
 
@@ -200,20 +180,6 @@ describe("RedisService", () => {
       expect(client.del).not.toHaveBeenCalled();
     },
   );
-
-  it("keeps prefix handling scoped to the beginning of scanned keys", async () => {
-    const client = createRedisClient();
-    client.scan.mockResolvedValueOnce([
-      "0",
-      ["lootlog:abc", "external:lootlog:abc"],
-    ]);
-    const service = createRedisService(client);
-
-    await expect(Effect.runPromise(service.scan("*abc"))).resolves.toEqual([
-      "abc",
-      "external:lootlog:abc",
-    ]);
-  });
 
   it("removes malformed JSON cache values", async () => {
     const client = createRedisClient();

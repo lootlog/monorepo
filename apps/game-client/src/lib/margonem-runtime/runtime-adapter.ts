@@ -59,7 +59,6 @@ export interface MargonemRuntimeAdapter {
   getAllOtherHandles(): Readonly<Record<string, OtherHandle>>;
   getGameSnapshot(): RuntimeGameSnapshot;
   getNpc(id: number): RuntimeNpc | undefined;
-  getOther(id: string): RuntimeOther | undefined;
   getOtherHandle(id: string): OtherHandle | undefined;
   getParty(): readonly RuntimePartyMember[];
   getStateSnapshot(): RuntimeStateSnapshot;
@@ -216,12 +215,6 @@ abstract class BaseRuntimeAdapter implements MargonemRuntimeAdapter {
 
   getAllOtherHandles(): Readonly<Record<string, OtherHandle>> {
     return Object.freeze({ ...this.getRawOthers() });
-  }
-
-  getOther(id: string): RuntimeOther | undefined {
-    const raw = this.getRawOther(id);
-
-    return raw ? (normalizeOther(raw) ?? undefined) : undefined;
   }
 
   getOtherHandle(id: string): OtherHandle | undefined {

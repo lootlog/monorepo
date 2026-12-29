@@ -1,14 +1,11 @@
 import {
-  OperationError,
-  withAdapterSpan,
-} from "@lootlog/instrumentation/operation";
+  removeNotificationTarget,
+  findNotificationTarget,
+  requireNotificationTarget,
+} from "./notification-target.repository.js";
+import { OperationError } from "@lootlog/instrumentation/operation";
 import { notificationChannelMetadata } from "#src/notifications/targets/notification-channel-metadata";
-import {
-  deleteNotificationTargetAndOrphanedRules,
-  readNotificationTargetRuleIds,
-  readSingleTargetNotificationRuleIds,
-  updateNotificationTarget,
-} from "#src/notifications/targets/notification-target.repository";
+import { updateNotificationTarget } from "#src/notifications/targets/notification-target.repository";
 import { and, desc, eq } from "drizzle-orm";
 import { Clock, Effect } from "effect";
 import type { ApiDatabaseValue } from "#src/database/drizzle/database";
@@ -27,10 +24,7 @@ import {
   NotificationTargetType,
 } from "@lootlog/schema/notifications";
 
-import {
-  InvalidRequestError,
-  ResourceNotFoundError,
-} from "@lootlog/protocol/http/errors";
+import { InvalidRequestError } from "@lootlog/protocol/http/errors";
 
 export interface NotificationGuildChannels {
   readonly selectable: (guildId: string) => Effect.Effect<
@@ -69,29 +63,15 @@ export const makeNotificationGuildTargets = (
     new OperationError({ operation, cause });
 
   const find = (guildId: string, targetId: number) =>
-    database
-      .select()
-      .from(notificationTargetTable)
-      .where(
-        and(
-          eq(notificationTargetTable.id, targetId),
-          eq(notificationTargetTable.ownerType, NotificationOwnerType.GUILD),
-          eq(notificationTargetTable.ownerId, guildId),
-        ),
-      )
-      .limit(1)
-      .pipe(
-        Effect.mapError(databaseFailure("notifications.targets.find")),
-        Effect.flatMap((rows) =>
-          rows[0]
-            ? Effect.succeed(rows[0])
-            : Effect.fail(
-                new ResourceNotFoundError({
-                  code: NotificationError.NOTIFICATION_TARGET_NOT_FOUND,
-                }),
-              ),
-        ),
-      );
+    findNotificationTarget(
+      database,
+      targetId,
+      NotificationOwnerType.GUILD,
+      guildId,
+    ).pipe(
+      Effect.mapError(databaseFailure("notifications.targets.find")),
+      Effect.flatMap(requireNotificationTarget),
+    );
 
   const list = Effect.fn("notifications.guildTargets.list")(function* (
     guildId: string,
@@ -214,44 +194,13 @@ export const makeNotificationGuildTargets = (
   });
 
   const removeById = Effect.fn("notifications.guildTargets.deleteById")(
-    function* (targetId: number) {
-      const ruleIds = yield* readNotificationTargetRuleIds(
+    (targetId: number) =>
+      removeNotificationTarget(
         database,
+        jobs,
         targetId,
-      ).pipe(
-        Effect.mapError(databaseFailure("notifications.targets.ruleLinks")),
-      );
-
-      const orphanedRuleIds = yield* readSingleTargetNotificationRuleIds(
-        database,
-        ruleIds,
-      ).pipe(
-        Effect.mapError(databaseFailure("notifications.targets.ruleCounts")),
-      );
-
-      yield* jobs.cancel({ targetId });
-      yield* Effect.forEach(
-        orphanedRuleIds,
-        (ruleId) => jobs.cancel({ ruleId }),
-        {
-          concurrency: "unbounded",
-          discard: true,
-        },
-      );
-      yield* deleteNotificationTargetAndOrphanedRules(
-        database,
-        targetId,
-        orphanedRuleIds,
-      ).pipe(
-        Effect.mapError(databaseFailure("notifications.targets.delete")),
-        withAdapterSpan(
-          "notifications.targets.delete.transaction",
-          "notifications.drizzle",
-        ),
-      );
-
-      return { success: true as const };
-    },
+        "notifications.targets",
+      ),
   );
 
   const remove = Effect.fn("notifications.guildTargets.delete")(function* (

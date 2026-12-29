@@ -60,35 +60,17 @@ export const useMapTemplateForm = ({
   const queryClient = useQueryClient();
   const { data: gameMaps } = useGetMaps();
 
-  const { mutate: createTemplate, isPending: isCreating } =
-    useCreateMapTemplate({
-      mutation: {
-        onSuccess: async () => {
-          if (!guildId) {
-            return;
-          }
+  const mutation = {
+    onSuccess: async () => {
+      if (guildId) await invalidateGetMapTemplates(queryClient, { guildId });
+    },
+  };
 
-          await invalidateGetMapTemplates(queryClient, {
-            guildId,
-          });
-        },
-      },
-    });
+  const { mutate: createTemplate, isPending: isCreating } =
+    useCreateMapTemplate({ mutation });
 
   const { mutate: updateTemplate, isPending: isUpdating } =
-    useUpdateMapTemplate({
-      mutation: {
-        onSuccess: async () => {
-          if (!guildId) {
-            return;
-          }
-
-          await invalidateGetMapTemplates(queryClient, {
-            guildId,
-          });
-        },
-      },
-    });
+    useUpdateMapTemplate({ mutation });
 
   const isPending = mode === "create" ? isCreating : isUpdating;
   const isCreate = mode === "create";
@@ -124,20 +106,11 @@ export const useMapTemplateForm = ({
     onOpenChange(isOpen);
   };
 
-  const handleToggleMap = (gameMap: GameMapResponseDto, checked: boolean) => {
-    const currentMaps = form.getValues("maps");
-
-    if (checked) {
-      form.setValue("maps", [
-        ...currentMaps,
-        { id: gameMap.id, name: gameMap.name },
-      ]);
-    } else {
-      form.setValue(
-        "maps",
-        currentMaps.filter((m) => m.id !== gameMap.id),
-      );
-    }
+  const handleAddMap = (gameMap: GameMapResponseDto) => {
+    form.setValue("maps", [
+      ...form.getValues("maps"),
+      { id: gameMap.id, name: gameMap.name },
+    ]);
   };
 
   const handleRemoveMap = (mapId: number) => {
@@ -214,7 +187,7 @@ export const useMapTemplateForm = ({
     searchQuery,
     setSearchQuery,
     filteredGameMaps,
-    handleToggleMap,
+    handleAddMap,
     handleClose,
     isPending,
   };

@@ -17,18 +17,12 @@ import { SavedSetsManager } from "./saved-sets-manager";
 
 type SavedSetsButtonProps = {
   compact?: boolean;
-  size?: "xs" | "sm";
-  variant?: "outline" | "ghost";
   className?: string;
-  labelClassName?: string;
 };
 
 export function SavedSetsButton({
   compact = false,
-  size = "sm",
-  variant = "outline",
   className,
-  labelClassName,
 }: SavedSetsButtonProps) {
   const { session } = useSession();
   const [open, setOpen] = useState(false);
@@ -41,15 +35,15 @@ export function SavedSetsButton({
           render={
             <Button
               type="button"
-              variant={compact ? "ghost" : variant}
-              size={compact ? "icon-sm" : size}
+              variant="ghost"
+              size={compact ? "icon-sm" : "sm"}
               aria-label={compact ? label : undefined}
               className={className}
             />
           }
         >
           <Bookmark aria-hidden="true" />
-          {compact ? null : <span className={labelClassName}>{label}</span>}
+          {compact ? null : <span>{label}</span>}
         </DialogTrigger>
       </Hint>
       <DialogContent

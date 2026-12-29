@@ -1,3 +1,4 @@
+import { createReadyRoomParticipant } from "./ready-room-fixtures";
 import type {
   PartyReadyRoomParticipant,
   PartyReadyRoomProjection,
@@ -9,7 +10,6 @@ import {
   captureReadyRoomSyncBaseline,
   EMPTY_READY_ROOM_CACHE,
   mergeReadyRoomProjection,
-  mergeReadyRoomProjections,
   selectOwnedReadyRoom,
   selectReadyRoomForCharacter,
   selectReadyRoomParticipantForCharacter,
@@ -17,30 +17,19 @@ import {
 } from "@/features/party-finder/ready-room-cache";
 
 const participantIdentity = {
-  accountId: "participant-account",
+  accountId: "account-participant-1",
   characterId: "participant-character",
 };
 
-function createParticipant(
+const createParticipant = (
   overrides: Partial<PartyReadyRoomParticipant> = {},
-): PartyReadyRoomParticipant {
-  return {
-    participantId: "participant-1",
-    discordId: "participant",
-    character: {
-      accountId: participantIdentity.accountId,
-      characterId: participantIdentity.characterId,
-      icon: "participant.gif",
-      lvl: 190,
-      nick: "Participant",
-      prof: "m",
-    },
-    partyPresence: "OUTSIDE",
-    createdAt: "2026-07-13T10:01:00.000Z",
-    updatedAt: "2026-07-13T10:01:00.000Z",
-    ...overrides,
-  };
-}
+): PartyReadyRoomParticipant => ({
+  ...createReadyRoomParticipant(
+    "participant-1",
+    participantIdentity.characterId,
+  ),
+  ...overrides,
+});
 
 function createProjection(
   revision: number,
@@ -116,10 +105,10 @@ describe("Ready Room cache", () => {
     };
 
     const cache = mergeReadyRoomProjection(
-      mergeReadyRoomProjections(EMPTY_READY_ROOM_CACHE, [
-        participantProjection,
-        organizerProjection,
-      ]),
+      [participantProjection, organizerProjection].reduce(
+        mergeReadyRoomProjection,
+        EMPTY_READY_ROOM_CACHE,
+      ),
       participantProjection,
     );
 
@@ -138,10 +127,10 @@ describe("Ready Room cache", () => {
       notificationId: "room-2",
     };
 
-    const cache = mergeReadyRoomProjections(EMPTY_READY_ROOM_CACHE, [
-      ownedReadyRoom,
-      participantReadyRoom,
-    ]);
+    const cache = [ownedReadyRoom, participantReadyRoom].reduce(
+      mergeReadyRoomProjection,
+      EMPTY_READY_ROOM_CACHE,
+    );
 
     expect(
       selectReadyRoomForCharacter(cache, participantIdentity)?.notificationId,

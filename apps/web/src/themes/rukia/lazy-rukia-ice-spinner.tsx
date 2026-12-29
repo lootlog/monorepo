@@ -1,5 +1,5 @@
 import { lazy, Suspense } from "react";
-import { cn } from "cn";
+import { SpinnerFallback } from "../spinner-fallback";
 
 const RukiaIceSpinner = lazy(() =>
   import("./rukia-ice-spinner").then((module) => ({
@@ -9,14 +9,7 @@ const RukiaIceSpinner = lazy(() =>
 
 export const LazyRukiaIceSpinner = ({ className }: { className?: string }) => {
   return (
-    <Suspense
-      fallback=<div
-        className={cn(
-          "size-14 animate-spin rounded-full border-2 border-current border-t-transparent",
-          className,
-        )}
-      />
-    >
+    <Suspense fallback={<SpinnerFallback className={className} />}>
       <RukiaIceSpinner className={className} />
     </Suspense>
   );

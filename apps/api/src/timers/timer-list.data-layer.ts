@@ -1,3 +1,4 @@
+import { withTimerActors } from "#src/timers/timer-query";
 import { heroTimerCondition, selectTimersWithActors } from "./timer-query.js";
 import { selectAccessibleGuildRoles } from "#src/members/member-access-query";
 import {
@@ -103,15 +104,7 @@ const readVisibleTimers = (
     return yield* selectTimersWithActors(database)
       .where(and(scope, visibility))
       .orderBy(desc(timerTable.maxSpawnTime))
-      .pipe(
-        Effect.map((rows) =>
-          rows.map(({ timer, member, actorCharacter }) => ({
-            ...timer,
-            member,
-            actorCharacter,
-          })),
-        ),
-      );
+      .pipe(Effect.map((rows) => rows.map(withTimerActors)));
   });
 
 export const makeGuildTimerList = (
@@ -198,11 +191,7 @@ export const makeGuildHeroTimerList = (
       .orderBy(desc(timerTable.maxSpawnTime));
 
     return rows
-      .map(({ timer, member, actorCharacter }) => ({
-        ...timer,
-        member,
-        actorCharacter,
-      }))
+      .map(withTimerActors)
       .filter((timer) => canViewTimer(access, timer))
       .map(mapTimerResponse);
   });

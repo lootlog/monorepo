@@ -48,6 +48,23 @@ export type ItemUpgrade = {
 
 export const NO_UPGRADE: ItemUpgrade = { level: 0 };
 
+export const withUpgradeLevel = (
+  upgrade: ItemUpgrade,
+  level: UpgradeLevel,
+): ItemUpgrade => ({
+  ...upgrade,
+  level,
+  bonus: level === MAX_UPGRADE_LEVEL ? upgrade.bonus : undefined,
+});
+
+export const withUpgradeBonus = (
+  upgrade: ItemUpgrade,
+  bonus: UpgradeBonusKey | undefined,
+): ItemUpgrade =>
+  bonus
+    ? { ...upgrade, level: MAX_UPGRADE_LEVEL, bonus }
+    : { ...upgrade, bonus: undefined };
+
 export const MAX_UPGRADE_LEVEL = 5;
 
 export const itemStatUpgradeLevel = (stat: string) =>

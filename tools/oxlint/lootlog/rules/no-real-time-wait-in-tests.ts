@@ -101,8 +101,7 @@ export const noRealTimeWaitInTestsRule = defineRule({
 
       return (
         expression?.type === "Identifier" &&
-        TIMER_FUNCTIONS.has(expression.name) &&
-        !timerPromiseLocals.has(expression.name)
+        TIMER_FUNCTIONS.has(expression.name)
       );
     };
 

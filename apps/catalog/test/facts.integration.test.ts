@@ -1,64 +1,27 @@
-import { afterAll, beforeAll, beforeEach, expect, test } from "bun:test";
-import { makePostgresLayer } from "@lootlog/database";
-import {
-  PostgreSqlContainer,
-  type StartedPostgreSqlContainer,
-} from "@testcontainers/postgresql";
-import { Effect, Layer, ManagedRuntime, Redacted } from "effect";
-import pg from "pg";
+import { beforeEach, expect, test } from "bun:test";
+import { Effect } from "effect";
 import type { ObservedGameFact } from "@lootlog/game-facts/facts";
+import { setupCatalogDatabase } from "./catalog-database.fixture.js";
 import { CatalogDatabase } from "#src/database/database";
-import { migrateCatalogDatabase } from "#src/database/migrate";
 import { type FactsModule, makeFactsModule } from "#src/facts/facts.service";
 import type { CatalogFactSubmissionRequest } from "#src/http-api/contracts/facts/schemas";
 import type { CatalogCaller } from "#src/shared/catalog-caller";
 
-let postgres: StartedPostgreSqlContainer;
-
-let pool: pg.Pool;
-
-let runtime: ManagedRuntime.ManagedRuntime<CatalogDatabase, unknown>;
+const catalog = setupCatalogDatabase();
 
 const moderator: CatalogCaller = {
   userId: "moderator",
   roles: ["wiki-moderator"],
 };
 
-beforeAll(async () => {
-  postgres = await new PostgreSqlContainer("postgres:18.7-alpine")
-    .withDatabase("catalog")
-    .withUsername("lootlog")
-    .withPassword("lootlog")
-    .withStartupTimeout(60_000)
-    .start();
-  pool = new pg.Pool({ connectionString: postgres.getConnectionUri() });
-
-  const postgresLayer = makePostgresLayer({
-    url: Redacted.make(postgres.getConnectionUri()),
-  });
-
-  await Effect.runPromise(
-    migrateCatalogDatabase.pipe(Effect.provide(postgresLayer)),
-  );
-  runtime = ManagedRuntime.make(
-    CatalogDatabase.layer.pipe(Layer.provide(postgresLayer)),
-  );
-}, 90_000);
-
-afterAll(async () => {
-  await runtime?.dispose();
-  await pool?.end();
-  await postgres?.stop();
-});
-
 beforeEach(async () => {
-  await pool.query(
+  await catalog.pool.query(
     `TRUNCATE "CatalogFactObservation", "CatalogFact", "CatalogFactSubmission"`,
   );
 });
 
 const facts = <A>(run: (module: FactsModule) => Effect.Effect<A, unknown>) =>
-  runtime.runPromise(
+  catalog.runtime.runPromise(
     Effect.gen(function* () {
       return yield* run(makeFactsModule(yield* CatalogDatabase));
     }),
@@ -154,7 +117,7 @@ test("a recording is saved once and later recordings replace only what they obse
       ?.status,
   ).toBe("OLDER");
 
-  const { rows } = await pool.query<{ observations: string }>(
+  const { rows } = await catalog.pool.query<{ observations: string }>(
     `SELECT count(*) AS observations FROM "CatalogFactObservation"`,
   );
 

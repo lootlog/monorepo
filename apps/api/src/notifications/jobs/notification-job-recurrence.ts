@@ -1,28 +1,21 @@
+import { finalStatuses } from "./notification-job-operations.js";
 import { MARGONEM_TIME_ZONE } from "@lootlog/datetime";
 import { scheduleNotificationOccurrence } from "./notification-scheduled-occurrence.js";
 import { Clock, Effect } from "effect";
 import type { NotificationRuleWithTargets } from "#src/notifications/jobs/notification-job.repository";
 import type { NotificationJobScheduler } from "#src/notifications/jobs/notification-job-scheduler";
 import {
-  NotificationJobStatus,
+  type NotificationJobStatus,
   NotificationOwnerType,
   NotificationScheduleIntervalType,
 } from "@lootlog/schema/notifications";
 import { calculateNextOccurrenceInTimeZone } from "#src/notifications/rules/notification-schedule-time";
 import type { JsonValue } from "#src/database/json";
 
-export type NotificationRecurringRule = NotificationRuleWithTargets;
-
-const finalStatuses: readonly NotificationJobStatus[] = [
-  NotificationJobStatus.SENT,
-  NotificationJobStatus.FAILED,
-  NotificationJobStatus.CANCELED,
-];
-
 export interface NotificationRecurrenceStore {
   readonly findRule: (
     ruleId: number,
-  ) => Effect.Effect<NotificationRecurringRule | null, unknown, never>;
+  ) => Effect.Effect<NotificationRuleWithTargets | null, unknown, never>;
   readonly cycleStatuses: (
     ruleId: number,
     scheduledFor: Date,
@@ -40,8 +33,8 @@ export interface NotificationRecurrenceStore {
 
 export interface NotificationRecurrenceContent {
   readonly scheduledMessage: (options: {
-    readonly notificationRule: NotificationRecurringRule;
-    readonly target: NotificationRecurringRule["targets"][number]["target"];
+    readonly notificationRule: NotificationRuleWithTargets;
+    readonly target: NotificationRuleWithTargets["targets"][number]["target"];
     readonly scheduledFor: Date;
   }) => JsonValue;
 }

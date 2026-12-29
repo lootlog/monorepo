@@ -1,3 +1,4 @@
+import { WHITE } from "./composite";
 import { smoothstep, rgba, TAU, type Rgb } from "./math";
 import {
   pixelEllipse,
@@ -12,8 +13,6 @@ import type { AuraSilhouette } from "./silhouette";
 import { wash, washAround, type MapScene } from "./sky";
 import { tintedSilhouette } from "./summon";
 import { hasGraphicsAcceleration } from "../map-aura-mode";
-
-const WHITE: Rgb = [255, 255, 255];
 
 const BRASS_LIGHT: Rgb = [255, 226, 150];
 

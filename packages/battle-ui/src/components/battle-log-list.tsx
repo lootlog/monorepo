@@ -15,6 +15,7 @@ import {
 } from "@lootlog/ui/hooks/use-page-scroll";
 import { BattleEventEntry } from "./battle-event-entry";
 import { BattleHeader } from "./battle-header";
+import { createWarriorLookup } from "../lib/warrior-lookup";
 import type {
   BattleWarrior as Warrior,
   RawBattleParsedEvent,
@@ -92,9 +93,7 @@ export const BattleLogList: FC<BattleLogListProps> = ({
     },
   });
 
-  const warriorsMap = new Map(
-    warriors.map((warrior) => [warrior.originalId, warrior]),
-  );
+  const findWarrior = createWarriorLookup(warriors);
 
   const searchMatchedTurnsSet = new Set(searchMatchedTurns);
 
@@ -263,16 +262,8 @@ export const BattleLogList: FC<BattleLogListProps> = ({
               onFocus={() => setFocusedIndex(item.index)}
               onBlur={() => setFocusedIndex(null)}
               event={event}
-              attacker={
-                event.attackerId === null || event.attackerId === undefined
-                  ? undefined
-                  : warriorsMap.get(event.attackerId)
-              }
-              defender={
-                event.defenderId === null || event.defenderId === undefined
-                  ? undefined
-                  : warriorsMap.get(event.defenderId)
-              }
+              attacker={findWarrior(event.attackerId)}
+              defender={findWarrior(event.defenderId)}
               eventIndex={item.index}
               turn={turn}
               selected={selectedTurn === turn}

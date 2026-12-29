@@ -11,10 +11,6 @@ type AudioPlaybackPoolOptions = {
   maxCachedAudio?: number;
 };
 
-type CachedAudio = {
-  audio: HTMLAudioElement;
-};
-
 const resetPlaybackPosition = (audio: HTMLAudioElement) => {
   try {
     audio.currentTime = 0;
@@ -37,17 +33,17 @@ export const createAudioPlaybackPool = (
     options.maxCachedAudio ?? DEFAULT_MAX_CACHED_AUDIO,
   );
 
-  const audioByUrl = new Map<string, CachedAudio>();
+  const audioByUrl = new Map<string, HTMLAudioElement>();
   const activeAudioByUrl = new Map<string, HTMLAudioElement>();
 
-  const removeCachedAudio = (url: string, cachedAudio: CachedAudio) => {
+  const removeCachedAudio = (url: string, cachedAudio: HTMLAudioElement) => {
     audioByUrl.delete(url);
 
-    if (activeAudioByUrl.get(url) === cachedAudio.audio) {
+    if (activeAudioByUrl.get(url) === cachedAudio) {
       activeAudioByUrl.delete(url);
     }
 
-    releaseAudio(cachedAudio.audio);
+    releaseAudio(cachedAudio);
   };
 
   const enforceCacheLimit = () => {
@@ -66,13 +62,13 @@ export const createAudioPlaybackPool = (
       audioByUrl.delete(url);
       audioByUrl.set(url, cachedAudio);
 
-      return cachedAudio.audio;
+      return cachedAudio;
     }
 
     const audio = new Audio(url);
     audio.preload = "auto";
     audio.load();
-    audioByUrl.set(url, { audio });
+    audioByUrl.set(url, audio);
     enforceCacheLimit();
 
     return audio;
@@ -117,7 +113,7 @@ export const createAudioPlaybackPool = (
 
   const dispose = () => {
     for (const cachedAudio of audioByUrl.values()) {
-      releaseAudio(cachedAudio.audio);
+      releaseAudio(cachedAudio);
     }
 
     audioByUrl.clear();

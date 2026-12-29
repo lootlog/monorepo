@@ -1,3 +1,4 @@
+import { rgbToHex } from "@lootlog/domain/color";
 import { useSyncExternalStore } from "react";
 import {
   CUSTOM_THEME_TOKEN_KEYS,
@@ -14,10 +15,7 @@ const toHex = (context: CanvasRenderingContext2D, color: string) => {
 
   const [red = 0, green = 0, blue = 0] = context.getImageData(0, 0, 1, 1).data;
 
-  return `#${[red, green, blue]
-    .map((channel) => channel.toString(16).padStart(2, "0"))
-    .join("")
-    .toUpperCase()}`;
+  return rgbToHex([red, green, blue]);
 };
 
 const readRootColors = (root: HTMLElement): RootColors => {

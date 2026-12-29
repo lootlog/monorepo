@@ -40,7 +40,6 @@ export const WarningWindow: FC<WarningWindowProps> = ({
       id={id}
       title={title}
       onClose={onClose}
-      variant="small"
       resizable={false}
       minWidth={size.width}
       minHeight={size.height}

@@ -1,3 +1,7 @@
+import {
+  type NotificationQueue,
+  recreateCanceledNotificationJob,
+} from "#src/notifications/jobs/notification-job-scheduler";
 import { RESERVATION_REMINDER_RULE_NAME } from "#src/notifications/rules/reservation-reminder";
 import { and, desc, eq, inArray } from "drizzle-orm";
 import { Clock, Effect } from "effect";
@@ -11,7 +15,6 @@ import {
 import { NotificationJobKind } from "@lootlog/schema/notifications";
 import { formatDiscordRelativeTimestamp } from "#src/notifications/content/discord-timestamp";
 import { InvalidEntityError } from "@lootlog/protocol/http/errors";
-import type { NotificationQueue } from "#src/notifications/jobs/notification-job-scheduler";
 
 export interface ReservationReminderPorts {
   readonly enqueueNotification: NotificationQueue["add"];
@@ -257,22 +260,10 @@ export const scheduleReminder = (
         .limit(1);
 
       if (existing?.status === "CANCELED") {
-        job = yield* database.transaction((transaction) =>
-          Effect.gen(function* () {
-            yield* transaction
-              .update(notificationJobTable)
-              .set({
-                idempotencyKey: `${idempotencyKey}:canceled:${crypto.randomUUID()}`,
-              })
-              .where(eq(notificationJobTable.id, existing.id));
-
-            const created = yield* transaction
-              .insert(notificationJobTable)
-              .values(values)
-              .returning();
-
-            return created[0] ?? null;
-          }),
+        job = yield* recreateCanceledNotificationJob(
+          database,
+          existing.id,
+          values,
         );
       }
     }

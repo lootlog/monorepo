@@ -10,14 +10,10 @@ const encodeCursor = (index: number): string =>
 const decodeCursor = (cursor: string | undefined): number => {
   if (!cursor) return 0;
 
-  try {
-    const decodedCursor = Buffer.from(cursor, "base64").toString("utf-8");
-    const cursorIndex = Number.parseInt(decodedCursor, 10);
+  const decodedCursor = Buffer.from(cursor, "base64").toString("utf-8");
+  const cursorIndex = Number.parseInt(decodedCursor, 10);
 
-    return Number.isNaN(cursorIndex) || cursorIndex < 0 ? 0 : cursorIndex;
-  } catch {
-    return 0;
-  }
+  return Number.isNaN(cursorIndex) || cursorIndex < 0 ? 0 : cursorIndex;
 };
 
 export const battleAnalyticsPaging = {

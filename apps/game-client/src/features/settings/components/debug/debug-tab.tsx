@@ -129,11 +129,9 @@ export const DebugTab: FC = () => {
   const loadTemplate = (templateKey: keyof typeof DEBUG_EVENT_TEMPLATES) => {
     const template = DEBUG_EVENT_TEMPLATES[templateKey];
 
-    if (template) {
-      setSelectedTemplate(templateKey);
-      setRawJson(JSON.stringify(template.event, null, 2));
-      setJsonError(null);
-    }
+    setSelectedTemplate(templateKey);
+    setRawJson(JSON.stringify(template.event, null, 2));
+    setJsonError(null);
   };
 
   const runLabel = t("settings.debug.run");

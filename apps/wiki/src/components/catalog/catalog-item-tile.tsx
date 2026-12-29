@@ -1,9 +1,8 @@
 import { Link } from "@tanstack/react-router";
 import type { CatalogItemDto } from "@lootlog/client/catalog";
 import { ItemTile } from "@lootlog/ui/components/item-tile";
-import { resolveItemRarity } from "@lootlog/domain/item-rarity";
 import { itemPageLink } from "@/lib/catalog-links";
-import { ITEM_TILE_LABELS } from "@/lib/item-options";
+import { ITEM_TILE_LABELS, itemTileItem } from "@/lib/item-options";
 import {
   type ItemUpgrade,
   NO_UPGRADE,
@@ -21,13 +20,7 @@ export function CatalogItemTile({
 }: CatalogItemTileProps) {
   return (
     <ItemTile
-      item={{
-        icon: item.icon,
-        name: item.name,
-        rarity: resolveItemRarity(item.rarity),
-        stat: upgradeItemStat(item, upgrade),
-        type: item.type,
-      }}
+      item={itemTileItem(item, upgradeItemStat(item, upgrade))}
       labels={ITEM_TILE_LABELS}
       render={
         <Link

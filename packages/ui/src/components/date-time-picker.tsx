@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { format, type Locale } from "date-fns";
+import { format } from "date-fns";
 import { pl } from "date-fns/locale";
 import { CalendarIcon, X } from "lucide-react";
 import { cn } from "cn";
@@ -26,7 +26,6 @@ export interface DateTimePickerProps extends Pick<
   className?: string;
   size?: "default" | "lg";
   disabled?: Matcher | Matcher[];
-  locale?: Locale;
   min?: Date;
   max?: Date;
   minuteStep?: number;
@@ -70,7 +69,6 @@ export function DateTimePicker({
   className,
   size,
   disabled,
-  locale = pl,
   min,
   max,
   minuteStep = 1,
@@ -154,7 +152,7 @@ export function DateTimePicker({
         >
           <CalendarIcon data-icon="inline-start" />
           <span className="truncate">
-            {value ? format(value, "PPP HH:mm", { locale }) : placeholder}
+            {value ? format(value, "PPP HH:mm", { locale: pl }) : placeholder}
           </span>
         </PopoverTrigger>
         <PopoverContent
@@ -167,7 +165,7 @@ export function DateTimePicker({
             onSelect={handleDateSelect}
             autoFocus
             disabled={disabledDays}
-            locale={locale}
+            locale={pl}
           />
           <div className="flex flex-col gap-2 border-t p-3">
             <Label htmlFor={timeId} className="text-xs text-muted-foreground">

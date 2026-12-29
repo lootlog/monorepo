@@ -4,7 +4,6 @@ import { getPingPresentation } from "./ping-presentation";
 export type BattlePingMark = {
   entryId: number;
   forMe: boolean;
-  senderName: string;
   type: BattlePingType;
   expiresAt: number;
 };
@@ -35,12 +34,6 @@ type BattlePingSnapshot = {
 
 type TimerHandle = ReturnType<typeof globalThis.setTimeout>;
 
-type StoreDependencies = {
-  clearTimer: (timer: TimerHandle) => void;
-  now: () => number;
-  setTimer: (callback: () => void, delayMs: number) => TimerHandle;
-};
-
 const EMPTY_SNAPSHOT: BattlePingSnapshot = {
   marks: new Map(),
   target: null,
@@ -51,22 +44,11 @@ const EMPTY_SNAPSHOT: BattlePingSnapshot = {
 
 const HISTORY_LIMIT = 20;
 
-const defaultDependencies: StoreDependencies = {
-  clearTimer: (timer) => globalThis.clearTimeout(timer),
-  now: () => performance.now(),
-  setTimer: (callback, delayMs) => globalThis.setTimeout(callback, delayMs),
-};
-
 class BattlePingStore {
-  private readonly dependencies: StoreDependencies;
   private readonly listeners = new Set<() => void>();
   private snapshot = EMPTY_SNAPSHOT;
   private expiryTimer: TimerHandle | null = null;
   private nextEntryId = 1;
-
-  constructor(dependencies: Partial<StoreDependencies> = {}) {
-    this.dependencies = { ...defaultDependencies, ...dependencies };
-  }
 
   apply(input: {
     forMe: boolean;
@@ -74,7 +56,7 @@ class BattlePingStore {
     type: BattlePingType;
     warriorId: number;
   }): number {
-    const now = this.dependencies.now();
+    const now = performance.now();
     const entryId = this.nextEntryId++;
 
     const history = [
@@ -106,7 +88,6 @@ class BattlePingStore {
       entryId,
       expiresAt: now + getPingPresentation(input.type).durationMs,
       forMe: input.forMe,
-      senderName: input.senderName,
       type: input.type,
     });
     this.setSnapshot({ ...this.snapshot, fightPinged: true, history, marks });
@@ -184,7 +165,7 @@ class BattlePingStore {
   };
 
   private pruneExpired(): void {
-    const now = this.dependencies.now();
+    const now = performance.now();
     const marks = new Map(this.snapshot.marks);
 
     for (const [warriorId, mark] of marks) {
@@ -204,7 +185,7 @@ class BattlePingStore {
 
   private scheduleExpiry(): void {
     if (this.expiryTimer) {
-      this.dependencies.clearTimer(this.expiryTimer);
+      clearTimeout(this.expiryTimer);
       this.expiryTimer = null;
     }
 
@@ -216,12 +197,12 @@ class BattlePingStore {
       ...[...this.snapshot.marks.values()].map((mark) => mark.expiresAt),
     );
 
-    this.expiryTimer = this.dependencies.setTimer(
+    this.expiryTimer = setTimeout(
       () => {
         this.expiryTimer = null;
         this.pruneExpired();
       },
-      Math.max(0, nextExpiry - this.dependencies.now()),
+      Math.max(0, nextExpiry - performance.now()),
     );
   }
 

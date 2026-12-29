@@ -1,3 +1,4 @@
+import { useRenderedSize } from "@/hooks/ui/use-rendered-size";
 import { cn } from "cn";
 import {
   GripVertical,
@@ -5,7 +6,7 @@ import {
   MessagesSquare,
   Timer,
 } from "lucide-react";
-import { useLayoutEffect, useRef, useState } from "react";
+import { useRef } from "react";
 import { getFixedT } from "@/i18n/translation";
 import { Button } from "@/components/ui/button";
 import { useAccountOwnedReadyRoom } from "@/features/party-finder/hooks/use-ready-rooms";
@@ -48,33 +49,7 @@ export const MobileQuickAccessPill = () => {
 
   const pillRef = useRef<HTMLDivElement>(null);
 
-  const [renderedSize, setRenderedSize] =
-    useState<WindowSize>(DEFAULT_PILL_SIZE);
-
-  // oxlint-disable-next-line lootlog/no-unreasoned-state-sync -- tracks the pill element's rendered size via ResizeObserver to keep viewport clamping accurate
-  useLayoutEffect(() => {
-    const element = pillRef.current;
-
-    if (!element) return;
-
-    const observer = new ResizeObserver((entries) => {
-      const entry = entries.at(-1);
-
-      if (!entry) return;
-      const width = Math.round(entry.contentRect.width);
-      const height = Math.round(entry.contentRect.height);
-
-      setRenderedSize((current) =>
-        current.width === width && current.height === height
-          ? current
-          : { width, height },
-      );
-    });
-
-    observer.observe(element);
-
-    return () => observer.disconnect();
-  }, [activePanel]);
+  const renderedSize = useRenderedSize(pillRef, DEFAULT_PILL_SIZE, activePanel);
 
   const defaultPosition = {
     x: Math.max(EDGE_MARGIN, viewport.width - renderedSize.width - EDGE_MARGIN),

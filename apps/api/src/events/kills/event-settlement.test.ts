@@ -73,7 +73,7 @@ function services(db: Parameters<typeof makeEventKillStore>[0]) {
     Effect.void,
     cache,
     points,
-    makeEventKillPoints(points),
+    makeEventKillPoints(),
     {
       closeAllGapsForHero: () => Effect.void,
       openUnassignedGap: () => Effect.succeed(true),
@@ -103,13 +103,7 @@ it.each(["ASSIGNED", "ON_MAP", "ONLINE_ON_WORLD"] as const)(
 
           const [event] = yield* db
             .insert(eventTable)
-            .values({
-              id: "e",
-              guildId: "guild-1",
-              world: "Aldous",
-              name: "Event",
-              updatedAt: at(0),
-            })
+            .values(settledEvent)
             .returning();
 
           const [hero] = yield* db
@@ -326,6 +320,14 @@ it.each(["ASSIGNED", "ON_MAP", "ONLINE_ON_WORLD"] as const)(
   },
 );
 
+const settledEvent = {
+  id: "e",
+  guildId: "guild-1",
+  world: "Aldous",
+  name: "Event",
+  updatedAt: at(0),
+};
+
 it("settles eligible active time once through maximum, replays compact evidence after cleanup and scopes ranking by effective end", async () => {
   const { database: db, run, dispose } = await createDatabaseBoundary();
 
@@ -344,13 +346,7 @@ it("settles eligible active time once through maximum, replays compact evidence 
 
         const [event] = yield* db
           .insert(eventTable)
-          .values({
-            id: "e",
-            guildId: "guild-1",
-            world: "Aldous",
-            name: "Event",
-            updatedAt: at(0),
-          })
+          .values(settledEvent)
           .returning();
 
         const [hero] = yield* db
@@ -839,13 +835,7 @@ it("commits review and replacement together, deduplicates replay and resolves th
 
         const [event] = yield* db
           .insert(eventTable)
-          .values({
-            id: "e",
-            guildId: "guild-1",
-            world: "Aldous",
-            name: "Event",
-            updatedAt: at(0),
-          })
+          .values(settledEvent)
           .returning();
 
         const [hero] = yield* db
@@ -1031,13 +1021,7 @@ it("commits manual scoring, shared timer edits and replacement together, publish
       Effect.gen(function* () {
         yield* db.insert(guildTable).values(createGuildFixture());
         yield* db.insert(memberTable).values(createMemberFixture());
-        yield* db.insert(eventTable).values({
-          id: "e",
-          guildId: guild.id,
-          world: "Aldous",
-          name: "Event",
-          updatedAt: at(0),
-        });
+        yield* db.insert(eventTable).values(settledEvent);
         yield* db
           .insert(eventHeroNpcTable)
           .values({ id: "t", eventId: "e", npcId: 7, npcName: "Hero" });
@@ -1366,13 +1350,7 @@ it("backs off a persistent Activity outage and retains unverified attendance whe
         yield* db
           .insert(memberTable)
           .values(createMemberFixture({ globalUserId: "account" }));
-        yield* db.insert(eventTable).values({
-          id: "e",
-          guildId: "guild-1",
-          world: "Aldous",
-          name: "Event",
-          updatedAt: at(0),
-        });
+        yield* db.insert(eventTable).values(settledEvent);
         yield* db
           .insert(eventHeroNpcTable)
           .values({ id: "t", eventId: "e", npcName: "Hero" });

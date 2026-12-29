@@ -1,4 +1,3 @@
-import { MARGONEM_TIME_ZONE } from "@lootlog/datetime";
 import { EmptyState } from "@lootlog/ui/components/empty-state";
 import type { EventScoringRules } from "@lootlog/domain/scoring";
 import type { TFunction } from "i18next";
@@ -19,15 +18,7 @@ export const ScoringRulesOverview = ({
   highlightedRuleIds = EMPTY_RULE_IDS,
   t,
 }: ScoringRulesOverviewProps) => {
-  const rules = scoringRules?.rules ?? [];
-  const hardCapPoints = scoringRules?.hardCapPoints ?? 2;
-
-  const minTrackingPercentForBonuses =
-    scoringRules?.minTrackingPercentForBonuses ?? 50;
-
-  const timezone = scoringRules?.timezone ?? MARGONEM_TIME_ZONE;
-
-  if (rules.length === 0) {
+  if (!scoringRules?.rules.length) {
     return (
       <EmptyState
         compact
@@ -37,6 +28,9 @@ export const ScoringRulesOverview = ({
       />
     );
   }
+
+  const { rules, hardCapPoints, minTrackingPercentForBonuses, timezone } =
+    scoringRules;
 
   const baseRules = rules.filter((rule) => rule.action.type !== "ADD_BONUS");
   const bonusRules = rules.filter((rule) => rule.action.type === "ADD_BONUS");

@@ -20,41 +20,6 @@ import { getCharacterFilterKey } from "@/lib/character-filter-scope";
 import { NpcType } from "@/api/npcs.api";
 import { TIMERS_STORAGE_KEY, useTimersStore } from "./timers.store";
 
-const resetTimersStore = () => {
-  useTimersStore.setState({
-    updatedAt: undefined,
-    hiddenTimers: {},
-    pinnedTimers: {},
-    alwaysVisibleExpiredTimers: {},
-    timersColors: {},
-    customColors: {},
-    defaultColorNames: {},
-    overriddenDefaultColors: {},
-    hiddenDefaultColors: [],
-    customLists: {},
-    timersFilters: {},
-    timerFiltersEnabled: false,
-    colorFiltersEnabled: false,
-    timerFiltersSearchText: "",
-    timersSortOrder: "asc",
-    generalConfig: {
-      removeTimerAfterMs: 30000,
-      timersGrouping: false,
-      timersUnderBag: false,
-      countdownMode: "max",
-      compactView: false,
-    },
-    displayConfig: {
-      legacyAppearance: false,
-      showType: true,
-      showLevel: false,
-      fontSize: 11,
-      minColumnWidth: 140,
-      singleTimerDisplayMode: "row",
-    },
-  });
-};
-
 afterEach(() => {
   vi.useRealTimers();
 });
@@ -73,7 +38,7 @@ describe("timers.store", () => {
     });
     vi.useFakeTimers();
     window.localStorage.removeItem(TIMERS_STORAGE_KEY);
-    resetTimersStore();
+    useTimersStore.setState(useTimersStore.getInitialState(), true);
   });
 
   it("defaults old stored appearance to modern even after legacy was enabled", async () => {

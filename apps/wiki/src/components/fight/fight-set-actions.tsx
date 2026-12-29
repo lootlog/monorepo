@@ -20,11 +20,7 @@ export function FightSetActions({
 
   return (
     <>
-      <SavedSetsButton
-        compact={compact}
-        variant="ghost"
-        className={className}
-      />
+      <SavedSetsButton compact={compact} className={className} />
       <MargonemImportButton
         action="load"
         compact={compact}

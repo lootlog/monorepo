@@ -1,12 +1,7 @@
 import { MessageChannel } from "node:worker_threads";
 import "@testing-library/jest-dom/vitest";
-import { cleanup } from "@testing-library/react";
 import { cleanStores } from "nanostores";
 import { afterAll, afterEach, vi } from "vitest";
-
-afterEach(() => {
-  cleanup();
-});
 
 afterAll(async () => {
   const { authClient } = await import("@/lib/auth-client");

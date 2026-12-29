@@ -80,7 +80,7 @@ export const TimersFilters: FC<TimersFiltersProps> = ({
           size="sm"
           variant="borderless"
           placeholder={t("filters.searchPlaceholder")}
-          value={timerFiltersSearchText ?? ""}
+          value={timerFiltersSearchText}
           onChange={(event) => setTimerFiltersSearchText(event.target.value)}
           onClear={() => setTimerFiltersSearchText("")}
           clearLabel={tCommon("actions.clearSearch")}

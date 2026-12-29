@@ -10,15 +10,6 @@ import {
 describe("BattleProcessor", () => {
   describe("processBattle", () => {
     it("names no winner for a group battle closed before it ended", () => {
-      const warrior = (originalId: number, team: number) => ({
-        originalId,
-        name: `Warrior${originalId}`,
-        lvl: 50,
-        prof: "w",
-        icon: "icon",
-        team,
-      });
-
       const battleData: BattlePayload = {
         accountId: "test-account",
         characterId: "101",
@@ -28,10 +19,10 @@ describe("BattleProcessor", () => {
             ev: 1000,
             f: {
               w: {
-                "101": warrior(101, 1),
-                "102": warrior(102, 1),
-                "201": warrior(201, 2),
-                "202": warrior(202, 2),
+                "101": duelist(101, "Warrior101", 1),
+                "102": duelist(102, "Warrior102", 1),
+                "201": duelist(201, "Warrior201", 2),
+                "202": duelist(202, "Warrior202", 2),
               },
               m: ["201=100;101=0;+dmg=900;-dmg=900"],
             },
@@ -106,22 +97,8 @@ describe("BattleProcessor", () => {
             ev: 1000,
             f: {
               w: {
-                "1": {
-                  originalId: 101,
-                  name: "Warrior1",
-                  lvl: 50,
-                  prof: "w",
-                  icon: "icon1",
-                  team: 1,
-                },
-                "2": {
-                  originalId: 102,
-                  name: "Warrior2",
-                  lvl: 45,
-                  prof: "p",
-                  icon: "icon2",
-                  team: 2,
-                },
+                "1": duelist(101, "Warrior1", 1),
+                "2": duelist(102, "Warrior2", 2),
               },
               m: [
                 "1=100;2=100;step",
@@ -187,22 +164,8 @@ describe("BattleProcessor", () => {
             },
             f: {
               w: {
-                "1": {
-                  originalId: 1,
-                  name: "Warrior1",
-                  lvl: 50,
-                  prof: "w",
-                  icon: "icon1",
-                  team: 1,
-                },
-                "2": {
-                  originalId: 2,
-                  name: "Warrior2",
-                  lvl: 45,
-                  prof: "p",
-                  icon: "icon2",
-                  team: 2,
-                },
+                "1": duelist(1, "Warrior1", 1),
+                "2": duelist(2, "Warrior2", 2),
               },
               m: ["1=100;2=0;winner=Warrior1;loser=Warrior2"],
             },
@@ -238,22 +201,8 @@ describe("BattleProcessor", () => {
             ev: 1000,
             f: {
               w: {
-                "1": {
-                  originalId: 101,
-                  name: "Warrior1",
-                  lvl: 50,
-                  prof: "w",
-                  icon: "icon1",
-                  team: 1,
-                },
-                "2": {
-                  originalId: 102,
-                  name: "Warrior2",
-                  lvl: 45,
-                  prof: "p",
-                  icon: "icon2",
-                  team: 2,
-                },
+                "1": duelist(101, "Warrior1", 1),
+                "2": duelist(102, "Warrior2", 2),
               },
               m: ["1=100;2=90;+dmg=20755;-dmg=20754;-dmga=2137"],
             },
@@ -275,8 +224,6 @@ describe("BattleProcessor", () => {
       expect(warrior2?.auxiliaryDamageTaken).toBe(0);
       expect(warrior2?.flatDamageTaken).toBe(20754);
       expect(turn?.deltas.damage).toBe(22891);
-      expect(turn?.deltas.byWarrior["1"]?.damageDealt).toBe(22891);
-      expect(turn?.deltas.byWarrior["2"]?.damageTaken).toBe(22891);
     });
 
     it("should track critical hits and armor pierces", () => {
@@ -289,22 +236,8 @@ describe("BattleProcessor", () => {
             ev: 1000,
             f: {
               w: {
-                "1": {
-                  originalId: 101,
-                  name: "Warrior1",
-                  lvl: 50,
-                  prof: "w",
-                  icon: "icon1",
-                  team: 1,
-                },
-                "2": {
-                  originalId: 102,
-                  name: "Warrior2",
-                  lvl: 45,
-                  prof: "p",
-                  icon: "icon2",
-                  team: 2,
-                },
+                "1": duelist(101, "Warrior1", 1),
+                "2": duelist(102, "Warrior2", 2),
               },
               m: [
                 "1=100;2=100;+dmg=200;-dmg=200;+crit;+pierce",
@@ -332,22 +265,8 @@ describe("BattleProcessor", () => {
             ev: 1000,
             f: {
               w: {
-                "1": {
-                  originalId: 101,
-                  name: "Attacker",
-                  lvl: 50,
-                  prof: "w",
-                  icon: "icon1",
-                  team: 1,
-                },
-                "2": {
-                  originalId: 102,
-                  name: "Defender",
-                  lvl: 45,
-                  prof: "p",
-                  icon: "icon2",
-                  team: 2,
-                },
+                "1": duelist(101, "Attacker", 1),
+                "2": duelist(102, "Defender", 2),
               },
               m: [
                 "1=100;2=100;-evade",
@@ -380,22 +299,8 @@ describe("BattleProcessor", () => {
             ev: 1000,
             f: {
               w: {
-                "1": {
-                  originalId: 101,
-                  name: "Attacker",
-                  lvl: 50,
-                  prof: "w",
-                  icon: "icon1",
-                  team: 1,
-                },
-                "2": {
-                  originalId: 102,
-                  name: "Defender",
-                  lvl: 45,
-                  prof: "p",
-                  icon: "icon2",
-                  team: 2,
-                },
+                "1": duelist(101, "Attacker", 1),
+                "2": duelist(102, "Defender", 2),
               },
               m: ["1=100;2=100;-blok"],
             },
@@ -422,22 +327,8 @@ describe("BattleProcessor", () => {
             ev: 1000,
             f: {
               w: {
-                "1": {
-                  originalId: 101,
-                  name: "Mage",
-                  lvl: 50,
-                  prof: "m",
-                  icon: "icon1",
-                  team: 1,
-                },
-                "2": {
-                  originalId: 102,
-                  name: "Target",
-                  lvl: 45,
-                  prof: "w",
-                  icon: "icon2",
-                  team: 2,
-                },
+                "1": duelist(101, "Mage", 1),
+                "2": duelist(102, "Target", 2),
               },
               m: [
                 "1=100;2=100;tspell=42",
@@ -468,22 +359,8 @@ describe("BattleProcessor", () => {
             ev: 1000,
             f: {
               w: {
-                "1": {
-                  originalId: 101,
-                  name: "Coward",
-                  lvl: 50,
-                  prof: "w",
-                  icon: "icon1",
-                  team: 1,
-                },
-                "2": {
-                  originalId: 102,
-                  name: "Brave",
-                  lvl: 45,
-                  prof: "p",
-                  icon: "icon2",
-                  team: 2,
-                },
+                "1": duelist(101, "Coward", 1),
+                "2": duelist(102, "Brave", 2),
               },
               m: ["1=50;2=100;flee;loser=Coward;winner=Brave"],
             },

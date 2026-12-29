@@ -9,23 +9,19 @@ import {
   TooltipTrigger,
 } from "@lootlog/ui/components/tooltip";
 import { cn } from "cn";
-import type { ComponentProps, HTMLAttributes } from "react";
+import type { ComponentProps } from "react";
 import { useTranslation } from "react-i18next";
 
 type BattleDamageTagsProps = {
   badgeProps?: ComponentProps<typeof Badge>;
-  battleTableAction?: boolean;
   className?: string;
-  containerProps?: HTMLAttributes<HTMLDivElement>;
   opposingTeam: BattleDamageTagWarrior[];
   warrior: BattleDamageTagWarrior;
 };
 
 export function BattleDamageTags({
   badgeProps,
-  battleTableAction = false,
   className,
-  containerProps,
   opposingTeam,
   warrior,
 }: BattleDamageTagsProps) {
@@ -36,9 +32,6 @@ export function BattleDamageTags({
     return null;
   }
 
-  const { className: containerClassName, ...restContainerProps } =
-    containerProps ?? {};
-
   const {
     className: badgeClassName,
     tabIndex: badgeTabIndex,
@@ -46,15 +39,7 @@ export function BattleDamageTags({
   } = badgeProps ?? {};
 
   return (
-    <div
-      {...restContainerProps}
-      data-battle-table-action={battleTableAction ? "" : undefined}
-      className={cn(
-        "flex shrink-0 items-center gap-0.5",
-        containerClassName,
-        className,
-      )}
-    >
+    <div className={cn("flex shrink-0 items-center gap-0.5", className)}>
       {tags.map((tag) => {
         const Icon = tag.icon;
         const damageLabel = t(`battlePanel.list.damageTags.${tag.key}`);
@@ -69,7 +54,6 @@ export function BattleDamageTags({
               render={
                 <Badge
                   {...restBadgeProps}
-                  data-battle-table-action={battleTableAction ? "" : undefined}
                   tabIndex={badgeTabIndex ?? 0}
                   role="img"
                   aria-label={tagLabel}

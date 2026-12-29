@@ -1,7 +1,7 @@
 import { withAdapterSpan } from "@lootlog/instrumentation/operation";
 import { TaggedError as TaggedErrorClass } from "effect/Schema";
 import { verify as verifySignatureValue } from "node:crypto";
-import { Cause, Clock, Effect, Option, Schema, Context, Layer } from "effect";
+import { Clock, Effect, Option, Schema, Context, Layer } from "effect";
 import type { HttpClient as HttpClientValue } from "effect/http/HttpClient";
 import { makeInFlight } from "@lootlog/instrumentation/in-flight";
 import {
@@ -150,15 +150,13 @@ const makeSigningKeySource = (
   const fetchKey = Effect.fn("MargonemProofVerifier_fetchKey")(function* () {
     const now = yield* Clock.currentTimeMillis;
 
-    const response = yield* httpClient.get(signingKeyUrl).pipe(
-      Effect.timeout("10 seconds"),
-      Effect.mapError(
-        (error) =>
-          new MargonemSigningKeyFailure({
-            reason: Cause.isTimeoutError(error) ? "timeout" : "transport",
-          }),
-      ),
-    );
+    const response = yield* httpClient
+      .get(signingKeyUrl)
+      .pipe(
+        Effect.mapError(
+          () => new MargonemSigningKeyFailure({ reason: "transport" }),
+        ),
+      );
 
     if (response.status < 200 || response.status >= 300) {
       return yield* new MargonemSigningKeyFailure({

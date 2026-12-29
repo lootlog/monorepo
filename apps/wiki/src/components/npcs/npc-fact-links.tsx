@@ -1,9 +1,9 @@
 import { linkOptions } from "@tanstack/react-router";
 import { type CatalogNpcDto, useGetItems } from "@lootlog/client/catalog";
-import { itemEventSlug } from "@lootlog/domain/item-events";
 import { type FactGroup, FactLinks } from "@/components/article/fact-links";
 import { t } from "@/i18n/messages";
 import { npcDropsQuery } from "@/lib/catalog-page-queries";
+import { eventFactGroup } from "@/lib/event-links";
 import { itemEvents } from "@/lib/item-events";
 import { npcKindLabel, npcKindOf, npcKindSearch } from "@/lib/npc-types";
 import { EMPTY_NPCS_SEARCH } from "@/navigation/wiki-navigation";
@@ -51,18 +51,7 @@ export function NpcFactLinks({
             ]
           : [],
     },
-    {
-      id: "events",
-      label: t("item.events"),
-      links: events.map((event) => ({
-        id: event,
-        label: event,
-        link: linkOptions({
-          to: "/events/$eventSlug",
-          params: { eventSlug: itemEventSlug(event) },
-        }),
-      })),
-    },
+    eventFactGroup(events),
   ];
 
   return <FactLinks label={t("npc.facts")} groups={groups} />;

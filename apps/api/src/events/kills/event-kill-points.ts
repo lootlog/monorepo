@@ -5,7 +5,6 @@ import type {
   eventMapAssignmentHistoryTable,
   eventTable,
 } from "#src/database/drizzle/event.schema";
-import type { EventPoints } from "#src/events/kills/event-points.service";
 import {
   analyzeEventKillPresence,
   getPresenceScoringContext,
@@ -107,9 +106,7 @@ function eligibleIntervals(
   return intervals;
 }
 
-export const makeEventKillPoints = (
-  pointsService: Pick<EventPoints, "calculateMemberPoints">,
-) => ({
+export const makeEventKillPoints = () => ({
   buildKillPoints(params: {
     event: Event;
     heroMaps: Array<{ id: string; mapName: string }>;
@@ -278,7 +275,7 @@ export const makeEventKillPoints = (
           confirmations[memberId] = { presentAtDetection: true };
         const context = getPresenceScoringContext(analysis, memberId);
 
-        const score = scoreTarget(pointsService.calculateMemberPoints, rules, {
+        const score = scoreTarget(rules, {
           ...context,
           ...coverage,
           evidence: confirmations[memberId],

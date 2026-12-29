@@ -1,4 +1,5 @@
 import { usePrefersReducedMotion } from "@lootlog/ui/hooks/use-prefers-reduced-motion";
+import { SnowflakeArms } from "./snowflake-arms";
 import * as m from "framer-motion/m";
 
 export type FallingSnowflakeType = "simple" | "detailed" | "dot";
@@ -112,18 +113,7 @@ export const FallingSnowflake = ({
             stroke={`rgba(220, 240, 255, ${opacity})`}
             strokeWidth="0.6"
           >
-            <line x1="12" y1="2" x2="12" y2="22" />
-            <line x1="2" y1="12" x2="22" y2="12" />
-            <line x1="4.93" y1="4.93" x2="19.07" y2="19.07" />
-            <line x1="4.93" y1="19.07" x2="19.07" y2="4.93" />
-            <line x1="12" y1="2" x2="10" y2="5" />
-            <line x1="12" y1="2" x2="14" y2="5" />
-            <line x1="12" y1="22" x2="10" y2="19" />
-            <line x1="12" y1="22" x2="14" y2="19" />
-            <line x1="2" y1="12" x2="5" y2="10" />
-            <line x1="2" y1="12" x2="5" y2="14" />
-            <line x1="22" y1="12" x2="19" y2="10" />
-            <line x1="22" y1="12" x2="19" y2="14" />
+            <SnowflakeArms />
           </g>
         </svg>
       )}

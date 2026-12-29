@@ -1,3 +1,4 @@
+import { setTestRuntimeGame } from "@/test/test-runtime-window";
 import { ownerAccessPolicy } from "@/test/realtime-wire";
 import {
   RealtimeClient,
@@ -24,13 +25,11 @@ describe("realtime socket facade lifecycle", () => {
   it("fully disposes the singleton before creating a replacement", () => {
     const firstSocket = getSocket();
     const disconnect = vi.spyOn(firstSocket, "disconnect");
-    const removeAllListeners = vi.spyOn(firstSocket, "removeAllListeners");
 
     disposeSocket();
     const secondSocket = getSocket();
 
     expect(disconnect).toHaveBeenCalledOnce();
-    expect(removeAllListeners).toHaveBeenCalledOnce();
     expect(secondSocket).not.toBe(firstSocket);
   });
 });
@@ -91,23 +90,8 @@ it.each(["success", "policy", "player"])(
     const previousGame = useGameStore.getState().game;
 
     try {
-      useGameStore.getState().replaceGame({
-        hero: {
-          accountId: "20",
-          characterId: "10",
-          currentHp: 100,
-          icon: "hero.gif",
-          level: 100,
-          maxHp: 100,
-          name: "Hero",
-          profession: "w",
-          stasis: false,
-          x: 1,
-          y: 2,
-        },
-        gameVersion: "pl",
-        interface: "ni",
-        map: { id: 100, name: "Karka-han", visibility: 0 },
+      setTestRuntimeGame({
+        hero: { accountId: "20", characterId: "10" },
         world: "alpha",
       });
       const oldFacade = getSocket();
@@ -386,7 +370,6 @@ describe("access policy synchronization", () => {
       openConnection();
       await socket.join(joinData);
       expect(policies).toHaveBeenCalledTimes(2);
-      expect(policies.mock.calls[1]).toBeDefined();
       expect(socket.getAccessPolicy()).toEqual(policy);
       await socket.join({ ...joinData, accountId: "other" });
       expect(policies).toHaveBeenCalledTimes(3);

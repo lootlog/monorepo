@@ -1,10 +1,10 @@
 import { EventEditScoringSkeleton } from "./event-edit-scoring-skeleton";
 import { EventEditScoringForm } from "./event-edit-scoring-form";
 import { EventLoadError } from "./components/event-load-error";
-import { useEventEditRoute } from "./hooks/queries/use-event-edit-route";
+import { useEventRoute } from "./hooks/queries/use-event-route";
 
 export const EventEditScoringPage = () => {
-  const { event, error, isLoading, refetch, routeParams } = useEventEditRoute();
+  const { event, error, isLoading, refetch, routeParams } = useEventRoute();
 
   if (isLoading) {
     return <EventEditScoringSkeleton />;

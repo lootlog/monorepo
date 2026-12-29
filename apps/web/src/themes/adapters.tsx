@@ -115,12 +115,7 @@ type FrameProps = {
   children: ReactNode;
   isHovered: boolean;
   isActive: boolean;
-  className?: string;
-  subtle?: boolean;
-  rounded?: string;
 };
-
-type OverlayProps = { subtle: boolean; rounded: string };
 
 type ThemeFamilyDecorations = {
   keySuffix: string;
@@ -132,7 +127,7 @@ type ThemeFamilyDecorations = {
   SidebarFooterDecoration?: ComponentType<{ theme: ResolvedThemeId }>;
   InteractiveFrame?: ComponentType<FrameProps>;
   CircularFrame?: ComponentType<{ children: ReactNode; isActive: boolean }>;
-  SurfaceOverlay?: ComponentType<OverlayProps>;
+  SurfaceOverlay?: ComponentType;
   EmptyStateIcon?: ComponentType<{ className?: string }>;
 };
 
@@ -291,15 +286,12 @@ export const ThemeCircularFrame = ({
   );
 };
 
-export const ThemeSurfaceOverlay = ({
-  subtle = false,
-  rounded = "rounded-xl",
-}: Partial<OverlayProps>) => {
+export const ThemeSurfaceOverlay = () => {
   const { SurfaceOverlay } = useThemeFamily();
 
   return SurfaceOverlay ? (
     <Suspense fallback={null}>
-      <SurfaceOverlay subtle={subtle} rounded={rounded} />
+      <SurfaceOverlay />
     </Suspense>
   ) : null;
 };

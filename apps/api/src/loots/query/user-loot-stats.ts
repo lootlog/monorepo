@@ -1,3 +1,4 @@
+import { DROP_SOURCE_BOSS_TYPES } from "@lootlog/domain/npc-type";
 import { groupBy } from "es-toolkit";
 import { DateTime, Effect } from "effect";
 import type { AnyPgColumn } from "drizzle-orm/pg-core";
@@ -50,15 +51,6 @@ const empty: UserLootStatsResponse = {
   legends: [],
   monsters: [],
 };
-
-const BOSS_TYPES = [
-  "TITAN",
-  "COLOSSUS",
-  "HERO",
-  "EVENT_HERO",
-  "ELITE3",
-  "ELITE2",
-] as const;
 
 type CaughtItem = { lootId: number; hid: string };
 
@@ -331,7 +323,7 @@ export const makeUserLootStats = (database: typeof ApiDatabase.Service) =>
                       String(characterId),
                     ),
                 or(
-                  inArray(killBuckets.npcType, [...BOSS_TYPES]),
+                  inArray(killBuckets.npcType, [...DROP_SOURCE_BOSS_TYPES]),
                   legendMonsters.length
                     ? sql`(${killBuckets.world}, ${killBuckets.npcName}) IN (SELECT * FROM unnest(${sql.param(legendMonsters.map((row) => row.world))}::text[], ${sql.param(legendMonsters.map((row) => row.npc_name))}::text[]))`
                     : undefined,

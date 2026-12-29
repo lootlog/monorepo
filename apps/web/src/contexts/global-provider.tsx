@@ -15,7 +15,7 @@ const CREATE_GUILD_MODAL_INITIAL_STATE = {
 };
 
 const createGuildModalReducer = (
-  state: CreateGuildModalState,
+  _state: CreateGuildModalState,
   action: CreateGuildModalAction,
 ): CreateGuildModalState => {
   switch (action.type) {
@@ -27,8 +27,6 @@ const createGuildModalReducer = (
       return {
         isOpen: false,
       };
-    default:
-      return state;
   }
 };
 

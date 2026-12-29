@@ -11,7 +11,6 @@ type BattlesTableEmptyProps = {
   onRetry?: () => void;
   activeFilterChips?: FilterChip[];
   onClearFilters?: () => void;
-  paginated: boolean;
 };
 
 export const BattlesTableEmpty = ({
@@ -20,13 +19,8 @@ export const BattlesTableEmpty = ({
   onRetry,
   activeFilterChips = [],
   onClearFilters,
-  paginated,
 }: BattlesTableEmptyProps) => {
   const { t } = useTranslation();
-
-  const layout = paginated
-    ? { fill: true }
-    : { compact: true, className: "min-h-48" };
 
   return (
     <div className="p-3">
@@ -34,7 +28,7 @@ export const BattlesTableEmpty = ({
         <EmptyState
           icon={AlertCircle}
           title={t("battlePanel.list.loadError")}
-          {...layout}
+          fill
           action={
             onRetry && <RetryButton onRetry={onRetry} isRetrying={isRetrying} />
           }
@@ -45,7 +39,7 @@ export const BattlesTableEmpty = ({
           icon={SearchX}
           title={t("battlePanel.list.noResults")}
           description={t("battlePanel.list.noResultsDescription")}
-          {...layout}
+          fill
           action={<ClearFiltersButton onClear={onClearFilters} />}
         />
       ) : (
@@ -54,7 +48,7 @@ export const BattlesTableEmpty = ({
           icon={Swords}
           title={t("battlePanel.list.empty")}
           description={t("battlePanel.list.emptyDescription")}
-          {...layout}
+          fill
         />
       )}
     </div>

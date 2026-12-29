@@ -95,7 +95,6 @@ export function ChatInput(props: ChatInputProps) {
       {replyDraft && (
         <div className="ll:border-t ll:border-x-0 ll:border-b-0 ll:border-separator">
           <ChatReplyPreview
-            variant="compact"
             reply={replyDraft}
             onClear={() => {
               clearReplyDraft();

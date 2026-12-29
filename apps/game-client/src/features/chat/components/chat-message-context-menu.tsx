@@ -1,3 +1,4 @@
+import { startPrivateMessage } from "@/lib/margonem-runtime/adapters/who-is-here-runtime-adapter";
 import { copyChatText } from "../chat-copy-text";
 import { ConfirmPopover } from "@/components/confirm-popover";
 import { ContextMenuItem } from "@/components/ui/context-menu";
@@ -6,7 +7,6 @@ import {
   inviteCharacterToParty,
   showCharacterEquipment,
   showCharacterProfile,
-  startPrivateMessage,
 } from "@/lib/margonem-runtime/adapters/character-action-runtime-adapter";
 import type { ChatMessageResponseDto as ChatMessageType } from "@lootlog/client/main";
 import {
@@ -30,9 +30,7 @@ export type ChatMessageContextMenuProps = {
   gameInterface?: string;
   heroName?: string;
   isDeleting: boolean;
-  message: ChatMessageType & {
-    characterData: NonNullable<ChatMessageType["characterData"]>;
-  };
+  message: ChatMessageType;
   onDelete: () => void;
   onReply?: () => void;
 };

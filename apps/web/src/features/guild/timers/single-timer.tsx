@@ -70,13 +70,11 @@ export const SingleTimer: FC<SingleTimerProps> = ({
 
   const fill = veil(paint.fill, phase === "expired");
 
-  const npcName = timer.npc?.name ?? timer.timerKey;
-  const npcIcon = timer.npc?.icon ?? null;
+  const npcName = timer.npc.name;
+  const npcIcon = timer.npc.icon;
 
   const npcLevel =
-    timer.npc && timer.npc.lvl > 0
-      ? formatLevel(timer.npc.lvl, timer.npc.prof)
-      : null;
+    timer.npc.lvl > 0 ? formatLevel(timer.npc.lvl, timer.npc.prof) : null;
 
   return (
     <div

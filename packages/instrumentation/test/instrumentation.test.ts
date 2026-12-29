@@ -243,54 +243,6 @@ describe("HTTP server metrics", () => {
     }
   });
 
-  test("groups dynamic paths by router template and leaves unknown paths unlabelled", async () => {
-    const boundary = HttpRouter.toWebHandler(
-      HttpRouter.add("GET", "/widgets/:id", HttpServerResponse.empty()).pipe(
-        Layer.provide(HttpServer.layerServices),
-        Layer.provide(httpServerRouteMetrics),
-      ),
-      { disableLogger: true, middleware: httpServerMetrics },
-    );
-
-    const metric = Metric.withAttributes(httpServerRequestCount, {
-      "http.request.method": "GET",
-      "http.response.status_code": "204",
-      "http.route": "/widgets/:id",
-    });
-
-    const before = await Effect.runPromise(Metric.value(metric));
-
-    try {
-      const responses = await Promise.all(
-        ["/widgets/123?secret=hidden", "/widgets/456"].map((path) =>
-          boundary.handler(new Request(`http://localhost${path}`)),
-        ),
-      );
-
-      expect(responses.map((response) => response.status)).toEqual([204, 204]);
-      expect(
-        (await Effect.runPromise(Metric.value(metric))).count - before.count,
-      ).toBe(2);
-
-      const missing = Metric.withAttributes(httpServerRequestCount, {
-        "http.request.method": "GET",
-        "http.response.status_code": "404",
-      });
-
-      const missingBefore = await Effect.runPromise(Metric.value(missing));
-      expect(
-        (await boundary.handler(new Request("http://localhost/private/123")))
-          .status,
-      ).toBe(404);
-      expect(
-        (await Effect.runPromise(Metric.value(missing))).count -
-          missingBefore.count,
-      ).toBe(1);
-    } finally {
-      await boundary.dispose();
-    }
-  });
-
   test("records request count and duration with bounded HTTP attributes", async () => {
     const attributes = {
       "http.request.method": "GET",

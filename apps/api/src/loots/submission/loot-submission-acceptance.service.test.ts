@@ -15,16 +15,8 @@ type Guild = Effect.Success<
   ReturnType<Persistence["findGuildsForPermissions"]>
 >[number];
 
-type CharacterConfig = NonNullable<
-  Effect.Success<ReturnType<Persistence["findCharacterConfig"]>>
->;
-
 // SAFETY: acceptance reads only a guild's id and name.
 const guild = (id: string) => ({ id, name: `Lootlog ${id}` }) as Guild;
-
-// SAFETY: acceptance reads only the catching Organizations.
-const characterConfig = (catchingGuildIds: string[]) =>
-  ({ catchingGuildIds }) as CharacterConfig;
 
 const allRarities = ["UNIQUE", "HEROIC", "LEGENDARY", "UPGRADED"] as const;
 
@@ -85,12 +77,7 @@ const accept = (options: {
 
   const repository: Persistence = {
     findGuildsForPermissions: () => Effect.succeed(options.guilds),
-    findCharacterConfig: () =>
-      Effect.succeed(
-        options.catchingGuildIds === null
-          ? null
-          : characterConfig(options.catchingGuildIds),
-      ),
+    findCatchingGuildIds: () => Effect.succeed(options.catchingGuildIds ?? []),
     findLootlogConfigs: (guildIds) =>
       Effect.succeed(
         guildIds.flatMap((id) => {

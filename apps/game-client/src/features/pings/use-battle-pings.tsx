@@ -8,7 +8,6 @@ import { useGameStore } from "@/store/game.store";
 import { normalizeBattlePings } from "@lootlog/domain/account-preferences";
 import {
   isBattleEnemyPingType,
-  isBattlePingType,
   isBattleTeamPingType,
   type BattlePingEvent,
   type BattlePingType,
@@ -165,7 +164,6 @@ export const useBattlePings = () => {
       if (
         !context ||
         !areBattlePingsEnabled() ||
-        !isBattlePingType(event.type) ||
         event.world !== context.game.world ||
         event.mapId !== context.game.map.id ||
         !getBattleTeamCharacterIds(context.warriors, context.heroId).includes(

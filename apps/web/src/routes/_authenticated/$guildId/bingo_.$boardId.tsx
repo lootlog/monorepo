@@ -1,15 +1,10 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { getGetBingoBoardQueryOptions } from "@lootlog/client/main";
+import { loadBingoBoard } from "@/features/guild/bingo/load-bingo-board";
 import { BingoDetailPage } from "@/features/guild/bingo/bingo-detail-page";
 import { BingoDetailSkeleton } from "@/features/guild/bingo/bingo-detail-skeleton";
 import { parseBingoBoardSearch } from "@/features/guild/bingo/bingo-board-search";
 import { getBingoBoardName } from "@/features/guild/bingo/bingo-route-navigation";
 import { ROUTES } from "@/config/routes";
-import {
-  rethrowNotFoundOrError,
-  withRouteLoaderCancellation,
-} from "@/lib/router/route-errors";
-import { ensureRouteQueryData } from "@/lib/router/route-prefetch";
 
 function BingoDetailRoute() {
   const { boardId } = Route.useParams();
@@ -40,20 +35,5 @@ export const Route = createFileRoute(
   validateSearch: parseBingoBoardSearch,
   component: BingoDetailRoute,
   pendingComponent: BingoDetailSkeleton,
-  loader: ({ abortController, context, params }) =>
-    withRouteLoaderCancellation(abortController, async () => {
-      try {
-        const { board } = await ensureRouteQueryData(
-          context.queryClient,
-          getGetBingoBoardQueryOptions({
-            guildId: params.guildId,
-            boardId: params.boardId,
-          }),
-        );
-
-        return { board };
-      } catch (error) {
-        rethrowNotFoundOrError(error);
-      }
-    }),
+  loader: loadBingoBoard,
 });

@@ -1,3 +1,4 @@
+import { getLocalDate, MARGONEM_TIME_ZONE } from "@lootlog/datetime";
 import type {
   RpcGuildKillStats,
   RpcGuildMemberLootSummary,
@@ -41,8 +42,6 @@ const DUEL_DRAW_COLOR = 0x8b5cf6;
 
 const NOOB_COLOR = 0xf97316;
 
-const WARSAW_TIME_ZONE = "Europe/Warsaw";
-
 type KillEntry = (typeof RpcGuildKillStats.Type)["memberRanking"][number];
 
 type LootEntry = (typeof RpcGuildMemberLootSummary.Type)["members"][number];
@@ -70,22 +69,29 @@ const fnv1a = (input: string) => {
 };
 
 const warsawDateParts = (now: Date) => {
-  const parts = new Intl.DateTimeFormat("en-GB", {
-    timeZone: WARSAW_TIME_ZONE,
-    year: "numeric",
-    month: "2-digit",
-    day: "2-digit",
-  }).formatToParts(now);
-
-  const year = parts.find((part) => part.type === "year")?.value ?? "1970";
-  const month = parts.find((part) => part.type === "month")?.value ?? "01";
-  const day = parts.find((part) => part.type === "day")?.value ?? "01";
+  const { year, month, day } = getLocalDate(now, MARGONEM_TIME_ZONE);
+  const paddedMonth = String(month).padStart(2, "0");
+  const paddedDay = String(day).padStart(2, "0");
 
   return {
-    iso: `${year}-${month}-${day}`,
-    display: `${day}.${month}.${year}`,
+    iso: `${year}-${paddedMonth}-${paddedDay}`,
+    display: `${paddedDay}.${paddedMonth}.${year}`,
   };
 };
+
+const rankByKillsPerLoot = (
+  members: readonly CombinedMemberStats[],
+  lootKind: "legendaryLoots" | "heroicLoots",
+) =>
+  members
+    .filter((member) => member[lootKind] > 0)
+    .sort(
+      (left, right) =>
+        left.kills / left[lootKind] - right.kills / right[lootKind] ||
+        right[lootKind] - left[lootKind] ||
+        left.kills - right.kills ||
+        left.name.localeCompare(right.name),
+    );
 
 interface CombinedMemberStats {
   readonly userId: string;
@@ -181,30 +187,12 @@ export const parasiteCommand: SlashCommand = {
         period,
       );
 
-      const legendaryQualified = combined
-        .filter((member) => member.legendaryLoots > 0)
-        .sort(
-          (left, right) =>
-            left.kills / left.legendaryLoots -
-              right.kills / right.legendaryLoots ||
-            right.legendaryLoots - left.legendaryLoots ||
-            left.kills - right.kills ||
-            left.name.localeCompare(right.name),
-        );
+      const legendaryQualified = rankByKillsPerLoot(combined, "legendaryLoots");
 
       const heroicQualified =
         legendaryQualified.length > 0
           ? []
-          : combined
-              .filter((member) => member.heroicLoots > 0)
-              .sort(
-                (left, right) =>
-                  left.kills / left.heroicLoots -
-                    right.kills / right.heroicLoots ||
-                  right.heroicLoots - left.heroicLoots ||
-                  left.kills - right.kills ||
-                  left.name.localeCompare(right.name),
-              );
+          : rankByKillsPerLoot(combined, "heroicLoots");
 
       const isLegendaryMode = legendaryQualified.length > 0;
       const ranked = isLegendaryMode ? legendaryQualified : heroicQualified;

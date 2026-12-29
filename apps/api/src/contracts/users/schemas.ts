@@ -1,3 +1,4 @@
+import { DETECTOR_NPC_TYPES } from "@lootlog/schema/account-preferences";
 import * as Schema from "effect/Schema";
 import {
   FiniteNumber,
@@ -18,20 +19,11 @@ const MutedNpc = Schema.Struct({
   npcKey: NonEmptyString,
   npcId: SafeInteger,
   name: NonEmptyString,
-  npcType: Schema.Literals([
-    "ELITE2",
-    "HERO",
-    "EVENT_HERO",
-    "COLOSSUS",
-    "TITAN",
-    "HERO_TRACKER",
-  ]),
+  npcType: Schema.Literals(DETECTOR_NPC_TYPES),
   lvl: PositiveSafeInteger,
   prof: Schema.NullOr(Schema.String),
   icon: Schema.NullOr(Schema.String),
 });
-
-export type UserPreferencesResponse = typeof UserPreferencesResponse.Type;
 
 export const UserPreferencesResponse = Schema.Struct({
   userId: Schema.String,
@@ -87,16 +79,11 @@ export const UpdateUserPreferencesRequest = Schema.Struct({
   ),
 }).annotate({ identifier: "UpdateUserPreferencesDto" });
 
-type CurrentOrganizationResponse = typeof CurrentOrganizationResponse.Type;
-
 const CurrentOrganizationResponse = Schema.Struct({
   ...organizationSummaryFields,
   hasLootlogAccess: Schema.Boolean,
   isAccessDataStale: Schema.Boolean,
 }).annotate({ identifier: "UserCurrentGuildResponseDto" });
-
-export type CurrentOrganizationsResponse =
-  typeof CurrentOrganizationsResponse.Type;
 
 export const CurrentOrganizationsResponse = Schema.Array(
   CurrentOrganizationResponse,

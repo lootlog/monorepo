@@ -62,8 +62,3 @@ export function prepareApiKeyEventVisibility(event: ServerEvent) {
     }
   };
 }
-
-export const canReadApiKeyEvent = (
-  session: SessionData,
-  event: ServerEvent,
-): boolean => prepareApiKeyEventVisibility(event)(session);

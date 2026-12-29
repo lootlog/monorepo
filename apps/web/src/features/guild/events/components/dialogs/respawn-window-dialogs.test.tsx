@@ -26,7 +26,6 @@ describe("respawn window dialogs", () => {
     const onConfirm = vi.fn().mockResolvedValue(undefined);
 
     const props = {
-      canOpen: true,
       heroName: "Heros",
       onOpenChange: vi.fn(),
       onConfirm,

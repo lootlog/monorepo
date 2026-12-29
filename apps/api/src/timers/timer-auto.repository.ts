@@ -1,7 +1,7 @@
+import { requireTimersMember } from "./timer-member.js";
 import { activeEventCondition } from "#src/events/event-scope-query";
 import { getTimerHistoryValues } from "./timer-restore-snapshot.js";
 import { pruneTimerHistory } from "./timer-history-retention.js";
-import { findActiveGuildMember } from "#src/members/member-access-query";
 import { upsertActorCharacter } from "./timer-actor-snapshot.js";
 import { and, eq, gte, inArray, desc, isNull } from "drizzle-orm";
 import { Clock, Effect } from "effect";
@@ -28,10 +28,7 @@ import { buildTimerKey, buildTimerLockKey } from "#src/timers/timer-key";
 import { getEventHeroSyntheticNpcId } from "@lootlog/domain/npc-identity";
 import type { CreateAutoTimerRequest } from "#src/contracts/timers/schemas";
 import type { TimersIdentity } from "./timers-data.js";
-import {
-  TimersInvariantViolation,
-  TimersMemberNotFound,
-} from "./timer-errors.js";
+import { TimersInvariantViolation } from "./timer-errors.js";
 import { timerNpcTemplateId } from "#src/timers/timer-projection";
 import {
   calculateSpawnWindow,
@@ -206,19 +203,11 @@ export const persistAutoTimer = (
       Effect.gen(function* () {
         const startedAt = new Date(yield* Clock.currentTimeMillis);
 
-        const member = yield* findActiveGuildMember(
+        const member = yield* requireTimersMember(
           transaction,
-          identity.discordId,
           guildId,
+          identity.discordId,
         );
-
-        if (!member)
-          return yield* Effect.die(
-            new TimersMemberNotFound({
-              guildId,
-              discordId: identity.discordId,
-            }),
-          );
 
         const existingRows = yield* transaction
           .select()

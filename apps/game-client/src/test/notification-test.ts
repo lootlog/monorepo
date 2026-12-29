@@ -1,4 +1,4 @@
-import type { UserGameAccountPreferences } from "@lootlog/schema/account-preferences";
+import { createGameAccountPreferences } from "./game-account-preferences-fixtures";
 import type { SoundSettingsFixture } from "@/test/sound-settings-fixtures";
 import { onTestFinished, vi } from "vitest";
 import { createRealtimeTest } from "@/test/realtime-test";
@@ -12,10 +12,7 @@ import {
   soundSettingValues,
   userPreferenceValues,
 } from "@/test/settings-documents-fixtures";
-import {
-  createDetectorSettings,
-  createNotificationsSettings,
-} from "@/lib/game-account-preferences";
+import { createNotificationsSettings } from "@/lib/game-account-preferences";
 import { CHAT_APPEARANCE_READABLE_PRESET } from "@lootlog/schema/chat-appearance";
 import { useSettingsStore } from "@/store/settings.store";
 import { useWindowsStore } from "@/store/windows.store";
@@ -23,18 +20,11 @@ import { useWindowsStore } from "@/store/windows.store";
 export const createNotificationTest = () => {
   const test = createRealtimeTest();
 
-  const preferences: UserGameAccountPreferences = {
-    accountId: "1",
+  const preferences = createGameAccountPreferences("1", {
     notifications: createNotificationsSettings(["guild-1"]),
-    detector: createDetectorSettings(),
     pings: { enabled: false },
     airTags: { enabled: false, minimap: false },
-    hasStoredNotifications: true,
-    hasStoredDetector: true,
-    hasStoredPings: true,
-    hasStoredAirTags: true,
-    hasStoredPreferences: true,
-  };
+  });
 
   preferences.notifications.message = {
     ...preferences.notifications.message,
@@ -117,7 +107,6 @@ export const createNotificationTest = () => {
     userPreferences,
     soundSettings,
     setPreferences,
-    setUserPreferences,
     setSounds,
     play,
     load,

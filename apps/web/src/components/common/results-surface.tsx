@@ -1,7 +1,6 @@
 import { observeScrollAreaInset } from "@lootlog/ui/lib/observe-scroll-area-inset";
 import { useResetScrollTop } from "@/hooks/utils/use-virtual-infinite-scroll";
 import { getPrefersReducedMotion } from "@lootlog/ui/hooks/use-prefers-reduced-motion";
-import { cn } from "cn";
 import { useRef, type ReactNode } from "react";
 import { FilterBar } from "./filter-bar";
 import type { FilterChip } from "./filter-chip-list";
@@ -18,12 +17,10 @@ type ResultsSurfaceProps = {
   activeFilterCount?: number;
   clearFiltersLabel?: string;
   onClearFilters?: () => void;
-  chipsPlaceholder?: ReactNode;
   children: ReactNode;
   selectionBar?: ReactNode;
   footer?: ReactNode;
   scrollResetKey?: string | number;
-  className?: string;
 };
 
 export const ResultsSurface = ({
@@ -37,12 +34,10 @@ export const ResultsSurface = ({
   activeFilterCount,
   clearFiltersLabel,
   onClearFilters,
-  chipsPlaceholder,
   children,
   selectionBar,
   footer,
   scrollResetKey,
-  className,
 }: ResultsSurfaceProps) => {
   const surfaceRef = useRef<HTMLDivElement>(null);
 
@@ -56,11 +51,7 @@ export const ResultsSurface = ({
   });
 
   return (
-    <div
-      ref={surfaceRef}
-      data-page-fill
-      className={cn("flex min-w-0 flex-col", className)}
-    >
+    <div ref={surfaceRef} data-page-fill className="flex min-w-0 flex-col">
       {(search || filters || createAction) && (
         <FilterBar
           ariaLabel={filtersLabel}
@@ -72,7 +63,6 @@ export const ResultsSurface = ({
           activeFilterCount={activeFilterCount}
           clearFiltersLabel={clearFiltersLabel}
           onClearFilters={onClearFilters}
-          chipsPlaceholder={chipsPlaceholder}
         >
           {filters}
         </FilterBar>

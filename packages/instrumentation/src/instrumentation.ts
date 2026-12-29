@@ -51,10 +51,6 @@ export const runLogEffect = (effect: Effect.Effect<void>) => {
 export class ContextLogger {
   constructor(private readonly context: string) {}
 
-  debug(message: string, ...details: unknown[]): void {
-    this.run(Effect.logDebug(message, ...details));
-  }
-
   info(message: string, ...details: unknown[]): void {
     this.run(Effect.logInfo(message, ...details));
   }

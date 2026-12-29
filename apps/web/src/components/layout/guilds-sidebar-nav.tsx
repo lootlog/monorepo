@@ -30,7 +30,6 @@ export const GuildsSidebarNav: FC<GuildsSidebarNavProps> = ({
 
     return {
       active: item.active,
-      available: true,
       enabled: item.visible,
       icon: (
         <Icon className={cn("mr-1 size-4", hasActiveCount && "text-primary")} />

@@ -2,21 +2,17 @@ import { useEffect, useState } from "react";
 
 type NoticePresenceOptions = {
   minVisibleMs?: number;
-  exitMs?: number;
 };
 
 type NoticePhase = "hidden" | "shown" | "leaving";
 
 const DEFAULT_MIN_VISIBLE_MS = 800;
 
-const DEFAULT_EXIT_MS = 160;
+const EXIT_MS = 160;
 
 export const useNoticePresence = (
   active: boolean,
-  {
-    minVisibleMs = DEFAULT_MIN_VISIBLE_MS,
-    exitMs = DEFAULT_EXIT_MS,
-  }: NoticePresenceOptions = {},
+  { minVisibleMs = DEFAULT_MIN_VISIBLE_MS }: NoticePresenceOptions = {},
 ) => {
   const [presence, setPresence] = useState<{
     phase: NoticePhase;
@@ -52,11 +48,11 @@ export const useNoticePresence = (
         }),
       phase === "shown"
         ? Math.max(0, shownAt + minVisibleMs - Date.now())
-        : exitMs,
+        : EXIT_MS,
     );
 
     return () => window.clearTimeout(timeoutId);
-  }, [active, exitMs, minVisibleMs, presence]);
+  }, [active, minVisibleMs, presence]);
 
   return {
     mounted: presence.phase !== "hidden",

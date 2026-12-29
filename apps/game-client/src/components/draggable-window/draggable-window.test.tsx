@@ -11,8 +11,6 @@ import { DraggableWindow } from "@/components/draggable-window/draggable-window"
 import { useSettingsStore } from "@/store/settings.store";
 import { useWindowsStore } from "@/store/windows.store";
 
-const resizeObserverCallbacks: Array<() => void> = [];
-
 const resizeObserverObservedElements: Element[] = [];
 
 const mutationObserverCallbacks: Array<() => void> = [];
@@ -36,12 +34,6 @@ const resizeViewport = async (width: number, height: number) => {
 };
 
 class ResizeObserverMock {
-  constructor(callback: ResizeObserverCallback) {
-    resizeObserverCallbacks.push(() => {
-      callback([], this);
-    });
-  }
-
   observe(target: Element) {
     resizeObserverObservedElements.push(target);
   }
@@ -78,10 +70,7 @@ const flushAnimationFrame = async () => {
   });
 };
 
-const getWindowElements = (
-  container: HTMLElement,
-  { requireResizeHandle = true }: { requireResizeHandle?: boolean } = {},
-) => {
+const getWindowElements = (container: HTMLElement) => {
   const windowElement = container.querySelector("#ll-notifications");
 
   if (!(windowElement instanceof HTMLDivElement)) {
@@ -108,7 +97,7 @@ const getWindowElements = (
     throw new Error("Expected draggable window title bar wrapper");
   }
 
-  if (requireResizeHandle && !(resizeHandle instanceof HTMLButtonElement)) {
+  if (!(resizeHandle instanceof HTMLButtonElement)) {
     throw new Error("Expected resize handle");
   }
 
@@ -117,8 +106,7 @@ const getWindowElements = (
     windowBody,
     titleBarElement,
     contentElement,
-    resizeHandle:
-      resizeHandle instanceof HTMLButtonElement ? resizeHandle : null,
+    resizeHandle,
   };
 };
 
@@ -128,7 +116,6 @@ const getMaxHeightPreviewOverlay = (container: HTMLElement) => {
 
 describe("DraggableWindow", () => {
   beforeEach(() => {
-    resizeObserverCallbacks.length = 0;
     resizeObserverObservedElements.length = 0;
     mutationObserverCallbacks.length = 0;
     useWindowsStore.setState((state) => ({
@@ -144,7 +131,6 @@ describe("DraggableWindow", () => {
 
   afterEach(() => {
     cleanup();
-    resizeObserverCallbacks.length = 0;
     resizeObserverObservedElements.length = 0;
     mutationObserverCallbacks.length = 0;
     Object.defineProperty(window, "innerWidth", {
@@ -285,10 +271,6 @@ describe("DraggableWindow", () => {
 
     const { windowElement, resizeHandle } = getWindowElements(container);
 
-    if (!(resizeHandle instanceof HTMLButtonElement)) {
-      throw new Error("Expected resize handle");
-    }
-
     Object.defineProperty(windowElement, "offsetWidth", {
       configurable: true,
       value: 360,
@@ -342,10 +324,6 @@ describe("DraggableWindow", () => {
       contentElement,
       resizeHandle,
     } = getWindowElements(container);
-
-    if (!(resizeHandle instanceof HTMLButtonElement)) {
-      throw new Error("Expected resize handle");
-    }
 
     const contentRoot = contentElement.firstElementChild;
 
@@ -433,9 +411,7 @@ describe("DraggableWindow", () => {
       "[data-ll-window-resize-handle]",
     );
 
-    if (!(resizeHandle instanceof HTMLButtonElement)) {
-      throw new Error("Expected resize handle");
-    }
+    if (!resizeHandle) throw new Error("Expected resize handle");
 
     expect(windowElement).toHaveStyle({ left: "600px", top: "120px" });
 

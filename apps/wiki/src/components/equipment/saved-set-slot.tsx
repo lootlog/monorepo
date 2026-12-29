@@ -1,9 +1,8 @@
 import { ItemTile } from "@lootlog/ui/components/item-tile";
-import { resolveItemRarity } from "@lootlog/domain/item-rarity";
 import { cn } from "cn";
 import type { WornItem } from "@/hooks/use-worn-items";
 import { t } from "@/i18n/messages";
-import { ITEM_TILE_LABELS } from "@/lib/item-options";
+import { ITEM_TILE_LABELS, itemTileItem } from "@/lib/item-options";
 import type { EquipmentSlot } from "@lootlog/domain/equipment-slots";
 import { EquipmentSlotIcon } from "./equipment-slot-icon";
 import { SLOT_FRAME } from "./equipment-slot-frame";
@@ -33,16 +32,7 @@ export function SavedSetSlot({ slot, worn }: SavedSetSlotProps) {
 
   return (
     <span className={cn(SLOT_FRAME, "border-border")}>
-      <ItemTile
-        item={{
-          icon: item.icon,
-          name: item.name,
-          rarity: resolveItemRarity(item.rarity),
-          stat: item.stat,
-          type: item.type,
-        }}
-        labels={ITEM_TILE_LABELS}
-      />
+      <ItemTile item={itemTileItem(item)} labels={ITEM_TILE_LABELS} />
     </span>
   );
 }

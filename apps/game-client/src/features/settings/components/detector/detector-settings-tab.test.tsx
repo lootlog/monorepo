@@ -1,3 +1,4 @@
+import { renderSettingsTab } from "@/test/settings-render";
 import {
   accountPreferenceValues,
   createSettingsDocuments,
@@ -6,14 +7,8 @@ import {
 } from "@/test/settings-documents-fixtures";
 import { createGameAccountPreferences } from "@/test/game-account-preferences-fixtures";
 import { setTestRuntimeGame } from "@/test/test-runtime-window";
-import {
-  act,
-  render as renderUi,
-  screen,
-  waitFor,
-} from "@testing-library/react";
+import { act, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { Profiler } from "react";
 import { createGuildPreferencesTest } from "@/test/guild-preferences-test";
 import { beforeEach, describe, expect, it } from "vitest";
 
@@ -33,26 +28,8 @@ beforeEach(() => {
   harness = createGuildPreferencesTest();
 });
 
-const render = () => {
-  let commits = 0;
-
-  return renderUi(
-    <Profiler
-      id="settings"
-      onRender={() => {
-        commits += 1;
-
-        if (commits > 20)
-          throw new Error(
-            "Settings repeatedly reset their form without input changes",
-          );
-      }}
-    >
-      <DetectorSettingsTab />
-    </Profiler>,
-    { wrapper: harness.wrapper },
-  );
-};
+const render = () =>
+  renderSettingsTab(<DetectorSettingsTab />, harness.wrapper);
 
 describe("DetectorSettingsTab", () => {
   it("shows every option of every NPC type at once and keeps dependent switches disabled until detect is on", () => {

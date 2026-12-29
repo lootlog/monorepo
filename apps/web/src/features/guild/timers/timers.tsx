@@ -68,14 +68,14 @@ import { TimerAddDialog } from "./timer-add-dialog";
 import { TimerHistoryDialog } from "./timer-history-dialog";
 import type { TimerHistoryTarget } from "./use-timer-history";
 
-const getTimerListState = <Timer extends { npc?: { name: string } | null }>(
+const getTimerListState = <Timer extends { npc: { name: string } }>(
   timers: Timer[] | undefined,
   search: string,
 ) => {
   const normalizedSearch = search.trim().toLowerCase();
 
   const filtered = timers?.filter((timer) =>
-    timer.npc?.name.toLowerCase().includes(normalizedSearch),
+    timer.npc.name.toLowerCase().includes(normalizedSearch),
   );
 
   const hasFilteredTimers = (filtered?.length ?? 0) > 0;
@@ -166,13 +166,13 @@ export const Timers = () => {
       };
     }),
     [
-      ({ timer }) => getNpcTypeStrengthRank(timer.npc?.type),
+      ({ timer }) => getNpcTypeStrengthRank(timer.npc.type),
       ({ isKept }) => (isKept ? 1 : 0),
       ({ isKept, sortTimeLeft }) => (isKept ? -sortTimeLeft : sortTimeLeft),
     ],
   ).map(({ timer }) => timer);
 
-  const groups = groupBy(sorted, (timer) => timer.npc?.type ?? "");
+  const groups = groupBy(sorted, (timer) => timer.npc.type ?? "");
 
   const groupLabel = (key: string) => {
     const npcType = findNpcType(key);
@@ -285,7 +285,7 @@ export const Timers = () => {
                       now,
                     )}
                     timer={timer}
-                    paint={getPaint(timer.npc?.name ?? "")}
+                    paint={getPaint(timer.npc.name)}
                     countdownMode={countdownMode}
                     removeTimerAfterMs={removeTimerAfterMs}
                     showWorld={world === null}
@@ -293,7 +293,7 @@ export const Timers = () => {
                     actions={
                       <TimerActionsMenu
                         timer={timer}
-                        canReset={canReset && canResetTimerNpc(timer.npc ?? {})}
+                        canReset={canReset && canResetTimerNpc(timer.npc)}
                         canDelete={canDelete}
                         onOpenHistory={(target) =>
                           setHistoryTarget({ kind: "timer", timer: target })

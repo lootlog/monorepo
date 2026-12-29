@@ -1,3 +1,4 @@
+import { useEventRoute } from "./hooks/queries/use-event-route";
 import { ResultsSurface } from "@/components/common/results-surface";
 import { useTranslation } from "react-i18next";
 import { QueryErrorNotice } from "@/components/common/query-error-notice";
@@ -11,7 +12,6 @@ import { getDiscordAvatarUrl } from "@lootlog/domain/discord-avatar";
 import {
   useGetEventHeroStats,
   useListEventRanking,
-  useShowEvent,
 } from "@lootlog/client/main";
 import {
   discordRoleCssColor,
@@ -168,21 +168,11 @@ export const EventMemberKillsPageContent = ({
   const queryMemberId = memberId ?? "";
 
   const {
-    data: event,
+    event,
     isLoading: eventLoading,
     error: eventError,
     refetch: refetchEvent,
-  } = useShowEvent(
-    {
-      guildId: queryGuildId,
-      eventId: queryEventId,
-    },
-    {
-      query: {
-        enabled: hasEventRouteParams,
-      },
-    },
-  );
+  } = useEventRoute();
 
   const killsQuery = useEventMemberKillHistory({
     guildId: queryGuildId,

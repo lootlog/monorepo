@@ -200,7 +200,6 @@ export const consumeEvent = <Key extends CanonicalRabbitEventRoutingKey, E>(
 
 interface ConsumeOptions {
   readonly queue: string;
-  readonly consumerTag?: string;
   readonly prefetch?: number;
   readonly failurePolicy: FailurePolicy;
 }
@@ -235,13 +234,6 @@ export interface RabbitMessagingService {
     options: ConsumeOptions,
     handler: (delivery: RabbitDelivery) => Effect.Effect<void, E>,
   ) => Effect.Effect<RabbitConsumer, MessagingError, Scope.Scope>;
-  readonly ack: (
-    delivery: RabbitDelivery,
-  ) => Effect.Effect<void, MessagingError>;
-  readonly nack: (
-    delivery: RabbitDelivery,
-    options?: { readonly requeue?: boolean },
-  ) => Effect.Effect<void, MessagingError>;
 }
 
 interface RabbitMessagingConfig {
@@ -477,9 +469,7 @@ const makeService = (
                 ),
               );
             },
-            options.consumerTag !== undefined
-              ? { consumerTag: options.consumerTag, noAck: false }
-              : { noAck: false },
+            { noAck: false },
           ),
         catch: (cause) => error("consume", cause),
       }),
@@ -492,7 +482,7 @@ const makeService = (
     };
   });
 
-  return { publish, consume, ack, nack };
+  return { publish, consume };
 };
 
 const installTopology = (

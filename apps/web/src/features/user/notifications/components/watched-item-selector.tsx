@@ -18,14 +18,12 @@ import { resolveItemRarity } from "@lootlog/domain/item-rarity";
 import type { CatalogItemDto } from "@lootlog/client/catalog";
 import { cn } from "cn";
 
-type GameItem = CatalogItemDto;
-
 type WatchedItemSelectorProps = {
   disabled?: boolean;
   loading: boolean;
-  items: GameItem[];
+  items: CatalogItemDto[];
   searchValue: string;
-  selectedItem: Pick<GameItem, "id" | "name" | "icon" | "rarity"> | null;
+  selectedItem: Pick<CatalogItemDto, "id" | "name" | "icon" | "rarity"> | null;
   placeholder: string;
   searchPlaceholder: string;
   emptyMessage: string;
@@ -33,7 +31,7 @@ type WatchedItemSelectorProps = {
   loadingMessage: string;
   disabledMessage: string;
   onSearchChange: (value: string) => void;
-  onSelect: (item: GameItem | null) => void;
+  onSelect: (item: CatalogItemDto | null) => void;
 };
 
 export const WatchedItemSelector = ({

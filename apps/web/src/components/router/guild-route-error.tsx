@@ -1,11 +1,11 @@
+import {
+  getApiErrorStatus,
+  getApiErrorMessage,
+} from "@lootlog/client/transport";
 import { Button } from "@lootlog/ui/components/button";
 import { useNavigate, type ErrorComponentProps } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
-import {
-  getRouteErrorKind,
-  getRouteErrorMessage,
-  getRouteErrorStatus,
-} from "@/lib/router/route-errors";
+import { getRouteErrorKind } from "@/lib/router/route-errors";
 import { RouteRetryButton } from "./route-retry-button";
 import { RouteErrorState } from "./route-error-state";
 import { useRouteErrorRetry } from "./use-route-error-retry";
@@ -14,7 +14,7 @@ export const GuildRouteError = ({ error, reset }: ErrorComponentProps) => {
   const { t } = useTranslation();
   const navigate = useNavigate();
 
-  const status = getRouteErrorStatus(error);
+  const status = getApiErrorStatus(error);
   const canRetry = getRouteErrorKind(status) === "failed";
   const handleRetry = useRouteErrorRetry(reset);
 
@@ -31,7 +31,7 @@ export const GuildRouteError = ({ error, reset }: ErrorComponentProps) => {
     return (
       <RouteErrorState
         status={status}
-        details={getRouteErrorMessage(error)}
+        details={getApiErrorMessage(error)}
         title={
           status === 403
             ? t("common.routeErrors.guildForbidden.title")
@@ -50,7 +50,7 @@ export const GuildRouteError = ({ error, reset }: ErrorComponentProps) => {
   return (
     <RouteErrorState
       status={status}
-      details={getRouteErrorMessage(error)}
+      details={getApiErrorMessage(error)}
       primaryAction=<RouteRetryButton onRetry={handleRetry} />
       secondaryAction={goToDashboard}
     />

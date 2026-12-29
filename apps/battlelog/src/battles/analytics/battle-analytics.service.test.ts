@@ -39,14 +39,10 @@ const playerVsPlayerQuery = (
 
 const createDatabaseFixture = () => {
   const mockDrizzleService = {
-    run: mock((query) => Promise.resolve(query)),
     db: {
       query: {
         userCharacters: {
           findFirst: mock(),
-          findMany: mock(),
-        },
-        battles: {
           findMany: mock(),
         },
       },
@@ -182,7 +178,6 @@ describe("battle analytics", () => {
     });
 
     it("should return empty array when no characters", async () => {
-      redisService.cachedValue.mockResolvedValue(null);
       drizzleService.db.query.userCharacters.findMany.mockReturnValue(
         Effect.succeed([]),
       );
@@ -197,7 +192,6 @@ describe("battle analytics", () => {
 
   describe("getPhGrowthTimeSeries", () => {
     it("should return empty array when no characters", async () => {
-      redisService.cachedValue.mockResolvedValue(null);
       drizzleService.db.query.userCharacters.findMany.mockReturnValue(
         Effect.succeed([]),
       );
@@ -228,7 +222,6 @@ describe("battle analytics", () => {
 
   describe("getRatingGrowthTimeSeries", () => {
     it("should return empty array when no characters", async () => {
-      redisService.cachedValue.mockResolvedValue(null);
       drizzleService.db.query.userCharacters.findMany.mockReturnValue(
         Effect.succeed([]),
       );

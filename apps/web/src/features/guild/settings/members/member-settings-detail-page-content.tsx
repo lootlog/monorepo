@@ -16,8 +16,7 @@ import { getDiscordAvatarUrl } from "@lootlog/domain/discord-avatar";
 import { useGuildPermissions } from "@/hooks/api/use-guild-permissions";
 import { useGetGuildById, useGetGuildMembers } from "@lootlog/client/main";
 
-import { isMemberOnlineInGame } from "@/features/guild/settings/members/member-game-presence.utils";
-import { isMemberOnlineOnWeb } from "@/lib/web-presence";
+import { getMemberDisplayData } from "./member-display-data";
 import { MemberData } from "@/features/guild/settings/members/components/member-data";
 import { MemberSyncButton } from "@/features/guild/settings/members/components/member-sync-button";
 import { MemberDeactivationButton } from "@/features/guild/settings/members/components/member-deactivation-button";
@@ -94,19 +93,13 @@ export const MemberSettingsDetailPageContent = () => {
 
   const memberColor = getMemberColor(member);
 
-  const activityStats = memberActivityStatsByDiscordIdAndSource.get(
-    member.userId,
-  );
-
-  const isOnlineInGame = isMemberOnlineInGame(
-    memberGamePresenceByDiscordId,
-    member.userId,
-  );
-
-  const isOnlineOnWeb = isMemberOnlineOnWeb(
-    memberWebPresenceByDiscordId,
-    member.userId,
-  );
+  const { webActivityStats, gameActivityStats, isOnlineInGame, isOnlineOnWeb } =
+    getMemberDisplayData(member, {
+      activityStatsByDiscordIdAndSource:
+        memberActivityStatsByDiscordIdAndSource,
+      memberGamePresenceByDiscordId,
+      memberWebPresenceByDiscordId,
+    });
 
   return (
     <DetailPage
@@ -159,8 +152,8 @@ export const MemberSettingsDetailPageContent = () => {
       <MemberData
         member={member}
         guildId={guildId}
-        webActivityStats={activityStats?.WEB_APP}
-        gameActivityStats={activityStats?.GAME}
+        webActivityStats={webActivityStats}
+        gameActivityStats={gameActivityStats}
         isOnlineInGame={isOnlineInGame}
         isOnlineOnWeb={isOnlineOnWeb}
       />

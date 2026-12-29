@@ -61,7 +61,6 @@ const openBoard = async (world: string) => {
 
   onTestFinished(() => {
     cleanup();
-    socket.removeAllListeners();
     client.clear();
     storeGuildWorld(guildId, null);
   });

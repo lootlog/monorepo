@@ -57,7 +57,13 @@ const loadChannels = (database: typeof ApiDatabase.Service, guildId: string) =>
       asc(discordGuildChannelSnapshotTable.name),
     );
 
-const syncStateWrite = (guildId: string, state: DiscordGuildSyncState) => {
+type DatabaseExecutor = Pick<typeof ApiDatabase.Service, "insert" | "update">;
+
+const writeSyncState = (
+  database: Pick<DatabaseExecutor, "insert">,
+  guildId: string,
+  state: DiscordGuildSyncState,
+) => {
   const now = new Date();
 
   const lastAttemptAt = state.lastAttemptAt
@@ -87,7 +93,13 @@ const syncStateWrite = (guildId: string, state: DiscordGuildSyncState) => {
 
   if (state.status === "SYNCED") values.lastSuccessAt = lastSuccessAt;
 
-  return { now, lastSuccessAt, values, guildId };
+  return database
+    .insert(discordGuildSyncStateTable)
+    .values({ guildId, ...values, lastSuccessAt, createdAt: now })
+    .onConflictDoUpdate({
+      target: discordGuildSyncStateTable.guildId,
+      set: values,
+    });
 };
 
 const channelSnapshotValues = (channel: DiscordGuildChannel) => ({
@@ -111,6 +123,47 @@ const notificationTargetValues = (channel: DiscordGuildChannel) => ({
   metadata: notificationChannelMetadata(channel),
 });
 
+const writeChannel = Effect.fnUntraced(function* (
+  transaction: DatabaseExecutor,
+  guildId: string,
+  channel: DiscordGuildChannel,
+) {
+  const now = new Date();
+
+  const values = {
+    guildId,
+    channelId: channel.channelId,
+    ...channelSnapshotValues(channel),
+    updatedAt: now,
+  };
+
+  yield* transaction
+    .insert(discordGuildChannelSnapshotTable)
+    .values({ ...values, createdAt: now })
+    .onConflictDoUpdate({
+      target: [
+        discordGuildChannelSnapshotTable.guildId,
+        discordGuildChannelSnapshotTable.channelId,
+      ],
+      set: values,
+    });
+  yield* transaction
+    .update(notificationTargetTable)
+    .set({
+      ...notificationTargetValues(channel),
+      updatedAt: now,
+    })
+    .where(
+      and(
+        eq(notificationTargetTable.ownerType, "GUILD"),
+        eq(notificationTargetTable.ownerId, guildId),
+        eq(notificationTargetTable.provider, "DISCORD"),
+        eq(notificationTargetTable.targetType, "CHANNEL"),
+        eq(notificationTargetTable.externalId, channel.channelId),
+      ),
+    );
+});
+
 const reconcile = (
   database: typeof ApiDatabase.Service,
   guildId: string,
@@ -119,40 +172,7 @@ const reconcile = (
   database.transaction((transaction) =>
     Effect.gen(function* () {
       for (const channel of payload.channels) {
-        const now = new Date();
-
-        const values = {
-          guildId,
-          channelId: channel.channelId,
-          ...channelSnapshotValues(channel),
-          updatedAt: now,
-        };
-
-        yield* transaction
-          .insert(discordGuildChannelSnapshotTable)
-          .values({ ...values, createdAt: now })
-          .onConflictDoUpdate({
-            target: [
-              discordGuildChannelSnapshotTable.guildId,
-              discordGuildChannelSnapshotTable.channelId,
-            ],
-            set: values,
-          });
-        yield* transaction
-          .update(notificationTargetTable)
-          .set({
-            ...notificationTargetValues(channel),
-            updatedAt: now,
-          })
-          .where(
-            and(
-              eq(notificationTargetTable.ownerType, "GUILD"),
-              eq(notificationTargetTable.ownerId, guildId),
-              eq(notificationTargetTable.provider, "DISCORD"),
-              eq(notificationTargetTable.targetType, "CHANNEL"),
-              eq(notificationTargetTable.externalId, channel.channelId),
-            ),
-          );
+        yield* writeChannel(transaction, guildId, channel);
       }
 
       const removed = yield* transaction
@@ -180,19 +200,7 @@ const reconcile = (
         );
       }
 
-      const state = syncStateWrite(guildId, payload.syncState);
-      yield* transaction
-        .insert(discordGuildSyncStateTable)
-        .values({
-          guildId,
-          ...state.values,
-          lastSuccessAt: state.lastSuccessAt,
-          createdAt: state.now,
-        })
-        .onConflictDoUpdate({
-          target: discordGuildSyncStateTable.guildId,
-          set: state.values,
-        });
+      yield* writeSyncState(transaction, guildId, payload.syncState);
 
       return removed.length > 0;
     }),
@@ -212,13 +220,7 @@ const recordFailure = (
   status: DiscordGuildSyncState["status"] = "FAILED",
 ) =>
   Effect.gen(function* () {
-    const guild = yield* database
-      .select({ id: guildTable.id })
-      .from(guildTable)
-      .where(eq(guildTable.id, guildId))
-      .limit(1);
-
-    if (!guild[0]) return;
+    if (!(yield* guildExists(database, guildId))) return;
     const now = new Date(yield* Clock.currentTimeMillis);
     yield* database
       .insert(discordGuildSyncStateTable)
@@ -349,63 +351,11 @@ export const makeGuildDiscordSyncData = (
     }) {
       if (!(yield* guildExists(database, event.guildId))) return;
       yield* database.transaction((transaction) =>
-        transaction
-          .insert(discordGuildChannelSnapshotTable)
-          .values({
-            guildId: event.guildId,
-            channelId: event.channel.channelId,
-            ...channelSnapshotValues(event.channel),
-            createdAt: new Date(),
-            updatedAt: new Date(),
-          })
-          .onConflictDoUpdate({
-            target: [
-              discordGuildChannelSnapshotTable.guildId,
-              discordGuildChannelSnapshotTable.channelId,
-            ],
-            set: {
-              ...channelSnapshotValues(event.channel),
-              updatedAt: new Date(),
-            },
-          })
-          .pipe(
-            Effect.andThen(() =>
-              transaction
-                .update(notificationTargetTable)
-                .set({
-                  ...notificationTargetValues(event.channel),
-                  updatedAt: new Date(),
-                })
-                .where(
-                  and(
-                    eq(notificationTargetTable.ownerType, "GUILD"),
-                    eq(notificationTargetTable.ownerId, event.guildId),
-                    eq(notificationTargetTable.provider, "DISCORD"),
-                    eq(notificationTargetTable.targetType, "CHANNEL"),
-                    eq(
-                      notificationTargetTable.externalId,
-                      event.channel.channelId,
-                    ),
-                  ),
-                ),
-            ),
-            Effect.andThen(() => {
-              const state = syncStateWrite(event.guildId, event.syncState);
-
-              return transaction
-                .insert(discordGuildSyncStateTable)
-                .values({
-                  guildId: event.guildId,
-                  ...state.values,
-                  lastSuccessAt: state.lastSuccessAt,
-                  createdAt: state.now,
-                })
-                .onConflictDoUpdate({
-                  target: discordGuildSyncStateTable.guildId,
-                  set: state.values,
-                });
-            }),
+        writeChannel(transaction, event.guildId, event.channel).pipe(
+          Effect.andThen(
+            writeSyncState(transaction, event.guildId, event.syncState),
           ),
+        ),
       );
     },
   );
@@ -417,10 +367,8 @@ export const makeGuildDiscordSyncData = (
       readonly syncState: DiscordGuildSyncState;
     }) {
       if (!(yield* guildExists(database, event.guildId))) return;
-      yield* database.transaction((transaction) => {
-        const state = syncStateWrite(event.guildId, event.syncState);
-
-        return transaction
+      yield* database.transaction((transaction) =>
+        transaction
           .delete(discordGuildChannelSnapshotTable)
           .where(
             and(
@@ -429,22 +377,11 @@ export const makeGuildDiscordSyncData = (
             ),
           )
           .pipe(
-            Effect.andThen(() =>
-              transaction
-                .insert(discordGuildSyncStateTable)
-                .values({
-                  guildId: event.guildId,
-                  ...state.values,
-                  lastSuccessAt: state.lastSuccessAt,
-                  createdAt: state.now,
-                })
-                .onConflictDoUpdate({
-                  target: discordGuildSyncStateTable.guildId,
-                  set: state.values,
-                }),
+            Effect.andThen(
+              writeSyncState(transaction, event.guildId, event.syncState),
             ),
-          );
-      });
+          ),
+      );
     },
   );
 
@@ -454,19 +391,7 @@ export const makeGuildDiscordSyncData = (
       readonly syncState: DiscordGuildSyncState;
     }) {
       if (!(yield* guildExists(database, event.guildId))) return;
-      const state = syncStateWrite(event.guildId, event.syncState);
-      yield* database
-        .insert(discordGuildSyncStateTable)
-        .values({
-          guildId: event.guildId,
-          ...state.values,
-          lastSuccessAt: state.lastSuccessAt,
-          createdAt: state.now,
-        })
-        .onConflictDoUpdate({
-          target: discordGuildSyncStateTable.guildId,
-          set: state.values,
-        });
+      yield* writeSyncState(database, event.guildId, event.syncState);
     },
   );
 

@@ -9,23 +9,12 @@ import type { roleTable } from "#src/database/drizzle/organization.schema";
 
 type Role = typeof roleTable.$inferSelect;
 
-import type {
-  AcknowledgeExpiredParticipationConfirmationsRequest,
-  UpdateKillPointRequest,
-  UpdateRankingPointsRequest,
-} from "#src/contracts/events/schemas";
 import type { EventRankingRead } from "#src/events/ranking/event-ranking-read";
 import { Effect } from "effect";
 import type { EventsCatalogRead } from "#src/events/catalog/events-catalog-read";
 import type { EventAccess } from "#src/events/event-access";
-import type {
-  EventParticipation,
-  Participant,
-} from "#src/events/coordination/event-participation";
-import type {
-  EventPointEdits,
-  PointEditor,
-} from "#src/events/kills/event-point-edits";
+import type { EventParticipation } from "#src/events/coordination/event-participation";
+import type { EventPointEdits } from "#src/events/kills/event-point-edits";
 import type { EventHeroSummary } from "#src/events/kills/event-hero-summary";
 
 export const makeEventsRanking = (
@@ -39,31 +28,10 @@ export const makeEventsRanking = (
   pointEdits: Pick<EventPointEdits, "updateKillPoint" | "updateRanking">,
   heroSummary: EventHeroSummary,
 ) => ({
-  getPendingParticipationConfirmations(
-    guildData: { id: string },
-    eventId: string,
-    member: Participant,
-  ) {
-    return participation.getPending(guildData, eventId, member);
-  },
-
-  acknowledgeExpiredParticipationConfirmations(
-    guildData: { id: string },
-    eventId: string,
-    member: Participant,
-    data: AcknowledgeExpiredParticipationConfirmationsRequest,
-  ) {
-    return participation.acknowledgeExpired(guildData, eventId, member, data);
-  },
-
-  confirmParticipationForKill(
-    guildData: { id: string },
-    eventId: string,
-    killId: string,
-    member: Participant,
-  ) {
-    return participation.confirm(guildData, eventId, killId, member);
-  },
+  getPendingParticipationConfirmations: participation.getPending,
+  acknowledgeExpiredParticipationConfirmations:
+    participation.acknowledgeExpired,
+  confirmParticipationForKill: participation.confirm,
 
   getRanking(
     guildData: { id: string },
@@ -123,21 +91,7 @@ export const makeEventsRanking = (
     }).pipe(Effect.withSpan("EventsRanking.getRanking"));
   },
 
-  updateRankingPoints(
-    guildData: { id: string },
-    eventId: string,
-    rankingId: string,
-    data: UpdateRankingPointsRequest,
-    caller: PointEditor,
-  ) {
-    return pointEdits.updateRanking(
-      guildData,
-      eventId,
-      rankingId,
-      data,
-      caller,
-    );
-  },
+  updateRankingPoints: pointEdits.updateRanking,
 
   getEventHeroTimers(
     guildData: { id: string },
@@ -185,23 +139,7 @@ export const makeEventsRanking = (
       );
   },
 
-  updateKillPoint(
-    guildData: { id: string },
-    eventId: string,
-    killId: string,
-    killPointId: string,
-    data: UpdateKillPointRequest,
-    caller: PointEditor,
-  ) {
-    return pointEdits.updateKillPoint(
-      guildData,
-      eventId,
-      killId,
-      killPointId,
-      data,
-      caller,
-    );
-  },
+  updateKillPoint: pointEdits.updateKillPoint,
 });
 
 export type EventsRanking = ReturnType<typeof makeEventsRanking>;

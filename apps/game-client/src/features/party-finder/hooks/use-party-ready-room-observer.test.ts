@@ -1,3 +1,4 @@
+import { readReadyRoomCache } from "@/features/party-finder/hooks/use-ready-rooms";
 import { configureApiClients } from "@lootlog/client/transport";
 import { setTestRuntimeGame } from "@/test/test-runtime-window";
 import { act, cleanup, renderHook, waitFor } from "@testing-library/react";
@@ -21,7 +22,6 @@ import { createElement, type ReactNode } from "react";
 import { mergeReadyRoomProjectionIntoCache } from "@/features/party-finder/hooks/use-ready-rooms-cache";
 import {
   createReadyRoomParticipant,
-  readSeededReadyRoomCache,
   seedReadyRoomCache,
 } from "@/features/party-finder/ready-room-fixtures";
 import { usePartyStore } from "@/store/party.store";
@@ -125,8 +125,7 @@ describe("usePartyReadyRoomObserver", () => {
     getProjection.mockImplementation(() =>
       Promise.resolve(
         Response.json(
-          readSeededReadyRoomCache(queryClient).projections["room-1"] ??
-            projection,
+          readReadyRoomCache(queryClient).projections["room-1"] ?? projection,
         ),
       ),
     );
@@ -468,7 +467,7 @@ describe("usePartyReadyRoomObserver", () => {
       organizerMapName: "Ithan",
     });
     expect(
-      readSeededReadyRoomCache(queryClient).projections["room-1"]?.participants
+      readReadyRoomCache(queryClient).projections["room-1"]?.participants
         .volunteer?.partyPresence,
     ).toBe("OUTSIDE");
     expect(canEnqueueReadyRoomInvitations(["volunteer"])).toBe(true);
@@ -511,13 +510,13 @@ describe("usePartyReadyRoomObserver", () => {
       organizerMapName: "Ithan",
     });
     expect(
-      readSeededReadyRoomCache(queryClient).projections["room-1"]?.revision,
+      readReadyRoomCache(queryClient).projections["room-1"]?.revision,
     ).toBe(50);
 
     latestResponse.resolve(Response.json({ ...projection, revision: 51 }));
     await advanceTime();
     expect(
-      readSeededReadyRoomCache(queryClient).projections["room-1"]?.revision,
+      readReadyRoomCache(queryClient).projections["room-1"]?.revision,
     ).toBe(51);
     await advanceTime(10_000);
     expect(observeParty).toHaveBeenCalledTimes(2);
@@ -701,14 +700,14 @@ describe("usePartyReadyRoomObserver", () => {
         organizerMapName: "Ithan",
       });
       expect(
-        readSeededReadyRoomCache(queryClient).projections["room-1"]?.revision,
+        readReadyRoomCache(queryClient).projections["room-1"]?.revision,
       ).toBe(2);
 
       obsoleteResponse.resolve(Response.json({ ...projection, revision: 100 }));
       await advanceTime(10_000);
       expect(observeParty).toHaveBeenCalledTimes(2);
       expect(
-        readSeededReadyRoomCache(queryClient).projections["room-1"]?.revision,
+        readReadyRoomCache(queryClient).projections["room-1"]?.revision,
       ).toBe(2);
     } finally {
       obsoleteResponse.resolve(Response.json(projection));
@@ -747,7 +746,7 @@ describe("usePartyReadyRoomObserver", () => {
       obsoleteResponse.resolve(Response.json({ ...projection, revision: 100 }));
       await advanceTime(10_000);
       expect(
-        readSeededReadyRoomCache(queryClient).projections["room-1"]?.revision,
+        readReadyRoomCache(queryClient).projections["room-1"]?.revision,
       ).toBe(3);
       expect(observeParty).toHaveBeenCalledTimes(2);
     } finally {
@@ -802,7 +801,7 @@ describe("usePartyReadyRoomObserver", () => {
     }
 
     expect(
-      readSeededReadyRoomCache(queryClient).projections["room-1"]?.revision,
+      readReadyRoomCache(queryClient).projections["room-1"]?.revision,
     ).toBe(1);
   });
 
@@ -863,7 +862,7 @@ describe("usePartyReadyRoomObserver", () => {
           organizerCharacterId: "character",
           organizerMapName: "Ithan",
         });
-        expect(readSeededReadyRoomCache(queryClient).projections).toEqual({
+        expect(readReadyRoomCache(queryClient).projections).toEqual({
           [currentRoom.notificationId]: settledRoom,
         });
       } finally {
@@ -899,7 +898,7 @@ describe("usePartyReadyRoomObserver", () => {
 
       obsoleteResponse.resolve(Response.json({ ...projection, revision: 100 }));
       await advanceTime();
-      expect(readSeededReadyRoomCache(queryClient).projections).toEqual({
+      expect(readReadyRoomCache(queryClient).projections).toEqual({
         [currentRoom.notificationId]: currentRoom,
       });
       expect(observeParty).toHaveBeenCalledTimes(2);
@@ -939,14 +938,14 @@ describe("usePartyReadyRoomObserver", () => {
       organizerCharacterId: "character",
       organizerMapName: "Ithan",
     });
-    expect(readSeededReadyRoomCache(queryClient).projections["room-1"]).toEqual(
+    expect(readReadyRoomCache(queryClient).projections["room-1"]).toEqual(
       projection,
     );
 
     currentResponse.resolve(Response.json({ ...projection, revision: 101 }));
     await advanceTime();
     expect(
-      readSeededReadyRoomCache(queryClient).projections["room-1"]?.revision,
+      readReadyRoomCache(queryClient).projections["room-1"]?.revision,
     ).toBe(101);
   });
 
@@ -978,9 +977,9 @@ describe("usePartyReadyRoomObserver", () => {
 
       response.resolve(Response.json({ ...projection, revision: 100 }));
       await advanceTime(10_000);
-      expect(
-        readSeededReadyRoomCache(queryClient).projections["room-1"],
-      ).toEqual(projection);
+      expect(readReadyRoomCache(queryClient).projections["room-1"]).toEqual(
+        projection,
+      );
       expect(observeParty).toHaveBeenCalledTimes(1);
     },
   );

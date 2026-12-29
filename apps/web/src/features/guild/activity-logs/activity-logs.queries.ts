@@ -19,7 +19,6 @@ export type ActivityLogsQueryOptions = {
   endDate?: string;
   clanName?: string;
   world?: string;
-  limit?: number;
   name?: string;
 };
 
@@ -46,7 +45,6 @@ const createActivityLogsQueryParams = ({
   endDate,
   clanName,
   world,
-  limit = ACTIVITY_LOGS_PAGE_LIMIT,
   name,
 }: Omit<ActivityLogsQueryOptions, "guildId">): ListGuildActivityLogsParams => ({
   type: types?.length ? types : undefined,
@@ -56,7 +54,7 @@ const createActivityLogsQueryParams = ({
   playerName: name || undefined,
   clanName: clanName || undefined,
   world: world || undefined,
-  limit,
+  limit: ACTIVITY_LOGS_PAGE_LIMIT,
 });
 
 export const activityLogsInfiniteQueryOptions = ({

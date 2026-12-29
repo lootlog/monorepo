@@ -1,4 +1,4 @@
-import { type LucideIcon, Plus, Trash2 } from "lucide-react";
+import { Plus, Trash2 } from "lucide-react";
 import { useId, useState } from "react";
 import { Button } from "@lootlog/ui/components/button";
 import { Checkbox } from "@lootlog/ui/components/checkbox";
@@ -20,9 +20,10 @@ import {
 } from "@/lib/skills/skill-tree";
 import { OVERLINE_CLASS } from "@lootlog/ui/lib/overline";
 import {
-  ADDABLE_BASIC_ACTIONS,
-  basicMasteryAction,
-} from "./basic-mastery-actions";
+  describeTacticAction,
+  type TacticAction,
+  tacticActionsOf,
+} from "@/components/tactics/tactic-actions";
 import { MasteryActionLabel } from "./mastery-action-label";
 import { MasterySlot } from "./mastery-slot";
 
@@ -30,13 +31,6 @@ type SetBattleMasteryProps = {
   title?: string;
   tree: readonly SkillDefinition[];
   weapons: ReadonlySet<SkillWeapon>;
-};
-
-type DescribedAction = {
-  name: string;
-  skill?: SkillDefinition;
-  icon?: LucideIcon;
-  note?: string;
 };
 
 export function SetBattleMastery({
@@ -58,38 +52,17 @@ export function SetBattleMastery({
     (skill) => skill.active && (set.skills[skill.id] ?? 0) > 0,
   );
 
-  const available: {
-    action: number;
-    name: string;
-    skill?: SkillDefinition;
-    icon?: LucideIcon;
-  }[] = [
-    ...ADDABLE_BASIC_ACTIONS.map(({ action, name, icon }) => ({
-      action,
-      name: t(name),
-      icon,
-    })),
-    ...learnedActives.map((skill) => ({
-      action: skill.id,
-      name: skill.name,
-      skill,
-    })),
-  ];
+  const available = tacticActionsOf(learnedActives);
 
-  const describe = (action: number): DescribedAction => {
-    const base = basicMasteryAction(action);
+  const describe = (action: number): TacticAction & { note?: string } => {
+    const described = describeTacticAction(action, tree);
 
-    if (base) return { name: t(base.name), icon: base.icon };
+    if (!described.skill) return described;
 
-    const skill = tree.find((candidate) => candidate.id === action);
-
-    if (!skill) return { name: t("skills.mastery.unknown") };
-
-    const state = skillState(skill, set.skills, set.level, weapons);
+    const state = skillState(described.skill, set.skills, set.level, weapons);
 
     return {
-      name: skill.name,
-      skill,
+      ...described,
       note:
         state.rank === 0
           ? t("skills.mastery.notLearned")

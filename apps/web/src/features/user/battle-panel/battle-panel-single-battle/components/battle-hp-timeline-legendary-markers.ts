@@ -43,9 +43,6 @@ export type LegendaryBonusTimelineWarrior = {
 
 type LegendaryBonusMarker = LegendaryBonusMarkerDefinition & {
   actionType: string;
-  actorId: string | null;
-  targetId: string | null;
-  param: string;
   recipientName: string | null;
 };
 
@@ -204,10 +201,7 @@ export const getLegendaryBonusMarkerDefinition = (actionType: string) =>
 
 export const isLegendaryBonusTimelineAction = (
   action: LegendaryBonusTimelineAction,
-) =>
-  action.category === "legendary" ||
-  action.actionType.includes("legbon_") ||
-  action.actionType === "legbon_lastheal";
+) => action.category === "legendary" || action.actionType.includes("legbon_");
 
 export const isChartVisibleLegendaryBonusTimelineAction = (
   action: LegendaryBonusTimelineAction,
@@ -338,19 +332,7 @@ const getLastHealWarriorTeam = (
     return teamFromParam;
   }
 
-  if (action.targetId) {
-    const targetTeam = teamByWarriorId.get(action.targetId);
-
-    if (targetTeam !== undefined) {
-      return targetTeam;
-    }
-  }
-
-  if (action.actorId) {
-    return teamByWarriorId.get(action.actorId) ?? null;
-  }
-
-  return null;
+  return getTargetWarriorTeam(action, teamByWarriorId);
 };
 
 const getLastHealWarriorName = (action: LegendaryBonusTimelineAction) => {
@@ -412,9 +394,6 @@ export const buildLegendaryBonusMarkerGroups = (
       group.bonuses.push({
         ...definition,
         actionType: action.actionType,
-        actorId: action.actorId,
-        targetId: action.targetId,
-        param: action.param,
         recipientName: getActionRecipientName(action, warriorById),
       });
       groups.set(key, group);

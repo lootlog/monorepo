@@ -74,11 +74,6 @@ type Database = typeof ApiDatabase.Service;
 
 type Transaction = Parameters<Parameters<Database["transaction"]>[0]>[0];
 
-const publishAll = (
-  ports: HeroSightingPorts,
-  sightings: ReadonlyArray<HeroSightingResponse>,
-) => Effect.forEach(sightings, ports.publish, { discard: true });
-
 const pruneHeroSightings = Effect.fnUntraced(function* (
   transaction: Pick<Database, "select" | "delete">,
   scope: HeroSightingScope,
@@ -255,7 +250,7 @@ const makeGuildSightingWriter =
 
       const changed = yield* loadHeroSightings(database, result.changedIds);
 
-      yield* publishAll(ports, changed);
+      yield* Effect.forEach(changed, ports.publish, { discard: true });
 
       const current = changed.find(({ id }) => id === result.currentId);
 
@@ -405,19 +400,23 @@ const loadVisibleSighting = Effect.fnUntraced(function* (
   return sighting;
 });
 
+const publishCurrent = Effect.fnUntraced(function* (
+  database: Database,
+  ports: Pick<HeroSightingPorts, "publish">,
+  sightingId: number,
+) {
+  const [updated] = yield* loadHeroSightings(database, [sightingId]);
+
+  if (!updated) return yield* notFound();
+  yield* ports.publish(updated);
+
+  return updated;
+});
+
 export const makeHeroSightingClaims = (
   database: Database,
   ports: Pick<HeroSightingPorts, "publish">,
 ) => {
-  const publishCurrent = Effect.fnUntraced(function* (sightingId: number) {
-    const [updated] = yield* loadHeroSightings(database, [sightingId]);
-
-    if (!updated) return yield* notFound();
-    yield* ports.publish(updated);
-
-    return updated;
-  });
-
   const claim = Effect.fn("claimHeroSightingData")(function* (
     access: HeroSightingsGuildAccess,
     sightingId: number,
@@ -448,7 +447,7 @@ export const makeHeroSightingClaims = (
       }),
     );
 
-    return yield* publishCurrent(sightingId);
+    return yield* publishCurrent(database, ports, sightingId);
   });
 
   const unclaim = Effect.fn("unclaimHeroSightingData")(function* (
@@ -466,7 +465,7 @@ export const makeHeroSightingClaims = (
         ),
       );
 
-    return yield* publishCurrent(sightingId);
+    return yield* publishCurrent(database, ports, sightingId);
   });
 
   return {
@@ -592,12 +591,7 @@ export const makeManualHeroSightings = (
 
     if (withdrawn.length === 0) return yield* closed();
 
-    const [updated] = yield* loadHeroSightings(database, [sightingId]);
-
-    if (!updated) return yield* notFound();
-    yield* ports.publish(updated);
-
-    return updated;
+    return yield* publishCurrent(database, ports, sightingId);
   });
 
   return {

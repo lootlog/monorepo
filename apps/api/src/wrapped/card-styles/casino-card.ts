@@ -47,9 +47,7 @@ const wedge = (index: number) => {
   const from = (index * 10 * Math.PI) / 180;
   const to = ((index + 1) * 10 * Math.PI) / 180;
 
-  return [
-    `<path d="M0 0L${round(WHEEL.radius * Math.cos(from))} ${round(WHEEL.radius * Math.sin(from))}A${WHEEL.radius} ${WHEEL.radius} 0 0 1 ${round(WHEEL.radius * Math.cos(to))} ${round(WHEEL.radius * Math.sin(to))}Z" fill="${index % 2 ? "#16121c" : "#b3202f"}"/>`,
-  ].join("");
+  return `<path d="M0 0L${round(WHEEL.radius * Math.cos(from))} ${round(WHEEL.radius * Math.sin(from))}A${WHEEL.radius} ${WHEEL.radius} 0 0 1 ${round(WHEEL.radius * Math.cos(to))} ${round(WHEEL.radius * Math.sin(to))}Z" fill="${index % 2 ? "#16121c" : "#b3202f"}"/>`;
 };
 
 const ROULETTE = [
@@ -69,9 +67,7 @@ const bulbs = (
   shift: number,
   opacity: number,
 ) =>
-  [
-    `<rect x="${inset}" y="${inset}" width="${CARD_WIDTH - 2 * inset}" height="${CARD_HEIGHT - 2 * inset}" rx="${44 - inset}" fill="none" stroke="${color}" stroke-width="${size}" stroke-linecap="round" stroke-dasharray="0 23.4" stroke-dashoffset="${shift}" stroke-opacity="${opacity}"/>`,
-  ].join("");
+  `<rect x="${inset}" y="${inset}" width="${CARD_WIDTH - 2 * inset}" height="${CARD_HEIGHT - 2 * inset}" rx="${44 - inset}" fill="none" stroke="${color}" stroke-width="${size}" stroke-linecap="round" stroke-dasharray="0 23.4" stroke-dashoffset="${shift}" stroke-opacity="${opacity}"/>`;
 
 const chip = (x: number, y: number, color: string) =>
   [

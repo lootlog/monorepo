@@ -17,7 +17,6 @@ import { WATCH_BUTTON_PREFIX } from "./watched-item-commands.js";
 import {
   LootlogClient,
   memberSession,
-  type CommandFailure,
   type MemberSession,
 } from "./lootlog-client.js";
 import {
@@ -26,7 +25,6 @@ import {
   lootlogEmbed,
   MAX_AUTOCOMPLETE_CHOICES,
   openInLootlog,
-  type CommandReply,
   type SlashCommand,
 } from "./slash-command.js";
 
@@ -85,26 +83,31 @@ const lootLine = (loot: Loot) => {
   return `${header}\n↳ ${details}`;
 };
 
-const lootsReply = (
+interface LootFilters {
+  readonly players?: ReadonlyArray<string>;
+  readonly npcs?: ReadonlyArray<string>;
+  readonly rarities?: ReadonlyArray<(typeof RARITIES)[number]>;
+  readonly itemNames?: ReadonlyArray<string>;
+}
+
+const shownLoots = (
   session: MemberSession,
   webAppUrl: string,
   title: string,
   emptyText: string,
-  filters: {
-    readonly players?: ReadonlyArray<string>;
-    readonly npcs?: ReadonlyArray<string>;
-    readonly rarities?: ReadonlyArray<(typeof RARITIES)[number]>;
-    readonly itemNames?: ReadonlyArray<string>;
-  },
-): Effect.Effect<CommandReply, CommandFailure> =>
+  filters: LootFilters,
+) =>
   session.api.listGuildLoots({ limit: SHOWN_LOOTS, ...filters }).pipe(
     Effect.map(({ items: loots }) => ({
-      embeds: [
-        lootlogEmbed(title).setDescription(
-          loots.length === 0 ? emptyText : loots.map(lootLine).join("\n"),
-        ),
-      ],
-      components: openInLootlog(webAppUrl, session.guildId),
+      latestLoot: loots[0],
+      reply: {
+        embeds: [
+          lootlogEmbed(title).setDescription(
+            loots.length === 0 ? emptyText : loots.map(lootLine).join("\n"),
+          ),
+        ],
+        components: openInLootlog(webAppUrl, session.guildId),
+      },
     })),
   );
 
@@ -153,7 +156,7 @@ export const lootsCommand: SlashCommand = {
         (candidate) => candidate === requestedRarity,
       );
 
-      return yield* lootsReply(
+      const { reply } = yield* shownLoots(
         session,
         webAppUrl,
         COMMAND_TEXT.loots.title,
@@ -164,6 +167,8 @@ export const lootsCommand: SlashCommand = {
           rarities: rarity === undefined ? undefined : [rarity],
         },
       );
+
+      return reply;
     }),
 };
 
@@ -203,9 +208,9 @@ export const itemCommand: SlashCommand = {
       const session = yield* memberSession(invocation);
       const name = invocation.options.string("nazwa")?.trim() ?? "";
 
-      const [reply, catalogHits] = yield* Effect.all(
+      const [{ latestLoot, reply }, catalogHits] = yield* Effect.all(
         [
-          lootsReply(
+          shownLoots(
             session,
             webAppUrl,
             COMMAND_TEXT.item.title(name),
@@ -224,13 +229,6 @@ export const itemCommand: SlashCommand = {
       );
 
       const firstHit = catalogHits.hits[0];
-
-      const latestLoot = yield* session.api
-        .listGuildLoots({ limit: 1, itemNames: [name] })
-        .pipe(
-          Effect.map(({ items }) => items[0] ?? null),
-          Effect.catchTag("CommandFailure", () => Effect.succeed(null)),
-        );
 
       if (!firstHit || firstHit.id === undefined || !latestLoot?.world)
         return reply;

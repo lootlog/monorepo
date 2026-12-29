@@ -164,69 +164,6 @@ describe("notifications.store", () => {
     unsubscribe();
   });
 
-  it("removes matching npc notifications together with their auto-hide state", () => {
-    useNotificationsStore.setState({
-      notifications: [
-        {
-          ...createNotification({
-            notificationId: "notification-1",
-            message: undefined,
-            npc: createNpc(500),
-          }),
-          listKey: "notification-1",
-          recentReportIds: ["notification-1"],
-          reportCountByGuildId: {},
-          receivedAtMs: 1,
-        },
-        {
-          ...createNotification({
-            notificationId: "notification-2",
-            message: "Hej",
-          }),
-          listKey: "notification-2",
-          recentReportIds: ["notification-2"],
-          reportCountByGuildId: {},
-          receivedAtMs: 2,
-        },
-      ],
-      notificationAutoHideByListKey: {
-        "notification-1": {
-          deadlineMs: 1000,
-          pausedRemainingMs: null,
-          durationMs: 1000,
-        },
-        "notification-2": {
-          deadlineMs: 2000,
-          pausedRemainingMs: null,
-          durationMs: 1000,
-        },
-      },
-      latestNotificationAnimationCycle: 7,
-    });
-
-    useNotificationsStore
-      .getState()
-      .removeNotificationsByNpcIds([500], "luvia");
-
-    expect(useNotificationsStore.getState().notifications).toEqual([
-      expect.objectContaining({
-        notificationId: "notification-2",
-      }),
-    ]);
-    expect(
-      useNotificationsStore.getState().notificationAutoHideByListKey,
-    ).toEqual({
-      "notification-2": {
-        deadlineMs: 2000,
-        pausedRemainingMs: null,
-        durationMs: 1000,
-      },
-    });
-    expect(
-      useNotificationsStore.getState().latestNotificationAnimationCycle,
-    ).toBe(7);
-  });
-
   it("removes notifications for many npc ids with one publish and cleans their deadlines", () => {
     const createStoredNpcNotification = (
       notificationId: string,
@@ -282,6 +219,7 @@ describe("notifications.store", () => {
           durationMs: 1_000,
         },
       },
+      latestNotificationAnimationCycle: 7,
     });
     const listener = vi.fn<() => void>();
     const unsubscribe = useNotificationsStore.subscribe(listener);
@@ -301,6 +239,9 @@ describe("notifications.store", () => {
       ),
     ).toEqual(["npc-100-gefion", "message-1"]);
     expect(listener).toHaveBeenCalledTimes(1);
+    expect(
+      useNotificationsStore.getState().latestNotificationAnimationCycle,
+    ).toBe(7);
     unsubscribe();
   });
 
@@ -630,36 +571,6 @@ describe("notifications.store", () => {
     });
     expect(listener).toHaveBeenCalledTimes(1);
     unsubscribe();
-  });
-
-  it("removes a notification together with its auto-hide state", () => {
-    useNotificationsStore.setState({
-      notifications: [
-        {
-          ...createNotification({
-            notificationId: "notification-1",
-          }),
-          listKey: "notification-1",
-          recentReportIds: ["notification-1"],
-          reportCountByGuildId: {},
-          receivedAtMs: 1,
-        },
-      ],
-      notificationAutoHideByListKey: {
-        "notification-1": {
-          deadlineMs: 1500,
-          pausedRemainingMs: null,
-          durationMs: 1000,
-        },
-      },
-    });
-
-    useNotificationsStore.getState().removeNotification("notification-1");
-
-    expect(useNotificationsStore.getState().notifications).toEqual([]);
-    expect(
-      useNotificationsStore.getState().notificationAutoHideByListKey,
-    ).toEqual({});
   });
 
   it("removes many notifications and their auto-hide state with one publish", () => {

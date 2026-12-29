@@ -240,7 +240,6 @@ export const makeMemberSync = (
 
   return {
     syncMemberFromDiscord,
-    createOrUpdateMember,
   };
 };
 

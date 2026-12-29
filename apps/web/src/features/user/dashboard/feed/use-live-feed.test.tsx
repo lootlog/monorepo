@@ -1,7 +1,7 @@
 import type { GatewayClientEvent } from "@/lib/gateway-client";
 import {
-  createTestAccessPolicy,
   createTestGateway,
+  deliverGatewayLifecycleEvent,
 } from "@/lib/testing/gateway";
 import { configureApiClients } from "@lootlog/client/transport";
 import {
@@ -24,54 +24,10 @@ const mocks = {
 
 let gateway: ReturnType<typeof createTestGateway>;
 
-function deliverLifecycleEvent(
+const deliverLifecycleEvent = (
   event: GatewayClientEvent,
   organizationIds = [feedKill.guild.id],
-) {
-  if (event === "connect") {
-    gateway.setConnectionState("ready");
-
-    return;
-  }
-
-  if (event === "disconnect") {
-    gateway.setConnectionState("disconnected");
-
-    return;
-  }
-
-  if (event === "join") {
-    gateway.deliver({
-      v: 1,
-      type: "session.joined",
-      data: {
-        connectionId: "connection-1",
-        organizationIds,
-        subscriptionScopes: [],
-        accessPolicy: createTestAccessPolicy(organizationIds),
-      },
-    });
-
-    return;
-  }
-
-  if (event === "access.updated") {
-    gateway.deliver({
-      v: 1,
-      type: "permissions.updated",
-      data: {
-        changes: [],
-        organizationIds,
-        subscriptionScopes: [],
-        accessPolicy: createTestAccessPolicy(organizationIds),
-      },
-    });
-
-    return;
-  }
-
-  throw new Error("Unexpected gateway lifecycle event");
-}
+) => deliverGatewayLifecycleEvent(gateway, event, organizationIds);
 
 beforeEach(() => {
   vi.useFakeTimers();
@@ -208,21 +164,16 @@ it.each<GatewayClientEvent>(["join"])(
 );
 
 it("ignores a pre-permission response that arrives after access was revoked", async () => {
-  let finish: (data: ReturnType<typeof feedResponse>) => void = () => undefined;
+  const response = deferredResponse();
   mocks.request
-    .mockImplementationOnce(
-      () =>
-        new Promise((resolve) => {
-          finish = resolve;
-        }),
-    )
+    .mockReturnValueOnce(response.promise)
     .mockResolvedValueOnce({ ...feedResponse(), items: [] });
   const { result } = renderFeed();
   await act(() => vi.advanceTimersByTimeAsync(0));
   act(() => deliverLifecycleEvent("access.updated"));
   await act(async () => {
     await vi.advanceTimersByTimeAsync(0);
-    finish(feedResponse());
+    response.resolve(feedResponse());
     await vi.advanceTimersByTimeAsync(5000);
   });
   expect(result.current.state.items).toEqual([]);
@@ -382,13 +333,8 @@ it("finishes mandatory access revalidation when the user pauses during the reque
 });
 
 it("merges entries received while the initial HTTP snapshot is in flight", async () => {
-  let finish: (data: ReturnType<typeof feedResponse>) => void = () => undefined;
-  mocks.request.mockImplementationOnce(
-    () =>
-      new Promise((resolve) => {
-        finish = resolve;
-      }),
-  );
+  const response = deferredResponse();
+  mocks.request.mockReturnValueOnce(response.promise);
   const { result } = renderFeed();
   await act(() => vi.advanceTimersByTimeAsync(0));
   act(() => {
@@ -413,7 +359,7 @@ it("merges entries received while the initial HTTP snapshot is in flight", async
   });
   await act(async () => {
     await vi.advanceTimersByTimeAsync(0);
-    finish(feedResponse());
+    response.resolve(feedResponse());
     await vi.advanceTimersByTimeAsync(0);
   });
   expect(result.current.state.items).toEqual(feedResponse(3).items);
@@ -421,21 +367,16 @@ it("merges entries received while the initial HTTP snapshot is in flight", async
 });
 
 it("ignores an in-flight HTTP snapshot after pause and refreshes on resume", async () => {
-  let finish: (data: ReturnType<typeof feedResponse>) => void = () => undefined;
+  const response = deferredResponse();
   mocks.request
-    .mockImplementationOnce(
-      () =>
-        new Promise((resolve) => {
-          finish = resolve;
-        }),
-    )
+    .mockReturnValueOnce(response.promise)
     .mockResolvedValueOnce(feedResponse(4));
   const { result, setPaused } = renderFeed();
   await act(() => vi.advanceTimersByTimeAsync(0));
   setPaused(true);
   await act(async () => {
     await vi.advanceTimersByTimeAsync(0);
-    finish(feedResponse(3));
+    response.resolve(feedResponse(3));
     await vi.advanceTimersByTimeAsync(0);
   });
   expect(result.current.state.items ?? []).toEqual([]);
@@ -468,13 +409,10 @@ it.each<GatewayClientEvent>(["access.updated"])(
 );
 
 it("keeps the initial HTTP snapshot visible while the first successful join refreshes it", async () => {
-  let finish: (data: ReturnType<typeof feedResponse>) => void = () => undefined;
-  mocks.request.mockResolvedValueOnce(feedResponse()).mockImplementationOnce(
-    () =>
-      new Promise((resolve) => {
-        finish = resolve;
-      }),
-  );
+  const response = deferredResponse();
+  mocks.request
+    .mockResolvedValueOnce(feedResponse())
+    .mockReturnValueOnce(response.promise);
   const { result } = renderFeed();
   await act(() => vi.advanceTimersByTimeAsync(0));
   const original = result.current.state.items;
@@ -483,7 +421,7 @@ it("keeps the initial HTTP snapshot visible while the first successful join refr
   expect(result.current.state.isFetching).toBe(true);
   await act(async () => {
     await vi.advanceTimersByTimeAsync(0);
-    finish(feedResponse(2));
+    response.resolve(feedResponse(2));
     await vi.advanceTimersByTimeAsync(0);
   });
   expect(result.current.state.items).toEqual(feedResponse(2).items);

@@ -103,11 +103,10 @@ export const watchCommand: SlashCommand = {
         const query = invocation.focused.value.trim().toLowerCase();
 
         return items
-          .filter((item) =>
-            query.length === 0
-              ? true
-              : item.itemName.toLowerCase().includes(query) ||
-                item.world.toLowerCase().includes(query),
+          .filter(
+            (item) =>
+              item.itemName.toLowerCase().includes(query) ||
+              item.world.toLowerCase().includes(query),
           )
           .slice(0, MAX_AUTOCOMPLETE_CHOICES)
           .map((item) =>
@@ -116,7 +115,7 @@ export const watchCommand: SlashCommand = {
       }
 
       return [];
-    }).pipe(Effect.catchTag("CommandFailure", () => Effect.succeed([]))),
+    }),
   run: (invocation) =>
     Effect.gen(function* () {
       const { webAppUrl } = yield* BotConfig;

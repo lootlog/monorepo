@@ -1,26 +1,5 @@
 import type { ItemRarityEnum } from "./item-rarity.js";
 
-export const NOTIFICATION_TYPES = [
-  "ELITE2",
-  "HERO",
-  "EVENT_HERO",
-  "COLOSSUS",
-  "TITAN",
-  "HERO_TRACKER",
-  "message",
-  "party-gathering",
-] as const;
-
-export type NotificationType = (typeof NOTIFICATION_TYPES)[number];
-
-export type DetectorNpcType =
-  | "ELITE2"
-  | "HERO"
-  | "EVENT_HERO"
-  | "COLOSSUS"
-  | "TITAN"
-  | "HERO_TRACKER";
-
 export const DETECTOR_NPC_TYPES = [
   "ELITE2",
   "HERO",
@@ -28,7 +7,17 @@ export const DETECTOR_NPC_TYPES = [
   "COLOSSUS",
   "TITAN",
   "HERO_TRACKER",
-] as const satisfies readonly DetectorNpcType[];
+] as const;
+
+export type DetectorNpcType = (typeof DETECTOR_NPC_TYPES)[number];
+
+export const NOTIFICATION_TYPES = [
+  ...DETECTOR_NPC_TYPES,
+  "message",
+  "party-gathering",
+] as const;
+
+export type NotificationType = (typeof NOTIFICATION_TYPES)[number];
 
 export const isDetectorNpcType = (value: string): value is DetectorNpcType =>
   DETECTOR_NPC_TYPES.some((type) => type === value);
@@ -113,9 +102,6 @@ export interface UserGameAccountPreferences {
   airTags: AirTagPreferences;
   hasStoredNotifications: boolean;
   hasStoredDetector: boolean;
-  hasStoredPings: boolean;
-  hasStoredAirTags: boolean;
-  hasStoredPreferences: boolean;
 }
 
 type NotificationsSettingsPatch = Partial<

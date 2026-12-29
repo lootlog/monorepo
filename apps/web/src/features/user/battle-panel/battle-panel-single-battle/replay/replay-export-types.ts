@@ -16,8 +16,6 @@ export type ReplayExportProgress = {
 export type ReplayExportResult = {
   readonly blob: Blob;
   readonly filename: string;
-  readonly mimeType: string;
-  readonly extension: "mp4" | "webm" | "gif";
 };
 
 export type ReplayExportParams = {

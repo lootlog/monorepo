@@ -1,11 +1,6 @@
 import type { UserGameAccountPreferences } from "@lootlog/schema/account-preferences";
-import { CHAT_APPEARANCE_READABLE_PRESET } from "@lootlog/schema/chat-appearance";
 import { act, renderHook, waitFor } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
-import {
-  getGetUserPreferencesQueryKey,
-  type UserPreferencesResponseDto,
-} from "@lootlog/client/main";
 import {
   accountPreferenceValues,
   createSettingsDocuments,
@@ -65,9 +60,6 @@ const prepare = () => {
     airTags: { enabled: true, minimap: false },
     hasStoredNotifications: true,
     hasStoredDetector: true,
-    hasStoredPings: true,
-    hasStoredAirTags: true,
-    hasStoredPreferences: true,
   };
 
   const ready = async (mutedDiscordIds: string[] = []) => {
@@ -87,23 +79,6 @@ const prepare = () => {
             },
           }),
         }),
-      );
-      test.queryClient.setQueryData<UserPreferencesResponseDto>(
-        getGetUserPreferencesQueryKey(),
-        {
-          userId: "user",
-          guildsOrder: [],
-          hiddenGuildIds: [],
-          theme: "dark",
-          chatAppearance: CHAT_APPEARANCE_READABLE_PRESET,
-          mutes: {
-            players: mutedDiscordIds.map((discordId) => ({
-              discordId,
-              displayName: discordId,
-            })),
-            npcs: [],
-          },
-        },
       );
     });
   };

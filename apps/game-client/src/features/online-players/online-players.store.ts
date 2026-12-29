@@ -110,8 +110,7 @@ export const useOnlinePlayersStore = create<OnlinePlayersState>()(
             [getCharacterFilterKey(scopeKey, guildId)]: {
               minLvl: filters.minLvl,
               maxLvl: filters.maxLvl,
-              selectedProfession:
-                filters.selectedProfession ?? ALL_PROFESSIONS_VALUE,
+              selectedProfession: filters.selectedProfession,
             },
           },
         })),

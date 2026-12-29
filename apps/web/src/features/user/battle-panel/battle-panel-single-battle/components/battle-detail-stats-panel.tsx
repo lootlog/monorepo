@@ -1,3 +1,4 @@
+import { OneVsOneStatsTable } from "@/components/battle/one-vs-one-stats-table";
 import { BattleStatsTable } from "@/components/battle/battle-stats-table";
 import { BattleStatsCustomizationActions } from "@/components/battle/battle-stats-customization-actions";
 import type { useStatsCustomization } from "@/hooks/use-stats-customization";
@@ -21,27 +22,21 @@ export function BattleDetailStatsPanel({
   const headerTitle = t("battlePanel.single.statistics.title");
 
   if (battle.type !== "1v1") {
-    return (
-      <BattleStatsTable battle={battle} compact headerTitle={headerTitle} />
-    );
+    return <BattleStatsTable battle={battle} headerTitle={headerTitle} />;
   }
 
   return (
-    <BattleStatsTable
+    <OneVsOneStatsTable
       battle={battle}
-      compact
-      pinnedHeader
       headerTitle={headerTitle}
       headerActions={
         <BattleStatsCustomizationActions
           customization={statsCustomization}
-          compact
           hideZeros={hideZeros}
           setHideZeros={setHideZeros}
         />
       }
       hideZeros={hideZeros}
-      onHideZerosChange={setHideZeros}
       statsCustomizationConfig={statsCustomization.config}
     />
   );

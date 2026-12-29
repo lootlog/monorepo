@@ -3,6 +3,7 @@ import {
   CHANGELOG_SURFACES,
 } from "@lootlog/changelog/changelog";
 import { FilterPopover } from "@lootlog/ui/components/filter-popover";
+import { xor } from "es-toolkit";
 import { MonitorSmartphone, Tag } from "lucide-react";
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
@@ -17,11 +18,6 @@ type WhatsNewFilterFieldsProps = {
   setFilters: WhatsNewFilters["setFilters"];
   stacked?: boolean;
 };
-
-const toggle = <Value,>(selected: readonly Value[], value: Value) =>
-  selected.includes(value)
-    ? selected.filter((current) => current !== value)
-    : [...selected, value];
 
 export const WhatsNewFilterFields = ({
   filters,
@@ -59,7 +55,7 @@ export const WhatsNewFilterFields = ({
           }))}
           value={filters.surfaces}
           onValueChange={(surface) =>
-            setFilters({ surfaces: toggle(filters.surfaces, surface) })
+            setFilters({ surfaces: xor(filters.surfaces, [surface]) })
           }
           placeholder={surfaceLabel}
           icon={MonitorSmartphone}
@@ -78,7 +74,7 @@ export const WhatsNewFilterFields = ({
           }))}
           value={filters.types}
           onValueChange={(type) =>
-            setFilters({ types: toggle(filters.types, type) })
+            setFilters({ types: xor(filters.types, [type]) })
           }
           placeholder={typeLabel}
           icon={Tag}

@@ -1,8 +1,5 @@
 import { formatWrappedCount } from "@lootlog/schema/wrapped-headline";
-import {
-  wrappedTitleDefaultStyle,
-  type WrappedTitle,
-} from "@lootlog/domain/wrapped";
+import type { WrappedTitle } from "@lootlog/domain/wrapped";
 import type {
   PublicWrappedResponseDto,
   UserWrappedResponseDto,
@@ -10,7 +7,7 @@ import type {
 import type { TFunction } from "i18next";
 import type wrappedTitleNames from "@lootlog/domain/wrapped-title-names.json";
 import type wrappedCopy from "@/i18n/translations/wrapped.json";
-import { formatIsoWeekday } from "./wrapped-format";
+import { formatIsoWeekday } from "@/components/common/kill-analytics/format-statistics-date";
 
 export type WrappedStats = Pick<
   PublicWrappedResponseDto | UserWrappedResponseDto,
@@ -139,6 +136,3 @@ export const wrappedTitleOf = (stats: WrappedStats, t: TFunction) => {
     }),
   };
 };
-
-export const wrappedTitleStyle = (stats: WrappedStats) =>
-  wrappedTitleDefaultStyle(stats.title);

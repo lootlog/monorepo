@@ -51,7 +51,7 @@ const searchQuery = (
     offset: pageOffset(page, ORGANIZATIONS_PAGE_SIZE),
   };
 
-  if (filters.search) query.search = filters.search.slice(0, 100);
+  if (filters.search) query.search = filters.search;
 
   if (filters.status) query.status = filters.status;
 

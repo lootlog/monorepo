@@ -53,7 +53,6 @@ export const RouteErrorState = ({
 
   return (
     <NoticeCard
-      headingLevel="h1"
       icon=<Icon className={`size-8 ${color}`} aria-hidden="true" />
       title={title ?? t(`common.routeErrors.status.${kind}.title`)}
       description={

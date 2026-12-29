@@ -1,3 +1,4 @@
+import { getApiErrorStatus } from "@lootlog/client/transport";
 import type { CSSProperties, ReactNode } from "react";
 import {
   AppSidebar,
@@ -14,7 +15,6 @@ import { Outlet, useMatches } from "@tanstack/react-router";
 import { usePresentedPathname } from "@/lib/router/use-presented-location";
 import { GlobalModals } from "@/components/common/global-modals";
 import { InfrastructureStatusBanner } from "@/components/common/infrastructure-status-banner";
-import { getRouteErrorStatus } from "@/lib/router/route-errors";
 
 type AppLayoutProps = {
   announcement: ReactNode;
@@ -50,7 +50,7 @@ const resolveAppLayoutRoute = (
   const hasFailed = match?.status === "error" || match?.status === "notFound";
 
   const guildRouteFailure = hasFailed
-    ? getRouteErrorStatus(match.error) === 403
+    ? getApiErrorStatus(match.error) === 403
       ? "forbidden"
       : "unavailable"
     : undefined;

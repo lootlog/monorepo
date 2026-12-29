@@ -742,18 +742,7 @@ describe("slash commands", () => {
     rpcOverrides = {
       getMemberIdentity: linkedMember,
       listGuildEvents: () =>
-        Effect.succeed([
-          {
-            id: "event-1",
-            name: "Event",
-            world: "Aldous",
-            active: true,
-            startsAt: null,
-            endsAt: null,
-            createdAt: fixedNow.toISOString(),
-            heroNpcs: [],
-          },
-        ]),
+        Effect.succeed([{ ...eventForViewer, heroNpcs: [] }]),
       getEventRanking: () =>
         Effect.succeed([
           entry("A", 2, 10),
@@ -982,13 +971,7 @@ describe("slash commands", () => {
       listGuildEvents: () =>
         Effect.succeed([
           {
-            id: "event-1",
-            name: "Event",
-            world: "Aldous",
-            active: true,
-            startsAt: null,
-            endsAt: null,
-            createdAt: fixedNow.toISOString(),
+            ...eventForViewer,
             heroNpcs: heroNames.map((npcName) => ({
               npcId: null,
               npcName,
@@ -1206,8 +1189,7 @@ describe("slash commands", () => {
 
   it("ranks /pasozyt by fewest kills per legendary and falls back to heroics when no legendaries dropped", async () => {
     rpcOverrides = {
-      getMemberIdentity: () =>
-        Effect.succeed({ userId: "user-1", memberId: 1 }),
+      getMemberIdentity: linkedMember,
       getGuildKillStats: () =>
         Effect.succeed({
           overview: { guildUniqueKills: 500 },
@@ -1265,7 +1247,7 @@ describe("slash commands", () => {
       strings: { okres: "7d" },
     });
 
-    const legendaryBody = description(legendaryReply) ?? "";
+    const legendaryBody = description(legendaryReply);
 
     expect(legendaryBody.indexOf(`<@${discordId}>`)).toBeGreaterThan(-1);
     expect(legendaryBody.indexOf(`<@${discordId}>`)).toBeLessThan(
@@ -1304,7 +1286,7 @@ describe("slash commands", () => {
     };
 
     const heroicReply = await invoke("pasozyt");
-    const heroicBody = description(heroicReply) ?? "";
+    const heroicBody = description(heroicReply);
 
     expect(heroicBody).toContain(COMMAND_TEXT.parasite.subtitleHeroicFallback);
     expect(heroicBody).toContain("`6` bić/herosa");
@@ -1312,8 +1294,7 @@ describe("slash commands", () => {
 
   it("ranks /pechowiec by highest kills among members with zero legendaries", async () => {
     rpcOverrides = {
-      getMemberIdentity: () =>
-        Effect.succeed({ userId: "user-1", memberId: 1 }),
+      getMemberIdentity: linkedMember,
       getGuildKillStats: () =>
         Effect.succeed({
           overview: { guildUniqueKills: 900 },
@@ -1353,7 +1334,7 @@ describe("slash commands", () => {
     };
 
     const reply = await invoke("pechowiec", { strings: { okres: "30d" } });
-    const body = description(reply) ?? "";
+    const body = description(reply);
 
     expect(body).not.toContain("Szczesciarz");
     expect(body.indexOf("Susza")).toBeLessThan(body.indexOf(`<@${discordId}>`));
@@ -1369,8 +1350,7 @@ describe("slash commands", () => {
 
   it("scores /pojedynek across kills, legendaries, heroics, and luck while rejecting self-duels", async () => {
     rpcOverrides = {
-      getMemberIdentity: () =>
-        Effect.succeed({ userId: "user-1", memberId: 1 }),
+      getMemberIdentity: linkedMember,
       getGuildKillStats: () =>
         Effect.succeed({
           overview: { guildUniqueKills: 500 },
@@ -1459,8 +1439,7 @@ describe("slash commands", () => {
     ];
 
     rpcOverrides = {
-      getMemberIdentity: () =>
-        Effect.succeed({ userId: "user-1", memberId: 1 }),
+      getMemberIdentity: linkedMember,
       listGuildMembersSummary: () => Effect.succeed(membersA),
     };
 

@@ -11,10 +11,6 @@ export const useRankingPointsEdit = (guildId: string, eventId: string) => {
   const updateRankingPoints = useUpdateRankingPoints({
     mutation: {
       onSuccess: () => {
-        if (!guildId || !eventId) {
-          return;
-        }
-
         invalidateRankingQueries(queryClient, guildId, eventId);
       },
     },

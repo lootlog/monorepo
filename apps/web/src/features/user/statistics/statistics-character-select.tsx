@@ -13,7 +13,6 @@ type StatisticsCharacterSelectProps = {
   characterId: string | undefined;
   world: string | undefined;
   onCharacterChange: (character: StatisticsCharacter | undefined) => void;
-  className?: string;
 };
 
 const characterKey = (world: string, characterId: string) =>
@@ -23,7 +22,6 @@ export function StatisticsCharacterSelect({
   characterId,
   world,
   onCharacterChange,
-  className,
 }: StatisticsCharacterSelectProps) {
   const { t } = useTranslation();
 
@@ -68,7 +66,6 @@ export function StatisticsCharacterSelect({
         )
       }
       allowAllCharacters
-      className={className}
     />
   );
 }

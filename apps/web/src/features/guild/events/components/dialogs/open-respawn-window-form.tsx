@@ -99,6 +99,29 @@ export const OpenRespawnWindowForm = ({
     } catch {}
   };
 
+  const renderTimeField = (name: "minTime" | "maxTime", label: string) => (
+    <FormField
+      control={form.control}
+      name={name}
+      render={({ field }) => (
+        <FormItem>
+          <FormLabel>{label}</FormLabel>
+          <FormControl
+            render=<DateTimePicker
+              value={field.value}
+              onChange={field.onChange}
+              placeholder={t("common.dateTimePicker.placeholder")}
+              timeLabel={t("common.dateTimePicker.time")}
+              clearLabel={t("common.dateTimePicker.clear")}
+              className="w-full"
+            />
+          />
+          <FormMessage />
+        </FormItem>
+      )}
+    />
+  );
+
   return (
     <Form {...form}>
       <DialogForm
@@ -108,47 +131,8 @@ export const OpenRespawnWindowForm = ({
         onCancel={onCancel}
         onSubmit={form.handleSubmit(handleConfirm)}
       >
-        <FormField
-          control={form.control}
-          name="minTime"
-          render={({ field }) => (
-            <FormItem>
-              <FormLabel>{t("events.respawn.minSpawnTime")}</FormLabel>
-              <FormControl
-                render=<DateTimePicker
-                  value={field.value}
-                  onChange={field.onChange}
-                  placeholder={t("common.dateTimePicker.placeholder")}
-                  timeLabel={t("common.dateTimePicker.time")}
-                  clearLabel={t("common.dateTimePicker.clear")}
-                  className="w-full"
-                />
-              />
-              <FormMessage />
-            </FormItem>
-          )}
-        />
-
-        <FormField
-          control={form.control}
-          name="maxTime"
-          render={({ field }) => (
-            <FormItem>
-              <FormLabel>{t("events.respawn.maxSpawnTime")}</FormLabel>
-              <FormControl
-                render=<DateTimePicker
-                  value={field.value}
-                  onChange={field.onChange}
-                  placeholder={t("common.dateTimePicker.placeholder")}
-                  timeLabel={t("common.dateTimePicker.time")}
-                  clearLabel={t("common.dateTimePicker.clear")}
-                  className="w-full"
-                />
-              />
-              <FormMessage />
-            </FormItem>
-          )}
-        />
+        {renderTimeField("minTime", t("events.respawn.minSpawnTime"))}
+        {renderTimeField("maxTime", t("events.respawn.maxSpawnTime"))}
         {canUpdateTimer && !bulk && (
           <FormField
             control={form.control}

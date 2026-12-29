@@ -1,29 +1,19 @@
 import { MyReservationsCardSkeleton } from "@/features/user/reservations/my-reservations-card-skeleton";
 import { ChevronLink } from "@lootlog/ui/components/chevron-link";
-import { useState } from "react";
 import { Link } from "@tanstack/react-router";
 
 import { useTranslation } from "react-i18next";
-import {
-  useListMyReservations,
-  type MyReservationsResponseDtoItemsItem,
-} from "@lootlog/client/main";
+import { useListMyReservations } from "@lootlog/client/main";
 
 import { InlineEmptyState } from "@/components/common/inline-empty-state";
 import { BandSection } from "@lootlog/ui/components/band-section";
 import { ROUTES } from "@/config/routes";
 import { StatisticsQueryState } from "@/components/common/statistics-query-state";
-import { EditMyReservationDialog } from "./edit-my-reservation-dialog";
-import { MyReservationListItem } from "./my-reservation-list-item";
-import { useCancelMyReservation } from "./use-cancel-my-reservation";
+import { MyReservationsList } from "./my-reservations-list";
 
 export function MyReservationsCard() {
   const { t } = useTranslation();
   const query = useListMyReservations({ status: "upcoming" });
-  const cancelMutation = useCancelMyReservation();
-
-  const [editingReservation, setEditingReservation] =
-    useState<MyReservationsResponseDtoItemsItem | null>(null);
 
   const reservations = query.data?.items.slice(0, 5) ?? [];
 
@@ -49,42 +39,16 @@ export function MyReservationsCard() {
           </div>
         }
       >
-        {reservations.length ? (
-          <ul>
-            {reservations.map((reservation) => (
-              <MyReservationListItem
-                key={reservation.id}
-                reservation={reservation}
-                showEdit
-                showCancel
-                cancelDisabled={cancelMutation.isPending}
-                cancelPending={
-                  cancelMutation.isPending &&
-                  cancelMutation.variables?.pathParams.reservationId ===
-                    reservation.id
-                }
-                onEdit={() => setEditingReservation(reservation)}
-                onCancel={async () => {
-                  await cancelMutation.mutateAsync({
-                    pathParams: { reservationId: reservation.id },
-                  });
-                }}
-              />
-            ))}
-          </ul>
-        ) : (
-          <InlineEmptyState>
-            {t("reservations.my.emptyUpcoming")}
-          </InlineEmptyState>
-        )}
+        <MyReservationsList
+          reservations={reservations}
+          editable
+          empty={
+            <InlineEmptyState>
+              {t("reservations.my.emptyUpcoming")}
+            </InlineEmptyState>
+          }
+        />
       </StatisticsQueryState>
-      <EditMyReservationDialog
-        reservation={editingReservation}
-        open={editingReservation !== null}
-        onOpenChange={(open) => {
-          if (!open) setEditingReservation(null);
-        }}
-      />
     </BandSection>
   );
 }

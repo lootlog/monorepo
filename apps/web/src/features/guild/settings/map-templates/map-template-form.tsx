@@ -34,7 +34,7 @@ export const MapTemplateForm = (
     searchQuery,
     setSearchQuery,
     filteredGameMaps,
-    handleToggleMap,
+    handleAddMap,
     handleClose,
     isPending,
   } = useMapTemplateForm(props);
@@ -131,7 +131,7 @@ export const MapTemplateForm = (
               onSearchChange={setSearchQuery}
               placeholder={t("settings.mapTemplates.searchPlaceholder")}
               maps={filteredGameMaps}
-              onAdd={(gameMap) => handleToggleMap(gameMap, true)}
+              onAdd={handleAddMap}
               noResultsLabel={t("settings.mapTemplates.noMapsFound", {
                 query: searchQuery,
               })}

@@ -135,7 +135,6 @@ export const useDrag = ({
   const finishActiveDrag = useEffectEvent(finishDrag);
 
   const startDrag = (x: number, y: number, viewport: WindowViewport) => {
-    if (isLocked) return false;
     const draggableElement = ref.current;
 
     if (!draggableElement) return false;

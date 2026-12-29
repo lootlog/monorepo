@@ -26,11 +26,7 @@ export const TimerColorEditorFields: FC<TimerColorEditorFieldsProps> = ({
   const commitName = (name: string) => {
     const normalizedName = name.trim();
 
-    if (!normalizedName) {
-      onDraftChange(draft);
-
-      return;
-    }
+    if (!normalizedName) return;
 
     onCommit({ ...draft, name: normalizedName });
   };

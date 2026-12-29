@@ -14,7 +14,7 @@ import {
 } from "@/store/character-tooltip-catching-guilds.store";
 import { useOnlineCharacterOwnersStore } from "@/store/online-character-owners.store";
 import { useSettingsStore } from "@/store/settings.store";
-import { escapeTooltipHtml } from "./html";
+import { escape as escapeTooltipHtml } from "es-toolkit";
 import type { RuntimeInterface } from "@/lib/margonem-runtime/runtime.types";
 import type { CharacterTooltipSection } from "./types";
 

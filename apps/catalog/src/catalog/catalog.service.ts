@@ -193,9 +193,7 @@ export const makeCatalogModule = (
           ? `NOT statsKeys = "etiquette"`
           : `(NOT statsKeys = "etiquette" OR ${buildMeilisearchInFilter("eventSlugs", seen)})`;
       }),
-      Effect.tapError((error) =>
-        Effect.logError("Catalog editions error", { error }),
-      ),
+      logReadError("Catalog editions error"),
     );
 
   const getItems = Effect.fn("Catalog.items")(function* (query: GetItemsQuery) {
@@ -258,9 +256,7 @@ export const makeCatalogModule = (
           hits: response.hits,
           total: response.estimatedTotalHits ?? response.hits.length,
         })),
-        Effect.tapError((error) =>
-          Effect.logError("Catalog items error", { error }),
-        ),
+        logReadError("Catalog items error"),
       );
     };
 
@@ -587,11 +583,7 @@ export const makeCatalogModule = (
           })),
         ),
       }),
-    ).pipe(
-      Effect.tapError((error) =>
-        Effect.logError("Catalog events error", { error }),
-      ),
-    );
+    ).pipe(logReadError("Catalog events error"));
 
     return {
       events: toCatalogEvents(

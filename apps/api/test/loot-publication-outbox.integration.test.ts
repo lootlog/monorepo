@@ -91,7 +91,6 @@ describe("durable loot publications", () => {
     );
 
     await runtime.runPromise(dispatch());
-    expect(invalidated).toEqual([]);
     expect(await pending(result.id)).toHaveLength(2);
     expect(await runtime.runPromise(acceptance().accept(request))).toEqual(
       result,

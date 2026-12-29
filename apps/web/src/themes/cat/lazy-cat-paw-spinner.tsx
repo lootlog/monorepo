@@ -1,5 +1,5 @@
 import { lazy, Suspense } from "react";
-import { cn } from "cn";
+import { SpinnerFallback } from "../spinner-fallback";
 
 const CatPawSpinner = lazy(() =>
   import("./cat-paw-spinner").then((module) => ({
@@ -9,14 +9,7 @@ const CatPawSpinner = lazy(() =>
 
 export const LazyCatPawSpinner = ({ className }: { className?: string }) => {
   return (
-    <Suspense
-      fallback=<div
-        className={cn(
-          "size-14 animate-spin rounded-full border-2 border-current border-t-transparent",
-          className,
-        )}
-      />
-    >
+    <Suspense fallback={<SpinnerFallback className={className} />}>
       <CatPawSpinner className={className} />
     </Suspense>
   );

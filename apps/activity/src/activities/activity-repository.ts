@@ -24,7 +24,6 @@ import {
   Effect,
   Function,
   Layer,
-  Number as Num,
   Option,
   Schema,
 } from "effect";
@@ -400,7 +399,7 @@ export class ActivityRepository extends Context.Service<
 
         const conditions = [
           query.userId ? eq(activities.userId, query.userId) : undefined,
-          query.guildId ? eq(activities.guildId, query.guildId) : undefined,
+          eq(activities.guildId, query.guildId),
           query.type?.length ? inArray(activities.type, query.type) : undefined,
           query.source?.length
             ? inArray(activities.source, query.source)
@@ -506,9 +505,6 @@ export class ActivityRepository extends Context.Service<
             asc(memberActivityStats.source),
           );
 
-      const normalize = (limit = 10) =>
-        Num.clamp(limit, { minimum: 1, maximum: 50 });
-
       const dedupe = (rows: Array<string | null>, limit: number) => {
         const byKey = new Map<string, string>();
 
@@ -542,8 +538,6 @@ export class ActivityRepository extends Context.Service<
         limit: number,
         extraCondition?: SQL,
       ) {
-        const n = normalize(limit);
-
         const rows = yield* db
           .select({ value: column })
           .from(activityActorSnapshots)
@@ -555,11 +549,11 @@ export class ActivityRepository extends Context.Service<
             ),
           )
           .orderBy(desc(activityActorSnapshots.createdAt))
-          .limit(n * 2);
+          .limit(limit * 2);
 
         return dedupe(
           rows.map((r) => r.value),
-          n,
+          limit,
         );
       });
 
@@ -576,8 +570,6 @@ export class ActivityRepository extends Context.Service<
 
       const suggestWorlds = Effect.fn("ActivityRepository.suggestWorlds")(
         function* (guildId: string, search?: string, limit = 20) {
-          const n = normalize(limit);
-
           const rows = yield* db
             .selectDistinct({ value: activities.world })
             .from(activities)
@@ -591,11 +583,11 @@ export class ActivityRepository extends Context.Service<
               ),
             )
             .orderBy(asc(activities.world))
-            .limit(n);
+            .limit(limit);
 
           return dedupe(
             rows.map((r) => r.value),
-            n,
+            limit,
           );
         },
       );

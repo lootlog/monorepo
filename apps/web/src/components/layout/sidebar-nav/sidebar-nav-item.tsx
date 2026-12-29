@@ -6,7 +6,6 @@ import { ThemeInteractiveFrame } from "@/themes/adapters";
 
 export const SidebarNavItem = ({
   url,
-  available,
   isActive,
   icon,
   label,
@@ -17,7 +16,6 @@ export const SidebarNavItem = ({
   onItemClick,
 }: {
   url: string;
-  available: boolean;
   isActive: boolean;
   icon: ReactNode;
   label: string;
@@ -32,15 +30,13 @@ export const SidebarNavItem = ({
   const buttonContent = (
     <SidebarNavButton
       link={
-        available ? (
-          <Link
-            to={url}
-            preload="intent"
-            activeOptions={{ exact: true }}
-            aria-current={isActive ? "page" : undefined}
-            onClick={onItemClick}
-          />
-        ) : undefined
+        <Link
+          to={url}
+          preload="intent"
+          activeOptions={{ exact: true }}
+          aria-current={isActive ? "page" : undefined}
+          onClick={onItemClick}
+        />
       }
       isActive={isActive}
       icon={icon}

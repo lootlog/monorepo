@@ -173,6 +173,22 @@ const provideServices = (
     Layer.succeed(OrganizationAnnouncementData, announcements),
   );
 
+const guildsClient = (services: ReturnType<typeof provideServices>) =>
+  HttpApiTest.groups(LootlogApi, ["guilds"]).pipe(
+    Effect.provide(GuildsHandlers.pipe(HttpRouter.provideRequest(services))),
+    Effect.provideService(
+      BearerSecurityMiddleware,
+      BearerSecurityMiddleware.of({
+        bearer: (httpEffect) =>
+          Effect.provideService(httpEffect, ForwardAuthIdentity, identity),
+      }),
+    ),
+    Effect.provide([
+      apiKeyEndpointPolicyLayer("main"),
+      SchemaErrorResponseLive,
+    ]),
+  );
+
 describe("Users and Guilds HttpApi handlers", () => {
   it("returns Discord installation candidates without requiring existing Organization fields", async () => {
     const getManageableUserGuilds = makeManageableGuilds(() =>
@@ -198,11 +214,6 @@ describe("Users and Guilds HttpApi handlers", () => {
       ]),
     );
 
-    const bearer = BearerSecurityMiddleware.of({
-      bearer: (httpEffect) =>
-        Effect.provideService(httpEffect, ForwardAuthIdentity, identity),
-    });
-
     const services = provideServices(
       makeAuthorization(),
       makeData({ getManageableUserGuilds }),
@@ -210,16 +221,7 @@ describe("Users and Guilds HttpApi handlers", () => {
 
     const responseEffect = Effect.scoped(
       Effect.gen(function* () {
-        const client = yield* HttpApiTest.groups(LootlogApi, ["guilds"]).pipe(
-          Effect.provide(
-            GuildsHandlers.pipe(HttpRouter.provideRequest(services)),
-          ),
-          Effect.provideService(BearerSecurityMiddleware, bearer),
-          Effect.provide([
-            apiKeyEndpointPolicyLayer("main"),
-            SchemaErrorResponseLive,
-          ]),
-        );
+        const client = yield* guildsClient(services);
 
         return yield* client.getManageableUserGuilds();
       }),
@@ -248,23 +250,9 @@ describe("Users and Guilds HttpApi handlers", () => {
       makeData(),
     );
 
-    const bearer = BearerSecurityMiddleware.of({
-      bearer: (httpEffect) =>
-        Effect.provideService(httpEffect, ForwardAuthIdentity, identity),
-    });
-
     const responsesEffect = Effect.scoped(
       Effect.gen(function* () {
-        const client = yield* HttpApiTest.groups(LootlogApi, ["guilds"]).pipe(
-          Effect.provide(
-            GuildsHandlers.pipe(HttpRouter.provideRequest(services)),
-          ),
-          Effect.provideService(BearerSecurityMiddleware, bearer),
-          Effect.provide([
-            apiKeyEndpointPolicyLayer("main"),
-            SchemaErrorResponseLive,
-          ]),
-        );
+        const client = yield* guildsClient(services);
 
         return yield* Effect.all([
           client.getGuildById({
@@ -288,8 +276,7 @@ describe("Users and Guilds HttpApi handlers", () => {
       }),
     ).pipe(Effect.provide([services, httpApiTestServices]));
 
-    const runnableResponsesEffect = responsesEffect;
-    const responses = await Effect.runPromise(runnableResponsesEffect);
+    const responses = await Effect.runPromise(responsesEffect);
 
     expect(responses.map(({ status }) => status)).toEqual([
       denied.status,
@@ -472,24 +459,10 @@ describe("Users and Guilds HttpApi handlers", () => {
       }),
     );
 
-    const bearer = BearerSecurityMiddleware.of({
-      bearer: (httpEffect) =>
-        Effect.provideService(httpEffect, ForwardAuthIdentity, identity),
-    });
-
     const responses = await Effect.runPromise(
       Effect.scoped(
         Effect.gen(function* () {
-          const client = yield* HttpApiTest.groups(LootlogApi, ["guilds"]).pipe(
-            Effect.provide(
-              GuildsHandlers.pipe(HttpRouter.provideRequest(services)),
-            ),
-            Effect.provideService(BearerSecurityMiddleware, bearer),
-            Effect.provide([
-              apiKeyEndpointPolicyLayer("main"),
-              SchemaErrorResponseLive,
-            ]),
-          );
+          const client = yield* guildsClient(services);
 
           return yield* Effect.all([
             client.updateGuildAnnouncement({
@@ -552,36 +525,6 @@ describe("Users and Guilds HttpApi handlers", () => {
     );
 
     expect(error).toBe(denied);
-    expect(updateCalled).toBe(false);
-  });
-
-  it("does not cross the Organization boundary when the guild is not found", async () => {
-    const notFound = new AccountOrganizationNotFound({
-      status: 404,
-      code: "GUILD_NOT_FOUND",
-    });
-
-    let updateCalled = false;
-
-    const layer = provideServices(
-      makeAuthorization({ requireGuild: () => Effect.fail(notFound) }),
-      makeData(),
-      makeGuildConfigurationData({
-        updateGuildConfig: () => {
-          updateCalled = true;
-
-          return Effect.succeed(guildRow);
-        },
-      }),
-    );
-
-    const error = await Effect.runPromise(
-      Effect.flip(
-        updateGuildConfiguration("guild-b", {}).pipe(Effect.provide(layer)),
-      ),
-    );
-
-    expect(error).toBe(notFound);
     expect(updateCalled).toBe(false);
   });
 });

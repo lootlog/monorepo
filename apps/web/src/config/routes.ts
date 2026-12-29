@@ -18,8 +18,6 @@ const ROUTES = {
       abyss: `${USER_BASE}/battle-panel/abyss`,
       playerVsPlayer: (myId: string, opponentId: string) =>
         `${USER_BASE}/battle-panel/statistics/player-vs-player/${myId}/${opponentId}`,
-      battle: (battleId: string) =>
-        `${USER_BASE}/battle-panel/battles/${battleId}`,
     },
     settings: {
       base: `${USER_BASE}/settings`,
@@ -46,20 +44,13 @@ const ROUTES = {
     heroSightings: (guildId: string) => `/${guildId}/hero-sightings`,
     stats: (guildId: string) => `/${guildId}/stats`,
     wrapped: (guildId: string) => `/${guildId}/wrapped`,
-    statsKills: (guildId: string) => `/${guildId}/stats/kills`,
-    statsLoots: (guildId: string) => `/${guildId}/stats/loots`,
     statsNpcs: (guildId: string) => `/${guildId}/stats/npcs`,
     statsRanking: (guildId: string) => `/${guildId}/stats/ranking`,
-    statsNpcKillers: (guildId: string, npcId: string) =>
-      `/${guildId}/stats/npcs/${npcId}`,
     reservations: {
       base: (guildId: string) => `/${guildId}/reservations`,
-      reservationId: (guildId: string, reservationId: string) =>
-        `/${guildId}/reservations/${reservationId}`,
     },
     docs: {
       base: (guildId: string) => `/${guildId}/docs`,
-      document: (guildId: string, docId: string) => `/${guildId}/docs/${docId}`,
     },
     activityLogs: (guildId: string) => `/${guildId}/activity-logs`,
     events: (guildId: string) => `/${guildId}/events`,
@@ -79,60 +70,31 @@ const ROUTES = {
     settings: {
       base: (guildId: string) => `/${guildId}/settings`,
       roles: (guildId: string) => `/${guildId}/settings/roles`,
-      role: (guildId: string, roleId: string) =>
-        `/${guildId}/settings/roles/${roleId}`,
       npcs: (guildId: string) => `/${guildId}/settings/npcs`,
-      npc: (guildId: string, npcId: string) =>
-        `/${guildId}/settings/npcs/${npcId}`,
       mapTemplates: (guildId: string) => `/${guildId}/settings/map-templates`,
       reservationsSettings: (guildId: string) =>
         `/${guildId}/settings/reservations`,
       announcement: (guildId: string) => `/${guildId}/settings/announcement`,
       members: (guildId: string) => `/${guildId}/settings/members`,
-      member: (guildId: string, memberId: string) =>
-        `/${guildId}/settings/members/${memberId}`,
       info: (guildId: string) => `/${guildId}/settings/info`,
-      appearance: (guildId: string) => `/${guildId}/settings/appearance`,
-      servers: (guildId: string) => `/${guildId}/settings/servers`,
     },
   },
 
   public: {
-    battle: (battleId: string) => `/battles/${battleId}`,
     wrapped: (shareToken: string) => `/wrapped/${shareToken}`,
   },
 } as const;
 
 const ROUTE_SEGMENTS = {
   user: {
-    base: "/@me",
-    battlePanel: "/battle-panel",
+    base: USER_BASE,
     settings: "/settings",
-    notifications: "/notifications",
-    reservations: "/reservations",
     appearance: "/appearance",
     account: "/account",
     servers: "/servers",
   },
   guild: {
-    timers: "/timers",
-    reservations: "/reservations",
-    docs: "/docs",
     stats: "/stats",
-    statsKills: "/stats/kills",
-    statsLoots: "/stats/loots",
-    events: "/events",
-    notifications: "/notifications",
-    settings: "/settings",
-    roles: "/roles",
-    npcs: "/npcs",
-    reservationsSettings: "/reservations",
-    members: "/members",
-    info: "/info",
-    appearance: "/appearance",
-    servers: "/servers",
-    activityLogs: "/activity-logs",
-    mapTemplates: "/map-templates",
   },
 } as const;
 

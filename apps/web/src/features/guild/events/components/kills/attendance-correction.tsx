@@ -99,15 +99,7 @@ export function AttendanceCorrection({
               from === min
                 ? kill.minSpawnTimeAtKill
                 : new Date(from).toISOString(),
-            to:
-              to === max
-                ? new Date(
-                    Math.min(
-                      Date.parse(kill.killedAt),
-                      Date.parse(kill.maxSpawnTimeAtKill),
-                    ),
-                  ).toISOString()
-                : new Date(to).toISOString(),
+            to: to === max ? latest.toISOString() : new Date(to).toISOString(),
           }),
           reason: reason.trim(),
         },

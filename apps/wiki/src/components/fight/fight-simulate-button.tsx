@@ -7,7 +7,6 @@ type FightSimulateButtonProps = {
   canSimulate: boolean;
   onSimulate: () => void;
   onCancel: () => void;
-  className?: string;
 };
 
 export function FightSimulateButton({
@@ -15,25 +14,14 @@ export function FightSimulateButton({
   canSimulate,
   onSimulate,
   onCancel,
-  className,
 }: FightSimulateButtonProps) {
   return isRunning ? (
-    <Button
-      size="sm"
-      variant="outline"
-      className={className}
-      onClick={onCancel}
-    >
+    <Button size="sm" variant="outline" onClick={onCancel}>
       <Square aria-hidden="true" className="size-3 fill-current" />
       {t("fightPage.cancel")}
     </Button>
   ) : (
-    <Button
-      size="sm"
-      className={className}
-      onClick={onSimulate}
-      disabled={!canSimulate}
-    >
+    <Button size="sm" onClick={onSimulate} disabled={!canSimulate}>
       <Swords aria-hidden="true" />
       {t("fightPage.simulate")}
     </Button>

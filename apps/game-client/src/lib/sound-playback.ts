@@ -2,14 +2,8 @@ import {
   resolveCategorySoundUrl,
   type SoundCategory,
 } from "@/lib/default-sounds";
-import {
-  readSoundSettings,
-  type SoundSettings,
-} from "@/lib/settings-persistence/use-sound-settings";
-import {
-  disposeSoundPlayback,
-  playSoundRequest,
-} from "@/lib/shared-audio-playback";
+import { readSoundSettings } from "@/lib/settings-persistence/use-sound-settings";
+import { playSoundRequest } from "@/lib/shared-audio-playback";
 import { useSettingsStore } from "@/store/settings.store";
 
 export type SoundPlaybackProfile = {
@@ -17,14 +11,12 @@ export type SoundPlaybackProfile = {
   preservesPitch?: boolean;
 };
 
-const getSettings = (): SoundSettings | undefined => readSoundSettings();
-
 export function playSound(
   category: SoundCategory,
   key: string,
   profile: SoundPlaybackProfile = {},
 ): void {
-  const settings = getSettings();
+  const settings = readSoundSettings();
 
   if (!settings) return;
 
@@ -43,5 +35,3 @@ export function playSound(
     ...profile,
   });
 }
-
-export { disposeSoundPlayback };

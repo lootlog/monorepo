@@ -82,7 +82,7 @@ export class AirTagRuntime {
       return;
     }
 
-    if (!wasPublishing || !previousState.enabled) {
+    if (!wasPublishing) {
       const policy = getSocket().getAccessPolicy?.();
 
       if (policy) {
@@ -239,12 +239,10 @@ export class AirTagRuntime {
   }
 
   private readonly publishObservations = (
-    observed: AirTagObservationBatch,
+    batch: AirTagObservationBatch,
   ): void => {
     if (!this.isPublishing(this.state)) return;
     const socket = getSocket();
-
-    const batch = observed;
 
     if (batch.observations.length === 0 && !batch.departures?.length) return;
 

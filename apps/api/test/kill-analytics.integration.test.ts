@@ -193,9 +193,6 @@ describe("personal kill analytics PostgreSQL boundary", () => {
 
     expect(explain).toBeDefined();
     expect(JSON.stringify(explain?.Plan)).toMatch(/Index|Bitmap/);
-    process.stdout.write(
-      `kill analytics fixture: 30,000 hourly rows, 10,000 scoped; execution ms ${explain?.["Execution Time"]}\n`,
-    );
     const analytics = await readAnalytics();
     expect(analytics.overview.totalKills).toBe(10000);
     expect(analytics.npcs).toHaveLength(200);

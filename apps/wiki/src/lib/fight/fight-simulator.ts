@@ -12,7 +12,6 @@ import type {
   FightRecorder,
   FightResult,
   FightSetup,
-  Targeting,
 } from "./fight-events";
 import {
   addBuff,
@@ -144,13 +143,7 @@ const act = (turn: Turn, play: Play) => {
 
   const view: TacticView = {
     actor: turn.actor,
-    enemy: pickTarget(
-      turn.actor,
-      turn.enemies,
-      "lowestLevel",
-      () => 0,
-      () => true,
-    ),
+    enemy: pickTarget(turn.actor, turn.enemies, () => true),
     reach,
   };
 
@@ -254,7 +247,6 @@ type Play = {
   readonly states: readonly FighterState[];
   readonly alliesOf: readonly (readonly FighterState[])[];
   readonly enemiesOf: readonly (readonly FighterState[])[];
-  readonly targeting: Targeting;
   luck: FightLuck;
   readonly openTurn: (() => EventSink) | undefined;
   readonly inspect: boolean;
@@ -275,7 +267,6 @@ const turnOf = (play: Play, actor: FighterState): Turn => ({
   states: play.states,
   allies: play.alliesOf[actor.index] ?? [],
   enemies: play.enemiesOf[actor.index] ?? [],
-  targeting: play.targeting,
   luck: play.luck,
   rolls: play.luck.turn(actor.index, false),
   record: play.openTurn?.(),
@@ -375,7 +366,6 @@ export const finishDuelWith = (
   const states = mine.index === 0 ? [mine, rival] : [rival, mine];
 
   const play = playOf(states, {
-    targeting: "lowestLevel",
     luck: fightLuck(seed),
     openTurn: undefined,
     inspect: false,
@@ -432,7 +422,6 @@ const lookAhead = (
     const states = actor.index === 0 ? [actor, target] : [target, actor];
 
     const play = playOf(states, {
-      targeting: turn.targeting,
       luck: fightLuck(decisionSeed(actor.moves, 100 + sample)),
       openTurn: undefined,
       inspect: false,
@@ -496,7 +485,6 @@ const damageOf = (turn: Turn, step: TacticStep, seed: number) => {
   }
 
   const play = playOf(states, {
-    targeting: turn.targeting,
     luck: streamLuck(seed),
     openTurn: undefined,
     inspect: false,
@@ -572,7 +560,6 @@ export const fightOnce = (
 
   const moves = playMoves(
     playOf(states, {
-      targeting: setup.targeting ?? "lowestLevel",
       luck,
       openTurn,
       inspect,

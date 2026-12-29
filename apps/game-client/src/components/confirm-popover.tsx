@@ -50,9 +50,7 @@ export const ConfirmPopover = ({
   return (
     <Popover
       open={open}
-      onOpenChange={preservePopoverOnMenuPress((nextOpen) =>
-        onOpenChange(nextOpen),
-      )}
+      onOpenChange={preservePopoverOnMenuPress(onOpenChange)}
     >
       {trigger ? <PopoverTrigger asChild>{trigger}</PopoverTrigger> : null}
       <PopoverContent

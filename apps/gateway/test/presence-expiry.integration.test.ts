@@ -47,7 +47,7 @@ describe("realtime Dragonfly integration: presence expiry", () => {
         .presences[0]?.lastSeen,
     ).toBe(now);
 
-    await store.command.flushdb();
+    await redis.runtime.runPromise(redis.redis.send("FLUSHDB"));
     now += 25_000;
     await Effect.runPromise(presence.heartbeat(game, game.data.connectionId));
     expect(

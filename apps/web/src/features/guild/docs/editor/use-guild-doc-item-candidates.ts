@@ -3,7 +3,7 @@ import { useGuildId } from "@/hooks/context/use-guild-id";
 import { useGetItems } from "@lootlog/client/catalog";
 import { useDebounce } from "@lootlog/ui/hooks/use-debounce";
 import {
-  lootItemToGuildDocSnapshot,
+  toGuildDocItemSnapshot,
   type GuildDocItem,
   type GuildDocItemSnapshot,
 } from "./guild-doc-item-node";
@@ -43,7 +43,7 @@ export const useGuildDocItemCandidates = ({
   const loot: ItemCandidate | null = lootItem
     ? {
         key: `loot-${lootItem.hid}`,
-        item: lootItemToGuildDocSnapshot(lootItem),
+        item: toGuildDocItemSnapshot(lootItem),
         lvl: lootItem.lvl,
       }
     : null;
@@ -51,14 +51,7 @@ export const useGuildDocItemCandidates = ({
   const catalog: ItemCandidate[] = searching
     ? (catalogQuery.data?.hits ?? []).map((hit) => ({
         key: `catalog-${hit.id}`,
-        item: {
-          name: hit.name,
-          icon: hit.icon,
-          stat: hit.stat,
-          rarity: hit.rarity,
-          type: hit.type,
-          catalogId: hit.id,
-        },
+        item: toGuildDocItemSnapshot(hit),
         lvl: hit.lvl,
       }))
     : [];

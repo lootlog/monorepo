@@ -291,9 +291,6 @@ export const migrateWindowsState = (
         hasDefinedPosition: inferLegacyDefinedPosition(windowId, windowState),
       };
     }
-
-    const settings = isObjectRecord(state.settings) ? state.settings : {};
-    state.settings = { ...settings, state: settings.state ?? {} };
   }
 
   migrateLegacyWindowEntries(state);

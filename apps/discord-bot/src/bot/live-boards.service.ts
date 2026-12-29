@@ -13,13 +13,10 @@ import { Clock, Effect } from "effect";
 import { readCurrentTimers, spawnWindow } from "#src/commands/timer-commands";
 import { BotConfig } from "#src/config/bot-config";
 import { eventBoardComponentHandler } from "#src/commands/event-commands";
+import { spotAvailability } from "#src/commands/reservation-commands";
 import { COMMAND_TEXT } from "#src/commands/command-messages";
 import { CommandFailure, LootlogClient } from "#src/commands/lootlog-client";
-import {
-  discordTime,
-  lootlogEmbed,
-  openInLootlog,
-} from "#src/commands/slash-command";
+import { lootlogEmbed, openInLootlog } from "#src/commands/slash-command";
 
 import type {
   RpcLiveBoard,
@@ -159,14 +156,7 @@ export const makeLiveBoards = (client: Client) => {
         const spots = yield* session.api.listGuildReservationSpots;
 
         for (const spot of spots.slice(0, 20)) {
-          const current = spot.currentReservation;
-
-          const state = current
-            ? COMMAND_TEXT.reservations.taken(
-                escapeMarkdown(current.author.displayName),
-                discordTime(current.endsAt, "t"),
-              )
-            : COMMAND_TEXT.reservations.free;
+          const state = spotAvailability(spot);
 
           lines.push(
             `**${escapeMarkdown(spot.name)}** (${spot.level}) — ${state}`,
@@ -199,7 +189,7 @@ export const makeLiveBoards = (client: Client) => {
       );
 
     return {
-      embed: lootlogEmbed(COMMAND_TEXT.boards.eventTitle()).setDescription(
+      embed: lootlogEmbed(COMMAND_TEXT.boards.eventTitle).setDescription(
         COMMAND_TEXT.events.privateBoard,
       ),
       components: [

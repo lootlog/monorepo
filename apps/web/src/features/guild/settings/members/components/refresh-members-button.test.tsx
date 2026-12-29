@@ -34,8 +34,8 @@ import {
   createTestGateway,
 } from "@/lib/testing/gateway";
 import { createOrganizationTestWrapper } from "@/lib/testing/router";
-import { RefreshStatusProvider } from "../contexts/refresh-status-provider";
 import { loadAuthenticatedTranslations } from "@/i18n/config";
+import { useMemberRefreshInvalidation } from "../hooks/use-member-refresh-invalidation";
 import { MemberSyncButton } from "./member-sync-button";
 import { RefreshMembersButton } from "./refresh-members-button";
 
@@ -45,6 +45,12 @@ afterEach(() => {
   cleanup();
   vi.restoreAllMocks();
 });
+
+const MemberRefreshInvalidation = () => {
+  useMemberRefreshInvalidation();
+
+  return null;
+};
 
 const latestJobKey = getGetLatestRefreshJobQueryKey({
   guildId: "guild-alias",
@@ -116,7 +122,8 @@ async function setup(routes: Record<string, () => Promise<Response>>) {
       <Router>
         <gateway.wrapper>
           <QueryClientProvider client={client}>
-            <RefreshStatusProvider>{button}</RefreshStatusProvider>
+            <MemberRefreshInvalidation />
+            {button}
           </QueryClientProvider>
         </gateway.wrapper>
       </Router>,

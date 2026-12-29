@@ -11,8 +11,7 @@ import { scoreLead } from "@/lib/fight/fight-run";
 import { CONFIDENCE_Z } from "@/lib/fight/fight-summary";
 import { BuildImpactSummary } from "./build-impact-summary";
 import { BuildOutcomeRow } from "./build-outcome-row";
-import { formatClockTime } from "@/lib/clock-time";
-import { BuildSearchMatchupTitle } from "./build-search-matchup-title";
+import { BuildSearchDescription } from "./build-search-description";
 import { BuildWinRateBars } from "./build-win-rate-bars";
 
 type BuildResultSummaryProps = {
@@ -76,18 +75,7 @@ export function BuildResultSummary({
         variant="band"
         id={TITLE_ID}
         title={t(`buildFinder.resultTitle.${side}`)}
-        description={
-          <span className="flex flex-col gap-1">
-            <span className="text-sm text-foreground">
-              <BuildSearchMatchupTitle entry={entry} />
-            </span>
-            <span>
-              {`${t("buildFinder.history.startedAt", {
-                time: formatClockTime(entry.startedAt),
-              })} · ${entry.summary}`}
-            </span>
-          </span>
-        }
+        description={<BuildSearchDescription entry={entry} />}
         actions={actions}
       />
       <div className="grid gap-x-10 gap-y-5 px-3 py-4 sm:px-4 @3xl:grid-cols-[minmax(0,1fr)_minmax(0,18rem)]">

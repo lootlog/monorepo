@@ -37,6 +37,3 @@ export const toSettingsDefaults = ({
   firstCompleterBonus: board.firstCompleterBonus,
   blackoutBonus: board.blackoutBonus,
 });
-
-export const toPoints = (value: number) =>
-  Number.isFinite(value) ? Math.max(0, Math.round(value)) : 0;

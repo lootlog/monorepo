@@ -156,10 +156,6 @@ export class OrganizationContextLookup extends Context.Service<
     >;
   }
 >()("@lootlog/api/http-api/organization-context") {
-  static layerTest(service: OrganizationContextLookup["Service"]) {
-    return Layer.succeed(OrganizationContextLookup, service);
-  }
-
   static layer(options: {
     readonly environment: RuntimeEnvironment;
     readonly cache: OrganizationContextCache;

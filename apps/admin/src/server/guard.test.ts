@@ -84,7 +84,6 @@ describe("authorizeRequest", () => {
           headers: {
             ...withToken,
             origin: "https://admin.example.test",
-            webUrl: "https://example.test/",
             "sec-fetch-site": "same-origin",
           },
         }),

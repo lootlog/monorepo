@@ -25,7 +25,6 @@ export type EvaluationContext = {
   assignedMembersCount: number;
   killTime: Date;
   respawnStartTime: Date;
-  respawnDurationSeconds: number;
   respawnProgressPercentage: number | undefined;
   minutesSinceLeaveToKill: number | null;
   memberPresentAtKill: boolean;
@@ -71,7 +70,7 @@ export function settlementWindow(kill: KillDetail) {
 }
 
 function analyzeKillPresence(kill: KillDetail): EventKillPresence {
-  const participants = kill.points ?? [];
+  const participants = kill.points;
   const window = settlementWindow(kill);
   const origin = (window.start ?? window.end).getTime();
 
@@ -103,24 +102,7 @@ function analyzeKillPresence(kill: KillDetail): EventKillPresence {
 }
 
 function toSharedContext(context: EvaluationContext): EventScoringContext {
-  return {
-    eligible: true,
-    trackingDurationPercentage: context.trackingDurationPercentage,
-    trackingDurationSeconds: context.trackingDurationSeconds,
-    assignedMembersCount: context.assignedMembersCount,
-    killTime: context.killTime,
-    respawnStartTime: context.respawnStartTime,
-    respawnProgressPercentage: context.respawnProgressPercentage,
-    minutesSinceLeaveToKill: context.minutesSinceLeaveToKill,
-    memberPresentAtKill: context.memberPresentAtKill,
-    timeOnMapSeconds: context.timeOnMapSeconds,
-    afkPercentage: context.afkPercentage,
-    wasPresent: context.wasPresent,
-    concurrentMaps: context.concurrentMaps,
-    concurrentCharacters: context.concurrentCharacters,
-    evidence: context.evidence,
-    presence: context.presence,
-  };
+  return { ...context, eligible: true };
 }
 
 export function evaluateEventScoring(
@@ -176,13 +158,9 @@ function explainParticipantScoring(params: {
       )
         ? participant.trackingDurationSeconds
         : null,
-      assignedMembersCount: kill.points?.length ?? 0,
+      assignedMembersCount: kill.points.length,
       killTime,
       respawnStartTime,
-      respawnDurationSeconds: Math.max(
-        0,
-        Math.floor((killTime.getTime() - respawnStartTime.getTime()) / 1000),
-      ),
       respawnProgressPercentage: calculateRespawnProgressPercentage({
         killTime,
         respawnStartTime,

@@ -1,3 +1,4 @@
+import { getMinimapSquares } from "@/lib/margonem-runtime/adapters/minimap-player-runtime-adapter";
 import { useEffect } from "react";
 import {
   getMapCanvasCoordinate,
@@ -79,9 +80,9 @@ export const useHeroRunSpotMarkers = (
       renderer.subscribeDraw(() => {
         if (document.hidden || renderer.getMapGeometry()?.id !== mapId) return;
         renderer.addDrawable(drawable);
-        const mini = renderer.getHandheldMiniMap();
+        const mini = getMinimapSquares();
 
-        if (mini?.context && mini.margin && mini.normalSize)
+        if (mini)
           drawSpots(mini.context, unseen, {
             tile: mini.normalSize,
             left: mini.margin.left,

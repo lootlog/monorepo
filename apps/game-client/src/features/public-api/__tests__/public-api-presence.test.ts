@@ -299,7 +299,7 @@ describe("Public API presence over the realtime transport", () => {
       await source.refresh();
       const changed = vi.fn();
       const unsubscribe = source.subscribeMap("Karka-han", changed);
-      expect(source.isMapOccupied("Karka-han")).toBe(true);
+      expect(source.getMapOccupancy("Karka-han")).toBeDefined();
 
       const pending =
         Promise.withResolvers<ReturnType<typeof createPresenceSnapshot>>();
@@ -311,13 +311,13 @@ describe("Public API presence over the realtime transport", () => {
         .getOnlinePlayers(scope)
         .catch((error) => (error instanceof Error ? error.message : error));
 
-      expect(source.isMapOccupied("Karka-han")).toBe(true);
+      expect(source.getMapOccupancy("Karka-han")).toBeDefined();
       expect(changed).not.toHaveBeenCalled();
       await harness.receive(
         delta([createOnlinePresence({ location: { map: "Ithan" } })]),
       );
-      expect(source.isMapOccupied("Karka-han")).toBe(false);
-      expect(source.isMapOccupied("Ithan")).toBe(true);
+      expect(source.getMapOccupancy("Karka-han")).toBeUndefined();
+      expect(source.getMapOccupancy("Ithan")).toBeDefined();
 
       if (outcome === "timeout") {
         await vi.advanceTimersByTimeAsync(13_000);
@@ -326,10 +326,10 @@ describe("Public API presence over the realtime transport", () => {
       }
 
       expect(await refresh).toEqual(expected);
-      expect(source.isMapOccupied("Ithan")).toBe(true);
+      expect(source.getMapOccupancy("Ithan")).toBeDefined();
       await harness.receive(delta([createOnlinePresence()]));
-      expect(source.isMapOccupied("Ithan")).toBe(false);
-      expect(source.isMapOccupied("Karka-han")).toBe(true);
+      expect(source.getMapOccupancy("Ithan")).toBeUndefined();
+      expect(source.getMapOccupancy("Karka-han")).toBeDefined();
       unsubscribe();
       release();
     },

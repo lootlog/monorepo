@@ -1,11 +1,10 @@
 import { selectCharacterCatchingGuildIds } from "#src/members/character-catching-guilds";
 import { selectAccessibleGuilds } from "#src/members/member-access-query";
-import { Clock, Effect, Result } from "effect";
+import { Clock, Effect, Result, type Schema } from "effect";
 import { partition } from "es-toolkit";
 import { Capability } from "@lootlog/schema/permissions";
 import type { ApiDatabase } from "#src/database/drizzle/database";
 import type { ReadyRoomOperationError } from "#src/messaging/ready-room/ready-room-data";
-import type { JsonValue } from "#src/contracts/api-shared";
 import {
   ApplicationError,
   InvalidRequestError,
@@ -31,7 +30,10 @@ export interface AutoTimerPorts extends AutoTimerGuildWritePorts {
   }) => Effect.Effect<void, ReadyRoomOperationError>;
 }
 
-const badRequest = (code: ErrorKey, rejectedGuilds: ReadonlyArray<JsonValue>) =>
+const badRequest = (
+  code: ErrorKey,
+  rejectedGuilds: ReadonlyArray<Schema.Json>,
+) =>
   new InvalidRequestError({
     code,
     details: { submittedGuilds: [], rejectedGuilds },

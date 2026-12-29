@@ -163,9 +163,7 @@ const updatedScoring = (
   requestedMode: EventScoringMode | undefined,
   requestedRules: UpdateEventRequest["scoringRules"],
 ) => {
-  const mode = normalizeEventScoringMode(
-    requestedMode ?? normalizeEventScoringMode(currentMode),
-  );
+  const mode = normalizeEventScoringMode(requestedMode ?? currentMode);
 
   const rules =
     requestedMode === undefined && requestedRules === undefined
@@ -437,10 +435,9 @@ export const makeEventUpdate =
                   updatedAt: now,
                 }));
 
-                if (addedMaps.length)
+                if (addedMaps.length > 0) {
                   yield* transaction.insert(eventMapTable).values(addedMaps);
 
-                if (addedMaps.length > 0) {
                   yield* transaction.insert(eventMapCoverageGapTable).values(
                     addedMaps.map((map) => ({
                       id: Bun.randomUUIDv7(),

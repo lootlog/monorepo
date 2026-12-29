@@ -1,10 +1,9 @@
-import {
-  BattlePingSendPayloadSchema,
-  type BattlePingEvent,
-  type BattlePingSendPayload,
+import type {
+  BattlePingEvent,
+  BattlePingSendPayload,
 } from "@lootlog/schema/battle-ping";
 import type { MapPingAck } from "@lootlog/schema/map-ping";
-import { Schema, Context, Effect, Layer } from "effect";
+import { Context, Effect, Layer } from "effect";
 import {
   relayWithRateLimit,
   getPingScopes,
@@ -20,8 +19,6 @@ const RATE_LIMIT = 8;
 
 const RATE_LIMIT_WINDOW_MS = 10_000;
 
-const isBattlePingSendPayload = Schema.is(BattlePingSendPayloadSchema);
-
 export class BattlePingService {
   constructor(
     private readonly redis: PingScriptStore,
@@ -33,9 +30,6 @@ export class BattlePingService {
     payload: BattlePingSendPayload,
   ): Effect.Effect<MapPingAck> {
     const { redis, hub } = this;
-
-    if (!isBattlePingSendPayload(payload))
-      return Effect.succeed({ status: "rejected", code: "invalid-payload" });
 
     const sender = getPingSender(socket, payload.expectedMapId);
 

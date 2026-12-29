@@ -1,7 +1,5 @@
-import {
-  getHeroSightingKey,
-  HERO_SIGHTING_STALE_AFTER_MS,
-} from "@lootlog/domain/hero-sightings";
+import { escapeLikePattern } from "#src/shared/sql-like";
+import { HERO_SIGHTING_STALE_AFTER_MS } from "@lootlog/domain/hero-sightings";
 import { BingoTileConditionKind } from "@lootlog/schema/bingo";
 import type { NpcTypeEnum } from "@lootlog/schema/npc-type";
 import { bingoProgressEventTable } from "#src/database/drizzle/bingo.schema";
@@ -20,9 +18,6 @@ const HERO_SPOT_DEDUP_WINDOW_MS = HERO_SIGHTING_STALE_AFTER_MS;
 const HERO_SPOT_DEDUP_WINDOW_SECONDS = Math.floor(
   HERO_SPOT_DEDUP_WINDOW_MS / 1000,
 );
-
-const escapeLikePattern = (value: string): string =>
-  value.replaceAll(/[\\%_]/g, "\\$&");
 
 const buildHeroSpotClaimKey = (
   guildId: string,
@@ -49,9 +44,6 @@ export type BingoHeroSightingSignal = {
   readonly discordId: string;
   readonly occurredAt: Date;
 };
-
-export const resolveHeroSpotKey = (heroName: string): string =>
-  getHeroSightingKey(heroName);
 
 export const claimFirstHeroSpot = (
   heroSpotClaim: HeroSpotClaimStore | undefined,

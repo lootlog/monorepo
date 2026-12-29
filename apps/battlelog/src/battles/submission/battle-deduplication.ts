@@ -1,3 +1,4 @@
+import { RELEASE_LOCK_SCRIPT } from "@lootlog/database/redis-cache-fill";
 import { DependencyUnavailableError } from "@lootlog/protocol/http/errors";
 import { withAdapterSpan } from "@lootlog/instrumentation/operation";
 import type { RedisStore } from "#src/infrastructure/redis-store";
@@ -25,13 +26,6 @@ end
 return 0
 `;
 
-const RELEASE_BATTLE_DEDUPLICATION_LOCK_SCRIPT = `
-if redis.call("get", KEYS[1]) == ARGV[1] then
-  return redis.call("del", KEYS[1])
-end
-return 0
-`;
-
 export type BattleDeduplicationStore = Pick<RedisStore, "setNX" | "evalScript">;
 
 export const makeBattleDeduplication = (
@@ -55,11 +49,7 @@ export const makeBattleDeduplication = (
 
   const releaseLock = (lockKey: string, lockToken: string) => {
     return redisService
-      .evalScript<number>(
-        RELEASE_BATTLE_DEDUPLICATION_LOCK_SCRIPT,
-        [lockKey],
-        [lockToken],
-      )
+      .evalScript<number>(RELEASE_LOCK_SCRIPT, [lockKey], [lockToken])
       .pipe(
         withAdapterSpan(
           "Battles_releaseDeduplicationLock",

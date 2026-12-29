@@ -25,7 +25,10 @@ import {
   createMemberFixture,
 } from "../../test/organization-fixtures.js";
 import { makeAutoTimer } from "./timer-auto.data-layer.js";
-import { singleFlightLocks } from "./timer-auto.fixtures.js";
+import {
+  singleFlightLocks,
+  seedCatchingMember,
+} from "./timer-auto.fixtures.js";
 
 const fixedNow = new Date("2026-12-01T12:00:00.000Z");
 
@@ -244,26 +247,13 @@ it.each([false, true])(
 
     try {
       const { database } = boundary;
-      const guild = createGuildFixture();
-
-      const member = createMemberFixture({
-        userId: guild.ownerId,
-        globalUserId: "user",
-      });
-
       const now = new Date(fixedNow);
       const syntheticNpcId = getEventHeroSyntheticNpcId("hero");
-      await boundary.run(database.insert(guildTable).values(guild));
-      await boundary.run(database.insert(memberTable).values(member));
-      await boundary.run(
-        database.insert(userCharactersLootlogSettingsTable).values({
-          userId: member.userId,
-          accountId: "1",
-          characterId: "2",
-          catchingGuildIds: [guild.id],
-          updatedAt: now,
-        }),
+
+      const { guild, member } = await boundary.run(
+        seedCatchingMember(database),
       );
+
       await boundary.run(
         database.insert(eventTable).values({
           id: "event",

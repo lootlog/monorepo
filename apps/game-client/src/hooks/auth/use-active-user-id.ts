@@ -3,7 +3,7 @@ import { resetTransientRuntimeState } from "@/composition/runtime-state";
 import { useLoginWebsiteStore } from "@/hooks/auth/use-login-state";
 import { queryClient } from "@/lib/query-client";
 import { disposeSocket } from "@/lib/socket";
-import { disposeSoundPlayback } from "@/lib/sound-playback";
+import { disposeSoundPlayback } from "@/lib/shared-audio-playback";
 import { useLogsStore } from "@/store/logs.store";
 
 type ActiveUserSession = {

@@ -25,7 +25,6 @@ interface ScoringNumberInputProps {
   step?: number;
   unit?: string;
   error?: string;
-  className?: string;
 }
 
 export const ScoringNumberInput = ({
@@ -38,7 +37,6 @@ export const ScoringNumberInput = ({
   step: stepProp,
   unit,
   error: extraError,
-  className,
 }: ScoringNumberInputProps) => {
   const { t } = useTranslation();
   const errorId = useId();
@@ -58,7 +56,7 @@ export const ScoringNumberInput = ({
           min={bounds?.min ?? 0}
           max={bounds?.max}
           step={step}
-          className={className ?? "tabular-nums"}
+          className="tabular-nums"
           style={unit ? { paddingRight: `${unit.length + 2}ch` } : undefined}
           aria-label={label}
           aria-invalid={!!error}

@@ -25,8 +25,6 @@ import {
   requestValidationErrorResponse,
 } from "@lootlog/protocol/http/schema-error-response";
 
-export type { BattlelogOperations };
-
 const currentUserId = Effect.fn("Battlelog.currentUserId")(function* () {
   const request = yield* HttpServerRequest.HttpServerRequest;
   const identity = readForwardAuthIdentity(request.headers);

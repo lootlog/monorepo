@@ -44,7 +44,6 @@ type RawSettingsValues = Record<string, Schema.Json>;
 
 export interface SettingsFieldDefinition<TValue = unknown> {
   defaultValue: TValue;
-  persistence: "SERVER_DOCUMENT";
   scopes: readonly SettingsScopeType[];
   isValid: (value: unknown) => boolean;
 }
@@ -61,8 +60,6 @@ interface SettingsDomainDefinition {
 }
 
 const isBoolean = Schema.is(Schema.Boolean);
-
-const isString = Schema.is(Schema.String);
 
 const isStringArray = Schema.is(Schema.Array(Schema.String));
 
@@ -84,7 +81,6 @@ const field = <TValue>(
   isValid: SettingsFieldDefinition["isValid"],
 ): SettingsFieldDefinition<TValue> => ({
   defaultValue,
-  persistence: "SERVER_DOCUMENT",
   scopes,
   isValid,
 });
@@ -517,50 +513,29 @@ export type MobileUiMode = (typeof MOBILE_UI_MODES)[number];
 export const DEVICE_SETTINGS_CATALOG = {
   animationEffectsEnabled: {
     defaultValue: true,
-    persistence: "DEVICE",
     isValid: isBoolean,
   },
   mapAuras: {
     defaultValue: "auto",
-    persistence: "DEVICE",
     isValid: isOneOf(MAP_AURA_MODES),
   },
   mobileUiMode: {
     defaultValue: "off",
-    persistence: "DEVICE",
     isValid: isOneOf(MOBILE_UI_MODES),
   },
   wrappedTitlesShown: {
     defaultValue: true,
-    persistence: "DEVICE",
     isValid: isBoolean,
   },
   masterVolume: {
     defaultValue: 0.5,
-    persistence: "DEVICE",
     minimum: 0,
     maximum: 1,
     isValid: isNumberInRange(0, 1),
   },
   soundsMuted: {
     defaultValue: false,
-    persistence: "DEVICE",
     isValid: isBoolean,
-  },
-  settingsLastPath: {
-    defaultValue: "",
-    persistence: "DEVICE",
-    isValid: isString,
-  },
-  windowGeometry: {
-    defaultValue: {},
-    persistence: "DEVICE",
-    isValid: Predicate.isObject,
-  },
-  windowOpenState: {
-    defaultValue: {},
-    persistence: "DEVICE",
-    isValid: Predicate.isObject,
   },
 } as const;
 

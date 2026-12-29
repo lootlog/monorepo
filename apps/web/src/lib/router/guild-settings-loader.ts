@@ -1,9 +1,6 @@
 import type { QueryClient } from "@tanstack/react-query";
 import { createAccessPolicy } from "@lootlog/domain/access-policy";
-import {
-  getGetGuildPermissionsQueryKey,
-  getGetGuildPermissionsQueryOptions,
-} from "@lootlog/client/main";
+import { getGetGuildPermissionsQueryOptions } from "@lootlog/client/main";
 import { canManageGuild } from "@/lib/guild-permissions";
 import {
   throwForbiddenRouteError,
@@ -30,9 +27,6 @@ export const loadGuildSettings = ({
       { guildId: params.guildId },
       {
         query: {
-          queryKey: getGetGuildPermissionsQueryKey({
-            guildId: params.guildId,
-          }),
           staleTime: 30_000,
         },
       },

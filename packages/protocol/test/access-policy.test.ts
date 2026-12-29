@@ -6,7 +6,6 @@ import {
   canReadPolicyNpc,
   createAccessPolicySnapshot,
   diffAccessPolicies,
-  isAccessPolicySnapshot,
 } from "../src/realtime/access-policy.js";
 
 const role = (permissions: Capability[], from = 0, to = 500) => ({
@@ -72,7 +71,6 @@ describe("realtime effective access policy", () => {
 
     expect(next.version).toBe(previous.version);
     expect(diffAccessPolicies(previous, next)).toEqual([]);
-    expect(isAccessPolicySnapshot(next)).toBe(true);
   });
 
   test("integer-adjacent grants preserve fractional NPC access gaps", () => {

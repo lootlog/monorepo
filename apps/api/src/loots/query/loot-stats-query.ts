@@ -529,7 +529,6 @@ export const buildUserLootStatsQueries = (
     })
     .from(rankedNpcs)
     .innerJoin(lootItem, eq(lootItem.lootId, rankedNpcs.lootId))
-    .innerJoin(loot, eq(loot.id, lootItem.lootId))
     .innerJoin(item, eq(item.id, lootItem.itemSnapshotId))
     .where(
       and(

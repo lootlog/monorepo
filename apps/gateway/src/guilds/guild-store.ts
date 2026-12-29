@@ -55,7 +55,6 @@ export class GuildStoreFailure extends TaggedErrorClass<
 >()("GuildStoreFailure", {
   reason: Schema.Literals([
     "invalid-response",
-    "response-too-large",
     "status",
     "timeout",
     "transport",

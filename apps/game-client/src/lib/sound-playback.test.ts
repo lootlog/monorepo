@@ -1,3 +1,4 @@
+import { disposeSoundPlayback } from "./shared-audio-playback";
 import type { SoundSettings } from "@/lib/settings-persistence/use-sound-settings";
 import {
   seedSettingsDocumentValues,
@@ -6,7 +7,7 @@ import {
 import { DEFAULT_SOUND_URLS } from "@/lib/default-sounds";
 import { queryClient } from "@/lib/query-client";
 import { useSettingsStore } from "@/store/settings.store";
-import { disposeSoundPlayback, playSound } from "./sound-playback";
+import { playSound } from "./sound-playback";
 
 const audioInstances: AudioMock[] = [];
 

@@ -214,10 +214,6 @@ function getShiftedYear(
 
   const { year, month, day } = getLocalDate(date, "Europe/Warsaw");
 
-  if (![year, month, day].every(Number.isFinite)) {
-    return yearFormatter.format(date);
-  }
-
   const shiftedDate = new Date(Date.UTC(year, month - 1, day, 12));
 
   if (unit === "D") {
@@ -231,14 +227,17 @@ function getShiftedYear(
 
 const formatDefaultStat: StatValueFormatter = (key, value) => ({ key, value });
 
-const formatScaledStat: StatValueFormatter = (key, value) => {
-  const parsedValue = parseNumber(toStringValue(value));
+const scaledBy =
+  (divisor: number): StatValueFormatter =>
+  (key, value) => {
+    const parsedValue = parseNumber(toStringValue(value));
 
-  return {
-    key,
-    value: parsedValue === null ? toStringValue(value) : parsedValue / 100,
+    return {
+      key,
+      value:
+        parsedValue === null ? toStringValue(value) : parsedValue / divisor,
+    };
   };
-};
 
 const formatSignedStat: StatValueFormatter = (key, value) => ({
   key,
@@ -628,15 +627,6 @@ const formatTimelimit: StatValueFormatter = (key, value) => ({
   value: toStringValue(value).split(",")[0] ?? "",
 });
 
-const formatPumpkinWeight: StatValueFormatter = (key, value) => {
-  const parsedValue = parseNumber(toStringValue(value));
-
-  return {
-    key,
-    value: parsedValue === null ? toStringValue(value) : parsedValue / 1000,
-  };
-};
-
 const formatEtiquette: StatValueFormatter = (key, value) => {
   const entries = toStringValue(value).split("|");
 
@@ -714,15 +704,15 @@ const STAT_VALUE_FORMATTERS = new Map(
     perheal: formatSignedVariant,
     pet: formatPet,
     poison: formatScaledListStat,
-    pumpkin_weight: formatPumpkinWeight,
+    pumpkin_weight: scaledBy(1000),
     quest_expbon: formatSignedVariant,
     reqp: formatProfessionRequirement,
     resfire: formatSignedStat,
     resfrost: formatSignedStat,
     reslight: formatSignedStat,
     resmanaendest: formatResManaEnergyDestroy,
-    sa: formatScaledStat,
-    slow: formatScaledStat,
+    sa: scaledBy(100),
+    slow: scaledBy(100),
     socket_content: formatSocketContent,
     socket_fleeting_legbon: formatLegendaryBonus,
     socket_injection_legbon: formatLegendaryBonus,
@@ -944,13 +934,11 @@ function createStatDefinitions(): ReadonlyMap<string, StatDefinition> {
 
   for (const section of STAT_SECTIONS) {
     for (const key of section.keys) {
-      if (!definitions.has(key)) {
-        definitions.set(key, {
-          formatter: STAT_VALUE_FORMATTERS.get(key) ?? formatDefaultStat,
-          order,
-          sectionIndex: section.sectionIndex,
-        });
-      }
+      definitions.set(key, {
+        formatter: STAT_VALUE_FORMATTERS.get(key) ?? formatDefaultStat,
+        order,
+        sectionIndex: section.sectionIndex,
+      });
 
       order += 1;
     }

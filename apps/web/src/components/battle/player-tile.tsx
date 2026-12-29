@@ -10,37 +10,29 @@ import { PlayerTooltipContent } from "@/components/tiles/player-tooltip-content"
 
 type PlayerTileProps = {
   player: {
-    id?: string;
     lvl?: number;
     prof?: string;
     name?: string;
     icon?: string;
   };
-  idx?: number;
-  color?: string;
   className?: string;
   cdnBaseUrl?: string;
 };
 
 export const PlayerTile: FC<PlayerTileProps> = ({
-  player: { id, lvl, prof, name, icon },
-  idx,
-  color,
+  player: { lvl, prof, name, icon },
   className = "",
   cdnBaseUrl = MARGONEM_CDN_CHARACTERS_URL,
 }) => {
   return (
-    <Tooltip key={id}>
+    <Tooltip>
       <TooltipTrigger
         render=<PlayerSpriteTile
           icon={icon}
-          idx={idx}
-          color={color}
           className={className}
           cdnBaseUrl={cdnBaseUrl}
           wrapperClassName="relative ring-0 outline-none"
           tileClassName="bg-transparent transition-none hover:bg-transparent"
-          defaultBadgeColor="transparent"
         />
       />
       <TooltipContent>

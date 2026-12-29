@@ -30,16 +30,6 @@ it.each([
       "/guilds/42/roles",
     ],
   },
-  {
-    name: "edit",
-    loader: loadNotificationRuleForm,
-    endpoints: [
-      "/guilds/42/notifications/targets",
-      "/guilds/42/notifications/rules",
-      "/guilds/42/worlds",
-      "/guilds/42/roles",
-    ],
-  },
 ])(
   "loads only datasets used by the $name page",
   async ({ loader, endpoints }) => {

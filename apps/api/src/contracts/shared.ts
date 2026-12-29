@@ -10,8 +10,6 @@ export const PngCard = Schema.Uint8Array.pipe(
   HttpApiSchema.asUint8Array({ contentType: "image/png" }),
 );
 
-export type StatusOk = typeof StatusOk.Type;
-
 export const StatusOk = Schema.Struct({
   status: Schema.Literal("OK"),
 }).annotate({ identifier: "StatusOkResponseDto" });
@@ -25,8 +23,6 @@ export const organizationSummaryFields = {
   publicStatsCardEnabled: Schema.Boolean,
 };
 
-export type OrganizationSummary = typeof OrganizationSummary.Type;
-
 export const OrganizationSummary = Schema.Struct({
   ...organizationSummaryFields,
   banner: Schema.optionalKey(Schema.NullOr(Schema.String)),
@@ -37,8 +33,6 @@ export const OrganizationSummary = Schema.Struct({
   reservationActiveLimitPerSpot: FiniteNumber,
   lootDrawExcludedNpcTypes: Schema.Array(NpcTypeSchema),
 }).annotate({ identifier: "GuildResponseDto" });
-
-export type SuccessResponse = typeof SuccessResponse.Type;
 
 export const SuccessResponse = Schema.Struct({
   success: Schema.Boolean,

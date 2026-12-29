@@ -1,7 +1,6 @@
 import { withAdapterSpan } from "@lootlog/instrumentation/operation";
-import type { BoundaryDecoder } from "#src/shared/schema/json";
 import type { makeUserFeed } from "#src/users/user-feed";
-import { Effect, Schema } from "effect";
+import { Effect, Schema, flow } from "effect";
 import type { UserKillQueries } from "#src/kills/user-kill-queries";
 import type { MemberKillQuery } from "#src/kills/member-kill-query";
 import type { GuildKillQueries } from "#src/kills/guild-kill-queries";
@@ -60,11 +59,11 @@ export interface RecordsServices {
   ) => Effect.Effect<void>;
 }
 
-const decode = <A>(decoder: BoundaryDecoder<A>, value: unknown) =>
-  Effect.try({
-    try: () => decoder(value),
-    catch: (cause) => new RecordsDataError({ cause }),
-  });
+const decode = <S extends Schema.ConstraintDecoder<unknown>>(schema: S) =>
+  flow(
+    Schema.decodeUnknownEffect(schema),
+    Effect.mapError((cause) => new RecordsDataError({ cause })),
+  );
 
 const lootOperation = <A>(
   operationId: string,
@@ -198,9 +197,7 @@ export const recordsDataLayer = (services: RecordsServices) => {
         ),
       ).pipe(
         Effect.map(encodeLootPage),
-        Effect.flatMap((result) =>
-          decode(Schema.decodeUnknownSync(LootListResponse), result),
-        ),
+        Effect.flatMap(decode(LootListResponse)),
       ),
     getLootStats: (caller, query) =>
       lootOperation(
@@ -304,9 +301,7 @@ export const recordsDataLayer = (services: RecordsServices) => {
         Effect.map((result) =>
           encodeUnknownResponse(NullableLootResponse, result),
         ),
-        Effect.flatMap((result) =>
-          decode(Schema.decodeUnknownSync(LootDetailResponse), result),
-        ),
+        Effect.flatMap(decode(LootDetailResponse)),
       ),
     archiveLoot: (caller, lootId) =>
       lootOperation(
@@ -348,11 +343,7 @@ export const recordsDataLayer = (services: RecordsServices) => {
           accessPolicy: caller.accessPolicy,
           roles: [...caller.roles],
         }),
-      ).pipe(
-        Effect.flatMap((result) =>
-          decode(Schema.decodeUnknownSync(LootCommentsResponse), result),
-        ),
-      ),
+      ).pipe(Effect.flatMap(decode(LootCommentsResponse))),
     createComment: (caller, lootId, payload) =>
       lootOperation(
         "createLootComment",
@@ -364,11 +355,7 @@ export const recordsDataLayer = (services: RecordsServices) => {
           accessPolicy: caller.accessPolicy,
           roles: [...caller.roles],
         }),
-      ).pipe(
-        Effect.flatMap((result) =>
-          decode(Schema.decodeUnknownSync(LootCommentResponse), result),
-        ),
-      ),
+      ).pipe(Effect.flatMap(decode(LootCommentResponse))),
     getDraws: (caller, lootId) =>
       lootOperation(
         "getLootDraws",
@@ -378,11 +365,7 @@ export const recordsDataLayer = (services: RecordsServices) => {
           accessPolicy: caller.accessPolicy,
           roles: [...caller.roles],
         }),
-      ).pipe(
-        Effect.flatMap((result) =>
-          decode(Schema.decodeUnknownSync(LootDrawsResponse), result),
-        ),
-      ),
+      ).pipe(Effect.flatMap(decode(LootDrawsResponse))),
     createDraw: (caller, lootId, payload) =>
       lootOperation(
         "createLootDraw",
@@ -394,11 +377,7 @@ export const recordsDataLayer = (services: RecordsServices) => {
           accessPolicy: caller.accessPolicy,
           roles: [...caller.roles],
         }),
-      ).pipe(
-        Effect.flatMap((result) =>
-          decode(Schema.decodeUnknownSync(LootDrawResponse), result),
-        ),
-      ),
+      ).pipe(Effect.flatMap(decode(LootDrawResponse))),
     voidDraw: (caller, lootId, drawId, payload) =>
       lootOperation(
         "voidLootDraw",
@@ -411,11 +390,7 @@ export const recordsDataLayer = (services: RecordsServices) => {
           accessPolicy: caller.accessPolicy,
           roles: [...caller.roles],
         }),
-      ).pipe(
-        Effect.flatMap((result) =>
-          decode(Schema.decodeUnknownSync(LootDrawResponse), result),
-        ),
-      ),
+      ).pipe(Effect.flatMap(decode(LootDrawResponse))),
     setLike: (caller, lootId, liked) =>
       lootOperation(
         liked ? "likeLoot" : "unlikeLoot",
@@ -429,11 +404,7 @@ export const recordsDataLayer = (services: RecordsServices) => {
             roles: [...caller.roles],
           })
           .pipe(Effect.map((likes) => ({ likes }))),
-      ).pipe(
-        Effect.flatMap((result) =>
-          decode(Schema.decodeUnknownSync(LootLikesResponse), result),
-        ),
-      ),
+      ).pipe(Effect.flatMap(decode(LootLikesResponse))),
     updateLoot: (caller, lootId, payload) =>
       lootOperation(
         "updateLoot",

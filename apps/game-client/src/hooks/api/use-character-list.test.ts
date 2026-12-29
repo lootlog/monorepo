@@ -56,30 +56,6 @@ describe("use-character-list helpers", () => {
     window.localStorage.clear();
   });
 
-  it("keeps valid character entries", () => {
-    expect(
-      normalizeCharacterList([
-        {
-          id: 1,
-          icon: "icon",
-          lvl: 300,
-          nick: "Hero",
-          prof: "w",
-          world: "fobos",
-        },
-      ]),
-    ).toEqual([
-      {
-        id: 1,
-        icon: "icon",
-        lvl: 300,
-        nick: "Hero",
-        prof: "w",
-        world: "fobos",
-      },
-    ]);
-  });
-
   it("coerces string numeric fields from charlist payloads", () => {
     expect(
       normalizeCharacterList([
@@ -127,32 +103,6 @@ describe("use-character-list helpers", () => {
         last: 123456,
         clan: 7,
         clan_rank: 2,
-      },
-    ]);
-  });
-
-  it("normalizes nested payloads with alias field names", () => {
-    expect(
-      normalizeCharacterList([
-        {
-          character: {
-            characterId: "1",
-            nickname: "Hero",
-            serverName: "fobos",
-            level: "300",
-            profession: "w",
-            imageUrl: "/icon.gif",
-          },
-        },
-      ]),
-    ).toEqual([
-      {
-        id: 1,
-        nick: "Hero",
-        world: "fobos",
-        lvl: 300,
-        prof: "w",
-        icon: "/icon.gif",
       },
     ]);
   });

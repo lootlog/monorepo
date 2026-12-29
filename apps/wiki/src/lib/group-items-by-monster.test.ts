@@ -1,35 +1,6 @@
 import { describe, expect, it } from "vitest";
-import type { CatalogItemDto } from "@lootlog/client/catalog";
+import { droppedItem, dropSource } from "./catalog-item.fixtures";
 import { groupItemsByMonster } from "./group-items-by-monster";
-
-const source = (name: string, type: string) => ({
-  key: `pl_template_${name}`,
-  id: 1,
-  name,
-  lvl: 100,
-  icon: null,
-  type,
-  retired: false,
-  dropRate: null,
-});
-
-const item = (
-  id: number,
-  droppedBy: ReturnType<typeof source>[],
-): CatalogItemDto => ({
-  id,
-  name: `Item ${id}`,
-  icon: "",
-  stat: "",
-  lvl: 100,
-  rarity: "HEROIC",
-  type: null,
-  droppedBy,
-  revisions: [],
-  elasticLevel: false,
-  event: false,
-  retired: false,
-});
 
 const names = (groups: ReturnType<typeof groupItemsByMonster>) =>
   groups.map(({ monster, items }) => [
@@ -39,12 +10,12 @@ const names = (groups: ReturnType<typeof groupItemsByMonster>) =>
 
 describe("groupItemsByMonster", () => {
   it("lists an item under every monster it drops from", () => {
-    const shared = item(1, [
-      source("Haakon", "COLOSSUS"),
-      source("Haakon", "TITAN"),
+    const shared = droppedItem(1, [
+      dropSource("Haakon", "COLOSSUS"),
+      dropSource("Haakon", "TITAN"),
     ]);
 
-    expect(names(groupItemsByMonster([shared, item(2, [])]))).toEqual([
+    expect(names(groupItemsByMonster([shared, droppedItem(2, [])]))).toEqual([
       ["Haakon", [1]],
       ["Haakon", [1]],
       [undefined, [2]],
@@ -53,7 +24,12 @@ describe("groupItemsByMonster", () => {
 
   it("files an item under the boss it drops from, not an earlier minion", () => {
     const groups = groupItemsByMonster(
-      [item(1, [source("Szkielet", "ELITE"), source("Negthotep", "HERO")])],
+      [
+        droppedItem(1, [
+          dropSource("Szkielet", "ELITE"),
+          dropSource("Negthotep", "HERO"),
+        ]),
+      ],
       ({ type }) => type === "HERO",
     );
 

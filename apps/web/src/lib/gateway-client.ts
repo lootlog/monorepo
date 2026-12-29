@@ -68,18 +68,13 @@ export interface PlayerPresence {
   sessionId: string;
 }
 
-type ForbiddenPresence = {
-  status: "forbidden";
-  code: "ONLINE_PLAYERS_ACCESS_DENIED";
-};
-
 export type OrganizationPresenceResponse =
   | {
       status: "success";
       players: Record<string, PlayerPresence[]>;
       sessions: Record<string, { sessionId: string }[]>;
     }
-  | ForbiddenPresence
+  | { status: "forbidden" }
   | { status: "unavailable" };
 
 const groupPresence = <TValue>(
@@ -195,10 +190,6 @@ export class GatewayClient {
     return this;
   }
 
-  removeAllListeners(): void {
-    this.listeners.clear();
-  }
-
   join(): void {
     void this.realtime
       .join({
@@ -229,11 +220,21 @@ export class GatewayClient {
         })),
       };
     } catch (error) {
-      if (isOrganizationAccessDenied(error))
-        return { status: "forbidden", code: "ONLINE_PLAYERS_ACCESS_DENIED" };
+      if (isOrganizationAccessDenied(error)) return { status: "forbidden" };
 
       return { status: "unavailable" };
     }
+  }
+
+  private publishPresence(organizationIds: readonly string[]): void {
+    if (organizationIds.length === 0) return;
+
+    void this.realtime
+      .request("presence.publish", {
+        organizationIds: [...organizationIds],
+        isAfk: false,
+      })
+      .catch(() => undefined);
   }
 
   private updateAccessPolicy(next: AccessPolicySnapshot) {
@@ -255,14 +256,7 @@ export class GatewayClient {
 
       this.hasJoined = true;
 
-      if (event.data.organizationIds.length > 0) {
-        void this.realtime
-          .request("presence.publish", {
-            organizationIds: [...event.data.organizationIds],
-            isAfk: false,
-          })
-          .catch(() => undefined);
-      }
+      this.publishPresence(event.data.organizationIds);
 
       this.listeners.emit("join", {
         guildIds: [...event.data.organizationIds],
@@ -278,14 +272,7 @@ export class GatewayClient {
         event.data.accessPolicy,
       );
 
-      if (event.data.organizationIds.length > 0) {
-        void this.realtime
-          .request("presence.publish", {
-            organizationIds: [...event.data.organizationIds],
-            isAfk: false,
-          })
-          .catch(() => undefined);
-      }
+      this.publishPresence(event.data.organizationIds);
 
       this.listeners.emit("access.updated", {
         organizationIds: [...event.data.organizationIds],

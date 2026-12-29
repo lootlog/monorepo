@@ -1,9 +1,8 @@
 import { uniqueWorlds } from "#src/shared/unique-worlds";
 import { earliestSeenAt, toSeenAt } from "#src/shared/first-seen";
-import { NpcTypeEnum, NpcTypeSchema } from "@lootlog/schema/npc-type";
+import { NpcTypeSchema } from "@lootlog/schema/npc-type";
 import { NpcIdentityNamespace } from "@lootlog/schema/npc-identity";
 import type { GameVersion } from "@lootlog/schema/game-version";
-import type { CatalogWriteFailure } from "#src/database/catalog-store";
 import { Effect, Schema } from "effect";
 import { groupBy, maxBy, partition } from "es-toolkit";
 import { changedDocuments } from "@lootlog/meilisearch/projection";
@@ -92,7 +91,7 @@ const toNpcDocument = (npc: IndexNpc) => {
 
   const type = Schema.is(NpcTypeSchema)(npc.type)
     ? npc.type
-    : getNpcType(NpcTypeEnum, {
+    : getNpcType({
         wt: npc.wt,
         prof,
         type: npc.margonemType,
@@ -299,12 +298,5 @@ export const makeNpcsModule = (write: CatalogWrite) => {
     );
   });
 
-  return { indexNpcs, setLocations } satisfies {
-    readonly indexNpcs: (
-      data: IndexNpcsCommand,
-    ) => Effect.Effect<void, CatalogWriteFailure>;
-    readonly setLocations: (
-      data: MonsterLocationsCommand,
-    ) => Effect.Effect<void, CatalogWriteFailure>;
-  };
+  return { indexNpcs, setLocations };
 };

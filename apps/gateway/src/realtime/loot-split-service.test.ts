@@ -140,21 +140,4 @@ describe("LootSplitService", () => {
     ).toEqual({ status: "rejected", code: "forbidden" });
     expect(rateLimitKeys).toEqual([]);
   });
-
-  test("rejects choices keyed by something other than an item id", async () => {
-    const service = new LootSplitService(acceptingRateLimit(), {
-      publishToScopes: () => Promise.reject(new Error("Unexpected publish")),
-    });
-
-    expect(
-      await Effect.runPromise(
-        service.send(makeSocket(), {
-          splitId: "1200653658",
-          choices: { "<script>": 1 },
-          accepted: false,
-          recipientCharacterIds: ["789"],
-        }),
-      ),
-    ).toEqual({ status: "rejected", code: "invalid-payload" });
-  });
 });

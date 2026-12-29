@@ -189,14 +189,13 @@ export function drawGhosts(
   place: AuraPlacement,
   level: number,
   tick: number,
-  intensity: number,
 ): void {
   const { silhouette } = place;
   const apart = 1 + Math.round(level * 6);
   const jolt = level > 0 ? (tick % 2 ? 1 : -1) : 0;
   ctx.globalCompositeOperation = "lighter";
   ctx.imageSmoothingEnabled = false;
-  ctx.globalAlpha = clamp(0.55 + level * 0.3, 0, 1) * intensity;
+  ctx.globalAlpha = clamp(0.55 + level * 0.3, 0, 1);
 
   for (const [color, side] of [
     [CYAN, -1],

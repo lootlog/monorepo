@@ -213,8 +213,6 @@ describe("durable private online history queries and ingestion", () => {
                 JSON.parse(new TextDecoder().decode(options.content)),
               );
             }),
-      ack: () => Effect.void,
-      nack: () => Effect.void,
       consume: (options, handler) => {
         consumeHandler = handler;
 

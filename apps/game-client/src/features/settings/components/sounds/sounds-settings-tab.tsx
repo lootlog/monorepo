@@ -1,3 +1,4 @@
+import { DETECTOR_NPC_TYPES } from "@lootlog/schema/account-preferences";
 import { EmptyState } from "@/components/empty-state";
 import { IconButton } from "@/components/ui/icon-button";
 import { SettingsRow } from "@/features/settings/components/shared/settings-row";
@@ -15,7 +16,6 @@ import { SoundCategorySection } from "./sound-category-section";
 import { SoundFieldInput } from "./sound-field-input";
 import { TimerSoundTriggers } from "./timer-sound-triggers";
 import { TIMER_NPC_TYPES } from "@/features/timers/constants/timer-npc-types";
-import { NpcType } from "@/api/npcs.api";
 import {
   useSoundSettings,
   useTimerSoundSettings,
@@ -78,12 +78,10 @@ export function SoundsSettingsTab() {
     commitVolume(category, volumes[category] === 0 ? UNMUTED_VOLUME : 0);
 
   const notificationFields = [
-    { label: t("npcType:ELITE2"), key: NpcType.ELITE2 },
-    { label: t("npcType:HERO"), key: NpcType.HERO },
-    { label: t("npcType:EVENT_HERO"), key: NpcType.EVENT_HERO },
-    { label: t("npcType:COLOSSUS"), key: NpcType.COLOSSUS },
-    { label: t("npcType:TITAN"), key: NpcType.TITAN },
-    { label: t("npcType:HERO_TRACKER"), key: NpcType.HERO_TRACKER },
+    ...DETECTOR_NPC_TYPES.map((npcType) => ({
+      label: t(`npcType:${npcType}`),
+      key: npcType,
+    })),
     { label: t("common:npcTypes.message"), key: "message" },
   ];
 

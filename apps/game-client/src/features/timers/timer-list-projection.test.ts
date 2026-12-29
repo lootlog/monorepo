@@ -82,28 +82,10 @@ describe("projectTimerList", () => {
 
     const result = projectTimerList(
       createProjectionInput({
-        filters: {
-          maxLvl: 300,
-          minLvl: 0,
-          searchText: "tan",
-          selectedColors: [],
-          selectedLists: [],
-          selectedNpcTypes: [
-            NpcType.HERO,
-            NpcType.ELITE2,
-            NpcType.ELITE3,
-            NpcType.TITAN,
-          ],
-          showHiddenTimers: false,
-        },
+        filters: { ...createProjectionInput().filters, searchText: "tan" },
         preferences: {
-          alwaysVisibleExpiredTimers: {},
+          ...createProjectionInput().preferences,
           colorFiltersEnabled: true,
-          customLists: {},
-          hiddenTimers: [],
-          pinnedTimers: [],
-          removeTimerAfterMs: 30_000,
-          sortOrder: "asc",
           timersColors: { Tanroth: "red" },
         },
         timers: [

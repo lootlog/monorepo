@@ -30,7 +30,6 @@ export const useSettingsControlHighlight = <TElement extends HTMLElement>(
 
   return {
     ref,
-    highlighted,
     dataAttributes: {
       "data-settings-control": controlId,
       "data-settings-highlighted": highlighted ? "true" : undefined,

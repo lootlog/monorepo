@@ -87,35 +87,4 @@ export class TimersData extends Context.Service<
       payload: CreateManualTimerRequest,
     ) => DataEffect<TimerView>;
   }
->()("@lootlog/api/http-api/timers/data") {
-  static makeService(
-    operations: Pick<
-      TimersData["Service"],
-      | "createAuto"
-      | "getAll"
-      | "delete"
-      | "getGuildTimers"
-      | "getGuildHeroTimers"
-      | "getHistory"
-      | "getRecentHistory"
-      | "createManual"
-      | "restore"
-      | "reset"
-      | "searchNpcs"
-    >,
-  ): TimersData["Service"] {
-    return TimersData.of({
-      getAll: operations.getAll,
-      getRecentHistory: operations.getRecentHistory,
-      getGuildTimers: operations.getGuildTimers,
-      getGuildHeroTimers: operations.getGuildHeroTimers,
-      searchNpcs: operations.searchNpcs,
-      createAuto: operations.createAuto,
-      reset: operations.reset,
-      delete: operations.delete,
-      getHistory: operations.getHistory,
-      restore: operations.restore,
-      createManual: operations.createManual,
-    });
-  }
-}
+>()("@lootlog/api/http-api/timers/data") {}

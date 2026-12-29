@@ -1,30 +1,14 @@
-import { NpcType } from "@/api/npcs.api";
+import { createTimerFixture } from "@/test/timer-fixtures";
 import type { Timer } from "@/api/timers.api";
 import { describe, expect, it } from "vitest";
 import { getTimerTimeLeft, isManualTimer } from "./timers-utils";
 
-const createTimer = (overrides: Partial<Timer> = {}): Timer => ({
-  guildId: "guild-1",
-  maxSpawnTime: "2026-04-22T10:02:30.000Z",
-  minSpawnTime: "2026-04-22T10:01:00.000Z",
-  npc: {
-    icon: "icon.gif",
-    id: 101,
-    location: "Kwieciste Przejście",
-    lvl: 120,
-    margonemType: 4,
-    name: "Tanroth",
-    prof: "W",
-    type: NpcType.HERO,
-    wt: 10,
-  },
-  npcId: 101,
-  timerKey: "timer-1",
-  updatedAt: "2026-04-22T10:00:00.000Z",
-  wasReset: false,
-  world: "luvia",
-  ...overrides,
-});
+const createTimer = (overrides: Partial<Timer> = {}) =>
+  createTimerFixture({
+    minSpawnTime: "2026-04-22T10:01:00.000Z",
+    maxSpawnTime: "2026-04-22T10:02:30.000Z",
+    ...overrides,
+  });
 
 describe("timers-utils", () => {
   it("calculates Timer time from an explicit epoch", () => {

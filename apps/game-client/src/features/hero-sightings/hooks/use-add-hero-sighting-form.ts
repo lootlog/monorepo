@@ -37,20 +37,7 @@ const FormSchema = Schema.Struct({
 
 type FormValues = typeof FormSchema.Type;
 
-type FormTranslation = (
-  key:
-    | "addForm.validation.nameRequired"
-    | "addForm.validation.nameMax"
-    | "addForm.validation.lvlRange"
-    | "addForm.validation.mapRequired"
-    | "addForm.validation.mapMax",
-  options?: { min?: number; max?: number },
-) => string;
-
-const validateForm = (
-  data: FormValues,
-  t: FormTranslation,
-): Schema.FilterIssue[] => {
+const validateForm = (data: FormValues): Schema.FilterIssue[] => {
   const issues: Schema.FilterIssue[] = [];
   const name = data.name.trim();
   const mapName = data.mapName.trim();
@@ -98,10 +85,9 @@ const validateForm = (
   return issues;
 };
 
-const createValidatedFormSchema = (t: FormTranslation) =>
-  Schema.toStandardSchemaV1(
-    FormSchema.check(Schema.makeFilter((data) => validateForm(data, t))),
-  );
+const ValidatedFormSchema = Schema.toStandardSchemaV1(
+  FormSchema.check(Schema.makeFilter(validateForm)),
+);
 
 const INITIAL_VALUES: FormValues = { name: "", lvl: "", mapName: "" };
 
@@ -123,7 +109,7 @@ export function useAddHeroSightingForm({
   >(null);
 
   const { values, errors, field, setValues, handleSubmit } = useSchemaForm({
-    schema: createValidatedFormSchema(t),
+    schema: ValidatedFormSchema,
     initialValues: INITIAL_VALUES,
   });
 

@@ -21,9 +21,6 @@ import {
   DiscordGuildSyncStateResponse,
 } from "#src/shared/schema/discord-guild-sync";
 
-const literals = <A extends string>(values: ReadonlyArray<A>) =>
-  Schema.Literals(values);
-
 const optionalNullable = <S extends Schema.Top>(schema: S) =>
   Schema.optionalKey(Schema.NullOr(schema));
 
@@ -37,10 +34,10 @@ const NotificationTestTriggerUsageResponse = Schema.Struct({
 
 export const NotificationTargetResponse = Schema.Struct({
   id: Schema.Int,
-  ownerType: literals(Object.values(NotificationOwnerType)),
+  ownerType: Schema.Literals(Object.values(NotificationOwnerType)),
   ownerId: Schema.String,
-  provider: literals(Object.values(NotificationProvider)),
-  targetType: literals(Object.values(NotificationTargetType)),
+  provider: Schema.Literals(Object.values(NotificationProvider)),
+  targetType: Schema.Literals(Object.values(NotificationTargetType)),
   externalId: Schema.String,
   displayName: Schema.NullOr(Schema.String),
   guildName: Schema.NullOr(Schema.String),
@@ -68,24 +65,24 @@ const NotificationRuleTargetResponse = Schema.Struct({
 
 const NotificationRuleSummaryResponse = Schema.Struct({
   id: Schema.Int,
-  ownerType: literals(Object.values(NotificationOwnerType)),
+  ownerType: Schema.Literals(Object.values(NotificationOwnerType)),
   ownerId: Schema.String,
-  triggerType: literals(Object.values(NotificationTriggerType)),
+  triggerType: Schema.Literals(Object.values(NotificationTriggerType)),
   guildId: Schema.NullOr(Schema.String),
   world: Schema.NullOr(Schema.String),
   name: Schema.NullOr(Schema.String),
   filters: Schema.NullOr(NotificationFiltersSchema),
   contentTemplate: Schema.NullOr(Schema.String),
   scheduleStrategy: Schema.NullOr(
-    literals(Object.values(NotificationScheduleStrategy)),
+    Schema.Literals(Object.values(NotificationScheduleStrategy)),
   ),
   scheduleAnchor: Schema.NullOr(
-    literals(Object.values(NotificationScheduleAnchor)),
+    Schema.Literals(Object.values(NotificationScheduleAnchor)),
   ),
   scheduleOffsetMinutes: Schema.NullOr(Schema.Int),
   scheduledAt: nullableIsoDatetimeCodec,
   scheduleIntervalType: Schema.NullOr(
-    literals(Object.values(NotificationScheduleIntervalType)),
+    Schema.Literals(Object.values(NotificationScheduleIntervalType)),
   ),
   scheduleIntervalValue: Schema.NullOr(Schema.Int),
   scheduleWeekday: Schema.NullOr(Schema.Int),
@@ -139,7 +136,7 @@ export const NotificationJobPayloadSnapshotResponse = Schema.NullOr(
     ruleId: optionalNullable(Schema.Int),
     ruleName: optionalNullable(Schema.String),
     triggerType: optionalNullable(
-      literals(Object.values(NotificationTriggerType)),
+      Schema.Literals(Object.values(NotificationTriggerType)),
     ),
     world: optionalNullable(Schema.String),
     npcId: optionalNullable(Schema.Int),
@@ -149,10 +146,10 @@ export const NotificationJobPayloadSnapshotResponse = Schema.NullOr(
     maxSpawnTime: optionalNullable(Schema.String),
     scheduledFor: optionalNullable(Schema.String),
     scheduleStrategy: optionalNullable(
-      literals(Object.values(NotificationScheduleStrategy)),
+      Schema.Literals(Object.values(NotificationScheduleStrategy)),
     ),
     scheduleAnchor: optionalNullable(
-      literals(Object.values(NotificationScheduleAnchor)),
+      Schema.Literals(Object.values(NotificationScheduleAnchor)),
     ),
     scheduleOffsetMinutes: optionalNullable(Schema.Int),
     contentTemplate: optionalNullable(Schema.String),
@@ -164,11 +161,11 @@ const NotificationJobResponse = Schema.Struct({
   id: Schema.String,
   ruleId: Schema.Int,
   targetId: Schema.Int,
-  ownerType: literals(Object.values(NotificationOwnerType)),
+  ownerType: Schema.Literals(Object.values(NotificationOwnerType)),
   ownerId: Schema.String,
-  jobKind: literals(Object.values(NotificationJobKind)),
+  jobKind: Schema.Literals(Object.values(NotificationJobKind)),
   scheduledFor: IsoDateTime,
-  status: literals(Object.values(NotificationJobStatus)),
+  status: Schema.Literals(Object.values(NotificationJobStatus)),
   idempotencyKey: Schema.String,
   sourceEntityType: Schema.NullOr(Schema.String),
   sourceEntityId: Schema.NullOr(Schema.String),

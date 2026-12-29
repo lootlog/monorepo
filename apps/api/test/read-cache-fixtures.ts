@@ -36,6 +36,8 @@ export const makeReadCacheFixture = () => {
       ),
     );
 
+  const cachedKeys = (pattern: string) => send<string[]>("KEYS", pattern);
+
   const pttl = (key: string) => send<number>("PTTL", key);
 
   const commandCalls = (command: string) =>
@@ -78,6 +80,7 @@ export const makeReadCacheFixture = () => {
     organization,
     prefix,
     fromPromise,
+    cachedKeys,
     pttl,
     pexpire,
     commandCalls,

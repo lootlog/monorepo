@@ -27,7 +27,7 @@ const getStableNpcId = (
   npcType: DetectorNpcType,
 ) =>
   npcType === NpcType.COLOSSUS || npcType === NpcType.HERO_TRACKER
-    ? hashNpcKey(String(npcName ?? ""))
+    ? hashNpcKey(npcName)
     : Math.abs(npcId);
 
 const getNpcMuteTarget = (notification: MuteableNotification) => {
@@ -35,7 +35,7 @@ const getNpcMuteTarget = (notification: MuteableNotification) => {
 
   const { npc } = notification;
 
-  const npcType = getNpcType(NpcType, {
+  const npcType = getNpcType({
     wt: npc.wt,
     icon: npc.icon,
     isHeroFromEvent: npc.isHeroFromEvent,
@@ -101,34 +101,23 @@ export const isNotificationMuted = (
   return mutes.npcs.some((npc) => npc.npcKey === npcKey);
 };
 
+const upsertByKey = <Item extends object>(
+  items: readonly Item[],
+  item: Item,
+  key: keyof Item,
+): Item[] =>
+  items.some((current) => current[key] === item[key])
+    ? items.map((current) =>
+        current[key] === item[key] ? { ...item } : current,
+      )
+    : [...items, { ...item }];
+
 export const appendMutedPlayer = (
   mutes: NotificationMutes,
   player: MutedPlayerPreference,
-) => {
-  if (
-    mutes.players.some(
-      (currentPlayer) => currentPlayer.discordId === player.discordId,
-    )
-  ) {
-    return mutes.players.map((currentPlayer) =>
-      currentPlayer.discordId === player.discordId
-        ? { ...player }
-        : currentPlayer,
-    );
-  }
-
-  return [...mutes.players, { ...player }];
-};
+) => upsertByKey(mutes.players, player, "discordId");
 
 export const appendMutedNpc = (
   mutes: NotificationMutes,
   npc: MutedNpcPreference,
-) => {
-  if (mutes.npcs.some((currentNpc) => currentNpc.npcKey === npc.npcKey)) {
-    return mutes.npcs.map((currentNpc) =>
-      currentNpc.npcKey === npc.npcKey ? { ...npc } : currentNpc,
-    );
-  }
-
-  return [...mutes.npcs, { ...npc }];
-};
+) => upsertByKey(mutes.npcs, npc, "npcKey");

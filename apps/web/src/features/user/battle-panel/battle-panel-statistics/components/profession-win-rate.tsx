@@ -9,18 +9,11 @@ import {
   LIST_TILE_INSET_CLASS,
   LIST_TILE_RULE_CLASS,
 } from "@lootlog/ui/lib/list-tile";
+import type { ProfessionWinRateResponseDto } from "@lootlog/client/battlelog";
 import { cn } from "cn";
 
-interface ProfessionWinRate {
-  prof: string;
-  wins: number;
-  losses: number;
-  totalBattles: number;
-  winRate: number;
-}
-
 interface ProfessionWinRateChartProps {
-  data: ProfessionWinRate[];
+  data: ProfessionWinRateResponseDto[];
   isLoading?: boolean;
 }
 

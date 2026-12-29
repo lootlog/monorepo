@@ -1,12 +1,11 @@
 import { isObjectRecord } from "@lootlog/schema/records";
 import {
-  cloneMutes,
   normalizeMutedNpcs,
   normalizeMutedPlayers,
 } from "@lootlog/domain/account-preferences";
 import { and, eq } from "drizzle-orm";
 import type { EffectDrizzleQueryError } from "drizzle-orm/effect-core/errors";
-import { Clock, Effect, type Schema, Predicate } from "effect";
+import { Clock, Effect, type Schema } from "effect";
 import {
   mergeChatAppearanceSettings,
   normalizeChatAppearanceSettings,
@@ -50,20 +49,6 @@ const storedMutes = (
   };
 };
 
-const chatAppearance = (
-  overrides: unknown,
-  fallback: unknown = CHAT_APPEARANCE_READABLE_PRESET,
-) => {
-  if (!Predicate.isObject(overrides)) {
-    return normalizeChatAppearanceSettings(fallback);
-  }
-
-  return normalizeChatAppearanceSettings(
-    overrides.chat,
-    normalizeChatAppearanceSettings(fallback),
-  );
-};
-
 const response = (
   userId: string,
   settings: {
@@ -72,14 +57,14 @@ const response = (
     readonly theme: string;
   } | null,
   mutes: NotificationMutes,
-  appearance: UserPreferences["chatAppearance"],
+  chatAppearance: UserPreferences["chatAppearance"],
 ): UserPreferences => ({
   userId,
   guildsOrder: settings?.guildsOrder ?? [],
   hiddenGuildIds: settings?.hiddenGuildIds ?? [],
   theme: settings?.theme ?? "default",
-  chatAppearance: normalizeChatAppearanceSettings(appearance),
-  mutes: cloneMutes(mutes),
+  chatAppearance,
+  mutes,
 });
 
 const readPreferences = (
@@ -143,7 +128,7 @@ export const makeUserPreferencesData = (
       userId,
       current.settings,
       current.mutes,
-      chatAppearance(current.appearance),
+      normalizeChatAppearanceSettings(current.appearance?.chat),
     );
   });
 

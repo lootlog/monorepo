@@ -8,10 +8,7 @@ import {
   type TimersGuildAccess,
   TimersData,
 } from "#src/timers/timers-data";
-import {
-  pathString,
-  statusCodeResponse,
-} from "#src/shared/http/handler-response";
+import { statusCodeResponse } from "#src/shared/http/handler-response";
 import { TaggedError as TaggedErrorClass } from "effect/Schema";
 import { Context, Effect, Schema } from "effect";
 
@@ -254,11 +251,7 @@ export const TimersHandlers = HttpApiBuilder.group(
         ),
       )
       .handle("getTimers", ({ params, query }) =>
-        toHttpResponse(
-          Effect.flatMap(pathString(params.guildId, "guildId"), (guildId) =>
-            getGuildTimers(guildId, query.world),
-          ),
-        ),
+        toHttpResponse(getGuildTimers(params.guildId, query.world)),
       )
       .handle("getHeroTimers", ({ params, query }) =>
         toHttpResponse(getGuildHeroTimers(params.guildId, query.world)),

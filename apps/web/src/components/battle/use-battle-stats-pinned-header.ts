@@ -1,7 +1,7 @@
 import { observeScrollAreaInset } from "@lootlog/ui/lib/observe-scroll-area-inset";
 import { useLayoutEffect, useRef } from "react";
 
-export function useBattleStatsPinnedHeader(enabled: boolean) {
+export function useBattleStatsPinnedHeader() {
   const cardRef = useRef<HTMLDivElement>(null);
   const pinnedHeaderRef = useRef<HTMLDivElement>(null);
 
@@ -10,7 +10,7 @@ export function useBattleStatsPinnedHeader(enabled: boolean) {
     const card = cardRef.current;
     const header = pinnedHeaderRef.current;
 
-    if (!enabled || !card || !header) return;
+    if (!card || !header) return;
 
     const updatePinnedHeight = () => {
       card.style.setProperty(

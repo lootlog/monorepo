@@ -9,7 +9,7 @@ import {
 import { PermissionCategoryTooltip } from "@/features/guild/settings/components/permission-category-tooltip";
 import { MemberSyncButton } from "@/features/guild/settings/members/components/member-sync-button";
 import { MemberStatusBadge } from "@/features/guild/settings/members/member-status-badge";
-import type { GuildMember } from "@/features/guild/settings/members/members.types";
+import type { MemberResponseDto } from "@lootlog/client/main";
 import { getRelativeTime } from "@/utils/date/get-relative-time";
 import { MemberIdentity } from "@/components/common/member-identity";
 import { Button } from "@lootlog/ui/components/button";
@@ -46,7 +46,7 @@ type MemberTileProps = {
   ref?: Ref<HTMLDivElement>;
   index: number;
   guildId: string;
-  member: GuildMember;
+  member: MemberResponseDto;
   displayData: ReturnType<typeof getMemberDisplayData>;
   isOwner: boolean;
   canManageMembers: boolean;

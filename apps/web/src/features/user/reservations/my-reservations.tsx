@@ -17,10 +17,8 @@ import { ClearFiltersButton } from "@/components/common/clear-filters-button";
 import { PageTabsLayout } from "@/components/layout/page-tabs-layout";
 import { ROUTES } from "@/config/routes";
 import { StatisticsQueryState } from "@/components/common/statistics-query-state";
-import { EditMyReservationDialog } from "./edit-my-reservation-dialog";
-import { MyReservationListItem } from "./my-reservation-list-item";
+import { MyReservationsList } from "./my-reservations-list";
 import { MY_RESERVATION_STATUSES } from "./my-reservations-search";
-import { useCancelMyReservation } from "./use-cancel-my-reservation";
 import { normalizeSearchText } from "@lootlog/domain/text-fold";
 
 const matchesSearch = (
@@ -40,10 +38,6 @@ export function MyReservations() {
 
   const [search, setSearch] = useState("");
   const query = useListMyReservations({ status });
-  const cancelMutation = useCancelMyReservation();
-
-  const [editingReservation, setEditingReservation] =
-    useState<MyReservationsResponseDtoItemsItem | null>(null);
 
   const isUpcoming = status === "upcoming";
   const normalizedSearch = normalizeSearchText(search);
@@ -118,41 +112,13 @@ export function MyReservations() {
               </div>
             }
           >
-            {reservations.length > 0 ? (
-              <ul>
-                {reservations.map((reservation) => (
-                  <MyReservationListItem
-                    key={reservation.id}
-                    reservation={reservation}
-                    showEdit={isUpcoming}
-                    showCancel={isUpcoming}
-                    cancelDisabled={cancelMutation.isPending}
-                    cancelPending={
-                      cancelMutation.isPending &&
-                      cancelMutation.variables?.pathParams.reservationId ===
-                        reservation.id
-                    }
-                    onEdit={() => setEditingReservation(reservation)}
-                    onCancel={async () => {
-                      await cancelMutation.mutateAsync({
-                        pathParams: { reservationId: reservation.id },
-                      });
-                    }}
-                  />
-                ))}
-              </ul>
-            ) : (
-              <div className="p-3">{renderEmpty()}</div>
-            )}
+            <MyReservationsList
+              reservations={reservations}
+              editable={isUpcoming}
+              empty={<div className="p-3">{renderEmpty()}</div>}
+            />
           </StatisticsQueryState>
         </ResultsSurface>
-        <EditMyReservationDialog
-          reservation={editingReservation}
-          open={editingReservation !== null}
-          onOpenChange={(open) => {
-            if (!open) setEditingReservation(null);
-          }}
-        />
       </PageTabsLayout>
     </div>
   );

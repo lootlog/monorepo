@@ -1,4 +1,3 @@
-import type { LootItemResponseDto } from "@lootlog/client/main";
 import {
   $applyNodeReplacement,
   createCommand,
@@ -45,8 +44,8 @@ export const EDIT_GUILD_DOC_ITEM_COMMAND = createCommand<NodeKey>(
   "EDIT_GUILD_DOC_ITEM_COMMAND",
 );
 
-export const lootItemToGuildDocSnapshot = (
-  item: LootItemResponseDto,
+export const toGuildDocItemSnapshot = (
+  item: Omit<GuildDocItemSnapshot, "catalogId"> & { id: number },
 ): GuildDocItemSnapshot => ({
   name: item.name,
   icon: item.icon,

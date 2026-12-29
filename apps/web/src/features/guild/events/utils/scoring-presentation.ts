@@ -1,4 +1,4 @@
-import { formatPoints } from "./format-points";
+import { formatPoints, formatSignedPoints } from "./format-points";
 import type { TOptions } from "i18next";
 import { normalizeBonusBreakdown } from "./normalize-bonus-breakdown";
 import { SCORING_TONE_TEXT_CLASS } from "./scoring-tone";
@@ -96,10 +96,7 @@ export const getScoringItems = ({
   if (manualAdjustmentPoints !== 0) {
     items.push({
       label: t("events.kills.pointsTooltip.manualAdjustment"),
-      value:
-        manualAdjustmentPoints > 0
-          ? `+${formatPoints(manualAdjustmentPoints)}`
-          : formatPoints(manualAdjustmentPoints),
+      value: formatSignedPoints(manualAdjustmentPoints),
       valueClassName: SCORING_TONE_TEXT_CLASS.adjusted,
     });
   }

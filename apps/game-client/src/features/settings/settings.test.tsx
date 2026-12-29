@@ -6,7 +6,7 @@ import {
   waitFor,
   within,
 } from "@testing-library/react";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it } from "vitest";
 import { useWindowsStore } from "@/store/windows.store";
 import { Settings } from "./settings";
 
@@ -18,7 +18,6 @@ const render = () => renderUi(<Settings />, { wrapper: harness.wrapper });
 
 describe("Settings", () => {
   beforeEach(() => {
-    vi.clearAllMocks();
     harness = createGuildPreferencesTest();
 
     Object.defineProperty(window, "innerWidth", {

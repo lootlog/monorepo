@@ -328,11 +328,7 @@ export const bingoCommand: SlashCommand = {
         const detail = yield* session.api.getGuildBingoBoard(selected.id);
 
         return detail.tiles
-          .filter((tile) =>
-            query.length === 0
-              ? true
-              : tile.title.toLowerCase().includes(query),
-          )
+          .filter((tile) => tile.title.toLowerCase().includes(query))
           .slice(0, MAX_AUTOCOMPLETE_CHOICES)
           .map((tile) =>
             choice(`${tile.row + 1},${tile.col + 1} · ${tile.title}`, tile.id),
@@ -340,9 +336,7 @@ export const bingoCommand: SlashCommand = {
       }
 
       return boards
-        .filter((board) =>
-          query.length === 0 ? true : board.name.toLowerCase().includes(query),
-        )
+        .filter((board) => board.name.toLowerCase().includes(query))
         .slice(0, MAX_AUTOCOMPLETE_CHOICES)
         .map((board) => choice(board.name, board.id));
     }).pipe(Effect.catchTag("CommandFailure", () => Effect.succeed([]))),

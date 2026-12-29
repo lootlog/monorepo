@@ -12,7 +12,6 @@ import { BATTLE_SURFACE_COLORS } from "@lootlog/battle-ui/lib/battle-color-palet
 import { formatBattleTeamNames } from "@/components/battle/utils/battle-result-presentation";
 
 type BattlePanelTeamSummaryProps = {
-  className?: string;
   maxVisibleWarriors?: number;
   team: BattleListWarrior[];
   userWarrior?: BattleListWarrior;
@@ -35,7 +34,6 @@ const renderSprite = (warrior: BattleListWarrior, isUserWarrior: boolean) => (
 );
 
 export const BattlePanelTeamSummary = ({
-  className,
   maxVisibleWarriors = 8,
   team,
   userWarrior,
@@ -51,7 +49,6 @@ export const BattlePanelTeamSummary = ({
       <BattlePanelPvpWarriorSummary
         warrior={soloWarrior}
         opposingWarrior={opponent}
-        className={className}
         sprite={renderSprite(soloWarrior, false)}
       />
     );
@@ -67,9 +64,7 @@ export const BattlePanelTeamSummary = ({
   const hiddenWarriors = orderedTeam.slice(visibleCount);
 
   return (
-    <div
-      className={cn("flex min-w-0 flex-wrap items-center gap-0.5", className)}
-    >
+    <div className="flex min-w-0 flex-wrap items-center gap-0.5">
       <span className="sr-only">{formatBattleTeamNames(orderedTeam)}</span>
       {visibleWarriors.map((warrior) =>
         renderSprite(warrior, isUserWarrior(warrior)),

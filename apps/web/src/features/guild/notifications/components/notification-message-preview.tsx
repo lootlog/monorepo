@@ -5,23 +5,19 @@ import { NotificationDiscordMessage } from "./notification-discord-message";
 type NotificationMessagePreviewProps = {
   contentTemplate: string;
   guildRoles: GuildRole[];
-  withLabel?: boolean;
 };
 
 export const NotificationMessagePreview = ({
   contentTemplate,
   guildRoles,
-  withLabel = true,
 }: NotificationMessagePreviewProps) => {
   const { t } = useTranslation();
 
   return (
     <div className="flex flex-col gap-2">
-      {withLabel && (
-        <span className="text-sm font-medium">
-          {t("settings.notifications.templateEditor.previewLabel")}
-        </span>
-      )}
+      <span className="text-sm font-medium">
+        {t("settings.notifications.templateEditor.previewLabel")}
+      </span>
       <NotificationDiscordMessage
         contentTemplate={contentTemplate}
         guildRoles={guildRoles}

@@ -184,13 +184,8 @@ export const extractSharedValues = (
   return sharedValues;
 };
 
-const buildRabbitMQUri = (
-  user: string,
-  password: string,
-  host: string = DEFAULT_RABBITMQ_HOST,
-  port: string = DEFAULT_RABBITMQ_PORT,
-): string => {
-  return `amqp://${user}:${password}@${host}:${port}`;
+const buildRabbitMQUri = (user: string, password: string): string => {
+  return `amqp://${user}:${password}@${DEFAULT_RABBITMQ_HOST}:${DEFAULT_RABBITMQ_PORT}`;
 };
 
 const buildPostgreSQLUri = (

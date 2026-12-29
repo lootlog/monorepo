@@ -1,5 +1,5 @@
 import { BattleStatisticsResponseSchemas } from "#src/battles/analytics/battle-statistics-response";
-import { BattlePagination } from "../shared.js";
+import { CursorPaginationSchema } from "#src/battles/analytics/pagination";
 import * as Schema from "effect/Schema";
 import { DateTimeString, FiniteNumber } from "@lootlog/schema/http-scalars";
 
@@ -32,7 +32,7 @@ export const ProfessionWinRateResponseDto =
 
 export const HeadToHeadPaginatedResponseDto = Schema.Struct({
   records: BattleStatisticsResponseSchemas.headToHead,
-  pagination: BattlePagination,
+  pagination: CursorPaginationSchema,
 }).annotate({ identifier: "HeadToHeadPaginatedResponseDto" });
 
 export const BattleRecordsResponseDto =
@@ -66,7 +66,7 @@ export const PlayerVsPlayerPaginatedResponseDto = Schema.Struct({
       opponentWarrior: PlayerVsPlayerWarrior,
     }),
   ),
-  pagination: BattlePagination,
+  pagination: CursorPaginationSchema,
 }).annotate({ identifier: "PlayerVsPlayerPaginatedResponseDto" });
 
 export const BattleWarriorsSearchResponseDto = Schema.Struct({

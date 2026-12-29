@@ -110,9 +110,7 @@ export const makeEventSummaryStore = (database: ApiDatabaseValue) => ({
   },
 
   saveSummary(options: {
-    data: Omit<typeof eventRespawnWindowSummaryTable.$inferInsert, "id"> & {
-      id?: string;
-    };
+    data: Omit<typeof eventRespawnWindowSummaryTable.$inferInsert, "id">;
     mapIds: string[];
     heroNpcId: string;
     windowOpenedAt: Date;
@@ -122,7 +120,7 @@ export const makeEventSummaryStore = (database: ApiDatabaseValue) => ({
       Effect.gen(function* () {
         yield* transaction.insert(eventRespawnWindowSummaryTable).values({
           ...options.data,
-          id: options.data.id ?? Bun.randomUUIDv7(),
+          id: Bun.randomUUIDv7(),
         });
 
         const compactable = (

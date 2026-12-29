@@ -17,7 +17,6 @@ const WorldOrder = Schema.mutable(Schema.Array(Schema.String));
 const NO_WORLD_ORDER: string[] = [];
 
 type WorldSwitcherProps = {
-  className?: string;
   value: string | null;
   onValueChange: (world: string | null) => void;
   showAllOption?: boolean;
@@ -33,7 +32,6 @@ type WorldSwitcherProps = {
 };
 
 export const WorldSwitcher: React.FC<WorldSwitcherProps> = ({
-  className,
   value,
   onValueChange,
   showAllOption = false,
@@ -122,7 +120,7 @@ export const WorldSwitcher: React.FC<WorldSwitcherProps> = ({
       placeholder={t("kills.home.filters.world")}
       emptyMessage={t("common.noResults")}
       searchPlaceholder={t("common.search")}
-      width={cn(width ?? "w-[140px] md:w-[200px]", className)}
+      width={width ?? "w-[140px] md:w-[200px]"}
       size={size}
       variant={variant}
       iconClassName={iconClassName}
@@ -142,7 +140,7 @@ export const WorldSwitcher: React.FC<WorldSwitcherProps> = ({
 
   return (
     <div className="relative">
-      <ThemeSurfaceOverlay subtle />
+      <ThemeSurfaceOverlay />
       {filter}
     </div>
   );

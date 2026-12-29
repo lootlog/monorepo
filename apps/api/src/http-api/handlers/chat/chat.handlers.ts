@@ -1,9 +1,6 @@
 import type { ForwardAuthIdentity } from "#src/runtime/auth/forward-auth-identity";
 import { ChatOperationError, ChatData } from "#src/chat/chat-data";
-import {
-  pathString,
-  statusCodeResponse,
-} from "#src/shared/http/handler-response";
+import { statusCodeResponse } from "#src/shared/http/handler-response";
 import { TaggedError as TaggedErrorClass } from "effect/Schema";
 import { Context, Effect, Schema } from "effect";
 import { HttpApiBuilder } from "effect/http-api";
@@ -162,33 +159,17 @@ export const ChatHandlers = HttpApiBuilder.group(
   (handlers) =>
     handlers
       .handle("getChatMessages", ({ params }) =>
-        declaredHttpFailure(
-          Effect.flatMap(
-            pathString(params.guildId, "guildId"),
-            getChatMessages,
-          ),
-        ),
+        declaredHttpFailure(getChatMessages(params.guildId)),
       )
       .handle("sendChatMessage", ({ params, payload }) =>
-        declaredHttpFailure(
-          Effect.flatMap(pathString(params.guildId, "guildId"), (guildId) =>
-            sendChatMessage(guildId, payload),
-          ),
-        ),
+        declaredHttpFailure(sendChatMessage(params.guildId, payload)),
       )
       .handle("clearChatMessages", ({ params }) =>
-        declaredHttpFailure(
-          Effect.flatMap(
-            pathString(params.guildId, "guildId"),
-            clearChatMessages,
-          ),
-        ),
+        declaredHttpFailure(clearChatMessages(params.guildId)),
       )
       .handle("deleteChatMessage", ({ params }) =>
         declaredHttpFailure(
-          Effect.flatMap(pathString(params.guildId, "guildId"), (guildId) =>
-            deleteChatMessage(guildId, params.messageId),
-          ),
+          deleteChatMessage(params.guildId, params.messageId),
         ),
       ),
 );

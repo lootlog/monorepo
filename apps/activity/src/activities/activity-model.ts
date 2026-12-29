@@ -49,7 +49,7 @@ export const decodeCreateActivity = Schema.decodeUnknownSync(CreateActivity);
 
 export interface QueryActivities {
   readonly userId?: string;
-  readonly guildId?: string;
+  readonly guildId: string;
   readonly type?: ActivityTypeValue[];
   readonly source?: ActivitySourceValue[];
   readonly playerName?: string;

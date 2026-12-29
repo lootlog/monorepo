@@ -6,7 +6,7 @@ import {
 import { statusCodeResponse } from "#src/shared/http/handler-response";
 import { applicationErrorResponse } from "#src/http-api/application-error-response";
 import { TaggedError as TaggedErrorClass } from "effect/Schema";
-import { Context, Effect, Layer, Schema } from "effect";
+import { Context, Effect, Schema } from "effect";
 import type { Capability as PermissionValue } from "@lootlog/schema/permissions";
 import type { PublicGuildStatsCard } from "#src/public-guild-stats-card/public-guild-stats-card.service";
 
@@ -75,7 +75,6 @@ type WorldMapAccess = {
 export class PublicSystemData extends Context.Service<
   PublicSystemData,
   {
-    readonly healthCheck: Effect.Effect<void, PublicSystemOperationError>;
     readonly worldMap: WorldMapAccess;
     readonly getMaps: Effect.Effect<
       GameMapsResponse,
@@ -96,25 +95,6 @@ export class PublicSystemData extends Context.Service<
     ) => Effect.Effect<Uint8Array, PublicSystemOperationError>;
   }
 >()("@lootlog/api/http-api/public-system/data") {
-  static layerServices(options: {
-    readonly worldMap: WorldMapAccess;
-    readonly getMaps: Effect.Effect<
-      GameMapsResponse,
-      PublicSystemOperationError
-    >;
-    readonly statsCard: PublicGuildStatsCard;
-    readonly sharedWrapped: (
-      token: string,
-    ) => Effect.Effect<SharedWrapped, unknown>;
-    readonly wrappedCard: (token: string) => Effect.Effect<Uint8Array, unknown>;
-    readonly local: boolean;
-  }) {
-    return Layer.succeed(
-      PublicSystemData,
-      PublicSystemData.makeServices(options),
-    );
-  }
-
   static makeServices(options: {
     readonly worldMap: WorldMapAccess;
     readonly getMaps: Effect.Effect<
@@ -134,7 +114,6 @@ export class PublicSystemData extends Context.Service<
       );
 
     return PublicSystemData.of({
-      healthCheck: Effect.void,
       worldMap: options.worldMap,
       getMaps: options.getMaps,
       refreshStatsCard: (guildId) =>

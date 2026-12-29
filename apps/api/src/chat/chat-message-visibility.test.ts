@@ -42,6 +42,21 @@ function createMessage(
   };
 }
 
+const titanMessage = createMessage({
+  type: MessageType.NPC,
+  npc: {
+    id: 10,
+    name: "Titan",
+    location: "map",
+    lvl: 300,
+    prof: "w",
+    wt: 120,
+    hpp: 100,
+    icon: "npc.png",
+    type: 2,
+  },
+});
+
 describe("canViewChatMessage", () => {
   it("returns false without base chat permission", () => {
     const roles = [createRole([Capability.LOOTLOG_CHAT_TITANS_READ])];
@@ -78,49 +93,13 @@ describe("canViewChatMessage", () => {
       ),
     ];
 
-    expect(
-      canViewChatMessage(
-        createMessage({
-          type: MessageType.NPC,
-          npc: {
-            id: 10,
-            name: "Titan",
-            location: "map",
-            lvl: 300,
-            prof: "w",
-            wt: 120,
-            hpp: 100,
-            icon: "npc.png",
-            type: 2,
-          },
-        }),
-        roles,
-      ),
-    ).toBe(true);
+    expect(canViewChatMessage(titanMessage, roles)).toBe(true);
   });
 
   it("returns false for titan NPC messages without titan permission", () => {
     const roles = [createRole([Capability.LOOTLOG_CHAT_READ], 250, 350)];
 
-    expect(
-      canViewChatMessage(
-        createMessage({
-          type: MessageType.NPC,
-          npc: {
-            id: 10,
-            name: "Titan",
-            location: "map",
-            lvl: 300,
-            prof: "w",
-            wt: 120,
-            hpp: 100,
-            icon: "npc.png",
-            type: 2,
-          },
-        }),
-        roles,
-      ),
-    ).toBe(false);
+    expect(canViewChatMessage(titanMessage, roles)).toBe(false);
   });
 
   it("returns false for titan NPC messages outside level range", () => {
@@ -132,25 +111,7 @@ describe("canViewChatMessage", () => {
       ),
     ];
 
-    expect(
-      canViewChatMessage(
-        createMessage({
-          type: MessageType.NPC,
-          npc: {
-            id: 10,
-            name: "Titan",
-            location: "map",
-            lvl: 300,
-            prof: "w",
-            wt: 120,
-            hpp: 100,
-            icon: "npc.png",
-            type: 2,
-          },
-        }),
-        roles,
-      ),
-    ).toBe(false);
+    expect(canViewChatMessage(titanMessage, roles)).toBe(false);
   });
 
   it("allows access when chat read and titan access come from different roles", () => {
@@ -159,25 +120,7 @@ describe("canViewChatMessage", () => {
       createRole([Capability.LOOTLOG_CHAT_TITANS_READ], 250, 350),
     ];
 
-    expect(
-      canViewChatMessage(
-        createMessage({
-          type: MessageType.NPC,
-          npc: {
-            id: 10,
-            name: "Titan",
-            location: "map",
-            lvl: 300,
-            prof: "w",
-            wt: 120,
-            hpp: 100,
-            icon: "npc.png",
-            type: 2,
-          },
-        }),
-        roles,
-      ),
-    ).toBe(true);
+    expect(canViewChatMessage(titanMessage, roles)).toBe(true);
   });
 
   it("blocks access when titan permission and matching level are split across roles", () => {
@@ -187,25 +130,7 @@ describe("canViewChatMessage", () => {
       createRole([], 300, 400),
     ];
 
-    expect(
-      canViewChatMessage(
-        createMessage({
-          type: MessageType.NPC,
-          npc: {
-            id: 10,
-            name: "Titan",
-            location: "map",
-            lvl: 300,
-            prof: "w",
-            wt: 120,
-            hpp: 100,
-            icon: "npc.png",
-            type: 2,
-          },
-        }),
-        roles,
-      ),
-    ).toBe(false);
+    expect(canViewChatMessage(titanMessage, roles)).toBe(false);
   });
 
   it("returns true for hero messages with heroes permission", () => {
@@ -324,24 +249,6 @@ describe("canViewChatMessage", () => {
       ),
     ];
 
-    expect(
-      canViewChatMessage(
-        createMessage({
-          type: MessageType.NPC,
-          npc: {
-            id: 10,
-            name: "Titan",
-            location: "map",
-            lvl: 300,
-            prof: "w",
-            wt: 120,
-            hpp: 100,
-            icon: "npc.png",
-            type: 2,
-          },
-        }),
-        roles,
-      ),
-    ).toBe(true);
+    expect(canViewChatMessage(titanMessage, roles)).toBe(true);
   });
 });

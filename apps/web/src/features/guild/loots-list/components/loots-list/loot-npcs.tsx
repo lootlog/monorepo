@@ -6,7 +6,6 @@ import {
   TRACKABLE_NPC_TYPES,
 } from "@lootlog/domain/npc-type";
 import { formatLevel } from "@lootlog/domain/profession";
-import { NpcTile } from "@/components/tiles/npc-tile";
 import { WikiContextMenuItem } from "@/components/common/wiki-context-menu-item";
 import { wikiNpcUrl } from "@lootlog/domain/wiki-links";
 import type { LootNpc } from "@/lib/loots/loot-types";
@@ -26,17 +25,13 @@ import { useTranslation } from "react-i18next";
 
 export type LootNpcsProps = {
   npcs: LootNpc[];
-  className?: string;
   typeFilter?: { selected: string[]; toggle: (type: string) => void };
-  showIcon?: boolean;
   size?: "sm" | "lg";
 };
 
 export const LootNpcs: FC<LootNpcsProps> = ({
   npcs,
-  className,
   typeFilter,
-  showIcon = false,
   size = "sm",
 }) => {
   const compact = size === "sm";
@@ -56,14 +51,12 @@ export const LootNpcs: FC<LootNpcsProps> = ({
 
   return (
     <span
-      className={cn(
+      className={
         compact
           ? "flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1"
-          : "block min-w-0 text-balance text-sm leading-5",
-        className,
-      )}
+          : "block min-w-0 text-balance text-sm leading-5"
+      }
     >
-      {showIcon && firstNpc?.icon && <NpcTile npc={firstNpc} />}
       {firstNpc && (
         <ContextMenu>
           <ContextMenuTrigger

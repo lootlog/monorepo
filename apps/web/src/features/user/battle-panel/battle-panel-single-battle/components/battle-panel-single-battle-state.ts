@@ -1,7 +1,7 @@
 type BattlePanelSelectedTurnParams = {
   availableTurns: number[];
-  requestedTurn?: number | null;
-  selectedTurn?: number | null;
+  requestedTurn: number | null;
+  selectedTurn: number | null;
 };
 
 const isAvailableTurn = (availableTurns: number[], turn: number | null) =>
@@ -12,15 +12,12 @@ export const getBattlePanelSelectedTurn = ({
   requestedTurn,
   selectedTurn,
 }: BattlePanelSelectedTurnParams) => {
-  const normalizedRequestedTurn = requestedTurn ?? null;
-  const normalizedSelectedTurn = selectedTurn ?? null;
-
-  if (isAvailableTurn(availableTurns, normalizedRequestedTurn)) {
-    return normalizedRequestedTurn;
+  if (isAvailableTurn(availableTurns, requestedTurn)) {
+    return requestedTurn;
   }
 
-  if (isAvailableTurn(availableTurns, normalizedSelectedTurn)) {
-    return normalizedSelectedTurn;
+  if (isAvailableTurn(availableTurns, selectedTurn)) {
+    return selectedTurn;
   }
 
   return availableTurns[0] ?? null;

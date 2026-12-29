@@ -4,7 +4,7 @@ import { Rpc, RpcGroup } from "effect/rpc";
 import { CallerAuth, RpcCallers } from "./callers.js";
 import { RpcUnavailableError } from "./errors.js";
 
-const RpcBattlelogPageSize = Schema.Int.check(
+export const RpcBattlelogPageSize = Schema.Int.check(
   Schema.isGreaterThan(0),
   Schema.isLessThanOrEqualTo(50),
 );

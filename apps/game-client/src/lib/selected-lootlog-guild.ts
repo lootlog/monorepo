@@ -2,22 +2,6 @@ import { orderGuilds as orderLootlogGuilds } from "@lootlog/domain/guild-prefere
 import { useGameStore } from "@/store/game.store";
 import type { GuildIdentity } from "@/lib/api/generated-helpers";
 
-function getCurrentCharacterId(): string | null {
-  try {
-    const characterId = useGameStore.getState().game?.hero.characterId;
-
-    if (characterId === undefined || characterId === null) {
-      return null;
-    }
-
-    const normalizedCharacterId = String(characterId).trim();
-
-    return normalizedCharacterId || null;
-  } catch {
-    return null;
-  }
-}
-
 export function getVisibleLootlogGuilds(
   guilds: GuildIdentity[],
   guildsOrder?: string[],
@@ -37,7 +21,7 @@ export function getVisibleLootlogGuilds(
 export function getSelectedLootlogGuildId(
   guildIdByCharId: Record<string, string | undefined>,
 ): string | undefined {
-  const currentCharacterId = getCurrentCharacterId();
+  const currentCharacterId = useGameStore.getState().game?.hero.characterId;
 
   if (!currentCharacterId) {
     return undefined;

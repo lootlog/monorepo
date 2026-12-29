@@ -24,7 +24,6 @@ import type {
 } from "@lootlog/battle-ui/lib/battle-stat-definitions";
 import { CategoryItem } from "./category-item";
 import { AddCategoryForm } from "./add-category-form";
-import { cn } from "cn";
 
 interface StatsCustomizationModalProps {
   config: StatsCustomizationConfig;
@@ -38,7 +37,6 @@ interface StatsCustomizationModalProps {
   onAddCategory: (categoryName: string) => void;
   onRemoveCategory: (categoryId: string) => void;
   onResetToDefaults: () => void;
-  compactTrigger?: boolean;
 }
 
 export const StatsCustomizationModal = ({
@@ -53,7 +51,6 @@ export const StatsCustomizationModal = ({
   onAddCategory,
   onRemoveCategory,
   onResetToDefaults,
-  compactTrigger,
 }: StatsCustomizationModalProps) => {
   const { t } = useTranslation();
   const [open, setOpen] = useState(false);
@@ -76,10 +73,6 @@ export const StatsCustomizationModal = ({
     ).values(),
   );
 
-  const handleCategoryReorder = (newOrder: string[]) => {
-    setLocalCategoryOrder(newOrder);
-  };
-
   const configOrderKey = config.categoryOrder.join(":");
   const localOrderKey = localCategoryOrder.join(":");
 
@@ -91,31 +84,18 @@ export const StatsCustomizationModal = ({
   const triggerLabel = t("battleUi.customization.open");
 
   const triggerButton = (
-    <Button
-      variant={compactTrigger ? "ghost" : "default"}
-      size={compactTrigger ? "icon-sm" : "sm"}
-      aria-label={triggerLabel}
-      className={cn(!compactTrigger && "gap-2")}
-    >
-      <Settings2 className={compactTrigger ? "size-3.5" : "size-4"} />
-      {compactTrigger ? (
-        <span className="sr-only">{triggerLabel}</span>
-      ) : (
-        triggerLabel
-      )}
+    <Button variant="ghost" size="icon-sm" aria-label={triggerLabel}>
+      <Settings2 className="size-3.5" />
+      <span className="sr-only">{triggerLabel}</span>
     </Button>
   );
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
-      {compactTrigger ? (
-        <Tooltip>
-          <TooltipTrigger render=<DialogTrigger render={triggerButton} /> />
-          <TooltipContent>{triggerLabel}</TooltipContent>
-        </Tooltip>
-      ) : (
-        <DialogTrigger render={triggerButton} />
-      )}
+      <Tooltip>
+        <TooltipTrigger render=<DialogTrigger render={triggerButton} /> />
+        <TooltipContent>{triggerLabel}</TooltipContent>
+      </Tooltip>
       <DialogContent className="max-sm:w-screen max-sm:h-dvh max-sm:max-h-dvh max-sm:max-w-none max-sm:rounded-none sm:max-w-2xl sm:h-[80vh] flex flex-col overflow-hidden">
         <DialogHeader className="flex-shrink-0 py-4">
           <DialogTitle>{t("battleUi.customization.title")}</DialogTitle>
@@ -130,7 +110,7 @@ export const StatsCustomizationModal = ({
             <Reorder.Group
               axis="y"
               values={displayedCategoryOrder}
-              onReorder={handleCategoryReorder}
+              onReorder={setLocalCategoryOrder}
               className="space-y-2"
             >
               {displayedCategoryOrder.map((categoryId) => {
@@ -156,9 +136,7 @@ export const StatsCustomizationModal = ({
                     <CategoryItem
                       category={customization}
                       defaultCategoryLabel={
-                        defaultCategory
-                          ? t(defaultCategory.labelKey)
-                          : customization.name
+                        defaultCategory && t(defaultCategory.labelKey)
                       }
                       allAvailableStats={allAvailableStats}
                       onToggleVisibility={() =>

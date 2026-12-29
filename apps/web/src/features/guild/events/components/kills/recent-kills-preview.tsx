@@ -1,19 +1,14 @@
 import { ChevronLink } from "@lootlog/ui/components/chevron-link";
-import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link } from "@tanstack/react-router";
 import { BandSection } from "@lootlog/ui/components/band-section";
 import { useRecentHeroKills } from "../../hooks/queries/use-recent-hero-kills";
-import type { EventHeroNpc } from "@/lib/api/event-types";
-import { HeroTabs } from "../shared/hero-tabs";
 import { EventKillsTable } from "./event-kills-table";
 
 interface RecentKillsPreviewProps {
   guildId: string;
   eventId: string;
   heroId?: string;
-  heroNpcs?: EventHeroNpc[];
-  showHeroTabs?: boolean;
   limit?: number;
 }
 
@@ -21,17 +16,9 @@ export const RecentKillsPreview = ({
   guildId,
   eventId,
   heroId,
-  heroNpcs,
-  showHeroTabs,
   limit = 5,
 }: RecentKillsPreviewProps) => {
   const { t } = useTranslation();
-  const [selectedHeroId, setSelectedHeroId] = useState<string | null>(null);
-
-  const activeHeroId =
-    showHeroTabs && heroNpcs && heroNpcs.length > 1
-      ? (selectedHeroId ?? undefined)
-      : heroId;
 
   const {
     data: kills,
@@ -42,7 +29,7 @@ export const RecentKillsPreview = ({
   } = useRecentHeroKills({
     guildId,
     eventId,
-    heroId: activeHeroId,
+    heroId,
     limit,
   });
 
@@ -56,14 +43,12 @@ export const RecentKillsPreview = ({
           <ChevronLink
             render=<Link
               to={
-                activeHeroId
+                heroId
                   ? "/$guildId/events/$eventId/heroes/$heroId/kills"
                   : "/$guildId/events/$eventId/kills"
               }
               params={
-                activeHeroId
-                  ? { guildId, eventId, heroId: activeHeroId }
-                  : { guildId, eventId }
+                heroId ? { guildId, eventId, heroId } : { guildId, eventId }
               }
             />
           >
@@ -72,16 +57,6 @@ export const RecentKillsPreview = ({
         ) : null
       }
     >
-      {showHeroTabs && heroNpcs && (
-        <HeroTabs
-          placement="section"
-          heroes={heroNpcs}
-          includeAll
-          value={selectedHeroId ?? undefined}
-          onValueChange={(heroId) => setSelectedHeroId(heroId ?? null)}
-        />
-      )}
-
       <EventKillsTable
         variant="preview"
         limit={limit}

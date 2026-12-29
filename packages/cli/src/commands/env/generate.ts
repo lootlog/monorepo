@@ -20,10 +20,6 @@ import {
 
 const ROOT_PATH = join(import.meta.dirname, "../../../../..");
 
-interface ProcessEnvFileOptions {
-  useGeneratedSharedValues?: boolean;
-}
-
 interface ProcessEnvFileResult {
   created: boolean;
   variables: EnvVariable[];
@@ -33,7 +29,6 @@ const processEnvFile = Effect.fn("processEnvFile")(function* (
   envFile: EnvFile,
   sharedValues: Map<string, string>,
   options: CliOptions,
-  processOptions: ProcessEnvFileOptions = {},
 ) {
   const exists = existsSync(envFile.path);
 
@@ -78,15 +73,9 @@ const processEnvFile = Effect.fn("processEnvFile")(function* (
 
   if (options.auto) {
     variables = generateEnvValues(variables, sharedValues);
-    let derivedSharedValues = sharedValues;
-
-    if (processOptions.useGeneratedSharedValues) {
-      derivedSharedValues = extractSharedValues(variables);
-    }
-
     variables = enhanceVariablesWithDerivedValues(
       variables,
-      derivedSharedValues,
+      sharedValues,
       envFile.name,
     );
   } else if (options.interactive) {
@@ -193,9 +182,6 @@ export const generate = Effect.fn("generate")(function* (
       rootEnvFile,
       sharedValues,
       options,
-      {
-        useGeneratedSharedValues: true,
-      },
     );
 
     if (rootResult.created) {

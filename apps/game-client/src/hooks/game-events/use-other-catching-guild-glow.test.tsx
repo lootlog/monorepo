@@ -14,7 +14,10 @@ import { useOthersStore } from "@/store/others.store";
 import { useSettingsStore } from "@/store/settings.store";
 import { useGlobalStore } from "@/store/global.store";
 import { useGameStore } from "@/store/game.store";
-import { testRuntimeWindow } from "@/test/test-runtime-window";
+import {
+  testRuntimeWindow,
+  setTestRuntimeGame,
+} from "@/test/test-runtime-window";
 
 import { createCatchingGuildsHttp } from "@/test/catching-guilds-http";
 import {
@@ -145,28 +148,27 @@ function setRuntime(heroId: number | null | undefined = 101) {
     return engine;
   }
 
-  useGameStore.getState().replaceGame({
-    hero: {
-      accountId: "1",
-      characterId: String(heroId),
-      currentHp: 1,
-      icon: "hero.gif",
-      level: 300,
-      maxHp: 1,
-      name: "Hero",
-      profession: "w",
-      stasis: false,
-      x: 1,
-      y: 2,
-    },
-    gameVersion: "pl",
-    interface: "ni",
-    map: { id: 1, name: "Map", visibility: 30 },
+  setTestRuntimeGame({
+    hero: { characterId: String(heroId) },
     world: "tempest",
   });
 
   return engine;
 }
+
+const seedTwoOwnerBatches = () => {
+  const others = Object.fromEntries(
+    Array.from({ length: 125 }, (_, index) => {
+      const characterId = String(index + 1);
+
+      return [characterId, createOther(characterId)];
+    }),
+  );
+
+  seedRuntimeOthers(others);
+  setOnlineOwners(others);
+  useSettingsStore.setState({ guildIdByCharId: { "101": "guild-blue" } });
+};
 
 describe("useOtherCatchingGuildGlow", () => {
   beforeEach(() => {
@@ -343,21 +345,7 @@ describe("useOtherCatchingGuildGlow", () => {
   });
 
   it("fetches missing targets in multiple batches when more than 100 others are visible", async () => {
-    const others = Object.fromEntries(
-      Array.from({ length: 125 }, (_, index) => {
-        const characterId = String(index + 1);
-
-        return [characterId, createOther(characterId)];
-      }),
-    );
-
-    seedRuntimeOthers(others);
-    setOnlineOwners(others);
-    useSettingsStore.setState({
-      guildIdByCharId: {
-        "101": "guild-blue",
-      },
-    });
+    seedTwoOwnerBatches();
     endpoint.mockImplementation(({ players }) =>
       Promise.resolve({
         players: players.map((player) => ({
@@ -383,21 +371,7 @@ describe("useOtherCatchingGuildGlow", () => {
   });
 
   it("finishes every queued batch after an earlier batch error", async () => {
-    const others = Object.fromEntries(
-      Array.from({ length: 125 }, (_, index) => {
-        const characterId = String(index + 1);
-
-        return [characterId, createOther(characterId)];
-      }),
-    );
-
-    seedRuntimeOthers(others);
-    setOnlineOwners(others);
-    useSettingsStore.setState({
-      guildIdByCharId: {
-        "101": "guild-blue",
-      },
-    });
+    seedTwoOwnerBatches();
     endpoint.mockRejectedValue(new Error("broken"));
 
     renderGlowHook(() => useOtherCatchingGuildGlow());

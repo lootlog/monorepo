@@ -19,7 +19,6 @@ export interface DiscordSyncDiagnostics {
   readonly recordInvalidDiscordRequest: (options: {
     readonly endpoint: DiscordEndpoint;
     readonly status: DiscordInvalidRequestStatus;
-    readonly source?: string;
   }) => Effect.Effect<void>;
   readonly recordMemberRefreshMetric: (options: {
     readonly outcome: DiscordMemberRefreshMetricOutcome;
@@ -85,7 +84,6 @@ export const makeDiscordSyncDiagnostics = (
             message: "Discord invalid request recorded",
             endpoint: options.endpoint,
             status: options.status,
-            source: options.source,
             count,
             windowStartedAt: startedAt.toISOString(),
           });

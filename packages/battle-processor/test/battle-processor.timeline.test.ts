@@ -1,6 +1,10 @@
 import { describe, expect, it } from "bun:test";
 import type { BattlePayload } from "../src/battle-log.js";
-import { processBattleWithStatisticsParity } from "./battle-processor.fixtures.js";
+import {
+  duelist,
+  processBattleWithStatisticsParity,
+  unknownActions,
+} from "./battle-processor.fixtures.js";
 
 describe("BattleProcessor", () => {
   describe("combat timeline analytics", () => {
@@ -14,38 +18,10 @@ describe("BattleProcessor", () => {
             ev: 1000,
             f: {
               w: {
-                "1": {
-                  originalId: 1,
-                  name: "Ally1",
-                  lvl: 50,
-                  prof: "w",
-                  icon: "icon1",
-                  team: 1,
-                },
-                "2": {
-                  originalId: 2,
-                  name: "Ally2",
-                  lvl: 50,
-                  prof: "m",
-                  icon: "icon2",
-                  team: 1,
-                },
-                "3": {
-                  originalId: 3,
-                  name: "Enemy1",
-                  lvl: 50,
-                  prof: "p",
-                  icon: "icon3",
-                  team: 2,
-                },
-                "4": {
-                  originalId: 4,
-                  name: "Enemy2",
-                  lvl: 50,
-                  prof: "h",
-                  icon: "icon4",
-                  team: 2,
-                },
+                "1": duelist(1, "Ally1", 1),
+                "2": duelist(2, "Ally2", 1),
+                "3": duelist(3, "Enemy1", 2),
+                "4": duelist(4, "Enemy2", 2),
               },
               m: ["1=100;3=80;+dmg=200;-dmg=200"],
             },
@@ -73,22 +49,8 @@ describe("BattleProcessor", () => {
             ev: 1000,
             f: {
               w: {
-                "1": {
-                  originalId: 1,
-                  name: "Attacker",
-                  lvl: 50,
-                  prof: "w",
-                  icon: "icon1",
-                  team: 1,
-                },
-                "2": {
-                  originalId: 2,
-                  name: "Defender",
-                  lvl: 45,
-                  prof: "p",
-                  icon: "icon2",
-                  team: 2,
-                },
+                "1": duelist(1, "Attacker", 1),
+                "2": duelist(2, "Defender", 2),
               },
               m: [
                 "1=100;2=90;+dmgo=40;-dmgo=35;+absorb=20;-absorb=10;+absorbm=15;-absorbm=5;heal_target=30",
@@ -119,22 +81,8 @@ describe("BattleProcessor", () => {
             ev: 1000,
             f: {
               w: {
-                "1": {
-                  originalId: 1,
-                  name: "Attacker",
-                  lvl: 50,
-                  prof: "w",
-                  icon: "icon1",
-                  team: 1,
-                },
-                "2": {
-                  originalId: 2,
-                  name: "Defender",
-                  lvl: 45,
-                  prof: "p",
-                  icon: "icon2",
-                  team: 2,
-                },
+                "1": duelist(1, "Attacker", 1),
+                "2": duelist(2, "Defender", 2),
               },
               m: [
                 "1=100;2=100;-evade;-parry=10;-arrowblock=12;-pierceb=14;+stun;+freeze",
@@ -174,22 +122,8 @@ describe("BattleProcessor", () => {
             ev: 1000,
             f: {
               w: {
-                "1": {
-                  originalId: 1,
-                  name: "Attacker",
-                  lvl: 50,
-                  prof: "w",
-                  icon: "icon1",
-                  team: 1,
-                },
-                "2": {
-                  originalId: 2,
-                  name: "Defender",
-                  lvl: 45,
-                  prof: "p",
-                  icon: "icon2",
-                  team: 2,
-                },
+                "1": duelist(1, "Attacker", 1),
+                "2": duelist(2, "Defender", 2),
               },
               m: ["1=100;2=90;+dmg=100;-dmg=100;-contra=75"],
             },
@@ -209,7 +143,6 @@ describe("BattleProcessor", () => {
       expect(defender?.blockedDamage).toBe(0);
       expect(turn?.deltas.damage).toBe(100);
       expect(turn?.deltas.mitigation).toBe(0);
-      expect(turn?.deltas.byWarrior["2"]?.mitigation).toBe(0);
       expect(turn?.flags).toContain("counter");
       expect(counterAction?.category).toBe("counter");
     });
@@ -224,22 +157,8 @@ describe("BattleProcessor", () => {
             ev: 1000,
             f: {
               w: {
-                "1": {
-                  originalId: 1,
-                  name: "Attacker",
-                  lvl: 50,
-                  prof: "w",
-                  icon: "icon1",
-                  team: 1,
-                },
-                "2": {
-                  originalId: 2,
-                  name: "Defender",
-                  lvl: 45,
-                  prof: "p",
-                  icon: "icon2",
-                  team: 2,
-                },
+                "1": duelist(1, "Attacker", 1),
+                "2": duelist(2, "Defender", 2),
               },
               m: ["1=100;2=100;-endest=12,3;-manadest=7;stealmana=5"],
             },
@@ -249,23 +168,11 @@ describe("BattleProcessor", () => {
 
       const result = processBattleWithStatisticsParity(battleData);
       const turn = result.battleTimeline[0];
-      const attackerDelta = turn?.deltas.byWarrior["1"];
-      const defenderDelta = turn?.deltas.byWarrior["2"];
 
       const energyDestroyAction = turn?.actions.find(
         (action) => action.actionType === "-endest",
       );
 
-      expect(turn?.deltas.resourcePressure).toBe(24);
-      expect(turn?.deltas.energyPressure).toBe(12);
-      expect(turn?.deltas.manaPressure).toBe(12);
-      expect(attackerDelta?.resourcePressure).toBe(24);
-      expect(attackerDelta?.energyPressure).toBe(12);
-      expect(attackerDelta?.manaPressure).toBe(12);
-      expect(defenderDelta?.resourceDelta).toBe(-24);
-      expect(turn?.cumulative["1"]?.energyPressure).toBe(12);
-      expect(turn?.cumulative["1"]?.manaPressure).toBe(12);
-      expect(energyDestroyAction?.value).toBe(12);
       expect(energyDestroyAction?.param).toBe("12,3");
     });
 
@@ -279,22 +186,8 @@ describe("BattleProcessor", () => {
             ev: 1000,
             f: {
               w: {
-                "1": {
-                  originalId: 1,
-                  name: "Attacker",
-                  lvl: 50,
-                  prof: "w",
-                  icon: "icon1",
-                  team: 1,
-                },
-                "2": {
-                  originalId: 2,
-                  name: "Defender",
-                  lvl: 45,
-                  prof: "p",
-                  icon: "icon2",
-                  team: 2,
-                },
+                "1": duelist(1, "Attacker", 1),
+                "2": duelist(2, "Defender", 2),
               },
               m: ["1=100;2=92;+dmg=300;+rage=80;+taken_dmg=45;-dmg=200"],
             },
@@ -316,13 +209,11 @@ describe("BattleProcessor", () => {
       const attacker = result.warriors.find((w) => w.name === "Attacker");
 
       expect(turn?.deltas.damage).toBe(200);
-      expect(turn?.deltas.byWarrior["1"]?.damageDealt).toBe(200);
-      expect(turn?.deltas.byWarrior["2"]?.damageTaken).toBe(200);
       expect(attacker?.rageDamageDealt).toBe(80);
       expect(attacker?.stigmaDamageDealt).toBe(45);
       expect(rageAction?.category).toBe("buff");
       expect(stigmaAction?.category).toBe("buff");
-      expect(result.actionCoverage.unknown).toHaveLength(0);
+      expect(unknownActions(result)).toHaveLength(0);
     });
 
     it("should classify observed modifier metadata without timeline deltas", () => {
@@ -335,22 +226,8 @@ describe("BattleProcessor", () => {
             ev: 1000,
             f: {
               w: {
-                "1": {
-                  originalId: 1,
-                  name: "Attacker",
-                  lvl: 50,
-                  prof: "w",
-                  icon: "icon1",
-                  team: 1,
-                },
-                "2": {
-                  originalId: 2,
-                  name: "Defender",
-                  lvl: 45,
-                  prof: "p",
-                  icon: "icon2",
-                  team: 2,
-                },
+                "1": duelist(1, "Attacker", 1),
+                "2": duelist(2, "Defender", 2),
               },
               m: ["1=100;2=100;-redacdmg_per=-30;+of_wound;+critsa_per=15"],
             },
@@ -377,9 +254,7 @@ describe("BattleProcessor", () => {
       expect(woundAction?.category).toBe("buff");
       expect(critSpeedAction?.category).toBe("buff");
       expect(turn?.deltas.damage).toBe(0);
-      expect(turn?.deltas.resourcePressure).toBe(0);
-      expect(turn?.deltas.byWarrior).toEqual({});
-      expect(result.actionCoverage.unknown).toHaveLength(0);
+      expect(unknownActions(result)).toHaveLength(0);
     });
 
     it("should take destroyed energy from the target, not the actor", () => {
@@ -392,22 +267,8 @@ describe("BattleProcessor", () => {
             ev: 1000,
             f: {
               w: {
-                "1": {
-                  originalId: 1,
-                  name: "Caster",
-                  lvl: 50,
-                  prof: "m",
-                  icon: "icon1",
-                  team: 1,
-                },
-                "2": {
-                  originalId: 2,
-                  name: "Target",
-                  lvl: 45,
-                  prof: "p",
-                  icon: "icon2",
-                  team: 2,
-                },
+                "1": duelist(1, "Caster", 1),
+                "2": duelist(2, "Target", 2),
               },
               m: ["1=100;2=100;energyout=9;+endest=4;en-regen=3"],
             },
@@ -418,11 +279,8 @@ describe("BattleProcessor", () => {
       const result = processBattleWithStatisticsParity(battleData);
       const turn = result.battleTimeline[0];
 
-      expect(turn?.deltas.byWarrior["1"]?.resourceDelta).toBe(-6);
-      expect(turn?.deltas.byWarrior["2"]?.resourceDelta).toBe(-4);
-      expect(turn?.deltas.energyPressure).toBe(4);
       expect(turn?.flags).toContain("resource");
-      expect(result.actionCoverage.unknown).toHaveLength(0);
+      expect(unknownActions(result)).toHaveLength(0);
     });
 
     it("should expose flee and PH in timeline", () => {
@@ -435,22 +293,8 @@ describe("BattleProcessor", () => {
             ev: 1000,
             f: {
               w: {
-                "1": {
-                  originalId: 1,
-                  name: "Runner",
-                  lvl: 50,
-                  prof: "w",
-                  icon: "icon1",
-                  team: 1,
-                },
-                "2": {
-                  originalId: 2,
-                  name: "Winner",
-                  lvl: 45,
-                  prof: "p",
-                  icon: "icon2",
-                  team: 2,
-                },
+                "1": duelist(1, "Runner", 1),
+                "2": duelist(2, "Winner", 2),
               },
               m: ["1=50;2=100;+ph=12;flee;loser=Runner;winner=Winner"],
             },

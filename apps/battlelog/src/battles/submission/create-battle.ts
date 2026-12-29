@@ -8,7 +8,7 @@ const CreateBattlePartyMembersEventSchema = Schema.Struct({
   commander: Schema.optionalKey(Schema.Finite),
 });
 
-const CreateBattlePartyEventSchema = Schema.Struct({
+export const CreateBattlePartyEventSchema = Schema.Struct({
   members: Schema.Record(Schema.String, CreateBattlePartyMembersEventSchema),
 });
 
@@ -97,7 +97,7 @@ const CreateBattleFightEventSchema = Schema.Struct({
   w: OptionalWarriorsRecordSchema,
 });
 
-const CreateBattleMatchSummarySchema = Schema.Struct({
+export const CreateBattleMatchSummarySchema = Schema.Struct({
   difficulty_rank: Schema.Finite,
   result: Schema.Finite,
   rating_delta: Schema.Finite,

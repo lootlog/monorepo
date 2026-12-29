@@ -1,5 +1,5 @@
 import { cn } from "cn";
-import type { CSSProperties, FC, ReactNode } from "react";
+import type { FC, ReactNode } from "react";
 
 const LABEL_CLASS_NAME =
   "ll:flex ll:items-center ll:text-[13px] ll:leading-[18px] ll:text-foreground";
@@ -10,7 +10,6 @@ type SettingsRowLabelProps = {
   description?: ReactNode;
   saveBadge: ReactNode;
   labelClassName?: string;
-  labelStyle?: CSSProperties;
 };
 
 export const SettingsRowLabel: FC<SettingsRowLabelProps> = ({
@@ -19,7 +18,6 @@ export const SettingsRowLabel: FC<SettingsRowLabelProps> = ({
   description,
   saveBadge,
   labelClassName,
-  labelStyle,
 }) => (
   <div className="ll:min-w-0 ll:flex-1">
     {htmlFor ? (
@@ -30,13 +28,12 @@ export const SettingsRowLabel: FC<SettingsRowLabelProps> = ({
           LABEL_CLASS_NAME,
           labelClassName,
         )}
-        style={labelStyle}
       >
         {label}
         {saveBadge}
       </label>
     ) : (
-      <div className={cn(LABEL_CLASS_NAME, labelClassName)} style={labelStyle}>
+      <div className={cn(LABEL_CLASS_NAME, labelClassName)}>
         {label}
         {saveBadge}
       </div>

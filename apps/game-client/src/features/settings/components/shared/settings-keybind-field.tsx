@@ -15,7 +15,6 @@ type SettingsKeybindFieldProps = {
   onCaptureToggle: () => void;
   onReset: () => void;
   assignedAt?: number;
-  className?: string;
 };
 
 export const SettingsKeybindField: FC<SettingsKeybindFieldProps> = ({
@@ -28,14 +27,8 @@ export const SettingsKeybindField: FC<SettingsKeybindFieldProps> = ({
   onCaptureToggle,
   onReset,
   assignedAt,
-  className,
 }) => (
-  <span
-    className={cn(
-      "ll:inline-flex ll:w-48 ll:max-w-full ll:items-center ll:justify-end ll:gap-1",
-      className,
-    )}
-  >
+  <span className="ll:inline-flex ll:w-48 ll:max-w-full ll:items-center ll:justify-end ll:gap-1">
     <span className="ll:flex ll:size-6 ll:shrink-0 ll:items-center ll:justify-center">
       {modified ? (
         <IconButton label={resetLabel} onClick={onReset}>

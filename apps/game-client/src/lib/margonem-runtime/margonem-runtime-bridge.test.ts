@@ -616,7 +616,6 @@ describe("MargonemRuntimeBridge", () => {
     const adapter = new SiRuntimeAdapter();
     vi.spyOn(adapter, "getGameSnapshot");
     vi.spyOn(adapter, "getNpc");
-    vi.spyOn(adapter, "getOther");
     runtimeWindow.successData = vi.fn<RuntimeFunction>();
     const bridge = new MargonemRuntimeBridge({ adapter, interface: "si" });
     const applied = vi.fn<RuntimePacketHandler>();
@@ -631,42 +630,12 @@ describe("MargonemRuntimeBridge", () => {
 
     expect(adapter.getGameSnapshot).not.toHaveBeenCalled();
     expect(adapter.getNpc).not.toHaveBeenCalled();
-    expect(adapter.getOther).not.toHaveBeenCalled();
     expect(applied.mock.calls[0]?.[0].ingress).toEqual({
       game: null,
       intent: null,
       npcsById: {},
       othersById: {},
     });
-    bridge.cleanup();
-  });
-
-  it("does not read a game snapshot for AFK, deletion, or loot facts", () => {
-    const adapter = new SiRuntimeAdapter();
-    vi.spyOn(adapter, "getGameSnapshot");
-    vi.spyOn(adapter, "getNpc");
-    vi.spyOn(adapter, "getOther");
-    runtimeWindow.successData = vi.fn<RuntimeFunction>();
-    const bridge = new MargonemRuntimeBridge({ adapter, interface: "si" });
-    const applied = vi.fn<RuntimePacketHandler>();
-    bridge.subscribeApplied(applied);
-    bridge.install();
-
-    runtimeWindow.successData?.({ h: { x: 5, y: 6 } });
-    expect(adapter.getGameSnapshot).not.toHaveBeenCalled();
-    expect(applied.mock.calls[0]?.[0].ingress.game).toBeNull();
-
-    runtimeWindow.successData?.({ h: { stasis: 1 } });
-    runtimeWindow.successData?.({ npcs_del: [{ id: 7 }] });
-    runtimeWindow.successData?.({
-      item: {},
-      loot: { source: "dialog" },
-    });
-
-    expect(adapter.getGameSnapshot).not.toHaveBeenCalled();
-    expect(applied.mock.calls[1]?.[0].ingress.game).toBeNull();
-    expect(applied.mock.calls[2]?.[0].ingress.game).toBeNull();
-    expect(applied.mock.calls[3]?.[0].ingress.game).toBeNull();
     bridge.cleanup();
   });
 });

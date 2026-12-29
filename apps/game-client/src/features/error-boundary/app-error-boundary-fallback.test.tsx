@@ -24,20 +24,12 @@ describe("AppErrorBoundaryFallback", () => {
       configurable: true,
       value: "pl-PL",
     });
-    Object.defineProperty(globalThis.navigator, "language", {
-      configurable: true,
-      value: "pl-PL",
-    });
 
     const clipboard = {
       writeText: mockClipboardWriteText,
     };
 
     Object.defineProperty(window.navigator, "clipboard", {
-      configurable: true,
-      value: clipboard,
-    });
-    Object.defineProperty(globalThis.navigator, "clipboard", {
       configurable: true,
       value: clipboard,
     });

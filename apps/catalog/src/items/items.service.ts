@@ -292,15 +292,5 @@ export const makeItemsModule = (write: CatalogWrite) => {
     indexItems,
     setItemRevisions,
     setMonsterDrops,
-  } satisfies {
-    readonly indexItems: (
-      data: IndexItemsCommand,
-    ) => Effect.Effect<void, CatalogWriteFailure>;
-    readonly setMonsterDrops: (
-      data: MonsterDropsCommand,
-    ) => Effect.Effect<void, CatalogWriteFailure>;
-    readonly setItemRevisions: (
-      data: ItemRevisionsCommand,
-    ) => Effect.Effect<void, CatalogWriteFailure>;
   };
 };

@@ -31,11 +31,11 @@ const cancelableStatuses = [
   NotificationJobStatus.BLOCKED,
 ] as const;
 
-const finalStatuses = [
+export const finalStatuses: readonly NotificationJobStatus[] = [
   NotificationJobStatus.SENT,
   NotificationJobStatus.FAILED,
   NotificationJobStatus.CANCELED,
-] as const;
+];
 
 export interface NotificationJobCancellation {
   readonly cancel: (filters: {

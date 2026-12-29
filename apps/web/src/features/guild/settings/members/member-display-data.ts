@@ -7,7 +7,7 @@ import {
   isMemberOnlineOnWeb,
   type MemberWebPresenceByDiscordId,
 } from "@/lib/web-presence";
-import type { GuildMember } from "@/features/guild/settings/members/members.types";
+import type { MemberResponseDto } from "@lootlog/client/main";
 import type { MemberActivityStatsByDiscordId } from "./member-activity-stats.utils";
 import type { MemberGamePresenceByDiscordId } from "./member-game-presence.utils";
 
@@ -18,7 +18,7 @@ export type MemberActivitySources = {
 };
 
 export const getMemberDisplayData = (
-  member: GuildMember,
+  member: MemberResponseDto,
   {
     activityStatsByDiscordIdAndSource,
     memberGamePresenceByDiscordId,

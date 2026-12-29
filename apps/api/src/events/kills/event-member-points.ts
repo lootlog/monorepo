@@ -45,7 +45,7 @@ type CalculatedMemberPoints = {
   appliedBonuses: EventScoringAppliedBonus[];
 };
 
-export function calculateMemberPoints(
+function calculateMemberPoints(
   params: CalculateMemberPointsParams,
 ): CalculatedMemberPoints {
   const normalizedRespawnStartTime =
@@ -108,7 +108,6 @@ export function targetRules(
 }
 
 export function scoreTarget(
-  calculate: typeof calculateMemberPoints,
   rules: ReturnType<typeof targetRules>,
   context: Omit<CalculateMemberPointsParams, "scoringRules" | "scoringMode">,
 ) {
@@ -119,7 +118,7 @@ export function scoreTarget(
       appliedBonuses: [],
     };
 
-  const result = calculate({
+  const result = calculateMemberPoints({
     ...context,
     scoringMode: rules.scoringMode,
     scoringRules: rules.scoringRules,

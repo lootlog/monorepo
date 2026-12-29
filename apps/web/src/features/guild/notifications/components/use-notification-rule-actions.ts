@@ -17,8 +17,7 @@ import { toast } from "@lootlog/ui/lib/toast";
 
 import {
   getGuildNotificationMutationCallbacks,
-  invalidateGuildNotificationQueries,
-  prepareGuildNotificationMutation,
+  getOptimisticGuildNotificationRemovalCallbacks,
   removeGuildNotificationRuleFromCache,
   type GuildNotificationCacheSnapshot,
 } from "../notifications-api";
@@ -163,55 +162,33 @@ export const useNotificationRuleActions = ({
   const guildId = useGuildId();
   const queryClient = useQueryClient();
 
+  const { onSuccess } = getGuildNotificationMutationCallbacks(
+    queryClient,
+    guildId,
+  );
+
   const deleteRule = useDeleteGuildRule<
     unknown,
     GuildNotificationCacheSnapshot | undefined
   >({
-    mutation: {
-      onMutate: async (variables) => {
-        if (!guildId) {
-          return undefined;
-        }
-
-        const previousNotifications = await prepareGuildNotificationMutation(
-          queryClient,
-          guildId,
-        );
-
+    mutation: getOptimisticGuildNotificationRemovalCallbacks(
+      queryClient,
+      guildId,
+      (organizationId, { ruleId }: { ruleId: number }) =>
         removeGuildNotificationRuleFromCache(
           queryClient,
-          guildId,
-          variables.pathParams.ruleId,
-        );
-
-        return previousNotifications;
-      },
-      ...getGuildNotificationMutationCallbacks(queryClient, guildId),
-    },
+          organizationId,
+          ruleId,
+        ),
+    ),
   });
 
   const rebuildRuleJobs = useRebuildGuildRuleJobs({
-    mutation: {
-      onSuccess: async () => {
-        if (!guildId) {
-          return;
-        }
-
-        await invalidateGuildNotificationQueries(queryClient, guildId);
-      },
-    },
+    mutation: { onSuccess },
   });
 
   const triggerRuleTest = useTriggerGuildRuleTest({
-    mutation: {
-      onSuccess: async () => {
-        if (!guildId) {
-          return;
-        }
-
-        await invalidateGuildNotificationQueries(queryClient, guildId);
-      },
-    },
+    mutation: { onSuccess },
   });
 
   const targetLabels = rule.targets.map(({ target }) => {
@@ -307,14 +284,11 @@ export const useNotificationRuleActions = ({
 
   return {
     viewModel,
-    rule,
     t,
     targetLabels,
     isActionDisabled,
     hasTestableTargets,
-    triggerRuleTest,
     handleTriggerTest,
-    rebuildRuleJobs,
     handleRebuildJobs,
     guildId,
     handleDelete,

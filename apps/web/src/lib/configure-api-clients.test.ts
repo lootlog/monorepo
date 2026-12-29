@@ -25,7 +25,7 @@ const makeApiError = (
 
 describe("web API authentication recovery", () => {
   afterEach(() => {
-    useAuthRecoveryStore.getState().clearFailure();
+    useAuthRecoveryStore.setState({ failure: null });
   });
 
   it("records repeated protected 401 responses without starting OAuth", () => {

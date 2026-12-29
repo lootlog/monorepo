@@ -1,6 +1,8 @@
 import { createBattleVisibilityInvalidations } from "../../battle-visibility-queries";
-import { BATTLELOG_PUBLIC_URL } from "@/config/addon";
-import { useBattleSharing } from "@/features/user/battle-panel/battle-panel-single-battle/hooks/use-battle-sharing";
+import {
+  composeBattleUrl,
+  useBattleSharing,
+} from "@/features/user/battle-panel/battle-panel-single-battle/hooks/use-battle-sharing";
 import type { BattleListItem } from "@/lib/api/battlelog-types";
 import { useDeleteBattle, useUpdateBattle } from "@lootlog/client/battlelog";
 
@@ -15,9 +17,6 @@ type UseBattleTableActionsParams = {
   removeBattleFromSelection: (battleId: string) => void;
   selectedBattles: BattleListItem[];
 };
-
-const composeBattleUrl = (battleId: string) =>
-  `${BATTLELOG_PUBLIC_URL}/battles/${battleId}`;
 
 export const useBattleTableActions = ({
   clearSelection,

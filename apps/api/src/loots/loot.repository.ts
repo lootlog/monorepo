@@ -1,5 +1,5 @@
 import { OperationError } from "@lootlog/instrumentation/operation";
-import { and, asc, desc, eq, isNull } from "drizzle-orm";
+import { and, asc, desc, eq } from "drizzle-orm";
 import { Clock, Effect } from "effect";
 import type { ApiDatabase } from "#src/database/drizzle/database";
 import {
@@ -20,6 +20,7 @@ import { findActiveGuildMember } from "#src/members/member-access-query";
 import {
   protectLootPersistence,
   type LootPersistenceEffect,
+  activeLootRecordCondition,
 } from "#src/loots/loot-persistence-operation";
 import {
   makeLootDrawPersistence,
@@ -113,13 +114,7 @@ export const makeLootPersistence = (
                 archivedByMemberId: actor.id,
                 updatedAt: options.archivedAt,
               })
-              .where(
-                and(
-                  eq(organizationLootRecordTable.guildId, options.guildId),
-                  eq(organizationLootRecordTable.lootId, options.lootId),
-                  isNull(organizationLootRecordTable.archivedAt),
-                ),
-              )
+              .where(activeLootRecordCondition(options.guildId, options.lootId))
               .returning({ id: organizationLootRecordTable.id });
 
             return archived.length > 0;
@@ -145,13 +140,7 @@ export const makeLootPersistence = (
               memberTable,
               eq(memberTable.id, lootCommentTable.memberId),
             )
-            .where(
-              and(
-                eq(organizationLootRecordTable.guildId, guildId),
-                eq(organizationLootRecordTable.lootId, lootId),
-                isNull(organizationLootRecordTable.archivedAt),
-              ),
-            )
+            .where(activeLootRecordCondition(guildId, lootId))
             .orderBy(desc(lootCommentTable.createdAt));
 
           const comments = yield* attachMembers(rows);
@@ -178,11 +167,7 @@ export const makeLootPersistence = (
                 .select({ id: organizationLootRecordTable.id })
                 .from(organizationLootRecordTable)
                 .where(
-                  and(
-                    eq(organizationLootRecordTable.guildId, options.guildId),
-                    eq(organizationLootRecordTable.lootId, options.lootId),
-                    isNull(organizationLootRecordTable.archivedAt),
-                  ),
+                  activeLootRecordCondition(options.guildId, options.lootId),
                 )
                 .limit(1);
 
@@ -260,13 +245,7 @@ export const makeLootPersistence = (
             const records = yield* transaction
               .select({ id: organizationLootRecordTable.id })
               .from(organizationLootRecordTable)
-              .where(
-                and(
-                  eq(organizationLootRecordTable.guildId, options.guildId),
-                  eq(organizationLootRecordTable.lootId, options.lootId),
-                  isNull(organizationLootRecordTable.archivedAt),
-                ),
-              )
+              .where(activeLootRecordCondition(options.guildId, options.lootId))
               .limit(1);
 
             const record = records[0];

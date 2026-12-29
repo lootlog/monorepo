@@ -6,7 +6,7 @@ export type AbyssSeasonTab = "battles" | "opponents" | "analytics";
 type AbyssSeasonTabsProps = {
   seasonId: string;
   characterId: string;
-  activeId: AbyssSeasonTab | undefined;
+  activeId: AbyssSeasonTab;
 };
 
 export const AbyssSeasonTabs = ({
@@ -20,7 +20,7 @@ export const AbyssSeasonTabs = ({
     <PageTabs
       ariaLabel={t("battlePanel.abyss.seasonTabs")}
       basePath={`/@me/battle-panel/abyss/${seasonId}`}
-      activeId={activeId ?? "battles"}
+      activeId={activeId}
       tabs={[
         {
           id: "battles",

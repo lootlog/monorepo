@@ -239,8 +239,7 @@ export class MargonemRuntimeBridge {
     this.inboundSeam = null;
   }
 
-  private installOutgoing(): boolean {
-    let installed = false;
+  private installOutgoing(): void {
     const runtimeWindow = getRuntimeWindow();
 
     if (isRuntimeFunction(runtimeWindow._g)) {
@@ -256,7 +255,6 @@ export class MargonemRuntimeBridge {
       this.originalOutgoing = originalOutgoing;
       this.wrappedOutgoing = wrappedOutgoing;
       runtimeWindow._g = wrappedOutgoing;
-      installed = runtimeWindow._g === wrappedOutgoing;
     }
 
     const communication = runtimeWindow.Engine?.communication;
@@ -282,11 +280,8 @@ export class MargonemRuntimeBridge {
           property,
           wrapper,
         });
-        installed = true;
       }
     }
-
-    return installed;
   }
 
   private observeIntent(command: unknown): void {

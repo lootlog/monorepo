@@ -11,7 +11,6 @@ const userGuildsFailingWith = (
   getUserGuilds: () => Effect.fail(error),
   getFreshCompleteUserGuilds: () => Effect.die("unused"),
   getCachedCompleteUserGuilds: () => Effect.die("unused"),
-  clearUserGuildIdsCache: () => Effect.die("unused"),
 });
 
 const unusedGuildMember: DiscordGuildMemberClient = {

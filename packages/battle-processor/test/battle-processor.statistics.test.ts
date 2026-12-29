@@ -1,6 +1,9 @@
 import { describe, expect, it } from "bun:test";
 import type { BattlePayload } from "../src/battle-log.js";
-import { processBattleWithStatisticsParity } from "./battle-processor.fixtures.js";
+import {
+  duelist,
+  processBattleWithStatisticsParity,
+} from "./battle-processor.fixtures.js";
 
 describe("BattleProcessor", () => {
   describe("battle type determination", () => {
@@ -14,38 +17,10 @@ describe("BattleProcessor", () => {
             ev: 1000,
             f: {
               w: {
-                "1": {
-                  originalId: 101,
-                  name: "W1",
-                  lvl: 50,
-                  prof: "w",
-                  icon: "icon1",
-                  team: 1,
-                },
-                "2": {
-                  originalId: 102,
-                  name: "W2",
-                  lvl: 45,
-                  prof: "p",
-                  icon: "icon2",
-                  team: 1,
-                },
-                "3": {
-                  originalId: 103,
-                  name: "W3",
-                  lvl: 50,
-                  prof: "w",
-                  icon: "icon3",
-                  team: 2,
-                },
-                "4": {
-                  originalId: 104,
-                  name: "W4",
-                  lvl: 45,
-                  prof: "p",
-                  icon: "icon4",
-                  team: 2,
-                },
+                "1": duelist(101, "W1", 1),
+                "2": duelist(102, "W2", 1),
+                "3": duelist(103, "W3", 2),
+                "4": duelist(104, "W4", 2),
               },
             },
           },
@@ -68,22 +43,8 @@ describe("BattleProcessor", () => {
             ev: 1000,
             f: {
               w: {
-                "1": {
-                  originalId: 101,
-                  name: "Warrior",
-                  lvl: 50,
-                  prof: "w",
-                  icon: "icon1",
-                  team: 1,
-                },
-                "2": {
-                  originalId: 102,
-                  name: "Target",
-                  lvl: 45,
-                  prof: "p",
-                  icon: "icon2",
-                  team: 2,
-                },
+                "1": duelist(101, "Warrior", 1),
+                "2": duelist(102, "Target", 2),
               },
               m: [
                 "1=100;2=100;+dmg=100;-dmg=100",
@@ -118,22 +79,8 @@ describe("BattleProcessor", () => {
             ev: 1000,
             f: {
               w: {
-                "1": {
-                  originalId: 101,
-                  name: "Warrior",
-                  lvl: 50,
-                  prof: "w",
-                  icon: "icon1",
-                  team: 1,
-                },
-                "2": {
-                  originalId: 102,
-                  name: "Target",
-                  lvl: 45,
-                  prof: "p",
-                  icon: "icon2",
-                  team: 2,
-                },
+                "1": duelist(101, "Warrior", 1),
+                "2": duelist(102, "Target", 2),
               },
               m: ["1=100;2=100;+dmg=1000;-dmg=400"],
             },
@@ -161,22 +108,8 @@ describe("BattleProcessor", () => {
             ev: 1000,
             f: {
               w: {
-                "1": {
-                  originalId: 101,
-                  name: "Fighter",
-                  lvl: 50,
-                  prof: "w",
-                  icon: "icon1",
-                  team: 1,
-                },
-                "2": {
-                  originalId: 102,
-                  name: "Target",
-                  lvl: 45,
-                  prof: "p",
-                  icon: "icon2",
-                  team: 2,
-                },
+                "1": duelist(101, "Fighter", 1),
+                "2": duelist(102, "Target", 2),
               },
               m: [
                 "1=100;2=100;+dmg=100;-dmg=100",
@@ -207,22 +140,8 @@ describe("BattleProcessor", () => {
             ev: 1000,
             f: {
               w: {
-                "1": {
-                  originalId: 1,
-                  name: "Mage",
-                  lvl: 50,
-                  prof: "m",
-                  icon: "icon1",
-                  team: 1,
-                },
-                "2": {
-                  originalId: 2,
-                  name: "Target",
-                  lvl: 45,
-                  prof: "w",
-                  icon: "icon2",
-                  team: 2,
-                },
+                "1": duelist(1, "Mage", 1),
+                "2": duelist(2, "Target", 2),
               },
               m: [
                 "1=100;2=100;tspell=Podwojny strzal;skillId=97",
@@ -253,22 +172,8 @@ describe("BattleProcessor", () => {
             ev: 1000,
             f: {
               w: {
-                "1": {
-                  originalId: 101,
-                  name: "Runner",
-                  lvl: 50,
-                  prof: "w",
-                  icon: "icon1",
-                  team: 1,
-                },
-                "2": {
-                  originalId: 102,
-                  name: "Target",
-                  lvl: 45,
-                  prof: "p",
-                  icon: "icon2",
-                  team: 2,
-                },
+                "1": duelist(101, "Runner", 1),
+                "2": duelist(102, "Target", 2),
               },
               m: [
                 "1=100;2=100;step",

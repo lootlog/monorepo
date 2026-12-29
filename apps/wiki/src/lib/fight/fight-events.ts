@@ -6,12 +6,9 @@ import type { ActiveSkill } from "./fight-skills";
 import type { Combatant, FighterState } from "./fight-state";
 import type { Strike } from "./fight-strike";
 
-export type Targeting = "lowestLevel" | "random";
-
 export type FightSetup = {
   readonly practiceTeam?: number;
   readonly teams: readonly (readonly Combatant[])[];
-  readonly targeting?: Targeting;
   readonly levelAdvantage?: boolean;
   readonly starter?: number | "random";
 };

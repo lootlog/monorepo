@@ -28,12 +28,6 @@ export function useCompactScheduleLayout() {
 
     updateLayout();
 
-    if (typeof ResizeObserver === "undefined") {
-      window.addEventListener("resize", updateLayout);
-
-      return () => window.removeEventListener("resize", updateLayout);
-    }
-
     const resizeObserver = new ResizeObserver(updateLayout);
     resizeObserver.observe(container);
 

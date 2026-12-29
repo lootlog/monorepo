@@ -1,6 +1,6 @@
 import type { EventPublisher } from "@lootlog/messaging";
 import { RabbitRoutingKey } from "@lootlog/protocol/rabbit/topology";
-import type { ReservationChangedEventV2 } from "@lootlog/schema/reservation-events";
+import type { ReservationChangedEventV2 } from "@lootlog/protocol/loot-events";
 import { Effect } from "effect";
 import type { ReservationCatalogAdapter } from "./reservation-catalog.adapter.js";
 import type { Reservation } from "./reservation-ownership-query.js";

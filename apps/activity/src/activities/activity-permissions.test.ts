@@ -1,14 +1,16 @@
 import { describe, expect, it } from "bun:test";
 import { ApiRpcGroup } from "@lootlog/rpc/api";
-import { makeRpcTestHttpClient, testRpcUpstream } from "@lootlog/rpc/testing";
+import {
+  makeRpcTestHttpClient,
+  testRpcUpstream,
+  unusedApiRpcHandlers,
+} from "@lootlog/rpc/testing";
 import { Capability } from "@lootlog/schema/permissions";
 import { RuntimeEnvironment } from "@lootlog/schema/runtime-environment";
 import { Effect, Layer, Queue, Redacted } from "effect";
 import { Redis } from "effect/persistence";
 import { ActivityConfig } from "#src/config/activity-config";
 import { Permissions } from "./activity-permissions.js";
-
-const unused = () => Effect.die("unused");
 
 describe("Activity permissions", () => {
   it("drops an admin's access as soon as the API stops granting it", async () => {
@@ -29,51 +31,8 @@ describe("Activity permissions", () => {
     const responses = [adminGrant, []];
 
     const apiRpcHandlers = ApiRpcGroup.toLayer({
+      ...unusedApiRpcHandlers,
       getUserGuildPermissions: () => Effect.succeed(responses.shift() ?? []),
-      getGuildByIdOrVanityUrl: unused,
-      getMemberIdentity: unused,
-      getUserLimits: unused,
-      getUserAccessibleGuilds: unused,
-      listGuildEvents: unused,
-      getEventRanking: unused,
-      getEventTimers: unused,
-      getEventAnalytics: unused,
-      listEventActions: unused,
-      listGuildTimers: unused,
-      getGuildKillStats: unused,
-      getGuildTopKilledNpcs: unused,
-      getNpcKillers: unused,
-      listGuildLoots: unused,
-      listGuildMembersSummary: unused,
-      getGuildMemberLootSummary: unused,
-      listUserReservations: unused,
-      listGuildReservationSpots: unused,
-      getGuildStatsCard: unused,
-      listGuildBingoBoards: unused,
-      getGuildBingoBoard: unused,
-      listGuildDocs: unused,
-      getGuildDoc: unused,
-      listUserWatchedItems: unused,
-      createUserWatchedItem: unused,
-      deleteUserWatchedItem: unused,
-      listGuildRoles: unused,
-      listGuildNotificationTargets: unused,
-      getGuildBingoBoardImage: unused,
-      updateBingoTileProgress: unused,
-      createGuildReservation: unused,
-      deleteUserReservation: unused,
-      resetGuildTimer: unused,
-      deleteGuildTimer: unused,
-      listEventMaps: unused,
-      selfAssignEventMap: unused,
-      selfUnassignEventMap: unused,
-      getUserAbyssSummary: unused,
-      getUserRecentBattles: unused,
-      getUserOpponentRecords: unused,
-      listLiveBoards: unused,
-      claimDiscordDelivery: unused,
-      claimLiveBoard: unused,
-      finishLiveBoard: unused,
     });
 
     const store = new Map<string, string>();

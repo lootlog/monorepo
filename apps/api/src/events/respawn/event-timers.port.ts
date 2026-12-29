@@ -255,8 +255,6 @@ export const makeEventTimersPort = ({
       ),
 
     getTimersForEventHeroFilters: (guildId, world, heroes) => {
-      if (heroes.length === 0) return Effect.succeed([]);
-
       const heroesWithNpcId = heroes.flatMap((hero) =>
         hero.npcId === null
           ? []

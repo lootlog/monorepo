@@ -94,11 +94,9 @@ const adapter: MargonemRuntimeAdapter = {
     npcs: [],
     others: runtimeOthers,
     party: [],
-    friends: [],
   }),
   getGameSnapshot: () => game,
   getNpc: () => undefined,
-  getOther: (id: string) => runtimeOthers[id],
 };
 
 describe("runtime bridge mixed replay (50 players, 120 NPCs)", () => {
@@ -239,7 +237,6 @@ type FullReplayHarness = {
     gameSnapshotReads: number;
     npcReads: number;
     npcsStoreUpdates: number;
-    otherReads: number;
     othersStoreUpdates: number;
   };
   resetMetrics: () => void;
@@ -267,7 +264,6 @@ function createCountingAdapter(
   adapter: MargonemRuntimeAdapter,
   onGameSnapshotRead: () => void,
   onNpcRead: () => void,
-  onOtherRead: () => void,
 ): MargonemRuntimeAdapter {
   return {
     interface: adapter.interface,
@@ -283,11 +279,6 @@ function createCountingAdapter(
       onNpcRead();
 
       return adapter.getNpc(id);
-    },
-    getOther: (id) => {
-      onOtherRead();
-
-      return adapter.getOther(id);
     },
     getOtherHandle: (id) => adapter.getOtherHandle(id),
     getParty: () => adapter.getParty(),
@@ -320,7 +311,6 @@ function createFullReplayHarness(
   let dispatches = 0;
   let npcReads = 0;
   let npcsStoreUpdates = 0;
-  let otherReads = 0;
   let gameStoreUpdates = 0;
   let othersStoreUpdates = 0;
   let commits = 0;
@@ -403,9 +393,6 @@ function createFullReplayHarness(
     () => {
       npcReads += 1;
     },
-    () => {
-      otherReads += 1;
-    },
   );
 
   const bridge = new MargonemRuntimeBridge({
@@ -463,7 +450,6 @@ function createFullReplayHarness(
     npcReads = 0;
     npcsStoreUpdates = 0;
     gameStoreUpdates = 0;
-    otherReads = 0;
     othersStoreUpdates = 0;
   };
 
@@ -521,7 +507,6 @@ function createFullReplayHarness(
       npcReads,
       npcsStoreUpdates,
       gameStoreUpdates,
-      otherReads,
       othersStoreUpdates,
     }),
     resetMetrics,
@@ -597,7 +582,6 @@ for (const runtimeInterface of ["ni", "si"] as const) {
               gameSnapshotReads: metrics.gameSnapshotReads,
               npcReads: metrics.npcReads,
               npcsStoreUpdates: metrics.npcsStoreUpdates,
-              otherReads: metrics.otherReads,
               p50Ms: latency.p50,
               p95Ms: latency.p95,
               runtimeInterface,
@@ -616,7 +600,6 @@ for (const runtimeInterface of ["ni", "si"] as const) {
           name.startsWith("50-player movement") &&
           (metrics.gameSnapshotReads !== 0 ||
             metrics.npcReads !== 0 ||
-            metrics.otherReads !== 0 ||
             metrics.gameStoreUpdates !== 0 ||
             metrics.npcsStoreUpdates !== 0 ||
             metrics.othersStoreUpdates !== 0 ||
@@ -631,7 +614,6 @@ for (const runtimeInterface of ["ni", "si"] as const) {
           name.startsWith("crowded battle") &&
           (metrics.gameSnapshotReads !== 0 ||
             metrics.npcReads !== 0 ||
-            metrics.otherReads !== 0 ||
             metrics.gameStoreUpdates !== 0 ||
             metrics.othersStoreUpdates !== 0 ||
             metrics.npcsStoreUpdates !== metrics.dispatches ||

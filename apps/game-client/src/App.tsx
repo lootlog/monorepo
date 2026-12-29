@@ -5,7 +5,7 @@ import { realtimeAccessPolicyObservers } from "@/composition/feature-observers";
 import { ErrorBoundary } from "react-error-boundary";
 import { AppErrorBoundaryFallback } from "@/features/error-boundary/app-error-boundary-fallback";
 import { AppContent } from "@/app-content";
-import { disposeSoundPlayback } from "@/lib/sound-playback";
+import { disposeSoundPlayback } from "@/lib/shared-audio-playback";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { LoginWindow } from "@/components/login-window";
 import { useReauthenticationStore } from "@/store/reauthentication.store";

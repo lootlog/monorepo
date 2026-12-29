@@ -1,111 +1,26 @@
-import type { MemberSummary } from "#src/contracts/shared";
+import type { EventAnalyticsResponse } from "#src/contracts/events/schemas";
 
-export interface EventAnalyticsRarityTotalsDto {
-  unique: number;
-  heroic: number;
-  legendary: number;
-}
+export type EventAnalyticsResponseDto = EventAnalyticsResponse;
 
-export interface EventAnalyticsLeaderDto {
-  member: MemberSummary;
-  primaryValue: number;
-  secondaryValue?: number | null;
-}
+export type EventAnalyticsLeaderResultDto =
+  EventAnalyticsResponse["leaders"]["topHunter"];
 
-export interface EventAnalyticsLeaderResultDto {
-  winner: EventAnalyticsLeaderDto | null;
-  candidateCount: number;
-  tiedWinnerCount: number;
-}
+export type EventAnalyticsLeaderDto = NonNullable<
+  EventAnalyticsLeaderResultDto["winner"]
+>;
+
+export type EventAnalyticsRarityTotalsDto =
+  EventAnalyticsResponse["overview"]["rarityTotals"];
+
+type EventAnalyticsCoverageDto = EventAnalyticsResponse["coverage"];
 
 export type EventAnalyticsHeroCoverageDto = {
-  heroNpcId: string;
-  npcName: string;
-  npcIcon: string | null;
-  mapCount: number;
-  totalKills: number;
-  coveragePercentage: number;
+  -readonly [
+    Key in keyof NonNullable<EventAnalyticsCoverageDto["bestHeroCoverage"]>
+  ]: NonNullable<EventAnalyticsCoverageDto["bestHeroCoverage"]>[Key];
 };
 
-export interface EventAnalyticsHeroDto {
-  heroNpcId: string;
-  npcId: number | null;
-  npcName: string;
-  npcIcon: string | null;
-  mapCount: number;
-  totalKills: number;
-  totalPoints: number;
-  coveragePercentage: number;
-  rarityTotals: EventAnalyticsRarityTotalsDto;
-  topHunter: EventAnalyticsLeaderResultDto;
-}
+export type EventAnalyticsHeroDto = EventAnalyticsResponse["heroes"][number];
 
-export interface EventAnalyticsLootHeroDto {
-  heroNpcId: string;
-  npcName: string;
-  npcIcon: string | null;
-  totalLoots: number;
-  rarityTotals: EventAnalyticsRarityTotalsDto;
-}
-
-interface EventAnalyticsEventDto {
-  id: string;
-  name: string;
-  world: string;
-  startsAt: string | null;
-  endsAt: string | null;
-  heroCount: number;
-  mapCount: number;
-  spawnCount: number;
-}
-
-interface EventAnalyticsOverviewDto {
-  totalKills: number;
-  participantCount: number;
-  totalPoints: number;
-  totalTrackedSeconds: number;
-  totalAfkSeconds: number;
-  coveragePercentage: number;
-  avgMapsPerSpawnWindow: number;
-  busiestHour: number | null;
-  busiestHourKills: number;
-  totalLoots: number;
-  rarityTotals: EventAnalyticsRarityTotalsDto;
-}
-
-interface EventAnalyticsLeadersDto {
-  topHunter: EventAnalyticsLeaderResultDto;
-  topScorer: EventAnalyticsLeaderResultDto;
-  longestDuty: EventAnalyticsLeaderResultDto;
-  topAfk: EventAnalyticsLeaderResultDto;
-  mostFlexible: EventAnalyticsLeaderResultDto;
-  topEfficiency: EventAnalyticsLeaderResultDto;
-}
-
-export interface EventAnalyticsCoverageDto {
-  totalWindowCount: number;
-  totalWindowSeconds: number;
-  totalCoverageSeconds: number;
-  totalUncoveredSeconds: number;
-  totalUnassignedSeconds: number;
-  coveragePercentage: number;
-  avgMapsPerSpawnWindow: number;
-  bestHeroCoverage: EventAnalyticsHeroCoverageDto | null;
-  roughestHeroCoverage: EventAnalyticsHeroCoverageDto | null;
-}
-
-interface EventAnalyticsLootDto {
-  totalLoots: number;
-  rarityTotals: EventAnalyticsRarityTotalsDto;
-  heroBreakdown: EventAnalyticsLootHeroDto[];
-}
-
-export interface EventAnalyticsResponseDto {
-  generatedAt: string;
-  event: EventAnalyticsEventDto;
-  overview: EventAnalyticsOverviewDto;
-  leaders: EventAnalyticsLeadersDto;
-  coverage: EventAnalyticsCoverageDto;
-  heroes: EventAnalyticsHeroDto[];
-  loot: EventAnalyticsLootDto;
-}
+export type EventAnalyticsLootHeroDto =
+  EventAnalyticsResponse["loot"]["heroBreakdown"][number];
