@@ -1,4 +1,4 @@
-import { readableBattle } from "#src/battles/catalog/battle-catalog";
+import { findReadableBattle } from "#src/battles/catalog/battle-catalog";
 import { ResourceNotFoundError } from "@lootlog/protocol/http/errors";
 import { withAdapterSpan } from "@lootlog/instrumentation/operation";
 
@@ -8,7 +8,7 @@ import { decodeBattleEvents } from "#src/battles/battle-timeline";
 import { parseBattleMoves } from "@lootlog/battle-processor/battle-log";
 import { BattleProcessor } from "@lootlog/battle-processor/battle-processor";
 
-type BattleTimelineReadDatabase = {
+type BattleTimelineReadDatabase = Pick<DrizzleDatabase, "select"> & {
   query: {
     battles: Pick<DrizzleDatabase["query"]["battles"], "findFirst">;
     battleTimelines: Pick<
@@ -23,9 +23,9 @@ export const makeBattleTimelineRead = (drizzle: BattleTimelineReadDatabase) => {
     id: string,
     userId: string | null,
   ) {
-    const battle = yield* drizzle.query.battles
-      .findFirst({
-        where: userId === null ? { id, public: true } : { id },
+    const battle = yield* findReadableBattle(drizzle, id, userId, (where) =>
+      drizzle.query.battles.findFirst({
+        where,
         columns: {
           public: true,
           id: true,
@@ -34,11 +34,8 @@ export const makeBattleTimelineRead = (drizzle: BattleTimelineReadDatabase) => {
           characterId: true,
           world: true,
         },
-      })
-      .pipe(
-        withAdapterSpan("Battles_getRawSource", "battlelog-infrastructure"),
-        Effect.flatMap(readableBattle(id, userId)),
-      );
+      }),
+    ).pipe(withAdapterSpan("Battles_getRawSource", "battlelog-infrastructure"));
 
     const timeline = yield* drizzle.query.battleTimelines
       .findFirst({
