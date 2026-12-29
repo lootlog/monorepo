@@ -32,9 +32,9 @@
     "chips": {
       "search": "Wojownicy: {{count}}",
       "world": "Świat: {{value}}",
-      "result": "Wynik: {{count}}",
+      "result": "Wynik: {{value}}",
       "character": "Postać: {{count}}",
-      "type": "Typ: {{count}}",
+      "type": "Typ: {{value}}",
       "honorPoints": "Punkty honoru",
       "matchmaking": "Otchłań",
       "levelRange": "Poziom: {{min}}-{{max}}",
@@ -89,8 +89,9 @@
     "loadError": "Nie udało się wczytać walk.",
     "showingBattles": "Pokazano {{from}}-{{to}} z {{total}}",
     "openBattle": "Otwórz walkę",
+    "filterBy": "Filtruj według oznaczenia {{value}}",
     "columns": {
-      "info": "Tagi",
+      "info": "Świat i tagi",
       "yourTeam": "Twoja drużyna",
       "opponents": "Przeciwnicy",
       "result": "Wynik",
@@ -132,7 +133,7 @@
   },
   "abyss": {
     "title": "Otchłań",
-    "latestSeason": "Najnowszy sezon",
+    "latestSeason": "Najnowszy",
     "emptyTitle": "Brak walk w Otchłani",
     "emptyDescription": "Ta postać nie ma zapisanych walk w Otchłani. Wybierz inną postać.",
     "tabs": {
@@ -249,8 +250,7 @@
       "error": "Nie udało się wczytać ostatnich walk.",
       "openDialog": "Pokaż ostatnie walki",
       "viewAll": "Wszystkie",
-      "viewAllAria": "Zobacz wszystkie walki z {{opponent}}",
-      "noRating": "Brak ratingu"
+      "viewAllAria": "Zobacz wszystkie walki z {{opponent}}"
     },
     "flags": {
       "kill": "Zgon",
@@ -274,7 +274,7 @@
     },
     "replay": {
       "openButton": "Powtórka",
-      "dialogTitle": "Wizualna powtórka walki",
+      "dialogTitle": "Powtórka walki",
       "canvasLabel": "Animowana powtórka walki {{battleType}}, tura {{current}} z {{total}}",
       "loadingSprites": "Wczytywanie grafik postaci...",
       "play": "Odtwórz",
@@ -287,17 +287,17 @@
       "turnShort": "Tura {{current}} / {{total}}",
       "settingsTitle": "Ustawienia klipu",
       "layoutLabel": "Format kadru",
-      "layoutLandscape": "16:9 (Discord / YT)",
-      "layoutVertical": "9:16 (Shorts / TikTok)",
+      "layoutLandscape": "16:9 · Poziomy",
+      "layoutVertical": "9:16 · Pionowy",
       "pacingLabel": "Tempo powtórki",
-      "pacingSmart": "Smart (slow-mo)",
+      "pacingSmart": "Dynamiczne",
       "pacingNormal": "Normalne",
       "exportTitle": "Eksport klipu",
-      "exportHint": "Renderowane w 100% w przeglądarce ze znakiem wodnym lootlog.pl.",
-      "exportMp4": "Eksportuj MP4",
-      "exportGif": "Eksportuj GIF",
+      "exportHint": "Klip powstaje w przeglądarce i zawiera znak wodny lootlog.pl.",
+      "exportMp4": "MP4",
+      "exportGif": "GIF",
       "exportMp4Detail": "H.264 · 30 fps",
-      "exportGifDetail": "Discord · 15 fps",
+      "exportGifDetail": "15 fps",
       "cancelExport": "Anuluj",
       "exportPhasePreparing": "Przygotowywanie klatek...",
       "exportPhaseEncoding": "Renderowanie klatki {{current}} / {{total}}",
@@ -373,7 +373,7 @@
       "tooltipValue": "Rating: {{value}} ({{delta}})"
     },
     "professionWinRate": {
-      "title": "Skuteczność przeciwko profesjom",
+      "title": "Skuteczność wg profesji",
       "empty": "Brak danych o walkach",
       "tooltipBattles_one": "{{profession}} ({{count}} walka)",
       "tooltipBattles_few": "{{profession}} ({{count}} walki)",
@@ -391,12 +391,12 @@
     "playerVsPlayer": {
       "characterFallback": "Twoja postać",
       "opponentFallback": "Przeciwnik",
-      "subtitle": "Poziom {{level}} • Historia walk rankingowych",
+      "subtitle": "Poziom {{level}} · Historia pojedynków",
       "emptyTitle": "Brak walk z tym przeciwnikiem",
       "emptyDescription": "Nie znaleziono walk dla wybranego pojedynku i filtrów."
     },
     "columns": {
-      "name": "Nazwa",
+      "name": "Przeciwnik",
       "total": "Łącznie",
       "result": "Wynik",
       "ratingDelta": "Rating Δ",

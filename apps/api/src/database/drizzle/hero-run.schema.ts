@@ -140,3 +140,45 @@ export const heroRunVisitTable = pgTable(
     ),
   ],
 );
+
+export const heroSpotVisitTable = pgTable(
+  "HeroSpotVisit",
+  {
+    guildId: text("guildId").notNull(),
+    world: text("world").notNull(),
+    heroName: text("heroName").notNull(),
+    heroLvl: integer("heroLvl").notNull(),
+    mapId: integer("mapId").notNull(),
+    mapName: text("mapName").notNull(),
+    x: integer("x").notNull(),
+    y: integer("y").notNull(),
+    memberId: integer("memberId").notNull(),
+    visitedAt: timestampMs("visitedAt").notNull(),
+  },
+  (table) => [
+    primaryKey({
+      columns: [
+        table.guildId,
+        table.world,
+        table.heroName,
+        table.mapId,
+        table.x,
+        table.y,
+      ],
+      name: "HeroSpotVisit_pkey",
+    }),
+    index("HeroSpotVisit_memberId_idx").on(table.memberId),
+    namedForeignKey(
+      "HeroSpotVisit_guildId_fkey",
+      table.guildId,
+      guildTable.id,
+      "cascade",
+    ),
+    namedForeignKey(
+      "HeroSpotVisit_memberId_fkey",
+      table.memberId,
+      memberTable.id,
+      "cascade",
+    ),
+  ],
+);

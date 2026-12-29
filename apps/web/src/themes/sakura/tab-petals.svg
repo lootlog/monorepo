@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="12" viewBox="0 0 64 12">
+  <defs>
+    <g id="bud">
+      <path d="M1 11q9-2 18-1t10-2" stroke="#e680a2" fill="none" stroke-linecap="round"/>
+      <path d="M24 9q-5 0-8-5l3 .3.7-1.6Q24 4 24 9" fill="#ffb5ce"/>
+      <path d="M16 10q-4 0-6-3l1.5.2.6-1.1Q15 7 16 10" fill="#df7798"/>
+      <circle cx="26" cy="5" r="1" fill="#ffcf83"/>
+    </g>
+  </defs>
+  <use href="#bud"/>
+  <use href="#bud" transform="translate(64) scale(-1 1)"/>
+</svg>

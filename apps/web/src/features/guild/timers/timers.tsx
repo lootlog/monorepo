@@ -1,6 +1,10 @@
+import { NpcTypeLabel } from "@/components/common/npc-type-label";
 import { ViewModeToggle } from "@lootlog/ui/components/view-mode-toggle";
 import { CreateButton } from "@/components/common/create-button";
-import { TOOLBAR_BUTTON } from "@/components/common/toolbar-button";
+import {
+  TOOLBAR_BUTTON,
+  TOOLBAR_ICON_BUTTON,
+} from "@/components/common/toolbar-button";
 import { getNpcTypeStrengthRank } from "@lootlog/domain/npc-type";
 import { findNpcType } from "@/constants/npc";
 import { EmptyState } from "@lootlog/ui/components/empty-state";
@@ -15,6 +19,12 @@ import { useState } from "react";
 import { AnimatePresence } from "framer-motion";
 import * as m from "framer-motion/m";
 import { EASE_EMPHASIZED, MOTION_DURATION } from "@/lib/motion";
+import { useMediaQuery } from "usehooks-ts";
+import {
+  FILTERED_TABLE_HEADER_CLASS,
+  RESULTS_TABLE_MEDIA_QUERY,
+} from "@/components/common/page-sticky-table-header";
+import { formatSpawnWindow } from "./format-spawn-window";
 import { SingleTimer } from "./single-timer";
 import { TimersListSkeleton } from "./timers-list-skeleton";
 import {
@@ -122,9 +132,12 @@ export const Timers = () => {
     null,
   );
 
+  const compactToolbar = !useMediaQuery(RESULTS_TABLE_MEDIA_QUERY);
+
   const addButton = (placement?: "toolbar") => (
     <CreateButton
       toolbar={placement === "toolbar"}
+      iconOnly={placement === "toolbar" && compactToolbar}
       onClick={() => setIsAdding(true)}
     >
       {t("timers.add.open")}
@@ -215,6 +228,7 @@ export const Timers = () => {
           {showsNoSearchResults ? (
             <EmptyState
               fill
+              scene="search"
               icon={SearchX}
               title={t("timers.noResults")}
               description={t("timers.noResultsDescription")}
@@ -223,9 +237,10 @@ export const Timers = () => {
           ) : (
             <EmptyState
               fill
+              scene="timer"
               media={
                 <EmptyMedia variant="icon">
-                  <ThemeEmptyStateIcon fallback=<Clock3 /> />
+                  <ThemeEmptyStateIcon icon={Clock3} />
                 </EmptyMedia>
               }
               title={t("timers.empty")}
@@ -239,8 +254,12 @@ export const Timers = () => {
 
     return visibleGroups.map(([key, groupTimers]) => (
       <section key={key} aria-labelledby={`timers-group-${key}`}>
-        <ListGroupHeading id={`timers-group-${key}`} count={groupTimers.length}>
-          {groupLabel(key)}
+        <ListGroupHeading
+          className={FILTERED_TABLE_HEADER_CLASS}
+          id={`timers-group-${key}`}
+          count={groupTimers.length}
+        >
+          {findNpcType(key) ? <NpcTypeLabel type={key} /> : groupLabel(key)}
         </ListGroupHeading>
         <div className="overflow-hidden">
           <div className={cn(getTimerGroupClassName(viewMode), "relative")}>
@@ -260,6 +279,11 @@ export const Timers = () => {
                   className={getTimerCellClassName(viewMode)}
                 >
                   <SingleTimer
+                    spawnWindow={formatSpawnWindow(
+                      timer.minSpawnTime,
+                      timer.maxSpawnTime,
+                      now,
+                    )}
                     timer={timer}
                     paint={getPaint(timer.npc?.name ?? "")}
                     countdownMode={countdownMode}
@@ -301,6 +325,26 @@ export const Timers = () => {
           }
           createAction={
             <>
+              <TimersFilters
+                iconOnly={compactToolbar}
+                groups={Object.entries(groups).map(([key, groupTimers]) => ({
+                  key,
+                  label: groupLabel(key),
+                  count: groupTimers.length,
+                }))}
+                selectedGroups={activeGroups}
+                onSelectedGroupsChange={setSelectedGroups}
+              />
+              <Button
+                type="button"
+                {...(compactToolbar ? TOOLBAR_ICON_BUTTON : TOOLBAR_BUTTON)}
+                onClick={() => setHistoryTarget({ kind: "recent" })}
+                aria-label={t("timers.history.open")}
+                title={t("timers.history.open")}
+              >
+                <History aria-hidden className="size-4" />
+                {!compactToolbar && t("timers.history.open")}
+              </Button>
               {canWrite && addButton("toolbar")}
               {canChooseViewMode && (
                 <ViewModeToggle
@@ -312,28 +356,8 @@ export const Timers = () => {
               )}
             </>
           }
-          filters={
-            <>
-              <TimersFilters
-                groups={Object.entries(groups).map(([key, groupTimers]) => ({
-                  key,
-                  label: groupLabel(key),
-                  count: groupTimers.length,
-                }))}
-                selectedGroups={activeGroups}
-                onSelectedGroupsChange={setSelectedGroups}
-              />
-              <Button
-                type="button"
-                {...TOOLBAR_BUTTON}
-                onClick={() => setHistoryTarget({ kind: "recent" })}
-                icon=<History className="size-4" />
-              >
-                {t("timers.history.open")}
-              </Button>
-            </>
-          }
           filtersLabel={t("timers.filterLabel")}
+          scrollResetKey={JSON.stringify([search, selectedGroups, viewMode])}
           chips={groupChips}
           clearFiltersLabel={t("common.actions.clearFilters")}
           onClearFilters={clearFilters}

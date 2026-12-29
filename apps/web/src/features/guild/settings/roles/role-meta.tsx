@@ -6,7 +6,10 @@ export const RoleMeta = ({ role }: { role: GuildRole }) => {
   const { t } = useTranslation();
 
   return (
-    <MetaItem label={t("settings.roles.levelRangeTitle")}>
+    <MetaItem
+      className="flex-wrap whitespace-normal gap-y-0 leading-5"
+      label={t("settings.roles.levelRangeTitle")}
+    >
       {t("settings.roles.levelRange", {
         from: role.lvlRangeFrom,
         to: role.lvlRangeTo,

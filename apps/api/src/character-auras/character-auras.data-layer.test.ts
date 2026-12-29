@@ -3,12 +3,14 @@ import { afterEach, describe, expect, it } from "bun:test";
 import { Effect } from "effect";
 import { createDatabaseBoundary } from "../../test/database-fixtures.js";
 import { makeUserAccountDeletion } from "#src/users/user-account-deletion.data-layer";
-import type {
-  CharacterAuraId,
-  CharacterAurasChanged,
+import {
+  type CharacterAuraId,
+  type CharacterAurasChanged,
+  PERSONAL_CHARACTER_AURA_IDS,
 } from "@lootlog/schema/character-aura";
 import type { CharacterAurasResponse } from "#src/contracts/character-auras/schemas";
 import { userEntitlementTable } from "#src/database/drizzle/plan.schema";
+import { userPersonalCharacterAuraGrantTable } from "#src/database/drizzle/user.schema";
 import { writeUserEntitlement } from "#src/plans/entitlements";
 import { makeUserPlans } from "#src/plans/user-plans";
 import type { UserOverrides } from "@lootlog/schema/plans";
@@ -33,6 +35,8 @@ const NO_OVERRIDES: UserOverrides = {
 };
 
 const WRITTEN_AT = new Date("2026-11-23T12:00:00.000Z");
+
+const SHARED_AURAS = ["kyubi", "bladecourt", "leviathan"] as const;
 
 const entitle = (
   boundary: Boundary,
@@ -120,11 +124,13 @@ describe("character auras", () => {
   it("refuses an aura to a User without access but lets them remove one", async () => {
     const { run } = await setup(["admin"]);
 
-    const refused = await run((data) =>
-      Effect.flip(data.updateOwnAura("player", character("101"), "frost")),
-    );
+    for (const id of ["frost", ...SHARED_AURAS] as const) {
+      const refused = await run((data) =>
+        Effect.flip(data.updateOwnAura("player", character("101"), id)),
+      );
 
-    expect(refused._tag).toBe("CharacterAuraAccessDenied");
+      expect(refused._tag).toBe("CharacterAuraAccessDenied");
+    }
 
     const removed = await run((data) =>
       data.updateOwnAura("player", character("101"), null),
@@ -174,9 +180,12 @@ describe("character auras", () => {
     expect(await admin.run((data) => data.getAuras)).toEqual({
       auras: [shown("101", "frost"), shown("202", "tide", 2)],
     });
-    expect((await admin.run((data) => data.getOwnAura("admin"))).auras).toEqual(
-      [shown("101", "frost"), shown("202", "tide", 2)],
-    );
+    expect(await admin.run((data) => data.getOwnAura("admin"))).toEqual({
+      auras: [shown("101", "frost"), shown("202", "tide", 2)],
+      canChange: true,
+      canGrant: true,
+      personalAuraIds: PERSONAL_CHARACTER_AURA_IDS,
+    });
 
     const revoked = await admin.boundary.run(
       Effect.flatMap(
@@ -355,12 +364,20 @@ describe("character auras", () => {
     expect(regranted).toEqual({
       auras: [shown("101", "frost"), shown("101", "tide", 2)],
       canChange: true,
-      personalAuraIds: [],
+      personalAuraIds: SHARED_AURAS,
       canGrant: false,
     });
+
+    await run((data) =>
+      data.updateOwnAura("player", character("101"), "kyubi"),
+    );
+
+    expect((await run((data) => data.getAuras)).auras).toContainEqual(
+      shown("101", "kyubi"),
+    );
   });
 
-  it("keeps a personal aura to the User it was granted to, whatever else they may choose", async () => {
+  it("unlocks the shared trio alongside a direct grant without unlocking other choices", async () => {
     const { announced, run } = await setup(["admin"]);
 
     await run((data) =>
@@ -393,13 +410,16 @@ describe("character auras", () => {
     expect(chosen).toEqual({
       auras: [shown("202", "skyborne")],
       canChange: false,
-      personalAuraIds: ["skyborne"],
+      personalAuraIds: ["skyborne", ...SHARED_AURAS],
       canGrant: false,
     });
     expect(await run((data) => data.getAuras)).toEqual({
       auras: [shown("202", "skyborne")],
     });
 
+    await run((data) =>
+      data.updateOwnAura("holder", character("202", 2), "bladecourt"),
+    );
     await run((data) => data.revokeAuras("holder"));
 
     expect(await run((data) => data.getAuras)).toEqual({ auras: [] });
@@ -410,7 +430,84 @@ describe("character auras", () => {
     announced.length = 0;
     await run((data) => data.grantPersonalAura("admin", "holder", "skyborne"));
 
-    expect(announced).toEqual([{ auras: [shown("202", "skyborne")] }]);
+    expect(announced).toEqual([
+      { auras: [shown("202", "skyborne"), shown("202", "bladecourt", 2)] },
+    ]);
+  });
+
+  it("shares the trio once while keeping the operator's grants explicit", async () => {
+    const { run, announced } = await setup(["admin"]);
+    await run((data) => data.grantPersonalAura("admin", "holder", "kyubi"));
+
+    const own = () => run((data) => data.getOwnAura("holder"));
+
+    expect(await own()).toEqual({
+      auras: [],
+      canChange: false,
+      canGrant: false,
+      personalAuraIds: SHARED_AURAS,
+    });
+
+    await run((data) =>
+      data.updateOwnAura("holder", character("101"), "leviathan"),
+    );
+
+    expect(announced).toEqual([{ auras: [shown("101", "leviathan")] }]);
+    await run((data) =>
+      data.grantPersonalAura("admin", "holder", "bladecourt"),
+    );
+
+    const updated = await own();
+
+    expect(updated.personalAuraIds).toEqual(SHARED_AURAS);
+    expect(updated.auras).toEqual([shown("101", "leviathan")]);
+    expect(await run((data) => data.getAuras)).toEqual({
+      auras: updated.auras,
+    });
+
+    const explicit = {
+      granted: false,
+      personalAuraIds: ["kyubi", "bladecourt"],
+    } as const;
+
+    expect(await run((data) => data.getGrants("holder"))).toEqual({
+      admin: false,
+      ...explicit,
+    });
+    expect(await run((data) => data.listGrantHolders)).toEqual({
+      holders: [{ userId: "holder", ...explicit }],
+    });
+    announced.length = 0;
+    await run((data) => data.revokePersonalAuras("holder"));
+
+    expect(announced).toEqual([{ auras: [shown("101", null)] }]);
+    expect((await own()).personalAuraIds).toEqual([]);
+  });
+
+  it("ignores an unknown grant when listing, showing and equipping shared auras", async () => {
+    const { run, boundary } = await setup([]);
+    await run((data) => data.grantPersonalAura("admin", "holder", "kyubi"));
+    await run((data) =>
+      data.updateOwnAura("holder", character("101"), "kyubi"),
+    );
+    await boundary.run(
+      boundary.database
+        .update(userPersonalCharacterAuraGrantTable)
+        .set({ auraId: "retired" })
+        .where(eq(userPersonalCharacterAuraGrantTable.userId, "holder")),
+    );
+
+    const own = await run((data) => data.getOwnAura("holder"));
+
+    expect(own.personalAuraIds).toEqual([]);
+    expect(own.auras).toEqual([]);
+    expect(await run((data) => data.getAuras)).toEqual({ auras: [] });
+
+    const refused = await run((data) =>
+      Effect.flip(data.updateOwnAura("holder", character("101"), "leviathan")),
+    );
+
+    expect(refused._tag).toBe("CharacterAuraAccessDenied");
   });
 
   it("serves stored reads until a write changes who shows which aura", async () => {
@@ -522,7 +619,7 @@ describe("character auras", () => {
     });
   });
 
-  it("shows general auras only while a premium plan lasts and announces once when it ends", async () => {
+  it("shows general and shared auras while premium lasts and announces once when it ends", async () => {
     const { announced, boundary, run } = await setup([]);
 
     await boundary.run(
@@ -537,9 +634,15 @@ describe("character auras", () => {
     await run((data) =>
       data.updateOwnAura("player", character("101"), "frost"),
     );
+    await run((data) =>
+      data.updateOwnAura("player", character("101", 2), "leviathan"),
+    );
 
+    const own = () => run((data) => data.getOwnAura("player"));
+
+    expect((await own()).personalAuraIds).toEqual(SHARED_AURAS);
     expect(await run((data) => data.getAuras)).toEqual({
-      auras: [shown("101", "frost")],
+      auras: [shown("101", "frost"), shown("101", "leviathan", 2)],
     });
 
     await boundary.run(
@@ -550,6 +653,7 @@ describe("character auras", () => {
     );
 
     expect(await run((data) => data.getAuras)).toEqual({ auras: [] });
+    expect((await own()).personalAuraIds).toEqual([]);
 
     announced.length = 0;
 
@@ -561,7 +665,9 @@ describe("character auras", () => {
     await announceExpired();
     await announceExpired();
 
-    expect(announced).toEqual([{ auras: [shown("101", null)] }]);
+    expect(announced).toEqual([
+      { auras: [shown("101", null), shown("101", null, 2)] },
+    ]);
   });
 
   it("removes the auras and their accounts with the Lootlog account", async () => {

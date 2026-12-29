@@ -1,0 +1,95 @@
+.garden-slot[data-light="dawn"] {
+  --sky: linear-gradient(
+    175deg,
+    #827cb8 0%,
+    #ffb79b 32%,
+    #f8a593 47%,
+    #644064 75%,
+    #ed8a68 100%
+  );
+  --sun: #ffe8c8;
+}
+.garden-slot[data-light="spring"] {
+  --sky: linear-gradient(
+    167deg,
+    #4a9fb9 3%,
+    #9de2d1 30%,
+    #ffdbcb 42%,
+    #26857b 63%,
+    #63bba3 93%
+  );
+  --sun: #fff7dc;
+}
+.garden-slot[data-light="golden-hour"] {
+  --sky: linear-gradient(
+    170deg,
+    #b64924 3%,
+    #ffab4a 30%,
+    #ffcc70 44%,
+    #953b1e 67%,
+    #e08424 93%
+  );
+  --sun: #ffe38e;
+}
+.garden-slot[data-light="twilight"] {
+  --sky: linear-gradient(
+    172deg,
+    #342282 4%,
+    #9450bc 28%,
+    #fa736a 45%,
+    #482561 65%,
+    #792b87 93%
+  );
+  --sun: #ffb9c9;
+}
+
+.garden-slot:not([data-light="moonlight"], .garden-heading) .garden-art {
+  background-image: var(--sky), var(--landscape);
+  background-blend-mode: soft-light, normal;
+}
+.garden-slot:not([data-light="moonlight"], .garden-heading) .garden-art::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--sky);
+  mix-blend-mode: screen;
+  opacity: 0.32;
+  mask-image: linear-gradient(
+    #0009,
+    black 35%,
+    #0003 58%,
+    #0001 77%,
+    #0005 95%
+  );
+}
+.garden-navigation:not([data-light="moonlight"]) .garden-art::after {
+  mask-image: linear-gradient(
+    #0004,
+    black 32%,
+    #0002 53%,
+    transparent 70%,
+    #0005
+  );
+}
+:is(.garden-feed, .garden-pond):not([data-light="moonlight"])
+  .garden-art::after {
+  opacity: 0.16;
+}
+.garden-slot:not([data-light="moonlight"]) .garden-art::before {
+  background: radial-gradient(
+    circle closest-side,
+    #fffcea,
+    var(--sun) 88%,
+    transparent 100%
+  );
+  border-radius: 50%;
+  box-shadow: 0 0 32px var(--sun);
+}
+
+.garden-slot:is(
+  [data-light="spring"],
+  [data-light="dawn"],
+  [data-light="golden-hour"]
+) {
+  --day-disc: block;
+}

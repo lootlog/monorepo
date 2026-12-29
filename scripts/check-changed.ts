@@ -195,6 +195,18 @@ export function planChecks(input: {
 
   steps.push(step("test scripts", ["bun", "test", "./scripts"]));
 
+  if (files.some((file) => file.startsWith("tools/oxlint/anti-slop/"))) {
+    steps.push(
+      step("test anti-slop rules", [
+        "bun",
+        "run",
+        "--cwd",
+        "tools/oxlint/anti-slop",
+        "test",
+      ]),
+    );
+  }
+
   if (files.some((file) => file.startsWith("tools/oxlint/lootlog/"))) {
     steps.push(
       step("test lint rules", [

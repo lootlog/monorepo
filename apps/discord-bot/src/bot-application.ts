@@ -24,7 +24,7 @@ import {
   type RESTPostAPIGuildScheduledEventJSONBody,
 } from "discord.js";
 import { Context, Effect, FiberSet, Layer, Redacted } from "effect";
-import { FetchHttpClient, HttpServerResponse } from "effect/http";
+import { FetchHttpClient } from "effect/http";
 import { HttpApiBuilder } from "effect/http-api";
 import { registerDiscordEventHandlers } from "#src/bot/bot-discord-events.handler";
 import {
@@ -292,19 +292,7 @@ const BotConsumer = Layer.effectDiscard(
 
 const BotHttpServer = Layer.unwrap(
   Effect.map(BotConfig, ({ port }) =>
-    serviceHttpServer({
-      routes: BotHttpRoutes,
-      port,
-      middleware: (effect) =>
-        Effect.catchCause(effect, () =>
-          Effect.succeed(
-            HttpServerResponse.jsonUnsafe(
-              { message: "Internal server error" },
-              { status: 500 },
-            ),
-          ),
-        ),
-    }),
+    serviceHttpServer({ routes: BotHttpRoutes, port }),
   ),
 );
 

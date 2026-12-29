@@ -2,8 +2,6 @@
  * Loading indicator: the Lootlog mark sits in an item slot whose rim light
  * orbits it and turns unique, heroic and then legendary, one lap each.
  *
- * Plain CSS, linked from index.html, so the startup screen can show the slot
- * from the first byte, before any script or Tailwind stylesheet arrives.
  */
 .loot-slot {
   --loot-slot-lap: 1.2s;
@@ -29,7 +27,7 @@
   position: absolute;
   inset: 6%;
   border-radius: 18%;
-  background: #141516 url("/brand/lootlog-mark.svg") center / contain no-repeat;
+  background: #141516 url("/web-icon.svg") center / contain no-repeat;
 }
 
 .loot-slot__rim {
@@ -89,7 +87,7 @@
   z-index: 100;
   display: grid;
   place-items: center;
-  background: var(--background);
+  background: var(--background, #111113);
 }
 
 /* A start that finishes quickly never flashes the slot. */
@@ -113,5 +111,51 @@
 
   .loot-slot__rim > span:nth-child(1) {
     opacity: 1;
+  }
+}
+
+:root:not([data-standard-loader]) .startup-screen .loot-slot {
+  background: transparent;
+  border-radius: 50%;
+  color: #b7b6c4;
+}
+
+:root:not([data-standard-loader]) .startup-screen .loot-slot::after {
+  inset: 45%;
+  border-radius: 50%;
+  background: currentColor;
+  box-shadow:
+    0 -18px currentColor,
+    17px -6px currentColor,
+    10.6px 14.6px currentColor,
+    -10.6px 14.6px currentColor,
+    -17px -6px currentColor;
+}
+
+:root:not([data-standard-loader]) .startup-screen .loot-slot__rim {
+  display: none;
+}
+
+:root[data-theme="sakura"] .startup-screen .loot-slot {
+  color: var(--primary);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :root:not([data-standard-loader], [data-animated="false"])
+    .startup-screen
+    .loot-slot::after {
+    animation: startup-pulse 1.8s ease-in-out infinite;
+  }
+}
+
+@keyframes startup-pulse {
+  0%,
+  100% {
+    opacity: 0.45;
+    transform: scale(0.82);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1) rotate(36deg);
   }
 }

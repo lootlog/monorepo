@@ -5,6 +5,7 @@ import {
 } from "@lootlog/schema/settings-documents";
 import { AccountLootlogConfigResponse } from "#src/contracts/user-lootlog-config/schemas";
 import {
+  CharacterAuraQuery,
   CharacterAurasResponse,
   OwnCharacterAuraResponse,
 } from "#src/contracts/character-auras/schemas";
@@ -20,6 +21,7 @@ import {
 export const GameClientBootstrapQuery = Schema.Struct({
   gameAccountId: Schema.NonEmptyString,
   characterId: Schema.optionalKey(Schema.NonEmptyString),
+  ...CharacterAuraQuery.fields,
 });
 
 export type GameClientBootstrapQuery = typeof GameClientBootstrapQuery.Type;

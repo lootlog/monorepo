@@ -95,6 +95,7 @@ export function WeeklyActivityHeatmap({
                 HOURS.map((hour) => {
                   const index = (weekday - 1) * 24 + hour;
                   const value = kills.get(index) ?? 0;
+                  const isPeak = index === peakIndex && value > 0;
 
                   return (
                     <Tooltip key={hour}>
@@ -105,13 +106,13 @@ export function WeeklyActivityHeatmap({
                           else buttons.current.delete(index);
                         }}
                         aria-label={describe(index)}
+                        data-activity-cell=""
+                        data-peak={isPeak || undefined}
                         tabIndex={activeIndex === index ? 0 : -1}
                         className={cn(
                           "block aspect-square w-full cursor-default rounded-[3px] focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-card",
                           activityLevelClasses[activityLevel(value, maximum)],
-                          index === peakIndex &&
-                            value > 0 &&
-                            "ring-1 ring-foreground/80",
+                          isPeak && "ring-1 ring-foreground/80",
                         )}
                         onFocus={() => setFocused(index)}
                         onKeyDown={(event) => {

@@ -6,10 +6,14 @@ import { TextLink } from "@lootlog/ui/components/text-link";
 import { EMPTY_VALUE } from "@/constants/empty-value";
 
 type ActivityLogActorProps = {
+  expanded?: boolean;
   activity: PaginatedActivitiesResponseDtoDataItem;
 };
 
-export const ActivityLogActor = ({ activity }: ActivityLogActorProps) => {
+export const ActivityLogActor = ({
+  activity,
+  expanded = false,
+}: ActivityLogActorProps) => {
   const actor = activity.actorSnapshot;
 
   if (!actor) {
@@ -38,10 +42,22 @@ export const ActivityLogActor = ({ activity }: ActivityLogActorProps) => {
         </span>
       )}
       <span className="flex min-w-0 flex-col">
-        <span className="truncate text-sm font-medium leading-tight">
+        <span
+          className={
+            expanded
+              ? "text-sm font-medium"
+              : "truncate text-sm leading-tight xl:font-medium"
+          }
+        >
           {actor.name}
         </span>
-        <span className="truncate text-xs text-muted-foreground">
+        <span
+          className={
+            expanded
+              ? "text-xs text-muted-foreground"
+              : "truncate text-xs text-muted-foreground"
+          }
+        >
           {level}
           {actor.clanName && " · "}
           {actor.clanName && actor.clanId && activity.world ? (

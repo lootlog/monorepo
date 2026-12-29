@@ -1,5 +1,5 @@
 import { formatBattleMetric } from "@lootlog/battle-ui/lib/value-utils";
-import { BATTLE_TEXT_COLORS } from "@lootlog/battle-ui/lib/battle-color-palette";
+import { BattleRecord } from "../../components/battle-record";
 import { StatsTile } from "@lootlog/ui/components/stats-tile";
 import { StatsTileGrid } from "@lootlog/ui/components/stats-tile-grid";
 import type { CombatProfileResponseDto } from "@lootlog/client/battlelog";
@@ -33,21 +33,14 @@ export function CombatProfileOverview({
   const loadingDetail = <Skeleton className="h-4 w-20" />;
 
   return (
-    <StatsTileGrid className="sm:grid-cols-3 xl:grid-cols-5">
+    <StatsTileGrid layout="summary" className="lg:grid-cols-2 xl:grid-cols-5">
       <StatsTile
+        className="max-xl:col-span-2"
         icon={Trophy}
         label={t("battlePanel.statistics.combatProfile.cards.record")}
         value={
           summary ? (
-            <>
-              <span className={BATTLE_TEXT_COLORS.result.won}>
-                {summary.wins}
-              </span>
-              <span className="px-1.5 text-muted-foreground">–</span>
-              <span className={BATTLE_TEXT_COLORS.result.lost}>
-                {summary.losses}
-              </span>
-            </>
+            <BattleRecord wins={summary.wins} losses={summary.losses} />
           ) : (
             loading("w-20")
           )

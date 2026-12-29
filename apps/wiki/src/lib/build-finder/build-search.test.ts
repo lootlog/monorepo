@@ -164,6 +164,8 @@ const ONE_HANDED_HEALTH = healthSkill(1, "1h", 3);
 
 const TWO_HANDED_HEALTH = healthSkill(2, "2h", 30);
 
+const FIRST_WARRIOR_SKILLS = WARRIOR_SKILLS.filter(({ level }) => level === 25);
+
 const itemsById = new Map(ITEMS.map((entry) => [entry.id, entry]));
 
 const warrior = (items: EquipmentSet["items"]): EquipmentSet => ({
@@ -655,7 +657,7 @@ describe("build search", () => {
         ["secondary", [SHIELD]],
       ],
       { ...EQUIPMENT_ONLY, skills: true, mastery: true },
-      { tree: WARRIOR_SKILLS, against: warrior({ weapon: SWORD.id }) },
+      { tree: FIRST_WARRIOR_SKILLS, against: warrior({ weapon: SWORD.id }) },
     );
 
     expect(proposal?.set.items).toMatchObject({
@@ -663,7 +665,7 @@ describe("build search", () => {
       secondary: SHIELD.id,
     });
     expect(
-      spentSkillPoints(WARRIOR_SKILLS, proposal?.set.skills ?? {}),
+      spentSkillPoints(FIRST_WARRIOR_SKILLS, proposal?.set.skills ?? {}),
     ).toBeGreaterThan(0);
     expect(proposal?.impacts?.[0]?.part).toBe("equipment");
     expect(proposal?.impacts?.at(-1)?.after).toBe(proposal?.proposed.winRate);

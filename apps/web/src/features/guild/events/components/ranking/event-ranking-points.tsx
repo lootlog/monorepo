@@ -1,3 +1,4 @@
+import { cn } from "cn";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { ArrowRight, History, Info } from "lucide-react";
@@ -20,21 +21,33 @@ import { timestampToDate } from "@/utils/date/parse-timestamp-to-date";
 type EventRankingPointsProps = {
   ranking: EventRanking;
   canViewHistory: boolean;
+  highlighted: boolean;
 };
 
 export const EventRankingPoints = ({
   ranking,
   canViewHistory,
+  highlighted,
 }: EventRankingPointsProps) => {
   const { t } = useTranslation();
   const [isHistoryOpen, setIsHistoryOpen] = useState(false);
 
   const pointsValue = (
     <>
-      <span className="text-sm font-bold text-primary tabular-nums @md/ranking:text-base">
+      <span
+        className={cn(
+          "text-sm tabular-nums",
+          highlighted ? "font-bold text-primary" : "font-medium",
+        )}
+      >
         {formatPoints(ranking.totalPoints)}
       </span>
-      <span className="text-xs font-medium text-primary">
+      <span
+        className={cn(
+          "text-xs font-medium",
+          highlighted ? "text-primary" : "text-muted-foreground",
+        )}
+      >
         {t("events.common.pointsShort")}
       </span>
     </>
@@ -150,6 +163,7 @@ export const EventRankingPoints = ({
             ) : (
               <EmptyState
                 compact
+                scene="history"
                 icon={History}
                 title={t("events.points.noHistory")}
               />

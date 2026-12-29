@@ -41,6 +41,7 @@ function Button({
   return (
     <ButtonPrimitive
       data-slot="button"
+      data-button-variant={variant ?? "default"}
       className={cn(
         overlaysSpinner && "relative",
         overlaysSpinner &&

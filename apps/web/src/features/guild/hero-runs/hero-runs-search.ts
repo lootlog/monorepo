@@ -2,7 +2,7 @@ import { GetHeroRunRankingWeek } from "@lootlog/client/main";
 import { optionalOrUndefined } from "@lootlog/schema/stored-value";
 import { Schema } from "effect";
 
-export const HERO_RUN_VIEWS = ["now", "history", "ranking"] as const;
+export const HERO_RUN_VIEWS = ["now", "spots", "history", "ranking"] as const;
 
 export type HeroRunView = (typeof HERO_RUN_VIEWS)[number];
 

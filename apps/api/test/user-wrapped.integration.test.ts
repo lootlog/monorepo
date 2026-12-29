@@ -3,7 +3,7 @@ import type { WrappedOnline, WrappedPvp } from "@lootlog/schema/wrapped";
 import { inArray } from "drizzle-orm";
 import { Effect, ManagedRuntime, type Duration } from "effect";
 import { TestClock } from "effect/testing";
-import type { UserWrappedPayload } from "../src/contracts/loots/wrapped-schemas.js";
+import { ENDED_YEAR, payloadWith } from "./wrapped-fixtures.js";
 import {
   ApiDatabase,
   ApiDatabaseLive,
@@ -16,10 +16,7 @@ import {
 import type {
   ComputedUserWrapped,
   SettledWrappedSections,
-  WrappedSectionName,
 } from "../src/wrapped/user-wrapped.js";
-
-const ENDED_YEAR = 2025;
 
 const runtime = ManagedRuntime.make(ApiDatabaseLive);
 
@@ -51,53 +48,6 @@ const pvp: WrappedPvp = {
   giantSlain: null,
   legendaryBonuses: [],
 };
-
-const payloadWith = (
-  sections: Pick<UserWrappedPayload, WrappedSectionName>,
-): UserWrappedPayload => ({
-  year: ENDED_YEAR,
-  character: null,
-  loots: {
-    total: 0,
-    unique: 0,
-    heroic: 0,
-    legends: 0,
-    bestDay: null,
-    bestMonth: null,
-    luckyWeekday: null,
-    luckyHour: null,
-    firstLegend: null,
-    lastLegend: null,
-    richestFight: null,
-    longestDrought: null,
-    luckyNpc: null,
-    luckyMap: null,
-    legendsCaught: 0,
-    legendsToOthers: 0,
-    topTaker: null,
-    rarestLegends: [],
-    legendRank: null,
-    lootlogLegends: 0,
-    organizationLegendRank: null,
-  },
-  roster: { characterCount: 0, characters: [], forgotten: null, worlds: [] },
-  kills: {
-    trackedSince: null,
-    total: 0,
-    byType: [],
-    distinctNpcs: 0,
-    months: [],
-    recordDay: null,
-    recordHour: null,
-    longestMarathonHours: 0,
-    longestDayStreak: 0,
-    unluckiestNpc: null,
-    topNpcs: [],
-    characters: [],
-  },
-  people: { distinct: 0, crew: [], bestDuo: null },
-  ...sections,
-});
 
 const operationsWith = async (
   answers: ReadonlyArray<ComputedUserWrapped>,

@@ -21,11 +21,13 @@ import {
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { afterEach, beforeEach, expect, it, onTestFinished, vi } from "vitest";
 import { configureApiClients } from "@lootlog/client/transport";
+import { toast } from "@lootlog/ui/lib/toast";
 import type { MemberRefreshJobUpdated } from "@lootlog/protocol/realtime/organization-events";
 import {
   getGetGuildByIdQueryKey,
   getGetGuildMembersQueryKey,
   getGetLatestRefreshJobQueryKey,
+  type MemberResponseDto,
 } from "@lootlog/client/main";
 import {
   createTestAccessPolicy,
@@ -33,8 +35,11 @@ import {
 } from "@/lib/testing/gateway";
 import { createOrganizationTestWrapper } from "@/lib/testing/router";
 import { RefreshStatusProvider } from "../contexts/refresh-status-provider";
-import "@/i18n/config";
+import { loadAuthenticatedTranslations } from "@/i18n/config";
+import { MemberSyncButton } from "./member-sync-button";
 import { RefreshMembersButton } from "./refresh-members-button";
+
+await loadAuthenticatedTranslations();
 
 afterEach(() => {
   cleanup();
@@ -106,14 +111,12 @@ async function setup(routes: Record<string, () => Promise<Response>>) {
   const gateway = createTestGateway();
   const Router = await createOrganizationTestWrapper("/guild-alias");
 
-  const renderButton = () =>
+  const renderButton = (button = <RefreshMembersButton />) =>
     render(
       <Router>
         <gateway.wrapper>
           <QueryClientProvider client={client}>
-            <RefreshStatusProvider>
-              <RefreshMembersButton />
-            </RefreshStatusProvider>
+            <RefreshStatusProvider>{button}</RefreshStatusProvider>
           </QueryClientProvider>
         </gateway.wrapper>
       </Router>,
@@ -121,6 +124,48 @@ async function setup(routes: Record<string, () => Promise<Response>>) {
 
   return { client, gateway, renderButton };
 }
+
+it.each([
+  { result: "queued", flags: { refreshQueued: true, isStale: true } },
+  { result: "cached", flags: { isStale: true } },
+  { result: "confirmed", flags: { lastDiscordSyncAt: fixedNow.toISOString() } },
+])(
+  "only confirms a completed manual refresh of an active member ($result)",
+  async ({ result, flags }) => {
+    const member: MemberResponseDto = {
+      id: 1,
+      guildId: "guild-1",
+      userId: "discord-1",
+      globalUserId: "user-1",
+      name: "Alice",
+      active: true,
+      type: "USER",
+      roles: [],
+      lastDiscordStatus: "SUCCESS",
+      lastDiscordSyncAt: "2026-12-01T10:00:00.000Z",
+      updatedAt: "2026-12-01T10:00:00.000Z",
+    };
+
+    const success = vi.spyOn(toast, "success").mockReturnValue("success");
+    const warning = vi.spyOn(toast, "warning").mockReturnValue("warning");
+
+    const { client, renderButton } = await setup({
+      "/guilds/guild-alias/members/discord-1/refresh": async () =>
+        Response.json({ ...member, ...flags }),
+    });
+
+    const key = getGetGuildMembersQueryKey({ guildId: "guild-alias" });
+    client.setQueryData(key, [member]);
+    renderButton(<MemberSyncButton member={member} />);
+
+    fireEvent.click(screen.getByRole("button"));
+    await waitFor(() =>
+      expect(client.getQueryData(key)).toMatchObject([flags]),
+    );
+    expect(success).toHaveBeenCalledTimes(result === "confirmed" ? 1 : 0);
+    expect(warning).toHaveBeenCalledTimes(result === "confirmed" ? 0 : 1);
+  },
+);
 
 it("replaces progress missed during a disconnect with the job state after rejoin", async () => {
   const { client, gateway, renderButton } = await setup({

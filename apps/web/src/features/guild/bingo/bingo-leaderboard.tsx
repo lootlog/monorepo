@@ -25,7 +25,12 @@ export const BingoLeaderboard = ({
 
   if (entries.length === 0) {
     return (
-      <EmptyState compact icon={Trophy} title={t("bingo.leaderboard.empty")} />
+      <EmptyState
+        compact
+        scene="ranking"
+        icon={Trophy}
+        title={t("bingo.leaderboard.empty")}
+      />
     );
   }
 
@@ -62,6 +67,7 @@ export const BingoLeaderboard = ({
               resetScroll: false,
             }}
             isViewer={entry.member.id === selectedMemberId}
+            fullList
             pinned={isViewer}
             live
           />

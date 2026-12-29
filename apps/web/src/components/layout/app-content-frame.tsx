@@ -1,3 +1,4 @@
+import { ThemeScenery } from "@/themes/theme-scenery";
 import type { ReactNode } from "react";
 
 type AppContentFrameProps = {
@@ -14,5 +15,6 @@ export const AppContentFrame = ({ header, children }: AppContentFrameProps) => (
     >
       {children}
     </main>
+    <ThemeScenery slot="vista" />
   </div>
 );

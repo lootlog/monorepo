@@ -1,5 +1,8 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import type { HeroRunResponseDto } from "@lootlog/client/main";
+import type {
+  HeroRunResponseDto,
+  StartHeroRunDtoDetection,
+} from "@lootlog/client/main";
 import { getApiErrorStringField } from "@lootlog/client/transport";
 import {
   finishHeroRun,
@@ -34,10 +37,23 @@ export const useHeroRunActions = () => {
 
   return {
     isPending,
-    start: (guildId: string, world: string, heroName: string) =>
-      mutate(() => startHeroRun(guildId, { world, heroName }), {
-        onError: showFailure,
-      }),
+    start: (
+      guildId: string,
+      world: string,
+      heroName: string,
+      detection?: StartHeroRunDtoDetection,
+    ) =>
+      mutateAsync(
+        () =>
+          startHeroRun(guildId, {
+            world,
+            heroName,
+            ...(detection && { detection }),
+          }),
+        {
+          onError: showFailure,
+        },
+      ).catch(() => undefined),
     leave: (run: HeroRunResponseDto) =>
       mutate(() => finishHeroRun(run, "INTERRUPTED"), { onError: showFailure }),
     checkMap: (run: HeroRunResponseDto, mapId: number) =>

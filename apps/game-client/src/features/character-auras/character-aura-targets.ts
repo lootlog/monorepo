@@ -4,6 +4,7 @@ import type {
 } from "@lootlog/client/main";
 import type { CharacterAuraId } from "@lootlog/schema/character-aura";
 import type { GameVersion } from "@lootlog/schema/game-version";
+import { getCharacterIdentityKey } from "@/lib/character-identity-key";
 import type { RuntimeOther } from "@/lib/margonem-runtime/runtime.types";
 import { HERO_AURA_KEY } from "./character-aura-renderer";
 
@@ -12,7 +13,7 @@ export type AuraCharacter = { accountId: string; characterId: string };
 export type HeroAuraCharacter = AuraCharacter & { gameVersion: GameVersion };
 
 export const characterAuraKey = ({ accountId, characterId }: AuraCharacter) =>
-  `${accountId}:${characterId}`;
+  getCharacterIdentityKey(accountId, characterId);
 
 export function ownAuraOf(
   own: OwnCharacterAuraResponseDto | undefined,

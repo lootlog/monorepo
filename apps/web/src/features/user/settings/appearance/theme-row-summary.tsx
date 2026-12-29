@@ -1,6 +1,10 @@
 import type { ThemePreview } from "@/themes/theme-preview";
 import { cn } from "cn";
-import { Link2 } from "lucide-react";
+import {
+  WORKSPACE_LIST_TITLE_CLASS,
+  WORKSPACE_LIST_META_CLASS,
+} from "@lootlog/ui/lib/list-tile";
+import { Check, Link2 } from "lucide-react";
 
 const PALETTE_SLOTS = ["accent", "highlight", "background"] as const;
 
@@ -33,7 +37,7 @@ export const ThemeRowSummary = ({
     <>
       <span
         aria-hidden
-        className="relative block aspect-[2/1] w-16 shrink-0 overflow-hidden rounded-md border border-border bg-cover bg-center bg-no-repeat sm:w-24"
+        className="relative block h-10 w-14 shrink-0 @min-[23rem]/theme:w-18 overflow-hidden rounded-md border border-border bg-cover bg-center bg-no-repeat @min-[26rem]/theme:w-20"
         style={{
           backgroundColor: preview.color,
           backgroundImage: preview.image
@@ -41,11 +45,11 @@ export const ThemeRowSummary = ({
             : undefined,
         }}
       />
-      <span className="flex min-w-0 flex-1 flex-col gap-1">
+      <span className="flex min-w-0 flex-1 flex-col">
         <span className="flex min-w-0 items-center gap-1.5">
           <span
             className={cn(
-              "truncate text-sm font-semibold",
+              WORKSPACE_LIST_TITLE_CLASS,
               isActive && "text-primary",
             )}
           >
@@ -61,23 +65,25 @@ export const ThemeRowSummary = ({
         </span>
         <span
           className={cn(
-            "truncate text-xs leading-tight",
-            isActive && activeLabel
-              ? "font-medium text-primary"
-              : "text-muted-foreground",
+            WORKSPACE_LIST_META_CLASS,
+            "flex items-center gap-1 wrap-anywhere",
+            isActive && activeLabel ? "font-medium text-primary" : undefined,
           )}
         >
+          {isActive && activeLabel && (
+            <Check aria-hidden className="size-3.5 shrink-0" />
+          )}
           {isActive && activeLabel ? activeLabel : description}
         </span>
       </span>
       <span
         aria-hidden
-        className="mr-3 flex shrink-0 items-center gap-1 max-sm:hidden"
+        className="hidden shrink-0 items-center gap-1 @min-[29rem]/theme:flex"
       >
         {preview.colors.map((color, index) => (
           <span
             key={PALETTE_SLOTS[index]}
-            className="size-6 shadow-[inset_0_0_0_1px_rgb(255_255_255/0.16)]"
+            className="size-4 shadow-[inset_0_0_0_1px_rgb(255_255_255/0.16)]"
             style={{
               backgroundColor: color,
               borderRadius: SWATCH_RADIUS[preview.radius],

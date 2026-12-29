@@ -6,7 +6,6 @@ import { LootOverviewCards } from "@/components/common/loot-stats/loot-overview-
 import { LootTopContributors } from "./components/loot-top-contributors";
 import { LootTopItems } from "./components/loot-top-items";
 import { LootStatsBreakdown } from "@/components/common/loot-stats/loot-stats-breakdown";
-import { StatsSectionColumns } from "@/components/common/stats-section-columns";
 import { FilterBar } from "@/components/common/filter-bar";
 import { StatsFiltersSkeleton } from "./components/stats-filters-skeleton";
 
@@ -16,16 +15,17 @@ export const LootStatsPageSkeleton = () => {
 
   return (
     <div aria-busy="true">
-      <FilterBar ariaLabel={t("kills.filters.title")}>
+      <FilterBar
+        toolbarMeta={<StatsComputedAt isLoading />}
+        ariaLabel={t("kills.filters.title")}
+      >
         {usesFilterBar && <StatsFiltersSkeleton count={2} />}
       </FilterBar>
-      <StatsComputedAt isLoading />
       <LootOverviewCards isLoading />
-      <LootStatsBreakdown isLoading />
-      <StatsSectionColumns fill className="xl:grid-cols-2">
+      <LootStatsBreakdown isLoading>
         <LootTopContributors isLoading />
         <LootTopItems isLoading />
-      </StatsSectionColumns>
+      </LootStatsBreakdown>
     </div>
   );
 };

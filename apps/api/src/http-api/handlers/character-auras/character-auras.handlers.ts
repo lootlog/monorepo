@@ -4,7 +4,12 @@ import {
   CharacterAurasData,
 } from "#src/character-auras/character-auras-data";
 import { statusCodeResponse } from "#src/shared/http/handler-response";
-
+import type {
+  CharacterAuraQuery,
+  CharacterAurasResponse,
+  OwnCharacterAuraResponse,
+} from "#src/contracts/character-auras/schemas";
+import { PERSONAL_AURA_CATALOG_V2 } from "@lootlog/schema/character-aura";
 import { Context, Effect } from "effect";
 import { GameVersion } from "@lootlog/schema/game-version";
 import { HttpApiBuilder } from "effect/http-api";
@@ -30,14 +35,39 @@ const withUser = <A, E>(
     return yield* operation(data, userId);
   });
 
-export const getCharacterAuras = Effect.flatMap(
-  CharacterAurasData,
-  (data) => data.getAuras,
-);
+const addedAuras: ReadonlySet<string> = new Set(PERSONAL_AURA_CATALOG_V2);
 
-export const getOwnCharacterAura = withUser((data, userId) =>
-  data.getOwnAura(userId),
-);
+const forCatalog =
+  ({ auraCatalog }: CharacterAuraQuery) =>
+  <A extends CharacterAurasResponse | OwnCharacterAuraResponse>(
+    response: A,
+  ): A => {
+    if (auraCatalog === "2") return response;
+
+    const auras = response.auras.filter(
+      ({ auraId }) => !addedAuras.has(auraId),
+    );
+
+    return "personalAuraIds" in response
+      ? {
+          ...response,
+          auras,
+          personalAuraIds: response.personalAuraIds.filter(
+            (id) => !addedAuras.has(id),
+          ),
+        }
+      : { ...response, auras };
+  };
+
+export const getCharacterAuras = (query: CharacterAuraQuery) =>
+  Effect.flatMap(CharacterAurasData, (data) => data.getAuras).pipe(
+    Effect.map(forCatalog(query)),
+  );
+
+export const getOwnCharacterAura = (query: CharacterAuraQuery) =>
+  withUser((data, userId) => data.getOwnAura(userId)).pipe(
+    Effect.map(forCatalog(query)),
+  );
 
 const toHttpResponse = <A, R>(
   effect: Effect.Effect<A, CharacterAurasFailure, R>,
@@ -52,9 +82,13 @@ export const CharacterAurasHandlers = HttpApiBuilder.group(
   "character-auras",
   (handlers) =>
     handlers
-      .handle("getAuras", () => toHttpResponse(getCharacterAuras))
-      .handle("getOwnAura", () => toHttpResponse(getOwnCharacterAura))
-      .handle("updateOwnAura", ({ payload }) =>
+      .handle("getAuras", ({ query }) =>
+        toHttpResponse(getCharacterAuras(query)),
+      )
+      .handle("getOwnAura", ({ query }) =>
+        toHttpResponse(getOwnCharacterAura(query)),
+      )
+      .handle("updateOwnAura", ({ payload, query }) =>
         toHttpResponse(
           withUser((data, userId) =>
             data.updateOwnAura(
@@ -66,7 +100,7 @@ export const CharacterAurasHandlers = HttpApiBuilder.group(
               },
               payload.auraId,
             ),
-          ),
+          ).pipe(Effect.map(forCatalog(query))),
         ),
       ),
 );

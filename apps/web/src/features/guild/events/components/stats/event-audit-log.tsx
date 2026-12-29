@@ -1,3 +1,5 @@
+import { EmptyState } from "@lootlog/ui/components/empty-state";
+import { History } from "lucide-react";
 import { useListEventAudit } from "@lootlog/client/main";
 import { useTranslation } from "react-i18next";
 import { Button } from "@lootlog/ui/components/button";
@@ -53,7 +55,12 @@ export function EventAuditLog({ params }: EventAuditProps) {
           ))}
         </ol>
       ) : (
-        <p className="p-3 text-muted-foreground">{t("events.audit.empty")}</p>
+        <EmptyState
+          compact
+          scene="history"
+          icon={History}
+          title={t("events.audit.empty")}
+        />
       )}
     </div>
   );

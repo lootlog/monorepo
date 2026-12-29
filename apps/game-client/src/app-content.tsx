@@ -6,14 +6,12 @@ import { useDeferredValue } from "react";
 import { CatchingWhitelistWarning } from "@/features/catching-whitelist-warning/catching-whitelist-warning";
 import { Chat } from "@/features/chat/chat";
 import { CommandWindow } from "@/features/command/command";
-import { GlobalChat } from "@/features/global-chat/global-chat";
 import { HeroRuns } from "@/features/hero-runs/hero-runs";
 import { HeroSightings } from "@/features/hero-sightings/hero-sightings";
 import { Events } from "@/features/events/events";
 import { Bingo } from "@/features/bingo/bingo";
 import { LootSplitWindow } from "@/features/loot-split/loot-split-window";
 import { useLootSplitSync } from "@/features/loot-split/use-loot-split-sync";
-import { useGlobalChatSync } from "@/features/global-chat/hooks/use-global-chat-sync";
 import { useOrganizationAnnouncementChatLine } from "@/features/organization-announcements/use-organization-announcement-chat-line";
 import { CreatePartyGathering } from "@/features/party-finder/create-party-gathering";
 import { BattlePingMarkers } from "@/features/pings/battle-ping-markers";
@@ -81,7 +79,6 @@ export const AppContent = () => {
   usePartyReadyRoomSync();
   usePartyReadyRoomExpiry();
   usePartyReadyRoomObserver();
-  useGlobalChatSync();
   useOrganizationAnnouncementChatLine();
 
   const gameInitialized = useGlobalStore((state) =>
@@ -97,7 +94,6 @@ export const AppContent = () => {
       <Timers />
       <Settings />
       <Chat />
-      <GlobalChat />
       <CommandWindow />
       <OnlinePlayers />
       <NpcDetector />

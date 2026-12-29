@@ -1,3 +1,4 @@
+import type { BattleTagActions } from "../../components/battle-tags";
 import { CardListSkeleton } from "@lootlog/ui/components/card-list-skeleton";
 import { BattlePanelBattleCard } from "@/features/user/battle-panel/components/battle-panel-battle-card";
 import { BattlePanelBattleCardSkeleton } from "@/features/user/battle-panel/components/battle-panel-battle-card-skeleton";
@@ -6,6 +7,7 @@ import { cn } from "cn";
 import type { ComponentProps, ReactNode } from "react";
 
 type BattlesCardListProps = {
+  tagActions: BattleTagActions;
   battles: BattleListItem[];
   isLoading: boolean;
   isRefreshing: boolean;
@@ -18,6 +20,7 @@ type BattlesCardListProps = {
 };
 
 export const BattlesCardList = ({
+  tagActions,
   battles,
   isLoading,
   isRefreshing,
@@ -40,6 +43,7 @@ export const BattlesCardList = ({
       ) : (
         battles.map((battle) => (
           <BattlePanelBattleCard
+            tagActions={tagActions}
             key={battle.id}
             actions={renderBattleActions(battle)}
             battle={battle}

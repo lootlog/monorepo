@@ -30,7 +30,7 @@ import { ThemeEditorForm } from "./theme-editor-form";
 export const ThemeEditorPage = () => {
   const { t } = useTranslation();
   const navigate = useNavigate();
-  const { selection, setTheme } = useTheme();
+  const { interactiveTheme, selection, setTheme } = useTheme();
   const { data: userThemes, isError, isFetching, refetch } = useUserThemes();
 
   const { themeId } = useParams({
@@ -40,7 +40,7 @@ export const ThemeEditorPage = () => {
   const theme = userThemes?.find(({ id }) => id === themeId) ?? null;
 
   const preference = toCustomThemePreference(themeId);
-  const isActive = selection === preference;
+  const isActive = !interactiveTheme?.active && selection === preference;
 
   if (userThemes && !theme) {
     return (

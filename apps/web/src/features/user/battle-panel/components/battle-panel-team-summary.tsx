@@ -1,5 +1,4 @@
-import { BattleListWarriorName } from "@/components/battle/battle-list-warrior-name";
-import { formatLevel } from "@lootlog/domain/profession";
+import { BattlePanelPvpWarriorSummary } from "./battle-panel-pvp-warrior-summary";
 import { PlayerTile } from "@/components/tiles/player-tile";
 import { PlayerTooltipContent } from "@/components/tiles/player-tooltip-content";
 import type { BattleListWarrior } from "@/lib/api/battlelog-types";
@@ -23,17 +22,12 @@ type BattlePanelTeamSummaryProps = {
 const getVisibleWarriorCount = (teamSize: number, maxVisible: number) =>
   teamSize > maxVisible ? maxVisible - 1 : teamSize;
 
-const renderSprite = (
-  warrior: BattleListWarrior,
-  isUserWarrior: boolean,
-  isInGroup: boolean,
-) => (
+const renderSprite = (warrior: BattleListWarrior, isUserWarrior: boolean) => (
   <div
     key={warrior.originalId}
     className={cn(
-      "relative h-9 w-6 shrink-0 rounded-sm",
+      "relative z-1 h-9 w-6 shrink-0 rounded-sm",
       isUserWarrior && BATTLE_SURFACE_COLORS.team.userWarrior,
-      isInGroup && "z-1",
     )}
   >
     <PlayerTile player={warrior} size="compact" />
@@ -54,20 +48,12 @@ export const BattlePanelTeamSummary = ({
 
   if (team.length === 1 && soloWarrior) {
     return (
-      <div className={cn("flex min-w-0 items-center gap-2", className)}>
-        {renderSprite(soloWarrior, false, false)}
-        <div className="flex min-w-0 flex-col gap-0.5 leading-tight">
-          <BattleListWarriorName
-            className="truncate text-sm font-medium"
-            name={soloWarrior.name}
-            warrior={soloWarrior}
-            opponent={opponent}
-          />
-          <span className="truncate text-xs tabular-nums text-muted-foreground">
-            {formatLevel(soloWarrior.lvl, soloWarrior.prof)}
-          </span>
-        </div>
-      </div>
+      <BattlePanelPvpWarriorSummary
+        warrior={soloWarrior}
+        opposingWarrior={opponent}
+        className={className}
+        sprite={renderSprite(soloWarrior, false)}
+      />
     );
   }
 
@@ -81,10 +67,12 @@ export const BattlePanelTeamSummary = ({
   const hiddenWarriors = orderedTeam.slice(visibleCount);
 
   return (
-    <div className={cn("flex min-w-0 items-center gap-1", className)}>
+    <div
+      className={cn("flex min-w-0 flex-wrap items-center gap-0.5", className)}
+    >
       <span className="sr-only">{formatBattleTeamNames(orderedTeam)}</span>
       {visibleWarriors.map((warrior) =>
-        renderSprite(warrior, isUserWarrior(warrior), true),
+        renderSprite(warrior, isUserWarrior(warrior)),
       )}
       {hiddenWarriors.length > 0 && (
         <Tooltip>

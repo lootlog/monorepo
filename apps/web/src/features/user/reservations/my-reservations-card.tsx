@@ -2,14 +2,14 @@ import { MyReservationsCardSkeleton } from "@/features/user/reservations/my-rese
 import { ChevronLink } from "@lootlog/ui/components/chevron-link";
 import { useState } from "react";
 import { Link } from "@tanstack/react-router";
-import { CalendarX2 } from "lucide-react";
+
 import { useTranslation } from "react-i18next";
 import {
   useListMyReservations,
   type MyReservationsResponseDtoItemsItem,
 } from "@lootlog/client/main";
 
-import { EmptyState } from "@lootlog/ui/components/empty-state";
+import { InlineEmptyState } from "@/components/common/inline-empty-state";
 import { BandSection } from "@lootlog/ui/components/band-section";
 import { ROUTES } from "@/config/routes";
 import { StatisticsQueryState } from "@/components/common/statistics-query-state";
@@ -73,12 +73,9 @@ export function MyReservationsCard() {
             ))}
           </ul>
         ) : (
-          <EmptyState
-            icon={CalendarX2}
-            title={t("reservations.my.emptyUpcoming")}
-            compact
-            className="flex-1"
-          />
+          <InlineEmptyState>
+            {t("reservations.my.emptyUpcoming")}
+          </InlineEmptyState>
         )}
       </StatisticsQueryState>
       <EditMyReservationDialog

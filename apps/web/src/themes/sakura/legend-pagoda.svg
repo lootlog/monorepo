@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 280 126">
+  <defs>
+    <radialGradient id="sun"><stop stop-color="#ffbb65"/><stop offset="1" stop-color="#f56176" stop-opacity="0"/></radialGradient>
+    <g id="roof">
+      <path fill="#44203b" d="M-19 0H19V18H-19Z"/>
+      <path fill="#ffa85b" d="M-15 2H15V9H-15Z"/>
+      <path stroke="#7b353d" stroke-width="2" d="M-10 2V9M-5 2V9M0 2V9M5 2V9M10 2V9"/>
+      <path fill="#311a32" stroke="#fd966b" d="M-34-4Q-22 0 0-14Q22 0 34-4Q26 4 0 1Q-26 4-34-4Z"/>
+    </g>
+  </defs>
+  <circle cx="182" cy="61" r="61" fill="url(#sun)"/><circle cx="182" cy="61" r="32" fill="#ffb074"/>
+  <path fill="#bc6373" d="M0 126 78 87 90 91 134 59 169 78 213 57 280 46V126Z"/>
+  <path fill="#713f67" d="M48 126 123 88 171 96 233 64 280 69V126Z"/>
+  <path stroke="#ec9264" stroke-width="2" d="M205 40V10"/>
+  <use href="#roof" transform="translate(205 38) scale(.63)"/><use href="#roof" transform="translate(205 51) scale(.8)"/>
+  <use href="#roof" transform="translate(205 66)"/><use href="#roof" transform="translate(205 84) scale(1.2)"/>
+  <path fill="#301c36" d="M64 126 117 113 158 99 180 100 186 94 231 94 280 69V126Z"/>
+  <path fill="#ffd9bc" d="m109 49 29-3 32 3zm39 8 24-2 17 2zm-51 26 44-5 21 3z"/>
+</svg>

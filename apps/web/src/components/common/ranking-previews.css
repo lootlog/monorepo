@@ -1,0 +1,99 @@
+.ranking-previews {
+  --podium-height: calc(3 * (3rem + 1px));
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+
+  ol {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    grid-auto-rows: 1fr;
+    min-height: var(--podium-height);
+    > li:only-child {
+      [data-slot="rank-value"] {
+        font-size: 1.25rem;
+        line-height: 1.75rem;
+      }
+    }
+    > li > div {
+      height: 100%;
+    }
+  }
+
+  [data-ranking-toggle] {
+    scroll-margin-block: calc(
+        var(--page-sticky-top) + var(--filter-bar-height, 0px) + 1rem
+      )
+      min(35vh, 16rem);
+  }
+
+  [data-empty-compact] {
+    min-height: var(--podium-height);
+    padding-block: 0.75rem;
+  }
+
+  @media (width >= 80rem) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    &:not(:has([data-ranking-toggle][aria-expanded="true"]))
+      > section
+      + section {
+      border-inline-start: 1px solid var(--separator);
+    }
+    &.loot-rankings {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+    &:has([data-ranking-toggle][aria-expanded="true"]) {
+      grid-template-columns: minmax(0, 1fr);
+      ol:has(> li:nth-child(2)) {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        min-height: 0;
+      }
+      ol:not(:has(> li:nth-child(3):last-child)) > li:nth-child(even),
+      ol:has(> li:nth-child(3):last-child) > li + li {
+        border-inline-start: 1px solid var(--separator);
+      }
+      ol:has(> li:nth-child(3):last-child) {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+    }
+  }
+}
+
+.kill-rankings > section:nth-child(2) li:only-child {
+  [data-slot="rank-content"] {
+    flex-direction: column;
+    justify-content: center;
+    gap: 0.25rem;
+    text-align: center;
+  }
+  [data-slot="rank-title"] {
+    flex: none;
+    max-width: 100%;
+  }
+}
+
+.loot-rankings {
+  ol {
+    grid-auto-rows: auto;
+    min-height: 0;
+  }
+  [data-slot="rank-title"] > span {
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+  @media (width >= 80rem) {
+    &:not(:has([data-ranking-toggle][aria-expanded="true"])) {
+      > section {
+        display: grid;
+        grid-row: span 4;
+        grid-template-rows: subgrid;
+        min-width: 0;
+      }
+      > section > :nth-child(2) {
+        grid-row: 2 / -1;
+      }
+      ol:has(> li:nth-child(3):last-child) {
+        grid-template-rows: subgrid;
+      }
+    }
+  }
+}

@@ -1,4 +1,5 @@
-import { useNavigate, useParams } from "@tanstack/react-router";
+import { rankMembers } from "./utils/filter-ranked-members";
+import { useParams } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
 import { getOffsetPagination } from "./utils/offset-pagination";
 
@@ -17,9 +18,9 @@ export const useStatsRankingModel = () => {
     from: "/_authenticated/$guildId/stats/ranking",
   });
 
-  const navigate = useNavigate();
-
   const {
+    rankingSort,
+    setRankingSort,
     settings,
     searchDraft,
     hasActiveFilters,
@@ -32,34 +33,16 @@ export const useStatsRankingModel = () => {
     resetFilters,
   } = useStatsSettings();
 
-  const searchQuery = settings.search;
-
   const killStatsParams = buildGuildKillStatsParams(settings);
 
-  const { data, isLoading } = useGetGuildKillStats(
-    { guildId },
-    killStatsParams,
-    {
-      query: {
-        enabled: Boolean(guildId),
-      },
+  const query = useGetGuildKillStats({ guildId }, killStatsParams, {
+    query: {
+      enabled: Boolean(guildId),
+      placeholderData: undefined,
     },
-  );
+  });
 
-  const memberRanking = data?.memberRanking ?? [];
-
-  const filteredRanking = searchQuery
-    ? memberRanking.filter((member) =>
-        member.member.name.toLowerCase().includes(searchQuery.toLowerCase()),
-      )
-    : memberRanking;
-
-  const total = filteredRanking.length;
-
-  const { cursor, hasNext, hasPrev, handleNextPage, handlePreviousPage } =
-    getOffsetPagination(pageIndex, total, ITEMS_PER_PAGE, setPageIndex);
-
-  const paginatedData = filteredRanking.slice(cursor, cursor + ITEMS_PER_PAGE);
+  const memberRanking = query.data?.memberRanking ?? [];
 
   const activeNpcTypes = NPC_TYPES_STRONGEST_FIRST.filter((type) =>
     memberRanking.some(
@@ -67,15 +50,18 @@ export const useStatsRankingModel = () => {
     ),
   );
 
-  const handleRowClick = (memberId: number) => {
-    navigate({
-      to: "/$guildId/stats/members/$memberId",
-      params: {
-        guildId,
-        memberId: memberId.toString(),
-      },
-    });
-  };
+  const field =
+    activeNpcTypes.find((type) => type === rankingSort.field) ?? "total";
+
+  const sort = { field, asc: rankingSort.asc } as const;
+  const filteredRanking = rankMembers(memberRanking, settings.search, sort);
+
+  const total = filteredRanking.length;
+
+  const { cursor, hasNext, hasPrev, handleNextPage, handlePreviousPage } =
+    getOffsetPagination(pageIndex, total, ITEMS_PER_PAGE, setPageIndex);
+
+  const paginatedData = filteredRanking.slice(cursor, cursor + ITEMS_PER_PAGE);
 
   return {
     t,
@@ -86,12 +72,13 @@ export const useStatsRankingModel = () => {
     handleMinLvlChange: setMinLvl,
     handleMaxLvlChange: setMaxLvl,
     handlePeriodChange: setPeriod,
-    isLoading,
+    query,
     paginatedData,
     hasActiveFilters,
     cursor,
-    handleRowClick,
     activeNpcTypes,
+    sort,
+    setRankingSort,
     guildId,
     total,
     hasPrev,

@@ -21,26 +21,6 @@ import { BellOff } from "lucide-react";
 import { NotificationTargetDialog } from "./components/notification-target-dialog";
 import { useNotificationRuleForm } from "./hooks/use-notification-rule-form";
 
-const getRuleWhenDescriptionKey = (trigger: {
-  isScheduledMessage: boolean;
-  isHeroSighting: boolean;
-  isLootDraw: boolean;
-}) => {
-  if (trigger.isScheduledMessage) {
-    return "settings.notifications.ruleDialog.whenScheduledMessage";
-  }
-
-  if (trigger.isHeroSighting) {
-    return "settings.notifications.ruleDialog.whenHeroSighting";
-  }
-
-  if (trigger.isLootDraw) {
-    return "settings.notifications.ruleDialog.whenLootDraw";
-  }
-
-  return "settings.notifications.ruleDialog.whenTimer";
-};
-
 const getRuleSaveBarLabels = (isCreateMode: boolean, t: TFunction) =>
   isCreateMode
     ? {
@@ -66,7 +46,6 @@ export const NotificationRuleFormPage = () => {
     isSubmitting,
     isScheduledMessage,
     isHeroSighting,
-    isLootDraw,
     isGuildLoot,
     isTimerRule,
     maxNpcCount,
@@ -143,11 +122,7 @@ export const NotificationRuleFormPage = () => {
               id="rule-form-when"
               title={t("settings.notifications.ruleDialog.sections.when")}
               description={t(
-                getRuleWhenDescriptionKey({
-                  isScheduledMessage,
-                  isHeroSighting,
-                  isLootDraw,
-                }),
+                `settings.notifications.ruleDialog.triggerOptions.${watchedTriggerType}`,
               )}
             >
               <NotificationNpcFields

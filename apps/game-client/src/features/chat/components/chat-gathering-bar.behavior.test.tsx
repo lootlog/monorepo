@@ -9,7 +9,6 @@ import {
 import userEvent from "@testing-library/user-event";
 import {
   getGetGuildPermissionsQueryKey,
-  getGetGuildMembersSummaryQueryKey,
   getGetCurrentMemberQueryKey,
   getGetCurrentUserAccessibleGuildsQueryKey,
   getGetUserPreferencesQueryKey,
@@ -71,7 +70,10 @@ const accountOrganizerRoom = {
   },
 };
 
-const setup = async (rooms: PartyGatheringSummary[] = []) => {
+const setup = async (
+  rooms: PartyGatheringSummary[] = [],
+  members: { id: number; userId: string; name: string }[] = [],
+) => {
   const harness = createRealtimeTest();
   seedReadyRoomCache(harness.queryClient, []);
   useHiddenPartyGatheringsStore.setState({ hiddenByScope: {} });
@@ -110,7 +112,7 @@ const setup = async (rooms: PartyGatheringSummary[] = []) => {
         );
 
         if (url.pathname === "/guilds/guild-1/members/summary")
-          return Response.json([]);
+          return Response.json(members);
 
         if (url.pathname === "/messaging/party-gathering/active")
           return discovery();
@@ -1131,16 +1133,12 @@ it("updates the observed party count for an observer without refetching", async 
     },
   });
 
-  const harness = await setup([gathering]);
-  const requests = harness.discovery.mock.calls.length;
-  act(() =>
-    harness.queryClient.setQueryData(
-      getGetGuildMembersSummaryQueryKey({
-        guildId: "guild-1",
-      }),
-      [{ id: 1, userId: "organizer", name: "Organizer member" }],
-    ),
+  const harness = await setup(
+    [gathering],
+    [{ id: 1, userId: "organizer", name: "Organizer member" }],
   );
+
+  const requests = harness.discovery.mock.calls.length;
   expect(await screen.findByText("Organizer member")).toBeVisible();
   expect(screen.getByLabelText("W grupie: 1/10")).toBeVisible();
 

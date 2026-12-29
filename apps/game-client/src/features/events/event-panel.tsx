@@ -1,6 +1,14 @@
+import { splitEventWindow } from "./split-event-window";
 import { EventTabs } from "./event-tabs";
 import { useState, type ReactNode } from "react";
-import { Bell, BellRing, Minus, Settings2, Maximize2 } from "lucide-react";
+import {
+  Bell,
+  BellRing,
+  Columns2,
+  Minus,
+  Settings2,
+  Maximize2,
+} from "lucide-react";
 import { DraggableWindow } from "@/components/draggable-window/draggable-window";
 import { IconButton } from "@/components/ui/icon-button";
 import { Button } from "@/components/ui/button";
@@ -64,18 +72,26 @@ export function EventPanel({
     setSheet(null);
   };
 
+  const multipleEvents = available.some(
+    (item) => item.eventId !== target?.eventId,
+  );
+
+  const next =
+    available.find(
+      (item) => item !== target && item.eventId === target?.eventId,
+    ) ?? available.find((item) => item !== target);
+
   const choice = available.map((item) => ({
     id: item.id,
-    name: item.eventName + " · " + item.name,
+    name: multipleEvents ? item.eventName + " · " + item.name : item.name,
   }));
 
-  const settings =
-    sheet === "settings" ? (
+  function settings() {
+    return sheet === "settings" ? (
       <>
         <strong className="ll:block">
           {t("locationContext", { guild: guildName, world: target?.world })}
         </strong>
-        {guildPicker}
         {choice.length > 1 && (
           <EventSelect
             label={t("target")}
@@ -83,6 +99,19 @@ export function EventPanel({
             value={target?.id ?? ""}
             onChange={select}
           />
+        )}
+        {target && next && !other && !mobile && (
+          <Button
+            variant="outline"
+            size="xs"
+            onClick={(e) => {
+              splitEventWindow(target, next, e.currentTarget);
+              setSheet(null);
+            }}
+          >
+            <Columns2 />
+            {t("split")}
+          </Button>
         )}
         <EventDisplayOptions />
         <p className="ll:text-muted-foreground">{t("guardHint")}</p>
@@ -94,6 +123,7 @@ export function EventPanel({
         targets={targets}
       />
     ) : null;
+  }
 
   function actions() {
     return (
@@ -153,6 +183,7 @@ export function EventPanel({
           }
         }}
       >
+        {guildPicker}
         {!connected && (
           <div
             role="status"
@@ -175,8 +206,7 @@ export function EventPanel({
               <EventTabs
                 target={target}
                 other={other}
-                mobile={mobile}
-                available={available}
+                multipleEvents={multipleEvents}
                 choice={choice}
                 onMerge={onMerge}
                 guildName={guildName}
@@ -189,13 +219,12 @@ export function EventPanel({
               shared={shared}
               connected={connected}
               guildName={guildName}
-              options={settings}
+              options={settings()}
               showManagement={sheet === "settings"}
             />
           </>
         ) : (
           <div className="ll:flex ll:min-h-0 ll:flex-1 ll:flex-col ll:gap-1 ll:p-1 ll:overflow-y-auto">
-            {guildPicker}
             {children}
           </div>
         )}

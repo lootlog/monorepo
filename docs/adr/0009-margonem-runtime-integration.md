@@ -117,7 +117,7 @@ the client ships to without polyfills.
 ### Extension bridge, public API, and retries
 
 - **`decodeExtensionRequest`** (`apps/game-client/src/extension/protocol.ts`): Page requests into the extension use `onExcessProperty: "error"`, because they cross a trust boundary; unknown keys and over-limit header names are rejected.
-- **`createBackgroundConnection`** (`apps/game-client/src/extension/background-connection.ts`): Pages may subscribe only to `global.chat` and `global.chat.world`, so they can never subscribe to an Organization topic, and the reconnect handler is a no-op because rejoining needs a fresh session proof, never a replayed one.
+- **`createBackgroundConnection`** (`apps/game-client/src/extension/background-connection.ts`): Pages cannot issue generic topic subscriptions. Rejoining requires a fresh session proof, so the reconnect handler never replays one.
 - **`createPageTransport`** (`apps/game-client/src/extension/page-transport.ts`): Requests to `public-api.margonem.pl` and `.com` bypass the background so they keep Margonem's cookies, and `connectionRequested` clears on `disconnected` so the next `connect()` reaches a background left disconnected by a refused join.
 - **`toPublicOnlinePlayer`** (`apps/game-client/src/features/public-api/mappers.ts`): Add-ons get presence without account, session, or User identifiers, ordered by name rather than grouped by User. `Timers` in `apps/game-client/src/features/timers/timers.tsx` keeps its query observed while closed, so the public API stays current.
 - **`latestAttemptStartMs`** (`apps/game-client/src/api/retry-policy.ts`): Automatic timer submissions start no attempt after 20 s, because the API deduplicates them for only 30 s.

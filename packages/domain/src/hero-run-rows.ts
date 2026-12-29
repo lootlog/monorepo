@@ -46,6 +46,12 @@ const isSameHero = (left: HeroScope, right: HeroScope) =>
   left.world === right.world &&
   left.hero.key === right.hero.key;
 
+export const findHeroRunTimer = <Timer extends RowTimer>(
+  timers: readonly Timer[],
+  scope: Parameters<typeof isSightedHeroTimer>[1],
+) =>
+  timers.find((timer) => !timer.deletedAt && isSightedHeroTimer(timer, scope));
+
 export const projectHeroRunRows = <
   Scope extends HeroScope,
   Run extends RowRun,
@@ -62,10 +68,7 @@ export const projectHeroRunRows = <
 
   return heroes
     .map((scope): HeroRunRow<Scope, Run, Timer> => {
-      const timer = timers.find(
-        (candidate) =>
-          !candidate.deletedAt && isSightedHeroTimer(candidate, scope),
-      );
+      const timer = findHeroRunTimer(timers, scope);
 
       const state = getHeroRunState(
         runs.find((run) => isSameHero(run, scope)),

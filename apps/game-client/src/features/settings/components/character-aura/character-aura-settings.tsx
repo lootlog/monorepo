@@ -1,10 +1,7 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { getFixedT } from "@/i18n/translation";
-import {
-  updateOwnAura,
-  getGetAurasQueryKey,
-  getGetOwnAuraQueryKey,
-} from "@lootlog/client/main";
+import { updateOwnAura } from "@lootlog/client/main";
+import { AURA_CATALOG, queryKeys } from "@/lib/query-keys";
 import {
   CHARACTER_AURA_IDS,
   isAdminCharacterAuraId,
@@ -15,14 +12,9 @@ import type { SettingsChoiceOption } from "@/features/settings/components/shared
 import { SettingsChoiceCards } from "@/features/settings/components/shared/settings-choice-cards";
 import { SettingsSection } from "@/features/settings/components/shared/settings-section";
 import { SettingsTabLayout } from "@/features/settings/components/shared/settings-tab-layout";
-import {
-  type HeroAuraCharacter,
-  ownAuraOf,
-} from "@/features/character-auras/character-aura-targets";
-import { GameVersion } from "@lootlog/schema/game-version";
+import type { HeroAuraCharacter } from "@/features/character-auras/character-aura-targets";
 import { useOwnCharacterAura } from "@/features/character-auras/hooks/use-own-character-aura";
 import { reportSettingsSave } from "@/lib/settings-persistence/settings-save-status.store";
-import { useGameStore } from "@/store/game.store";
 
 const t = getFixedT();
 
@@ -32,19 +24,10 @@ type AuraChoice = CharacterAuraId | typeof NO_AURA;
 
 export const CharacterAuraSettings = () => {
   const queryClient = useQueryClient();
-  const { data: own } = useOwnCharacterAura({ refetchOnMount: "always" });
-  const accountId = useGameStore((state) => state.game?.hero.accountId);
-  const characterId = useGameStore((state) => state.game?.hero.characterId);
 
-  const gameVersion =
-    useGameStore((state) => state.game?.gameVersion) ?? GameVersion.PL;
-
-  const hero =
-    accountId && characterId
-      ? { accountId, characterId, gameVersion }
-      : undefined;
-
-  const heroAura = ownAuraOf(own, hero);
+  const { own, hero, heroAura } = useOwnCharacterAura({
+    refetchOnMount: "always",
+  });
 
   const mutation = useMutation({
     mutationFn: ({
@@ -54,19 +37,22 @@ export const CharacterAuraSettings = () => {
       character: HeroAuraCharacter;
       auraId: CharacterAuraId | null;
     }) =>
-      updateOwnAura({
-        gameVersion: character.gameVersion,
-        gameAccountId: character.accountId,
-        characterId: character.characterId,
-        auraId,
-      }),
+      updateOwnAura(
+        {
+          gameVersion: character.gameVersion,
+          gameAccountId: character.accountId,
+          characterId: character.characterId,
+          auraId,
+        },
+        AURA_CATALOG,
+      ),
     onMutate: () => reportSettingsSave.saving(),
     onSuccess: (updated) => {
-      queryClient.setQueryData(getGetOwnAuraQueryKey(), updated);
+      queryClient.setQueryData(queryKeys.ownAura(), updated);
       reportSettingsSave.saved();
 
       return queryClient.invalidateQueries({
-        queryKey: getGetAurasQueryKey(),
+        queryKey: queryKeys.auras(),
       });
     },
     onError: (_error, variables) =>
@@ -84,16 +70,15 @@ export const CharacterAuraSettings = () => {
 
   const options: SettingsChoiceOption<AuraChoice>[] = [
     { value: NO_AURA, title: t("settings.characterAura.none") },
-    ...CHARACTER_AURA_IDS.filter(
-      (id) =>
-        !(isAdminCharacterAuraId(id) || isPersonalCharacterAuraId(id)) ||
-        mayChoose(id) ||
-        heroAura === id,
-    ).map((id) => ({
-      value: id,
-      title: t(`settings.characterAura.auras.${id}`),
-      disabled: !mayChoose(id),
-    })),
+    ...CHARACTER_AURA_IDS.flatMap((id) => {
+      const disabled = !mayChoose(id);
+
+      if (disabled && heroAura !== id) return [];
+
+      return [
+        { value: id, title: t(`settings.characterAura.auras.${id}`), disabled },
+      ];
+    }),
   ];
 
   const value: AuraChoice | null = own

@@ -1,54 +1,70 @@
 {
-  "title": "Bieganie za herosami",
-  "filtersLabel": "Filtry biegów",
-  "runners": "Biegnący",
+  "title": "Poszukiwania herosów",
+  "catalogError": "Nie udało się wczytać koordów herosa.",
+  "searchPlaceholder": "Szukaj herosa…",
+  "filtersLabel": "Filtry poszukiwań",
+  "runners": "Uczestnicy poszukiwań",
   "views": {
-    "label": "Widok biegów",
+    "label": "Widok poszukiwań",
     "now": "Teraz",
+    "spots": "Respy",
     "history": "Historia",
     "ranking": "Ranking"
   },
+  "spots": {
+    "title": "Ostatnie wizyty",
+    "refresh": "Odśwież wizyty",
+    "empty": "Brak wizyt",
+    "description": "Dodatek zapisuje, kto ostatnio widział miejsce respu, nawet jeśli nie dołączył do poszukiwań.",
+    "loadError": "Nie udało się wczytać wizyt w miejscach respu.",
+    "more": "Pozostałe koordy ({{count}})"
+  },
   "groups": {
-    "running": "Biegną teraz",
-    "recent": "Niedawno sprawdzone",
-    "waiting": "Można biec"
+    "running": "Trwające poszukiwania",
+    "paused": "Do wznowienia",
+    "recent": "Ostatnie wyniki",
+    "waiting": "Do sprawdzenia"
   },
   "status": {
-    "none": "Nikt jeszcze nie biegł",
+    "none": "Nikt nie szuka",
     "running": "W trakcie",
-    "empty": "Pusto",
-    "interrupted": "Przerwane",
-    "found": "Znaleziony",
+    "empty": "Nie znaleziono",
+    "interrupted": "Przerwano",
+    "found": "Znaleziono",
     "killed": "Zbity",
-    "stale": "Dawno nikt nie biegł"
+    "stale": "Ostatnie poszukiwania"
   },
-  "progress": "{{checked}}/{{total}} map",
-  "left": "Zostały: {{maps}}",
+  "progress": "Mapy {{checked}}/{{total}}",
+  "checked": "Sprawdzone ({{count}})",
+  "unknownVisitor": "Nieznany gracz",
+  "left": "Do sprawdzenia ({{count}})",
   "sighted": "Wykrywacz: {{map}}",
-  "unscored": "Bez punktu",
-  "unscoredDescription": "Kółko zaraz po innym pustym kółku nie daje punktu.",
-  "historyLabel": "Biegi, od najnowszego",
-  "loadError": "Nie udało się wczytać biegów.",
-  "empty": "Nikt teraz nie biega",
-  "emptyHistory": "Brak zakończonych biegów",
-  "emptyDescription": "Bieg zaczyna się w grze, w okienku „Bieganie”. Dodatek sam liczy sprawdzone mapy, a wynik pojawia się tutaj.",
+  "unscored": "Bez punktów",
+  "unscoredDescription": "Te poszukiwania zaczęły się mniej niż 10 minut po sprawdzeniu wszystkich map bez znalezienia tego herosa.",
+  "historyLabel": "Historia poszukiwań od najnowszych",
+  "loadError": "Nie udało się wczytać poszukiwań.",
+  "empty": "Brak poszukiwań",
+  "emptyHistory": "Brak zakończonych poszukiwań",
+  "emptyDescription": "W grze otwórz „Poszukiwania”, wybierz herosa i kliknij „Szukam”. Możesz też zacząć bez klikania, sprawdzając wszystkie jego respy na dwóch różnych mapach w ciągu 5 minut.",
   "ranking": {
     "title": "Ranking tygodnia",
-    "description": "Punkt za pełne kółko i punkt za znalezienie herosa. Ranking zeruje się w poniedziałek.",
+    "rules": "Zasady punktacji",
+    "description": "Za znalezienie herosa dostajesz 1 punkt. Jeśli sprawdzicie wszystkie mapy bez znalezienia herosa, każdy, kto sprawdził choć jedną mapę, dostaje 1 punkt za pełną trasę. Żeby kolejna pełna trasa się liczyła, odczekajcie 10 minut przed ponownym szukaniem tego samego herosa. Punkty liczą się od poniedziałku.",
     "weekLabel": "Tydzień",
     "week": {
       "CURRENT": "Ten tydzień",
-      "PREVIOUS": "Poprzedni"
+      "PREVIOUS": "Poprzedni tydzień"
     },
     "loadError": "Nie udało się wczytać rankingu.",
+    "emptyPrevious": "W poprzednim tygodniu nikt nie zdobył punktu",
     "empty": "W tym tygodniu nikt nie zdobył punktu",
-    "laps_one": "{{count}} kółko",
-    "laps_few": "{{count}} kółka",
-    "laps_many": "{{count}} kółek",
-    "laps_other": "{{count}} kółka",
-    "finds_one": "{{count}} znaleziony",
-    "finds_few": "{{count}} znalezionych",
-    "finds_many": "{{count}} znalezionych",
-    "finds_other": "{{count}} znalezionych"
+    "laps_one": "{{count}} pełna trasa",
+    "laps_few": "{{count}} pełne trasy",
+    "laps_many": "{{count}} pełnych tras",
+    "laps_other": "{{count}} pełnej trasy",
+    "finds_one": "{{count}} znaleziony heros",
+    "finds_few": "{{count}} znalezionych herosów",
+    "finds_many": "{{count}} znalezionych herosów",
+    "finds_other": "{{count}} znalezionych herosów"
   }
 }

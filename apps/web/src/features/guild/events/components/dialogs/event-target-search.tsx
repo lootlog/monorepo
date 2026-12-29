@@ -145,7 +145,7 @@ export function EventTargetSearch({
                 >
                   {target.npcId ? (
                     <>
-                      <HeroAvatar hero={target} />
+                      <HeroAvatar passive hero={target} />
                       <span className="min-w-0 flex-1">
                         <span className="block truncate">{target.npcName}</span>
                         <span className="block text-xs text-muted-foreground tabular-nums">

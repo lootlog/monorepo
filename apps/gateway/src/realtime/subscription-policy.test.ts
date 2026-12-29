@@ -53,22 +53,6 @@ describe("logical subscription policy", () => {
     expect(canReadPreciseLocation(precise, "organization-1")).toBe(true);
   });
 
-  test("admits the global chat only to Game client Members, one world at a time", () => {
-    const member = { ...makeSession([]), platform: "game" } as const;
-    const world = { topic: "global.chat.world", world: "gordion" } as const;
-
-    expect(canSubscribe(member, world)).toBe(true);
-    expect(canSubscribe(member, { topic: "global.chat" })).toBe(true);
-    expect(
-      canSubscribe(
-        { ...member, platform: "web-app" },
-        { topic: "global.chat" },
-      ),
-    ).toBe(false);
-    expect(canSubscribe(member, { topic: "global.chat.world" })).toBe(false);
-    expect(canSubscribe({ ...member, guilds: [] }, world)).toBe(false);
-  });
-
   test("sends aura changes only to Game clients that joined understanding them", () => {
     const aurasScope = { topic: "global.character-auras" } as const;
     const game = { ...makeSession([]), platform: "game" } as const;

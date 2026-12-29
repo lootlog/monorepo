@@ -24,7 +24,7 @@ export function ReservationCardActions({
   const { t } = useTranslation();
 
   return (
-    <div className="flex shrink-0 items-center gap-2">
+    <div className="flex shrink-0 items-center gap-1">
       <Button
         type="button"
         size="icon-sm"
@@ -50,11 +50,9 @@ export function ReservationCardActions({
       <ChevronLink
         render={<button type="button" onClick={onOpen} />}
         aria-label={t("reservations.card.open", { name: spot.name })}
-        className="after:absolute after:inset-0 after:z-[1]"
+        className="w-6 justify-center after:absolute after:inset-0 after:z-[1]"
       >
-        <span className="max-sm:sr-only">
-          {t("reservations.card.schedule")}
-        </span>
+        <span className="sr-only">{t("reservations.card.schedule")}</span>
       </ChevronLink>
     </div>
   );

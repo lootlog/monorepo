@@ -11,6 +11,7 @@ import {
   Predicate,
 } from "effect";
 import {
+  DependencyUnavailableError,
   InvalidEntityError,
   ResourceConflictError,
   PermissionDeniedError,
@@ -93,6 +94,16 @@ describe("organization workspace HTTP error responses", () => {
       cause: new PermissionDeniedError({ code: "RESERVATION_MEMBER_REQUIRED" }),
       status: 403,
       body: { code: "RESERVATION_MEMBER_REQUIRED" },
+    },
+    {
+      cause: new DependencyUnavailableError({
+        code: "RESERVATION_CATALOG_UNAVAILABLE",
+      }),
+      status: 503,
+      body: {
+        code: "RESERVATION_CATALOG_UNAVAILABLE",
+        message: "Service unavailable",
+      },
     },
   ])(
     "returns reservation $status with a safe reason",

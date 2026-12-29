@@ -1,4 +1,5 @@
-import { BATTLE_TEXT_COLORS } from "@lootlog/battle-ui/lib/battle-color-palette";
+import { BattleRecord } from "./battle-record";
+import { battleRatingClass } from "./battle-rating-class";
 import {
   formatBattleMetric,
   formatSignedBattleMetric,
@@ -34,7 +35,7 @@ export const BattleOpponentRow = ({
       <Link
         {...link}
         className={cn(
-          "flex min-h-12 min-w-0 items-center gap-3 py-1.5 focus-ring-inset",
+          "flex min-h-14 min-w-0 items-center gap-3 py-1.5 focus-ring-inset",
           LIST_TILE_HOVER_CLASS,
           LIST_TILE_INSET_CLASS,
         )}
@@ -43,16 +44,14 @@ export const BattleOpponentRow = ({
           record={record}
           className="min-w-0 flex-1"
         />
-        <span className="hidden w-28 shrink-0 text-right text-xs text-muted-foreground sm:block">
+        <span className="hidden w-28 shrink-0 text-right text-xs text-muted-foreground lg:block">
           {getRelativeTime(record.lastBattleDate)}
         </span>
         {rated && (
           <span
             className={cn(
               "w-12 shrink-0 text-right text-sm font-medium tabular-nums",
-              ratingDelta >= 0
-                ? BATTLE_TEXT_COLORS.result.won
-                : BATTLE_TEXT_COLORS.result.lost,
+              battleRatingClass(ratingDelta),
             )}
           >
             <span className="sr-only">
@@ -61,15 +60,11 @@ export const BattleOpponentRow = ({
             {formatSignedBattleMetric(ratingDelta)}
           </span>
         )}
-        <span className="w-16 shrink-0 text-right text-sm font-semibold tabular-nums">
+        <span className="min-w-16 shrink-0 text-right text-sm font-semibold tabular-nums">
           <span className="sr-only">
             {t("battlePanel.statistics.columns.winLoss")}:{" "}
           </span>
-          <span className={BATTLE_TEXT_COLORS.result.won}>{record.wins}</span>
-          <span className="px-1 text-muted-foreground">–</span>
-          <span className={BATTLE_TEXT_COLORS.result.lost}>
-            {record.losses}
-          </span>
+          <BattleRecord wins={record.wins} losses={record.losses} />
         </span>
         <span className="w-12 shrink-0 text-right text-xs tabular-nums text-muted-foreground">
           <span className="sr-only">

@@ -10,6 +10,9 @@ import {
   RUNES,
   sprite,
 } from "./paint";
+import { drawTipKyubi } from "./kits/kyubi";
+import { drawTipBlades } from "./kits/bladecourt";
+import { drawTipLeviathan } from "./kits/leviathan";
 import { drawTipClock, drawTipGear } from "./chrono";
 import { drawTipPlanet, drawTipStars } from "./cosmos";
 import { drawTipKoi, drawWaves } from "./koi";
@@ -611,82 +614,52 @@ function drawTipCurtain({ b, L, T, W, boost }: TipFrame): void {
   drawCurtain(b, L + W / 2, T - 24, W / 2 + 6, 26, boost);
 }
 
+type TipPainter = (frame: TipFrame) => void;
+
 const TIP_DECO_PAINTERS: Record<
   TipDeco,
-  readonly { front: boolean; draw: (frame: TipFrame) => void }[]
+  { back?: readonly TipPainter[]; front?: readonly TipPainter[] }
 > = {
-  "holy-corners": [{ front: true, draw: drawHolyCorners }],
-  embers: [],
-  icicles: [{ front: true, draw: drawIcicles }],
-  tendrils: [{ front: false, draw: drawTendrils }],
-  "bolt-corners": [{ front: true, draw: drawBoltCorners }],
-  drips: [{ front: true, draw: drawDrips }],
-  "blood-drips": [{ front: true, draw: drawDrips }],
-  constellation: [{ front: false, draw: drawConstellation }],
-  "prism-corners": [{ front: true, draw: drawPrismCorners }],
-  vines: [{ front: false, draw: drawVines }],
-  blossoms: [{ front: true, draw: drawBlossoms }],
-  sand: [{ front: true, draw: drawSand }],
-  "skull-corners": [{ front: true, draw: drawSkullCorners }],
-  koi: [{ front: true, draw: drawTipKoi }],
-  nightbloom: [{ front: true, draw: drawTipNightbloom }],
-  shadowcat: [{ front: true, draw: drawTipCat }],
-  waves: [{ front: true, draw: drawWaves }],
-  sigils: [{ front: true, draw: drawSigils }],
-  curtain: [{ front: false, draw: drawTipCurtain }],
-  cracks: [{ front: true, draw: drawCracks }],
-  clouds: [{ front: true, draw: drawTipClouds }],
-  halo: [{ front: true, draw: drawTipHalo }],
-  crown: [{ front: true, draw: drawTipCrown }],
-  wings: [{ front: true, draw: drawTipWings }],
-  hearts: [{ front: true, draw: drawTipHearts }],
-  regal: [
-    { front: true, draw: drawTipCrown },
-    { front: true, draw: drawGemCorners },
-  ],
-  seraph: [
-    { front: true, draw: drawTipHalo },
-    { front: true, draw: drawGemCorners },
-  ],
-  eclipse: [
-    { front: false, draw: drawTendrils },
-    { front: true, draw: drawCracks },
-  ],
-  "thunder-crown": [
-    { front: true, draw: drawTipCrown },
-    { front: true, draw: drawBoltCorners },
-  ],
-  phoenix: [{ front: true, draw: drawGemCorners }],
-  emperor: [
-    { front: false, draw: drawTendrils },
-    { front: true, draw: drawTipCrown },
-    { front: true, draw: drawCracks },
-  ],
-  quake: [
-    { front: true, draw: drawCracks },
-    { front: true, draw: drawGemCorners },
-  ],
-  cosmos: [
-    { front: false, draw: drawTipStars },
-    { front: true, draw: drawTipPlanet },
-  ],
-  chrono: [
-    { front: false, draw: drawTipGear },
-    { front: true, draw: drawTipClock },
-    { front: true, draw: drawGemCorners },
-  ],
-  winter: [
-    { front: true, draw: drawIcicles },
-    { front: true, draw: drawTipSnow },
-  ],
-  power: [
-    { front: true, draw: drawBoltCorners },
-    { front: true, draw: drawGemCorners },
-  ],
-  terminal: [
-    { front: false, draw: drawTipRain },
-    { front: true, draw: drawTipBrackets },
-  ],
+  "holy-corners": { front: [drawHolyCorners] },
+  embers: {},
+  icicles: { front: [drawIcicles] },
+  tendrils: { back: [drawTendrils] },
+  "bolt-corners": { front: [drawBoltCorners] },
+  drips: { front: [drawDrips] },
+  "blood-drips": { front: [drawDrips] },
+  constellation: { back: [drawConstellation] },
+  "prism-corners": { front: [drawPrismCorners] },
+  vines: { back: [drawVines] },
+  blossoms: { front: [drawBlossoms] },
+  sand: { front: [drawSand] },
+  "skull-corners": { front: [drawSkullCorners] },
+  koi: { front: [drawTipKoi] },
+  kyubi: { front: [drawTipKyubi] },
+  bladecourt: { front: [drawTipBlades] },
+  leviathan: { front: [drawTipLeviathan] },
+  nightbloom: { front: [drawTipNightbloom] },
+  shadowcat: { front: [drawTipCat] },
+  waves: { front: [drawWaves] },
+  sigils: { front: [drawSigils] },
+  curtain: { back: [drawTipCurtain] },
+  cracks: { front: [drawCracks] },
+  clouds: { front: [drawTipClouds] },
+  halo: { front: [drawTipHalo] },
+  crown: { front: [drawTipCrown] },
+  wings: { front: [drawTipWings] },
+  hearts: { front: [drawTipHearts] },
+  regal: { front: [drawTipCrown, drawGemCorners] },
+  seraph: { front: [drawTipHalo, drawGemCorners] },
+  eclipse: { back: [drawTendrils], front: [drawCracks] },
+  "thunder-crown": { front: [drawTipCrown, drawBoltCorners] },
+  phoenix: { front: [drawGemCorners] },
+  emperor: { back: [drawTendrils], front: [drawTipCrown, drawCracks] },
+  quake: { front: [drawCracks, drawGemCorners] },
+  cosmos: { back: [drawTipStars], front: [drawTipPlanet] },
+  chrono: { back: [drawTipGear], front: [drawTipClock, drawGemCorners] },
+  winter: { front: [drawIcicles, drawTipSnow] },
+  power: { front: [drawBoltCorners, drawGemCorners] },
+  terminal: { back: [drawTipRain], front: [drawTipBrackets] },
 };
 
 export function drawTipDeco(
@@ -696,11 +669,9 @@ export function drawTipDeco(
   front: boolean,
   boost: number,
 ): void {
-  const painters = TIP_DECO_PAINTERS[deco].filter(
-    (painter) => painter.front === front,
-  );
+  const painters = TIP_DECO_PAINTERS[deco][front ? "front" : "back"];
 
-  if (painters.length === 0) return;
+  if (!painters) return;
   const { x: L, y: T, w: W, h: H } = box;
   const R = L + W - 1;
   const B = T + H - 1;
@@ -728,7 +699,7 @@ export function drawTipDeco(
     boost,
   };
 
-  for (const painter of painters) painter.draw(frame);
+  for (const paint of painters) paint(frame);
 }
 
 export function drawMagicCircle(

@@ -1,10 +1,4 @@
-import {
-  getListTileLinkClassName,
-  LIST_TILE_ACTIONS_CLASS,
-  LIST_TILE_RULE_CLASS,
-  LIST_TILE_DESCRIPTION_CLASS,
-  LIST_TILE_HOVER_CLASS,
-} from "@lootlog/ui/lib/list-tile";
+import { WorkspaceListTile } from "@/components/common/workspace-list-tile";
 import type {
   GuildNotificationRulesResponseDto,
   NotificationTargetResponseDto,
@@ -17,7 +11,6 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@lootlog/ui/components/dropdown-menu";
-import { cn } from "cn";
 import {
   Hash,
   MoreHorizontal,
@@ -30,6 +23,7 @@ import { useTranslation } from "react-i18next";
 import {
   getGuildNotificationOrphanedRuleCount,
   getGuildNotificationTargetLabel,
+  notificationChannelState,
   getNotificationTriggerTranslationKey,
 } from "../utils/notification-settings.utils";
 import { ConfirmDialog } from "@lootlog/ui/components/confirm-dialog";
@@ -68,60 +62,51 @@ export const NotificationChannelRow = ({
         rule.name ?? t(getNotificationTriggerTranslationKey(rule.triggerType)),
     );
 
-  let problem: string | undefined;
+  const state = notificationChannelState(target);
 
-  if (!target.active) problem = t("settings.notifications.states.inactive");
-  else if (!target.canSend)
-    problem = t("settings.notifications.states.cannotSend");
+  const problem =
+    state === "ready" ? undefined : t(`settings.notifications.states.${state}`);
 
   return (
-    <div data-list-tile className={LIST_TILE_RULE_CLASS}>
-      <div
-        className={cn(
-          "flex items-center",
-          LIST_TILE_HOVER_CLASS,
-          problem && "bg-signal-timer/[0.06] hover:bg-signal-timer/10",
-        )}
-      >
-        <button
-          type="button"
-          disabled={isActionDisabled}
-          onClick={() => onEdit(target)}
-          className={cn(
-            getListTileLinkClassName(true),
-            "text-left disabled:cursor-not-allowed",
-          )}
-        >
-          <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-muted">
-            <Hash aria-hidden className="size-4 text-muted-foreground" />
-          </span>
-          <span className="flex min-w-0 flex-1 flex-col gap-1">
-            <span className="flex min-w-0 items-center gap-2">
-              <span className="min-w-0 truncate text-sm font-semibold">
-                {label}
-              </span>
-              {problem && (
-                <span className="flex shrink-0 items-center gap-1 text-xs text-signal-timer">
-                  <TriangleAlert aria-hidden className="size-3.5" />
-                  {problem}
-                </span>
-              )}
+    <>
+      <WorkspaceListTile
+        icon={Hash}
+        title={label}
+        onOpen={() => onEdit(target)}
+        disabled={isActionDisabled}
+        status={
+          problem && (
+            <span className="flex shrink-0 items-center gap-1 text-xs text-signal-timer">
+              <TriangleAlert aria-hidden className="size-3.5" />
+              {problem}
             </span>
-            <span className={LIST_TILE_DESCRIPTION_CLASS}>
-              {ruleNames.length > 0
+          )
+        }
+        metadata={
+          <>
+            <span className="min-w-0 wrap-anywhere">
+              {ruleNames.length
                 ? t("settings.notifications.rows.usedBy", {
                     rules: ruleNames.join(", "),
                   })
                 : t("settings.notifications.rows.unused")}
             </span>
-            <span className="truncate text-xs text-muted-foreground">
-              {t(`settings.notifications.targetTypes.${target.targetType}`)}
-              {" · "}
-              {target.externalId}
-            </span>
-          </span>
-        </button>
-        <div className={LIST_TILE_ACTIONS_CLASS}>
+            {target.externalId !== label && (
+              <span
+                className={
+                  isActionDisabled
+                    ? "wrap-anywhere"
+                    : "ml-auto hidden md:inline"
+                }
+              >
+                {t("settings.notifications.rows.channelId", {
+                  id: target.externalId,
+                })}
+              </span>
+            )}
+          </>
+        }
+        actions={
           <DropdownMenu>
             <DropdownMenuTrigger
               render={
@@ -157,8 +142,8 @@ export const NotificationChannelRow = ({
               </DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>
-        </div>
-      </div>
+        }
+      />
       <ConfirmDialog
         open={isConfirmingDelete}
         onOpenChange={setIsConfirmingDelete}
@@ -177,6 +162,6 @@ export const NotificationChannelRow = ({
         cancelButtonLabel={t("settings.notifications.actions.cancel")}
         onConfirm={handleDelete}
       />
-    </div>
+    </>
   );
 };
