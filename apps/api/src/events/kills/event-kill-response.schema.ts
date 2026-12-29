@@ -60,6 +60,9 @@ const KillDetailParticipantMemberResponse = Schema.Struct({
 
 const KillDetailParticipantResponse = Schema.Struct({
   ...EventKillParticipantResponse.fields,
+  countsInRanking: Schema.optionalKey(Schema.Boolean),
+  concurrentMaps: Schema.optionalKey(Schema.Int),
+  concurrentCharacters: Schema.optionalKey(Schema.Int),
   evidence: Schema.optionalKey(EventScoringEvidence),
   guardIntervals: Schema.optionalKey(GuardIntervals),
   member: KillDetailParticipantMemberResponse,
@@ -76,6 +79,7 @@ const KillDetailHeroNpcResponse = Schema.Struct({
 
 export const KillDetailResponse = Schema.Struct({
   kill: Schema.Struct({
+    pendingVerification: Schema.optionalKey(Schema.Boolean),
     id: Schema.String,
     heroNpcId: Schema.String,
     killedAt: IsoDateTime,

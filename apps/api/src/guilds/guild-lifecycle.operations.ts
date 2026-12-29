@@ -426,10 +426,13 @@ export const makeGuildLifecycle = (
       updatedAt: now,
     };
 
-    if (existingAdmin !== data.admin) roleUpdate.permissions = permissions;
+    const discordAdminChangeApplies = data.admin
+      ? !existingAdmin
+      : existingAdmin && data.previousAdmin !== false;
 
-    const permissionsChanged =
-      existing !== null && existingAdmin !== data.admin;
+    if (discordAdminChangeApplies) roleUpdate.permissions = permissions;
+
+    const permissionsChanged = existing !== null && discordAdminChangeApplies;
 
     const holderIds = yield* operation(
       "guildLifecycle.role.upsert.transaction",

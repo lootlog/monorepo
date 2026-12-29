@@ -206,6 +206,53 @@ describe("API HTTP boundary event history", () => {
     ).toBe(404);
   });
 
+  it("reports a kill under verification, uncounted points and guard peaks in the kill detail", async () => {
+    const { memberId, highKill } = await seedKillHistory();
+
+    await databaseRuntime.runPromise(
+      Effect.gen(function* () {
+        yield* database
+          .update(eventHeroKillTable)
+          .set({
+            verificationDueAt: new Date("2026-09-27T12:05:00Z"),
+            scoringEvidence: {
+              version: 1,
+              isFirst: false,
+              intervals: [],
+              peaks: { [memberId]: [3, 2] },
+            },
+          })
+          .where(eq(eventHeroKillTable.id, highKill));
+        yield* database
+          .update(eventKillPointTable)
+          .set({
+            confirmationDeadlineAt: new Date("2026-09-27T12:10:00Z"),
+            confirmedAt: null,
+          })
+          .where(eq(eventKillPointTable.killId, highKill));
+      }),
+    );
+
+    const detail = await request(
+      `/guilds/${authorizedGuildId}/events/history/heroes/high-hero/kills/${highKill}`,
+    );
+
+    expect(detail.status).toBe(200);
+    expect(await detail.json()).toMatchObject({
+      kill: {
+        pendingVerification: true,
+        points: [
+          {
+            memberId,
+            countsInRanking: false,
+            concurrentMaps: 3,
+            concurrentCharacters: 2,
+          },
+        ],
+      },
+    });
+  });
+
   it("rechecks history access after cache warmup, level changes and permission loss", async () => {
     const { highKill, newestLowKill, oldestLowKill } = await seedKillHistory();
     const base = `/guilds/${authorizedGuildId}/events/history`;

@@ -29,13 +29,11 @@ import type {
   CreateWatchedItemRequest,
   QuickAddWatchedItemRequest,
 } from "#src/contracts/notifications/schemas";
-import {
-  NotificationFiltersResponse,
-  WatchedItemSnapshotResponse,
-} from "#src/notifications/notification-response.schema";
+import { WatchedItemSnapshotResponse } from "#src/notifications/notification-response.schema";
 import { Error as NotificationError } from "#src/notifications/error";
 
 import {
+  NotificationFiltersSchema,
   NotificationOwnerType,
   NotificationTargetType,
 } from "@lootlog/schema/notifications";
@@ -72,7 +70,7 @@ export const makeNotificationWatchedItems = (
     filters:
       rule.filters === null
         ? null
-        : Schema.decodeUnknownSync(NotificationFiltersResponse)(rule.filters),
+        : Schema.decodeUnknownSync(NotificationFiltersSchema)(rule.filters),
     targets,
   });
 
