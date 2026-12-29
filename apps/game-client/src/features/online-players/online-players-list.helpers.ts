@@ -96,10 +96,10 @@ const matchesPresenceFilters = (
 
 const memberPresencesByFirstPresence = new WeakMap<
   PlayerPresence,
-  PlayerPresence[]
+  PresenceWithPlayer[]
 >();
 
-const keepMemberPresencesIdentity = (presences: PlayerPresence[]) => {
+const keepMemberPresencesIdentity = (presences: PresenceWithPlayer[]) => {
   const [firstPresence] = presences;
 
   if (!firstPresence) return presences;
