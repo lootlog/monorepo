@@ -10,7 +10,12 @@ import {
   TooltipTrigger,
 } from "@lootlog/ui/components/tooltip";
 import { cn } from "cn";
-import { usePermissionRefreshInfo } from "@/hooks/utils/use-permission-refresh-info";
+import {
+  getPermissionRefreshWarning,
+  usePermissionRefreshInfo,
+} from "@/hooks/utils/use-permission-refresh-info";
+import { toast } from "@lootlog/ui/lib/toast";
+import { useTranslation } from "react-i18next";
 import { RefreshCw } from "lucide-react";
 import { useThemeMeta } from "@/themes/use-theme-meta";
 import {
@@ -33,6 +38,7 @@ export const GuildSidebarHeader = ({
   isRouteFailed: boolean;
 }) => {
   const queryClient = useQueryClient();
+  const { t } = useTranslation();
   const hasGuildId = Boolean(guildId);
   const hasAccess = hasGuildId && !isRouteFailed;
 
@@ -61,9 +67,15 @@ export const GuildSidebarHeader = ({
 
   const refreshMember = useRefreshCurrentMember({
     mutation: {
-      onSuccess: async (_, variables) => {
+      onSuccess: async (data, variables) => {
         if (!variables?.pathParams.guildId) {
           return;
+        }
+
+        const warning = getPermissionRefreshWarning(data);
+
+        if (warning) {
+          toast.warning(t(warning));
         }
 
         await Promise.all([

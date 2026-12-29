@@ -14,7 +14,10 @@ import {
   useRefreshMember,
 } from "@lootlog/client/main";
 import { getApiErrorStringField } from "@lootlog/client/transport";
-import { usePermissionRefreshInfo } from "@/hooks/utils/use-permission-refresh-info";
+import {
+  getPermissionRefreshWarning,
+  usePermissionRefreshInfo,
+} from "@/hooks/utils/use-permission-refresh-info";
 import { useSuccessFlash } from "@/hooks/utils/use-success-flash";
 import { useGuildId } from "@/hooks/context/use-guild-id";
 import { useQueryClient } from "@tanstack/react-query";
@@ -54,20 +57,22 @@ export const MemberSyncButton: FC<MemberSyncButtonProps> = ({
 
         if (data) {
           replaceCachedGuildMember(queryClient, currentGuildId, data);
+        }
 
-          if (data.active) {
-            refreshed.flash();
-            toast.success(t("settings.members.refreshSuccess"));
-          } else {
-            toast.warning(t("settings.members.refreshAccessDisabled"));
-          }
+        const warning = getPermissionRefreshWarning(data);
+
+        if (warning) {
+          refreshStatusContext?.clearRefreshedId(memberId);
+          toast.warning(t(warning));
+        } else if (data?.active) {
+          refreshStatusContext?.markAsRefreshed([memberId]);
+          refreshed.flash();
+          toast.success(t("settings.members.refreshSuccess"));
+        } else if (data) {
+          toast.warning(t("settings.members.refreshAccessDisabled"));
         } else {
           onMemberMissing?.();
           toast.warning(t("settings.members.refreshNotFound"));
-        }
-
-        if (refreshStatusContext) {
-          refreshStatusContext.markAsRefreshed([memberId]);
         }
 
         void Promise.all([
