@@ -41,7 +41,7 @@ const pathsFrom = (
     if (path.distance >= stopAt) break;
 
     const exits =
-      id === position.currentMapId && position.gateways?.length
+      id === position.currentMapId && position.gateways !== undefined
         ? position.gateways
         : position.atlas?.get(id)?.gateways;
 

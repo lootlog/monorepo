@@ -226,8 +226,10 @@ liczbie przejść. Gdy zostało od 11 do 32 map, dodatek porównuje trasy
 z różnymi pierwszymi przystankami i zmienia kolejność map, żeby ograniczyć
 powroty. Przy ponad 32 mapach najpierw kieruje Cię do najbliższej.
 
-Dodatek uwzględnia tylko znane przejścia i ich kierunek. Jeśli nie zna drogi
-do żadnej z pozostałych map, nadal możesz je sprawdzić ręcznie.
+Dodatek uwzględnia tylko znane przejścia i ich kierunek. Dla bieżącej mapy
+korzysta z atlasu, dopóki gra nie poda listy wyjść. Jeśli lista jest pusta,
+dodatek nie podpowiada przejść z atlasu. Mapy bez znanej trasy nadal możesz
+sprawdzić ręcznie.
 
 Kliknij nazwę herosa, żeby rozwinąć listę map. Wybierz **Sprawdzone**, żeby zobaczyć,
 kto i kiedy sprawdził każdą mapę w tych poszukiwaniach. Ostatnio sprawdzona
