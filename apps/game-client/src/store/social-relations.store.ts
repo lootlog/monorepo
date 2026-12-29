@@ -89,76 +89,73 @@ export const getSocialScopes = (hero: {
   };
 };
 
-const withCharacterFlag = (
-  ids: CharacterIds,
-  characterId: string,
-  present: boolean,
-): CharacterIds => {
-  if (Boolean(ids[characterId]) === present) return ids;
+const createRelationBatch = <Value extends true | ClanRelation>(
+  current: Readonly<Record<string, Value>>,
+) => {
+  let next: Record<string, Value> | undefined;
 
-  if (present) return Object.freeze({ ...ids, [characterId]: true });
+  return {
+    set(id: string, value: Value | undefined) {
+      if ((next ?? current)[id] === value) return;
 
-  const { [characterId]: _removed, ...rest } = ids;
+      next ??= { ...current };
 
-  return Object.freeze(rest);
+      if (value === undefined) delete next[id];
+      else next[id] = value;
+    },
+    finish: () => (next ? Object.freeze(next) : current),
+  };
 };
 
-const withClanRelation = (
-  diplomacy: ClanDiplomacy,
-  clanId: string,
-  relation: ClanRelation | undefined,
-): ClanDiplomacy => {
-  if (diplomacy[clanId] === relation) return diplomacy;
+const applyObservations = (
+  currentSocial: CharacterSocial,
+  currentDiplomacy: ClanDiplomacy,
+  clan: string | null,
+  observations: readonly PlayerRelationObservation[],
+) => {
+  const friends = createRelationBatch(currentSocial.friends);
+  const enemies = createRelationBatch(currentSocial.enemies);
+  const clans = createRelationBatch(currentDiplomacy);
 
-  if (relation) return Object.freeze({ ...diplomacy, [clanId]: relation });
+  for (const { characterId, clanId, relation } of observations) {
+    switch (relation) {
+      case MARGONEM_RELATION.FRIEND:
+        friends.set(characterId, true);
+        enemies.set(characterId, undefined);
+        break;
+      case MARGONEM_RELATION.ENEMY:
+        friends.set(characterId, undefined);
+        enemies.set(characterId, true);
+        break;
+      case MARGONEM_RELATION.NONE:
+        friends.set(characterId, undefined);
+        enemies.set(characterId, undefined);
 
-  const { [clanId]: _removed, ...rest } = diplomacy;
+        if (clan && clanId !== undefined) clans.set(String(clanId), undefined);
+        break;
+      case MARGONEM_RELATION.CLAN_ALLY:
+      case MARGONEM_RELATION.CLAN_ENEMY:
+        if (clan && clanId !== undefined)
+          clans.set(
+            String(clanId),
+            relation === MARGONEM_RELATION.CLAN_ALLY ? "ally" : "enemy",
+          );
+        break;
+    }
+  }
 
-  return Object.freeze(rest);
-};
+  const nextFriends = friends.finish();
+  const nextEnemies = enemies.finish();
 
-const observeCharacter = (
-  social: CharacterSocial,
-  { characterId, relation }: PlayerRelationObservation,
-): CharacterSocial => {
-  const isFriend =
-    relation === MARGONEM_RELATION.FRIEND ||
-    (relation !== MARGONEM_RELATION.NONE &&
-      relation !== MARGONEM_RELATION.ENEMY &&
-      Boolean(social.friends[characterId]));
+  const social =
+    nextFriends === currentSocial.friends &&
+    nextEnemies === currentSocial.enemies
+      ? currentSocial
+      : Object.freeze({ enemies: nextEnemies, friends: nextFriends });
 
-  const isEnemy =
-    relation === MARGONEM_RELATION.ENEMY ||
-    (relation !== MARGONEM_RELATION.NONE &&
-      relation !== MARGONEM_RELATION.FRIEND &&
-      Boolean(social.enemies[characterId]));
+  const diplomacy = clans.finish();
 
-  const friends = withCharacterFlag(social.friends, characterId, isFriend);
-  const enemies = withCharacterFlag(social.enemies, characterId, isEnemy);
-
-  return friends === social.friends && enemies === social.enemies
-    ? social
-    : Object.freeze({ enemies, friends });
-};
-
-const observeClan = (
-  diplomacy: ClanDiplomacy,
-  { clanId, relation }: PlayerRelationObservation,
-): ClanDiplomacy => {
-  if (clanId === undefined) return diplomacy;
-
-  const key = String(clanId);
-
-  if (relation === MARGONEM_RELATION.CLAN_ALLY)
-    return withClanRelation(diplomacy, key, "ally");
-
-  if (relation === MARGONEM_RELATION.CLAN_ENEMY)
-    return withClanRelation(diplomacy, key, "enemy");
-
-  if (relation === MARGONEM_RELATION.NONE)
-    return withClanRelation(diplomacy, key, undefined);
-
-  return diplomacy;
+  return { social, diplomacy };
 };
 
 const decodePersistedSocialRelations = Schema.decodeUnknownOption(
@@ -197,14 +194,12 @@ export const useSocialRelationsStore = create<SocialRelationsState>()(
             ? (state.clans[scopes.clan] ?? EMPTY_CLAN_DIPLOMACY)
             : EMPTY_CLAN_DIPLOMACY;
 
-          let social = currentSocial;
-          let diplomacy = currentDiplomacy;
-
-          for (const observation of observations) {
-            social = observeCharacter(social, observation);
-
-            if (scopes.clan) diplomacy = observeClan(diplomacy, observation);
-          }
+          const { social, diplomacy } = applyObservations(
+            currentSocial,
+            currentDiplomacy,
+            scopes.clan,
+            observations,
+          );
 
           if (social === currentSocial && diplomacy === currentDiplomacy)
             return state;
