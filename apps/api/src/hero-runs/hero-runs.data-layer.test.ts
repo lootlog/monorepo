@@ -3,6 +3,8 @@ import { Effect, Schema } from "effect";
 import { createAccessPolicy } from "@lootlog/domain/access-policy";
 import { countVisitedMaps } from "@lootlog/domain/hero-runs";
 import { Capability } from "@lootlog/schema/permissions";
+import { getHeroSightingKey } from "@lootlog/domain/hero-sightings";
+import { heroRunTable } from "#src/database/drizzle/hero-run.schema";
 import {
   type HeroRunResponse,
   StartHeroRunRequest,
@@ -313,6 +315,39 @@ it.each(["last runner leaves", "idle timeout"] as const)(
     });
   },
 );
+
+it("includes a freshly completed search even after 50 newer starts during its pause", async () => {
+  const { access, boundary, database, reads, writes, started } =
+    await pausePartialRun("last runner leaves");
+
+  minutesLater(2);
+  const at = new Date();
+  await boundary.run(
+    database.insert(heroRunTable).values(
+      Array.from({ length: 50 }, () => ({
+        guildId: "a",
+        world,
+        heroName: "Zły Przewodnik",
+        heroKey: getHeroSightingKey("Zły Przewodnik"),
+        heroLvl: 200,
+        maps: [{ mapId: 3, name: "Mapa 3" }],
+        startedAt: at,
+        lastActivityAt: at,
+        endedAt: at,
+        outcome: "EMPTY" as const,
+        updatedAt: at,
+      })),
+    ),
+  );
+
+  minutesLater(3);
+  const resumed = await boundary.run(writes.start(access(2), run));
+  expect(resumed.id).toBe(started.id);
+  const completed = await boundary.run(writes.visit(access(2), resumed.id, 2));
+  const history = await boundary.run(reads.getHistory(access(1), world));
+  expect(history).toHaveLength(50);
+  expect(history[0]?.id).toBe(completed.id);
+});
 
 it("keeps both runners on the same lap when they resume together", async () => {
   const { access, boundary, writes, reads, started } =

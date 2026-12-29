@@ -226,8 +226,10 @@ liczbie przejść. Gdy zostało od 11 do 32 map, dodatek porównuje trasy
 z różnymi pierwszymi przystankami i zmienia kolejność map, żeby ograniczyć
 powroty. Przy ponad 32 mapach najpierw kieruje Cię do najbliższej.
 
-Dodatek uwzględnia tylko znane przejścia i ich kierunek. Jeśli nie zna drogi
-do żadnej z pozostałych map, nadal możesz je sprawdzić ręcznie.
+Dodatek uwzględnia tylko znane przejścia i ich kierunek. Dla bieżącej mapy
+korzysta z atlasu, dopóki gra nie poda listy wyjść. Jeśli lista jest pusta,
+dodatek nie podpowiada przejść z atlasu. Mapy bez znanej trasy nadal możesz
+sprawdzić ręcznie.
 
 Kliknij nazwę herosa, żeby rozwinąć listę map. Wybierz **Sprawdzone**, żeby zobaczyć,
 kto i kiedy sprawdził każdą mapę w tych poszukiwaniach. Ostatnio sprawdzona
@@ -264,6 +266,10 @@ Gdy znane miejsce respu znajdzie się w zasięgu wzroku Twojej postaci,
 dodatek zgłosi wizytę nawet przy zamkniętym oknie i poza poszukiwaniami.
 Trafi ona tylko do organizacji wybranej w grze, o ile masz dla niej włączone
 zbieranie danych na tej postaci i uprawnienie do zgłaszania wykryć.
+Jeśli gra pokaże nowy resp, dodatek sprawdzi kilka razy, czy Lootlog
+potwierdził już jego współrzędne. Zgłosi wizytę, jeśli po potwierdzeniu
+miejsce nadal będzie w zasięgu wzroku postaci.
+
 Sama wizyta nie dopisuje Cię do poszukiwań, nie zalicza mapy i nie daje
 punktów. Nie przesądza też, czy heros jest teraz na miejscu.
 
@@ -285,8 +291,9 @@ znajdziesz w zakładce **Respy**.
   map i 23 pozostałe. Przerwane trasy z postępem znajdziesz w sekcji
   **Do wznowienia**. W grze kliknij **Wznów** lub sprawdź wszystkie respy na jednej z pozostałych map.
   Lista aktualizuje się na żywo.
-- **Historia** pokazuje 50 ostatnich zakończonych poszukiwań. Także przy
-  przerwanej trasie możesz rozwinąć listę sprawdzonych map i zobaczyć,
+- **Historia** pokazuje 50 ostatnich poszukiwań według czasu zakończenia.
+  Gdy dokończysz wczorajszą trasę, znajdziesz ją wśród dzisiejszych wyników.
+  Także przy przerwanej trasie możesz rozwinąć listę sprawdzonych map i zobaczyć,
   kto i kiedy je sprawdził.
 - **Ranking** obejmuje wszystkich uczestników w wybranym zakresie, niezależnie
   od wyszukiwanej nazwy. Wybierz **Ten tydzień** lub **Poprzedni tydzień**.
