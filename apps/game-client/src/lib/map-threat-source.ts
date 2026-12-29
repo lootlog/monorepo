@@ -161,11 +161,25 @@ export class MapThreatSource {
 
       if (fetchId !== this.fetchId) return;
 
-      for (const threat of threats) this.apply(threat);
+      const mapNames: string[] = [];
+
+      for (const threat of threats) {
+        const affected = this.record(threat);
+
+        if (affected) mapNames.push(...affected);
+      }
+
+      if (mapNames.length > 0) this.update(mapNames);
     } catch {}
   }
 
   private readonly apply = (payload: AirTagMapThreatEvent): void => {
+    const affected = this.record(payload);
+
+    if (affected) this.update(affected);
+  };
+
+  private record(payload: AirTagMapThreatEvent): string[] | undefined {
     if (
       payload.guildId !== this.guildId ||
       payload.world !== this.world ||
@@ -185,10 +199,11 @@ export class MapThreatSource {
         seenAt: now - ageMs,
       })),
     });
-    this.update(
-      previous ? [previous.mapName, payload.mapName] : [payload.mapName],
-    );
-  };
+
+    return previous && previous.mapName !== payload.mapName
+      ? [previous.mapName, payload.mapName]
+      : [payload.mapName];
+  }
 
   private readonly handleJoin = (): void => {
     this.readable = this.canRead();
