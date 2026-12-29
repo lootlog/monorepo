@@ -151,7 +151,12 @@ export const makeHeroRunReads = (database: Database) => {
       .select({ id: heroRunTable.id })
       .from(heroRunTable)
       .where(and(scope, inArray(heroRunTable.heroLvl, visible)))
-      .orderBy(desc(heroRunTable.id))
+      .orderBy(
+        desc(
+          sql`coalesce(${heroRunTable.endedAt}, ${heroRunTable.lastActivityAt})`,
+        ),
+        desc(heroRunTable.id),
+      )
       .limit(HERO_RUN_HISTORY_LIMIT);
 
     return yield* loadHeroRuns(
