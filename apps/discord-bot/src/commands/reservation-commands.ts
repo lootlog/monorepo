@@ -202,7 +202,6 @@ export const reservationsCommand: SlashCommand = {
           startsAt: start.toISOString(),
           endsAt: end.toISOString(),
           comment,
-          reminderMinutesBefore: 15,
         });
 
         return {

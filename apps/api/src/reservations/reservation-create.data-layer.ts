@@ -88,12 +88,11 @@ export const createReservation = (
     };
 
     yield* validateReservationTime({ ...range, settings });
-    const reminderMinutesBefore = data.reminderMinutesBefore ?? null;
 
     const reminderContext = yield* prepareReminder(database, {
       discordId: context.discordId,
       startsAt: range.startsAt,
-      reminderMinutesBefore,
+      reminderMinutesBefore: data.reminderMinutesBefore,
     });
 
     const createResult = yield* database.transaction((transaction) =>
@@ -150,7 +149,7 @@ export const createReservation = (
               context.discordId,
               member.avatar,
             ),
-            reminderMinutesBefore,
+            reminderMinutesBefore: reminderContext?.minutesBefore ?? null,
             comment: data.comment || null,
             updatedAt: new Date(yield* Clock.currentTimeMillis),
           })

@@ -4,7 +4,7 @@ import {
 } from "#src/notifications/jobs/notification-job-scheduler";
 import { RESERVATION_REMINDER_RULE_NAME } from "#src/notifications/rules/reservation-reminder";
 import { and, desc, eq, inArray } from "drizzle-orm";
-import { Clock, Effect } from "effect";
+import { Clock, Context, Effect } from "effect";
 import type { ApiDatabase } from "#src/database/drizzle/database";
 import {
   notificationJobTable,
@@ -21,61 +21,76 @@ export interface ReservationReminderPorts {
   readonly removeNotification: NotificationQueue["remove"];
 }
 
+export const DefaultReservationReminderMinutes = Context.Reference<
+  number | null
+>("@lootlog/api/reservations/DefaultReservationReminderMinutes", {
+  defaultValue: () => null,
+});
+
 export type ReminderContext = {
-  readonly target: {
-    readonly id: number;
-    readonly externalId: string;
-    readonly targetType: "CHANNEL" | "DM";
-    readonly active: boolean;
-    readonly canSend: boolean;
-  };
+  readonly minutesBefore: number;
+  readonly targetId: number;
   readonly scheduledFor: Date;
 };
 
 const RESERVATION_SOURCE_ENTITY_TYPE = "reservation";
+
+const selectReminderTarget = (
+  database: Pick<typeof ApiDatabase.Service, "select">,
+  discordId: string,
+) =>
+  database
+    .select({ id: notificationTargetTable.id })
+    .from(notificationTargetTable)
+    .where(
+      and(
+        eq(notificationTargetTable.ownerType, "USER"),
+        eq(notificationTargetTable.ownerId, discordId),
+        eq(notificationTargetTable.provider, "DISCORD"),
+        eq(notificationTargetTable.targetType, "DM"),
+        eq(notificationTargetTable.active, true),
+        eq(notificationTargetTable.canSend, true),
+      ),
+    )
+    .orderBy(desc(notificationTargetTable.updatedAt))
+    .limit(1);
 
 export const prepareReminder = (
   database: typeof ApiDatabase.Service,
   options: {
     readonly discordId: string;
     readonly startsAt: Date;
-    readonly reminderMinutesBefore: number | null;
+    readonly reminderMinutesBefore: number | null | undefined;
   },
 ): Effect.Effect<ReminderContext | null, unknown> =>
   Effect.gen(function* () {
-    if (options.reminderMinutesBefore === null) return null;
+    const automatic = options.reminderMinutesBefore === undefined;
+
+    const minutesBefore = automatic
+      ? yield* DefaultReservationReminderMinutes
+      : options.reminderMinutesBefore;
+
+    if (minutesBefore === null) return null;
 
     const scheduledFor = new Date(
-      options.startsAt.getTime() - options.reminderMinutesBefore * 60_000,
+      options.startsAt.getTime() - minutesBefore * 60_000,
     );
 
     if (scheduledFor.getTime() <= (yield* Clock.currentTimeMillis)) {
+      if (automatic) return null;
+
       return yield* new InvalidEntityError({ code: "REMINDER_TIME_ELAPSED" });
     }
 
-    const targets = yield* database
-      .select()
-      .from(notificationTargetTable)
-      .where(
-        and(
-          eq(notificationTargetTable.ownerType, "USER"),
-          eq(notificationTargetTable.ownerId, options.discordId),
-          eq(notificationTargetTable.provider, "DISCORD"),
-          eq(notificationTargetTable.targetType, "DM"),
-          eq(notificationTargetTable.active, true),
-          eq(notificationTargetTable.canSend, true),
-        ),
-      )
-      .orderBy(desc(notificationTargetTable.updatedAt))
-      .limit(1);
-
-    const target = targets[0];
+    const [target] = yield* selectReminderTarget(database, options.discordId);
 
     if (!target) {
+      if (automatic) return null;
+
       return yield* new InvalidEntityError({ code: "DM_TARGET_REQUIRED" });
     }
 
-    return { target, scheduledFor };
+    return { targetId: target.id, scheduledFor, minutesBefore };
   });
 
 const getOrCreateReminderRule = (
@@ -99,22 +114,7 @@ const getOrCreateReminderRule = (
 
     return yield* database.transaction((transaction) =>
       Effect.gen(function* () {
-        const targets = yield* transaction
-          .select({ id: notificationTargetTable.id })
-          .from(notificationTargetTable)
-          .where(
-            and(
-              eq(notificationTargetTable.ownerType, "USER"),
-              eq(notificationTargetTable.ownerId, discordId),
-              eq(notificationTargetTable.targetType, "DM"),
-              eq(notificationTargetTable.active, true),
-              eq(notificationTargetTable.canSend, true),
-            ),
-          )
-          .orderBy(desc(notificationTargetTable.updatedAt))
-          .limit(1);
-
-        const target = targets[0];
+        const [target] = yield* selectReminderTarget(transaction, discordId);
 
         if (!target) return null;
 
@@ -211,7 +211,7 @@ export const scheduleReminder = (
     const idempotencyKey = [
       "scheduled",
       rule.id,
-      options.context.target.id,
+      options.context.targetId,
       RESERVATION_SOURCE_ENTITY_TYPE,
       options.reservationId,
       options.context.scheduledFor.toISOString(),
@@ -220,7 +220,7 @@ export const scheduleReminder = (
     const values = {
       id: Bun.randomUUIDv7(),
       ruleId: rule.id,
-      targetId: options.context.target.id,
+      targetId: options.context.targetId,
       ownerType: rule.ownerType,
       ownerId: rule.ownerId,
       jobKind: NotificationJobKind.SCHEDULED,

@@ -34,6 +34,7 @@ import { HttpApiClient } from "effect/http-api";
 import type { DocumentListResponse } from "#src/contracts/docs/schemas";
 import { ApiDatabase } from "#src/database/drizzle/database";
 import { makeNotificationJobStore } from "#src/notifications/jobs/notification-job.repository";
+import { DefaultReservationReminderMinutes } from "#src/reservations/reservation-reminders.data-layer";
 import { makeLiveBoardHandlers } from "#src/rpc/live-board-handlers";
 import {
   CharacterAurasData,
@@ -236,16 +237,23 @@ const makeApiRpcHandlers = <E, R>(routes: Layer.Layer<never, E, R>) =>
         (boundary) => Effect.promise(() => boundary.dispose()),
       );
 
-      const inProcessFetch = Object.assign(
-        (input: string | URL | Request, init?: RequestInit) =>
-          web.handler(new Request(input, init)),
-        { preconnect: () => {} },
-      );
+      const makeInProcessFetch = (requestContext?: Context.Context<never>) =>
+        Object.assign(
+          (input: string | URL | Request, init?: RequestInit) =>
+            web.handler(new Request(input, init), requestContext),
+          { preconnect: () => {} },
+        );
 
+      const inProcessFetch = makeInProcessFetch();
       const asMember = makeMemberCaller(inProcessFetch, isReadStatusFailure);
 
       const asMemberMutation = makeMemberCaller(
         inProcessFetch,
+        isMutationStatusFailure,
+      );
+
+      const asReservationCreator = makeMemberCaller(
+        makeInProcessFetch(Context.make(DefaultReservationReminderMinutes, 15)),
         isMutationStatusFailure,
       );
 
@@ -597,7 +605,7 @@ const makeApiRpcHandlers = <E, R>(routes: Layer.Layer<never, E, R>) =>
           reminderMinutesBefore,
           ...actor
         }) =>
-          asMemberMutation(
+          asReservationCreator(
             actor,
             api.createReservation({
               params: { guildId, spotId },

@@ -170,6 +170,11 @@ korzystać, zaloguj się raz na stronie Lootloga przez Discord.
 - Odpowiedź domyślnie widzisz tylko Ty. Opcja `publiczne` pokazuje ją
   wszystkim na kanale. Polecenia `/event`, `/rezerwacje moje` i `/lootlog diagnostyka`
   zawsze zwracają prywatną odpowiedź.
+- W `/rezerwacje zarezerwuj` możesz pominąć pole `start` lub wpisać `teraz`,
+  żeby zacząć od najbliższego kwadransa. Bot zaplanuje przypomnienie 15 minut
+  przed startem, jeśli masz [włączone wiadomości prywatne](/reservations#przypomnienie-w-dm)
+  i do rozpoczęcia zostało więcej niż 15 minut. W pozostałych przypadkach
+  zapisze rezerwację bez przypomnienia.
 - W `/event ranking` wybierz cały event, tydzień od poniedziałku lub miesiąc.
   Bot liczy okresy według czasu polskiego. Domyślnie używa okresu z ustawień
   eventu. Po zakończeniu pokazuje ostatni okres, w którym trwał event.
