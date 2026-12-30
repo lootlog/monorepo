@@ -19,6 +19,7 @@ import {
   NO_PASSIVE_EFFECTS,
   NO_TACTICS,
   simulateFights,
+  strikesBy,
 } from "./fight.fixtures";
 import {
   addBuff,
@@ -1259,11 +1260,6 @@ describe("skill effects", () => {
 
     return events;
   };
-
-  const strikesBy = (events: readonly FightEvent[], actor: number) =>
-    events.flatMap((event) =>
-      event.kind === "strike" && event.actor === actor ? [event] : [],
-    );
 
   test("casts a spell skill without attacking in the same turn", () => {
     const barrier = energySkill("bariera", { lightshield_per: [15, 8] }, false);

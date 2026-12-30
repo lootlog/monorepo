@@ -1,5 +1,9 @@
 import { useLootlogCharactersConfig } from "@/hooks/api/use-lootlog-characters-config";
-import { useUpdateLootlogCharactersConfig } from "@/hooks/api/use-update-lootlog-characters-config";
+import {
+  APPLY_ALL_CHARACTERS_MUTATION_KEY,
+  useUpdateLootlogCharactersConfig,
+} from "@/hooks/api/use-update-lootlog-characters-config";
+import { useIsMutating, useQueryClient } from "@tanstack/react-query";
 import { useConfirmedCatchingCharacters } from "@/hooks/use-confirmed-catching-characters";
 import { useLootlogGuilds } from "@/hooks/use-lootlog-guilds";
 
@@ -9,8 +13,14 @@ export const useCharacterCatchingSelection = (characterId: string) => {
   const { orderedGuilds: guilds } = useLootlogGuilds();
   const { confirm } = useConfirmedCatchingCharacters();
 
-  const { data: charactersConfig, isPending: isConfigLoading } =
-    useLootlogCharactersConfig();
+  const queryClient = useQueryClient();
+
+  const applyingAll = useIsMutating({
+    mutationKey: APPLY_ALL_CHARACTERS_MUTATION_KEY,
+  });
+
+  const { data: charactersConfig, isPending } = useLootlogCharactersConfig();
+  const isConfigLoading = isPending || applyingAll > 0;
 
   const { mutateFromCurrent } = useUpdateLootlogCharactersConfig();
 
@@ -18,6 +28,10 @@ export const useCharacterCatchingSelection = (characterId: string) => {
     charactersConfig?.[characterId]?.catchingGuildIds ?? NO_GUILD_IDS;
 
   const toggle = (guildId: string) => {
+    if (
+      queryClient.isMutating({ mutationKey: APPLY_ALL_CHARACTERS_MUTATION_KEY })
+    )
+      return;
     confirm(characterId);
     mutateFromCurrent((current) => {
       const currentGuildIds = current?.[characterId]?.catchingGuildIds ?? [];

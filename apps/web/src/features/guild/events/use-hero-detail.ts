@@ -116,20 +116,6 @@ const canLoadHeroTimers = (
 const isHeroDetailLoading = (isLoading: boolean, isMapsLoading: boolean) =>
   isLoading || isMapsLoading;
 
-const isHeroDetailMissing = (
-  error: Error | null,
-  event: EventOverview | undefined,
-  hero: ReturnType<typeof getEventHero>,
-) => Boolean(error || !event || !hero);
-
-function assertDefined<Value>(
-  value: Value,
-): asserts value is NonNullable<Value> {
-  if (value === null || value === undefined) {
-    throw new Error("Expected hero detail data to be available");
-  }
-}
-
 const getAssignmentDisabledMessage = (
   reason: ReturnType<typeof getMapAssignmentAvailability>["reason"],
   t: ReturnType<typeof useTranslation>["t"],
@@ -254,10 +240,12 @@ export const useHeroDetail = () => {
 
   const { event, isLoading, error, refetch: refetchEvent } = useEventRoute();
 
+  const presenceGuildId = guild?.id;
+
   const occupancy = useMapOccupancy({
     guildId: queryGuildId,
     eventId: queryEventId,
-    presenceGuildId: guild?.id,
+    presenceGuildId,
     world: event?.world,
   });
 
@@ -331,22 +319,7 @@ export const useHeroDetail = () => {
   if (isHeroDetailLoading(isLoading, isMapsLoading))
     return { status: "loading" as const };
 
-  const {
-    allowed: assignmentAllowed,
-    enabledAt: assignmentEnabledAt,
-    reason: assignmentDisabledReason,
-  } = getHeroAssignmentAvailability(
-    event,
-    heroTimer,
-    hero?.expiryPolicy === "RESTART",
-  );
-
-  const assignmentDisabledMessage = getAssignmentDisabledMessage(
-    assignmentDisabledReason,
-    t,
-  );
-
-  if (isHeroDetailMissing(error, event, hero))
+  if (error || !event || !hero)
     return {
       status: "missing" as const,
       t,
@@ -356,8 +329,20 @@ export const useHeroDetail = () => {
       queryEventId,
     };
 
-  assertDefined(event);
-  assertDefined(hero);
+  const {
+    allowed: assignmentAllowed,
+    enabledAt: assignmentEnabledAt,
+    reason: assignmentDisabledReason,
+  } = getHeroAssignmentAvailability(
+    event,
+    heroTimer,
+    hero.expiryPolicy === "RESTART",
+  );
+
+  const assignmentDisabledMessage = getAssignmentDisabledMessage(
+    assignmentDisabledReason,
+    t,
+  );
 
   const operationPolicy = getEventOperationPolicy(accessPolicy, event.status);
 
@@ -379,7 +364,7 @@ export const useHeroDetail = () => {
 
   const handleRespawnActionClick = () => {
     if (heroTimer?.windowId) {
-      setSelectedWindow(heroTimer.windowId ?? undefined);
+      setSelectedWindow(heroTimer.windowId);
 
       return;
     }
@@ -398,7 +383,7 @@ export const useHeroDetail = () => {
     const availability = getHeroAssignmentAvailability(
       event,
       heroTimer,
-      hero?.expiryPolicy === "RESTART",
+      hero.expiryPolicy === "RESTART",
     );
 
     if (!availability.allowed) {
@@ -552,7 +537,7 @@ export const useHeroDetail = () => {
     handleManageClick,
     currentMember,
     occupancy,
-    presenceGuildId: guild?.id,
+    presenceGuildId,
     assignmentAllowed,
     assignmentEnabledAt,
     assignmentDisabledMessage,

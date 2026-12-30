@@ -6,6 +6,7 @@ import {
 import { WRAPPED_STYLES } from "@lootlog/schema/wrapped";
 import { Effect } from "effect";
 import sharp from "sharp";
+import { payloadWith } from "../../test/wrapped-fixtures.js";
 import type { UserWrappedPayload } from "#src/contracts/loots/wrapped-schemas";
 import { fitHeadline, wrappedCardContent } from "./wrapped-card-content.js";
 import { loadWrappedCardFonts } from "./wrapped-card-fonts.js";
@@ -14,50 +15,14 @@ import { makeWrappedCard } from "./wrapped-card.js";
 
 const PNG_SIGNATURE = Buffer.from([137, 80, 78, 71]);
 
+const basePayload = payloadWith({ pvp: null, online: null });
+
 const payload: UserWrappedPayload = {
+  ...basePayload,
   year: 2026,
   character: { name: "Żółć <Gęślą>", icon: null, world: "luvia" },
-  loots: {
-    total: 12843,
-    unique: 0,
-    heroic: 0,
-    legends: 37,
-    bestDay: null,
-    bestMonth: null,
-    luckyWeekday: null,
-    luckyHour: null,
-    firstLegend: null,
-    lastLegend: null,
-    richestFight: null,
-    longestDrought: null,
-    luckyNpc: null,
-    luckyMap: null,
-    legendsCaught: 0,
-    legendsToOthers: 0,
-    topTaker: null,
-    rarestLegends: [],
-    legendRank: null,
-    lootlogLegends: 0,
-    organizationLegendRank: null,
-  },
-  roster: { characterCount: 0, characters: [], forgotten: null, worlds: [] },
-  kills: {
-    trackedSince: null,
-    total: 284519,
-    byType: [],
-    distinctNpcs: 0,
-    months: [],
-    recordDay: null,
-    recordHour: null,
-    longestMarathonHours: 0,
-    longestDayStreak: 0,
-    unluckiestNpc: null,
-    topNpcs: [],
-    characters: [],
-  },
-  people: { distinct: 0, crew: [], bestDuo: null },
-  pvp: null,
-  online: null,
+  loots: { ...basePayload.loots, total: 12843, legends: 37 },
+  kills: { ...basePayload.kills, total: 284519 },
 };
 
 const shared = {

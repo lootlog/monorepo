@@ -20,6 +20,7 @@ import {
 import { configureApiClients } from "@lootlog/client/transport";
 import {
   getGetTimersQueryKey,
+  getGetWorldsByGuildIdQueryKey,
   type TimerResponseDto,
 } from "@lootlog/client/main";
 import type { UpdateTimerSettingsPayload } from "@lootlog/schema/timer-settings";
@@ -460,6 +461,56 @@ it("adds a manual timer in the current world and lists it", async () => {
   });
 });
 
+const historyEntry = {
+  id: 7,
+  guildId: timer.guildId,
+  guildName: "One",
+  world: timer.world,
+  timerKey: timer.timerKey,
+  npcId: timer.npcId,
+  npc: timer.npc,
+  action: "DELETE",
+  member,
+  minSpawnTime: timer.minSpawnTime,
+  maxSpawnTime: timer.maxSpawnTime,
+  canRestore: true,
+  createdAt: timer.updatedAt,
+};
+
+it("shows a timer's own history when refreshing the world list fails", async () => {
+  const { client } = await mount(
+    async () => Response.json([timer]),
+    null,
+    {},
+    vi
+      .fn()
+      .mockReturnValueOnce(Response.json([timer.world]))
+      .mockImplementation(() => Response.json({}, { status: 503 })),
+    {
+      handle: (url) =>
+        url.pathname === "/guilds/one/timers/npc:1/history" &&
+        url.searchParams.get("world") === timer.world
+          ? Response.json([historyEntry])
+          : undefined,
+    },
+  );
+
+  await screen.findByText("Original NPC");
+  await client.invalidateQueries({
+    queryKey: getGetWorldsByGuildIdQueryKey({ guildId: timer.guildId }),
+  });
+
+  await openTimerActions();
+  fireEvent.click(await screen.findByRole("menuitem", { name: "Historia" }));
+  const dialog = await screen.findByRole("dialog");
+
+  const history = await within(dialog).findByRole("list", {
+    name: "Zmiany timerów",
+  });
+
+  expect(within(history).getByText(member.name)).toBeTruthy();
+});
+
 it("restores a deleted timer from the timer history", async () => {
   let restored = false;
 
@@ -472,23 +523,7 @@ it("restores a deleted timer from the timer history", async () => {
       capabilities: [Capability.LOOTLOG_TIMERS_WRITE],
       handle: (url) => {
         if (url.pathname === "/timers/history")
-          return Response.json([
-            {
-              id: 7,
-              guildId: "one",
-              guildName: "One",
-              world: "tempest",
-              timerKey: timer.timerKey,
-              npcId: 1,
-              npc: timer.npc,
-              action: "DELETE",
-              member,
-              minSpawnTime: timer.minSpawnTime,
-              maxSpawnTime: timer.maxSpawnTime,
-              canRestore: true,
-              createdAt: "2026-09-18T00:00:00.000Z",
-            },
-          ]);
+          return Response.json([historyEntry]);
 
         if (url.pathname !== "/guilds/one/timers/history/7/restore")
           return undefined;

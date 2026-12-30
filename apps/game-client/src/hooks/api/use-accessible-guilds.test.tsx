@@ -1,6 +1,4 @@
-import { QueryClientProvider } from "@tanstack/react-query";
 import { act, renderHook, waitFor } from "@testing-library/react";
-import type { ReactNode } from "react";
 import { expect, it } from "vitest";
 import { createAccessPolicySnapshot } from "@lootlog/protocol/realtime/access-policy";
 import { Capability } from "@lootlog/schema/permissions";
@@ -46,14 +44,8 @@ it.each([false, true])(
     fixture.queryClient.removeQueries({ queryKey: queryKeys.guilds() });
     const access = createGameAccessCache(fixture.queryClient);
 
-    const wrapper = ({ children }: { children: ReactNode }) => (
-      <QueryClientProvider client={fixture.queryClient}>
-        {children}
-      </QueryClientProvider>
-    );
-
     const { result, unmount } = renderHook(() => useAccessibleGuilds(), {
-      wrapper,
+      wrapper: fixture.wrapper,
     });
 
     try {

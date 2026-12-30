@@ -6,6 +6,7 @@ import { createGuildFixture } from "../../../test/organization-fixtures.js";
 import {
   createNotificationJobFixture,
   createNotificationRuleFixture,
+  notificationRuleDependencies,
   createNotificationTargetFixture,
 } from "../../../test/notification-fixtures.js";
 import { UpdateNotificationRuleRequest } from "#src/contracts/notifications/schemas";
@@ -95,14 +96,10 @@ test("five recent test deliveries exhaust the target quota but leave rule quota 
       ),
     );
 
-    const rules = makeNotificationRuleOperations(database, {
-      ensureGuildPermissions: () => Effect.void,
-      rebuildJobs: () => Effect.void,
-      cancelJobs: () => Effect.void,
-      buildTestPayload: () => Effect.succeed({}),
-      createTestJob: () => Effect.succeed(null),
-      enqueueJob: () => Effect.void,
-    });
+    const rules = makeNotificationRuleOperations(
+      database,
+      notificationRuleDependencies,
+    );
 
     const targets = makeNotificationUserTargets(database, {
       cancel: () => Effect.die("unexpected cancellation"),
@@ -150,14 +147,10 @@ test("preserves an omitted end date and persists an explicitly cleared end date"
       ),
     );
 
-    const rules = makeNotificationRuleOperations(database, {
-      ensureGuildPermissions: () => Effect.void,
-      rebuildJobs: () => Effect.void,
-      cancelJobs: () => Effect.void,
-      buildTestPayload: () => Effect.succeed({}),
-      createTestJob: () => Effect.succeed(null),
-      enqueueJob: () => Effect.void,
-    });
+    const rules = makeNotificationRuleOperations(
+      database,
+      notificationRuleDependencies,
+    );
 
     const decode = Schema.decodeUnknownSync(UpdateNotificationRuleRequest);
 
@@ -237,14 +230,10 @@ test("counts only hand-made personal rules against the plan, not watched items o
       ),
     );
 
-    const rules = makeNotificationRuleOperations(database, {
-      ensureGuildPermissions: () => Effect.void,
-      rebuildJobs: () => Effect.void,
-      cancelJobs: () => Effect.void,
-      buildTestPayload: () => Effect.succeed({}),
-      createTestJob: () => Effect.succeed(null),
-      enqueueJob: () => Effect.void,
-    });
+    const rules = makeNotificationRuleOperations(
+      database,
+      notificationRuleDependencies,
+    );
 
     const createPersonal = rules.createUser("user-1", "account-1", {
       name: "Reminder",

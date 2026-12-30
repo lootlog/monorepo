@@ -1,4 +1,8 @@
-import { MARGONEM_TIME_ZONE, isValidTimeZone } from "@lootlog/datetime";
+import {
+  MARGONEM_TIME_ZONE,
+  getLocalDate,
+  isValidTimeZone,
+} from "@lootlog/datetime";
 import type {
   CreateNotificationRuleRequest,
   UpdateNotificationRuleRequest,
@@ -19,12 +23,15 @@ import {
 import {
   calculateFirstOccurrenceInTimeZone,
   isRecurringScheduleInterval,
+  isValidTimeOfDay,
+  localWeekday,
 } from "#src/notifications/rules/notification-schedule-time";
 import { InvalidRequestError } from "@lootlog/protocol/http/errors";
 
 export const MAX_NPCS_PER_RULE = 5;
 
-const SYSTEM_RULE_NAME_PREFIX = "__system:";
+export const isSystemRuleName = (name: string | null | undefined) =>
+  name?.startsWith("__system:") === true;
 
 type RuleInput = CreateNotificationRuleRequest | UpdateNotificationRuleRequest;
 
@@ -52,7 +59,7 @@ const requestedRuleName = (
   name: string | null | undefined,
   existingName: string | null = null,
 ) => {
-  if (name?.startsWith(SYSTEM_RULE_NAME_PREFIX) && name !== existingName) {
+  if (isSystemRuleName(name) && name !== existingName) {
     throw new InvalidRequestError({
       code: NotificationError.NOTIFICATION_RULE_NAME_RESERVED,
     });
@@ -61,7 +68,14 @@ const requestedRuleName = (
   return name ?? null;
 };
 
-const isScheduledMessage = (triggerType: NotificationTriggerType) =>
+export const isPersonalDigest = (
+  ownerType: NotificationOwnerType,
+  triggerType: NotificationTriggerType | undefined,
+) =>
+  ownerType === NotificationOwnerType.USER &&
+  triggerType === NotificationTriggerType.PERIODIC_DIGEST;
+
+export const isScheduledMessage = (triggerType: NotificationTriggerType) =>
   triggerType === NotificationTriggerType.SCHEDULED_MESSAGE ||
   triggerType === NotificationTriggerType.PERIODIC_DIGEST;
 
@@ -201,14 +215,31 @@ const firstScheduledOccurrence = (options: {
   readonly weekday: number | null;
   readonly timezone: string | null;
 }) => {
-  if (options.data.scheduledAt) return new Date(options.data.scheduledAt);
+  const matchesWeekday = (date: Date) =>
+    options.weekday === null ||
+    !options.timezone ||
+    localWeekday(getLocalDate(date, options.timezone)) === options.weekday;
+
+  if (options.data.scheduledAt) {
+    const start = new Date(options.data.scheduledAt);
+
+    if (!matchesWeekday(start)) {
+      throw new InvalidRequestError({
+        code: NotificationError.INVALID_NOTIFICATION_SCHEDULE,
+      });
+    }
+
+    return start;
+  }
 
   const existing = options.existing;
   const scheduledAt = existing?.scheduledAt ?? null;
 
   if (
     !isRecurringScheduleInterval(options.intervalType) ||
-    !options.timeOfDay ||
+    !isValidTimeOfDay(options.timeOfDay) ||
+    (options.intervalType === NotificationScheduleIntervalType.WEEKLY &&
+      options.weekday === null) ||
     !options.timezone
   ) {
     return scheduledAt;
@@ -220,7 +251,8 @@ const firstScheduledOccurrence = (options: {
     existing?.scheduleIntervalType === options.intervalType &&
     existing.scheduleTimeOfDay === options.timeOfDay &&
     existing.scheduleWeekday === options.weekday &&
-    existing.scheduleTimezone === options.timezone
+    existing.scheduleTimezone === options.timezone &&
+    matchesWeekday(scheduledAt)
   ) {
     return scheduledAt;
   }
@@ -261,6 +293,50 @@ const scheduleInterval = (data: RuleInput, existing?: ExistingRule) => {
   return { intervalType, intervalValue, weekday, timeOfDay, until };
 };
 
+const changesSchedule = (data: RuleInput, existing?: ExistingRule) =>
+  !existing?.enabled ||
+  (data.triggerType !== undefined &&
+    data.triggerType !== existing.triggerType) ||
+  data.scheduledAt !== undefined ||
+  data.scheduledUntil !== undefined ||
+  data.scheduleIntervalType !== undefined ||
+  data.scheduleIntervalValue !== undefined ||
+  data.scheduleTimeOfDay !== undefined ||
+  data.scheduleWeekday !== undefined ||
+  data.scheduleTimezone !== undefined;
+
+const hasScheduleTiming = (
+  {
+    intervalType,
+    intervalValue,
+    weekday,
+    timeOfDay,
+    until,
+  }: ReturnType<typeof scheduleInterval>,
+  start: Date | null,
+  checkWindow: boolean,
+) => {
+  if (!start) return false;
+
+  if (
+    checkWindow &&
+    (start.getTime() <= Date.now() || (until && start > until))
+  ) {
+    return false;
+  }
+
+  switch (intervalType) {
+    case NotificationScheduleIntervalType.ONCE:
+      return true;
+    case NotificationScheduleIntervalType.HOURLY:
+      return intervalValue !== null && intervalValue >= 1;
+    case NotificationScheduleIntervalType.DAILY:
+      return isValidTimeOfDay(timeOfDay);
+    case NotificationScheduleIntervalType.WEEKLY:
+      return isValidTimeOfDay(timeOfDay) && weekday !== null;
+  }
+};
+
 const scheduledMessageFields = (
   ownerType: NotificationOwnerType,
   data: RuleInput | null,
@@ -278,24 +354,14 @@ const scheduledMessageFields = (
     };
   }
 
-  const { intervalType, intervalValue, weekday, timeOfDay, until } =
-    scheduleInterval(data, existing);
+  const interval = scheduleInterval(data, existing);
+  const { intervalType, intervalValue, weekday, timeOfDay, until } = interval;
 
   const timezone = scheduleTimezone(
     ownerType,
     data.scheduleTimezone,
     existing?.scheduleTimezone,
   );
-
-  if (
-    ownerType === NotificationOwnerType.USER &&
-    isRecurringScheduleInterval(intervalType) &&
-    !timezone
-  ) {
-    throw new InvalidRequestError({
-      code: NotificationError.RECURRING_USER_SCHEDULED_MESSAGES_REQUIRE_TIMEZONE,
-    });
-  }
 
   const scheduledAt = firstScheduledOccurrence({
     data,
@@ -305,6 +371,25 @@ const scheduledMessageFields = (
     weekday,
     timezone,
   });
+
+  const enabled = data.enabled ?? existing?.enabled ?? true;
+
+  if (enabled && !isSystemRuleName(existing?.name)) {
+    if (isRecurringScheduleInterval(intervalType) && !timezone) {
+      throw new InvalidRequestError({
+        code: NotificationError.RECURRING_USER_SCHEDULED_MESSAGES_REQUIRE_TIMEZONE,
+      });
+    }
+
+    if (
+      isPersonalDigest(ownerType, data.triggerType ?? existing?.triggerType) ||
+      !hasScheduleTiming(interval, scheduledAt, changesSchedule(data, existing))
+    ) {
+      throw new InvalidRequestError({
+        code: NotificationError.INVALID_NOTIFICATION_SCHEDULE,
+      });
+    }
+  }
 
   return {
     scheduledAt,
@@ -390,6 +475,12 @@ export const updateNotificationRuleValues = (
     filters = null;
   } else {
     if (Object.hasOwn(data, "world")) world = data.world ?? null;
+
+    if (triggerType !== existing.triggerType && !world?.trim()) {
+      throw new InvalidRequestError({
+        code: NotificationError.NOTIFICATION_RULE_WORLD_REQUIRED,
+      });
+    }
 
     filters = updatedFilters(data, existing);
   }

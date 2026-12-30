@@ -29,6 +29,22 @@ import { payload, seedKillAuthor } from "./kill-creation.fixtures.js";
 
 const fixedNow = new Date("2026-12-01T12:00:00.000Z");
 
+const claimCache = (claims: Map<string, string>): KillCreationCache => ({
+  invalidateScopes: () => Effect.succeed(0),
+  setNx: (key, token) =>
+    Effect.sync(() => {
+      if (claims.has(key)) return false;
+      claims.set(key, token);
+
+      return true;
+    }),
+  setNxGet: () => Effect.succeed(null),
+  deleteIfValue: (key, token) =>
+    Effect.sync(() => {
+      return Number(claims.get(key) === token && claims.delete(key));
+    }),
+});
+
 for (const { name, failingTable, failedTotalTable } of [
   {
     name: "personal",
@@ -48,22 +64,11 @@ for (const { name, failingTable, failedTotalTable } of [
     let failBoss = false;
 
     const cache: KillCreationCache = {
-      invalidateScopes: () => Effect.succeed(0),
-      setNx: (key, token) =>
-        Effect.sync(() => {
-          if (claims.has(key)) return false;
-          claims.set(key, token);
-
-          return true;
-        }),
+      ...claimCache(claims),
       setNxGet: () =>
         failBoss
           ? Effect.fail(new Error("Redis unavailable"))
           : Effect.succeed(null),
-      deleteIfValue: (key, token) =>
-        Effect.sync(() => {
-          return Number(claims.get(key) === token && claims.delete(key));
-        }),
     };
 
     try {
@@ -143,21 +148,15 @@ it("does not release a replacement claim when a failed write outlives its claim"
   const claims = new Map<string, string>();
   const replacementToken = "replacement-owner";
 
-  const cache: KillCreationCache = {
-    invalidateScopes: () => Effect.succeed(0),
-    setNx: (key, token) =>
-      Effect.sync(() => {
-        if (claims.has(key)) return false;
-        claims.set(key, token);
+  const original = claimCache(claims);
 
-        return true;
-      }),
-    setNxGet: () => Effect.succeed(null),
+  const cache: KillCreationCache = {
+    ...original,
     deleteIfValue: (key, token) =>
-      Effect.sync(() => {
+      Effect.suspend(() => {
         claims.set(key, replacementToken);
 
-        return Number(claims.get(key) === token && claims.delete(key));
+        return original.deleteIfValue(key, token);
       }),
   };
 
@@ -194,21 +193,7 @@ it("rolls back the first member's kill with its failed guild write and lets anot
   const boundary = await createDatabaseBoundary();
   const claims = new Map<string, string>();
 
-  const cache: KillCreationCache = {
-    invalidateScopes: () => Effect.succeed(0),
-    setNx: (key, token) =>
-      Effect.sync(() => {
-        if (claims.has(key)) return false;
-        claims.set(key, token);
-
-        return true;
-      }),
-    setNxGet: () => Effect.succeed(null),
-    deleteIfValue: (key, token) =>
-      Effect.sync(() => {
-        return Number(claims.get(key) === token && claims.delete(key));
-      }),
-  };
+  const cache = claimCache(claims);
 
   try {
     const database = boundary.database;

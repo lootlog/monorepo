@@ -81,6 +81,83 @@ type LootStatsDatabase = Pick<
   "select" | "selectDistinct" | "$with" | "with"
 >;
 
+const rankOrganizationNpcs = (
+  database: LootStatsDatabase,
+  npcFilter: SQL | undefined,
+) =>
+  database.$with("ranked_npcs").as(
+    database
+      .select({
+        lootId: record.lootId,
+        npcId: npc.npcId,
+        name: npc.name,
+        type: npc.type,
+        lvl: npc.lvl,
+        icon: npc.icon,
+        rank: strongestNpcRank(record.lootId),
+      })
+      .from(record)
+      .innerJoin(lootNpc, eq(lootNpc.lootId, record.lootId))
+      .innerJoin(npc, eq(npc.id, lootNpc.npcSnapshotId))
+      .where(npcFilter),
+  );
+
+const rankUserNpcs = (database: LootStatsDatabase, selectedLoot: SQL) =>
+  database.$with("ranked_npcs").as(
+    database
+      .select({
+        lootId: lootNpc.lootId,
+        npcId: sql<number>`coalesce(${lootNpc.runtimeNpcId}, ${npc.npcId})`.as(
+          "npc_id",
+        ),
+        name: npc.name,
+        type: npc.type,
+        lvl: npc.lvl,
+        icon: npc.icon,
+        rank: strongestNpcRank(lootNpc.lootId),
+      })
+      .from(lootNpc)
+      .innerJoin(npc, eq(npc.id, lootNpc.npcSnapshotId))
+      .where(and(selectedLoot, ne(npc.type, "COMMON"))),
+  );
+
+const topNpcStats = (
+  database: LootStatsDatabase,
+  rankedNpcs:
+    | ReturnType<typeof rankOrganizationNpcs>
+    | ReturnType<typeof rankUserNpcs>,
+) =>
+  database
+    .with(rankedNpcs)
+    .select({
+      npc_id: rankedNpcs.npcId,
+      name: rankedNpcs.name,
+      type: rankedNpcs.type,
+      lvl: rankedNpcs.lvl,
+      icon: rankedNpcs.icon,
+      count: count(lootItem.id),
+      legendary,
+      heroic,
+    })
+    .from(rankedNpcs)
+    .innerJoin(lootItem, eq(lootItem.lootId, rankedNpcs.lootId))
+    .innerJoin(item, eq(item.id, lootItem.itemSnapshotId))
+    .where(
+      and(
+        eq(rankedNpcs.rank, 1),
+        inArray(item.rarity, ["LEGENDARY", "HEROIC"]),
+      ),
+    )
+    .groupBy(
+      rankedNpcs.npcId,
+      rankedNpcs.name,
+      rankedNpcs.type,
+      rankedNpcs.lvl,
+      rankedNpcs.icon,
+    )
+    .orderBy(desc(legendary), desc(count(lootItem.id)))
+    .limit(10);
+
 export const buildLootStatsQueries = (
   database: LootStatsDatabase,
   options: {
@@ -160,53 +237,8 @@ export const buildLootStatsQueries = (
     .groupBy(timelineDate, item.rarity)
     .orderBy(asc(timelineDate));
 
-  const rankedNpcs = database.$with("ranked_npcs").as(
-    database
-      .select({
-        lootId: record.lootId,
-        npcId: npc.npcId,
-        name: npc.name,
-        type: npc.type,
-        lvl: npc.lvl,
-        icon: npc.icon,
-        rank: strongestNpcRank(record.lootId),
-      })
-      .from(record)
-      .innerJoin(lootNpc, eq(lootNpc.lootId, record.lootId))
-      .innerJoin(npc, eq(npc.id, lootNpc.npcSnapshotId))
-      .where(npcFilter),
-  );
-
-  const topNpcs = database
-    .with(rankedNpcs)
-    .select({
-      npc_id: rankedNpcs.npcId,
-      name: rankedNpcs.name,
-      type: rankedNpcs.type,
-      lvl: rankedNpcs.lvl,
-      icon: rankedNpcs.icon,
-      count: count(lootItem.id),
-      legendary,
-      heroic,
-    })
-    .from(rankedNpcs)
-    .innerJoin(lootItem, eq(lootItem.lootId, rankedNpcs.lootId))
-    .innerJoin(item, eq(item.id, lootItem.itemSnapshotId))
-    .where(
-      and(
-        eq(rankedNpcs.rank, 1),
-        inArray(item.rarity, ["LEGENDARY", "HEROIC"]),
-      ),
-    )
-    .groupBy(
-      rankedNpcs.npcId,
-      rankedNpcs.name,
-      rankedNpcs.type,
-      rankedNpcs.lvl,
-      rankedNpcs.icon,
-    )
-    .orderBy(desc(legendary), desc(count(lootItem.id)))
-    .limit(10);
+  const rankedNpcs = rankOrganizationNpcs(database, npcFilter);
+  const topNpcs = topNpcStats(database, rankedNpcs);
 
   const submissionsWith = (rarity: ItemRarityEnum) =>
     sql<number>`count(*) filter (where ${lootRarityCondition(record.lootRarityMask, [rarity])})`.mapWith(
@@ -497,54 +529,8 @@ export const buildUserLootStatsQueries = (
     .groupBy(timelineDate, item.rarity)
     .orderBy(asc(timelineDate));
 
-  const rankedNpcs = database.$with("ranked_npcs").as(
-    database
-      .select({
-        lootId: lootNpc.lootId,
-        npcId: sql<number>`coalesce(${lootNpc.runtimeNpcId}, ${npc.npcId})`.as(
-          "npc_id",
-        ),
-        name: npc.name,
-        type: npc.type,
-        lvl: npc.lvl,
-        icon: npc.icon,
-        rank: strongestNpcRank(lootNpc.lootId),
-      })
-      .from(lootNpc)
-      .innerJoin(npc, eq(npc.id, lootNpc.npcSnapshotId))
-      .where(and(selected(lootNpc.lootId), ne(npc.type, "COMMON"))),
-  );
-
-  const topNpcs = database
-    .with(rankedNpcs)
-    .select({
-      npc_id: rankedNpcs.npcId,
-      name: rankedNpcs.name,
-      type: rankedNpcs.type,
-      lvl: rankedNpcs.lvl,
-      icon: rankedNpcs.icon,
-      count: count(lootItem.id),
-      legendary,
-      heroic,
-    })
-    .from(rankedNpcs)
-    .innerJoin(lootItem, eq(lootItem.lootId, rankedNpcs.lootId))
-    .innerJoin(item, eq(item.id, lootItem.itemSnapshotId))
-    .where(
-      and(
-        eq(rankedNpcs.rank, 1),
-        inArray(item.rarity, ["LEGENDARY", "HEROIC"]),
-      ),
-    )
-    .groupBy(
-      rankedNpcs.npcId,
-      rankedNpcs.name,
-      rankedNpcs.type,
-      rankedNpcs.lvl,
-      rankedNpcs.icon,
-    )
-    .orderBy(desc(legendary), desc(count(lootItem.id)))
-    .limit(10);
+  const rankedNpcs = rankUserNpcs(database, selected(lootNpc.lootId));
+  const topNpcs = topNpcStats(database, rankedNpcs);
 
   const legends = database
     .with(rankedNpcs)

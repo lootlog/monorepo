@@ -2,8 +2,6 @@ import { renderSettingsTab } from "@/test/settings-render";
 import {
   accountPreferenceValues,
   createSettingsDocuments,
-  readSeededSettingsDocuments,
-  seedSettingsDocuments,
 } from "@/test/settings-documents-fixtures";
 import { createGameAccountPreferences } from "@/test/game-account-preferences-fixtures";
 import { setTestRuntimeGame } from "@/test/test-runtime-window";
@@ -15,14 +13,6 @@ import { beforeEach, describe, expect, it } from "vitest";
 import { DetectorSettingsTab } from "./detector-settings-tab";
 
 let harness: ReturnType<typeof createGuildPreferencesTest>;
-
-const seedAccountPreferences = (
-  preferences: Parameters<typeof accountPreferenceValues>[0],
-) =>
-  seedSettingsDocuments(
-    harness.queryClient,
-    createSettingsDocuments(accountPreferenceValues(preferences)),
-  );
 
 beforeEach(() => {
   harness = createGuildPreferencesTest();
@@ -37,7 +27,7 @@ describe("DetectorSettingsTab", () => {
     const initial = createGameAccountPreferences("202");
     initial.detector.HERO.detect = false;
     initial.detector.COLOSSUS.detect = true;
-    seedAccountPreferences(initial);
+    harness.seedAccountPreferences(initial);
     render();
 
     expect(
@@ -60,12 +50,8 @@ describe("DetectorSettingsTab", () => {
     setTestRuntimeGame({ hero: { accountId: "202" } });
     const initial = createGameAccountPreferences("202");
     initial.detector.TITAN.detect = false;
-    seedAccountPreferences(initial);
-    harness.request.mockImplementation(() =>
-      Promise.resolve(
-        Response.json(readSeededSettingsDocuments(harness.queryClient)),
-      ),
-    );
+    harness.seedAccountPreferences(initial);
+    harness.request.mockImplementation(harness.respondWithSettings);
     render();
 
     await user.click(screen.getByRole("switch", { name: "Tytan: Wykrywaj" }));
@@ -83,7 +69,7 @@ describe("DetectorSettingsTab", () => {
     const initial = createGameAccountPreferences("202");
     initial.detector.TITAN.detect = false;
     initial.detector.HERO.detect = false;
-    seedAccountPreferences(initial);
+    harness.seedAccountPreferences(initial);
 
     const firstResponse = createSettingsDocuments(
       accountPreferenceValues({
@@ -103,11 +89,7 @@ describe("DetectorSettingsTab", () => {
             resolveFirst = () => resolve(Response.json(firstResponse));
           }),
       )
-      .mockImplementation(() =>
-        Promise.resolve(
-          Response.json(readSeededSettingsDocuments(harness.queryClient)),
-        ),
-      );
+      .mockImplementation(harness.respondWithSettings);
     render();
 
     await user.click(screen.getByRole("switch", { name: "Tytan: Wykrywaj" }));
@@ -128,12 +110,12 @@ describe("DetectorSettingsTab", () => {
     setTestRuntimeGame({ hero: { accountId: "202" } });
 
     const initial = createGameAccountPreferences("202");
-    seedAccountPreferences(initial);
+    harness.seedAccountPreferences(initial);
     render();
     const control = document.getElementById("ELITE2-detect");
     expect(control).not.toBeChecked();
     act(() =>
-      seedAccountPreferences({
+      harness.seedAccountPreferences({
         ...initial,
         detector: {
           ...initial.detector,

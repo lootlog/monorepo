@@ -1,4 +1,5 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { createOptimisticSettingsUpdate } from "@lootlog/client/optimistic-settings";
 import {
   getGetPreferencesQueryKey,
   patchPreferences,
@@ -14,8 +15,6 @@ import { toast } from "@lootlog/ui/lib/toast";
 import { useUserPreferences } from "@/hooks/api/user/use-user-preferences";
 
 const params = { domains: "general" };
-
-const MUTATION_KEY = ["activityFeedSettings"];
 
 const readSettings = (data: SettingsDocumentsResponseDto | undefined) =>
   parseActivityFeedSettings(data?.domains.general?.effective.activityFeed);
@@ -40,21 +39,25 @@ const withSettings = (
   };
 };
 
+const applyFeedSettings = createOptimisticSettingsUpdate<
+  SettingsDocumentsResponseDto,
+  Partial<ActivityFeedSettings>
+>(
+  () => getGetPreferencesQueryKey(params),
+  (data, patch) => withSettings(data, { ...readSettings(data), ...patch }),
+);
+
 export function useActivityFeedSettings() {
   const { t } = useTranslation();
   const queryClient = useQueryClient();
-  const queryKey = getGetPreferencesQueryKey(params);
   const { data: preferences } = useUserPreferences();
 
   const query = useGetPreferences(params, {
     query: { staleTime: 60_000, retry: false },
   });
 
-  const isLastSave = () =>
-    queryClient.isMutating({ mutationKey: MUTATION_KEY }) <= 1;
-
   const mutation = useMutation({
-    mutationKey: MUTATION_KEY,
+    mutationKey: ["activityFeedSettings"],
     scope: { id: "activity-feed-settings" },
     mutationFn: (patch: Partial<ActivityFeedSettings>) => {
       if (!preferences) throw new Error("User preferences are not loaded");
@@ -75,27 +78,12 @@ export function useActivityFeedSettings() {
         ],
       });
     },
-    onMutate: async (patch) => {
-      await queryClient.cancelQueries({ queryKey });
-
-      const previous =
-        queryClient.getQueryData<SettingsDocumentsResponseDto>(queryKey);
-
-      if (previous)
-        queryClient.setQueryData(
-          queryKey,
-          withSettings(previous, { ...readSettings(previous), ...patch }),
-        );
-
-      return { previous };
+    onMutate: (patch) => applyFeedSettings(queryClient, patch),
+    onSettled: (saved, _error, _patch, finish) => {
+      finish?.(saved);
     },
-    onError: (_error, _patch, context) => {
-      if (context?.previous && isLastSave())
-        queryClient.setQueryData(queryKey, context.previous);
+    onError: () => {
       toast.error(t("statistics.feedSettingsError"));
-    },
-    onSuccess: (data) => {
-      if (isLastSave()) queryClient.setQueryData(queryKey, data);
     },
   });
 

@@ -1,6 +1,4 @@
-import { QueryClientProvider } from "@tanstack/react-query";
 import { act, renderHook } from "@testing-library/react";
-import type { ReactNode } from "react";
 import { expect, it, onTestFinished } from "vitest";
 import { queryKeys } from "@/lib/query-keys";
 import { createTimerHttpFixture } from "@/test/timer-http-fixtures";
@@ -13,13 +11,10 @@ it("creates a manual timer and invalidates the timer query family", async () => 
 
   onTestFinished(fixture.cleanup);
 
-  const wrapper = ({ children }: { children: ReactNode }) => (
-    <QueryClientProvider client={fixture.queryClient}>
-      {children}
-    </QueryClientProvider>
-  );
+  const { result } = renderHook(() => useCreateManualTimer(), {
+    wrapper: fixture.wrapper,
+  });
 
-  const { result } = renderHook(() => useCreateManualTimer(), { wrapper });
   await act(() =>
     result.current.mutateAsync({
       guildIds: ["guild-1"],

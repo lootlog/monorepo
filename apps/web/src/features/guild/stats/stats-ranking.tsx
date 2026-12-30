@@ -3,7 +3,6 @@ import { StatsRankingList } from "./components/stats-ranking-list";
 import { StatisticsQueryState } from "@/components/common/statistics-query-state";
 import { StatsResultsSurface } from "./components/stats-results-surface";
 import { TablePaginationFooter } from "@/components/ui/table-pagination-footer";
-import type { KillStatsFiltersProps } from "@/features/kills/components/kill-stats-filters";
 import { StatsMobileListSkeleton } from "@/components/common/stats-mobile-list-skeleton";
 import { StatsTableResults } from "./components/stats-table-results";
 import { useStatsRankingModel } from "./use-stats-ranking-model";
@@ -13,9 +12,7 @@ export const StatsRanking = () => {
     t,
     handleSearchChange,
     settings,
-    handleMinLvlChange,
-    handleMaxLvlChange,
-    handlePeriodChange,
+    filterProps,
     query,
     paginatedData,
     hasActiveFilters,
@@ -32,17 +29,6 @@ export const StatsRanking = () => {
     handleClearFilters,
     search,
   } = useStatsRankingModel();
-
-  const filterProps: KillStatsFiltersProps = {
-    period: settings.period,
-    onPeriodChange: handlePeriodChange,
-    level: {
-      minLvl: settings.minLvl,
-      maxLvl: settings.maxLvl,
-      onMinLvlChange: handleMinLvlChange,
-      onMaxLvlChange: handleMaxLvlChange,
-    },
-  };
 
   const results = (
     <StatsTableResults

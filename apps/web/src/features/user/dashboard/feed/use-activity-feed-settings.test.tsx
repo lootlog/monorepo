@@ -32,73 +32,93 @@ const documents = (
   },
 });
 
-it("keeps a queued change visible when an earlier save responds first", async () => {
-  const responses: Array<(response: Response) => void> = [];
+it.each([
+  { filterSaved: true, pauseSaved: true },
+  { filterSaved: false, pauseSaved: false },
+  { filterSaved: false, pauseSaved: true },
+])(
+  "keeps the queued pause visible, then reflects the saved feed settings (filter $filterSaved, pause $pauseSaved)",
+  async ({ filterSaved, pauseSaved }) => {
+    const responses: Array<(response: Response) => void> = [];
 
-  onTestFinished(
-    configureApiClients({
-      main: {
-        baseUrl: "https://api.test",
-        fetch: () =>
-          new Promise<Response>((resolve) => {
-            responses.push(resolve);
-          }),
-      },
-    }),
-  );
-
-  const queryClient = new QueryClient({
-    defaultOptions: { queries: { staleTime: Infinity } },
-  });
-
-  queryClient.setQueryData(
-    getGetUserPreferencesQueryKey(),
-    createUserPreferences(),
-  );
-  queryClient.setQueryData(
-    getGetPreferencesQueryKey({
-      domains: "general",
-    }),
-    documents(DEFAULT_ACTIVITY_FEED_SETTINGS),
-  );
-
-  const { result } = renderHook(() => useActivityFeedSettings(), {
-    wrapper: ({ children }: { children: ReactNode }) => (
-      <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>
-    ),
-  });
-
-  act(() => result.current.update({ withLootOnly: true }));
-  act(() => result.current.update({ paused: true }));
-  await waitFor(() => expect(result.current.settings.paused).toBe(true));
-  await waitFor(() => expect(responses).toHaveLength(1));
-
-  await act(async () => {
-    responses[0]?.(
-      Response.json(
-        documents({ ...DEFAULT_ACTIVITY_FEED_SETTINGS, withLootOnly: true }),
-      ),
+    onTestFinished(
+      configureApiClients({
+        main: {
+          baseUrl: "https://api.test",
+          fetch: () =>
+            new Promise<Response>((resolve) => {
+              responses.push(resolve);
+            }),
+        },
+      }),
     );
-  });
-  expect(result.current.settings).toMatchObject({
-    withLootOnly: true,
-    paused: true,
-  });
 
-  await waitFor(() => expect(responses).toHaveLength(2));
-  await act(async () => {
-    responses[1]?.(
-      Response.json(
-        documents({
-          ...DEFAULT_ACTIVITY_FEED_SETTINGS,
-          withLootOnly: true,
-          paused: true,
-        }),
-      ),
+    const queryClient = new QueryClient({
+      defaultOptions: { queries: { staleTime: Infinity } },
+    });
+
+    queryClient.setQueryData(
+      getGetUserPreferencesQueryKey(),
+      createUserPreferences(),
     );
-  });
-  expect(result.current.settings).toMatchObject({
-    withLootOnly: true,
-    paused: true,
-  });
-});
+    queryClient.setQueryData(
+      getGetPreferencesQueryKey({
+        domains: "general",
+      }),
+      documents(DEFAULT_ACTIVITY_FEED_SETTINGS),
+    );
+
+    const { result } = renderHook(() => useActivityFeedSettings(), {
+      wrapper: ({ children }: { children: ReactNode }) => (
+        <QueryClientProvider client={queryClient}>
+          {children}
+        </QueryClientProvider>
+      ),
+    });
+
+    act(() => result.current.update({ withLootOnly: true }));
+    act(() => result.current.update({ paused: true }));
+    await waitFor(() => expect(result.current.settings.paused).toBe(true));
+    await waitFor(() => expect(responses).toHaveLength(1));
+
+    await act(async () => {
+      responses[0]?.(
+        filterSaved
+          ? Response.json(
+              documents({
+                ...DEFAULT_ACTIVITY_FEED_SETTINGS,
+                withLootOnly: true,
+              }),
+            )
+          : new Response(null, { status: 400 }),
+      );
+    });
+    await waitFor(() => expect(responses).toHaveLength(2));
+    expect(result.current.settings).toMatchObject({
+      withLootOnly: true,
+      paused: true,
+    });
+
+    await act(async () => {
+      responses[1]?.(
+        pauseSaved
+          ? Response.json(
+              documents({
+                ...DEFAULT_ACTIVITY_FEED_SETTINGS,
+                withLootOnly: filterSaved,
+                paused: true,
+              }),
+            )
+          : new Response(null, { status: 400 }),
+      );
+    });
+    await waitFor(() => expect(queryClient.isMutating()).toBe(0));
+    await waitFor(() =>
+      expect(result.current.settings).toMatchObject({
+        withLootOnly: filterSaved,
+        paused: pauseSaved,
+      }),
+    );
+    expect(responses).toHaveLength(2);
+  },
+);

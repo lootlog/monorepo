@@ -49,19 +49,27 @@ const stepNamed = (name: string, tests: string[], ciPlan?: Partial<CiPlan>) =>
 describe("selectTestFiles", () => {
   test("a changed source selects the tests beside it and not its neighbours'", () => {
     const tests = selectTestFiles(
-      ["apps/web/src/kill.tsx", "apps/web/src/other.test.ts"],
+      [
+        "apps/web/src/kill.tsx",
+        "apps/web/src/other.test.ts",
+        "apps/web/src/list.spec.ts",
+      ],
       () => [
         "kill.tsx",
         "kill.test.tsx",
         "kill.browser.test.tsx",
+        "kill.spec.ts",
         "killer.test.ts",
+        "list.spec.ts",
         "other.test.ts",
       ],
     );
 
     expect(tests).toEqual([
       "apps/web/src/kill.browser.test.tsx",
+      "apps/web/src/kill.spec.ts",
       "apps/web/src/kill.test.tsx",
+      "apps/web/src/list.spec.ts",
       "apps/web/src/other.test.ts",
     ]);
   });
@@ -130,6 +138,8 @@ describe("planChecks", () => {
 
     expect(argv).toEqual(
       expect.arrayContaining([
+        "lint",
+        "typecheck",
         "doctor",
         "--filter=@lootlog/protocol",
         "--filter=@lootlog/web",

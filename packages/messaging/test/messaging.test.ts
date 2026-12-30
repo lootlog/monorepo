@@ -395,79 +395,48 @@ describe("RabbitMessaging", () => {
     expect(nack).toHaveBeenCalledWith(expect.anything(), false, false);
   });
 
-  test("interrupts in-flight deliveries when the consumer is cancelled", async () => {
-    const { channel, cancel, nack, dispatch } = makeChannel();
-    let interrupted = false;
+  test.each(["Success", "Failure"] as const)(
+    "interrupts in-flight deliveries on broker cancellation %s",
+    async (outcome) => {
+      const { channel, cancel, nack, dispatch } = makeChannel();
+      let interrupted = false;
 
-    await runWithChannel(
-      channel,
-      Effect.gen(function* () {
-        const messaging = yield* RabbitMessaging;
-
-        const consumer = yield* messaging.consume(
-          {
-            queue: "test-queue",
-            failurePolicy: { strategy: "requeue" },
-          },
-          () =>
-            Effect.never.pipe(
-              Effect.onInterrupt(() =>
-                Effect.sync(() => {
-                  interrupted = true;
-                }),
-              ),
-            ),
+      if (outcome === "Failure")
+        cancel.mockImplementation(() =>
+          Promise.reject(new Error("broker unavailable")),
         );
 
-        dispatch(makeMessage());
-        yield* Effect.yieldNow;
-        yield* consumer.cancel;
-      }),
-    );
+      await runWithChannel(
+        channel,
+        Effect.gen(function* () {
+          const messaging = yield* RabbitMessaging;
+          const started = yield* Deferred.make<void>();
 
-    expect(cancel).toHaveBeenCalledWith("consumer-1");
-    expect(nack).toHaveBeenCalledWith(expect.anything(), false, true);
-    expect(interrupted).toBe(true);
-  });
-
-  test("interrupts in-flight deliveries when broker cancellation fails", async () => {
-    const { channel, cancel, dispatch } = makeChannel();
-    let interrupted = false;
-    cancel.mockImplementation(() =>
-      Promise.reject(new Error("broker unavailable")),
-    );
-
-    const result = await Effect.runPromiseExit(
-      Effect.gen(function* () {
-        const messaging = yield* RabbitMessaging;
-
-        const consumer = yield* messaging.consume(
-          {
-            queue: "test-queue",
-            failurePolicy: { strategy: "requeue" },
-          },
-          () =>
-            Effect.never.pipe(
-              Effect.onInterrupt(() =>
-                Effect.sync(() => {
-                  interrupted = true;
-                }),
+          const consumer = yield* messaging.consume(
+            { queue: "test-queue", failurePolicy: { strategy: "requeue" } },
+            () =>
+              Deferred.succeed(started, undefined).pipe(
+                Effect.andThen(Effect.never),
+                Effect.onInterrupt(() =>
+                  Effect.sync(() => {
+                    interrupted = true;
+                  }),
+                ),
               ),
-            ),
-        );
+          );
 
-        dispatch(makeMessage());
-        yield* Effect.yieldNow;
-        yield* consumer.cancel;
-      }).pipe(
-        Effect.provide(RabbitMessaging.layerFromChannel(channel)),
-        Effect.scoped,
-      ),
-    );
+          dispatch(makeMessage());
+          yield* Deferred.await(started);
 
-    expect(result._tag).toBe("Failure");
-    expect(interrupted).toBe(true);
-  });
+          const result = yield* Effect.exit(consumer.cancel);
+          expect(result._tag).toBe(outcome);
+          expect(cancel).toHaveBeenCalledWith("consumer-1");
+          expect(nack).toHaveBeenCalledWith(expect.anything(), false, true);
+          expect(interrupted).toBe(true);
+        }),
+      );
+    },
+  );
 });
 
 test("closing the consumer scope cancels the broker subscription exactly once", async () => {

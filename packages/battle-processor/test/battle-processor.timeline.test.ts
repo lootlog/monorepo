@@ -1,35 +1,36 @@
 import { describe, expect, it } from "bun:test";
-import type { BattlePayload } from "../src/battle-log.js";
 import {
+  duel,
   duelist,
+  findWarrior,
   processBattleWithStatisticsParity,
   unknownActions,
 } from "./battle-processor.fixtures.js";
 
+const singleCombat = (
+  move: string,
+  attacker = "Attacker",
+  defender = "Defender",
+) =>
+  processBattleWithStatisticsParity(
+    duel([move], {
+      "1": duelist(1, attacker, 1),
+      "2": duelist(2, defender, 2),
+    }),
+  );
+
 describe("BattleProcessor", () => {
   describe("combat timeline analytics", () => {
     it("should build HP timeline and team HP snapshots for group PvP", () => {
-      const battleData: BattlePayload = {
-        accountId: "test-account",
-        characterId: "1",
-        world: "test-world",
-        events: [
-          {
-            ev: 1000,
-            f: {
-              w: {
-                "1": duelist(1, "Ally1", 1),
-                "2": duelist(2, "Ally2", 1),
-                "3": duelist(3, "Enemy1", 2),
-                "4": duelist(4, "Enemy2", 2),
-              },
-              m: ["1=100;3=80;+dmg=200;-dmg=200"],
-            },
-          },
-        ],
-      };
+      const result = processBattleWithStatisticsParity(
+        duel(["1=100;3=80;+dmg=200;-dmg=200"], {
+          "1": duelist(1, "Ally1", 1),
+          "2": duelist(2, "Ally2", 1),
+          "3": duelist(3, "Enemy1", 2),
+          "4": duelist(4, "Enemy2", 2),
+        }),
+      );
 
-      const result = processBattleWithStatisticsParity(battleData);
       const firstTurn = result.battleTimeline[0];
 
       expect(result.type).toBe("2v2");
@@ -40,29 +41,12 @@ describe("BattleProcessor", () => {
     });
 
     it("should track auxiliary taken damage, absorb, magic absorb and target healing", () => {
-      const battleData: BattlePayload = {
-        accountId: "test-account",
-        characterId: "1",
-        world: "test-world",
-        events: [
-          {
-            ev: 1000,
-            f: {
-              w: {
-                "1": duelist(1, "Attacker", 1),
-                "2": duelist(2, "Defender", 2),
-              },
-              m: [
-                "1=100;2=90;+dmgo=40;-dmgo=35;+absorb=20;-absorb=10;+absorbm=15;-absorbm=5;heal_target=30",
-              ],
-            },
-          },
-        ],
-      };
+      const result = singleCombat(
+        "1=100;2=90;+dmgo=40;-dmgo=35;+absorb=20;-absorb=10;+absorbm=15;-absorbm=5;heal_target=30",
+      );
 
-      const result = processBattleWithStatisticsParity(battleData);
-      const attacker = result.warriors.find((w) => w.name === "Attacker");
-      const defender = result.warriors.find((w) => w.name === "Defender");
+      const attacker = findWarrior(result, "Attacker");
+      const defender = findWarrior(result, "Defender");
 
       expect(attacker?.auxiliaryDamage).toBe(40);
       expect(attacker?.damageDealtAfterDefensive).toBe(35);
@@ -72,28 +56,11 @@ describe("BattleProcessor", () => {
     });
 
     it("should expose control and defensive event flags", () => {
-      const battleData: BattlePayload = {
-        accountId: "test-account",
-        characterId: "1",
-        world: "test-world",
-        events: [
-          {
-            ev: 1000,
-            f: {
-              w: {
-                "1": duelist(1, "Attacker", 1),
-                "2": duelist(2, "Defender", 2),
-              },
-              m: [
-                "1=100;2=100;-evade;-parry=10;-arrowblock=12;-pierceb=14;+stun;+freeze",
-              ],
-            },
-          },
-        ],
-      };
+      const result = singleCombat(
+        "1=100;2=100;-evade;-parry=10;-arrowblock=12;-pierceb=14;+stun;+freeze",
+      );
 
-      const result = processBattleWithStatisticsParity(battleData);
-      const defender = result.warriors.find((w) => w.name === "Defender");
+      const defender = findWarrior(result, "Defender");
 
       const flags = result.battleTimeline[0]?.flags ?? [];
 
@@ -113,27 +80,9 @@ describe("BattleProcessor", () => {
     });
 
     it("should expose counter without counting it as mitigation", () => {
-      const battleData: BattlePayload = {
-        accountId: "test-account",
-        characterId: "1",
-        world: "test-world",
-        events: [
-          {
-            ev: 1000,
-            f: {
-              w: {
-                "1": duelist(1, "Attacker", 1),
-                "2": duelist(2, "Defender", 2),
-              },
-              m: ["1=100;2=90;+dmg=100;-dmg=100;-contra=75"],
-            },
-          },
-        ],
-      };
-
-      const result = processBattleWithStatisticsParity(battleData);
+      const result = singleCombat("1=100;2=90;+dmg=100;-dmg=100;-contra=75");
       const turn = result.battleTimeline[0];
-      const defender = result.warriors.find((w) => w.name === "Defender");
+      const defender = findWarrior(result, "Defender");
 
       const counterAction = turn?.actions.find(
         (action) => action.actionType === "-contra",
@@ -148,25 +97,10 @@ describe("BattleProcessor", () => {
     });
 
     it("should split resource pressure into energy and mana pressure", () => {
-      const battleData: BattlePayload = {
-        accountId: "test-account",
-        characterId: "1",
-        world: "test-world",
-        events: [
-          {
-            ev: 1000,
-            f: {
-              w: {
-                "1": duelist(1, "Attacker", 1),
-                "2": duelist(2, "Defender", 2),
-              },
-              m: ["1=100;2=100;-endest=12,3;-manadest=7;stealmana=5"],
-            },
-          },
-        ],
-      };
+      const result = singleCombat(
+        "1=100;2=100;-endest=12,3;-manadest=7;stealmana=5",
+      );
 
-      const result = processBattleWithStatisticsParity(battleData);
       const turn = result.battleTimeline[0];
 
       const energyDestroyAction = turn?.actions.find(
@@ -174,28 +108,22 @@ describe("BattleProcessor", () => {
       );
 
       expect(energyDestroyAction?.param).toBe("12,3");
+      expect(findWarrior(result, "Attacker")).toMatchObject({
+        destroyedEnergy: 0,
+        destroyedMana: 0,
+        regeneratedMana: 5,
+      });
+      expect(findWarrior(result, "Defender")).toMatchObject({
+        destroyedEnergy: 12,
+        destroyedMana: 12,
+      });
     });
 
     it("should not count attack bonuses as separate timeline damage", () => {
-      const battleData: BattlePayload = {
-        accountId: "test-account",
-        characterId: "1",
-        world: "test-world",
-        events: [
-          {
-            ev: 1000,
-            f: {
-              w: {
-                "1": duelist(1, "Attacker", 1),
-                "2": duelist(2, "Defender", 2),
-              },
-              m: ["1=100;2=92;+dmg=300;+rage=80;+taken_dmg=45;-dmg=200"],
-            },
-          },
-        ],
-      };
+      const result = singleCombat(
+        "1=100;2=92;+dmg=300;+rage=80;+taken_dmg=45;-dmg=200",
+      );
 
-      const result = processBattleWithStatisticsParity(battleData);
       const turn = result.battleTimeline[0];
 
       const rageAction = turn?.actions.find(
@@ -206,7 +134,7 @@ describe("BattleProcessor", () => {
         (action) => action.actionType === "+taken_dmg",
       );
 
-      const attacker = result.warriors.find((w) => w.name === "Attacker");
+      const attacker = findWarrior(result, "Attacker");
 
       expect(turn?.deltas.damage).toBe(200);
       expect(attacker?.rageDamageDealt).toBe(80);
@@ -217,25 +145,10 @@ describe("BattleProcessor", () => {
     });
 
     it("should classify observed modifier metadata without timeline deltas", () => {
-      const battleData: BattlePayload = {
-        accountId: "test-account",
-        characterId: "1",
-        world: "test-world",
-        events: [
-          {
-            ev: 1000,
-            f: {
-              w: {
-                "1": duelist(1, "Attacker", 1),
-                "2": duelist(2, "Defender", 2),
-              },
-              m: ["1=100;2=100;-redacdmg_per=-30;+of_wound;+critsa_per=15"],
-            },
-          },
-        ],
-      };
+      const result = singleCombat(
+        "1=100;2=100;-redacdmg_per=-30;+of_wound;+critsa_per=15",
+      );
 
-      const result = processBattleWithStatisticsParity(battleData);
       const turn = result.battleTimeline[0];
 
       const reductionAction = turn?.actions.find(
@@ -258,52 +171,35 @@ describe("BattleProcessor", () => {
     });
 
     it("should take destroyed energy from the target, not the actor", () => {
-      const battleData: BattlePayload = {
-        accountId: "test-account",
-        characterId: "1",
-        world: "test-world",
-        events: [
-          {
-            ev: 1000,
-            f: {
-              w: {
-                "1": duelist(1, "Caster", 1),
-                "2": duelist(2, "Target", 2),
-              },
-              m: ["1=100;2=100;energyout=9;+endest=4;en-regen=3"],
-            },
-          },
-        ],
-      };
+      const result = singleCombat(
+        "1=100;2=100;energyout=9;+endest=4;+manadest=6;en-regen=3",
+        "Caster",
+        "Target",
+      );
 
-      const result = processBattleWithStatisticsParity(battleData);
       const turn = result.battleTimeline[0];
 
+      expect(findWarrior(result, "Caster")).toMatchObject({
+        destroyedEnergy: 0,
+        destroyedMana: 0,
+        regeneratedEnergy: 3,
+      });
+      expect(findWarrior(result, "Target")).toMatchObject({
+        destroyedEnergy: 4,
+        destroyedMana: 6,
+      });
       expect(turn?.flags).toContain("resource");
       expect(unknownActions(result)).toHaveLength(0);
     });
 
     it("should expose flee and PH in timeline", () => {
-      const battleData: BattlePayload = {
-        accountId: "test-account",
-        characterId: "1",
-        world: "test-world",
-        events: [
-          {
-            ev: 1000,
-            f: {
-              w: {
-                "1": duelist(1, "Runner", 1),
-                "2": duelist(2, "Winner", 2),
-              },
-              m: ["1=50;2=100;+ph=12;flee;loser=Runner;winner=Winner"],
-            },
-          },
-        ],
-      };
+      const result = singleCombat(
+        "1=50;2=100;+ph=12;flee;loser=Runner;winner=Winner",
+        "Runner",
+        "Winner",
+      );
 
-      const result = processBattleWithStatisticsParity(battleData);
-      const runner = result.warriors.find((w) => w.name === "Runner");
+      const runner = findWarrior(result, "Runner");
       const flags = result.battleTimeline[0]?.flags ?? [];
 
       expect(runner?.fled).toBe(true);

@@ -36,6 +36,8 @@ import {
 } from "@lootlog/schema/notifications";
 import {
   createNotificationRuleValues,
+  isScheduledMessage,
+  isSystemRuleName,
   MAX_NPCS_PER_RULE,
   updateNotificationRuleValues,
 } from "#src/notifications/rules/notification-rule-policy";
@@ -58,6 +60,7 @@ export interface NotificationRuleDependencies {
   readonly rebuildJobs: (ruleId: number) => Effect.Effect<void, unknown>;
   readonly cancelJobs: (filters: {
     readonly ruleId: number;
+    readonly sourceEntityType?: string;
   }) => Effect.Effect<void, unknown>;
   readonly buildTestPayload: (options: {
     readonly notificationRule: typeof notificationRuleTable.$inferSelect;
@@ -303,15 +306,23 @@ export const makeNotificationRuleOperations = (
       : new OperationError({ operation: "notifications.rules.values", cause });
 
   const reloadAfterWrite = Effect.fnUntraced(function* (
-    ownerType: NotificationOwnerType,
-    ownerId: string,
-    ruleId: number,
+    rule: typeof notificationRuleTable.$inferSelect,
+    triggerType = rule.triggerType,
   ) {
-    if (ownerType === NotificationOwnerType.GUILD) {
-      yield* dependencies.rebuildJobs(ruleId);
+    if (rule.ownerType === NotificationOwnerType.GUILD) {
+      yield* dependencies.rebuildJobs(rule.id);
+    } else if (!isSystemRuleName(rule.name)) {
+      if (triggerType === "SCHEDULED_MESSAGE") {
+        yield* dependencies.rebuildJobs(rule.id);
+      } else if (isScheduledMessage(rule.triggerType)) {
+        yield* dependencies.cancelJobs({
+          ruleId: rule.id,
+          sourceEntityType: "scheduled-message",
+        });
+      }
     }
 
-    return yield* loadRule(ownerType, ownerId, ruleId);
+    return yield* loadRule(rule.ownerType, rule.ownerId, rule.id);
   });
 
   const create = Effect.fn("notifications.rules.create")(function* (
@@ -371,7 +382,7 @@ export const makeNotificationRuleOperations = (
       }),
     );
 
-    return yield* reloadAfterWrite(ownerType, ownerId, rule.id);
+    return yield* reloadAfterWrite(rule);
   });
 
   const update = Effect.fn("notifications.rules.update")(function* (
@@ -442,7 +453,7 @@ export const makeNotificationRuleOperations = (
       }),
     );
 
-    return yield* reloadAfterWrite(ownerType, ownerId, ruleId);
+    return yield* reloadAfterWrite(existing, values.triggerType);
   });
 
   const remove = Effect.fn("notifications.rules.delete")(function* (

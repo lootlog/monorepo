@@ -8,11 +8,16 @@ import {
   getLocalDate,
   toUtcDateFromLocal,
 } from "@lootlog/datetime";
+import * as Schema from "effect/Schema";
+import { ClockTime } from "#src/contracts/shared";
 
-type TimeOfDayParts = {
-  hours: number;
-  minutes: number;
-};
+export const isValidTimeOfDay = Schema.is(ClockTime);
+
+export const localWeekday = (date: LocalDate) =>
+  new Date(Date.UTC(date.year, date.month - 1, date.day)).getUTCDay();
+
+const daysUntilWeekday = (date: LocalDate, weekday: number) =>
+  (weekday - localWeekday(date) + 7) % 7;
 
 export function isRecurringScheduleInterval(
   intervalType: NotificationScheduleIntervalTypeValue,
@@ -23,21 +28,13 @@ export function isRecurringScheduleInterval(
   );
 }
 
-function parseTimeOfDay(timeOfDay: string): TimeOfDayParts {
-  const [hours, minutes] = timeOfDay.split(":").map(Number);
-
-  return {
-    hours: hours ?? 0,
-    minutes: minutes ?? 0,
-  };
-}
-
 function toUtcDateFromLocalTimeOfDay(
   localDate: LocalDate,
   timeOfDay: string,
   timeZone: string,
 ): Date {
-  const { hours, minutes } = parseTimeOfDay(timeOfDay);
+  const hours = Number(timeOfDay.slice(0, 2));
+  const minutes = Number(timeOfDay.slice(3));
 
   return toUtcDateFromLocal(localDate, hours, minutes, timeZone);
 }
@@ -51,62 +48,30 @@ export function calculateFirstOccurrenceInTimeZone(params: {
 }): Date {
   const now = params.now ?? new Date();
   const currentLocalDate = getLocalDate(now, params.timeZone);
-  let candidateLocalDate = currentLocalDate;
 
-  let candidate = toUtcDateFromLocalTimeOfDay(
-    candidateLocalDate,
+  const weekday =
+    params.intervalType === NotificationScheduleIntervalType.WEEKLY
+      ? (params.weekday ?? null)
+      : null;
+
+  const candidateDate =
+    weekday === null
+      ? currentLocalDate
+      : addDays(currentLocalDate, daysUntilWeekday(currentLocalDate, weekday));
+
+  const candidate = toUtcDateFromLocalTimeOfDay(
+    candidateDate,
     params.timeOfDay,
     params.timeZone,
   );
 
-  if (
-    params.intervalType === NotificationScheduleIntervalType.WEEKLY &&
-    params.weekday !== null &&
-    params.weekday !== undefined
-  ) {
-    const currentWeekday = new Date(
-      Date.UTC(
-        currentLocalDate.year,
-        currentLocalDate.month - 1,
-        currentLocalDate.day,
-      ),
-    ).getUTCDay();
+  if (candidate > now) return candidate;
 
-    let daysUntil = params.weekday - currentWeekday;
-
-    if (daysUntil < 0) {
-      daysUntil += 7;
-    }
-
-    candidateLocalDate = addDays(currentLocalDate, daysUntil);
-    candidate = toUtcDateFromLocalTimeOfDay(
-      candidateLocalDate,
-      params.timeOfDay,
-      params.timeZone,
-    );
-
-    if (candidate.getTime() <= now.getTime()) {
-      candidateLocalDate = addDays(candidateLocalDate, 7);
-      candidate = toUtcDateFromLocalTimeOfDay(
-        candidateLocalDate,
-        params.timeOfDay,
-        params.timeZone,
-      );
-    }
-
-    return candidate;
-  }
-
-  if (candidate.getTime() <= now.getTime()) {
-    candidateLocalDate = addDays(candidateLocalDate, 1);
-    candidate = toUtcDateFromLocalTimeOfDay(
-      candidateLocalDate,
-      params.timeOfDay,
-      params.timeZone,
-    );
-  }
-
-  return candidate;
+  return toUtcDateFromLocalTimeOfDay(
+    addDays(candidateDate, weekday === null ? 1 : 7),
+    params.timeOfDay,
+    params.timeZone,
+  );
 }
 
 export function calculateNextOccurrenceInTimeZone(params: {
@@ -138,30 +103,22 @@ export function calculateNextOccurrenceInTimeZone(params: {
       return next;
     }
 
-    case NotificationScheduleIntervalType.DAILY: {
-      if (!timeOfDay) {
-        return null;
-      }
-
-      const nextLocalDate = addDays(
-        getLocalDate(currentScheduledAt, timeZone),
-        1,
-      );
-
-      return toUtcDateFromLocalTimeOfDay(nextLocalDate, timeOfDay, timeZone);
-    }
-
+    case NotificationScheduleIntervalType.DAILY:
     case NotificationScheduleIntervalType.WEEKLY: {
-      if (!timeOfDay || weekday === null) {
-        return null;
+      if (!isValidTimeOfDay(timeOfDay)) return null;
+      const date = getLocalDate(currentScheduledAt, timeZone);
+      let days = 1;
+
+      if (intervalType === NotificationScheduleIntervalType.WEEKLY) {
+        if (weekday === null) return null;
+        days = daysUntilWeekday(date, weekday) || 7;
       }
 
-      const nextLocalDate = addDays(
-        getLocalDate(currentScheduledAt, timeZone),
-        7,
+      return toUtcDateFromLocalTimeOfDay(
+        addDays(date, days),
+        timeOfDay,
+        timeZone,
       );
-
-      return toUtcDateFromLocalTimeOfDay(nextLocalDate, timeOfDay, timeZone);
     }
 
     default:

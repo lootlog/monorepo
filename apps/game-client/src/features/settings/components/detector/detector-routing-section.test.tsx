@@ -9,12 +9,6 @@ import type { DetectorRoutingRule } from "@lootlog/schema/account-preferences";
 import { beforeEach, describe, expect, it } from "vitest";
 import { DetectorRoutingSection } from "./detector-routing-section";
 import type { GuildIdentity } from "@/lib/api/generated-helpers";
-import {
-  accountPreferenceValues,
-  createSettingsDocuments,
-  readSeededSettingsDocuments,
-  seedSettingsDocuments,
-} from "@/test/settings-documents-fixtures";
 import { createDetectorSettings } from "@/lib/game-account-preferences";
 import { createGameAccountPreferences } from "@/test/game-account-preferences-fixtures";
 import { createGuildPreferencesTest } from "@/test/guild-preferences-test";
@@ -75,21 +69,12 @@ describe("DetectorRoutingSection", () => {
     setTestRuntimeGame({ hero: { accountId: "202" }, world: "fobos" });
     harness.queryClient.setQueryData(harness.guildsKey, guilds);
 
-    seedSettingsDocuments(
-      harness.queryClient,
-      createSettingsDocuments(
-        accountPreferenceValues(
-          createGameAccountPreferences("202", {
-            detector: { ...createDetectorSettings(), routingRules },
-          }),
-        ),
-      ),
+    harness.seedAccountPreferences(
+      createGameAccountPreferences("202", {
+        detector: { ...createDetectorSettings(), routingRules },
+      }),
     );
-    harness.request.mockImplementation(() =>
-      Promise.resolve(
-        Response.json(readSeededSettingsDocuments(harness.queryClient)),
-      ),
-    );
+    harness.request.mockImplementation(harness.respondWithSettings);
   });
 
   it("clamps a committed level to the allowed range before saving", async () => {

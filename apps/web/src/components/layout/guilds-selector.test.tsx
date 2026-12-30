@@ -342,6 +342,30 @@ describe("GuildsSelector", () => {
       guildsOrder: [],
     });
   });
+  it("restores both Organizations if two queued hides and the refresh fail", async () => {
+    let resolveFirst: ((response: Response) => void) | undefined;
+    writeResponse = () =>
+      new Promise<Response>((resolve) => {
+        resolveFirst = resolve;
+      });
+    await renderSelector();
+    rejectReads = true;
+    await toggleVisibility("guild-1", false);
+    await toggleVisibility("guild-2", false);
+
+    await waitFor(() =>
+      expect(client.getQueryData(preferencesKey)).toMatchObject({
+        hiddenGuildIds: ["guild-1", "guild-2"],
+      }),
+    );
+    writeResponse = async () => new Response(null, { status: 503 });
+    resolveFirst?.(new Response(null, { status: 503 }));
+    await waitFor(() => expect(client.isMutating()).toBe(0));
+    expect(requests).toHaveLength(2);
+    expect(client.getQueryData(preferencesKey)).toMatchObject({
+      hiddenGuildIds: [],
+    });
+  });
   it("undoes only the visibility change represented by the toast", async () => {
     await renderSelector();
     await toggleVisibility("guild-1", false);

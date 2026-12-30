@@ -6,7 +6,6 @@ import { TablePaginationFooter } from "@/components/ui/table-pagination-footer";
 import { Ghost } from "lucide-react";
 import { formatNumber } from "@lootlog/domain/locale";
 import { ROUTES } from "@/config/routes";
-import type { KillStatsFiltersProps } from "@/features/kills/components/kill-stats-filters";
 import { StatsDetailMeta } from "./components/stats-detail-meta";
 import { StatsTableResults } from "./components/stats-table-results";
 import { DetailPage } from "@/components/common/detail-page";
@@ -23,7 +22,7 @@ export const NpcKillersPage = () => {
     search,
     handleSearchChange,
     settings,
-    handlePeriodChange,
+    filterProps,
     hasActiveFilters,
     paginatedKillers,
     cursor,
@@ -36,11 +35,6 @@ export const NpcKillersPage = () => {
     handleClearFilters,
     guildId,
   } = useNpcKillersPage();
-
-  const filterProps: KillStatsFiltersProps = {
-    period: settings.period,
-    onPeriodChange: handlePeriodChange,
-  };
 
   if (isLoading) {
     return (

@@ -1,5 +1,6 @@
 // @vitest-environment happy-dom
 import {
+  act,
   cleanup,
   fireEvent,
   render,
@@ -17,6 +18,7 @@ import {
   createRoute,
   createRouter,
   RouterProvider,
+  useParams,
 } from "@tanstack/react-router";
 import { getFetchLootByIdQueryKey } from "@lootlog/client/main";
 import { configureApiClients } from "@lootlog/client/transport";
@@ -24,15 +26,16 @@ import { afterEach, expect, it, vi } from "vitest";
 import "@/i18n/config";
 import { sessionQueryOptions } from "@/hooks/auth/use-session-query";
 import type { Loot } from "@/lib/loots/loot-types";
+import { createTestSession } from "@/lib/testing/session";
 import { createLoot } from "@/lib/testing/loot";
 import { LootLikeButton } from "./loot-like-button";
 
 afterEach(cleanup);
 
-const lootKey = getFetchLootByIdQueryKey({
-  guildId: "guild-1",
-  lootId: 1,
-});
+const keyFor = (lootId: number) =>
+  getFetchLootByIdQueryKey({ guildId: "guild-1", lootId });
+
+const lootKey = keyFor(1);
 
 const other = { id: 7, name: "Tytan", avatar: null, userId: "other" };
 
@@ -45,8 +48,10 @@ const likesResponse = (likes: Loot["likes"]) =>
   });
 
 const CachedLoot = () => {
+  const { id } = useParams({ strict: false });
+
   const { data } = useQuery<Loot>({
-    queryKey: lootKey,
+    queryKey: keyFor(Number(id)),
     queryFn: () => Promise.reject(new Error("Unexpected loot read")),
     enabled: false,
   });
@@ -63,25 +68,23 @@ const renderButton = (fetch: typeof globalThis.fetch) => {
     defaultOptions: { mutations: { retry: false } },
   });
 
-  // SAFETY: the like button reads only the user's name, image and discordId.
   client.setQueryData(sessionQueryOptions.queryKey, {
-    data: {
-      user: { id: "user-1", name: "Kamil", image: null, discordId: "me" },
-    },
-  } as never);
+    data: createTestSession("user-1", "me"),
+    error: null,
+  });
   client.setQueryData<Loot>(lootKey, { ...createLoot(1), likes: [other] });
 
   const root = createRootRoute();
 
   const route = createRoute({
     getParentRoute: () => root,
-    path: "$guildId",
+    path: "$guildId/$id",
     component: CachedLoot,
   });
 
   const router = createRouter({
     routeTree: root.addChildren([route]),
-    history: createMemoryHistory({ initialEntries: ["/guild-1"] }),
+    history: createMemoryHistory({ initialEntries: ["/guild-1/1"] }),
   });
 
   render(
@@ -92,6 +95,7 @@ const renderButton = (fetch: typeof globalThis.fetch) => {
 
   return {
     client,
+    router,
     dispose: () => {
       cleanup();
       client.clear();
@@ -102,57 +106,96 @@ const renderButton = (fetch: typeof globalThis.fetch) => {
 
 const heart = () => screen.findByRole("button", { name: /^Polub/ });
 
-it("sends a quick like and unlike in order and ends with the last answer", async () => {
-  const answers: Array<(response: Response) => void> = [];
+it.each([
+  { like: true, unlike: true },
+  { like: true, unlike: false },
+  { like: false, unlike: false },
+])(
+  "sends a quick like and unlike in order and shows the last confirmed likes (like $like, unlike $unlike)",
+  async ({ like, unlike }) => {
+    const answers: Array<(response: Response) => void> = [];
 
-  const fetch = vi.fn(
-    (_input: RequestInfo | URL, _init?: RequestInit) =>
-      new Promise<Response>((resolve) => answers.push(resolve)),
-  );
-
-  const { client, dispose } = renderButton(fetch);
-
-  try {
-    fireEvent.click(await heart());
-    expect((await heart()).getAttribute("aria-pressed")).toBe("true");
-    fireEvent.click(await heart());
-    expect((await heart()).getAttribute("aria-pressed")).toBe("false");
-
-    await waitFor(() => expect(fetch).toHaveBeenCalledOnce());
-    expect(fetch.mock.calls[0]?.[1]?.method).toBe("PUT");
-
-    answers[0]?.(likesResponse([other, me]));
-    await waitFor(() => expect(fetch).toHaveBeenCalledTimes(2));
-    expect(fetch.mock.calls[1]?.[1]?.method).toBe("DELETE");
-    expect((await heart()).getAttribute("aria-pressed")).toBe("false");
-
-    answers[1]?.(likesResponse([other]));
-    await waitFor(() =>
-      expect(client.getQueryData<Loot>(lootKey)?.likes).toEqual([other]),
+    const fetch = vi.fn(
+      (_input: RequestInfo | URL, _init?: RequestInit) =>
+        new Promise<Response>((resolve) => answers.push(resolve)),
     );
-    expect((await heart()).getAttribute("aria-pressed")).toBe("false");
-  } finally {
-    dispose();
-  }
-});
 
-it("restores the likes when the server rejects a like", async () => {
-  const fetch = vi.fn(
-    async (_input: RequestInfo | URL, _init?: RequestInit) =>
-      new Response(JSON.stringify({ message: "unavailable" }), { status: 503 }),
-  );
+    const { client, dispose } = renderButton(fetch);
 
-  const { client, dispose } = renderButton(fetch);
+    try {
+      fireEvent.click(await heart());
+      expect((await heart()).getAttribute("aria-pressed")).toBe("true");
+      fireEvent.click(await heart());
+      expect((await heart()).getAttribute("aria-pressed")).toBe("false");
 
-  try {
-    fireEvent.click(await heart());
-    expect(client.getQueryData<Loot>(lootKey)?.likes).toHaveLength(2);
+      await waitFor(() => expect(fetch).toHaveBeenCalledOnce());
+      expect(fetch.mock.calls[0]?.[1]?.method).toBe("PUT");
 
-    await waitFor(() =>
-      expect(client.getQueryData<Loot>(lootKey)?.likes).toEqual([other]),
+      answers[0]?.(
+        like ? likesResponse([other, me]) : new Response(null, { status: 503 }),
+      );
+      await waitFor(() => expect(fetch).toHaveBeenCalledTimes(2));
+      expect(fetch.mock.calls[1]?.[1]?.method).toBe("DELETE");
+      expect((await heart()).getAttribute("aria-pressed")).toBe("false");
+
+      answers[1]?.(
+        unlike ? likesResponse([other]) : new Response(null, { status: 503 }),
+      );
+      await waitFor(() => expect(client.isMutating()).toBe(0));
+      const liked = like && !unlike;
+      expect(client.getQueryData<Loot>(lootKey)?.likes).toEqual(
+        liked ? [other, me] : [other],
+      );
+      await waitFor(async () =>
+        expect((await heart()).getAttribute("aria-pressed")).toBe(
+          String(liked),
+        ),
+      );
+    } finally {
+      dispose();
+    }
+  },
+);
+
+it.each([false, true])(
+  "rolls a rejected like back on the original loot (navigated away: %s)",
+  async (navigate) => {
+    let answer: ((response: Response) => void) | undefined;
+
+    const { client, router, dispose } = renderButton(
+      () =>
+        new Promise<Response>((resolve) => {
+          answer = resolve;
+        }),
     );
-    expect((await heart()).getAttribute("aria-pressed")).toBe("false");
-  } finally {
-    dispose();
-  }
-});
+
+    try {
+      client.setQueryData<Loot>(keyFor(2), createLoot(2));
+      fireEvent.click(await heart());
+      await waitFor(() => expect(answer).toBeDefined());
+      expect(client.getQueryData<Loot>(lootKey)?.likes).toHaveLength(2);
+
+      if (navigate) {
+        await act(async () => {
+          router.history.push("/guild-1/2");
+        });
+      }
+
+      await waitFor(async () =>
+        expect((await heart()).getAttribute("aria-pressed")).toBe(
+          String(!navigate),
+        ),
+      );
+
+      answer?.(new Response(null, { status: 503 }));
+      await waitFor(() => expect(client.isMutating()).toBe(0));
+      expect(client.getQueryData<Loot>(lootKey)?.likes).toEqual([other]);
+      expect(client.getQueryData<Loot>(keyFor(2))?.likes).toEqual([]);
+      await waitFor(async () =>
+        expect((await heart()).getAttribute("aria-pressed")).toBe("false"),
+      );
+    } finally {
+      dispose();
+    }
+  },
+);

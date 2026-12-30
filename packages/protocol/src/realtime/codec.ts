@@ -17,8 +17,15 @@ export class RealtimeCodecError extends TaggedErrorClass<
   cause: Schema.Defect(),
 }) {}
 
-const getErrorMessage = (cause: unknown): string =>
-  cause instanceof Error ? cause.message : String(cause);
+const codecError = (
+  operation: RealtimeCodecError["operation"],
+  cause: unknown,
+) =>
+  new RealtimeCodecError({
+    operation,
+    message: cause instanceof Error ? cause.message : String(cause),
+    cause,
+  });
 
 const tryEncodeFrame = (frame: RealtimeFrameType) =>
   Result.try({
@@ -27,12 +34,7 @@ const tryEncodeFrame = (frame: RealtimeFrameType) =>
 
       return { frame: validated, text: JSON.stringify(validated) };
     },
-    catch: (error) =>
-      new RealtimeCodecError({
-        operation: "encode",
-        message: getErrorMessage(error),
-        cause: error,
-      }),
+    catch: (cause) => codecError("encode", cause),
   });
 
 export const tryEncodeRealtimeFrame = (frame: RealtimeFrameType) =>
@@ -111,23 +113,13 @@ export const tryParseEncodedRealtimeFrame = (text: string) =>
       // SAFETY: the caller vouches that this schema encoded the text.
       return value as RealtimeFrameType;
     },
-    catch: (error) =>
-      new RealtimeCodecError({
-        operation: "decode",
-        message: getErrorMessage(error),
-        cause: error,
-      }),
+    catch: (cause) => codecError("decode", cause),
   });
 
 const tryDecode = (input: () => Schema.Json) =>
   Result.try({
     try: () => Schema.decodeUnknownSync(RealtimeFrame)(input()),
-    catch: (error) =>
-      new RealtimeCodecError({
-        operation: "decode",
-        message: getErrorMessage(error),
-        cause: error,
-      }),
+    catch: (cause) => codecError("decode", cause),
   });
 
 export const tryDecodeRealtimeFrameValue = (value: Schema.Json) =>

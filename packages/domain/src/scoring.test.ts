@@ -151,7 +151,6 @@ describe("domain scoring", () => {
   it("normalizes invalid input to independent default rules", () => {
     const first = normalizeEventScoringRules(null);
     const firstRule = first.rules[0];
-    expect(firstRule).toBeDefined();
 
     if (!firstRule) {
       throw new Error("Expected the default scoring rules to be non-empty");

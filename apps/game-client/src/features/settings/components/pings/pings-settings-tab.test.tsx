@@ -1,6 +1,5 @@
 import {
   createSettingsDocuments,
-  readSeededSettingsDocuments,
   seedSettingsDocuments,
 } from "@/test/settings-documents-fixtures";
 import { setTestRuntimeGame } from "@/test/test-runtime-window";
@@ -37,11 +36,7 @@ describe("PingsSettingsTab", () => {
 
   it("saves turning battle pings off on the account", async () => {
     const user = userEvent.setup();
-    harness.request.mockImplementation(() =>
-      Promise.resolve(
-        Response.json(readSeededSettingsDocuments(harness.queryClient)),
-      ),
-    );
+    harness.request.mockImplementation(harness.respondWithSettings);
     render();
 
     await user.click(screen.getByRole("switch", { name: "Pingi w walce" }));

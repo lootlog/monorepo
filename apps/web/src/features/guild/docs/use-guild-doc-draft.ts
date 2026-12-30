@@ -18,7 +18,6 @@ import { canWriteGuildDocs } from "@/lib/docs-permissions";
 import { useGuildDocTrash } from "./use-guild-doc-trash";
 import {
   normalizeGuildDocEditorContent,
-  stringifyGuildDocEditorContent,
   type GuildDocEditorContent,
 } from "./editor/guild-doc-editor-content";
 
@@ -29,7 +28,7 @@ export const TITLE_MAX_LENGTH = 120;
 export const GUILD_DOC_FORM_ID = "guild-doc-editor-form";
 
 const createDraftSignature = (title: string, content: GuildDocEditorContent) =>
-  `${title.trim()}\n${stringifyGuildDocEditorContent(content)}`;
+  `${title.trim()}\n${JSON.stringify(content)}`;
 
 export const useGuildDocDraft = () => {
   const { t } = useTranslation();
@@ -118,7 +117,7 @@ export const useGuildDocDraft = () => {
       return false;
     }
 
-    if (stringifyGuildDocEditorContent(content).length > CONTENT_MAX_LENGTH) {
+    if (JSON.stringify(content).length > CONTENT_MAX_LENGTH) {
       toast.error(t("docs.editor.tooLong"));
 
       return false;

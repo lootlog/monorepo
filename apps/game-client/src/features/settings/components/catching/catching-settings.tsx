@@ -10,16 +10,22 @@ import { SettingsCharacterPicker } from "@/features/settings/components/shared/s
 import { useCharacterList } from "@/hooks/api/use-character-list";
 import { useLootlogCharactersConfig } from "@/hooks/api/use-lootlog-characters-config";
 
+import { CatchingSettingsForm } from "@/features/settings/components/catching/catching-settings-form";
 import {
-  CatchingSettingsForm,
+  APPLY_ALL_CHARACTERS_MUTATION_KEY,
   getCatchingSaveKey,
-} from "@/features/settings/components/catching/catching-settings-form";
+  LOOTLOG_CHARACTERS_CONFIG_MUTATION_KEY,
+} from "@/hooks/api/use-update-lootlog-characters-config";
 import {
   reportSettingsSave,
   useSettingsSaveStatusStore,
 } from "@/lib/settings-persistence/settings-save-status.store";
 import { useGameStore } from "@/store/game.store";
-import { useMutation, useQueryClient } from "@tanstack/react-query";
+import {
+  useIsMutating,
+  useMutation,
+  useQueryClient,
+} from "@tanstack/react-query";
 import { showRuntimeMessage } from "@/lib/margonem-runtime/adapters/legacy-ui-runtime-adapter";
 import { useState } from "react";
 import { getFixedT } from "@/i18n/translation";
@@ -36,7 +42,11 @@ export const CatchingSettings = () => {
 
   const { data: characterList } = useCharacterList();
 
-  const { data: lootlogCharactersConfig } = useLootlogCharactersConfig();
+  const config = useLootlogCharactersConfig();
+
+  const saving = useIsMutating({
+    mutationKey: LOOTLOG_CHARACTERS_CONFIG_MUTATION_KEY,
+  });
 
   const initialCharacterId = useGameStore(
     (state) => state.game?.hero.characterId ?? "",
@@ -66,7 +76,7 @@ export const CatchingSettings = () => {
     : String(characters[0]?.id ?? "");
 
   const applyToAllMutation = useMutation({
-    mutationKey: ["apply-catching-config-to-all-characters", accountId],
+    mutationKey: [...APPLY_ALL_CHARACTERS_MUTATION_KEY, accountId],
     mutationFn: async ({
       catchingGuildIds,
       targetCharacterIds,
@@ -75,114 +85,88 @@ export const CatchingSettings = () => {
       targetCharacterIds: string[];
     }) => {
       const results = await Promise.allSettled(
-        targetCharacterIds.map(async (characterId) => {
-          await createOrUpdateLootlogCharacterConfig(
+        targetCharacterIds.map((characterId) =>
+          createOrUpdateLootlogCharacterConfig(
             { accountId },
-            {
-              characterId,
-              catchingGuildIds,
-            },
-          );
-
-          return characterId;
-        }),
+            { characterId, catchingGuildIds },
+          ),
+        ),
       );
-
-      const successCount = results.filter(
-        (result) => result.status === "fulfilled",
-      ).length;
-
-      const failureCount = results.length - successCount;
 
       return {
-        failureCount,
-        successCount,
-        totalCount: results.length,
+        saved: results.flatMap((result) =>
+          result.status === "fulfilled" ? [result.value] : [],
+        ),
+        failed: targetCharacterIds.filter(
+          (_, index) => results[index]?.status === "rejected",
+        ),
       };
     },
-    onMutate: async ({ catchingGuildIds, targetCharacterIds }) => {
+    onMutate: async ({ targetCharacterIds }) => {
       reportSettingsSave.saving(targetCharacterIds.map(getCatchingSaveKey));
+      const query = queryClient.getQueryCache().find({ queryKey });
       await queryClient.cancelQueries({ queryKey });
 
-      const previousData =
-        queryClient.getQueryData<UserLootlogConfigAccountResponseDto>(queryKey);
-
-      const fallbackConfig = previousData
-        ? Object.values(previousData)[0]
-        : undefined;
-
+      return query;
+    },
+    onSuccess: async ({ saved, failed }, variables, query) => {
+      if (!query || queryClient.getQueryCache().find({ queryKey }) !== query)
+        return;
       queryClient.setQueryData<UserLootlogConfigAccountResponseDto>(
         queryKey,
-        (currentData) => {
-          const nextData = { ...currentData };
-
-          targetCharacterIds.forEach((characterId) => {
-            const currentCharacterConfig = nextData[characterId];
-
-            nextData[characterId] = {
-              userId:
-                currentCharacterConfig?.userId ?? fallbackConfig?.userId ?? "",
-              accountId:
-                currentCharacterConfig?.accountId ??
-                fallbackConfig?.accountId ??
-                accountId,
-              characterId,
-              catchingGuildIds,
-            };
-          });
-
-          return nextData;
-        },
+        (current) => ({
+          ...current,
+          ...Object.fromEntries(saved.map((row) => [row.characterId, row])),
+        }),
+        { updatedAt: 0 },
       );
+      await queryClient.invalidateQueries({ queryKey });
 
-      return { previousData };
-    },
-    onSuccess: (
-      { failureCount, successCount, totalCount },
-      variables,
-      context,
-    ) => {
-      if (failureCount === 0) {
+      if (queryClient.getQueryCache().find({ queryKey }) !== query) return;
+
+      if (failed.length === 0) {
         reportSettingsSave.saved();
 
         return;
       }
 
-      reportSettingsSave.failed(() => applyToAllMutation.mutate(variables));
-
-      if (context?.previousData) {
-        queryClient.setQueryData(queryKey, context.previousData);
-      }
-
-      if (successCount === 0) {
-        showRuntimeMessage(t("settings.catching.applyNoneFailed"));
-
-        return;
-      }
+      useSettingsSaveStatusStore.getState().markKeys(
+        saved.map(({ characterId }) => getCatchingSaveKey(characterId)),
+        "saved",
+      );
+      reportSettingsSave.failed(() =>
+        applyToAllMutation.mutate({ ...variables, targetCharacterIds: failed }),
+      );
 
       showRuntimeMessage(
-        t("settings.catching.applyPartialFailed", {
-          successCount,
-          totalCount,
-        }),
+        saved.length === 0
+          ? t("settings.catching.applyNoneFailed")
+          : t("settings.catching.applyPartialFailed", {
+              successCount: saved.length,
+              totalCount: variables.targetCharacterIds.length,
+            }),
       );
-    },
-    onSettled: async () => {
-      await queryClient.invalidateQueries({ queryKey });
     },
   });
 
   const handleApplyToAllCharacters = () => {
-    const targetCharacterIds = characters.map((character) =>
-      String(character.id),
-    );
+    const current =
+      queryClient.getQueryState<UserLootlogConfigAccountResponseDto>(queryKey);
 
-    const activeCharacterSelection =
-      lootlogCharactersConfig?.[selectedCharacterId]?.catchingGuildIds ?? [];
+    if (
+      !current?.data ||
+      current.status !== "success" ||
+      !current.dataUpdatedAt ||
+      queryClient.isMutating({
+        mutationKey: LOOTLOG_CHARACTERS_CONFIG_MUTATION_KEY,
+      })
+    )
+      return;
 
     applyToAllMutation.mutate({
-      catchingGuildIds: activeCharacterSelection,
-      targetCharacterIds,
+      catchingGuildIds:
+        current.data[selectedCharacterId]?.catchingGuildIds ?? [],
+      targetCharacterIds: characters.map(({ id }) => String(id)),
     });
   };
 
@@ -207,7 +191,6 @@ export const CatchingSettings = () => {
         <CatchingSettingsForm
           key={selectedCharacterId}
           characterId={selectedCharacterId}
-          disabled={applyToAllMutation.isPending}
           actions={
             characters.length > 1 ? (
               <Button
@@ -215,6 +198,12 @@ export const CatchingSettings = () => {
                 variant="outline"
                 size="sm"
                 onClick={handleApplyToAllCharacters}
+                disabled={
+                  !config.isSuccess ||
+                  !config.dataUpdatedAt ||
+                  config.isFetching ||
+                  saving > 0
+                }
                 loading={applyToAllMutation.isPending}
               >
                 {t("settings.catching.applyToAllButton")}

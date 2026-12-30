@@ -341,12 +341,17 @@ describe("notification job dispatch", () => {
   it.each([
     { target: job(false).target, reason: "Notification target is disabled" },
     {
+      target: job(true).target,
+      rule: createNotificationRuleFixture({ triggerType: "PERIODIC_DIGEST" }),
+      reason: "Periodic digests require an Organization",
+    },
+    {
       target: { ...job(true).target, externalId: "other" },
       reason: "Notification recipient does not match the owner",
     },
   ])(
     "blocks unsafe delivery before claim and publish ($reason)",
-    async ({ target, reason }) => {
+    async ({ target, reason, rule = job(true).rule }) => {
       const blocked: string[] = [];
 
       let claimed = false;
@@ -354,7 +359,7 @@ describe("notification job dispatch", () => {
 
       const dispatch = makeNotificationJobDispatch(
         {
-          findDispatchJob: () => Effect.succeed({ ...job(true), target }),
+          findDispatchJob: () => Effect.succeed({ ...job(true), target, rule }),
           cancelJob: () => Effect.succeed(false),
           blockJob: (_jobId, message) =>
             Effect.sync(() => {

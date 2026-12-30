@@ -15,7 +15,7 @@ const GiB = 1024 ** 3;
 
 const codeFile = /\.[cm]?[jt]sx?$/u;
 
-const testFile = /\.test\.[cm]?[jt]sx?$/u;
+const testFile = /\.(?:test|spec)\.[cm]?[jt]sx?$/u;
 
 const ciOnlyTestFile = /\.(?:integration|e2e)\./u;
 

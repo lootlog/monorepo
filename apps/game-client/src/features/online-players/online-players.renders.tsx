@@ -10,11 +10,12 @@ import { useWindowsStore } from "@/store/windows.store";
 import {
   createOnlinePlayersTest,
   createOnlinePresence,
+  createPresenceDelta,
+  createPresencePolicy,
   createPresenceSnapshot,
 } from "@/test/online-players-fixtures";
 import { measureRenders, waitForQuietTree } from "@/test/render-scenario";
 import { setTestRuntimeGame } from "@/test/test-runtime-window";
-import { delta, fullPolicy } from "./hooks/use-players-presence.fixtures";
 import { OnlinePlayers } from "./online-players";
 import { useOnlinePlayersStore } from "./online-players.store";
 
@@ -76,12 +77,12 @@ const presentDelta = async (viewMode: OnlinePlayersViewMode) => {
 
   render(<OnlinePlayers />, { wrapper: harness.wrapper });
   harness.open();
-  await harness.join(["guild-1"], fullPolicy());
+  await harness.join(["guild-1"], createPresencePolicy());
   await screen.findByText(viewMode === "accounts" ? /^Gracz 0 / : /Osoba 0$/);
   await waitForQuietTree();
 
   await measureRenders(`online-players-${viewMode}-delta`, () =>
-    harness.receive(delta(session(1, "Torneg"))),
+    harness.receive(createPresenceDelta(session(1, "Torneg"))),
   );
 };
 

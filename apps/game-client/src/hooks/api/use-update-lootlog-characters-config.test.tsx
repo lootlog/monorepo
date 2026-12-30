@@ -1,12 +1,12 @@
-import { QueryClientProvider } from "@tanstack/react-query";
+import { createQueryClientWrapper } from "@/test/query-client-wrapper";
 import { act, renderHook, waitFor } from "@testing-library/react";
-import type { ReactNode } from "react";
 import { expect, it, onTestFinished } from "vitest";
 import { useGameStore } from "@/store/game.store";
 import { setTestRuntimeGame } from "@/test/test-runtime-window";
 import { createTimerHttpFixture } from "@/test/timer-http-fixtures";
 import { getGetUserLootlogConfigByAccountIdQueryKey } from "@lootlog/client/main";
 import { queryClient } from "@/lib/query-client";
+import { useSettingsSaveStatusStore } from "@/lib/settings-persistence/settings-save-status.store";
 import { getFreshCharacterCatchingGuildIds } from "./use-lootlog-characters-config";
 import { useUpdateLootlogCharactersConfig } from "./use-update-lootlog-characters-config";
 
@@ -22,14 +22,8 @@ it("waits for canonical identity before submitting character config", async () =
   onTestFinished(fixture.cleanup);
   useGameStore.getState().clearGame();
 
-  const wrapper = ({ children }: { children: ReactNode }) => (
-    <QueryClientProvider client={fixture.queryClient}>
-      {children}
-    </QueryClientProvider>
-  );
-
   const { result } = renderHook(() => useUpdateLootlogCharactersConfig(), {
-    wrapper,
+    wrapper: fixture.wrapper,
   });
 
   await expect(
@@ -59,42 +53,65 @@ it("waits for canonical identity before submitting character config", async () =
   expect(fixture.queryClient.getQueryData(queryKey)).toEqual({
     "101": savedEntry,
   });
-  expect(fixture.queryClient.getQueryState(queryKey)?.isInvalidated).toBe(
-    false,
-  );
+  expect(fixture.queryClient.getQueryState(queryKey)?.isInvalidated).toBe(true);
 });
 
-it("leaves the catching scope unknown after queued saves fail", async () => {
-  const fixture = createTimerHttpFixture(
-    () => new Response(null, { status: 500 }),
-  );
+it.each([false, true])(
+  "restores the original catching scope and keeps it unconfirmed after a failed removal (other character saved: %s)",
+  async (otherSaved) => {
+    const secondCharacter = {
+      userId: "user-1",
+      accountId: "202",
+      characterId: "102",
+      catchingGuildIds: ["13"],
+    };
 
-  onTestFinished(fixture.cleanup);
-  setTestRuntimeGame({ hero: { accountId: "202" } });
+    const fixture = createTimerHttpFixture(async (request) => {
+      const body = await request.clone().json();
 
-  const queryKey = getGetUserLootlogConfigByAccountIdQueryKey({
-    accountId: "202",
-  });
+      return otherSaved && body.characterId === "102"
+        ? Response.json(secondCharacter)
+        : new Response(null, { status: 500 });
+    });
 
-  queryClient.setQueryData(queryKey, { "101": { catchingGuildIds: ["12"] } });
-  onTestFinished(() => queryClient.clear());
+    onTestFinished(fixture.cleanup);
+    setTestRuntimeGame({ hero: { accountId: "202" } });
 
-  const wrapper = ({ children }: { children: ReactNode }) => (
-    <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>
-  );
+    const queryKey = getGetUserLootlogConfigByAccountIdQueryKey({
+      accountId: "202",
+    });
 
-  const { result } = renderHook(() => useUpdateLootlogCharactersConfig(), {
-    wrapper,
-  });
+    queryClient.setQueryData(queryKey, { "101": { catchingGuildIds: ["12"] } });
+    onTestFinished(() => queryClient.clear());
 
-  act(() => {
-    result.current.mutate({ catchingGuildIds: [], characterId: "101" });
-    result.current.mutate({ catchingGuildIds: ["12"], characterId: "101" });
-  });
-  await waitFor(() => expect(fixture.requests).toHaveLength(2));
-  await waitFor(() => expect(queryClient.isMutating()).toBe(0));
-  expect(queryClient.getQueryData(queryKey)).toEqual({
-    "101": { catchingGuildIds: [] },
-  });
-  expect(getFreshCharacterCatchingGuildIds("202", "101")).toBeUndefined();
-});
+    const { result } = renderHook(() => useUpdateLootlogCharactersConfig(), {
+      wrapper: createQueryClientWrapper(queryClient),
+    });
+
+    act(() => {
+      result.current.mutate({ catchingGuildIds: [], characterId: "101" });
+      result.current.mutate(
+        otherSaved
+          ? { catchingGuildIds: ["13"], characterId: "102" }
+          : { catchingGuildIds: ["12"], characterId: "101" },
+      );
+    });
+    await waitFor(() => expect(fixture.requests).toHaveLength(2));
+    await waitFor(() => expect(queryClient.isMutating()).toBe(0));
+    expect(getFreshCharacterCatchingGuildIds("202", "101")).toBeUndefined();
+    expect(queryClient.getQueryData(queryKey)).toEqual({
+      "101": { catchingGuildIds: ["12"] },
+      ...(otherSaved && { "102": secondCharacter }),
+    });
+    expect(queryClient.getQueryState(queryKey)?.isInvalidated).toBe(true);
+    expect(useSettingsSaveStatusStore.getState().status).toBe("error");
+
+    act(() => useSettingsSaveStatusStore.getState().retry?.());
+    await waitFor(() => expect(queryClient.isMutating()).toBe(0));
+    expect(fixture.requests).toHaveLength(3);
+    expect(await fixture.requests[2]!.clone().json()).toEqual({
+      catchingGuildIds: otherSaved ? [] : ["12"],
+      characterId: "101",
+    });
+  },
+);

@@ -2,49 +2,16 @@ import { publishedPresence } from "@/test/realtime-wire";
 import { act, waitFor } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { createAccessPolicySnapshot } from "@lootlog/protocol/realtime/access-policy";
-import { Capability } from "@lootlog/schema/permissions";
-import type {
-  PresenceWithLocation,
-  ServerEvent,
-} from "@lootlog/protocol/realtime";
 import {
   createOnlinePlayersTest,
   createOnlinePresence,
+  createPresenceDelta,
+  createPresencePolicy,
   createPresenceSnapshot,
   type PresenceSnapshotData,
 } from "@/test/online-players-fixtures";
 import { getSocket } from "./socket";
 import { getPlayersPresenceSource } from "./players-presence-source";
-
-const policy = (location = true) =>
-  createAccessPolicySnapshot(
-    [
-      {
-        guild: { id: "guild-1", ownerId: "owner" },
-        roles: [
-          {
-            permissions: [
-              Capability.LOOTLOG_ONLINE_PLAYERS_READ,
-              ...(location ? [Capability.LOOTLOG_PRESENCE_LOCATION_READ] : []),
-            ],
-            lvlRangeFrom: 1,
-            lvlRangeTo: 300,
-          },
-        ],
-      },
-    ],
-    "user",
-  );
-
-const delta = (...presences: PresenceWithLocation[]): ServerEvent => ({
-  v: 1,
-  type: "presence.delta",
-  data: {
-    organizationId: "guild-1",
-    revision: 2,
-    changes: presences.map((presence) => ({ action: "upsert", presence })),
-  },
-});
 
 describe("shared presence map projection", () => {
   afterEach(() => vi.restoreAllMocks());
@@ -53,7 +20,7 @@ describe("shared presence map projection", () => {
     const harness = createOnlinePlayersTest();
     getSocket().connect();
     harness.open();
-    await harness.join(["guild-1"], policy());
+    await harness.join(["guild-1"], createPresencePolicy());
     await harness.receive({
       v: 1,
       type: "permissions.updated",
@@ -93,7 +60,7 @@ describe("shared presence map projection", () => {
       data: {
         organizationIds: ["guild-1"],
         subscriptionScopes: [],
-        accessPolicy: policy(),
+        accessPolicy: createPresencePolicy(),
         changes: [
           {
             organizationId: "guild-1",
@@ -122,7 +89,7 @@ describe("shared presence map projection", () => {
     const harness = createOnlinePlayersTest();
     getSocket().connect();
     harness.open();
-    await harness.join(["guild-1"], policy());
+    await harness.join(["guild-1"], createPresencePolicy());
     const source = getPlayersPresenceSource(getSocket(), "guild-1", "alpha");
     const releaseRows = source.subscribe(() => {});
     await source.refresh();
@@ -135,7 +102,7 @@ describe("shared presence map projection", () => {
     await Promise.resolve();
     const animationFrame = vi.spyOn(window, "requestAnimationFrame");
     await harness.receive(
-      delta(
+      createPresenceDelta(
         ...Array.from({ length: 1000 }, (_, index) =>
           createOnlinePresence({
             lastSeen: index,
@@ -148,7 +115,7 @@ describe("shared presence map projection", () => {
     expect(animationFrame).not.toHaveBeenCalled();
     expect(source.getMapOccupancy("Karka-han")).toBeDefined();
     await harness.receive(
-      delta(createOnlinePresence({ location: { map: "Ithan" } })),
+      createPresenceDelta(createOnlinePresence({ location: { map: "Ithan" } })),
     );
     await waitFor(() => expect(changed).toHaveBeenCalledOnce());
     expect(source.getMapOccupancy("Karka-han")).toBeUndefined();
@@ -160,7 +127,7 @@ describe("shared presence map projection", () => {
     const harness = createOnlinePlayersTest();
     getSocket().connect();
     harness.open();
-    await harness.join(["guild-1"], policy());
+    await harness.join(["guild-1"], createPresencePolicy());
     const source = getPlayersPresenceSource(getSocket(), "guild-1", "alpha");
     const releasePassive = source.subscribeChanges(() => {}, false);
     expect(harness.fetchPresence).not.toHaveBeenCalled();
@@ -176,7 +143,7 @@ describe("shared presence map projection", () => {
     expect(source.getMapOccupancy("Karka-han")).toBeUndefined();
     const animationFrame = vi.spyOn(window, "requestAnimationFrame");
     await harness.receive(
-      delta(createOnlinePresence({ location: { map: "Ithan" } })),
+      createPresenceDelta(createOnlinePresence({ location: { map: "Ithan" } })),
     );
     expect(animationFrame).not.toHaveBeenCalled();
     expect(source.getMapOccupancy("Ithan")).toBeUndefined();
@@ -191,7 +158,7 @@ describe("shared presence map projection", () => {
     const harness = createOnlinePlayersTest();
     getSocket().connect();
     harness.open();
-    await harness.join(["guild-1"], policy());
+    await harness.join(["guild-1"], createPresencePolicy());
     const old = Promise.withResolvers<PresenceSnapshotData>();
     harness.fetchPresence.mockReturnValueOnce(old.promise);
     const source = getPlayersPresenceSource(getSocket(), "guild-1", "alpha");

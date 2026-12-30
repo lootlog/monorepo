@@ -6,7 +6,6 @@ import {
   getActivityLogSources,
   getActivityLogTypes,
 } from "@/features/guild/activity-logs/activity-logs.queries";
-import { withRouteLoaderCancellation } from "@/lib/router/route-errors";
 import { prefetchRouteInfiniteQuery } from "@/lib/router/route-prefetch";
 import { readGuildWorld } from "@/hooks/context/use-guild-world";
 import { activityLogsSearchParams } from "@/hooks/use-activity-logs-filters";
@@ -16,30 +15,29 @@ export const Route = createFileRoute("/_authenticated/$guildId/activity-logs")({
     navigation: ({ t }) => ({ label: t("common.breadcrumbs.activityLogs") }),
   },
   validateSearch: activityLogsSearchParams.decode,
-  loader: ({ abortController, context, location, params }) =>
-    withRouteLoaderCancellation(abortController, async () => {
-      const { types, sources, startDate, endDate, name, clanName } =
-        activityLogsSearchParams.read(location.search);
+  loader: async ({ context, location, params }) => {
+    const { types, sources, startDate, endDate, name, clanName } =
+      activityLogsSearchParams.read(location.search);
 
-      const world =
-        readGuildWorld(params.guildId, location.searchStr) ?? undefined;
+    const world =
+      readGuildWorld(params.guildId, location.searchStr) ?? undefined;
 
-      void prefetchRouteInfiniteQuery(
-        context.queryClient,
-        activityLogsInfiniteQueryOptions({
-          guildId: params.guildId,
-          types: getActivityLogTypes(types),
-          sources: getActivityLogSources(sources),
-          startDate,
-          endDate,
-          name,
-          clanName,
-          world,
-        }),
-      );
+    void prefetchRouteInfiniteQuery(
+      context.queryClient,
+      activityLogsInfiniteQueryOptions({
+        guildId: params.guildId,
+        types: getActivityLogTypes(types),
+        sources: getActivityLogSources(sources),
+        startDate,
+        endDate,
+        name,
+        clanName,
+        world,
+      }),
+    );
 
-      return null;
-    }),
+    return null;
+  },
   component: ActivityLogs,
   pendingComponent: ActivityLogsPageSkeleton,
 });

@@ -1,6 +1,5 @@
 import { SettingsSection } from "@/features/settings/components/shared/settings-section";
 import { SettingsGuildPicker } from "@/features/settings/components/shared/settings-guild-picker";
-import { useSettingsSaveStatusStore } from "@/lib/settings-persistence/settings-save-status.store";
 import type { FC, ReactNode } from "react";
 import { getFixedT } from "@/i18n/translation";
 import { useCharacterCatchingSelection } from "@/hooks/use-character-catching-selection";
@@ -9,33 +8,20 @@ const t = getFixedT();
 
 type CatchingSettingsFormProps = {
   characterId: string;
-  disabled?: boolean;
   actions?: ReactNode;
 };
 
-export const getCatchingSaveKey = (characterId: string) =>
-  `lootlogCharacter:${characterId}`;
-
 export const CatchingSettingsForm: FC<CatchingSettingsFormProps> = ({
   characterId,
-  disabled = false,
   actions,
 }) => {
   const {
     guilds,
     selectedGuildIds,
-    toggle: handleGuildToggle,
+    toggle: toggleGuild,
     isConfigLoading,
   } = useCharacterCatchingSelection(characterId);
 
-  const toggleGuild = (guildId: string) => {
-    useSettingsSaveStatusStore
-      .getState()
-      .markKeys([getCatchingSaveKey(characterId)], "saving");
-    handleGuildToggle(guildId);
-  };
-
-  const isInteractionDisabled = isConfigLoading || disabled;
   const totalGuilds = guilds.length;
   const selectedCount = selectedGuildIds.length;
 
@@ -61,7 +47,7 @@ export const CatchingSettingsForm: FC<CatchingSettingsFormProps> = ({
           aria-label={t("settings.catching.form.serversLabel")}
           guilds={guilds}
           selectedGuildIds={selectedGuildIds}
-          disabled={isInteractionDisabled}
+          disabled={isConfigLoading}
           onToggle={toggleGuild}
         />
       </div>

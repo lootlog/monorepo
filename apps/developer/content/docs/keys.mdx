@@ -69,6 +69,18 @@ Organization feeds and Ready Rooms under `/users/@me` follow the Organization
 scope, not access to your data. A resource that spans several Organizations is
 available only when the key covers all of them.
 
+## Schedule a personal message
+
+Create a `SCHEDULED_MESSAGE` rule with `POST /users/@me/notifications/rules`
+and an active personal Discord target. Use
+`PATCH /users/@me/notifications/rules/{ruleId}` to change it. Saving an enabled
+rule schedules the next delivery. Set `enabled` to `false` to cancel pending
+deliveries for that rule. Reservation reminders have a separate lifecycle.
+
+If you created a one-time message before this fix and still want it delivered,
+check `GET /users/@me/notifications/jobs` first. Save the rule with a future
+`scheduledAt` if no delivery is pending. The fix does not replay old one-time messages.
+
 ## Keep keys secret
 
 Store keys in a secret manager or your server's environment. Never write them

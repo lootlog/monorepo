@@ -1,3 +1,4 @@
+import { TRACKABLE_NPC_TYPES } from "@lootlog/domain/npc-type";
 import type { RankingSort } from "../utils/filter-ranked-members";
 import type { AnySchema } from "@tanstack/react-router";
 import { useEffect, useRef } from "react";
@@ -72,8 +73,46 @@ export const useStatsSettings = () => {
     setSearch({ ...next, page: null });
   };
 
+  const settings = toStatsSettings(search, world);
+
+  const periodFilter = {
+    period: settings.period,
+    onPeriodChange: (period: KillStatsPeriod) =>
+      updateFilters({ period: period === "all" ? null : period }),
+  };
+
+  const levelFilters = {
+    ...periodFilter,
+    level: {
+      minLvl: settings.minLvl,
+      maxLvl: settings.maxLvl,
+      onMinLvlChange: (minLvl: string) =>
+        updateFilters({ minLvl: minLvl || null }),
+      onMaxLvlChange: (maxLvl: string) =>
+        updateFilters({ maxLvl: maxLvl || null }),
+    },
+  };
+
+  const npcFilters = {
+    ...levelFilters,
+    npcType: {
+      types: TRACKABLE_NPC_TYPES,
+      value: search.npcType,
+      onValueChange: (value: string | null) => {
+        if (value === null) return;
+        const npcType = findKilledNpcType(value);
+
+        if (value !== "ALL" && !npcType) return;
+        updateFilters({ npcType: npcType ?? null });
+      },
+    },
+  };
+
   return {
-    settings: toStatsSettings(search, world),
+    settings,
+    periodFilter,
+    levelFilters,
+    npcFilters,
     rankingSort: {
       field: search.sort ?? "total",
       asc: search.asc === true,
@@ -89,17 +128,6 @@ export const useStatsSettings = () => {
     setPageIndex: (pageIndex: number) => {
       setSearch({ page: pageIndex > 0 ? pageIndex + 1 : null });
     },
-    setMinLvl: (minLvl: string) => updateFilters({ minLvl: minLvl || null }),
-    setMaxLvl: (maxLvl: string) => updateFilters({ maxLvl: maxLvl || null }),
-    setNpcType: (value: string | null) => {
-      if (value === null) return;
-      const npcType = findKilledNpcType(value);
-
-      if (value !== "ALL" && !npcType) return;
-      updateFilters({ npcType: npcType ?? null });
-    },
-    setPeriod: (period: KillStatsPeriod) =>
-      updateFilters({ period: period === "all" ? null : period }),
     setSearch: setSearchDraft,
     resetFilters: () => {
       setSearchDraft("");

@@ -1,12 +1,11 @@
 import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it } from "vitest";
 import {
   ContextMenu,
   ContextMenuContent,
   ContextMenuTrigger,
 } from "@/components/ui/context-menu";
-import { getCurrentSettingsDocumentsQueryKey } from "@/lib/settings-persistence/settings-patch-client";
 import { createGuildPreferencesTest } from "@/test/guild-preferences-test";
 import {
   seedSettingsDocumentValues,
@@ -16,8 +15,6 @@ import { createSoundSettings } from "@/test/sound-settings-fixtures";
 import { TimerSoundMenuItem } from "./timer-sound-menu-item";
 
 let harness: ReturnType<typeof createGuildPreferencesTest>;
-
-const patchRequest = vi.fn<typeof fetch>();
 
 const renderMenu = async () => {
   render(
@@ -39,18 +36,7 @@ describe("TimerSoundMenuItem", () => {
   beforeEach(() => {
     harness = createGuildPreferencesTest();
     harness.setPreferences({ userId: "user-1" });
-    patchRequest
-      .mockReset()
-      .mockImplementation(() =>
-        Promise.resolve(
-          Response.json(
-            harness.queryClient.getQueryData(
-              getCurrentSettingsDocumentsQueryKey(),
-            ),
-          ),
-        ),
-      );
-    harness.request.mockImplementation(patchRequest);
+    harness.request.mockImplementation(harness.respondWithSettings);
   });
 
   it("switches sound on for this one timer and persists it", async () => {
@@ -68,7 +54,7 @@ describe("TimerSoundMenuItem", () => {
     );
 
     await waitFor(() => {
-      const body = patchRequest.mock.lastCall?.[1]?.body;
+      const body = harness.request.mock.lastCall?.[1]?.body;
 
       expect(body && JSON.parse(String(body)).operations).toEqual([
         expect.objectContaining({

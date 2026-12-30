@@ -1,4 +1,5 @@
 import { HOURS, MIN_ROW_HEIGHT } from "./constants";
+import { selectedSlotRange } from "./schedule-time";
 import type { ReservationRange } from "./types";
 import { EASE_EMPHASIZED_CSS, MOTION_DURATION } from "@/lib/motion";
 
@@ -98,19 +99,15 @@ export const getSelectedRange = (
   defaultDurationMinutes: number,
   minuteStep: number,
 ): ReservationRange => {
-  const startMinutes = Math.min(
-    selection.anchorMinutes,
-    selection.currentMinutes,
-  );
+  const anchor = getDateAtMinutes(date, selection.anchorMinutes);
 
-  const endMinutes = selection.dragged
-    ? Math.max(selection.anchorMinutes, selection.currentMinutes) + minuteStep
-    : startMinutes + defaultDurationMinutes;
-
-  return {
-    startsAt: getDateAtMinutes(date, startMinutes),
-    endsAt: getDateAtMinutes(date, endMinutes),
-  };
+  return selection.dragged
+    ? selectedSlotRange(
+        anchor,
+        minuteStep,
+        getDateAtMinutes(date, selection.currentMinutes),
+      )
+    : selectedSlotRange(anchor, defaultDurationMinutes);
 };
 
 export const isReservationTarget = (target: EventTarget | null): boolean =>

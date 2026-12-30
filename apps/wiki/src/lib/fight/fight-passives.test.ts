@@ -11,7 +11,12 @@ import {
 import { seededRandom } from "./fight-random";
 import { NO_SKILL } from "./fight-skills";
 import { strike } from "./fight-strike";
-import { fighter, NO_DAMAGE, NO_PASSIVE_EFFECTS } from "./fight.fixtures";
+import {
+  strikesBy,
+  fighter,
+  NO_DAMAGE,
+  NO_PASSIVE_EFFECTS,
+} from "./fight.fixtures";
 
 const tough = { hp: 10_000_000, physical: { min: 1000, max: 1000 } };
 
@@ -40,11 +45,6 @@ const fightOf = (mine: Partial<Combatant>, theirs: Partial<Combatant>) => {
   };
 };
 
-const strikesBy = (events: readonly FightEvent[], actor: number) =>
-  events.flatMap((event) =>
-    event.kind === "strike" && event.actor === actor ? [event] : [],
-  );
-
 describe("passive skill effects", () => {
   test("injures for 15% of the main weapon's damage on each of three turns, cut by wound resistance", () => {
     const { events, rows } = fightOf(withPassives({ injureChance: 100 }), {
@@ -63,14 +63,20 @@ describe("passive skill effects", () => {
   });
 
   test("blocks an arrow to no damage but never a melee strike", () => {
-    const blocked = (profession: Combatant["profession"]) =>
+    const attacks = (profession: Combatant["profession"]) =>
       strikesBy(
         fightOf({ profession }, withPassives({ arrowBlockChance: 100 })).events,
         0,
-      ).every((hit) => hit.arrowBlocked && hit.damage.physical === 0);
+      );
 
-    expect(blocked("h")).toBe(true);
-    expect(blocked("w")).toBe(false);
+    const arrows = attacks("h");
+    const melee = attacks("w");
+    expect(arrows.length).toBeGreaterThan(0);
+    expect(melee.length).toBeGreaterThan(0);
+    expect(
+      arrows.every((hit) => hit.arrowBlocked && hit.damage.physical === 0),
+    ).toBe(true);
+    expect(melee.some((hit) => hit.arrowBlocked)).toBe(false);
   });
 
   test("lands the blade dancer's third attack even when the main strike is evaded", () => {

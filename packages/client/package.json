@@ -16,6 +16,7 @@
     "./catalog": "./src/generated/catalog.ts",
     "./main": "./src/generated/main.ts",
     "./mutators": "./src/mutators.ts",
+    "./optimistic-settings": "./src/optimistic-settings.ts",
     "./realtime": "./src/realtime/index.ts",
     "./realtime/event-listeners": "./src/realtime/event-listeners.ts",
     "./scripts/response-guards": "./scripts/response-guards.ts",

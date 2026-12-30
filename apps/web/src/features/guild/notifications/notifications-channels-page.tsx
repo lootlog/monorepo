@@ -14,7 +14,7 @@ import { NotificationChannelRow } from "./components/notification-channel-row";
 import { NotificationTargetDialog } from "./components/notification-target-dialog";
 import { NotificationsInfoButton } from "./components/notifications-info-button";
 import { NotificationChannelRowsSkeleton } from "./notification-channel-rows-skeleton";
-import { useNotificationsOverview } from "./use-notifications-overview";
+import { useNotificationChannels } from "./use-notifications-overview";
 import {
   notificationChannelState,
   getGuildNotificationTargetLabel,
@@ -22,7 +22,7 @@ import {
 
 export const NotificationsChannelsPage = () => {
   const { t } = useTranslation();
-  const overview = useNotificationsOverview();
+  const overview = useNotificationChannels();
   const [isCreateOpen, setIsCreateOpen] = useState(false);
 
   const [editedTarget, setEditedTarget] =

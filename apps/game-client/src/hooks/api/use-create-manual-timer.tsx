@@ -1,21 +1,15 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import {
-  createManualTimer,
-  type CreateManualTimerOptions,
-} from "@/api/timers.api";
+import { createManualTimer } from "@/api/timers.api";
 import { queryKeys } from "@/lib/query-keys";
 
 export const useCreateManualTimer = () => {
   const queryClient = useQueryClient();
 
-  const mutation = useMutation({
+  return useMutation({
     mutationKey: ["create-manual-timer"],
-    mutationFn: (options: CreateManualTimerOptions) =>
-      createManualTimer(options),
+    mutationFn: createManualTimer,
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: queryKeys.allTimers() });
     },
   });
-
-  return mutation;
 };

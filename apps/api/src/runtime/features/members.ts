@@ -181,10 +181,7 @@ export const memberServicesLive = Layer.effect(
     const nextRefreshAt = (userId: string) =>
       rateLimiter.getNextAvailableAtForUser(userId, "guild-member");
 
-    const recordMetric = (options: {
-      readonly outcome: "delayed" | "queued" | "refused" | "rate_limited";
-      readonly reason: string;
-    }) => diagnostics.recordMemberRefreshMetric(options);
+    const recordMetric = diagnostics.recordMemberRefreshMetric;
 
     const scheduler = makeMemberRefreshScheduler(memberRefreshQueue, {
       nextRefreshAt,
@@ -205,7 +202,7 @@ export const memberServicesLive = Layer.effect(
 
     const memberDiscordRefresh = makeMemberRefresh(scheduler, {
       nextRefreshAt,
-      recordMetric: (options) => recordMetric(options),
+      recordMetric,
       syncMember: memberDiscordSync.syncMemberFromDiscord,
     });
 

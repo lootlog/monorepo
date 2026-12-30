@@ -105,6 +105,12 @@ const userKey = (id: string) => `${USER_PREFIX}${id}`;
 const characterKey = (world: string, id: string) =>
   `${CHARACTER_PREFIX}${encodeURIComponent(world)}:${encodeURIComponent(id)}`;
 
+const participantKeys = (expected: ReadyRoomAggregate) =>
+  Object.values(expected.participants).flatMap((participant) => [
+    userKey(participant.discordId),
+    characterKey(expected.world, participant.character.characterId),
+  ]);
+
 const discoveryKey = (guildId: string, world: string) =>
   `party-ready-room:v3:discovery:${encodeURIComponent(guildId)}:${encodeURIComponent(world)}`;
 
@@ -398,13 +404,6 @@ export const makeReadyRoomRepository = (
 
       if (ttl <= 0) return Effect.succeed({ status: "missing" as const });
 
-      const participantKeys = Object.values(expected.participants).flatMap(
-        (participant) => [
-          userKey(participant.discordId),
-          characterKey(expected.world, participant.character.characterId),
-        ],
-      );
-
       return redis
         .eval(
           EXTEND_READY_ROOM_SCRIPT,
@@ -413,7 +412,7 @@ export const makeReadyRoomRepository = (
             organizerKey(next.organizerDiscordId),
             characterKey(next.world, next.organizerCharacter.characterId),
             ...next.guildIds.map((id) => discoveryKey(id, next.world)),
-            ...participantKeys,
+            ...participantKeys(expected),
             ...READY_ROOM_PUBLICATION_KEYS,
           ],
           [
@@ -434,13 +433,6 @@ export const makeReadyRoomRepository = (
         return Effect.succeed({ status: "missing" as const });
       }
 
-      const participantKeys = Object.values(expected.participants).flatMap(
-        (participant) => [
-          userKey(participant.discordId),
-          characterKey(expected.world, participant.character.characterId),
-        ],
-      );
-
       return redis
         .eval(
           TERMINATE_READY_ROOM_SCRIPT,
@@ -451,7 +443,7 @@ export const makeReadyRoomRepository = (
               expected.world,
               expected.organizerCharacter.characterId,
             ),
-            ...participantKeys,
+            ...participantKeys(expected),
             ...READY_ROOM_PUBLICATION_KEYS,
           ],
           [

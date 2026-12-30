@@ -1,5 +1,10 @@
 // @vitest-environment happy-dom
 
+import {
+  ruleLimits,
+  scheduledRule,
+  testTrigger,
+} from "@/features/guild/notifications/notification-rule.fixtures";
 import { NotificationsChannelsPage } from "@/features/guild/notifications/notifications-channels-page";
 import { NotificationsSettings } from "@/features/guild/notifications/notifications-settings";
 import { initializeTestTranslations } from "@/lib/testing/i18n";
@@ -58,7 +63,12 @@ const renderSettings = async (
   getSync: () => Promise<Response>,
   refresh: () => Promise<Response> = async () =>
     Response.json(confirmedPermissions),
+  notifications?: {
+    rules: () => Response;
+    targets: () => Response;
+  },
 ) => {
+  const jobs = vi.fn(() => Response.json({ pending: [], history: [] }));
   onTestFinished(
     configureApiClients({
       main: {
@@ -71,11 +81,19 @@ const renderSettings = async (
 
           if (path.endsWith("/discord-sync")) return getSync();
 
-          if (path.endsWith("/rules")) return Response.json({ items: [] });
+          if (path.endsWith("/rules"))
+            return (
+              notifications?.rules() ??
+              Response.json({
+                items: [],
+                limits: { ...ruleLimits, ruleCount: 0 },
+              })
+            );
 
-          if (path.endsWith("/jobs")) {
-            return Response.json({ pending: [], history: [] });
-          }
+          if (path.endsWith("/targets") && notifications)
+            return notifications.targets();
+
+          if (path.endsWith("/jobs")) return jobs();
 
           return Response.json([]);
         },
@@ -104,7 +122,7 @@ const renderSettings = async (
     </QueryClientProvider>,
   );
 
-  return { client, router };
+  return { client, router, jobs };
 };
 
 const getReinstallButton = () =>
@@ -429,6 +447,85 @@ it("enables notification configuration only while Discord permissions are confir
   await screen.findByRole("alert");
   expect(addTargetButtons.every((button) => button.disabled)).toBe(true);
   expect(getReinstallButton()).toBeNull();
+});
+
+it.each([
+  { view: "rules", Page: NotificationsSettings, requests: 1 },
+  { view: "channels", Page: NotificationsChannelsPage, requests: 0 },
+])(
+  "loads delivery jobs only for the rules view ($view)",
+  async ({ Page, requests }) => {
+    const { client, jobs } = await renderSettings(Page, async () =>
+      Response.json(confirmedPermissions),
+    );
+
+    await waitFor(() => expect(client.isFetching()).toBe(0));
+    expect(jobs).toHaveBeenCalledTimes(requests);
+  },
+);
+
+it("withholds channel actions until a failed rule lookup recovers", async () => {
+  const target = {
+    id: 1,
+    ownerType: "GUILD",
+    ownerId: "guild-1",
+    provider: "DISCORD",
+    targetType: "CHANNEL",
+    externalId: "123",
+    displayName: "alerts",
+    guildName: null,
+    metadata: null,
+    active: true,
+    canSend: true,
+    lastSyncedAt: null,
+    lastDeliveryAt: null,
+    lastDeliveryError: null,
+    createdAt: scheduledRule.createdAt,
+    updatedAt: scheduledRule.updatedAt,
+  };
+
+  const rule = {
+    ...scheduledRule,
+    ownerId: target.ownerId,
+    guildId: target.ownerId,
+    testTrigger,
+    targets: [
+      {
+        target,
+        ruleId: scheduledRule.id,
+        targetId: target.id,
+        createdAt: target.createdAt,
+      },
+    ],
+  };
+
+  const { client } = await renderSettings(
+    NotificationsChannelsPage,
+    async () => Response.json(confirmedPermissions),
+    undefined,
+    {
+      targets: () => Response.json([target]),
+      rules: vi
+        .fn()
+        .mockReturnValueOnce(Response.json({}, { status: 503 }))
+        .mockImplementation(() =>
+          Response.json({
+            items: [rule],
+            limits: { ...ruleLimits, ruleCount: 1 },
+          }),
+        ),
+    },
+  );
+
+  await waitFor(() => expect(client.isFetching()).toBe(0));
+  expect(screen.queryByText("settings.notifications.rows.unused")).toBeNull();
+  const menu = { name: "settings.notifications.actions.moreNamed" };
+  expect(screen.queryByRole("button", menu)).toBeNull();
+  fireEvent.click(
+    await screen.findByRole("button", { name: "common.actions.retry" }),
+  );
+  await screen.findByText("settings.notifications.rows.usedBy");
+  expect(screen.getByRole("button", menu)).toBeTruthy();
 });
 
 it("keeps the Organization info refresh action mounted while a refresh runs", async () => {

@@ -1,32 +1,16 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { createAccessPolicySnapshot } from "@lootlog/protocol/realtime/access-policy";
 import type { ServerEvent } from "@lootlog/protocol/realtime";
 import type { AirTagMapThreatEvent } from "@lootlog/schema/air-tag";
 import { Capability } from "@lootlog/schema/permissions";
-import { createOnlinePlayersTest } from "@/test/online-players-fixtures";
+import {
+  createOnlinePlayersTest,
+  createPresencePolicy,
+} from "@/test/online-players-fixtures";
 import { MapThreatSource } from "./map-threat-source";
 import type { PlayerPresence } from "./online-players-presence";
 import { getSocket } from "./socket";
 
-const policy = (location = true) =>
-  createAccessPolicySnapshot(
-    [
-      {
-        guild: { id: "guild-1", ownerId: "owner" },
-        roles: [
-          {
-            permissions: [
-              Capability.LOOTLOG_ONLINE_PLAYERS_READ,
-              ...(location ? [Capability.LOOTLOG_PRESENCE_LOCATION_READ] : []),
-            ],
-            lvlRangeFrom: 1,
-            lvlRangeTo: 300,
-          },
-        ],
-      },
-    ],
-    "user",
-  );
+const withoutLocation = [Capability.LOOTLOG_ONLINE_PLAYERS_READ];
 
 const threatData = (
   enemies: Array<{ targetId: string; ageMs: number; stasis?: boolean }>,
@@ -76,7 +60,10 @@ async function setup({
   const harness = createOnlinePlayersTest();
   getSocket().connect();
   harness.open();
-  await harness.join(["guild-1"], policy(location));
+  await harness.join(
+    ["guild-1"],
+    createPresencePolicy(location ? undefined : withoutLocation),
+  );
   let now = 1_000_000;
   const memberListeners = new Set<(presence?: PlayerPresence) => void>();
 
@@ -226,7 +213,7 @@ describe("map threat source", () => {
         changes: [],
         organizationIds: ["guild-1"],
         subscriptionScopes: [],
-        accessPolicy: policy(true),
+        accessPolicy: createPresencePolicy(),
       },
     });
     expect(fetches()).toBe(1);
@@ -281,7 +268,7 @@ describe("map threat source", () => {
             changes: [],
             organizationIds: ["guild-1"],
             subscriptionScopes: [],
-            accessPolicy: policy(false),
+            accessPolicy: createPresencePolicy(withoutLocation),
           },
         });
         await harness.receive(threat([{ targetId: "1", ageMs: 0 }]));

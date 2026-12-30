@@ -7,7 +7,6 @@ import {
   getGetCurrentUserAccessibleGuildsQueryOptions,
 } from "@lootlog/client/main";
 
-import { withRouteLoaderCancellation } from "@/lib/router/route-errors";
 import { prefetchRouteQuery } from "@/lib/router/route-prefetch";
 
 export const Route = createFileRoute("/_authenticated/@me/notifications")({
@@ -16,23 +15,16 @@ export const Route = createFileRoute("/_authenticated/@me/notifications")({
   },
   component: UserNotifications,
   pendingComponent: UserNotificationsPageSkeleton,
-  loader: ({ abortController, context }) =>
-    withRouteLoaderCancellation(abortController, async () => {
-      void Promise.all([
-        prefetchRouteQuery(
-          context.queryClient,
-          getGetCurrentUserAccessibleGuildsQueryOptions(),
-        ),
-        prefetchRouteQuery(
-          context.queryClient,
-          getGetUserTargetsQueryOptions(),
-        ),
-        prefetchRouteQuery(
-          context.queryClient,
-          getGetWatchedItemsQueryOptions(),
-        ),
-      ]);
+  loader: async ({ context }) => {
+    void Promise.all([
+      prefetchRouteQuery(
+        context.queryClient,
+        getGetCurrentUserAccessibleGuildsQueryOptions(),
+      ),
+      prefetchRouteQuery(context.queryClient, getGetUserTargetsQueryOptions()),
+      prefetchRouteQuery(context.queryClient, getGetWatchedItemsQueryOptions()),
+    ]);
 
-      return null;
-    }),
+    return null;
+  },
 });

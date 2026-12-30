@@ -67,28 +67,7 @@ describe("ChatMessage", () => {
     expect(screen.getByText("Hero:")).toBeInTheDocument();
   });
 
-  it("renders reply preview snapshot when the message references another message", () => {
-    render(
-      <ChatMessage
-        all={false}
-        guildName="Guild"
-        member={member}
-        message={makeChatMessage({
-          replyTo: {
-            messageId: "message-0",
-            senderNick: "QuotedHero",
-            message: "quoted message",
-            type: MessageType.NORMAL,
-          },
-        })}
-      />,
-    );
-
-    expect(screen.getByText("QuotedHero:")).toBeInTheDocument();
-    expect(screen.getByText("quoted message")).toBeInTheDocument();
-  });
-
-  it("routes every reply jump through the virtual list controller", () => {
+  it("shows the quoted author and jumps to the referenced message through the virtual list", () => {
     const listener = vi.fn<(event: ChatScrollToMessageEvent) => void>();
     const unsubscribe = subscribeToChatScrollToMessage(listener);
 
@@ -108,6 +87,7 @@ describe("ChatMessage", () => {
       />,
     );
 
+    expect(screen.getByText("QuotedHero:")).toBeInTheDocument();
     fireEvent.click(screen.getByText("quoted message"));
 
     expect(listener).toHaveBeenCalledOnce();

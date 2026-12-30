@@ -68,9 +68,7 @@ const respond = (harness: Harness) =>
       patchKeepalive.push(init.keepalive);
     }
 
-    return Promise.resolve(
-      Response.json(readSeededSettingsDocuments(harness.queryClient)),
-    );
+    return harness.respondWithSettings();
   });
 
 describe("useSettingsHydration", () => {

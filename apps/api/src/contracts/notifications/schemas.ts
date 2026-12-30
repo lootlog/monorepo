@@ -1,5 +1,6 @@
 import { discordGuildChannelFields } from "@lootlog/schema/discord";
 import { DiscordGuildSyncStateResponse } from "#src/contracts/guilds/schemas";
+import { ClockTime } from "#src/contracts/shared";
 import * as Schema from "effect/Schema";
 import {
   NotificationOwnerTypeSchema,
@@ -209,9 +210,7 @@ const notificationRuleInputFields = {
       .check(Schema.isGreaterThanOrEqualTo(0))
       .check(Schema.isLessThanOrEqualTo(6)),
   ),
-  scheduleTimeOfDay: Schema.optionalKey(
-    Schema.String.check(Schema.isPattern(new RegExp("^\\d{2}:\\d{2}$", "u"))),
-  ),
+  scheduleTimeOfDay: Schema.optionalKey(ClockTime),
   scheduledUntil: Schema.optionalKey(Schema.NullOr(DateTimeWithOffsetString)),
   scheduleTimezone: Schema.optionalKey(
     Schema.String.check(Schema.isMaxLength(50)),
@@ -261,7 +260,7 @@ export const CreateNotificationRuleRequest = Schema.Struct({
     Schema.makeFilter((data) =>
       data.triggerType === "SCHEDULED_MESSAGE" ||
       data.triggerType === "PERIODIC_DIGEST" ||
-      (data.world !== undefined && data.world.length > 0)
+      (data.world !== undefined && data.world.trim().length > 0)
         ? undefined
         : {
             path: ["world"],

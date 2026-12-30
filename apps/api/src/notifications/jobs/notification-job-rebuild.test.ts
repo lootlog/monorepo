@@ -45,6 +45,7 @@ import {
 import { makeNotificationJobScheduler } from "#src/notifications/jobs/notification-job-scheduler";
 import { makeNotificationJobStore } from "#src/notifications/jobs/notification-job.repository";
 import { makeNotificationMatching } from "#src/notifications/rules/notification-matching.service";
+import { makeNotificationRuleOperations } from "#src/notifications/rules/notification-rule-operations";
 import { makeNotificationGuildTargets } from "#src/notifications/targets/notification-guild-targets";
 import { makeAutoTimer } from "#src/timers/timer-auto.data-layer";
 import type { CreateAutoTimerRequest } from "#src/contracts/timers/schemas";
@@ -129,6 +130,13 @@ const seedTimerNotifications = async (options: {
     ),
   );
 
+  return makeJobFixture(boundary);
+};
+
+const makeJobFixture = (
+  boundary: Awaited<ReturnType<typeof createDatabaseBoundary>>,
+) => {
+  const { database } = boundary;
   const enqueued: string[] = [];
 
   const scheduler = makeNotificationJobScheduler(database, {
@@ -245,6 +253,83 @@ const instantEvents = (
   });
 
 describe("notification job rebuild", () => {
+  it("queues personal messages on creation and re-enabling, canceling pending deliveries when disabled or switched to another trigger", async () => {
+    const boundary = await createDatabaseBoundary();
+
+    try {
+      const { database, scheduler, makeRebuild, enqueued, jobs } =
+        makeJobFixture(boundary);
+
+      const target = createNotificationTargetFixture();
+      await boundary.run(
+        database.insert(notificationTargetTable).values(target),
+      );
+
+      const rules = makeNotificationRuleOperations(database, {
+        ensureGuildPermissions: () =>
+          Effect.die("Unexpected guild permission check"),
+        rebuildJobs: makeRebuild(false).rebuildRule,
+        cancelJobs: scheduler.cancel,
+        buildTestPayload: () => Effect.die("Unexpected test payload"),
+        createTestJob: scheduler.create,
+        enqueueJob: scheduler.enqueue,
+      });
+
+      const scheduledAt = "2026-12-01T14:00:00.000Z";
+
+      const rule = await boundary.run(
+        rules.createUser(target.ownerId, "account", {
+          triggerType: "SCHEDULED_MESSAGE",
+          targetIds: [target.id],
+          scheduledAt,
+          contentTemplate: "Reminder",
+        }),
+      );
+
+      const initial = await jobs();
+      expect(initial).toMatchObject([
+        {
+          ruleId: rule.id,
+          targetId: target.id,
+          status: "PENDING",
+          scheduledFor: new Date(scheduledAt),
+        },
+      ]);
+      expect(enqueued).toEqual(initial.map((job) => job.id));
+
+      const pending = async () =>
+        (await jobs()).filter((job) => job.status === "PENDING");
+
+      await boundary.run(
+        rules.updateUser(target.ownerId, rule.id, { name: "Edited reminder" }),
+      );
+      expect(await pending()).toMatchObject([
+        { scheduledFor: new Date(scheduledAt) },
+      ]);
+      await boundary.run(
+        rules.updateUser(target.ownerId, rule.id, { enabled: false }),
+      );
+      expect(await pending()).toEqual([]);
+      await boundary.run(
+        rules.updateUser(target.ownerId, rule.id, { enabled: true }),
+      );
+      expect(await pending()).toMatchObject([
+        { id: enqueued.at(-1), scheduledFor: new Date(scheduledAt) },
+      ]);
+      await boundary.run(
+        rules.updateUser(target.ownerId, rule.id, {
+          triggerType: "NPC_SPAWNED",
+          world: "fobos",
+        }),
+      );
+      expect((await jobs()).map((job) => job.status)).toEqual(
+        enqueued.map(() => "CANCELED"),
+      );
+    } finally {
+      await boundary.dispose();
+    }
+  });
+
   it("schedules matching organization loot alerts with no personal watches", async () => {
     const fixture = await seedTimerNotifications({
       rules: ["LEGENDARY", "COMMON"].map((rarity, index) => ({

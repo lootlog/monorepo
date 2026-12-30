@@ -522,25 +522,25 @@ test("a world's search keeps items of no event and of the editions it saw, inclu
   );
 });
 
+const armor = (id: number, lvl: number, sa: number) => ({
+  id,
+  name: `Zbroja ${id}`,
+  icon: "zbroja.gif",
+  stat: `lvl=${lvl};sa=${sa}`,
+  lvl,
+  rarity: "LEGENDARY",
+  type: "ARMOR",
+});
+
+const elasticArmor = () => ({
+  ...armor(1, 297, 231),
+  observedLevels: [42, 47, 52, 57, 62],
+});
+
 test("ranks an elastic item by its attack speed at the searched level, not the one the index last saw", async () => {
-  const armor = (id: number, lvl: number, sa: number) => ({
-    id,
-    name: `Zbroja ${id}`,
-    icon: "zbroja.gif",
-    stat: `lvl=${lvl};sa=${sa}`,
-    lvl,
-    rarity: "LEGENDARY",
-    type: "ARMOR",
-  });
-
-  const elastic = {
-    ...armor(1, 297, 231),
-    observedLevels: [42, 47, 52, 57, 62],
-  };
-
   const fixed = [armor(2, 60, 82), armor(3, 50, 40)];
 
-  const { catalog } = catalogWith(fixed, undefined, [elastic]);
+  const { catalog } = catalogWith(fixed, undefined, [elasticArmor()]);
 
   const response = await Effect.runPromise(
     catalog.getItems({
@@ -556,25 +556,10 @@ test("ranks an elastic item by its attack speed at the searched level, not the o
 });
 
 test("keeps a query's relevance order among fixed items when it merges in elastic ones", async () => {
-  const armor = (id: number, lvl: number, sa: number) => ({
-    id,
-    name: `Zbroja ${id}`,
-    icon: "zbroja.gif",
-    stat: `lvl=${lvl};sa=${sa}`,
-    lvl,
-    rarity: "LEGENDARY",
-    type: "ARMOR",
-  });
-
-  const elastic = {
-    ...armor(1, 297, 231),
-    observedLevels: [42, 47, 52, 57, 62],
-  };
-
   const { catalog } = catalogWith(
     [armor(3, 50, 40), armor(2, 60, 82)],
     undefined,
-    [elastic],
+    [elasticArmor()],
   );
 
   const response = await Effect.runPromise(

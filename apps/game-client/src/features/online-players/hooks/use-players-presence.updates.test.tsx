@@ -4,13 +4,11 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   createOnlinePlayersTest,
   createOnlinePresence,
+  createPresenceDelta,
+  createPresencePolicy,
   createPresenceSnapshot,
 } from "@/test/online-players-fixtures";
-import {
-  delta,
-  fullPolicy,
-  mountPresence,
-} from "./use-players-presence.fixtures";
+import { mountPresence } from "./use-players-presence.fixtures";
 import { usePlayersPresence } from "./use-players-presence";
 
 describe("usePlayersPresence updates", () => {
@@ -59,7 +57,7 @@ describe("usePlayersPresence updates", () => {
     const { result } = await mountPresence(harness);
     await waitFor(() => expect(result.current.hasLoaded).toBe(true));
     await harness.receive(
-      delta(createOnlinePresence({ location: { map: "Ithan" } })),
+      createPresenceDelta(createOnlinePresence({ location: { map: "Ithan" } })),
     );
     await waitFor(() =>
       expect(result.current.onlinePlayers["discord-1"]?.[0]?.mapName).toBe(
@@ -84,7 +82,7 @@ describe("usePlayersPresence updates", () => {
     await waitFor(() => expect(result.current.hasLoaded).toBe(true));
     const untouched = result.current.onlinePlayers["discord-2"];
     await harness.receive(
-      delta(createOnlinePresence({ location: { map: "Ithan" } })),
+      createPresenceDelta(createOnlinePresence({ location: { map: "Ithan" } })),
     );
     await waitFor(() =>
       expect(result.current.onlinePlayers["discord-1"]?.[0]?.mapName).toBe(
@@ -113,11 +111,11 @@ describe("usePlayersPresence updates", () => {
     );
 
     harness.open();
-    await harness.join(["guild-1"], fullPolicy());
+    await harness.join(["guild-1"], createPresencePolicy());
     await waitFor(() => expect(result.current.hasLoaded).toBe(true));
     const before = renders;
     await harness.receive(
-      delta(
+      createPresenceDelta(
         ...Array.from({ length: 15 }, (_, index) =>
           createOnlinePresence({ location: { map: `Map ${index}` } }),
         ),
@@ -134,7 +132,9 @@ describe("usePlayersPresence updates", () => {
   it("removes the row when gateway reports offline status", async () => {
     const { result } = await mountPresence(harness);
     await waitFor(() => expect(result.current.hasLoaded).toBe(true));
-    await harness.receive(delta(createOnlinePresence({ status: "offline" })));
+    await harness.receive(
+      createPresenceDelta(createOnlinePresence({ status: "offline" })),
+    );
     await waitFor(() =>
       expect(result.current.onlinePlayers["discord-1"]).toBeUndefined(),
     );
@@ -192,7 +192,7 @@ describe("usePlayersPresence updates", () => {
     const { result } = await mountPresence(harness);
     await waitFor(() => expect(result.current.hasLoaded).toBe(true));
     await harness.receive(
-      delta(createOnlinePresence({ sessionId: "replacement" })),
+      createPresenceDelta(createOnlinePresence({ sessionId: "replacement" })),
     );
     await waitFor(() =>
       expect(result.current.onlinePlayers["discord-1"]?.[0]?.sessionId).toBe(
@@ -252,9 +252,13 @@ describe("usePlayersPresence updates", () => {
         },
       };
 
-      await harness.receive(delta(createOnlinePresence()), removal);
+      await harness.receive(
+        createPresenceDelta(createOnlinePresence()),
+        removal,
+      );
 
-      if (recreated) await harness.receive(delta(createOnlinePresence()));
+      if (recreated)
+        await harness.receive(createPresenceDelta(createOnlinePresence()));
       act(() => frame?.(16));
       expect(result.current.onlinePlayers["discord-1"]?.length ?? 0).toBe(
         recreated ? 1 : 0,

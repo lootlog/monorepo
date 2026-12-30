@@ -25,6 +25,21 @@ const lootItem = (name: string): CreateLootDtoLootsItem => ({
   stat: "rarity=unique",
 });
 
+const lootPayload = (
+  source: CreateLootDto["source"],
+  item: string,
+): CreateLootDto => ({
+  world: "luvia",
+  gameVersion: "pl",
+  source,
+  location: "Karka-han",
+  npcs: [],
+  loots: [lootItem(item)],
+  players: [],
+  accountId: "10",
+  characterId: "20",
+});
+
 describe("api.service logging", () => {
   beforeEach(() => {
     http.mockReset();
@@ -50,17 +65,7 @@ describe("api.service logging", () => {
       source: "fight" as const,
     };
 
-    const payload: CreateLootDto = {
-      world: "luvia",
-      gameVersion: "pl",
-      source: "FIGHT",
-      location: "Karka-han",
-      npcs: [],
-      loots: [lootItem("Miecz")],
-      players: [],
-      accountId: "10",
-      characterId: "20",
-    };
+    const payload = lootPayload("FIGHT", "Miecz");
 
     const responseData = {
       id: 77,
@@ -83,22 +88,7 @@ describe("api.service logging", () => {
 
     const response = await createLoot(payload, debugContext);
 
-    expect(response).toEqual({
-      id: 77,
-      submittedGuilds: [
-        {
-          guildId: "guild-1",
-          guildName: "Guild One",
-        },
-      ],
-      rejectedGuilds: [
-        {
-          guildId: "guild-2",
-          guildName: "Guild Two",
-          reason: "NOT_ON_CHARACTER_WHITELIST",
-        },
-      ],
-    });
+    expect(response).toEqual(responseData);
 
     const [action] = useLogsStore.getState().actions;
 
@@ -110,22 +100,7 @@ describe("api.service logging", () => {
       expect.objectContaining({
         endpoint: "/loots",
         method: "POST",
-        response: {
-          id: 77,
-          submittedGuilds: [
-            {
-              guildId: "guild-1",
-              guildName: "Guild One",
-            },
-          ],
-          rejectedGuilds: [
-            {
-              guildId: "guild-2",
-              guildName: "Guild Two",
-              reason: "NOT_ON_CHARACTER_WHITELIST",
-            },
-          ],
-        },
+        response: responseData,
         statusCode: null,
         status: "success",
       }),
@@ -159,7 +134,6 @@ describe("api.service logging", () => {
     };
 
     const apiError = {
-      message: "Request failed",
       status: 400,
       data: { message: "boom" },
     };
@@ -169,20 +143,7 @@ describe("api.service logging", () => {
     );
 
     await expect(
-      createLoot(
-        {
-          world: "luvia",
-          gameVersion: "pl",
-          source: "DIALOG",
-          location: "Karka-han",
-          npcs: [],
-          loots: [lootItem("Tarcza")],
-          players: [],
-          accountId: "10",
-          characterId: "20",
-        },
-        debugContext,
-      ),
+      createLoot(lootPayload("DIALOG", "Tarcza"), debugContext),
     ).rejects.toMatchObject({ status: apiError.status, data: apiError.data });
 
     const [action] = useLogsStore.getState().actions;
@@ -235,20 +196,9 @@ describe("api.service logging", () => {
       source: "fight" as const,
     };
 
-    const payload: CreateLootDto = {
-      world: "luvia",
-      gameVersion: "pl",
-      source: "FIGHT",
-      location: "Karka-han",
-      npcs: [],
-      loots: [lootItem("Miecz")],
-      players: [],
-      accountId: "10",
-      characterId: "20",
-    };
+    const payload = lootPayload("FIGHT", "Miecz");
 
     const retryableError = {
-      message: "Temporary failure",
       status: 500,
       data: { message: "retry" },
     };
@@ -302,7 +252,6 @@ describe("api.service logging", () => {
 
   it("logs an updateLoot failure in the local action history", async () => {
     const apiError = {
-      message: "Request failed",
       status: 500,
       data: { message: "upstream failed" },
     };
@@ -330,12 +279,12 @@ describe("api.service logging", () => {
   });
 
   it("logs createNotification action and returns created notification", async () => {
-    http.mockResolvedValueOnce(
-      Response.json({
-        notificationId: "notification-1",
-        guildIds: ["guild-1"],
-      }),
-    );
+    const notification = {
+      notificationId: "notification-1",
+      guildIds: ["guild-1"],
+    };
+
+    http.mockResolvedValueOnce(Response.json(notification));
 
     const response = await createNotification({
       world: "luvia",
@@ -343,10 +292,7 @@ describe("api.service logging", () => {
       message: "Ping",
     });
 
-    expect(response).toEqual({
-      notificationId: "notification-1",
-      guildIds: ["guild-1"],
-    });
+    expect(response).toEqual(notification);
 
     const [action] = useLogsStore.getState().actions;
 
@@ -357,10 +303,7 @@ describe("api.service logging", () => {
         expect.objectContaining({
           endpoint: "/messaging",
           method: "POST",
-          response: {
-            notificationId: "notification-1",
-            guildIds: ["guild-1"],
-          },
+          response: notification,
           statusCode: null,
           status: "success",
         }),

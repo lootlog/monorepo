@@ -5,6 +5,7 @@ import {
   RabbitRoutingKey,
   type ConsumerFailure,
   type ConsumerRoute,
+  type FailurePolicy,
 } from "../src/rabbit/topology.ts";
 
 const failureDestinations = (route: ConsumerRoute) => {
@@ -36,25 +37,32 @@ describe("canonical RabbitMQ topology", () => {
     });
   });
 
-  test.each<ConsumerFailure>([
-    "retry",
-    "broker-retry",
-    "dead-letter",
-    "requeue",
-    "nack",
-  ])("binds a queue to every %s failure destination", (failure) => {
-    const route = consumerRoute(
-      "gateway-guilds-loots-create",
-      RabbitRoutingKey.GUILDS_LOOTS_CREATE,
-      { failure },
-    );
+  test.each<[ConsumerFailure, FailurePolicy["strategy"], number]>([
+    ["retry", "retry", 4],
+    ["broker-retry", "nack", 2],
+    ["dead-letter", "dead-letter", 1],
+    ["requeue", "requeue", 0],
+    ["nack", "nack", 0],
+  ])(
+    "routes %s failures to the expected bound destinations",
+    (failure, strategy, count) => {
+      const route = consumerRoute(
+        "gateway-guilds-loots-create",
+        RabbitRoutingKey.GUILDS_LOOTS_CREATE,
+        { failure },
+      );
 
-    const bound = new Set(
-      route.queues.map((queue) => `${queue.exchange} ${queue.routingKey}`),
-    );
+      const bound = new Set(
+        route.queues.map((queue) => `${queue.exchange} ${queue.routingKey}`),
+      );
 
-    for (const [exchange, routingKey] of failureDestinations(route)) {
-      expect(bound).toContain(`${exchange} ${routingKey}`);
-    }
-  });
+      const destinations = failureDestinations(route);
+      expect(route.failurePolicy.strategy).toBe(strategy);
+      expect(destinations).toHaveLength(count);
+
+      for (const [exchange, routingKey] of destinations) {
+        expect(bound).toContain(`${exchange} ${routingKey}`);
+      }
+    },
+  );
 });
