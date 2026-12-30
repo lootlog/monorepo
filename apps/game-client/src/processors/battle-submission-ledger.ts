@@ -4,9 +4,13 @@ const STORAGE_KEY = storageKey("ll:battle:submitted");
 
 const MAX_REMEMBERED_SUBMISSIONS = 50;
 
-let unstoredSubmissions: string[] = [];
+let latestSubmissions: string[] = [];
+
+let storageIsStale = false;
 
 const readSubmissions = (): string[] => {
+  if (storageIsStale) return latestSubmissions;
+
   try {
     const parsed: unknown = JSON.parse(
       sessionStorage.getItem(STORAGE_KEY) ?? "[]",
@@ -16,16 +20,19 @@ const readSubmissions = (): string[] => {
       ? parsed.filter((id): id is string => typeof id === "string")
       : [];
   } catch {
-    return unstoredSubmissions;
+    return latestSubmissions;
   }
 };
 
 const writeSubmissions = (ids: string[]) => {
-  unstoredSubmissions = ids;
+  latestSubmissions = ids;
 
   try {
     sessionStorage.setItem(STORAGE_KEY, JSON.stringify(ids));
-  } catch {}
+    storageIsStale = false;
+  } catch {
+    storageIsStale = true;
+  }
 };
 
 export const claimBattleSubmission = (submissionId: string): boolean => {
