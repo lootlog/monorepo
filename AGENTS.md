@@ -109,12 +109,6 @@ Before changing code in an area, read its decision records:
 
 <!-- CODEGRAPH_START -->
 
-### CodeGraph
-
-This repository is indexed by CodeGraph through `.codegraph/`. Use
-`codegraph explore "<question>"` or `codegraph node <symbol-or-file>` before
-grep, find, or broad source reads when locating code or tracing behavior.
-
 ## Reference repositories
 
 `repos/` holds read-only source checkouts of external dependencies. It is not
