@@ -107,8 +107,6 @@ scratch files outside tracked repository paths.
 Before changing code in an area, read its decision records:
 `docs/adr/README.md` maps areas to records.
 
-<!-- CODEGRAPH_START -->
-
 ## Reference repositories
 
 `repos/` holds read-only source checkouts of external dependencies. It is not
