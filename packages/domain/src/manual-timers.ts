@@ -7,7 +7,7 @@ const SECONDS_IN_HOUR = 3600;
 
 const SECONDS_IN_MINUTE = 60;
 
-const DURATION_PATTERN = /^(?:(\d+)\s*h)?\s*(?:(\d+)\s*m)?\s*(?:(\d+)\s*s)?$/i;
+const DURATION_PATTERN = /^(?:(\d+)\s*h\s*)?(?:(\d+)\s*m\s*)?(?:(\d+)\s*s)?$/i;
 
 export const MANUAL_TIMER_MAX_DURATION_SECONDS = 300 * SECONDS_IN_HOUR;
 
@@ -155,9 +155,13 @@ const durationIssues = ({
 }: ManualTimerFormValues): ManualTimerFormIssue[] => {
   const issues: ManualTimerFormIssue[] = [];
 
-  if (!hasText(minDuration)) {
+  const minSeconds = hasText(minDuration)
+    ? parseTimerDuration(minDuration)
+    : undefined;
+
+  if (minSeconds === undefined) {
     issues.push({ field: "minDuration", code: "minDurationRequired" });
-  } else if (parseTimerDuration(minDuration) <= 0) {
+  } else if (minSeconds <= 0) {
     issues.push({ field: "minDuration", code: "durationGreaterThanZero" });
   }
 
@@ -172,7 +176,7 @@ const durationIssues = ({
   if (maxSeconds <= 0)
     issues.push({ field: "maxDuration", code: "durationGreaterThanZero" });
 
-  if (hasText(minDuration) && maxSeconds < parseTimerDuration(minDuration))
+  if (minSeconds !== undefined && maxSeconds < minSeconds)
     issues.push({ field: "maxDuration", code: "maxDurationMin" });
 
   return issues;
