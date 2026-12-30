@@ -72,6 +72,7 @@ never touch a developer's real databases.
 - **Turbo cache in workspace checks** (`.github/workflows/ci.yml`): `main` starts from the previous push's cache, so it repeats only the tasks whose inputs changed. `TURBO_CACHE_MAX_AGE` repeats every task at least once in three days, so a result that depends on something outside its inputs cannot stay green, and `TURBO_CACHE_MAX_SIZE` keeps each entry small in the shared 10 GB Actions storage.
 - **Development deployments** (`.github/workflows/dev-deploy.yml`): Cloudflare deployments run without a Turbo cache, because a deployed target is always affected and its cache entry only grew with each commit.
 - **CodeQL scope** (`.github/workflows/codeql.yml`): the scan skips tests and generated API clients, because neither runs in production as written source: tests never ship, and a finding in a client is fixed in its generator or mutators, which stay in scope.
+- **CodeQL database reuse** (`.github/workflows/codeql.yml`). The JavaScript and TypeScript scan spent 87 seconds extracting and finalizing a database on a pull request even with an extractor cache hit. Full scans on `main` now build an overlay base. The CodeQL action uses it to reuse unchanged files and intermediate query results on pull requests. Without a compatible base it rebuilds the database. The events, paths and query suite stay the same.
 
 ### Container images
 
