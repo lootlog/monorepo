@@ -1,6 +1,6 @@
 # OpenClaw attribution
 
-The `deslop` and `test-audit` skills are adapted from OpenClaw:
+The `test-audit` skill is adapted from OpenClaw:
 
 https://github.com/openclaw/openclaw/tree/main/.agents/skills
 

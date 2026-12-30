@@ -111,15 +111,9 @@ Before changing code in an area, read its decision records:
 
 ### CodeGraph
 
-This repository is indexed by CodeGraph through `.codegraph/`. Use it before
-grep, find, or broad source reads when locating code or tracing behavior:
-
-- MCP: use `codegraph_explore` for symbols, source, and call paths, or
-  `codegraph_node` for one symbol or file.
-- Shell: use `codegraph explore "<question>"` or
-  `codegraph node <symbol-or-file>`.
-
-<!-- CODEGRAPH_END -->
+This repository is indexed by CodeGraph through `.codegraph/`. Use
+`codegraph explore "<question>"` or `codegraph node <symbol-or-file>` before
+grep, find, or broad source reads when locating code or tracing behavior.
 
 ## Reference repositories
 
@@ -292,14 +286,11 @@ Before calling a change complete, account for every applicable item:
   outweighs the cost of storage, invalidation and stale results. Fix inefficient
   queries, excessive payloads and redundant work first. Define the access scope,
   freshness bound and invalidation strategy before adding a cache.
-- In every backend service, use Drizzle's query builder for database queries,
-  including correlated subqueries, CTEs, joins,
-  filters, grouping, ordering, and pagination. Use tagged `sql` only for
-  expressions or syntax the builder does not support; keep values parameterized
-  and reference schema columns instead of spelling identifiers in SQL strings.
-  Use a full raw SQL query only for a demonstrated builder limitation, and
-  explain that limitation alongside the query. Verify generated SQL and relevant
-  PostgreSQL behavior when query structure or performance matters.
+- In every backend service, build database queries with Drizzle's query
+  builder. Use tagged `sql` only for syntax the builder does not support, with
+  parameterized values and schema column references. Explain the builder
+  limitation behind any full raw SQL query, and verify the generated SQL when
+  query structure or performance matters.
 - Write no prose comments; `lootlog-comments/no-comments` enforces it. Name
   the concept in code, record a non-obvious decision in its `docs/adr`
   record, and file an issue instead of excusing a hack.
@@ -355,24 +346,16 @@ find it unchanged on the next.
 
 ### Prevent duplicated logic
 
-- Before adding or copying logic, search by behavior as well as symbol name
-  across the relevant apps and packages. Reuse the existing owner, standard
-  library, or installed dependency before writing another implementation.
-- Use built-in JavaScript and TypeScript features, such as `Object.groupBy`,
-  `Array.prototype.toSorted`, or `structuredClone`, when the workspace's
-  TypeScript `lib` and target runtime provide them. Use `es-toolkit` only for
-  behavior the language does not provide, instead of writing custom collection
-  or utility helpers. Preserve ordering, mutation, and edge-case semantics.
+- Before adding logic, search for it by behavior as well as by symbol name, and
+  reuse the existing owner. Prefer built-in JavaScript, such as
+  `Object.groupBy` or `Array.prototype.toSorted`, where the workspace's `lib`
+  and target runtime provide it, then `es-toolkit`, over a custom helper.
 - When equivalent logic has multiple callers, keep one implementation in the
-  narrowest suitable owning module. Migrate every equivalent occurrence in
-  the affected family, including inline copies and differently named helpers;
-  extracting a helper while leaving its copies behind is incomplete.
-- Compare input acceptance, defaults, side effects, errors, and boundary
-  contracts before consolidating. Keep meaningful differences explicit;
-  similar syntax alone does not justify a configurable abstraction.
-- Before finishing, search the affected family again. Remove remaining
-  equivalent copies and explain any intentionally retained variants in the
-  delivery notes. Passing tests alone does not prove deduplication is complete.
+  narrowest owning module and migrate every occurrence in the same change,
+  including inline copies and differently named helpers.
+- Compare inputs, defaults, ordering, side effects, and errors before
+  consolidating; similar syntax alone does not justify a shared abstraction.
+  Name any variant you keep in the delivery notes.
 
 ## Verification
 
