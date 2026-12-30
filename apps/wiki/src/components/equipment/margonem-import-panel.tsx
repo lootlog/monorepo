@@ -129,7 +129,7 @@ export function MargonemImportPanel({
           <Label htmlFor={linkId}>{t("margonemImport.linkLabel")}</Label>
           <Input
             id={linkId}
-            type="url"
+            type="text"
             inputMode="url"
             value={link}
             placeholder={t("margonemImport.linkPlaceholder")}

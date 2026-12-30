@@ -2,12 +2,14 @@ import { describe, expect, it } from "vitest";
 import { parseMargonemProfileLink, wornProfession } from "./margonem-profile";
 
 describe("margonem profile link", () => {
-  it("reads the character the link points at", () => {
-    expect(
-      parseMargonemProfileLink(
-        "https://www.margonem.pl/profile/view,9779005#char_159,gordion",
-      ),
-    ).toEqual({ kind: "character", character: { id: 159, world: "gordion" } });
+  it.each([
+    "https://www.margonem.pl/profile/view,9779005#char_159,gordion",
+    "margonem.pl/profile/view,9779005?source=chat#char_159,Gordion",
+  ])("reads the exact character from %s", (link) => {
+    expect(parseMargonemProfileLink(link)).toEqual({
+      kind: "character",
+      character: { id: 159, world: "gordion" },
+    });
   });
 
   it("tells a profile link without a character apart", () => {
@@ -16,11 +18,18 @@ describe("margonem profile link", () => {
     ).toEqual({ kind: "account" });
   });
 
-  it("rejects links that are not profiles", () => {
-    expect(
-      parseMargonemProfileLink("https://www.margonem.pl/guilds/view,1"),
-    ).toBeNull();
-  });
+  it.each([
+    "https://www.margonem.pl/guilds/view,1",
+    "https://example.org/margonem.pl/profile/view,123#char_159,gordion",
+    "https://www.margonem.pl/profile/view,123#char_159,gordion-kopia",
+    "https://www.margonem.pl/profile/view,123#char_0,gordion",
+    "https://www.margonem.pl/profile/view,1234abc#char_159,gordion",
+  ])(
+    "rejects an invalid profile instead of importing a partial match from %s",
+    (link) => {
+      expect(parseMargonemProfileLink(link)).toBeNull();
+    },
+  );
 });
 
 const worn = (reqp?: string) => ({
