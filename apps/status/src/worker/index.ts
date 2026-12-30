@@ -1,3 +1,4 @@
+import { stripTrailingSlashes } from "@lootlog/domain/public-sites";
 import { INFRASTRUCTURE_STATUS_API_PATH } from "@lootlog/domain/infrastructure-status";
 import {
   handleStatusApiRequest,
@@ -16,20 +17,12 @@ interface WorkerScheduledController {
   cron: string;
 }
 
-function normalizePathname(pathname: string): string {
-  if (pathname === "/") {
-    return pathname;
-  }
-
-  return pathname.replace(/\/+$/u, "");
-}
-
 export function handleStatusWorkerRequest(
   request: Request,
   environment: StatusWorkerEnvironment,
   options: StatusCheckOptions = {},
 ): Promise<Response> {
-  const pathname = normalizePathname(new URL(request.url).pathname);
+  const pathname = stripTrailingSlashes(new URL(request.url).pathname);
 
   if (pathname === INFRASTRUCTURE_STATUS_API_PATH) {
     return handleStatusApiRequest(request, environment, options);

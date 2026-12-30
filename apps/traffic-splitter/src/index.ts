@@ -1,4 +1,7 @@
-import { PUBLIC_SITE_ORIGINS } from "@lootlog/domain/public-sites";
+import {
+  PUBLIC_SITE_ORIGINS,
+  stripTrailingSlashes,
+} from "@lootlog/domain/public-sites";
 import {
   createBattleLinkPreview,
   getPreviewBattleId,
@@ -31,20 +34,13 @@ const landingFiles = new Set([
   "/sitemap.xml",
 ]);
 
-function normalizeDocumentPath(pathname: string): string {
-  if (pathname === "/") {
-    return pathname;
-  }
-
-  return pathname.replace(/\/+$/u, "");
-}
-
 function isPathWithin(pathname: string, root: string): boolean {
   return pathname === root || pathname.startsWith(`${root}/`);
 }
 
 function selectUpstream(pathname: string): Upstream {
-  const documentPath = normalizeDocumentPath(pathname);
+  const documentPath =
+    pathname === "/" ? pathname : stripTrailingSlashes(pathname);
 
   if (
     landingDocuments.has(documentPath) ||
@@ -185,7 +181,7 @@ export async function routeRequest(
         : environment.DOCS_ORIGIN,
     );
 
-    canonicalUrl.pathname = normalizeDocumentPath(requestUrl.pathname).slice(
+    canonicalUrl.pathname = stripTrailingSlashes(requestUrl.pathname).slice(
       "/docs".length,
     );
     canonicalUrl.search = requestUrl.search;
