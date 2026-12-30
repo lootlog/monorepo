@@ -1,4 +1,9 @@
-import { useMutation, useQueryClient } from "@tanstack/react-query";
+import {
+  useMutation,
+  useMutationState,
+  useQueryClient,
+  type MutationState,
+} from "@tanstack/react-query";
 import {
   getGetPreferencesQueryKey,
   patchPreferences,
@@ -20,26 +25,6 @@ const MUTATION_KEY = ["activityFeedSettings"];
 const readSettings = (data: SettingsDocumentsResponseDto | undefined) =>
   parseActivityFeedSettings(data?.domains.general?.effective.activityFeed);
 
-const withSettings = (
-  data: SettingsDocumentsResponseDto,
-  settings: ActivityFeedSettings,
-): SettingsDocumentsResponseDto => {
-  const general = data.domains.general;
-
-  if (!general) return data;
-
-  return {
-    ...data,
-    domains: {
-      ...data.domains,
-      general: {
-        ...general,
-        effective: { ...general.effective, activityFeed: settings },
-      },
-    },
-  };
-};
-
 export function useActivityFeedSettings() {
   const { t } = useTranslation();
   const queryClient = useQueryClient();
@@ -50,8 +35,13 @@ export function useActivityFeedSettings() {
     query: { staleTime: 60_000, retry: false },
   });
 
-  const isLastSave = () =>
-    queryClient.isMutating({ mutationKey: MUTATION_KEY }) <= 1;
+  const pending = useMutationState<
+    MutationState<
+      SettingsDocumentsResponseDto,
+      Error,
+      Partial<ActivityFeedSettings>
+    >
+  >({ filters: { mutationKey: MUTATION_KEY, status: "pending" } });
 
   const mutation = useMutation({
     mutationKey: MUTATION_KEY,
@@ -75,32 +65,21 @@ export function useActivityFeedSettings() {
         ],
       });
     },
-    onMutate: async (patch) => {
-      await queryClient.cancelQueries({ queryKey });
-
-      const previous =
-        queryClient.getQueryData<SettingsDocumentsResponseDto>(queryKey);
-
-      if (previous)
-        queryClient.setQueryData(
-          queryKey,
-          withSettings(previous, { ...readSettings(previous), ...patch }),
-        );
-
-      return { previous };
-    },
-    onError: (_error, _patch, context) => {
-      if (context?.previous && isLastSave())
-        queryClient.setQueryData(queryKey, context.previous);
+    onError: () => {
       toast.error(t("statistics.feedSettingsError"));
     },
-    onSuccess: (data) => {
-      if (isLastSave()) queryClient.setQueryData(queryKey, data);
+    onSuccess: async (data) => {
+      await queryClient.cancelQueries({ queryKey });
+      queryClient.setQueryData(queryKey, data);
     },
   });
 
+  const settings = { ...readSettings(query.data) };
+
+  for (const { variables } of pending) Object.assign(settings, variables);
+
   return {
-    settings: readSettings(query.data),
+    settings,
     isReady: query.isSuccess || query.isError,
     canSave: preferences !== undefined && query.isSuccess,
     update: (patch: Partial<ActivityFeedSettings>) => mutation.mutate(patch),
