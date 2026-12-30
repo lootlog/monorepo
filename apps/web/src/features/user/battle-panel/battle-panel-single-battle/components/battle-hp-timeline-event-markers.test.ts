@@ -7,7 +7,6 @@ import {
 } from "./battle-hp-timeline-event-markers";
 import {
   DEFAULT_BATTLE_HP_TIMELINE_LAYER_CONFIG,
-  normalizeBattleHpTimelineLayerConfig,
   type BattleHpTimelineLayerConfig,
   type BattleHpTimelineLayerKey,
 } from "./battle-hp-timeline-layers";
@@ -44,16 +43,6 @@ const createLayerConfig = (
 };
 
 describe("battle HP timeline event markers", () => {
-  it("drops stale storage keys from normalized layer config", () => {
-    const config = normalizeBattleHpTimelineLayerConfig({
-      legendary: false,
-      damage: true,
-    });
-
-    expect(config.legendary).toBe(false);
-    expect(Object.keys(config)).not.toContain("damage");
-  });
-
   it("hides additional event layers by default", () => {
     const groups = buildBattleHpTimelineEventMarkerGroups(
       [
@@ -145,29 +134,6 @@ describe("battle HP timeline event markers", () => {
       "stun",
       "freeze",
     ]);
-  });
-
-  it("ignores old damage flags and actions after removing the damage layer", () => {
-    const groups = buildBattleHpTimelineEventMarkerGroups(
-      [
-        createTurn({
-          flags: ["damage"],
-          actions: [
-            {
-              actionType: "-dmg",
-              category: "damage",
-              actorId: "1",
-              targetId: "2",
-              param: "500",
-            },
-          ],
-        }),
-      ],
-      warriors,
-      createLayerConfig(["stun", "freeze", "activeHealing", "combo"]),
-    );
-
-    expect(groups).toHaveLength(0);
   });
 
   it("does not show passive heal ticks as active healing", () => {

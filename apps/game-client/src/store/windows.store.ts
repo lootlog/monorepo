@@ -272,7 +272,7 @@ function migrateEventWindow(state: RawPersistedWindows, version: number) {
   delete state["event-pins"];
 }
 
-export const migrateWindowsState = (
+const migrateWindowsState = (
   persisted: unknown,
   version: number,
 ): RawPersistedWindows => {
