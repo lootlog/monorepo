@@ -110,7 +110,7 @@ describe("OnlinePlayersAccountListEntry", () => {
     expect(screen.getByText("Torneg")).toBeVisible();
   });
 
-  it("shows Margonem verification in the row tooltip only for verified presence", async () => {
+  it("updates verification in the open tooltip and closes it when the player leaves", async () => {
     const user = userEvent.setup();
 
     const { rerender } = render(
@@ -134,6 +134,10 @@ describe("OnlinePlayersAccountListEntry", () => {
         "Zweryfikowane konto Margonem",
       ),
     );
+
+    rerender(null);
+
+    await waitFor(() => expect(screen.queryByRole("tooltip")).toBeNull());
   });
 
   it("shows the player details and relation in a tooltip", async () => {
