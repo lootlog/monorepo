@@ -125,4 +125,4 @@ Required before declaring done:
 - [ ] Throwaway prototypes deleted (or moved to a clearly-marked debug location)
 - [ ] The supported cause and verification limits are stated in the final report and any requested commit or PR
 
-**Then ask: what would have prevented this bug?** If the answer involves architectural change such as a missing test seam, tangled callers, or hidden coupling, use `engineering-rigor` and `codebase-design` with the evidence from the fix. Make the recommendation after the fix, when the cause is known.
+**Then ask: what would have prevented this bug?** If the answer involves architectural change such as a missing test seam, tangled callers, or hidden coupling, use `codebase-design` with the evidence from the fix. Make the recommendation after the fix, when the cause is known.

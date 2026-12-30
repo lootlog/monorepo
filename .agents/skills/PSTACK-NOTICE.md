@@ -1,8 +1,6 @@
 # pstack attribution
 
-The `blast-radius`, `create-verification-skill`, `engineering-rigor`, `how`,
-`technical-writing`, `typescript-best-practices`, `tdd`, and `unslop`
-skills adapt ideas from pstack:
+The `tdd` skill adapts ideas from pstack:
 
 https://github.com/cursor/plugins/tree/main/pstack
 

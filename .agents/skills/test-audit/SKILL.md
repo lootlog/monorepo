@@ -134,9 +134,8 @@ not automatically deletable; the authoring gate still rejects new ones.
 
 Before judging a candidate, read the complete test and production owner, its
 entry point, callers, callees, sibling implementations, overlapping tests, the
-workspace `test` and `test:integration` scripts, and relevant history. Use
-CodeGraph to trace callers. When the test claims dependency-backed behavior,
-inspect the dependency source or types directly, under `repos/` when vendored.
+workspace `test` and `test:integration` scripts, and relevant history. When the
+test claims dependency-backed behavior, inspect the dependency source or types directly, under `repos/` when vendored.
 
 ## Discovery
 
