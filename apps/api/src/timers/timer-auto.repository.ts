@@ -1,5 +1,7 @@
 import { requireTimersMember } from "./timer-member.js";
-import { activeEventCondition } from "#src/events/event-scope-query";
+import { selectTimersWithActors, withTimerActors } from "./timer-query.js";
+import { timerIdentifierCondition } from "./timer-selection.js";
+import { activeEventHeroCondition } from "#src/events/event-scope-query";
 import { getTimerHistoryValues } from "./timer-restore-snapshot.js";
 import { pruneTimerHistory } from "./timer-history-retention.js";
 import { upsertActorCharacter } from "./timer-actor-snapshot.js";
@@ -65,12 +67,9 @@ const migrateSyntheticTimer = (
       .innerJoin(eventTable, eq(eventTable.id, eventHeroNpcTable.eventId))
       .where(
         and(
-          eq(eventTable.guildId, options.guildId),
-          eq(eventTable.world, options.world),
+          activeEventHeroCondition(options.guildId, options.world, now),
           eq(eventHeroNpcTable.npcName, options.npcName),
-          isNull(eventHeroNpcTable.retiredAt),
           isNull(eventHeroNpcTable.npcId),
-          activeEventCondition(now),
         ),
       );
 
@@ -156,30 +155,72 @@ const insertEventHeroCheck = (
   });
 };
 
-const findRecentlyCreatedTimer = Effect.fnUntraced(function* (
+const readTimerState = Effect.fnUntraced(function* (
   database: Pick<typeof ApiDatabase.Service, "select">,
-  timer: typeof timerTable.$inferSelect | null,
+  guildId: string,
+  world: string,
+  timerKey: string,
   startedAt: Date,
 ) {
-  if (!timer) return null;
-
+  const timerScope = timerIdentifierCondition(guildId, world, timerKey);
   const dedupSince = new Date(startedAt.getTime() - DEDUP_TTL_SECONDS * 1000);
 
-  const recentCreates = yield* database
-    .select({ id: timerHistoryEntryTable.id })
+  const current = database
+    .select()
+    .from(timerTable)
+    .where(timerScope)
+    .as("currentTimer");
+
+  const recent = database
+    .select({
+      timerKey: timerHistoryEntryTable.timerKey,
+      memberId: timerHistoryEntryTable.actorMemberId,
+      minSpawnTime: timerHistoryEntryTable.minSpawnTime,
+      maxSpawnTime: timerHistoryEntryTable.maxSpawnTime,
+    })
     .from(timerHistoryEntryTable)
     .where(
       and(
-        eq(timerHistoryEntryTable.guildId, timer.guildId),
-        eq(timerHistoryEntryTable.world, timer.world),
-        eq(timerHistoryEntryTable.timerKey, timer.timerKey),
+        eq(timerHistoryEntryTable.guildId, guildId),
+        eq(timerHistoryEntryTable.world, world),
+        eq(timerHistoryEntryTable.timerKey, timerKey),
         eq(timerHistoryEntryTable.action, TimerHistoryAction.CREATE),
         gte(timerHistoryEntryTable.createdAt, dedupSince),
       ),
     )
+    .orderBy(desc(timerHistoryEntryTable.createdAt))
+    .limit(1)
+    .as("recentCreate");
+
+  const [state] = yield* database
+    .select()
+    .from(current)
+    .fullJoin(recent, eq(current.timerKey, recent.timerKey));
+
+  const creation = state?.recentCreate;
+
+  if (!creation)
+    return { _tag: "New" as const, previousTimer: state?.currentTimer ?? null };
+
+  if (!creation.minSpawnTime || !creation.maxSpawnTime)
+    return { _tag: "Duplicate" as const };
+
+  const [stored] = yield* selectTimersWithActors(database)
+    .where(
+      and(
+        timerScope,
+        isNull(timerTable.deletedAt),
+        eq(timerTable.wasReset, false),
+        eq(timerTable.createdById, creation.memberId),
+        eq(timerTable.minSpawnTime, creation.minSpawnTime),
+        eq(timerTable.maxSpawnTime, creation.maxSpawnTime),
+      ),
+    )
     .limit(1);
 
-  return recentCreates.length > 0 ? timer : null;
+  return stored
+    ? { _tag: "Unpublished" as const, projection: withTimerActors(stored) }
+    : { _tag: "Duplicate" as const };
 });
 
 export const persistAutoTimer = (
@@ -209,19 +250,16 @@ export const persistAutoTimer = (
           identity.discordId,
         );
 
-        const existingRows = yield* transaction
-          .select()
-          .from(timerTable)
-          .where(
-            and(
-              eq(timerTable.guildId, guildId),
-              eq(timerTable.world, payload.world),
-              eq(timerTable.timerKey, timerKey),
-            ),
-          )
-          .limit(1);
+        const state = yield* readTimerState(
+          transaction,
+          guildId,
+          payload.world,
+          timerKey,
+          startedAt,
+        );
 
-        let previousTimer = existingRows[0] ?? null;
+        if (state._tag !== "New") return state;
+        let previousTimer = state.previousTimer;
 
         const entranceClosesAt = getReportedEntranceClosesAt(
           payload,
@@ -238,23 +276,13 @@ export const persistAutoTimer = (
           respBaseSeconds,
         );
 
-        const completedTimer = yield* findRecentlyCreatedTimer(
-          transaction,
-          previousTimer,
-          startedAt,
-        );
-
-        if (completedTimer) {
-          return { _tag: "Unpublished" as const, projection: completedTimer };
-        }
-
         const sameEntrance = findSameEntranceTimer(
           previousTimer,
           entranceClosesAt,
         );
 
         if (sameEntrance) {
-          return { _tag: "Duplicate" as const, projection: sameEntrance };
+          return { _tag: "Duplicate" as const };
         }
 
         const actorCharacter = yield* upsertActorCharacter(

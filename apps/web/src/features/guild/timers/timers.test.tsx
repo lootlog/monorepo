@@ -22,6 +22,7 @@ import {
   getGetTimersQueryKey,
   type TimerResponseDto,
 } from "@lootlog/client/main";
+import type { TimerUpdated } from "@lootlog/protocol/realtime/organization-events";
 import type { UpdateTimerSettingsPayload } from "@lootlog/schema/timer-settings";
 import { Capability } from "@lootlog/schema/permissions";
 import { Storage as MemoryStorage } from "happy-dom";
@@ -29,10 +30,16 @@ import { afterEach, beforeEach, expect, it, onTestFinished, vi } from "vitest";
 import { ThemeContext } from "@/contexts/theme-context";
 import { storeGuildWorld } from "@/hooks/context/use-guild-world";
 import { queryClient } from "@/lib/query-client";
+import {
+  createTestAccessPolicy,
+  createTestGateway,
+  deliverGatewayLifecycleEvent,
+} from "@/lib/testing/gateway";
 import { Timers } from "./timers";
+import { TimersSocketSubscription } from "./timers-socket-subscription";
 import "@/i18n/config";
 
-const timer: TimerResponseDto = {
+const timer = {
   guildId: "one",
   world: "tempest",
   timerKey: "npc:1",
@@ -41,6 +48,8 @@ const timer: TimerResponseDto = {
   maxSpawnTime: "2099-01-01T01:00:00.000Z",
   updatedAt: "2026-09-18T00:00:00.000Z",
   wasReset: false,
+  deletedAt: null,
+  entranceClosesAt: null,
   npc: {
     id: 1,
     templateId: null,
@@ -53,7 +62,12 @@ const timer: TimerResponseDto = {
     icon: null,
     margonemType: "npc",
   },
-};
+} satisfies TimerUpdated;
+
+const timersKey = getGetTimersQueryKey(
+  { guildId: timer.guildId },
+  { world: timer.world },
+);
 
 const member = {
   id: 3,
@@ -83,12 +97,17 @@ async function mount(
   worldsResponse: () => Response = () => Response.json(["tempest", "pandora"]),
   {
     capabilities = [],
+    subscribe = false,
     handle,
   }: {
     capabilities?: Capability[];
+    subscribe?: boolean;
     handle?: (url: URL, init?: RequestInit) => Response | undefined;
   } = {},
 ) {
+  const gateway = createTestGateway();
+  gateway.request.mockResolvedValue(undefined);
+
   const client = new QueryClient({
     defaultOptions: {
       queries: { ...queryClient.getDefaultOptions().queries, retry: false },
@@ -105,6 +124,9 @@ async function mount(
           const handled = handle?.(url, init);
 
           if (handled) return handled;
+
+          if (url.pathname === "/users/@me/guilds/accessible")
+            return Response.json([]);
 
           if (url.pathname.endsWith("/timers")) return fetchTimers(url);
 
@@ -146,6 +168,7 @@ async function mount(
   const tree = (
     <QueryClientProvider client={client}>
       <ThemeContext value={TEST_THEME_CONTEXT}>
+        {subscribe && <TimersSocketSubscription />}
         <RouterProvider router={router} />
       </ThemeContext>
     </QueryClientProvider>
@@ -153,10 +176,11 @@ async function mount(
 
   storeGuildWorld("one", world);
   await router.load();
-  render(tree);
+  render(tree, { wrapper: gateway.wrapper });
 
   return {
     client,
+    gateway,
     router,
     changeWorld: (world: string) => storeGuildWorld("one", world),
   };
@@ -218,9 +242,7 @@ it("recovers from initial and background failures without losing the last loaded
   expect(screen.queryByRole("alert")).toBeNull();
 
   await act(async () => {
-    await client.invalidateQueries({
-      queryKey: getGetTimersQueryKey({ guildId: "one" }, { world: "tempest" }),
-    });
+    await client.invalidateQueries({ queryKey: timersKey });
   });
   await screen.findByRole("alert");
   expect(screen.getByText("Original NPC")).toBeTruthy();
@@ -374,8 +396,14 @@ const openTimerActions = async () =>
 it("lets the timer delete permission delete a timer without offering a reset", async () => {
   const requests: string[] = [];
 
+  const manual = {
+    ...timer,
+    npcId: 1234567890,
+    timerKey: "1234567890:boss #1?",
+  };
+
   await mount(
-    () => Promise.resolve(Response.json([timer])),
+    () => Promise.resolve(Response.json([manual])),
     "tempest",
     {},
     undefined,
@@ -386,7 +414,7 @@ it("lets the timer delete permission delete a timer without offering a reset", a
       ],
       handle: (url, init) => {
         if (init?.method !== "DELETE") return undefined;
-        requests.push(`${url.pathname}${url.search}`);
+        requests.push(`${decodeURIComponent(url.pathname)}${url.search}`);
 
         return new Response(null, { status: 200 });
       },
@@ -399,7 +427,9 @@ it("lets the timer delete permission delete a timer without offering a reset", a
   fireEvent.click(await screen.findByRole("button", { name: "Usuń" }));
 
   await waitFor(() => expect(screen.queryByText("Original NPC")).toBeNull());
-  expect(requests).toEqual(["/guilds/one/timers/npc:1?world=tempest"]);
+  expect(requests).toEqual([
+    `/guilds/one/timers/${manual.timerKey}?world=tempest`,
+  ]);
 });
 
 it("offers neither reset nor delete without the timer permissions", async () => {
@@ -412,96 +442,166 @@ it("offers neither reset nor delete without the timer permissions", async () => 
   expect(screen.queryByRole("button", { name: "Dodaj timer" })).toBeNull();
 });
 
-it("adds a manual timer in the current world and lists it", async () => {
-  let payload: unknown;
-
-  const created: TimerResponseDto = {
-    ...timer,
-    timerKey: "manual:boss",
-    npc: { ...timer.npc, name: "Ręczny boss", type: "HERO" },
-  };
-
-  await mount(
-    () => Promise.resolve(Response.json([timer])),
-    "tempest",
-    {},
-    undefined,
-    {
-      capabilities: [Capability.LOOTLOG_TIMERS_WRITE],
-      handle: (url, init) => {
-        if (!url.pathname.endsWith("/timers/manual")) return undefined;
-        payload = JSON.parse(String(init?.body));
-
-        return Response.json(created, { status: 201 });
-      },
+const deliverTimerThenDeletion = (
+  gateway: ReturnType<typeof createTestGateway>,
+  created: TimerUpdated,
+) => {
+  const { guildId, world, timerKey, npcId } = created;
+  gateway.deliver({
+    v: 1,
+    type: "timer.created",
+    data: { organizationId: guildId, payload: created },
+  });
+  gateway.deliver({
+    v: 1,
+    type: "timer.deleted",
+    data: {
+      organizationId: guildId,
+      payload: { guildId, world, timerKey, npcId, routing: { tier: "base" } },
     },
-  );
-
-  fireEvent.click(await screen.findByRole("button", { name: "Dodaj timer" }));
-  const dialog = await screen.findByRole("dialog");
-
-  fireEvent.change(within(dialog).getByRole("combobox", { name: "Potwór" }), {
-    target: { value: "Ręczny boss" },
   });
-  fireEvent.change(within(dialog).getByLabelText("Minimalny czas"), {
-    target: { value: "1h" },
-  });
-  fireEvent.change(within(dialog).getByLabelText("Maksymalny czas"), {
-    target: { value: "1h 30m" },
-  });
-  fireEvent.click(within(dialog).getByRole("button", { name: "Dodaj timer" }));
+};
 
-  await screen.findByText("Ręczny boss");
-  expect(payload).toEqual({
-    name: "Ręczny boss",
-    minSeconds: 3600,
-    maxSeconds: 5400,
-    world: "tempest",
-  });
-});
+it.each([false, true])(
+  "adds a manual timer without undoing a later deletion (deleted: %s)",
+  async (deleted) => {
+    let payload: unknown;
 
-it("restores a deleted timer from the timer history", async () => {
-  let restored = false;
+    const created = {
+      ...timer,
+      npcId: 1000000002,
+      timerKey: "1000000002:ręczny boss",
+      npc: { ...timer.npc, id: 1000000002, name: "Ręczny boss", type: "NPC" },
+    } satisfies TimerUpdated;
 
-  await mount(
-    () => Promise.resolve(Response.json([])),
-    "tempest",
-    {},
-    undefined,
-    {
-      capabilities: [Capability.LOOTLOG_TIMERS_WRITE],
-      handle: (url) => {
-        if (url.pathname === "/timers/history")
-          return Response.json([
-            {
-              id: 7,
-              guildId: "one",
-              guildName: "One",
-              world: "tempest",
-              timerKey: timer.timerKey,
-              npcId: 1,
-              npc: timer.npc,
-              action: "DELETE",
-              member,
-              minSpawnTime: timer.minSpawnTime,
-              maxSpawnTime: timer.maxSpawnTime,
-              canRestore: true,
-              createdAt: "2026-09-18T00:00:00.000Z",
-            },
-          ]);
+    const { gateway, client } = await mount(
+      () => Promise.resolve(Response.json([timer])),
+      "tempest",
+      {},
+      undefined,
+      {
+        capabilities: [Capability.LOOTLOG_TIMERS_WRITE],
+        subscribe: deleted,
+        handle: (url, init) => {
+          if (!url.pathname.endsWith("/timers/manual")) return undefined;
+          payload = JSON.parse(String(init?.body));
 
-        if (url.pathname !== "/guilds/one/timers/history/7/restore")
-          return undefined;
-        restored = true;
+          if (deleted) deliverTimerThenDeletion(gateway, created);
 
-        return Response.json(timer, { status: 201 });
+          return Response.json(created, { status: 201 });
+        },
       },
-    },
-  );
+    );
 
-  fireEvent.click(await screen.findByRole("button", { name: "Historia" }));
-  fireEvent.click(await screen.findByRole("button", { name: "Przywróć" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Dodaj timer" }));
+    const dialog = await screen.findByRole("dialog");
 
-  await waitFor(() => expect(restored).toBe(true));
-  await screen.findByText("Original NPC");
-});
+    fireEvent.change(within(dialog).getByRole("combobox", { name: "Potwór" }), {
+      target: { value: "Ręczny boss" },
+    });
+    fireEvent.change(within(dialog).getByLabelText("Minimalny czas"), {
+      target: { value: "1h" },
+    });
+    fireEvent.change(within(dialog).getByLabelText("Maksymalny czas"), {
+      target: { value: "1h 30m" },
+    });
+    fireEvent.click(
+      within(dialog).getByRole("button", { name: "Dodaj timer" }),
+    );
+
+    await waitFor(() => {
+      expect(payload).toBeDefined();
+      expect(client.isMutating()).toBe(0);
+      expect(client.isFetching({ queryKey: timersKey })).toBe(0);
+    });
+
+    expect(client.getQueryData(timersKey)).toEqual(
+      deleted ? [timer] : [timer, created],
+    );
+
+    if (!deleted) await screen.findByText("Ręczny boss");
+    expect(payload).toEqual({
+      name: "Ręczny boss",
+      minSeconds: 3600,
+      maxSeconds: 5400,
+      world: "tempest",
+    });
+  },
+);
+
+it.each(["unchanged", "restricted", "deleted"] as const)(
+  "reconciles a restored timer after its state changed during the request (%s)",
+  async (state) => {
+    let restored = false;
+
+    const { gateway, client } = await mount(
+      () => Promise.resolve(Response.json([])),
+      "tempest",
+      {},
+      undefined,
+      {
+        capabilities: [Capability.LOOTLOG_TIMERS_WRITE],
+        subscribe: state === "deleted",
+        handle: (url) => {
+          if (url.pathname === "/timers/history")
+            return Response.json([
+              {
+                id: 7,
+                guildId: "one",
+                guildName: "One",
+                world: "tempest",
+                timerKey: timer.timerKey,
+                npcId: 1,
+                npc: timer.npc,
+                action: "DELETE",
+                member,
+                minSpawnTime: timer.minSpawnTime,
+                maxSpawnTime: timer.maxSpawnTime,
+                canRestore: true,
+                createdAt: "2026-09-18T00:00:00.000Z",
+              },
+            ]);
+
+          if (url.pathname !== "/guilds/one/timers/history/7/restore")
+            return undefined;
+
+          if (state === "restricted")
+            deliverGatewayLifecycleEvent(gateway, "access.updated", ["one"]);
+
+          if (state === "deleted") deliverTimerThenDeletion(gateway, timer);
+          restored = true;
+
+          return Response.json(timer, { status: 201 });
+        },
+      },
+    );
+
+    gateway.deliver({
+      v: 1,
+      type: "session.joined",
+      data: {
+        connectionId: "joined",
+        organizationIds: ["one"],
+        subscriptionScopes: [],
+        accessPolicy: createTestAccessPolicy(
+          ["one"],
+          [Capability.LOOTLOG_TIMERS_READ, Capability.LOOTLOG_TIMERS_WRITE],
+        ),
+      },
+    });
+    fireEvent.click(await screen.findByRole("button", { name: "Historia" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Przywróć" }));
+
+    await waitFor(() => {
+      expect(restored).toBe(true);
+      expect(client.isMutating()).toBe(0);
+      expect(client.isFetching({ queryKey: timersKey })).toBe(0);
+    });
+
+    expect(client.getQueryData(timersKey)).toEqual(
+      state === "unchanged" ? [timer] : [],
+    );
+
+    if (state === "unchanged") await screen.findByText("Original NPC");
+  },
+);

@@ -1,3 +1,4 @@
+import { getTimerPathParams } from "@lootlog/client/timers";
 import { useQueries } from "@tanstack/react-query";
 import {
   getGetRecentTimerHistoryQueryOptions,
@@ -31,7 +32,7 @@ export const useTimerHistory = (
     target?.kind === "timer"
       ? [
           getGetTimerHistoryQueryOptions(
-            { guildId: queryGuildId, timerIdentifier: target.timer.timerKey },
+            getTimerPathParams(queryGuildId, target.timer.timerKey),
             { world: target.timer.world, limit: TIMER_HISTORY_LIMIT },
             { query: { ...QUERY_OPTIONS, enabled } },
           ),

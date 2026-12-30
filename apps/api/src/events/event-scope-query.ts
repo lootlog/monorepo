@@ -50,3 +50,15 @@ export const activeEventCondition = (referenceTime: Date) =>
     or(isNull(eventTable.startsAt), lte(eventTable.startsAt, referenceTime)),
     or(isNull(eventTable.endsAt), gt(eventTable.endsAt, referenceTime)),
   );
+
+export const activeEventHeroCondition = (
+  guildId: string,
+  world: string,
+  referenceTime: Date,
+) =>
+  and(
+    eq(eventTable.guildId, guildId),
+    eq(eventTable.world, world),
+    isNull(eventHeroNpcTable.retiredAt),
+    activeEventCondition(referenceTime),
+  );

@@ -7,7 +7,7 @@ import { useReconnectCatchUp } from "@/hooks/use-reconnect-catch-up";
 import { useTimersCache } from "@/features/timers/hooks/use-timers-cache";
 import { useQueryClient, type Query } from "@tanstack/react-query";
 import { queryKeys } from "@/lib/query-keys";
-import { getTimerQueryGuildId } from "@/lib/game-access-cache";
+import { getTimerHistoryGuildId } from "@lootlog/client/timers";
 
 export const useTimersSocket = () => {
   const { socket, connected, joined, joinedGuilds } = useSocket();
@@ -51,13 +51,9 @@ export const useTimersSocket = () => {
 
     const histories = {
       predicate: (query: Query) => {
-        const guildId = getTimerQueryGuildId(query);
+        const guildId = getTimerHistoryGuildId(query.queryKey);
 
-        return (
-          guildId !== undefined &&
-          guildId !== null &&
-          joinedGuilds.includes(guildId)
-        );
+        return guildId !== undefined && joinedGuilds.includes(guildId);
       },
     };
 

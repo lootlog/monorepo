@@ -1,5 +1,5 @@
 import { act, renderHook, waitFor } from "@testing-library/react";
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { QueryClientProvider } from "@tanstack/react-query";
 import type { ReactNode } from "react";
 import {
   beforeEach,
@@ -17,6 +17,7 @@ import {
   setTestRuntimeGame,
 } from "@/test/test-runtime-window";
 import { getFixedT } from "@/i18n/translation";
+import { queryKeys } from "@/lib/query-keys";
 import {
   createTimerResponseFixture,
   createTimerFixture,
@@ -75,15 +76,11 @@ const mountActions = (
     ],
   };
 
-  const queryClient = new QueryClient({
-    defaultOptions: { mutations: { retry: false } },
-  });
-
   const hook = renderHook(
     () => useTimerActions(timer, "guild-1", resetGuildIds, grouped),
     {
       wrapper: ({ children }: { children: ReactNode }) => (
-        <QueryClientProvider client={queryClient}>
+        <QueryClientProvider client={fixture.queryClient}>
           {children}
         </QueryClientProvider>
       ),
@@ -92,11 +89,10 @@ const mountActions = (
 
   onTestFinished(() => {
     hook.unmount();
-    queryClient.clear();
     fixture.cleanup();
   });
 
-  return { ...fixture, queryClient, result: hook.result };
+  return { ...fixture, result: hook.result };
 };
 
 describe("useTimerActions", () => {
@@ -193,6 +189,13 @@ describe("useTimerActions", () => {
       const firstReset = Promise.withResolvers<Response>();
       const secondReset = Promise.withResolvers<Response>();
       const completedGuilds = new Set<string>();
+      const firstTimer = createTimerFixture();
+
+      const secondTimer = createTimerFixture({
+        guildId: "guild-2",
+        timerKey: "timer-2",
+      });
+
       let recovering = false;
 
       const { result, queryClient, requests } = mountActions(
@@ -213,14 +216,14 @@ describe("useTimerActions", () => {
           }
 
           if (recovering) {
-            const guildId = url.pathname.includes("/guild-1/")
-              ? "guild-1"
-              : "guild-2";
+            const timer = url.pathname.includes("/guild-1/")
+              ? firstTimer
+              : secondTimer;
 
-            completedGuilds.add(guildId);
+            completedGuilds.add(timer.guildId);
 
             return Response.json(
-              createTimerResponseFixture({ guildId, wasReset: true }),
+              createTimerResponseFixture({ ...timer, wasReset: true }),
             );
           }
 
@@ -229,6 +232,9 @@ describe("useTimerActions", () => {
           return secondReset.promise;
         },
       );
+
+      const timersKey = queryKeys.timers(firstTimer.world);
+      queryClient.setQueryData(timersKey, [firstTimer, secondTimer]);
 
       const histories = ["guild-1", "guild-2"].map((guildId) =>
         getGetRecentTimerHistoryQueryOptions(
@@ -285,6 +291,10 @@ describe("useTimerActions", () => {
         expect(await reset).toBe(false);
       });
       await waitFor(() => expect(result.current.isRestartingTimer).toBe(false));
+      expect(queryClient.getQueryData(timersKey)).toMatchObject([
+        { guildId: "guild-1", wasReset: true },
+        { guildId: "guild-2", wasReset: false },
+      ]);
       expect(messages).toEqual([
         getFixedT("timers")("messages.resetPartialFailure", {
           name: "Tanroth",
@@ -312,6 +322,10 @@ describe("useTimerActions", () => {
       ]);
       expect(await queryClient.fetchQuery(histories[1]!)).toMatchObject([
         { action: "RESET" },
+      ]);
+      expect(queryClient.getQueryData(timersKey)).toMatchObject([
+        { guildId: "guild-1", wasReset: true },
+        { guildId: "guild-2", wasReset: true },
       ]);
       expect(messages).toHaveLength(2);
       expect(messages.at(-1)).toBe(
@@ -354,11 +368,57 @@ describe("useTimerActions", () => {
     expect(messages.at(-1)).toBe(partial(2));
   });
 
+  it.each(["reset", "delete"] as const)(
+    "keeps newer timer changes when the %s response arrives late",
+    async (action) => {
+      const sent = Promise.withResolvers<void>();
+      const response = Promise.withResolvers<Response>();
+
+      const { result, queryClient } = mountActions(false, () => {
+        sent.resolve();
+
+        return response.promise;
+      });
+
+      const timer = createTimerFixture();
+      const key = queryKeys.timers(timer.world);
+      queryClient.setQueryData(key, [timer]);
+
+      await act(async () => {
+        const completion =
+          action === "reset"
+            ? result.current.handleRestartTimer()
+            : result.current.handleDeleteTimer(timer.guildId, timer.timerKey);
+
+        await sent.promise;
+
+        const latest =
+          action === "reset"
+            ? []
+            : [createTimerFixture({ updatedAt: "2026-04-22T10:01:00.000Z" })];
+
+        queryClient.setQueryData(key, latest);
+        response.resolve(
+          action === "reset"
+            ? Response.json(
+                createTimerResponseFixture({
+                  wasReset: true,
+                  updatedAt: "2026-04-22T10:00:00.000Z",
+                }),
+              )
+            : new Response(null, { status: 204 }),
+        );
+        expect(await completion).toBe(true);
+        expect(queryClient.getQueryData(key)).toEqual(latest);
+      });
+    },
+  );
+
   it("deletes once while confirmation is pending and maps a subsequent HTTP failure", async () => {
     let reject = false;
     const deletion = Promise.withResolvers<Response>();
 
-    const { result, requests } = mountActions(false, () =>
+    const { result, requests, queryClient } = mountActions(false, () =>
       reject
         ? Response.json(
             { code: "EVENT_TIMER_MUST_USE_EVENT_CLOSE" },
@@ -367,20 +427,29 @@ describe("useTimerActions", () => {
         : deletion.promise,
     );
 
+    const timer = createTimerFixture({
+      npcId: 1234567890,
+      timerKey: "1234567890:boss/północ 50%",
+    });
+
+    const otherTimer = { ...timer, guildId: "guild-2" };
+    const timersKey = queryKeys.timers(timer.world);
+    queryClient.setQueryData(timersKey, [timer, otherTimer]);
     let deleted = Promise.resolve(false);
 
     act(() => {
-      deleted = result.current.handleDeleteTimer("guild-1", "timer-1");
+      deleted = result.current.handleDeleteTimer(timer.guildId, timer.timerKey);
     });
     await waitFor(() => expect(requests).toHaveLength(1));
     await act(async () => {
-      expect(await result.current.handleDeleteTimer("guild-1", "timer-1")).toBe(
-        false,
-      );
+      expect(
+        await result.current.handleDeleteTimer(timer.guildId, timer.timerKey),
+      ).toBe(false);
       expect(await result.current.handleRestartTimer()).toBe(false);
       deletion.resolve(new Response(null, { status: 204 }));
       expect(await deleted).toBe(true);
     });
+    expect(queryClient.getQueryData(timersKey)).toEqual([otherTimer]);
     expect(requests).toHaveLength(1);
     await waitFor(() =>
       expect(messages).toContain(
@@ -389,13 +458,15 @@ describe("useTimerActions", () => {
     );
     expect(requests[0]!.method).toBe("DELETE");
     expect(new URL(requests[0]!.url).pathname).toBe(
-      "/guilds/guild-1/timers/timer-1",
+      "/guilds/guild-1/timers/1234567890",
     );
     expect(new URL(requests[0]!.url).searchParams.get("world")).toBe("luvia");
     reject = true;
+    queryClient.setQueryData(timersKey, [timer, otherTimer]);
     await act(async () => {
-      await result.current.handleDeleteTimer("guild-1", "timer-1");
+      await result.current.handleDeleteTimer(timer.guildId, timer.timerKey);
     });
+    expect(queryClient.getQueryData(timersKey)).toEqual([timer, otherTimer]);
     await waitFor(() =>
       expect(messages).toContain(
         getFixedT("timers")("messages.deleteEventWindowForbidden"),
