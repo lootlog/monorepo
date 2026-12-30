@@ -53,7 +53,7 @@ export const captureTimerRevision = (
 
 export type TimerRevision = ReturnType<typeof captureTimerRevision>;
 
-export type TimerChange<Timer extends TimerIdentity> =
+export type TimerChange<Timer extends CachedTimer> =
   | { kind: "upsert"; timer: Timer }
   | { kind: "remove"; timer: TimerIdentity };
 
@@ -62,7 +62,7 @@ const timerVersion = (
   identity: TimerIdentity,
 ) => rows?.find((timer) => isSameTimer(timer, identity))?.updatedAt;
 
-export const patchTimerList = <Timer extends TimerIdentity>(
+export const patchTimerList = <Timer extends CachedTimer>(
   queryClient: QueryClient,
   queryKey: QueryKey,
   change: TimerChange<Timer>,
@@ -73,22 +73,26 @@ export const patchTimerList = <Timer extends TimerIdentity>(
   if (!state) return;
 
   const query = { queryKey, exact: true };
+  const pending = state.fetchStatus !== "idle";
 
   if (before && before.count !== state.dataUpdateCount) {
-    const prior = timerVersion(before.rows, change.timer);
     const current = timerVersion(state.data, change.timer);
 
-    if (prior !== current) return;
+    if (
+      current === undefined ||
+      current !== timerVersion(before.rows, change.timer)
+    ) {
+      const confirmed =
+        change.kind === "upsert" ? change.timer.updatedAt : undefined;
 
-    if (current === undefined) {
+      if (!pending && state.data && current === confirmed) return;
+
       void queryClient.cancelQueries(query);
       void queryClient.invalidateQueries(query);
 
       return;
     }
   }
-
-  const pending = state.fetchStatus !== "idle";
 
   if (pending) void queryClient.cancelQueries(query);
 

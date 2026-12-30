@@ -102,7 +102,10 @@ async function mount(
   }: {
     capabilities?: Capability[];
     subscribe?: boolean;
-    handle?: (url: URL, init?: RequestInit) => Response | undefined;
+    handle?: (
+      url: URL,
+      init?: RequestInit,
+    ) => Response | Promise<Response> | undefined;
   } = {},
 ) {
   const gateway = createTestGateway();
@@ -392,6 +395,52 @@ const openTimerActions = async () =>
   fireEvent.click(
     await screen.findByRole("button", { name: "Akcje timera Original NPC" }),
   );
+
+it.each(["intermediate", "confirmed"] as const)(
+  "reconciles a reset after a list refresh (%s version)",
+  async (version) => {
+    const reset = {
+      ...timer,
+      updatedAt: "2026-09-18T00:02:00.000Z",
+      wasReset: true,
+    };
+
+    let latest: TimerUpdated = timer;
+    const fetchTimers = vi.fn(async () => Response.json([latest]));
+
+    const { client } = await mount(fetchTimers, "tempest", {}, undefined, {
+      capabilities: [
+        Capability.LOOTLOG_TIMERS_READ,
+        Capability.LOOTLOG_TIMERS_RESET,
+      ],
+      handle: (url) => {
+        if (!url.pathname.endsWith("/reset")) return undefined;
+        latest =
+          version === "confirmed"
+            ? reset
+            : { ...timer, updatedAt: "2026-09-18T00:01:00.000Z" };
+
+        return client.refetchQueries({ queryKey: timersKey }).then(() => {
+          latest = reset;
+
+          return Response.json(reset);
+        });
+      },
+    });
+
+    await openTimerActions();
+    fireEvent.click(
+      await screen.findByRole("menuitem", { name: "Zresetuj timer" }),
+    );
+    fireEvent.click(await screen.findByRole("button", { name: "Zresetuj" }));
+
+    await waitFor(() => {
+      expect(client.isMutating()).toBe(0);
+      expect(client.getQueryData(timersKey)).toEqual([reset]);
+    });
+    expect(fetchTimers).toHaveBeenCalledTimes(version === "confirmed" ? 2 : 3);
+  },
+);
 
 it("lets the timer delete permission delete a timer without offering a reset", async () => {
   const requests: string[] = [];
