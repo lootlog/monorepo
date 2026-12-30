@@ -8,74 +8,41 @@ describe("AsyncContent", () => {
     vi.useRealTimers();
   });
 
-  it("delays the spinner without exposing the empty content", () => {
+  it("hides empty content and delays the spinner for each new request", () => {
     vi.useFakeTimers();
 
-    const { rerender } = render(
+    const content = (isLoading: boolean) => (
       <AsyncContent
         error={null}
         errorLabel="Load failed"
-        isLoading
+        isLoading={isLoading}
         loadingLabel="Loading"
         retryLabel="Retry"
       >
         <div>No results</div>
-      </AsyncContent>,
+      </AsyncContent>
     );
 
-    expect(screen.getByRole("status").querySelector("svg")).toBeNull();
+    const { rerender } = render(content(true));
+    const spinner = () => screen.getByRole("status").querySelector("svg");
+
+    expect(screen.getByRole("status")).toHaveAttribute("aria-busy", "true");
     expect(screen.queryByText("No results")).not.toBeInTheDocument();
 
-    act(() => vi.advanceTimersByTime(200));
-
-    const loadingStatus = screen.getByRole("status");
-    expect(loadingStatus).toHaveAttribute("aria-busy", "true");
-
-    rerender(
-      <AsyncContent
-        error={null}
-        errorLabel="Load failed"
-        isLoading={false}
-        loadingLabel="Loading"
-        retryLabel="Retry"
-      >
-        <div>Loaded</div>
-      </AsyncContent>,
-    );
-
-    expect(screen.getByText("Loaded")).toBeVisible();
-  });
-
-  it("does not flash the spinner when loading finishes before the delay", () => {
-    vi.useFakeTimers();
-
-    const { rerender } = render(
-      <AsyncContent
-        error={null}
-        errorLabel="Load failed"
-        isLoading
-        loadingLabel="Loading"
-        retryLabel="Retry"
-      >
-        <div>Content</div>
-      </AsyncContent>,
-    );
-
     act(() => vi.advanceTimersByTime(100));
-    rerender(
-      <AsyncContent
-        error={null}
-        errorLabel="Load failed"
-        isLoading={false}
-        loadingLabel="Loading"
-        retryLabel="Retry"
-      >
-        <div>Content</div>
-      </AsyncContent>,
-    );
-    act(() => vi.advanceTimersByTime(100));
+    expect(spinner()).toBeNull();
+    rerender(content(false));
+    expect(screen.getByText("No results")).toBeVisible();
+    expect(screen.queryByRole("status")).not.toBeInTheDocument();
 
-    expect(screen.getByText("Content")).toBeVisible();
+    rerender(content(true));
+    act(() => vi.advanceTimersByTime(100));
+    expect(spinner()).toBeNull();
+    act(() => vi.advanceTimersByTime(100));
+    expect(spinner()).toBeVisible();
+
+    rerender(content(false));
+    expect(screen.getByText("No results")).toBeVisible();
     expect(screen.queryByRole("status")).not.toBeInTheDocument();
   });
 

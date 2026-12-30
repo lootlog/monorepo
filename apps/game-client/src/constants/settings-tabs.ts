@@ -37,7 +37,7 @@ type LegacySettingsTabValue = (typeof LEGACY_SETTINGS_TAB_VALUES)[number];
 
 export type SettingsTabValue = SettingsDomainValue | LegacySettingsTabValue;
 
-export const SETTINGS_SUBSECTION_DOMAINS = {
+const SETTINGS_SUBSECTION_DOMAINS = {
   visibility: "servers",
   catching: "catching",
   behavior: "general",
@@ -80,7 +80,7 @@ const DEFAULT_SETTINGS_PATH: SettingsPath = {
   subsection: "behavior",
 };
 
-export const SETTINGS_DOMAIN_FIRST_SUBSECTIONS = {
+const SETTINGS_DOMAIN_FIRST_SUBSECTIONS = {
   general: "behavior",
   catching: "catching",
   servers: "visibility",

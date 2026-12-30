@@ -7,7 +7,7 @@ import {
   render as renderTestingLibrary,
 } from "@testing-library/react";
 
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, assert, describe, expect, it, vi } from "vitest";
 import type { ReservationSettings } from "@lootlog/domain/reservations";
 import { createMemberDirectoryTestWrapper } from "@/lib/testing/member-directory";
 import { HEADER_HEIGHT, LABEL_COLUMN_WIDTH, MIN_ROW_HEIGHT } from "./constants";
@@ -31,26 +31,23 @@ const settings = {
   reservationActiveLimitPerSpot: 3,
 } satisfies ReservationSettings;
 
-const renderEmptySchedule = () => {
+const renderSchedule = (segments: ReservationSegment[] = []) => {
   const onRangeSelect = vi.fn();
 
-  const { container } = render(
+  const renderWeek = (weekSegments: ReservationSegment[]) => (
     <DesktopWeekSchedule
       weekStart={new Date(2026, 0, 5)}
-      segments={[]}
+      segments={weekSegments}
       settings={settings}
       onRangeSelect={onRangeSelect}
       onReservationSelect={vi.fn()}
-    />,
+      onReservationCancel={vi.fn()}
+    />
   );
 
+  const { container, rerender } = render(renderWeek(segments));
   const grid = container.querySelector(".grid");
-  expect(grid).toBeInstanceOf(HTMLDivElement);
-
-  if (!(grid instanceof HTMLDivElement)) {
-    throw new TypeError("Expected the desktop schedule grid to render");
-  }
-
+  assert.instanceOf(grid, HTMLDivElement);
   vi.spyOn(grid, "getBoundingClientRect").mockReturnValue(
     new DOMRect(
       0,
@@ -60,7 +57,21 @@ const renderEmptySchedule = () => {
     ),
   );
 
-  return { container, grid, onRangeSelect };
+  return {
+    container,
+    grid,
+    onRangeSelect,
+    setSegments: (next: ReservationSegment[]) => rerender(renderWeek(next)),
+  };
+};
+
+const openReservationMenu = (container: HTMLElement) => {
+  const reservationBlock = container.querySelector(".reservation-card");
+  assert.instanceOf(reservationBlock, HTMLButtonElement);
+  fireEvent.contextMenu(reservationBlock);
+  expect(
+    document.querySelector('[data-slot="context-menu-content"]'),
+  ).not.toBeNull();
 };
 
 const moveSelection = (
@@ -88,19 +99,11 @@ const moveSelection = (
 
 describe("DesktopWeekSchedule", () => {
   it("renders only segments from the visible week", () => {
-    const { container } = render(
-      <DesktopWeekSchedule
-        weekStart={new Date(2026, 0, 5)}
-        segments={[
-          createReservationSegment(-1),
-          createReservationSegment(3),
-          createReservationSegment(7),
-        ]}
-        settings={settings}
-        onRangeSelect={vi.fn()}
-        onReservationSelect={vi.fn()}
-      />,
-    );
+    const { container } = renderSchedule([
+      createReservationSegment(-1),
+      createReservationSegment(3),
+      createReservationSegment(7),
+    ]);
 
     expect(container.querySelectorAll(".reservation-card")).toHaveLength(1);
   });
@@ -108,43 +111,12 @@ describe("DesktopWeekSchedule", () => {
   it("uses the first outside click only to dismiss an open context menu", () => {
     vi.useFakeTimers();
     vi.setSystemTime(new Date(2026, 0, 7, 12, 0));
-    const onRangeSelect = vi.fn();
 
-    const { container } = render(
-      <DesktopWeekSchedule
-        weekStart={new Date(2026, 0, 5)}
-        segments={[createReservationSegment()]}
-        settings={settings}
-        onRangeSelect={onRangeSelect}
-        onReservationSelect={vi.fn()}
-      />,
-    );
+    const { container, grid, onRangeSelect } = renderSchedule([
+      createReservationSegment(),
+    ]);
 
-    const grid = container.querySelector(".grid");
-    const reservationBlock = container.querySelector(".reservation-card");
-    expect(grid).toBeInstanceOf(HTMLDivElement);
-    expect(reservationBlock).toBeInstanceOf(HTMLButtonElement);
-
-    if (
-      !(grid instanceof HTMLDivElement) ||
-      !(reservationBlock instanceof HTMLButtonElement)
-    ) {
-      return;
-    }
-
-    vi.spyOn(grid, "getBoundingClientRect").mockReturnValue(
-      new DOMRect(
-        0,
-        0,
-        LABEL_COLUMN_WIDTH + 700,
-        HEADER_HEIGHT + 24 * MIN_ROW_HEIGHT,
-      ),
-    );
-
-    fireEvent.contextMenu(reservationBlock);
-    expect(
-      document.querySelector('[data-slot="context-menu-content"]'),
-    ).not.toBeNull();
+    openReservationMenu(container);
 
     fireEvent.pointerDown(grid, {
       button: 0,
@@ -167,48 +139,14 @@ describe("DesktopWeekSchedule", () => {
   it("keeps range selection working after a reservation with an open context menu is removed", () => {
     vi.useFakeTimers();
     vi.setSystemTime(new Date(2026, 0, 4, 12, 0));
-    const onRangeSelect = vi.fn();
 
-    const renderSchedule = (segments: ReservationSegment[]) => (
-      <DesktopWeekSchedule
-        weekStart={new Date(2026, 0, 5)}
-        segments={segments}
-        settings={settings}
-        onRangeSelect={onRangeSelect}
-        onReservationSelect={vi.fn()}
-        onReservationCancel={vi.fn()}
-      />
-    );
+    const { container, grid, onRangeSelect, setSegments } = renderSchedule([
+      createReservationSegment(),
+    ]);
 
-    const { container, rerender } = render(
-      renderSchedule([createReservationSegment()]),
-    );
+    openReservationMenu(container);
 
-    const grid = container.querySelector(".grid");
-    const reservationBlock = container.querySelector(".reservation-card");
-
-    if (
-      !(grid instanceof HTMLDivElement) ||
-      !(reservationBlock instanceof HTMLButtonElement)
-    ) {
-      throw new TypeError("Expected the desktop schedule grid to render");
-    }
-
-    vi.spyOn(grid, "getBoundingClientRect").mockReturnValue(
-      new DOMRect(
-        0,
-        0,
-        LABEL_COLUMN_WIDTH + 700,
-        HEADER_HEIGHT + 24 * MIN_ROW_HEIGHT,
-      ),
-    );
-
-    fireEvent.contextMenu(reservationBlock);
-    expect(
-      document.querySelector('[data-slot="context-menu-content"]'),
-    ).not.toBeNull();
-
-    rerender(renderSchedule([]));
+    setSegments([]);
     expect(container.querySelector(".reservation-card")).toBeNull();
 
     moveSelection(
@@ -255,9 +193,7 @@ describe("DesktopWeekSchedule", () => {
       '[data-slot="scroll-area-viewport"]',
     );
 
-    expect(scrollViewport).toBeInstanceOf(HTMLElement);
-
-    if (!(scrollViewport instanceof HTMLElement)) return;
+    assert.instanceOf(scrollViewport, HTMLElement);
 
     expect(scrollTo).toHaveBeenCalledWith({ top: nowTop - 200 });
     expect(scrollTo.mock.instances).toContain(scrollViewport);
@@ -266,7 +202,7 @@ describe("DesktopWeekSchedule", () => {
   it("selects the maximum allowed range across midnight", () => {
     vi.useFakeTimers();
     vi.setSystemTime(new Date(2026, 0, 4, 12, 0));
-    const { grid, onRangeSelect } = renderEmptySchedule();
+    const { grid, onRangeSelect } = renderSchedule();
     moveSelection(
       grid,
       { day: 0, minutes: 23 * 60 },
@@ -284,7 +220,7 @@ describe("DesktopWeekSchedule", () => {
   it("selects a range across midnight when dragging backwards", () => {
     vi.useFakeTimers();
     vi.setSystemTime(new Date(2026, 0, 4, 12, 0));
-    const { grid, onRangeSelect } = renderEmptySchedule();
+    const { grid, onRangeSelect } = renderSchedule();
     moveSelection(grid, { day: 1, minutes: 60 }, { day: 0, minutes: 23 * 60 });
 
     fireEvent.pointerUp(grid, { pointerId: 1, pointerType: "mouse" });
@@ -298,7 +234,7 @@ describe("DesktopWeekSchedule", () => {
   it("keeps same-day range selection unchanged", () => {
     vi.useFakeTimers();
     vi.setSystemTime(new Date(2026, 0, 4, 12, 0));
-    const { grid, onRangeSelect } = renderEmptySchedule();
+    const { grid, onRangeSelect } = renderSchedule();
     moveSelection(
       grid,
       { day: 0, minutes: 10 * 60 },

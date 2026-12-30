@@ -9,8 +9,6 @@ const runtimeGlobalNames =
 
 const forbiddenRuntimeAccess = new RegExp(
   [
-    String.raw`@\/lib\/game(?:["/])`,
-    String.raw`\bGame\s*(?:\.|\[)`,
     String.raw`(?:window|globalThis)\s*(?:\.\s*(?:${runtimeGlobalNames})\b|\[\s*["'](?:${runtimeGlobalNames})["']\s*\])`,
     String.raw`\b(?:Engine|API|CFG)\s*(?:\.|\[)`,
     String.raw`\bg\s*(?:\.\s*(?:npc|other|worldConfig|hero|map|party|friends)\b|\[\s*["'](?:npc|other|worldConfig|hero|map|party|friends)["']\s*\])`,
@@ -33,7 +31,7 @@ function sourceFiles(directory: string): string[] {
 }
 
 describe("runtime architecture", () => {
-  it("keeps Margonem globals and the removed Game facade behind runtime boundaries", () => {
+  it("keeps Margonem globals behind runtime boundaries", () => {
     const allowedRuntimeFiles = new Set([
       join(sourceRoot, "lib/margonem-runtime/margonem-runtime-bridge.ts"),
       join(sourceRoot, "lib/margonem-runtime/runtime-adapter.ts"),

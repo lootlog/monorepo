@@ -32,7 +32,19 @@ describe("getBattlePlayerRanking", () => {
   it("stays finite when nobody scored in the metric", () => {
     const ranking = getBattlePlayerRanking(battle, "damageTaken");
 
-    expect(ranking.every((entry) => entry.relative === 0)).toBe(true);
-    expect(ranking.every((entry) => entry.share === 0)).toBe(true);
+    expect(ranking).toHaveLength(3);
+    expect(
+      ranking.map(({ warrior, relative, share }) => [
+        warrior.originalId,
+        relative,
+        share,
+      ]),
+    ).toEqual(
+      expect.arrayContaining([
+        ["me", 0, 0],
+        ["enemy", 0, 0],
+        ["idle", 0, 0],
+      ]),
+    );
   });
 });

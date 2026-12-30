@@ -229,23 +229,42 @@ describe("personal Organization activity feed loots", () => {
 
     const busy = await seed();
 
-    for (let npcId = 100; npcId < 121; npcId += 1) {
-      await run(
-        kill(busy.guild.id, {
-          npcId,
-          occurredAt: new Date(recent.getTime() + npcId * 1000),
-        }),
-      );
+    const addPair = async (
+      guildId: string,
+      npcId: number,
+      npcType: "ELITE2" | "HERO",
+    ) => {
+      const offset = (npcId - 100) * 1000;
+      await run(kill(guildId, { npcId, npcType, occurredAt: lootAt(offset) }));
       await insertLoot(
-        busy.guild.id,
-        { npcId, type: "ELITE2" },
-        new Date(recent.getTime() + npcId * 1000 + 3000),
+        guildId,
+        { npcId, type: npcType },
+        lootAt(offset + 3000),
       );
+    };
+
+    for (let npcId = 100; npcId <= 120; npcId += 1) {
+      await addPair(busy.guild.id, npcId, "ELITE2");
     }
 
-    const pairs = await run(makeUserFeed(database)(busy.owner));
+    await addPair(busy.guild.id, 121, "HERO");
+    await addPair(guild.id, 122, "ELITE2");
+
+    const pairs = await run(makeUserFeed(database)(busy.reader));
     expect(pairs.items).toHaveLength(40);
-    expect(new Set(pairs.items.map((item) => item.npc?.id))).not.toContain(100);
+    expect(JSON.stringify(pairs).length).toBeLessThan(60_000);
+    expect(new Set(pairs.items.map((item) => item.guild.id))).toEqual(
+      new Set([busy.guild.id]),
+    );
+    expect(new Set(pairs.items.map((item) => item.npc?.type))).toEqual(
+      new Set(["ELITE2"]),
+    );
+    const ids = new Set(Array.from({ length: 20 }, (_, i) => 101 + i));
+
+    for (const type of ["kill", "loot"]) {
+      const items = pairs.items.filter((item) => item.type === type);
+      expect(new Set(items.map((item) => item.npc?.id))).toEqual(ids);
+    }
   });
   it("names a loot after its boss, not an escort of a higher level", async () => {
     const { guild, owner } = await seed();

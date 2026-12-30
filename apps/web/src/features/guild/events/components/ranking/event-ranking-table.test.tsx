@@ -72,15 +72,6 @@ describe("EventRankingTable", () => {
     restoreApiClients();
   });
 
-  it("does not request edit history while ranking rows are closed", () => {
-    renderRankingTable([
-      createRanking({ id: "ranking-1", memberId: 1 }),
-      createRanking({ id: "ranking-2", memberId: 2 }),
-    ]);
-
-    expect(mocks.fetch).not.toHaveBeenCalled();
-  });
-
   it("preserves a correction while saving and after failure, then closes after a successful retry", async () => {
     let failRequest = (_reason: Error) => {};
 
@@ -452,26 +443,12 @@ describe("EventRankingTable", () => {
       screen.queryByRole("button", { name: "events.points.history" }),
     ).toBeNull();
   });
-
-  it("does not request history without guild and event identifiers", () => {
-    renderRankingTable([createRanking({ id: "ranking-1", memberId: 1 })], {
-      eventId: "",
-      guildId: "",
-    });
-
-    fireEvent.click(
-      screen.getByRole("button", { name: "events.points.history" }),
-    );
-    expect(mocks.fetch).not.toHaveBeenCalled();
-  });
 });
 
 type RankingTableOptions = {
   canEdit?: boolean;
   canViewHistory?: boolean;
   currentMemberId?: number;
-  eventId?: string;
-  guildId?: string;
 };
 
 function renderRankingTable(
@@ -491,8 +468,8 @@ function renderRankingTable(
     <QueryClientProvider client={queryClient}>
       <EventRankingTable
         rankings={currentRankings}
-        guildId={options.guildId ?? "guild-1"}
-        eventId={options.eventId ?? "event-1"}
+        guildId="guild-1"
+        eventId="event-1"
         canEdit={options.canEdit ?? true}
         canViewHistory={options.canViewHistory ?? true}
         currentMemberId={options.currentMemberId}

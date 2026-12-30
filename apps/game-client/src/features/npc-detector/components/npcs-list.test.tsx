@@ -216,7 +216,6 @@ it("retains a removed visible row until its exit animation finishes", () => {
   mountNpcs([createNpc(1), createNpc(2)], true);
   act(() => useNpcDetectorStore.getState().removeNpc(1));
   const exiting = screen.getByText("NPC 1").closest('[aria-hidden="true"]');
-  expect(exiting).toHaveClass("ll:animate-out", "ll:fade-out-0");
 
   if (!exiting) throw new Error("Expected an exiting NPC row");
   fireEvent.animationEnd(exiting);

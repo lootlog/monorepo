@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { act, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it } from "vitest";
 import { createGuildPreferencesTest } from "@/test/guild-preferences-test";
@@ -12,42 +12,11 @@ describe("QuickAccess", () => {
       ...state,
       "quick-access": {
         ...state["quick-access"],
-        open: true,
+        open: false,
         collapsed: false,
       },
       windowFocusHistory: [],
     }));
-  });
-
-  it("renders when quick access is open", () => {
-    const fixture = createGuildPreferencesTest();
-    render(
-      <QueryClientProvider client={fixture.queryClient}>
-        <QuickAccess />
-      </QueryClientProvider>,
-    );
-
-    expect(screen.getByText("Lootlog")).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Timery" })).toBeInTheDocument();
-  });
-
-  it("does not render when quick access is closed", () => {
-    useWindowsStore.setState((state) => ({
-      ...state,
-      "quick-access": {
-        ...state["quick-access"],
-        open: false,
-      },
-    }));
-
-    const fixture = createGuildPreferencesTest();
-    render(
-      <QueryClientProvider client={fixture.queryClient}>
-        <QuickAccess />
-      </QueryClientProvider>,
-    );
-
-    expect(screen.queryByText("Lootlog")).not.toBeInTheDocument();
   });
 
   it("collapses to the connection state and expands back to the saved size", async () => {
@@ -62,6 +31,12 @@ describe("QuickAccess", () => {
         <QuickAccess />
       </QueryClientProvider>,
     );
+
+    expect(
+      screen.queryByRole("button", { name: "Timery" }),
+    ).not.toBeInTheDocument();
+    act(() => useWindowsStore.getState().setOpen("quick-access", true));
+    expect(screen.getByRole("button", { name: "Timery" })).toBeVisible();
 
     await user.click(screen.getByRole("button", { name: "Zwiń pasek" }));
 

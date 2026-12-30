@@ -1,11 +1,12 @@
 import {
+  act,
   render as renderUi,
   screen,
   waitFor,
   within,
 } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { useWindowsStore } from "@/store/windows.store";
 import { useSettingsUiStore } from "@/features/settings/settings-ui.store";
 import { SETTINGS_MANIFEST } from "@/features/settings/settings-manifest";
@@ -19,34 +20,42 @@ import {
   soundSettingValues,
 } from "@/test/settings-documents-fixtures";
 
+import { Settings } from "@/features/settings/settings";
+import { SettingsTabs } from "./settings-tabs";
+
 let harness: ReturnType<typeof createGuildPreferencesTest>;
 
 const render = () => renderUi(<SettingsTabs />, { wrapper: harness.wrapper });
 
-import { Settings } from "@/features/settings/settings";
-import { SettingsTabs } from "./settings-tabs";
+beforeEach(() => {
+  harness = createGuildPreferencesTest();
+  seedSettingsDocumentValues(
+    harness.queryClient,
+    soundSettingValues(createSoundSettings()),
+  );
+  vi.spyOn(HTMLElement.prototype, "scrollIntoView").mockImplementation(
+    () => {},
+  );
+  useSettingsUiStore.getState().reset();
+  useWindowsStore.setState((state) => ({
+    ...state,
+    settings: {
+      ...state.settings,
+      open: true,
+      size: { width: 760, height: 520 },
+      state: { activeTab: "general" },
+    },
+  }));
+});
+
+afterEach(() => {
+  vi.restoreAllMocks();
+});
+
+const lastScrollTarget = () =>
+  vi.mocked(HTMLElement.prototype.scrollIntoView).mock.contexts.at(-1);
 
 describe("SettingsTabs", () => {
-  beforeEach(() => {
-    harness = createGuildPreferencesTest();
-    seedSettingsDocumentValues(
-      harness.queryClient,
-      soundSettingValues(createSoundSettings()),
-    );
-    Object.defineProperty(HTMLElement.prototype, "scrollIntoView", {
-      configurable: true,
-      value: vi.fn<HTMLElement["scrollIntoView"]>(),
-    });
-    useWindowsStore.setState((state) => ({
-      ...state,
-      settings: {
-        ...state.settings,
-        size: { width: 760, height: 520 },
-        state: { activeTab: "general" },
-      },
-    }));
-  });
-
   it("opens the selected domain", async () => {
     const user = userEvent.setup();
     render();
@@ -108,7 +117,7 @@ describe("SettingsTabs", () => {
     );
   });
 
-  it("groups search results by domain and subsection", async () => {
+  it("opens detector routing through its Discord alias", async () => {
     const user = userEvent.setup();
     render();
 
@@ -116,29 +125,17 @@ describe("SettingsTabs", () => {
       screen.getByRole("textbox", { name: "Szukaj w ustawieniach" }),
       "discord",
     );
-
-    expect(screen.getByText("Wykrywacz")).toBeInTheDocument();
-    expect(
+    await user.click(
       screen.getByRole("option", { name: "Gdzie wysyłać powiadomienia" }),
-    ).toBeInTheDocument();
-  });
-
-  it("groups sound controls under the standalone sounds domain", async () => {
-    const user = userEvent.setup();
-    render();
-
-    await user.type(
-      screen.getByRole("textbox", { name: "Szukaj w ustawieniach" }),
-      "głośność główna",
     );
 
-    expect(screen.getAllByText("Dźwięki")).toHaveLength(1);
-    expect(
-      screen.getByRole("option", { name: "Głośność główna" }),
-    ).toBeInTheDocument();
+    expect(screen.getByRole("tab", { name: "Wykrywacz" })).toHaveAttribute(
+      "aria-selected",
+      "true",
+    );
   });
 
-  it("reveals and highlights the real control selected from search", async () => {
+  it("scrolls to the text scale slider selected from search", async () => {
     const user = userEvent.setup();
     render();
 
@@ -149,11 +146,9 @@ describe("SettingsTabs", () => {
     await user.click(screen.getByRole("option", { name: "Skala tekstu" }));
 
     await waitFor(() =>
-      expect(
-        document
-          .getElementById("chat-font-scale")
-          ?.closest("[data-settings-control]"),
-      ).toHaveAttribute("data-settings-highlighted", "true"),
+      expect(lastScrollTarget()).toContainElement(
+        screen.getByRole("slider", { name: "Skala tekstu" }),
+      ),
     );
   });
 
@@ -207,33 +202,8 @@ describe("SettingsTabs", () => {
 });
 
 describe("SettingsTabs keyboard and start view", () => {
-  beforeEach(() => {
-    harness = createGuildPreferencesTest();
-    seedSettingsDocumentValues(
-      harness.queryClient,
-      soundSettingValues(createSoundSettings()),
-    );
-    Object.defineProperty(HTMLElement.prototype, "scrollIntoView", {
-      configurable: true,
-      value: vi.fn<HTMLElement["scrollIntoView"]>(),
-    });
-    useSettingsUiStore.getState().reset();
-    useWindowsStore.setState((state) => ({
-      ...state,
-      settings: {
-        ...state.settings,
-        open: true,
-        size: { width: 760, height: 520 },
-        state: { activeTab: "general" },
-      },
-    }));
-  });
-
   it("focuses search with Ctrl+F only while focus is inside the window and closes on Escape", async () => {
     const user = userEvent.setup();
-    useWindowsStore.setState((state) => ({
-      settings: { ...state.settings, open: true },
-    }));
     renderUi(<Settings />, { wrapper: harness.wrapper });
 
     const outside = document.createElement("button");
@@ -295,12 +265,7 @@ describe("SettingsTabs keyboard and start view", () => {
 
 describe("SettingsTabs manifest coverage", () => {
   beforeEach(() => {
-    harness = createGuildPreferencesTest();
     setTestRuntimeGame({ interface: "ni" });
-    seedSettingsDocumentValues(
-      harness.queryClient,
-      soundSettingValues(createSoundSettings()),
-    );
 
     const ownAura: OwnCharacterAuraResponseDto = {
       auras: [],
@@ -310,12 +275,6 @@ describe("SettingsTabs manifest coverage", () => {
     };
 
     harness.queryClient.setQueryData(queryKeys.ownAura(), ownAura);
-
-    useSettingsUiStore.getState().reset();
-    useWindowsStore.setState((state) => ({
-      ...state,
-      settings: { ...state.settings, size: { width: 760, height: 520 } },
-    }));
   });
 
   const uncoveredSubsections = new Set(["catching", "debug"]);
@@ -324,17 +283,18 @@ describe("SettingsTabs manifest coverage", () => {
     for (const subsection of domain.subsections) {
       if (uncoveredSubsections.has(subsection.id)) continue;
 
-      it(`renders every manifest control of ${domain.id}/${subsection.id}`, async () => {
+      it(`scrolls to search results in ${domain.id}/${subsection.id}`, () => {
         useWindowsStore.getState().setSettingsPath(domain.id, subsection.id);
         render();
 
-        await waitFor(() => {
-          for (const control of subsection.controls) {
-            expect(
-              document.querySelector(`[data-settings-control="${control.id}"]`),
-            ).toBeInTheDocument();
-          }
-        });
+        for (const control of subsection.controls) {
+          act(() => useSettingsUiStore.getState().openControl(control.id));
+
+          expect(lastScrollTarget()).toHaveAttribute(
+            "data-settings-control",
+            control.id,
+          );
+        }
       });
     }
   }

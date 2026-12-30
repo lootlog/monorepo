@@ -1,6 +1,22 @@
+import type { JsonValue } from "@lootlog/schema/http-scalars";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { storageKey } from "@/lib/storage-key";
-import { migrateWindowsState, useWindowsStore } from "./windows.store";
+import { useWindowsStore } from "./windows.store";
+
+const windowsKey = storageKey("ll-windows-state");
+
+const readSavedWindows = (): typeof JsonValue.Type =>
+  JSON.parse(localStorage.getItem(windowsKey) ?? "null");
+
+async function restoreWindows(
+  version: number,
+  state: Record<string, typeof JsonValue.Type>,
+) {
+  localStorage.setItem(windowsKey, JSON.stringify({ version, state }));
+  await useWindowsStore.persist.rehydrate();
+
+  return useWindowsStore.getState();
+}
 
 describe("windows store", () => {
   beforeEach(() => {
@@ -10,40 +26,34 @@ describe("windows store", () => {
 
   it("hydrates partial saved windows without losing defaults or extension fields", async () => {
     const initial = useWindowsStore.getInitialState();
-    localStorage.setItem(
-      storageKey("ll-windows-state"),
-      JSON.stringify({
-        version: 14,
+
+    const state = await restoreWindows(14, {
+      "party-finder": {
+        size: { width: 420 },
+        position: { x: 35, y: 50 },
+        opacity: 2,
+        addonFlag: "keep",
+      },
+      settings: {
+        open: true,
+        size: { width: 900, height: "invalid" },
         state: {
-          "party-finder": {
-            size: { width: 420 },
-            position: { x: 35, y: 50 },
-            opacity: 2,
-            addonFlag: "keep",
-          },
-          settings: {
-            open: true,
-            size: { width: 900, height: "invalid" },
-            state: {
-              activeTab: "diagnostics",
-              activeSubsection: "debug",
-              addonOption: 17,
-            },
-          },
-          chat: {
-            open: false,
-            position: { x: -12, y: 70 },
-            opacity: 5,
-            locked: true,
-          },
-          addonPreferences: { enabled: true },
-          setOpen: "stored action",
-          toggleOpen: null,
+          activeTab: "diagnostics",
+          activeSubsection: "debug",
+          addonOption: 17,
         },
-      }),
-    );
-    await useWindowsStore.persist.rehydrate();
-    const state = useWindowsStore.getState();
+      },
+      chat: {
+        open: false,
+        position: { x: -12, y: 70 },
+        opacity: 5,
+        locked: true,
+      },
+      addonPreferences: { enabled: true },
+      setOpen: "stored action",
+      toggleOpen: null,
+    });
+
     expect(state["party-finder"]).toMatchObject({
       open: initial["party-finder"].open,
       position: { x: 35, y: 50 },
@@ -72,9 +82,7 @@ describe("windows store", () => {
     state.setOpen("chat", true);
     expect(useWindowsStore.getState().chat.open).toBe(true);
 
-    const saved = JSON.parse(
-      localStorage.getItem(storageKey("ll-windows-state")) ?? "{}",
-    );
+    const saved = readSavedWindows();
 
     expect(saved).toHaveProperty("state.addonPreferences", { enabled: true });
     expect(saved).toHaveProperty("state.party-finder.addonFlag", "keep");
@@ -84,48 +92,24 @@ describe("windows store", () => {
   it("repairs each invalid saved window field from defaults and keeps valid neighbours", async () => {
     const initial = useWindowsStore.getInitialState();
 
-    const npc = {
-      icon: "npc.gif",
-      id: 7,
-      tpl: 70,
-      x: 1,
-      y: 2,
-      nick: "Tanroth",
-      prof: "w",
-      type: 3,
-      wt: 80,
-      lvl: 120,
-      grp: "not a number",
-      addonNpcFlag: true,
-    };
-
-    localStorage.setItem(
-      storageKey("ll-windows-state"),
-      JSON.stringify({
-        version: 19,
-        state: {
-          chat: "corrupt",
-          timers: [initial.timers],
-          notifications: {
-            open: "yes",
-            locked: true,
-            opacity: 7,
-            maxContentHeight: 250,
-            position: { x: "left", y: 20, addonAnchor: "top" },
-            size: [300, 200],
-            addonFlag: "keep",
-          },
-          "npc-detector": { opacity: 3, position: null, size: { width: 280 } },
-          settings: {
-            open: true,
-            state: { activeTab: "retired", activeSubsection: 5, addon: 1 },
-          },
-          "create-notification": { state: { npc, npcs: "addon" } },
-        },
-      }),
-    );
-    await useWindowsStore.persist.rehydrate();
-    const state = useWindowsStore.getState();
+    const state = await restoreWindows(19, {
+      chat: "corrupt",
+      timers: [{ open: true }],
+      notifications: {
+        open: "yes",
+        locked: true,
+        opacity: 7,
+        maxContentHeight: 250,
+        position: { x: "left", y: 20, addonAnchor: "top" },
+        size: [300, 200],
+        addonFlag: "keep",
+      },
+      "npc-detector": { opacity: 3, position: null, size: { width: 280 } },
+      settings: {
+        open: true,
+        state: { activeTab: "retired", activeSubsection: 5, addon: 1 },
+      },
+    });
 
     expect(state.chat).toStrictEqual(initial.chat);
     expect(state.timers).toStrictEqual(initial.timers);
@@ -154,115 +138,42 @@ describe("windows store", () => {
       activeSubsection: undefined,
       addon: 1,
     });
-    expect(state).not.toHaveProperty("create-notification");
   });
 
   it("keeps the unhydrated defaults when a saved window payload is not an object", async () => {
     const initial = useWindowsStore.getInitialState();
 
-    localStorage.setItem(
-      storageKey("ll-windows-state"),
-      JSON.stringify({
-        version: 19,
-        state: {
-          chat: { open: false, locked: true },
-          settings: { open: true, state: ["diagnostics"] },
-        },
-      }),
-    );
-    await useWindowsStore.persist.rehydrate();
+    const state = await restoreWindows(19, {
+      chat: { open: false, locked: true },
+      settings: { open: true, state: ["diagnostics"] },
+    });
 
-    expect(useWindowsStore.getState().chat).toStrictEqual(initial.chat);
-    expect(useWindowsStore.getState().settings).toStrictEqual(initial.settings);
+    expect(state.chat).toStrictEqual(initial.chat);
+    expect(state.settings).toStrictEqual(initial.settings);
   });
 
-  it("preserves Organization chat while retiring global chat and closing Quick chat", async () => {
-    localStorage.setItem(
-      storageKey("ll-windows-state"),
-      JSON.stringify({
-        version: 21,
-        state: {
-          "global-chat": { open: true },
-          command: { open: true },
-          chat: { open: true },
-        },
-      }),
-    );
-    await useWindowsStore.persist.rehydrate();
-
-    expect(useWindowsStore.getState()).not.toHaveProperty("global-chat");
-    expect(useWindowsStore.getState().command.open).toBe(false);
-    expect(useWindowsStore.getState().chat.open).toBe(true);
-  });
-
-  it("does not publish when an open focused window is opened again", () => {
-    useWindowsStore.setState((state) => ({
-      notifications: {
-        ...state.notifications,
-        open: true,
-      },
-      windowFocusHistory: ["notifications", "chat"],
-    }));
+  it("does not notify subscribers when reapplying the focused window's state", () => {
+    const store = useWindowsStore.getState();
+    store.setOpen("notifications", true);
+    store.setPosition("notifications", { x: 10, y: 20 });
+    const before = useWindowsStore.getState();
+    const current = before.notifications;
     const listener = vi.fn<Parameters<typeof useWindowsStore.subscribe>[0]>();
     const unsubscribe = useWindowsStore.subscribe(listener);
-    const stateBefore = useWindowsStore.getState();
 
-    useWindowsStore.getState().setOpen("notifications", true);
-
-    expect(useWindowsStore.getState()).toBe(stateBefore);
-    expect(listener).not.toHaveBeenCalled();
+    store.setOpen("notifications", true);
+    store.setCurrentWindowFocus("notifications");
+    store.setSize("notifications", { ...current.size });
+    store.setPosition("notifications", { ...current.position });
+    store.setOpacity("notifications", current.opacity);
+    store.setLocked("notifications", current.locked);
     unsubscribe();
-  });
 
-  it("does not publish when a window size is unchanged", () => {
-    const currentSize = useWindowsStore.getState().notifications.size;
-    const listener = vi.fn<Parameters<typeof useWindowsStore.subscribe>[0]>();
-    const unsubscribe = useWindowsStore.subscribe(listener);
-    const stateBefore = useWindowsStore.getState();
-
-    useWindowsStore.getState().setSize("notifications", { ...currentSize });
-
-    expect(useWindowsStore.getState()).toBe(stateBefore);
+    expect(useWindowsStore.getState()).toBe(before);
     expect(listener).not.toHaveBeenCalled();
-    unsubscribe();
   });
 
-  it("does not publish unchanged focus, position, opacity, or lock", () => {
-    useWindowsStore.getState().setCurrentWindowFocus("chat");
-    useWindowsStore
-      .getState()
-      .setPosition("chat", useWindowsStore.getState().chat.position);
-    const currentWindow = useWindowsStore.getState().chat;
-    const listener = vi.fn<Parameters<typeof useWindowsStore.subscribe>[0]>();
-    const unsubscribe = useWindowsStore.subscribe(listener);
-    const stateBefore = useWindowsStore.getState();
-
-    useWindowsStore.getState().setCurrentWindowFocus("chat");
-    useWindowsStore
-      .getState()
-      .setPosition("chat", { ...currentWindow.position });
-    useWindowsStore.getState().setOpacity("chat", currentWindow.opacity);
-    useWindowsStore.getState().setLocked("chat", currentWindow.locked);
-
-    expect(useWindowsStore.getState()).toBe(stateBefore);
-    expect(listener).not.toHaveBeenCalled();
-    unsubscribe();
-  });
-
-  it("does not persist focus history", () => {
-    useWindowsStore.getState().setOpen("notifications", true);
-
-    const serializedState = localStorage.getItem(
-      storageKey("ll-windows-state"),
-    );
-
-    const persisted: unknown = JSON.parse(serializedState ?? "{}");
-
-    expect(persisted).toHaveProperty("state");
-    expect(persisted).not.toHaveProperty("state.windowFocusHistory");
-  });
-
-  it("asks only player-opened windows to take focus and never persists the request", () => {
+  it("focuses only player-opened windows and keeps focus out of saved state", () => {
     const button = document.createElement("button");
     document.body.append(button);
     button.focus();
@@ -276,8 +187,13 @@ describe("windows store", () => {
       returnFocusTo: button,
     });
 
-    const saved = localStorage.getItem(storageKey("ll-windows-state")) ?? "";
-    expect(saved).not.toContain("focusRequest");
+    expect(useWindowsStore.getState().windowFocusHistory[0]).toBe(
+      "online-players",
+    );
+    const saved = readSavedWindows();
+    expect(saved).toHaveProperty("state.online-players.open", true);
+    expect(saved).not.toHaveProperty("state.windowFocusHistory");
+    expect(saved).not.toHaveProperty("state.focusRequest");
 
     useWindowsStore.getState().toggleOpen("online-players");
     expect(useWindowsStore.getState().focusRequest).toBeUndefined();
@@ -354,178 +270,100 @@ describe("windows store", () => {
     expect(timers.maxContentHeight).toBeUndefined();
     expect(useWindowsStore.getState()["quick-access"].collapsed).toBeFalsy();
   });
-});
 
-describe("migrateWindowsState", () => {
-  it("maps a legacy tab to its domain without changing saved geometry", () => {
-    const migrated = migrateWindowsState(
-      {
+  it.each([
+    [12, "event-mode"],
+    [14, "timer-settings-conflict"],
+    [18, "add-timer"],
+    [19, "create-notification"],
+    [21, "global-chat"],
+  ] as const)(
+    "upgrades v%i without carrying %s into the next save",
+    async (version, retired) => {
+      const state = await restoreWindows(version, {
+        [retired]: { open: true },
+        command: { open: true },
+        chat: { open: true, position: { x: 10, y: 20 } },
+        timers: { position: { x: 120, y: 80 }, hasDefinedPosition: true },
+      });
+
+      expect(state).not.toHaveProperty(retired);
+      expect(state.command.open).toBe(false);
+      expect(state.chat).toMatchObject({
+        open: true,
+        position: { x: 10, y: 20 },
+      });
+      const saved = readSavedWindows();
+      expect(saved).not.toHaveProperty(`state.${retired}`);
+      expect(saved).toMatchObject({
+        state: {
+          chat: { position: { x: 10, y: 20 } },
+          timers: { position: { x: 120, y: 80 }, hasDefinedPosition: true },
+        },
+      });
+    },
+  );
+
+  it.each([
+    [11, "npc-detector", undefined, "detector", "detector"],
+    [11, "appearance", undefined, "chat", "chat-appearance"],
+    [13, "appearance", "chat", "chat", "chat-appearance"],
+    [13, "appearance", "npc-colors", "appearance", "npc-colors"],
+    [15, "notifications", "notification-mutes", "mutes", "muted-players"],
+    [16, "notifications", "routing", "detector", "detector"],
+    [17, "appearance", "interface", "general", "behavior"],
+    [17, "general", "catching", "catching", "catching"],
+  ] as const)(
+    "restores v%i settings from %s / %s to %s / %s",
+    async (version, activeTab, activeSubsection, domain, subsection) => {
+      const { settings } = await restoreWindows(version, {
         settings: {
-          open: true,
           position: { x: 18, y: 24 },
-          hasDefinedPosition: true,
           size: { width: 640, height: 470 },
-          opacity: 4,
-          locked: false,
-          state: { activeTab: "npc-detector" },
+          state:
+            activeSubsection === undefined
+              ? { activeTab }
+              : { activeTab, activeSubsection },
         },
-        windowFocusHistory: [],
+      });
+
+      expect(settings).toMatchObject({
+        position: { x: 18, y: 24 },
+        size: { width: 640, height: 470 },
+        state: { activeTab: domain, activeSubsection: subsection },
+      });
+    },
+  );
+
+  it.each([
+    [{ x: 0, y: 0 }, false],
+    [{ x: 24, y: 48 }, true],
+  ] as const)(
+    "recognizes a player-defined settings position at %j as %s",
+    async (position, defined) => {
+      const { settings } = await restoreWindows(3, { settings: { position } });
+
+      expect(settings).toMatchObject({
+        position,
+        hasDefinedPosition: defined,
+        state: { activeTab: "general", activeSubsection: "behavior" },
+      });
+    },
+  );
+
+  it("resets only the legacy automatic quick access width", async () => {
+    const state = await restoreWindows(10, {
+      "quick-access": {
+        open: true,
+        position: { x: 30, y: 40 },
+        hasDefinedPosition: true,
+        size: { width: 412, height: 88 },
+        opacity: 2,
+        locked: true,
       },
-      11,
-    );
-
-    expect(migrated).toHaveProperty("settings.size", {
-      width: 640,
-      height: 470,
-    });
-    expect(migrated).toHaveProperty("settings.state", {
-      activeTab: "detector",
-      activeSubsection: "detector",
-    });
-  });
-
-  it("keeps a pre-domain appearance tab on the chat appearance destination", () => {
-    const migrated = migrateWindowsState(
-      {
-        settings: { open: true, state: { activeTab: "appearance" } },
-        windowFocusHistory: [],
-      },
-      11,
-    );
-
-    expect(migrated).toHaveProperty("settings.state", {
-      activeTab: "chat",
-      activeSubsection: "chat-appearance",
-    });
-  });
-
-  it("moves the persisted chat appearance path into the chat domain", () => {
-    const migrateSettingsPath = (state: {
-      activeTab: string;
-      activeSubsection: string;
-    }) =>
-      migrateWindowsState(
-        { settings: { open: true, state }, windowFocusHistory: [] },
-        13,
-      );
-
-    expect(
-      migrateSettingsPath({
-        activeTab: "appearance",
-        activeSubsection: "chat",
-      }),
-    ).toHaveProperty("settings.state", {
-      activeTab: "chat",
-      activeSubsection: "chat-appearance",
-    });
-    expect(
-      migrateSettingsPath({
-        activeTab: "appearance",
-        activeSubsection: "npc-colors",
-      }),
-    ).toHaveProperty("settings.state", {
-      activeTab: "appearance",
-      activeSubsection: "npc-colors",
-    });
-  });
-
-  it("moves the persisted notification mutes path into the mutes domain", () => {
-    const migrated = migrateWindowsState(
-      {
-        settings: {
-          open: true,
-          state: {
-            activeTab: "notifications",
-            activeSubsection: "notification-mutes",
-          },
-        },
-        windowFocusHistory: [],
-      },
-      15,
-    );
-
-    expect(migrated).toHaveProperty("settings.state", {
-      activeTab: "mutes",
-      activeSubsection: "muted-players",
-    });
-  });
-
-  it("moves the persisted routing subsection into the detector subsection", () => {
-    const migrated = migrateWindowsState(
-      {
-        settings: {
-          open: true,
-          state: {
-            activeTab: "notifications",
-            activeSubsection: "routing",
-          },
-        },
-        windowFocusHistory: [],
-      },
-      16,
-    );
-
-    expect(migrated).toHaveProperty("settings.state", {
-      activeTab: "detector",
-      activeSubsection: "detector",
-    });
-  });
-
-  it("moves the retired interface page into general and catching into its own domain", () => {
-    const interfaceMigrated = migrateWindowsState(
-      {
-        settings: {
-          open: true,
-          position: { x: 12, y: 34 },
-          state: { activeTab: "appearance", activeSubsection: "interface" },
-        },
-        windowFocusHistory: [],
-      },
-      17,
-    );
-
-    expect(interfaceMigrated).toHaveProperty("settings.position", {
-      x: 12,
-      y: 34,
-    });
-    expect(interfaceMigrated).toHaveProperty("settings.state", {
-      activeTab: "general",
-      activeSubsection: "behavior",
     });
 
-    const catchingMigrated = migrateWindowsState(
-      {
-        settings: {
-          state: { activeTab: "general", activeSubsection: "catching" },
-        },
-        windowFocusHistory: [],
-      },
-      17,
-    );
-
-    expect(catchingMigrated).toHaveProperty("settings.state", {
-      activeTab: "catching",
-      activeSubsection: "catching",
-    });
-  });
-
-  it("resets only the legacy automatic quick access width", () => {
-    const migrated = migrateWindowsState(
-      {
-        "quick-access": {
-          open: true,
-          position: { x: 30, y: 40 },
-          hasDefinedPosition: true,
-          size: { width: 412, height: 88 },
-          opacity: 2,
-          locked: true,
-        },
-        windowFocusHistory: [],
-      },
-      10,
-    );
-
-    expect(migrated["quick-access"]).toEqual({
+    expect(state["quick-access"]).toMatchObject({
       open: true,
       position: { x: 30, y: 40 },
       hasDefinedPosition: true,
@@ -535,177 +373,42 @@ describe("migrateWindowsState", () => {
     });
   });
 
-  it("drops legacy focus state while preserving persisted window geometry", () => {
-    const migrated = migrateWindowsState(
-      {
-        notifications: {
-          open: true,
-          position: { x: 30, y: 40 },
-          hasDefinedPosition: true,
-          size: { width: 360, height: 300 },
-          opacity: 4,
-          locked: false,
-        },
-        currentWindowFocus: "notifications",
-        windowFocusHistory: ["notifications", "chat"],
-      },
-      9,
-    );
-
-    expect(migrated).toHaveProperty("notifications.position", { x: 30, y: 40 });
-    expect(migrated.currentWindowFocus).toBeUndefined();
-    expect(migrated).toHaveProperty("windowFocusHistory", []);
-  });
-
-  it("treats legacy settings position 0,0 as undefined", () => {
-    const migrated = migrateWindowsState(
-      {
-        settings: {
-          open: true,
-          position: { x: 0, y: 0 },
-          size: { width: 640, height: 440 },
-          opacity: 4,
-          locked: false,
-        },
-        windowFocusHistory: [],
-      },
-      3,
-    );
-
-    expect(migrated).toHaveProperty("settings.hasDefinedPosition", false);
-    expect(migrated).toHaveProperty("settings.state", {
-      activeTab: "general",
-      activeSubsection: "behavior",
+  it("drops legacy focus while preserving window layout and height limits", async () => {
+    const state = await restoreWindows(9, {
+      notifications: { position: { x: 30, y: 40 }, maxContentHeight: 160 },
+      "npc-detector": { maxContentHeight: 220 },
+      currentWindowFocus: "notifications",
+      windowFocusHistory: ["notifications", "chat"],
     });
+
+    expect(state.notifications).toMatchObject({
+      position: { x: 30, y: 40 },
+      maxContentHeight: 160,
+    });
+    expect(state["npc-detector"].maxContentHeight).toBe(220);
+    expect(state).not.toHaveProperty("currentWindowFocus");
+    expect(state.windowFocusHistory).toEqual([]);
   });
 
-  it("keeps legacy non-zero settings position as defined", () => {
-    const migrated = migrateWindowsState(
-      {
-        settings: {
-          open: true,
-          position: { x: 24, y: 48 },
-          size: { width: 640, height: 440 },
-          opacity: 4,
-          locked: false,
-        },
-        windowFocusHistory: [],
-      },
-      3,
-    );
-
-    expect(migrated).toHaveProperty("settings.hasDefinedPosition", true);
-    expect(migrated).toHaveProperty("settings.position", { x: 24, y: 48 });
-  });
-
-  it("keeps max content height for notifications and npc detector", () => {
-    const migrated = migrateWindowsState(
-      {
-        notifications: {
-          open: true,
-          position: { x: 0, y: 0 },
-          hasDefinedPosition: false,
-          size: { width: 360, height: 300 },
-          opacity: 4,
-          locked: false,
-          maxContentHeight: 160,
-        },
-        "npc-detector": {
-          open: true,
-          position: { x: 0, y: 0 },
-          hasDefinedPosition: false,
-          size: { width: 300, height: 300 },
-          opacity: 4,
-          locked: false,
-          maxContentHeight: 220,
-        },
-        windowFocusHistory: [],
-      },
-      5,
-    );
-
-    expect(migrated).toHaveProperty("notifications.maxContentHeight", 160);
-    expect(migrated).toHaveProperty("npc-detector.maxContentHeight", 220);
-  });
-
-  it("drops the removed add timer window from persisted windows", () => {
-    const migrated = migrateWindowsState(
-      {
-        "add-timer": {
-          open: true,
-          position: { x: 0, y: 0 },
-          hasDefinedPosition: false,
-          size: { width: 242, height: 300 },
-          opacity: 4,
-          locked: false,
-          state: { guildId: "guild-1" },
-        },
-        windowFocusHistory: [],
-      },
-      18,
-    );
-
-    expect(migrated).not.toHaveProperty("add-timer");
-  });
-
-  it("drops the never-rendered notification creation window and keeps the others", async () => {
-    localStorage.setItem(
-      storageKey("ll-windows-state"),
-      JSON.stringify({
-        version: 19,
+  it("keeps the online players layout when clearing old view filters", async () => {
+    const state = await restoreWindows(7, {
+      "online-players": {
+        open: true,
+        position: { x: 50, y: 60 },
+        hasDefinedPosition: true,
+        size: { width: 280, height: 340 },
+        opacity: 2,
+        locked: true,
         state: {
-          "create-notification": {
-            position: { x: 35, y: 50 },
-            size: { width: 242, height: 300 },
-            opacity: 2,
-          },
-          timers: {
-            position: { x: 120, y: 80 },
-            hasDefinedPosition: true,
-          },
+          viewMode: "members",
+          filtersVisible: false,
+          filtersByGuildId: { "guild-1": { minLvl: 100, maxLvl: 200 } },
         },
-      }),
-    );
-
-    await useWindowsStore.persist.rehydrate();
-
-    expect(useWindowsStore.getState()).not.toHaveProperty(
-      "create-notification",
-    );
-    expect(useWindowsStore.getState().timers).toMatchObject({
-      position: { x: 120, y: 80 },
-      hasDefinedPosition: true,
-    });
-  });
-
-  it("removes old online players feature state from persisted windows", () => {
-    const migrated = migrateWindowsState(
-      {
-        "online-players": {
-          open: true,
-          position: { x: 50, y: 60 },
-          hasDefinedPosition: true,
-          size: { width: 280, height: 340 },
-          opacity: 2,
-          locked: true,
-          state: {
-            viewMode: "members",
-            filtersVisible: false,
-            filtersByGuildId: {
-              "guild-1": {
-                minLvl: 100,
-                maxLvl: 200,
-                selectedProfession: "invalid",
-              },
-            },
-          },
-        },
-        windowFocusHistory: [],
       },
-      7,
-    );
+    });
 
-    expect(migrated["online-players"]).toEqual({
+    expect(state["online-players"]).not.toHaveProperty("state");
+    expect(state["online-players"]).toMatchObject({
       open: true,
       position: { x: 50, y: 60 },
       hasDefinedPosition: true,
@@ -713,33 +416,5 @@ describe("migrateWindowsState", () => {
       opacity: 2,
       locked: true,
     });
-  });
-
-  it("removes the retired Event Mode window from persisted state", () => {
-    const migrated = migrateWindowsState(
-      {
-        chat: {
-          open: true,
-          position: { x: 10, y: 20 },
-          hasDefinedPosition: true,
-          size: { width: 320, height: 260 },
-          opacity: 3,
-          locked: true,
-        },
-        "event-mode": {
-          open: true,
-          position: { x: 30, y: 40 },
-          hasDefinedPosition: true,
-          size: { width: 290, height: 132 },
-          opacity: 4,
-          locked: false,
-        },
-        windowFocusHistory: ["chat"],
-      },
-      12,
-    );
-
-    expect(migrated).not.toHaveProperty("event-mode");
-    expect(migrated).toHaveProperty("chat.position", { x: 10, y: 20 });
   });
 });

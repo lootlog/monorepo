@@ -27,13 +27,6 @@ const isResolvedCatTheme = (
   theme !== undefined &&
   CAT_THEME_VARIANTS.some((variant) => variant === theme);
 
-export const isCatTheme = (
-  theme: ThemeId | ResolvedThemeId | null | undefined,
-) => theme === "cat-random" || isResolvedCatTheme(theme ?? null);
-
-const isRiasTheme = (theme: ThemeId | ResolvedThemeId | null | undefined) =>
-  theme === "rias";
-
 export const getThemeFamily = (
   theme: ThemeId | ResolvedThemeId | null | undefined,
 ): ThemeFamily => {
@@ -41,11 +34,11 @@ export const getThemeFamily = (
     return "rukia";
   }
 
-  if (isRiasTheme(theme)) {
+  if (theme === "rias") {
     return "rias";
   }
 
-  if (isCatTheme(theme)) {
+  if (theme === "cat-random" || isResolvedCatTheme(theme)) {
     return "cat";
   }
 

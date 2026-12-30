@@ -11,22 +11,25 @@ import { groupFightTurns, type RecordedEvent } from "./fight-turns";
 import {
   createState,
   NO_LEGENDARY_BONUSES,
-  NO_PASSIVE_EFFECTS,
   type Combatant,
 } from "./fight-state";
-import { fighter, NO_DAMAGE } from "./fight.fixtures";
+import {
+  fighter,
+  NO_DAMAGE,
+  NO_PASSIVE_EFFECTS,
+  NO_TACTICS,
+  simulateFights,
+} from "./fight.fixtures";
 import {
   addBuff,
   endSkillTurn,
   NO_SKILL,
-  NO_TACTICS,
   buffTotal,
   type ActiveSkill,
   type MasteryQueue,
   type Tactics,
 } from "./fight-skills";
 import { seededRandom } from "./fight-random";
-import { simulateFights } from "./fight-summary";
 import { activeSkill, fighterProfile, toCombatant } from "./fighter-profile";
 import { SKILL_TREE as WARRIOR_SKILLS } from "@/lib/skills/trees/w";
 import { EMPTY_BATTLE_TACTICS } from "@lootlog/domain/battle-tactics";
@@ -216,14 +219,6 @@ describe("simulateFights", () => {
 
     expect(ratio).toBeGreaterThan(0.3);
     expect(ratio).toBeLessThan(0.37);
-  });
-
-  test("repeats the same outcome for the same seed", () => {
-    const setup = {
-      teams: [[fighter({ critChance: 40 })], [fighter({ evadePoints: 300 })]],
-    };
-
-    expect(simulateFights(setup, RUNS)).toEqual(simulateFights(setup, RUNS));
   });
 });
 

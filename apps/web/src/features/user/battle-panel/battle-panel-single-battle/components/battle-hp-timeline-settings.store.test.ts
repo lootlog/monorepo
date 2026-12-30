@@ -1,93 +1,66 @@
-import { afterEach, describe, expect, it, vi } from "vitest";
-import { DEFAULT_BATTLE_HP_TIMELINE_LAYER_CONFIG } from "./battle-hp-timeline-layers";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const SETTINGS_STORAGE_KEY = "lootlog-battle-hp-timeline-settings-v1";
 
 const LEGACY_LAYERS_STORAGE_KEY = "lootlog-battle-timeline-layers-v2";
 
-const createMemoryStorage = (initialValues: Record<string, string> = {}) => {
-  let values = { ...initialValues };
-
-  return {
-    get length() {
-      return Object.keys(values).length;
-    },
-    clear: () => {
-      values = {};
-    },
-    getItem: (key: string) => values[key] ?? null,
-    key: (index: number) => Object.keys(values)[index] ?? null,
-    removeItem: (key: string) => {
-      delete values[key];
-    },
-    setItem: (key: string, value: string) => {
-      values[key] = value;
-    },
-  } satisfies Storage;
-};
-
 describe("useBattleHpTimelineSettingsStore", () => {
+  beforeEach(() => {
+    const values = new Map<string, string>();
+
+    vi.stubGlobal("localStorage", {
+      getItem: (key) => values.get(key) ?? null,
+      setItem: (key, value) => values.set(key, value),
+      removeItem: (key) => values.delete(key),
+    } satisfies Pick<Storage, "getItem" | "setItem" | "removeItem">);
+  });
+
   afterEach(() => {
-    vi.resetModules();
     vi.unstubAllGlobals();
+    vi.resetModules();
   });
 
   it("uses legacy layer settings when the new store has no persisted state", async () => {
-    const storage = createMemoryStorage({
-      [LEGACY_LAYERS_STORAGE_KEY]: JSON.stringify({
-        legendary: false,
-        stun: true,
-        unknownLayer: true,
-      }),
-    });
-
-    vi.stubGlobal("localStorage", storage);
+    localStorage.setItem(
+      LEGACY_LAYERS_STORAGE_KEY,
+      JSON.stringify({ legendary: false, stun: true, damage: true }),
+    );
 
     const { useBattleHpTimelineSettingsStore } =
       await import("./battle-hp-timeline-settings.store");
 
-    const state = useBattleHpTimelineSettingsStore.getState();
+    const { layers } = useBattleHpTimelineSettingsStore.getState();
 
-    expect(state.layers.legendary).toBe(false);
-    expect(state.layers.stun).toBe(true);
-    expect(Object.keys(state.layers)).toEqual(
-      Object.keys(DEFAULT_BATTLE_HP_TIMELINE_LAYER_CONFIG),
-    );
+    expect(layers).toMatchObject({ legendary: false, stun: true });
+    expect(layers).not.toHaveProperty("damage");
   });
 
   it("normalizes persisted layers and saves layer changes", async () => {
-    const storage = createMemoryStorage({
-      [SETTINGS_STORAGE_KEY]: JSON.stringify({
-        state: {
-          heightMode: "expanded",
-          isChartHidden: true,
-          layers: {
-            freeze: true,
-            unknownLayer: true,
-          },
-        },
+    localStorage.setItem(
+      SETTINGS_STORAGE_KEY,
+      JSON.stringify({
+        state: { layers: { freeze: true, unknownLayer: true } },
         version: 1,
       }),
-    });
-
-    vi.stubGlobal("localStorage", storage);
+    );
 
     const { useBattleHpTimelineSettingsStore } =
       await import("./battle-hp-timeline-settings.store");
 
     const state = useBattleHpTimelineSettingsStore.getState();
 
-    expect(state.layers.freeze).toBe(true);
-    expect(Object.keys(state.layers)).toEqual(
-      Object.keys(DEFAULT_BATTLE_HP_TIMELINE_LAYER_CONFIG),
-    );
+    expect(state.layers).toMatchObject({ freeze: true, legendary: true });
+    expect(state.layers).not.toHaveProperty("unknownLayer");
 
     state.setLayerVisibility("combo", true);
 
-    expect(
-      JSON.parse(storage.getItem(SETTINGS_STORAGE_KEY) ?? "{}"),
-    ).toMatchObject({
-      state: { layers: { combo: true } },
+    const saved = JSON.parse(
+      localStorage.getItem(SETTINGS_STORAGE_KEY) ?? "null",
+    );
+
+    expect(saved).toMatchObject({
+      state: { layers: { freeze: true, combo: true } },
     });
+    expect(saved).not.toHaveProperty("state.layers.unknownLayer");
   });
 });

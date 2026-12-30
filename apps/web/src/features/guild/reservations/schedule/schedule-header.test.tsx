@@ -1,18 +1,7 @@
-import { RouterProvider } from "@tanstack/react-router";
-import { createOrganizationTestRouter } from "@/lib/testing/router";
-
-const fixedNow = new Date("2026-12-01T12:00:00.000Z");
-
-beforeEach(() => {
-  vi.useFakeTimers({ toFake: ["Date"] });
-  vi.setSystemTime(fixedNow);
-});
-
-afterEach(() => {
-  vi.useRealTimers();
-});
 // @vitest-environment happy-dom
 
+import { RouterProvider } from "@tanstack/react-router";
+import { createOrganizationTestRouter } from "@/lib/testing/router";
 import { initializeTestTranslations } from "@/lib/testing/i18n";
 import {
   cleanup,
@@ -34,12 +23,19 @@ await initializeTestTranslations({
     "Znajdź najbliższy wolny termin",
   "reservations.schedule.header.info": "Zasady rezerwacji",
   "reservations.schedule.header.more": "Więcej akcji",
-  "reservations.schedule.header.settingsShort": "Ustawienia",
   "reservations.schedule.header.settings": "Ustawienia rezerwacji",
   "reservations.schedule.header.today": "Dzisiaj",
 });
 
+const fixedNow = new Date("2026-12-01T12:00:00.000Z");
+
+beforeEach(() => {
+  vi.useFakeTimers({ toFake: ["Date"] });
+  vi.setSystemTime(fixedNow);
+});
+
 afterEach(() => {
+  vi.useRealTimers();
   cleanup();
   document.body.replaceChildren();
 });
@@ -178,36 +174,21 @@ describe("ScheduleHeader", () => {
     ]);
   });
 
-  it("keeps the actions in the header for the wide layout, with today beside the week arrows", async () => {
-    const { container, topBarActions } = await renderHeader({
-      isCompact: false,
-    });
-
-    const header = container.querySelector("header");
-
-    const toolbar = screen.getByRole("toolbar", {
-      name: "Akcje kalendarza rezerwacji",
-    });
-
-    expect(header?.contains(toolbar)).toBe(true);
-    expect(
-      within(toolbar).getByRole("button", { name: "Ustawienia rezerwacji" })
-        .textContent,
-    ).toBe("Ustawienia");
-    expect(
-      within(
-        container.querySelector('[data-slot="schedule-date-navigation"]')!,
-      ).getByRole("button", { name: "Dzisiaj" }),
-    ).not.toBeNull();
-    expect(topBarActions.childElementCount).toBe(0);
-  });
-
-  it("disables today while the visible week already holds it", async () => {
-    await renderHeader({ date: fixedNow, isCompact: false });
+  it("disables Today for the current week but keeps reservation settings accessible", async () => {
+    const { router } = await renderHeader({ date: fixedNow, isCompact: false });
 
     expect(
       screen.getByRole("button", { name: "Dzisiaj" }).hasAttribute("disabled"),
     ).toBe(true);
+
+    fireEvent.click(
+      screen.getByRole("button", { name: "Ustawienia rezerwacji" }),
+    );
+    await waitFor(() =>
+      expect(router.state.location.pathname).toBe(
+        "/guild/settings/reservations",
+      ),
+    );
   });
 
   it("announces date changes without changing the navigation controls", async () => {

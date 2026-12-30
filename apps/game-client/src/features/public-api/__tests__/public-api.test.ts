@@ -106,19 +106,15 @@ describe("Public API", () => {
   });
 
   describe("registration", () => {
-    it("has correct apiVersion", () => {
-      expect(getPublicApi().apiVersion).toBe(2);
-    });
+    it("registers the frozen v2 API without private handles and removes it on teardown", () => {
+      const api = getPublicApi();
+      expect(api.apiVersion).toBe(2);
+      expect(Object.isFrozen(api)).toBe(true);
 
-    it("is frozen", () => {
-      expect(Object.isFrozen(window.lootlogGameClientApi)).toBe(true);
-    });
+      for (const key of ["queryClient", "socket", "emitter", "store"]) {
+        expect(api).not.toHaveProperty(key);
+      }
 
-    it("starts with ready = false", () => {
-      expect(getPublicApi().ready).toBe(false);
-    });
-
-    it("removes API on teardown", () => {
       teardown();
       expect(window.lootlogGameClientApi).toBeUndefined();
       teardown = bootstrapPublicApi(queryClient);
@@ -179,188 +175,124 @@ describe("Public API", () => {
     });
   });
 
-  describe("ready", () => {
-    it("becomes true when gameInitialized", () => {
-      useGlobalStore.getState().setGameState({ gameInitialized: true });
-      expect(getPublicApi().ready).toBe(true);
-    });
+  it("notifies listeners exactly once as the API becomes ready", () => {
+    const api = getPublicApi();
+    const listener = vi.fn<() => void>();
+    api.subscribe("ready", listener);
 
-    it("emits ready event on transition", () => {
-      const listener = vi.fn<() => void>();
-      getPublicApi().subscribe("ready", listener);
+    expect(api.ready).toBe(false);
+    expect(listener).not.toHaveBeenCalled();
+    useGlobalStore.getState().setGameState({ gameInitialized: true });
+    expect(api.ready).toBe(true);
+    expect(listener).toHaveBeenCalledOnce();
 
-      useGlobalStore.getState().setGameState({ gameInitialized: true });
-
-      expect(listener).toHaveBeenCalledOnce();
-    });
-
-    it("does not emit ready twice", () => {
-      const listener = vi.fn<() => void>();
-      getPublicApi().subscribe("ready", listener);
-
-      useGlobalStore.getState().setGameState({ gameInitialized: true });
-      useGlobalStore.getState().setGameState({ gameInitialized: true });
-
-      expect(listener).toHaveBeenCalledOnce();
-    });
+    useGlobalStore.getState().setGameState({ gameInitialized: true });
+    expect(listener).toHaveBeenCalledOnce();
   });
 
-  describe("getGuilds", () => {
-    it("returns undefined when no data", () => {
-      expect(getPublicApi().getGuilds()).toBeUndefined();
-    });
+  it("returns isolated public guild snapshots once the cache is loaded", () => {
+    const api = getPublicApi();
+    expect(api.getGuilds()).toBeUndefined();
+    queryClient.setQueryData(queryKeys.guilds(), [makeGuild()]);
+    const guilds = api.getGuilds();
 
-    it("returns mapped guilds", () => {
-      queryClient.setQueryData(queryKeys.guilds(), [makeGuild()]);
-      const result = getPublicApi().getGuilds();
-      expect(result).toEqual([
-        {
-          id: "guild-1",
-          name: "Test Guild",
-          icon: "icon.png",
-          vanityUrl: "test-guild",
-        },
-      ]);
-    });
+    if (!guilds?.[0]) throw new Error("Missing public guild");
 
-    it("returns cloned data (no shared references)", () => {
-      queryClient.setQueryData(queryKeys.guilds(), [makeGuild()]);
-      const a = getPublicApi().getGuilds();
-      const b = getPublicApi().getGuilds();
-      expect(a).not.toBe(b);
-      expect(a?.[0]).not.toBe(b?.[0]);
-    });
+    guilds[0].name = "Edited";
+    guilds.pop();
+    expect(api.getGuilds()).toEqual([
+      {
+        id: "guild-1",
+        name: "Test Guild",
+        icon: "icon.png",
+        vanityUrl: "test-guild",
+      },
+    ]);
   });
 
-  describe("getTimers", () => {
-    it("returns undefined without world argument", () => {
-      expect(getPublicApi().getTimers()).toBeUndefined();
-    });
+  it("isolates timer snapshots by world and exposes UTC timestamps", () => {
+    const api = getPublicApi();
+    const scope = { world: "tempest" };
+    queryClient.setQueryData(queryKeys.timers(scope.world), [
+      makeTimer({ minSpawnTime: "2026-01-01T13:00:00+01:00" }),
+    ]);
 
-    it("returns undefined for unknown world", () => {
-      expect(getPublicApi().getTimers({ world: "unknown" })).toBeUndefined();
-    });
+    expect(api.getTimers()).toBeUndefined();
+    expect(api.getTimers({ world: "unknown" })).toBeUndefined();
+    const timers = api.getTimers(scope);
 
-    it("returns mapped timers with ISO dates", () => {
-      queryClient.setQueryData(queryKeys.timers("tempest"), [makeTimer()]);
+    if (!timers?.[0]) throw new Error("Missing public timer");
 
-      const result = getPublicApi().getTimers({
-        world: "tempest",
-      });
-
-      expect(result).toHaveLength(1);
-      expect(result?.[0]!.minSpawnTime).toBe("2026-01-01T12:00:00.000Z");
-      expect(result?.[0]!.maxSpawnTime).toBe("2026-01-01T13:00:00.000Z");
-      expect(result?.[0]!.updatedAt).toBe("2026-01-01T11:00:00.000Z");
-    });
-
-    it("returns cloned data", () => {
-      queryClient.setQueryData(queryKeys.timers("tempest"), [makeTimer()]);
-      const a = getPublicApi().getTimers({ world: "tempest" });
-      const b = getPublicApi().getTimers({ world: "tempest" });
-      expect(a).not.toBe(b);
-      expect(a?.[0]).not.toBe(b?.[0]);
-      expect(a?.[0]!.npc).not.toBe(b?.[0]!.npc);
-      expect(a?.[0]!.member).not.toBe(b?.[0]!.member);
-    });
+    timers[0].npc.name = "Edited";
+    timers[0].member.name = "Edited";
+    timers[0].timerKey = "edited";
+    timers.pop();
+    expect(api.getTimers(scope)).toMatchObject([
+      {
+        timerKey: "timer-1",
+        npc: { name: "Dragon" },
+        member: { name: "Tester" },
+        minSpawnTime: "2026-01-01T12:00:00.000Z",
+        maxSpawnTime: "2026-01-01T13:00:00.000Z",
+        updatedAt: "2026-01-01T11:00:00.000Z",
+      },
+    ]);
   });
 
-  describe("getSocketState", () => {
-    it("returns current socket state", () => {
-      const state = getPublicApi().getSocketState();
-      expect(state).toEqual({
-        connected: false,
-        joined: false,
-        joinedGuilds: [],
-      });
+  it("keeps edits to a public socket snapshot out of live membership", () => {
+    const api = getPublicApi();
+    expect(api.getSocketState()).toEqual({
+      connected: false,
+      joined: false,
+      joinedGuilds: [],
     });
 
-    it("returns cloned joinedGuilds", () => {
-      useGlobalStore.getState().setSocketState({ joinedGuilds: ["g1"] });
-      const a = getPublicApi().getSocketState();
-      const b = getPublicApi().getSocketState();
-      expect(a.joinedGuilds).not.toBe(b.joinedGuilds);
-    });
+    useGlobalStore.getState().setSocketState({ joinedGuilds: ["g1"] });
+    api.getSocketState().joinedGuilds.push("other");
+    expect(api.getSocketState().joinedGuilds).toEqual(["g1"]);
   });
 
-  describe("guilds:changed event", () => {
-    it("emits when guilds data changes", () => {
-      const listener =
-        vi.fn<(payload: ApiEventMap["guilds:changed"]) => void>();
+  it("only emits guild changes for a new guild snapshot", () => {
+    const listener = vi.fn<(payload: ApiEventMap["guilds:changed"]) => void>();
+    getPublicApi().subscribe("guilds:changed", listener);
 
-      getPublicApi().subscribe("guilds:changed", listener);
+    queryClient.setQueryData(
+      getGetGuildMembersSummaryQueryKey({ guildId: "guild-1" }),
+      [],
+    );
+    expect(listener).not.toHaveBeenCalled();
 
-      queryClient.setQueryData(queryKeys.guilds(), [makeGuild()]);
-
-      expect(listener).toHaveBeenCalledOnce();
-      expect(listener).toHaveBeenCalledWith([
-        expect.objectContaining({ id: "guild-1" }),
-      ]);
-    });
-
-    it("does not emit for unrelated query updates", () => {
-      const listener =
-        vi.fn<(payload: ApiEventMap["guilds:changed"]) => void>();
-
-      getPublicApi().subscribe("guilds:changed", listener);
-
-      queryClient.setQueryData(
-        getGetGuildMembersSummaryQueryKey({
-          guildId: "guild-1",
-        }),
-        [],
-      );
-
-      expect(listener).not.toHaveBeenCalled();
-    });
-
-    it("deduplicates identical data", () => {
-      const listener =
-        vi.fn<(payload: ApiEventMap["guilds:changed"]) => void>();
-
-      getPublicApi().subscribe("guilds:changed", listener);
-
-      const guilds = [makeGuild()];
-      queryClient.setQueryData(queryKeys.guilds(), guilds);
-      queryClient.setQueryData(queryKeys.guilds(), [...guilds]);
-
-      expect(listener).toHaveBeenCalledOnce();
-    });
+    queryClient.setQueryData(queryKeys.guilds(), [makeGuild()]);
+    expect(listener).toHaveBeenCalledWith([
+      expect.objectContaining({ id: "guild-1" }),
+    ]);
+    queryClient.setQueryData(queryKeys.guilds(), [makeGuild()]);
+    expect(listener).toHaveBeenCalledOnce();
   });
 
   describe("timers:changed event", () => {
-    it("emits with world and guildId", () => {
+    it("delivers only each guild's own timers for the world", () => {
       const listener =
         vi.fn<(payload: ApiEventMap["timers:changed"]) => void>();
 
       getPublicApi().subscribe("timers:changed", listener);
-
-      queryClient.setQueryData(queryKeys.timers("tempest"), [makeTimer()]);
-
-      expect(listener).toHaveBeenCalledOnce();
-      expect(listener).toHaveBeenCalledWith(
-        expect.objectContaining({
-          world: "tempest",
-          guildId: "guild-1",
-        }),
-      );
-    });
-
-    it("emits separately per guild", () => {
-      const listener =
-        vi.fn<(payload: ApiEventMap["timers:changed"]) => void>();
-
-      getPublicApi().subscribe("timers:changed", listener);
-
       queryClient.setQueryData(queryKeys.timers("tempest"), [
-        makeTimer({ guildId: "guild-1" }),
+        makeTimer(),
         makeTimer({ guildId: "guild-2", timerKey: "timer-2" }),
       ]);
 
       expect(listener).toHaveBeenCalledTimes(2);
-      const guildIds = listener.mock.calls.map(([event]) => event.guildId);
-      expect(guildIds).toContain("guild-1");
-      expect(guildIds).toContain("guild-2");
+
+      for (const [guildId, timerKey] of [
+        ["guild-1", "timer-1"],
+        ["guild-2", "timer-2"],
+      ]) {
+        expect(listener).toHaveBeenCalledWith({
+          world: "tempest",
+          guildId,
+          timers: [expect.objectContaining({ guildId, timerKey })],
+        });
+      }
     });
 
     it("emits empty timers when guild removed from cache", () => {
@@ -378,15 +310,12 @@ describe("Public API", () => {
         makeTimer({ guildId: "guild-1" }),
       ]);
 
-      const calls = listener.mock.calls;
-      const guild2Call = calls.find(([event]) => event.guildId === "guild-2");
-      expect(guild2Call).toBeDefined();
-
-      if (!guild2Call) {
-        throw new Error("Expected a timers update for guild-2");
-      }
-
-      expect(guild2Call[0].timers).toEqual([]);
+      expect(listener).toHaveBeenCalledOnce();
+      expect(listener).toHaveBeenCalledWith({
+        world: "tempest",
+        guildId: "guild-2",
+        timers: [],
+      });
     });
 
     it("forgets timer deduplication state when a world query is removed", () => {
@@ -404,32 +333,25 @@ describe("Public API", () => {
     });
   });
 
-  describe("socket:state-changed event", () => {
-    it("emits on connected change", () => {
-      const listener =
-        vi.fn<(payload: ApiEventMap["socket:state-changed"]) => void>();
+  it("publishes socket connection and subsequent membership changes", () => {
+    const listener =
+      vi.fn<(payload: ApiEventMap["socket:state-changed"]) => void>();
 
-      getPublicApi().subscribe("socket:state-changed", listener);
+    getPublicApi().subscribe("socket:state-changed", listener);
 
-      useGlobalStore.getState().setSocketState({ connected: true });
+    useGlobalStore.getState().setSocketState({ connected: true });
+    expect(listener).toHaveBeenCalledOnce();
+    expect(listener).toHaveBeenCalledWith(
+      expect.objectContaining({ connected: true }),
+    );
 
-      expect(listener).toHaveBeenCalledOnce();
-      expect(listener).toHaveBeenCalledWith(
-        expect.objectContaining({ connected: true }),
-      );
-    });
-
-    it("emits on joinedGuilds change", () => {
-      const listener =
-        vi.fn<(payload: ApiEventMap["socket:state-changed"]) => void>();
-
-      getPublicApi().subscribe("socket:state-changed", listener);
-
-      useGlobalStore.getState().setSocketState({ joinedGuilds: ["g1", "g2"] });
-
-      expect(listener).toHaveBeenCalledOnce();
-      expect(listener.mock.calls[0]![0]!.joinedGuilds).toEqual(["g1", "g2"]);
-    });
+    useGlobalStore.getState().setSocketState({ joinedGuilds: ["g1", "g2"] });
+    expect(listener).toHaveBeenCalledTimes(2);
+    expect(listener).toHaveBeenLastCalledWith(
+      expect.objectContaining({
+        joinedGuilds: ["g1", "g2"],
+      }),
+    );
   });
 
   describe("unsubscribe", () => {
@@ -518,17 +440,6 @@ describe("Public API", () => {
       listener.mockClear();
       airTagReceiveController.clear();
       expect(listener).not.toHaveBeenCalled();
-    });
-  });
-
-  describe("isolation", () => {
-    it("does not expose internal objects", () => {
-      const api = getPublicApi();
-      const keys = Object.keys(api);
-      expect(keys).not.toContain("queryClient");
-      expect(keys).not.toContain("socket");
-      expect(keys).not.toContain("emitter");
-      expect(keys).not.toContain("store");
     });
   });
 });

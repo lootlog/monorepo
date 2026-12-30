@@ -5,14 +5,6 @@ export interface RoleHolders {
   readonly ids: () => ReadonlyArray<string>;
 }
 
-export const fixedRoleHolders = (
-  userIds: ReadonlyArray<string>,
-): RoleHolders => {
-  const admins = new Set(userIds);
-
-  return { has: (userId) => admins.has(userId), ids: () => [...admins] };
-};
-
 export const ROLE_HOLDERS_REFRESH = Duration.minutes(1);
 
 export const makeRefreshingRoleHolders = Effect.fn("makeRefreshingRoleHolders")(

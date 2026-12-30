@@ -1,9 +1,50 @@
+import type { FightSetup } from "./fight-events";
+import type { Tactics } from "./fight-skills";
 import {
   NO_LEGENDARY_BONUSES,
-  NO_PASSIVE_EFFECTS,
+  type BoundedEffect,
   type Combatant,
+  type PassiveEffects,
 } from "./fight-state";
-import { NO_MASTERY, NO_TACTICS } from "./fight-skills";
+import {
+  summarizeFights,
+  tallyFights,
+  type FightSummary,
+} from "./fight-summary";
+
+export const NO_TACTICS: Tactics = {
+  rules: [],
+  fallback: "queue",
+  actives: [],
+};
+
+const NO_BOUNDED_EFFECT: BoundedEffect = { value: 0, bound: 0 };
+
+export const NO_PASSIVE_EFFECTS: PassiveEffects = {
+  energyBack: 0,
+  injureChance: 0,
+  critWoundChance: 0,
+  poisonWeakening: 0,
+  poisonResistanceDestruction: 0,
+  thirdAttackChance: 0,
+  crush: NO_BOUNDED_EFFECT,
+  critSpeed: NO_BOUNDED_EFFECT,
+  critPoison: NO_BOUNDED_EFFECT,
+  enemyHealing: 0,
+  allyHealing: 0,
+  allyHealth: 0,
+  vulture: 0,
+  arrowBlockChance: 0,
+  critRage: 0,
+  critPierce: 0,
+  distractChance: 0,
+  lastCrit: NO_BOUNDED_EFFECT,
+  adrenalinEvade: NO_BOUNDED_EFFECT,
+  adrenalinSpeed: NO_BOUNDED_EFFECT,
+  adrenalinDrainReduction: NO_BOUNDED_EFFECT,
+  blockReduction: 0,
+  manaGain: 0,
+};
 
 export const NO_DAMAGE = { min: 0, max: 0 };
 
@@ -86,9 +127,15 @@ export const fighter = (overrides: Partial<Combatant>): Combatant => ({
   fastArrowChance: 0,
   critSlow: 0,
   comboGain: { crit: 0, pierce: 0, wound: 0, block: 0 },
-  mastery: NO_MASTERY,
+  mastery: { steps: [], repeat: false },
   tactics: NO_TACTICS,
   legendary: NO_LEGENDARY_BONUSES,
   passives: NO_PASSIVE_EFFECTS,
   ...overrides,
 });
+
+export const simulateFights = (
+  setup: FightSetup,
+  options: { readonly runs: number; readonly seed: number },
+): FightSummary =>
+  summarizeFights(setup, tallyFights(setup, options.seed, 0, options.runs));

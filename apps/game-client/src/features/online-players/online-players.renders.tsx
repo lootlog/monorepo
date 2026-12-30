@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
 import { expect, it } from "vitest";
 import {
   getGetCurrentUserAccessibleGuildsQueryKey,
@@ -93,4 +93,6 @@ it("online players account list applies one presence delta", async () => {
 it("online players member list applies one presence delta", async () => {
   await presentDelta("members");
   expect(screen.getByText(/Osoba 0$/)).toBeInTheDocument();
+  fireEvent.click(screen.getByRole("button", { name: "Pokaż widok lokacji" }));
+  expect(screen.getByText("Torneg")).toBeInTheDocument();
 });

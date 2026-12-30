@@ -573,7 +573,7 @@ describe("notifications.store", () => {
     unsubscribe();
   });
 
-  it("removes many notifications and their auto-hide state with one publish", () => {
+  it("publishes once for a batch removal and ignores late events for removed notifications", () => {
     useNotificationsStore.setState({
       notifications: [
         {
@@ -607,53 +607,25 @@ describe("notifications.store", () => {
     const listener = vi.fn<() => void>();
     const unsubscribe = useNotificationsStore.subscribe(listener);
 
-    useNotificationsStore
-      .getState()
-      .removeNotifications(["notification-1", "notification-2"]);
+    try {
+      useNotificationsStore
+        .getState()
+        .removeNotifications(["notification-1", "notification-2"]);
 
-    expect(useNotificationsStore.getState().notifications).toEqual([]);
-    expect(
-      useNotificationsStore.getState().notificationAutoHideByListKey,
-    ).toEqual({});
-    expect(listener).toHaveBeenCalledTimes(1);
-    unsubscribe();
-  });
+      const empty = useNotificationsStore.getState();
+      expect(empty.notifications).toEqual([]);
+      expect(empty.notificationAutoHideByListKey).toEqual({});
+      expect(listener).toHaveBeenCalledTimes(1);
 
-  it("does not publish when removing a notification that does not exist", () => {
-    const listener = vi.fn<() => void>();
-    const unsubscribe = useNotificationsStore.subscribe(listener);
-    const stateBefore = useNotificationsStore.getState();
+      empty.removeNotification("notification-1");
+      empty.pauseNotificationAutoHide("notification-2");
+      empty.resumeNotificationAutoHide("notification-2");
+      empty.clearNotifications();
 
-    useNotificationsStore.getState().removeNotification("missing");
-
-    expect(useNotificationsStore.getState()).toBe(stateBefore);
-    expect(listener).not.toHaveBeenCalled();
-    unsubscribe();
-  });
-
-  it("does not publish invalid auto-hide transitions", () => {
-    const listener = vi.fn<() => void>();
-    const unsubscribe = useNotificationsStore.subscribe(listener);
-    const stateBefore = useNotificationsStore.getState();
-
-    useNotificationsStore.getState().pauseNotificationAutoHide("missing");
-    useNotificationsStore.getState().resumeNotificationAutoHide("missing");
-
-    expect(useNotificationsStore.getState()).toBe(stateBefore);
-    expect(listener).not.toHaveBeenCalled();
-    unsubscribe();
-  });
-
-  it("does not publish when clearing an already empty notification store", () => {
-    const listener = vi.fn<() => void>();
-    const unsubscribe = useNotificationsStore.subscribe(listener);
-    const stateBefore = useNotificationsStore.getState();
-
-    useNotificationsStore.getState().clearNotifications();
-
-    expect(useNotificationsStore.getState()).toBe(stateBefore);
-    expect(listener).not.toHaveBeenCalled();
-    unsubscribe();
+      expect(listener).toHaveBeenCalledTimes(1);
+    } finally {
+      unsubscribe();
+    }
   });
 
   it("pauses a countdown that started before its category settings loaded", () => {

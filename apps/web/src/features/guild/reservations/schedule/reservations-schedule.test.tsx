@@ -31,6 +31,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { Toaster } from "@lootlog/ui/components/sonner";
 import { createTopBarSlots } from "@/lib/testing/top-bar-slots";
 import { createSpot } from "../reservation-spot.fixture";
+import { getDayGrid, getSwipeSurface } from "./mobile-day-schedule-fixture";
 import { ReservationsSchedule } from "./reservations-schedule";
 
 await initializeTestTranslations({
@@ -252,19 +253,8 @@ const openSlotSearch = async () => {
 };
 
 const swipe = async (direction: -1 | 1) => {
-  const grid = document.querySelector(
-    '[data-slot="mobile-day-current"] > .relative',
-  );
-
-  const surface = document.querySelector(
-    '[data-slot="mobile-day-swipe-surface"]',
-  );
-
-  if (!(grid instanceof HTMLDivElement) || !(surface instanceof HTMLDivElement))
-    throw new Error("Mobile schedule missing");
-  vi.spyOn(surface, "getBoundingClientRect").mockReturnValue(
-    new DOMRect(0, 0, 390, 800),
-  );
+  const grid = getDayGrid(document);
+  getSwipeSurface(document, 390);
   const frozenNow = Date.now();
   vi.useFakeTimers({
     now: frozenNow,

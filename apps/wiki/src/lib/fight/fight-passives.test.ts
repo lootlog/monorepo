@@ -5,14 +5,13 @@ import type { FightEvent } from "./fight-events";
 import { armorReduced, evadeChance } from "./fight-defence";
 import {
   createState,
-  NO_PASSIVE_EFFECTS,
   type Combatant,
   type PassiveEffects,
 } from "./fight-state";
 import { seededRandom } from "./fight-random";
 import { NO_SKILL } from "./fight-skills";
 import { strike } from "./fight-strike";
-import { fighter, NO_DAMAGE } from "./fight.fixtures";
+import { fighter, NO_DAMAGE, NO_PASSIVE_EFFECTS } from "./fight.fixtures";
 
 const tough = { hp: 10_000_000, physical: { min: 1000, max: 1000 } };
 

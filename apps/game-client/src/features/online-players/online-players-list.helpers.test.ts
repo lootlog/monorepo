@@ -56,93 +56,65 @@ describe("online players list helpers", () => {
     });
   });
 
-  it("sorts account entries by level descending after filtering", () => {
-    const entries = getFilteredAccountEntries(
-      {
-        "discord-1": [
-          createPresence({
-            discordId: "discord-1",
-            name: "Low",
-            lvl: 80,
-            characterId: "80",
-          }),
-        ],
-        "discord-2": [
-          createPresence({
-            discordId: "discord-2",
-            name: "High",
-            lvl: 300,
-            characterId: "300",
-          }),
-          createPresence({
-            discordId: "discord-2",
-            name: "Mid",
-            lvl: 150,
-            characterId: "150",
-          }),
-        ],
-      },
-      undefined,
-      "",
-      DEFAULT_ONLINE_PLAYERS_FILTERS,
-    );
+  it("orders characters and members by their highest visible levels", () => {
+    const players = {
+      alpha: [
+        createPresence({
+          discordId: "alpha",
+          name: "Hidden",
+          lvl: 400,
+          characterId: "1",
+        }),
+        createPresence({
+          discordId: "alpha",
+          name: "Middle",
+          lvl: 200,
+          characterId: "2",
+        }),
+      ],
+      zulu: [
+        createPresence({
+          discordId: "zulu",
+          name: "Low",
+          lvl: 100,
+          characterId: "3",
+        }),
+        createPresence({
+          discordId: "zulu",
+          name: "Top",
+          lvl: 300,
+          characterId: "4",
+        }),
+      ],
+    };
 
-    expect(entries.map((entry) => entry.presence.player?.name)).toEqual([
-      "High",
-      "Mid",
+    const filters = { ...DEFAULT_ONLINE_PLAYERS_FILTERS, maxLvl: 350 };
+
+    const accounts = getFilteredAccountEntries(players, undefined, "", filters);
+    expect(accounts.map(({ presence }) => presence.player?.name)).toEqual([
+      "Top",
+      "Middle",
       "Low",
     ]);
-  });
 
-  it("sorts member rows by top visible character level and sorts presences inside rows", () => {
-    const entries = getFilteredMemberEntries(
+    const members = getFilteredMemberEntries(
+      players,
       {
-        "discord-low": [
-          createPresence({
-            discordId: "discord-low",
-            name: "Low",
-            lvl: 80,
-            characterId: "80",
-          }),
-        ],
-        "discord-high": [
-          createPresence({
-            discordId: "discord-high",
-            name: "Mid",
-            lvl: 150,
-            characterId: "150",
-          }),
-          createPresence({
-            discordId: "discord-high",
-            name: "High",
-            lvl: 300,
-            characterId: "300",
-          }),
-        ],
-      },
-      {
-        "discord-high": {
-          id: 1,
-          userId: "discord-high",
-          name: "High Member",
-        },
-        "discord-low": {
-          id: 2,
-          userId: "discord-low",
-          name: "Low Member",
-        },
+        alpha: { id: 1, userId: "alpha", name: "Alpha" },
+        zulu: { id: 2, userId: "zulu", name: "Zulu" },
       },
       "",
-      DEFAULT_ONLINE_PLAYERS_FILTERS,
+      filters,
     );
 
-    expect(entries.map(([discordId]) => discordId)).toEqual([
-      "discord-high",
-      "discord-low",
-    ]);
-    expect(entries[0]?.[1].map((presence) => presence.player?.name)).toEqual([
-      "High",
-      "Mid",
+    expect(
+      members.map(([id, characters]) => [
+        id,
+        characters.map((p) => p.player?.name),
+      ]),
+    ).toEqual([
+      ["zulu", ["Top", "Low"]],
+      ["alpha", ["Middle"]],
     ]);
   });
 

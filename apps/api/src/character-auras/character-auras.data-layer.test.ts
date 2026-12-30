@@ -1,4 +1,4 @@
-import { fixedRoleHolders } from "#src/platform-roles/role-holders";
+import type { RoleHolders } from "#src/platform-roles/role-holders";
 import { afterEach, describe, expect, it } from "bun:test";
 import { Effect } from "effect";
 import { createDatabaseBoundary } from "../../test/database-fixtures.js";
@@ -69,6 +69,11 @@ afterEach(async () => {
   await Promise.all(boundaries.splice(0).map((boundary) => boundary.dispose()));
 });
 
+const roleHolders = (admins: ReadonlyArray<string>): RoleHolders => ({
+  has: (userId) => admins.includes(userId),
+  ids: () => admins,
+});
+
 const setup = async (
   entitledUserIds: ReadonlyArray<string>,
   { brokerDown = false } = {},
@@ -94,7 +99,7 @@ const setup = async (
     ) =>
       boundary.run(
         Effect.flatMap(
-          makeCharacterAurasData(fixedRoleHolders(entitledUserIds), events),
+          makeCharacterAurasData(roleHolders(entitledUserIds), events),
           (data) => operation(withGrants(boundary, data)),
         ),
       ),
@@ -146,17 +151,13 @@ describe("character auras", () => {
 
   it("follows the admins as they change, without a restart", async () => {
     const { boundary, events } = await setup([]);
-    let admins: ReadonlyArray<string> = ["former"];
-
-    const holders = {
-      has: (userId: string) => admins.includes(userId),
-      ids: () => admins,
-    };
+    const admins = ["former"];
+    const holders = roleHolders(admins);
 
     const listed = await boundary.run(
       Effect.flatMap(makeCharacterAurasData(holders, events), (data) =>
         Effect.gen(function* () {
-          admins = ["admin"];
+          admins[0] = "admin";
           yield* data.updateOwnAura("admin", character("101"), "sovereign");
 
           return yield* data.getAuras;
@@ -189,7 +190,7 @@ describe("character auras", () => {
 
     const revoked = await admin.boundary.run(
       Effect.flatMap(
-        makeCharacterAurasData(fixedRoleHolders([]), admin.events),
+        makeCharacterAurasData(roleHolders([]), admin.events),
         (data) => data.getAuras,
       ),
     );
@@ -223,7 +224,7 @@ describe("character auras", () => {
 
     const dropped = await admin.boundary.run(
       Effect.flatMap(
-        makeCharacterAurasData(fixedRoleHolders([]), admin.events),
+        makeCharacterAurasData(roleHolders([]), admin.events),
         (data) => data.getAuras,
       ),
     );
@@ -519,7 +520,7 @@ describe("character auras", () => {
     const lists = () =>
       boundary.run(
         Effect.flatMap(
-          makeCharacterAurasData(fixedRoleHolders(["admin"]), events, {
+          makeCharacterAurasData(roleHolders(["admin"]), events, {
             list: (load) =>
               list
                 ? Effect.succeed(list)
