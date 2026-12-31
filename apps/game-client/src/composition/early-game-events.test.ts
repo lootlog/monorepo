@@ -136,6 +136,13 @@ function startClient(
   };
 }
 
+async function expectFightSubmissions(calls: Request[]) {
+  await waitFor(() => expect(calls).toHaveLength(2));
+  expect(
+    calls.map((r) => new URL(r.url).pathname.split("/").at(-1)).sort(),
+  ).toEqual(["kills", "loots"]);
+}
+
 it.each([
   "extension",
   "userscript",
@@ -165,10 +172,7 @@ it.each([
     }
 
     await act(async () => session.resolve(Response.json(MEMBER_SESSION)));
-    await waitFor(() => expect(calls).toHaveLength(2));
-    expect(
-      calls.map((r) => new URL(r.url).pathname.split("/").at(-1)).sort(),
-    ).toEqual(["kills", "loots"]);
+    await expectFightSubmissions(calls);
     expect(original).toHaveBeenCalledTimes(
       installation === "userscript" ? 2 : 3,
     );
@@ -281,6 +285,20 @@ it("hands buffered packets to the userscript if the extension never starts", ({
     earlyPackets: 1,
   });
   expect(native).toHaveBeenCalledTimes(2);
+});
+
+it("keeps the first fight through a failed extension session check until a retry succeeds", async () => {
+  const { calls, session, checking, finish, login } = startClient("extension");
+
+  await act(async () => checking.promise);
+  await act(async () =>
+    session.resolve(Response.json({ message: "Unavailable" }, { status: 503 })),
+  );
+  await screen.findByText(/Nie udało się sprawdzić sesji Lootloga/u);
+  finish();
+  expect(calls).toHaveLength(0);
+  act(login);
+  await expectFightSubmissions(calls);
 });
 
 it("discards a pending fight when the extension finds no signed-in user", async () => {

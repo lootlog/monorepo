@@ -28,12 +28,11 @@ export const useActiveUserId = ({
 
   // oxlint-disable-next-line lootlog/no-unreasoned-state-sync, react-doctor/no-derived-state-effect -- disposes the previous user's socket, sound playback, caches and runtime state before switching users
   useEffect(() => {
-    if (discardStartup && activeUserId === undefined) stopRuntimeCapture();
-
     if (!isSettled || activeUserId === userId) return;
 
+    if (discardStartup || activeUserId !== undefined) stopRuntimeCapture();
+
     if (activeUserId !== undefined) {
-      stopRuntimeCapture();
       disposeSocket();
       disposeSoundPlayback();
       queryClient.clear();

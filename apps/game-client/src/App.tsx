@@ -66,7 +66,7 @@ function App() {
   const activeUserId = useActiveUserId({
     userId,
     isSettled: !session.isPending && !session.isRefetching && !sessionFailed,
-    discardStartup: extension && !session.isPending && userId === null,
+    discardStartup: extension && userId === null,
   });
 
   const { showGame, connectGame, showLogin } = resolveAppView({
