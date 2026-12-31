@@ -1,12 +1,10 @@
+import { createTestGuild } from "@/test/guild-fixtures";
 import {
   getGetCurrentUserAccessibleGuildsQueryKey,
   type SearchTimersNpcResponseDto,
 } from "@lootlog/client/main";
 import { setTestRuntimeGame } from "@/test/test-runtime-window";
-import {
-  createTimerGuildFixture,
-  createTimerResponseFixture,
-} from "@/test/timer-fixtures";
+import { createTimerResponseFixture } from "@/test/timer-fixtures";
 import { createTimerHttpFixture } from "@/test/timer-http-fixtures";
 
 export const createAddTimerFixture = ({
@@ -25,7 +23,7 @@ export const createAddTimerFixture = ({
   setTestRuntimeGame();
   fixture.queryClient.setQueryData(
     getGetCurrentUserAccessibleGuildsQueryKey(),
-    [createTimerGuildFixture()],
+    [createTestGuild()],
   );
 
   return {

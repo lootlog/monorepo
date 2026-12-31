@@ -1,3 +1,4 @@
+import { getReadyRoomsQueryKey } from "@/features/party-finder/ready-room-cache";
 import { readReadyRoomCache } from "@/features/party-finder/hooks/use-ready-rooms";
 import { seedRuntimeOthers } from "@/test/runtime-other-fixtures";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -9,7 +10,6 @@ import { useNpcDetectorStore } from "@/store/npc-detector.store";
 import { useOthersStore } from "@/store/others.store";
 import { useNpcsStore } from "@/store/npcs.store";
 import { queryClient } from "@/lib/query-client";
-import { queryKeys } from "@/lib/query-keys";
 import { resetTransientRuntimeState } from "./runtime-state";
 
 const fixedNow = new Date("2026-12-01T12:00:00.000Z");
@@ -97,8 +97,9 @@ describe("resetTransientRuntimeState", () => {
         },
       ],
     });
-    queryClient.setQueryData(queryKeys.readyRooms(), {
+    queryClient.setQueryData(getReadyRoomsQueryKey(), {
       projections: {},
+      listAppliedAt: null,
       roomVersions: {
         room: {
           observedAtMs: fixedNow.getTime(),

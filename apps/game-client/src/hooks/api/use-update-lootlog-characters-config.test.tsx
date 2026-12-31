@@ -1,3 +1,4 @@
+import { createCharacterConfig } from "@/test/lootlog-config-fixtures";
 import { createQueryClientWrapper } from "@/test/query-client-wrapper";
 import { act, renderHook, waitFor } from "@testing-library/react";
 import { expect, it, onTestFinished } from "vitest";
@@ -11,12 +12,7 @@ import { getFreshCharacterCatchingGuildIds } from "./use-lootlog-characters-conf
 import { useUpdateLootlogCharactersConfig } from "./use-update-lootlog-characters-config";
 
 it("waits for canonical identity before submitting character config", async () => {
-  const savedEntry = {
-    userId: "user-1",
-    accountId: "202",
-    characterId: "101",
-    catchingGuildIds: ["12"],
-  };
+  const savedEntry = createCharacterConfig("101", ["12"]);
 
   const fixture = createTimerHttpFixture(() => Response.json(savedEntry));
   onTestFinished(fixture.cleanup);
@@ -59,12 +55,8 @@ it("waits for canonical identity before submitting character config", async () =
 it.each([false, true])(
   "restores the original catching scope and keeps it unconfirmed after a failed removal (other character saved: %s)",
   async (otherSaved) => {
-    const secondCharacter = {
-      userId: "user-1",
-      accountId: "202",
-      characterId: "102",
-      catchingGuildIds: ["13"],
-    };
+    const firstCharacter = createCharacterConfig("101", ["12"]);
+    const secondCharacter = createCharacterConfig("102", ["13"]);
 
     const fixture = createTimerHttpFixture(async (request) => {
       const body = await request.clone().json();
@@ -81,7 +73,7 @@ it.each([false, true])(
       accountId: "202",
     });
 
-    queryClient.setQueryData(queryKey, { "101": { catchingGuildIds: ["12"] } });
+    queryClient.setQueryData(queryKey, { "101": firstCharacter });
     onTestFinished(() => queryClient.clear());
 
     const { result } = renderHook(() => useUpdateLootlogCharactersConfig(), {
@@ -100,7 +92,7 @@ it.each([false, true])(
     await waitFor(() => expect(queryClient.isMutating()).toBe(0));
     expect(getFreshCharacterCatchingGuildIds("202", "101")).toBeUndefined();
     expect(queryClient.getQueryData(queryKey)).toEqual({
-      "101": { catchingGuildIds: ["12"] },
+      "101": firstCharacter,
       ...(otherSaved && { "102": secondCharacter }),
     });
     expect(queryClient.getQueryState(queryKey)?.isInvalidated).toBe(true);

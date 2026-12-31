@@ -1,3 +1,4 @@
+import { createTestGuild } from "@/test/guild-fixtures";
 import {
   act,
   fireEvent,
@@ -11,10 +12,7 @@ import { useGameStore } from "@/store/game.store";
 import { useSettingsStore } from "@/store/settings.store";
 import { deliverQueryNotifications } from "@/test/query-notifications";
 
-import {
-  createGuildPreferencesTest,
-  createTestGuild,
-} from "@/test/guild-preferences-test";
+import { createGuildPreferencesTest } from "@/test/guild-preferences-test";
 
 let harness: ReturnType<typeof createGuildPreferencesTest>;
 

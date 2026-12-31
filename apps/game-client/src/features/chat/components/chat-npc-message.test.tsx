@@ -1,3 +1,4 @@
+import type { SettingsDocuments } from "@/lib/settings-persistence/settings-documents";
 import type { ReactElement } from "react";
 import { getCurrentSettingsDocumentsQueryKey } from "@/lib/settings-persistence/settings-patch-client";
 import { createChatTestWrapper } from "../chat-test-wrapper";
@@ -15,7 +16,6 @@ import { MessageType } from "@/api/chat.api";
 import type {
   ChatMessageResponseDto as ChatMessageType,
   MemberSummaryResponseDto as GuildMember,
-  SettingsDocumentsResponseDto,
 } from "@lootlog/client/main";
 
 import { ChatNpcMessage } from "./chat-npc-message";
@@ -88,7 +88,7 @@ describe("ChatNpcMessage", () => {
     const user = userEvent.setup();
     const harness = createGuildPreferencesTest();
 
-    const settingsDocuments: SettingsDocumentsResponseDto = {
+    const settingsDocuments: SettingsDocuments = {
       domains: {
         chat: {
           effective: { hiddenNpcTypes: [] },

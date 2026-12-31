@@ -1,3 +1,4 @@
+import { createGuild } from "@/lib/testing/guild";
 import { Capability } from "@lootlog/schema/permissions";
 import { authFetch } from "./startup-navigation.fetch.fixtures";
 import type { RouterContext } from "@/App";
@@ -5,10 +6,7 @@ import { createTestSession } from "@/lib/testing/session";
 import { handleWebApiError } from "@/lib/configure-api-clients";
 import { loadOrganizationRoute } from "@/lib/router/organization-loader";
 import { useAuthRecoveryStore } from "@/store/auth-recovery.store";
-import type {
-  GuildResponseDto,
-  NullableMemberResponseDto,
-} from "@lootlog/client/main";
+import type { NullableMemberResponseDto } from "@lootlog/client/main";
 import { configureApiClients } from "@lootlog/client/transport";
 import { onlineManager, QueryClient } from "@tanstack/react-query";
 import {
@@ -35,18 +33,8 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-export const guildFor = (id: string): GuildResponseDto => ({
-  id,
-  name: `Organization ${id}`,
-  ownerId: "owner",
-  publicStatsCardEnabled: false,
-  reservationMaxDurationMinutes: 120,
-  reservationMinDurationMinutes: 5,
-  reservationTimeGranularityMinutes: 5,
-  reservationMaxAdvanceDays: 7,
-  reservationActiveLimitPerSpot: 1,
-  lootDrawExcludedNpcTypes: ["HERO", "EVENT_HERO", "TITAN"],
-});
+export const guildFor = (id: string) =>
+  createGuild({ id, name: `Organization ${id}` });
 
 export const memberFor = (
   guildId: string,

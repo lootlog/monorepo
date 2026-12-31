@@ -1111,9 +1111,10 @@ export const healthCheck = async ( options?: Parameters<typeof battlelogFetch>[1
 
 
 export const getHealthCheckQueryKey = () => {
-    return [
+    const queryKey = [
     `/healthz`
     ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof healthCheck>>, ErrorType<RequestValidationError | HttpErrorResponse>>;
     }
 
 
@@ -1132,7 +1133,7 @@ const {query: queryOptions, request: requestOptions} = options ?? {};
 
 
 
-   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof healthCheck>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof healthCheck>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof healthCheck>>, TError> }
 }
 
 export type HealthCheckQueryResult = NonNullable<Awaited<ReturnType<typeof healthCheck>>>
@@ -1149,7 +1150,7 @@ export function useHealthCheck<TData = Awaited<ReturnType<typeof healthCheck>>, 
         > , 'initialData'
       >, request?: SecondParameter<typeof battlelogFetch>}
  , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof healthCheck>>, TError> }
 /** @summary Health check */
 export function useHealthCheck<TData = Awaited<ReturnType<typeof healthCheck>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof healthCheck>>, TError, TData>> & Pick<
@@ -1160,21 +1161,21 @@ export function useHealthCheck<TData = Awaited<ReturnType<typeof healthCheck>>, 
         > , 'initialData'
       >, request?: SecondParameter<typeof battlelogFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof healthCheck>>, TError> }
 /** @summary Health check */
 export function useHealthCheck<TData = Awaited<ReturnType<typeof healthCheck>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof healthCheck>>, TError, TData>>, request?: SecondParameter<typeof battlelogFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof healthCheck>>, TError> }
 /** @summary Health check */
 export function useHealthCheck<TData = Awaited<ReturnType<typeof healthCheck>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof healthCheck>>, TError, TData>>, request?: SecondParameter<typeof battlelogFetch>}
  , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof healthCheck>>, TError> } {
 
   const queryOptions = getHealthCheckQueryOptions(options)
 
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof healthCheck>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -1337,9 +1338,10 @@ export const getDashboardBattles = async (params?: GetDashboardBattlesParams, op
 
 
 export const getGetDashboardBattlesQueryKey = (params?: GetDashboardBattlesParams,) => {
-    return [
+    const queryKey = [
     `/battles/@me`, ...(params ? [params] : [])
     ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof getDashboardBattles>>, ErrorType<HttpErrorResponse | RequestValidationError>>;
     }
 
 
@@ -1358,7 +1360,7 @@ const {query: queryOptions, request: requestOptions} = options ?? {};
 
 
 
-   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getDashboardBattles>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getDashboardBattles>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getDashboardBattles>>, TError> }
 }
 
 export type GetDashboardBattlesQueryResult = NonNullable<Awaited<ReturnType<typeof getDashboardBattles>>>
@@ -1375,7 +1377,7 @@ export function useGetDashboardBattles<TData = Awaited<ReturnType<typeof getDash
         > , 'initialData'
       >, request?: SecondParameter<typeof battlelogFetch>}
  , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getDashboardBattles>>, TError> }
 /** @summary Get authenticated user battles */
 export function useGetDashboardBattles<TData = Awaited<ReturnType<typeof getDashboardBattles>>, TError = ErrorType<HttpErrorResponse | RequestValidationError>>(
  params?: GetDashboardBattlesParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getDashboardBattles>>, TError, TData>> & Pick<
@@ -1386,21 +1388,21 @@ export function useGetDashboardBattles<TData = Awaited<ReturnType<typeof getDash
         > , 'initialData'
       >, request?: SecondParameter<typeof battlelogFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getDashboardBattles>>, TError> }
 /** @summary Get authenticated user battles */
 export function useGetDashboardBattles<TData = Awaited<ReturnType<typeof getDashboardBattles>>, TError = ErrorType<HttpErrorResponse | RequestValidationError>>(
  params?: GetDashboardBattlesParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getDashboardBattles>>, TError, TData>>, request?: SecondParameter<typeof battlelogFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getDashboardBattles>>, TError> }
 /** @summary Get authenticated user battles */
 export function useGetDashboardBattles<TData = Awaited<ReturnType<typeof getDashboardBattles>>, TError = ErrorType<HttpErrorResponse | RequestValidationError>>(
  params?: GetDashboardBattlesParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getDashboardBattles>>, TError, TData>>, request?: SecondParameter<typeof battlelogFetch>}
  , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getDashboardBattles>>, TError> } {
 
   const queryOptions = getGetDashboardBattlesQueryOptions(params,options)
 
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getDashboardBattles>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -1475,9 +1477,10 @@ export const getUserCharacters = async ( options?: Parameters<typeof battlelogFe
 
 
 export const getGetUserCharactersQueryKey = () => {
-    return [
+    const queryKey = [
     `/battles/@me/characters`
     ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof getUserCharacters>>, ErrorType<RequestValidationError | HttpErrorResponse>>;
     }
 
 
@@ -1496,7 +1499,7 @@ const {query: queryOptions, request: requestOptions} = options ?? {};
 
 
 
-   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getUserCharacters>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getUserCharacters>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getUserCharacters>>, TError> }
 }
 
 export type GetUserCharactersQueryResult = NonNullable<Awaited<ReturnType<typeof getUserCharacters>>>
@@ -1513,7 +1516,7 @@ export function useGetUserCharacters<TData = Awaited<ReturnType<typeof getUserCh
         > , 'initialData'
       >, request?: SecondParameter<typeof battlelogFetch>}
  , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getUserCharacters>>, TError> }
 /** @summary Get authenticated user battle characters */
 export function useGetUserCharacters<TData = Awaited<ReturnType<typeof getUserCharacters>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getUserCharacters>>, TError, TData>> & Pick<
@@ -1524,21 +1527,21 @@ export function useGetUserCharacters<TData = Awaited<ReturnType<typeof getUserCh
         > , 'initialData'
       >, request?: SecondParameter<typeof battlelogFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getUserCharacters>>, TError> }
 /** @summary Get authenticated user battle characters */
 export function useGetUserCharacters<TData = Awaited<ReturnType<typeof getUserCharacters>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getUserCharacters>>, TError, TData>>, request?: SecondParameter<typeof battlelogFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getUserCharacters>>, TError> }
 /** @summary Get authenticated user battle characters */
 export function useGetUserCharacters<TData = Awaited<ReturnType<typeof getUserCharacters>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getUserCharacters>>, TError, TData>>, request?: SecondParameter<typeof battlelogFetch>}
  , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getUserCharacters>>, TError> } {
 
   const queryOptions = getGetUserCharactersQueryOptions(options)
 
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getUserCharacters>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -1620,9 +1623,10 @@ export const getAbyssSeasons = async (params: GetAbyssSeasonsParams, options?: P
 
 
 export const getGetAbyssSeasonsQueryKey = (params?: GetAbyssSeasonsParams,) => {
-    return [
+    const queryKey = [
     `/battles/@me/abyss/seasons`, ...(params ? [params] : [])
     ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof getAbyssSeasons>>, ErrorType<RequestValidationError | HttpErrorResponse>>;
     }
 
 
@@ -1641,7 +1645,7 @@ const {query: queryOptions, request: requestOptions} = options ?? {};
 
 
 
-   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getAbyssSeasons>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getAbyssSeasons>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getAbyssSeasons>>, TError> }
 }
 
 export type GetAbyssSeasonsQueryResult = NonNullable<Awaited<ReturnType<typeof getAbyssSeasons>>>
@@ -1658,7 +1662,7 @@ export function useGetAbyssSeasons<TData = Awaited<ReturnType<typeof getAbyssSea
         > , 'initialData'
       >, request?: SecondParameter<typeof battlelogFetch>}
  , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getAbyssSeasons>>, TError> }
 /** @summary Get authenticated user Abyss seasons */
 export function useGetAbyssSeasons<TData = Awaited<ReturnType<typeof getAbyssSeasons>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
  params: GetAbyssSeasonsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getAbyssSeasons>>, TError, TData>> & Pick<
@@ -1669,21 +1673,21 @@ export function useGetAbyssSeasons<TData = Awaited<ReturnType<typeof getAbyssSea
         > , 'initialData'
       >, request?: SecondParameter<typeof battlelogFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getAbyssSeasons>>, TError> }
 /** @summary Get authenticated user Abyss seasons */
 export function useGetAbyssSeasons<TData = Awaited<ReturnType<typeof getAbyssSeasons>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
  params: GetAbyssSeasonsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getAbyssSeasons>>, TError, TData>>, request?: SecondParameter<typeof battlelogFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getAbyssSeasons>>, TError> }
 /** @summary Get authenticated user Abyss seasons */
 export function useGetAbyssSeasons<TData = Awaited<ReturnType<typeof getAbyssSeasons>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
  params: GetAbyssSeasonsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getAbyssSeasons>>, TError, TData>>, request?: SecondParameter<typeof battlelogFetch>}
  , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getAbyssSeasons>>, TError> } {
 
   const queryOptions = getGetAbyssSeasonsQueryOptions(params,options)
 
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getAbyssSeasons>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -1765,9 +1769,10 @@ export const getCombatProfile = async (params?: GetCombatProfileParams, options?
 
 
 export const getGetCombatProfileQueryKey = (params?: GetCombatProfileParams,) => {
-    return [
+    const queryKey = [
     `/battles/@me/statistics/combat-profile`, ...(params ? [params] : [])
     ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof getCombatProfile>>, ErrorType<RequestValidationError | HttpErrorResponse>>;
     }
 
 
@@ -1786,7 +1791,7 @@ const {query: queryOptions, request: requestOptions} = options ?? {};
 
 
 
-   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getCombatProfile>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getCombatProfile>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getCombatProfile>>, TError> }
 }
 
 export type GetCombatProfileQueryResult = NonNullable<Awaited<ReturnType<typeof getCombatProfile>>>
@@ -1803,7 +1808,7 @@ export function useGetCombatProfile<TData = Awaited<ReturnType<typeof getCombatP
         > , 'initialData'
       >, request?: SecondParameter<typeof battlelogFetch>}
  , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getCombatProfile>>, TError> }
 /** @summary Get the combat profile summary */
 export function useGetCombatProfile<TData = Awaited<ReturnType<typeof getCombatProfile>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
  params?: GetCombatProfileParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getCombatProfile>>, TError, TData>> & Pick<
@@ -1814,21 +1819,21 @@ export function useGetCombatProfile<TData = Awaited<ReturnType<typeof getCombatP
         > , 'initialData'
       >, request?: SecondParameter<typeof battlelogFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getCombatProfile>>, TError> }
 /** @summary Get the combat profile summary */
 export function useGetCombatProfile<TData = Awaited<ReturnType<typeof getCombatProfile>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
  params?: GetCombatProfileParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getCombatProfile>>, TError, TData>>, request?: SecondParameter<typeof battlelogFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getCombatProfile>>, TError> }
 /** @summary Get the combat profile summary */
 export function useGetCombatProfile<TData = Awaited<ReturnType<typeof getCombatProfile>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
  params?: GetCombatProfileParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getCombatProfile>>, TError, TData>>, request?: SecondParameter<typeof battlelogFetch>}
  , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getCombatProfile>>, TError> } {
 
   const queryOptions = getGetCombatProfileQueryOptions(params,options)
 
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getCombatProfile>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -1910,9 +1915,10 @@ export const getProfessionWinRate = async (params?: GetProfessionWinRateParams, 
 
 
 export const getGetProfessionWinRateQueryKey = (params?: GetProfessionWinRateParams,) => {
-    return [
+    const queryKey = [
     `/battles/@me/statistics/profession-win-rate`, ...(params ? [params] : [])
     ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof getProfessionWinRate>>, ErrorType<RequestValidationError | HttpErrorResponse>>;
     }
 
 
@@ -1931,7 +1937,7 @@ const {query: queryOptions, request: requestOptions} = options ?? {};
 
 
 
-   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getProfessionWinRate>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getProfessionWinRate>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getProfessionWinRate>>, TError> }
 }
 
 export type GetProfessionWinRateQueryResult = NonNullable<Awaited<ReturnType<typeof getProfessionWinRate>>>
@@ -1948,7 +1954,7 @@ export function useGetProfessionWinRate<TData = Awaited<ReturnType<typeof getPro
         > , 'initialData'
       >, request?: SecondParameter<typeof battlelogFetch>}
  , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getProfessionWinRate>>, TError> }
 /** @summary Get profession win rate statistics */
 export function useGetProfessionWinRate<TData = Awaited<ReturnType<typeof getProfessionWinRate>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
  params?: GetProfessionWinRateParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getProfessionWinRate>>, TError, TData>> & Pick<
@@ -1959,21 +1965,21 @@ export function useGetProfessionWinRate<TData = Awaited<ReturnType<typeof getPro
         > , 'initialData'
       >, request?: SecondParameter<typeof battlelogFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getProfessionWinRate>>, TError> }
 /** @summary Get profession win rate statistics */
 export function useGetProfessionWinRate<TData = Awaited<ReturnType<typeof getProfessionWinRate>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
  params?: GetProfessionWinRateParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getProfessionWinRate>>, TError, TData>>, request?: SecondParameter<typeof battlelogFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getProfessionWinRate>>, TError> }
 /** @summary Get profession win rate statistics */
 export function useGetProfessionWinRate<TData = Awaited<ReturnType<typeof getProfessionWinRate>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
  params?: GetProfessionWinRateParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getProfessionWinRate>>, TError, TData>>, request?: SecondParameter<typeof battlelogFetch>}
  , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getProfessionWinRate>>, TError> } {
 
   const queryOptions = getGetProfessionWinRateQueryOptions(params,options)
 
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getProfessionWinRate>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -2055,9 +2061,10 @@ export const getHeadToHead = async (params?: GetHeadToHeadParams, options?: Para
 
 
 export const getGetHeadToHeadQueryKey = (params?: GetHeadToHeadParams,) => {
-    return [
+    const queryKey = [
     `/battles/@me/statistics/head-to-head`, ...(params ? [params] : [])
     ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof getHeadToHead>>, ErrorType<RequestValidationError | HttpErrorResponse>>;
     }
 
 
@@ -2076,7 +2083,7 @@ const {query: queryOptions, request: requestOptions} = options ?? {};
 
 
 
-   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getHeadToHead>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getHeadToHead>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getHeadToHead>>, TError> }
 }
 
 export type GetHeadToHeadQueryResult = NonNullable<Awaited<ReturnType<typeof getHeadToHead>>>
@@ -2093,7 +2100,7 @@ export function useGetHeadToHead<TData = Awaited<ReturnType<typeof getHeadToHead
         > , 'initialData'
       >, request?: SecondParameter<typeof battlelogFetch>}
  , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getHeadToHead>>, TError> }
 /** @summary Get head-to-head statistics */
 export function useGetHeadToHead<TData = Awaited<ReturnType<typeof getHeadToHead>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
  params?: GetHeadToHeadParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getHeadToHead>>, TError, TData>> & Pick<
@@ -2104,21 +2111,21 @@ export function useGetHeadToHead<TData = Awaited<ReturnType<typeof getHeadToHead
         > , 'initialData'
       >, request?: SecondParameter<typeof battlelogFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getHeadToHead>>, TError> }
 /** @summary Get head-to-head statistics */
 export function useGetHeadToHead<TData = Awaited<ReturnType<typeof getHeadToHead>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
  params?: GetHeadToHeadParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getHeadToHead>>, TError, TData>>, request?: SecondParameter<typeof battlelogFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getHeadToHead>>, TError> }
 /** @summary Get head-to-head statistics */
 export function useGetHeadToHead<TData = Awaited<ReturnType<typeof getHeadToHead>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
  params?: GetHeadToHeadParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getHeadToHead>>, TError, TData>>, request?: SecondParameter<typeof battlelogFetch>}
  , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getHeadToHead>>, TError> } {
 
   const queryOptions = getGetHeadToHeadQueryOptions(params,options)
 
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getHeadToHead>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -2200,9 +2207,10 @@ export const getBattleRecords = async (params?: GetBattleRecordsParams, options?
 
 
 export const getGetBattleRecordsQueryKey = (params?: GetBattleRecordsParams,) => {
-    return [
+    const queryKey = [
     `/battles/@me/statistics/records`, ...(params ? [params] : [])
     ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof getBattleRecords>>, ErrorType<RequestValidationError | HttpErrorResponse>>;
     }
 
 
@@ -2221,7 +2229,7 @@ const {query: queryOptions, request: requestOptions} = options ?? {};
 
 
 
-   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getBattleRecords>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getBattleRecords>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getBattleRecords>>, TError> }
 }
 
 export type GetBattleRecordsQueryResult = NonNullable<Awaited<ReturnType<typeof getBattleRecords>>>
@@ -2238,7 +2246,7 @@ export function useGetBattleRecords<TData = Awaited<ReturnType<typeof getBattleR
         > , 'initialData'
       >, request?: SecondParameter<typeof battlelogFetch>}
  , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getBattleRecords>>, TError> }
 /** @summary Get battle streaks and duration records */
 export function useGetBattleRecords<TData = Awaited<ReturnType<typeof getBattleRecords>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
  params?: GetBattleRecordsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getBattleRecords>>, TError, TData>> & Pick<
@@ -2249,21 +2257,21 @@ export function useGetBattleRecords<TData = Awaited<ReturnType<typeof getBattleR
         > , 'initialData'
       >, request?: SecondParameter<typeof battlelogFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getBattleRecords>>, TError> }
 /** @summary Get battle streaks and duration records */
 export function useGetBattleRecords<TData = Awaited<ReturnType<typeof getBattleRecords>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
  params?: GetBattleRecordsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getBattleRecords>>, TError, TData>>, request?: SecondParameter<typeof battlelogFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getBattleRecords>>, TError> }
 /** @summary Get battle streaks and duration records */
 export function useGetBattleRecords<TData = Awaited<ReturnType<typeof getBattleRecords>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
  params?: GetBattleRecordsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getBattleRecords>>, TError, TData>>, request?: SecondParameter<typeof battlelogFetch>}
  , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getBattleRecords>>, TError> } {
 
   const queryOptions = getGetBattleRecordsQueryOptions(params,options)
 
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getBattleRecords>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -2345,9 +2353,10 @@ export const getPhGrowth = async (params?: GetPhGrowthParams, options?: Paramete
 
 
 export const getGetPhGrowthQueryKey = (params?: GetPhGrowthParams,) => {
-    return [
+    const queryKey = [
     `/battles/@me/statistics/ph-growth`, ...(params ? [params] : [])
     ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof getPhGrowth>>, ErrorType<RequestValidationError | HttpErrorResponse>>;
     }
 
 
@@ -2366,7 +2375,7 @@ const {query: queryOptions, request: requestOptions} = options ?? {};
 
 
 
-   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getPhGrowth>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getPhGrowth>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getPhGrowth>>, TError> }
 }
 
 export type GetPhGrowthQueryResult = NonNullable<Awaited<ReturnType<typeof getPhGrowth>>>
@@ -2383,7 +2392,7 @@ export function useGetPhGrowth<TData = Awaited<ReturnType<typeof getPhGrowth>>, 
         > , 'initialData'
       >, request?: SecondParameter<typeof battlelogFetch>}
  , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getPhGrowth>>, TError> }
 /** @summary Get PH gains in battle order by calendar day in Europe/Warsaw */
 export function useGetPhGrowth<TData = Awaited<ReturnType<typeof getPhGrowth>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
  params?: GetPhGrowthParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getPhGrowth>>, TError, TData>> & Pick<
@@ -2394,21 +2403,21 @@ export function useGetPhGrowth<TData = Awaited<ReturnType<typeof getPhGrowth>>, 
         > , 'initialData'
       >, request?: SecondParameter<typeof battlelogFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getPhGrowth>>, TError> }
 /** @summary Get PH gains in battle order by calendar day in Europe/Warsaw */
 export function useGetPhGrowth<TData = Awaited<ReturnType<typeof getPhGrowth>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
  params?: GetPhGrowthParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getPhGrowth>>, TError, TData>>, request?: SecondParameter<typeof battlelogFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getPhGrowth>>, TError> }
 /** @summary Get PH gains in battle order by calendar day in Europe/Warsaw */
 export function useGetPhGrowth<TData = Awaited<ReturnType<typeof getPhGrowth>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
  params?: GetPhGrowthParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getPhGrowth>>, TError, TData>>, request?: SecondParameter<typeof battlelogFetch>}
  , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getPhGrowth>>, TError> } {
 
   const queryOptions = getGetPhGrowthQueryOptions(params,options)
 
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getPhGrowth>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -2490,9 +2499,10 @@ export const getRatingGrowth = async (params?: GetRatingGrowthParams, options?: 
 
 
 export const getGetRatingGrowthQueryKey = (params?: GetRatingGrowthParams,) => {
-    return [
+    const queryKey = [
     `/battles/@me/statistics/rating-growth`, ...(params ? [params] : [])
     ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof getRatingGrowth>>, ErrorType<RequestValidationError | HttpErrorResponse>>;
     }
 
 
@@ -2511,7 +2521,7 @@ const {query: queryOptions, request: requestOptions} = options ?? {};
 
 
 
-   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getRatingGrowth>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getRatingGrowth>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getRatingGrowth>>, TError> }
 }
 
 export type GetRatingGrowthQueryResult = NonNullable<Awaited<ReturnType<typeof getRatingGrowth>>>
@@ -2528,7 +2538,7 @@ export function useGetRatingGrowth<TData = Awaited<ReturnType<typeof getRatingGr
         > , 'initialData'
       >, request?: SecondParameter<typeof battlelogFetch>}
  , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getRatingGrowth>>, TError> }
 /** @summary Get ratings and matching deltas in battle order by calendar day in Europe/Warsaw */
 export function useGetRatingGrowth<TData = Awaited<ReturnType<typeof getRatingGrowth>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
  params?: GetRatingGrowthParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getRatingGrowth>>, TError, TData>> & Pick<
@@ -2539,21 +2549,21 @@ export function useGetRatingGrowth<TData = Awaited<ReturnType<typeof getRatingGr
         > , 'initialData'
       >, request?: SecondParameter<typeof battlelogFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getRatingGrowth>>, TError> }
 /** @summary Get ratings and matching deltas in battle order by calendar day in Europe/Warsaw */
 export function useGetRatingGrowth<TData = Awaited<ReturnType<typeof getRatingGrowth>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
  params?: GetRatingGrowthParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getRatingGrowth>>, TError, TData>>, request?: SecondParameter<typeof battlelogFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getRatingGrowth>>, TError> }
 /** @summary Get ratings and matching deltas in battle order by calendar day in Europe/Warsaw */
 export function useGetRatingGrowth<TData = Awaited<ReturnType<typeof getRatingGrowth>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
  params?: GetRatingGrowthParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getRatingGrowth>>, TError, TData>>, request?: SecondParameter<typeof battlelogFetch>}
  , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getRatingGrowth>>, TError> } {
 
   const queryOptions = getGetRatingGrowthQueryOptions(params,options)
 
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getRatingGrowth>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -2635,9 +2645,10 @@ export const getPlayerVsPlayerBattles = async (params: GetPlayerVsPlayerBattlesP
 
 
 export const getGetPlayerVsPlayerBattlesQueryKey = (params?: GetPlayerVsPlayerBattlesParams,) => {
-    return [
+    const queryKey = [
     `/battles/@me/statistics/player-vs-player`, ...(params ? [params] : [])
     ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof getPlayerVsPlayerBattles>>, ErrorType<RequestValidationError | HttpErrorResponse>>;
     }
 
 
@@ -2656,7 +2667,7 @@ const {query: queryOptions, request: requestOptions} = options ?? {};
 
 
 
-   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getPlayerVsPlayerBattles>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getPlayerVsPlayerBattles>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getPlayerVsPlayerBattles>>, TError> }
 }
 
 export type GetPlayerVsPlayerBattlesQueryResult = NonNullable<Awaited<ReturnType<typeof getPlayerVsPlayerBattles>>>
@@ -2673,7 +2684,7 @@ export function useGetPlayerVsPlayerBattles<TData = Awaited<ReturnType<typeof ge
         > , 'initialData'
       >, request?: SecondParameter<typeof battlelogFetch>}
  , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getPlayerVsPlayerBattles>>, TError> }
 /** @summary Get player-vs-player battles */
 export function useGetPlayerVsPlayerBattles<TData = Awaited<ReturnType<typeof getPlayerVsPlayerBattles>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
  params: GetPlayerVsPlayerBattlesParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getPlayerVsPlayerBattles>>, TError, TData>> & Pick<
@@ -2684,21 +2695,21 @@ export function useGetPlayerVsPlayerBattles<TData = Awaited<ReturnType<typeof ge
         > , 'initialData'
       >, request?: SecondParameter<typeof battlelogFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getPlayerVsPlayerBattles>>, TError> }
 /** @summary Get player-vs-player battles */
 export function useGetPlayerVsPlayerBattles<TData = Awaited<ReturnType<typeof getPlayerVsPlayerBattles>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
  params: GetPlayerVsPlayerBattlesParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getPlayerVsPlayerBattles>>, TError, TData>>, request?: SecondParameter<typeof battlelogFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getPlayerVsPlayerBattles>>, TError> }
 /** @summary Get player-vs-player battles */
 export function useGetPlayerVsPlayerBattles<TData = Awaited<ReturnType<typeof getPlayerVsPlayerBattles>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
  params: GetPlayerVsPlayerBattlesParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getPlayerVsPlayerBattles>>, TError, TData>>, request?: SecondParameter<typeof battlelogFetch>}
  , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getPlayerVsPlayerBattles>>, TError> } {
 
   const queryOptions = getGetPlayerVsPlayerBattlesQueryOptions(params,options)
 
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getPlayerVsPlayerBattles>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -2780,9 +2791,10 @@ export const searchWarriors = async (params: SearchWarriorsParams, options?: Par
 
 
 export const getSearchWarriorsQueryKey = (params?: SearchWarriorsParams,) => {
-    return [
+    const queryKey = [
     `/battles/@me/warriors/search`, ...(params ? [params] : [])
     ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof searchWarriors>>, ErrorType<RequestValidationError | HttpErrorResponse>>;
     }
 
 
@@ -2801,7 +2813,7 @@ const {query: queryOptions, request: requestOptions} = options ?? {};
 
 
 
-   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof searchWarriors>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof searchWarriors>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof searchWarriors>>, TError> }
 }
 
 export type SearchWarriorsQueryResult = NonNullable<Awaited<ReturnType<typeof searchWarriors>>>
@@ -2818,7 +2830,7 @@ export function useSearchWarriors<TData = Awaited<ReturnType<typeof searchWarrio
         > , 'initialData'
       >, request?: SecondParameter<typeof battlelogFetch>}
  , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof searchWarriors>>, TError> }
 /** @summary Search warriors for authenticated user */
 export function useSearchWarriors<TData = Awaited<ReturnType<typeof searchWarriors>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
  params: SearchWarriorsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof searchWarriors>>, TError, TData>> & Pick<
@@ -2829,21 +2841,21 @@ export function useSearchWarriors<TData = Awaited<ReturnType<typeof searchWarrio
         > , 'initialData'
       >, request?: SecondParameter<typeof battlelogFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof searchWarriors>>, TError> }
 /** @summary Search warriors for authenticated user */
 export function useSearchWarriors<TData = Awaited<ReturnType<typeof searchWarriors>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
  params: SearchWarriorsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof searchWarriors>>, TError, TData>>, request?: SecondParameter<typeof battlelogFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof searchWarriors>>, TError> }
 /** @summary Search warriors for authenticated user */
 export function useSearchWarriors<TData = Awaited<ReturnType<typeof searchWarriors>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
  params: SearchWarriorsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof searchWarriors>>, TError, TData>>, request?: SecondParameter<typeof battlelogFetch>}
  , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof searchWarriors>>, TError> } {
 
   const queryOptions = getSearchWarriorsQueryOptions(params,options)
 
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof searchWarriors>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -2918,9 +2930,10 @@ export const getBattleTimeline = async ({ battleId }: GetBattleTimelinePathParam
 
 
 export const getGetBattleTimelineQueryKey = ({ battleId }: GetBattleTimelinePathParameters,) => {
-    return [
+    const queryKey = [
     `/battles/${battleId}/timeline`
     ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof getBattleTimeline>>, ErrorType<RequestValidationError | HttpErrorResponse>>;
     }
 
 
@@ -2939,7 +2952,7 @@ const {query: queryOptions, request: requestOptions} = options ?? {};
 
 
 
-   return  { queryKey, queryFn, enabled: battleId !== null && battleId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getBattleTimeline>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, enabled: battleId !== null && battleId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getBattleTimeline>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getBattleTimeline>>, TError> }
 }
 
 export type GetBattleTimelineQueryResult = NonNullable<Awaited<ReturnType<typeof getBattleTimeline>>>
@@ -2956,7 +2969,7 @@ export function useGetBattleTimeline<TData = Awaited<ReturnType<typeof getBattle
         > , 'initialData'
       >, request?: SecondParameter<typeof battlelogFetch>}
  , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getBattleTimeline>>, TError> }
 /** @summary Get computed battle timeline */
 export function useGetBattleTimeline<TData = Awaited<ReturnType<typeof getBattleTimeline>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
  pathParams: GetBattleTimelinePathParameters, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getBattleTimeline>>, TError, TData>> & Pick<
@@ -2967,21 +2980,21 @@ export function useGetBattleTimeline<TData = Awaited<ReturnType<typeof getBattle
         > , 'initialData'
       >, request?: SecondParameter<typeof battlelogFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getBattleTimeline>>, TError> }
 /** @summary Get computed battle timeline */
 export function useGetBattleTimeline<TData = Awaited<ReturnType<typeof getBattleTimeline>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
  pathParams: GetBattleTimelinePathParameters, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getBattleTimeline>>, TError, TData>>, request?: SecondParameter<typeof battlelogFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getBattleTimeline>>, TError> }
 /** @summary Get computed battle timeline */
 export function useGetBattleTimeline<TData = Awaited<ReturnType<typeof getBattleTimeline>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
  { battleId }: GetBattleTimelinePathParameters, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getBattleTimeline>>, TError, TData>>, request?: SecondParameter<typeof battlelogFetch>}
  , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getBattleTimeline>>, TError> } {
 
   const queryOptions = getGetBattleTimelineQueryOptions({ battleId },options)
 
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getBattleTimeline>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -3056,9 +3069,10 @@ export const getBattle = async ({ battleId }: GetBattlePathParameters, options?:
 
 
 export const getGetBattleQueryKey = ({ battleId }: GetBattlePathParameters,) => {
-    return [
+    const queryKey = [
     `/battles/${battleId}`
     ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof getBattle>>, ErrorType<RequestValidationError | HttpErrorResponse>>;
     }
 
 
@@ -3077,7 +3091,7 @@ const {query: queryOptions, request: requestOptions} = options ?? {};
 
 
 
-   return  { queryKey, queryFn, enabled: battleId !== null && battleId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getBattle>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, enabled: battleId !== null && battleId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getBattle>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getBattle>>, TError> }
 }
 
 export type GetBattleQueryResult = NonNullable<Awaited<ReturnType<typeof getBattle>>>
@@ -3094,7 +3108,7 @@ export function useGetBattle<TData = Awaited<ReturnType<typeof getBattle>>, TErr
         > , 'initialData'
       >, request?: SecondParameter<typeof battlelogFetch>}
  , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getBattle>>, TError> }
 /** @summary Get a battle */
 export function useGetBattle<TData = Awaited<ReturnType<typeof getBattle>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
  pathParams: GetBattlePathParameters, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getBattle>>, TError, TData>> & Pick<
@@ -3105,21 +3119,21 @@ export function useGetBattle<TData = Awaited<ReturnType<typeof getBattle>>, TErr
         > , 'initialData'
       >, request?: SecondParameter<typeof battlelogFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getBattle>>, TError> }
 /** @summary Get a battle */
 export function useGetBattle<TData = Awaited<ReturnType<typeof getBattle>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
  pathParams: GetBattlePathParameters, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getBattle>>, TError, TData>>, request?: SecondParameter<typeof battlelogFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getBattle>>, TError> }
 /** @summary Get a battle */
 export function useGetBattle<TData = Awaited<ReturnType<typeof getBattle>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
  { battleId }: GetBattlePathParameters, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getBattle>>, TError, TData>>, request?: SecondParameter<typeof battlelogFetch>}
  , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getBattle>>, TError> } {
 
   const queryOptions = getGetBattleQueryOptions({ battleId },options)
 
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getBattle>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -3341,9 +3355,10 @@ export const getBattleRawData = async ({ battleId }: GetBattleRawDataPathParamet
 
 
 export const getGetBattleRawDataQueryKey = ({ battleId }: GetBattleRawDataPathParameters,) => {
-    return [
+    const queryKey = [
     `/battles/${battleId}/raw`
     ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof getBattleRawData>>, ErrorType<RequestValidationError | HttpErrorResponse>>;
     }
 
 
@@ -3362,7 +3377,7 @@ const {query: queryOptions, request: requestOptions} = options ?? {};
 
 
 
-   return  { queryKey, queryFn, enabled: battleId !== null && battleId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getBattleRawData>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, enabled: battleId !== null && battleId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getBattleRawData>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getBattleRawData>>, TError> }
 }
 
 export type GetBattleRawDataQueryResult = NonNullable<Awaited<ReturnType<typeof getBattleRawData>>>
@@ -3379,7 +3394,7 @@ export function useGetBattleRawData<TData = Awaited<ReturnType<typeof getBattleR
         > , 'initialData'
       >, request?: SecondParameter<typeof battlelogFetch>}
  , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getBattleRawData>>, TError> }
 /** @summary Get raw battle payload */
 export function useGetBattleRawData<TData = Awaited<ReturnType<typeof getBattleRawData>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
  pathParams: GetBattleRawDataPathParameters, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getBattleRawData>>, TError, TData>> & Pick<
@@ -3390,21 +3405,21 @@ export function useGetBattleRawData<TData = Awaited<ReturnType<typeof getBattleR
         > , 'initialData'
       >, request?: SecondParameter<typeof battlelogFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getBattleRawData>>, TError> }
 /** @summary Get raw battle payload */
 export function useGetBattleRawData<TData = Awaited<ReturnType<typeof getBattleRawData>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
  pathParams: GetBattleRawDataPathParameters, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getBattleRawData>>, TError, TData>>, request?: SecondParameter<typeof battlelogFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getBattleRawData>>, TError> }
 /** @summary Get raw battle payload */
 export function useGetBattleRawData<TData = Awaited<ReturnType<typeof getBattleRawData>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
  { battleId }: GetBattleRawDataPathParameters, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getBattleRawData>>, TError, TData>>, request?: SecondParameter<typeof battlelogFetch>}
  , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getBattleRawData>>, TError> } {
 
   const queryOptions = getGetBattleRawDataQueryOptions({ battleId },options)
 
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getBattleRawData>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -3556,9 +3571,10 @@ export const getCharacterWeaponKills = async ({ world, characterId }: GetCharact
 
 
 export const getGetCharacterWeaponKillsQueryKey = ({ world, characterId }: GetCharacterWeaponKillsPathParameters,) => {
-    return [
+    const queryKey = [
     `/weapon-kills/${world}/${characterId}`
     ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof getCharacterWeaponKills>>, ErrorType<RequestValidationError | HttpErrorResponse>>;
     }
 
 
@@ -3577,7 +3593,7 @@ const {query: queryOptions, request: requestOptions} = options ?? {};
 
 
 
-   return  { queryKey, queryFn, enabled: world !== null && world !== undefined && characterId !== null && characterId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getCharacterWeaponKills>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, enabled: world !== null && world !== undefined && characterId !== null && characterId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getCharacterWeaponKills>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getCharacterWeaponKills>>, TError> }
 }
 
 export type GetCharacterWeaponKillsQueryResult = NonNullable<Awaited<ReturnType<typeof getCharacterWeaponKills>>>
@@ -3594,7 +3610,7 @@ export function useGetCharacterWeaponKills<TData = Awaited<ReturnType<typeof get
         > , 'initialData'
       >, request?: SecondParameter<typeof battlelogFetch>}
  , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getCharacterWeaponKills>>, TError> }
 /** @summary Get the weapon kill counters of a character */
 export function useGetCharacterWeaponKills<TData = Awaited<ReturnType<typeof getCharacterWeaponKills>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
  pathParams: GetCharacterWeaponKillsPathParameters, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getCharacterWeaponKills>>, TError, TData>> & Pick<
@@ -3605,21 +3621,21 @@ export function useGetCharacterWeaponKills<TData = Awaited<ReturnType<typeof get
         > , 'initialData'
       >, request?: SecondParameter<typeof battlelogFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getCharacterWeaponKills>>, TError> }
 /** @summary Get the weapon kill counters of a character */
 export function useGetCharacterWeaponKills<TData = Awaited<ReturnType<typeof getCharacterWeaponKills>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
  pathParams: GetCharacterWeaponKillsPathParameters, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getCharacterWeaponKills>>, TError, TData>>, request?: SecondParameter<typeof battlelogFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getCharacterWeaponKills>>, TError> }
 /** @summary Get the weapon kill counters of a character */
 export function useGetCharacterWeaponKills<TData = Awaited<ReturnType<typeof getCharacterWeaponKills>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
  { world, characterId }: GetCharacterWeaponKillsPathParameters, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getCharacterWeaponKills>>, TError, TData>>, request?: SecondParameter<typeof battlelogFetch>}
  , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getCharacterWeaponKills>>, TError> } {
 
   const queryOptions = getGetCharacterWeaponKillsQueryOptions({ world, characterId },options)
 
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getCharacterWeaponKills>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -3694,9 +3710,10 @@ export const getPublicBattle = async ({ battleId }: GetPublicBattlePathParameter
 
 
 export const getGetPublicBattleQueryKey = ({ battleId }: GetPublicBattlePathParameters,) => {
-    return [
+    const queryKey = [
     `/battles/public/${battleId}`
     ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof getPublicBattle>>, ErrorType<RequestValidationError | HttpErrorResponse>>;
     }
 
 
@@ -3715,7 +3732,7 @@ const {query: queryOptions, request: requestOptions} = options ?? {};
 
 
 
-   return  { queryKey, queryFn, enabled: battleId !== null && battleId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getPublicBattle>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, enabled: battleId !== null && battleId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getPublicBattle>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getPublicBattle>>, TError> }
 }
 
 export type GetPublicBattleQueryResult = NonNullable<Awaited<ReturnType<typeof getPublicBattle>>>
@@ -3732,7 +3749,7 @@ export function useGetPublicBattle<TData = Awaited<ReturnType<typeof getPublicBa
         > , 'initialData'
       >, request?: SecondParameter<typeof battlelogFetch>}
  , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getPublicBattle>>, TError> }
 /** @summary Get a public battle */
 export function useGetPublicBattle<TData = Awaited<ReturnType<typeof getPublicBattle>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
  pathParams: GetPublicBattlePathParameters, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getPublicBattle>>, TError, TData>> & Pick<
@@ -3743,21 +3760,21 @@ export function useGetPublicBattle<TData = Awaited<ReturnType<typeof getPublicBa
         > , 'initialData'
       >, request?: SecondParameter<typeof battlelogFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getPublicBattle>>, TError> }
 /** @summary Get a public battle */
 export function useGetPublicBattle<TData = Awaited<ReturnType<typeof getPublicBattle>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
  pathParams: GetPublicBattlePathParameters, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getPublicBattle>>, TError, TData>>, request?: SecondParameter<typeof battlelogFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getPublicBattle>>, TError> }
 /** @summary Get a public battle */
 export function useGetPublicBattle<TData = Awaited<ReturnType<typeof getPublicBattle>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
  { battleId }: GetPublicBattlePathParameters, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getPublicBattle>>, TError, TData>>, request?: SecondParameter<typeof battlelogFetch>}
  , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getPublicBattle>>, TError> } {
 
   const queryOptions = getGetPublicBattleQueryOptions({ battleId },options)
 
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getPublicBattle>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -3832,9 +3849,10 @@ export const getPublicBattleRaw = async ({ battleId }: GetPublicBattleRawPathPar
 
 
 export const getGetPublicBattleRawQueryKey = ({ battleId }: GetPublicBattleRawPathParameters,) => {
-    return [
+    const queryKey = [
     `/battles/public/${battleId}/raw`
     ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof getPublicBattleRaw>>, ErrorType<RequestValidationError | HttpErrorResponse>>;
     }
 
 
@@ -3853,7 +3871,7 @@ const {query: queryOptions, request: requestOptions} = options ?? {};
 
 
 
-   return  { queryKey, queryFn, enabled: battleId !== null && battleId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getPublicBattleRaw>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, enabled: battleId !== null && battleId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getPublicBattleRaw>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getPublicBattleRaw>>, TError> }
 }
 
 export type GetPublicBattleRawQueryResult = NonNullable<Awaited<ReturnType<typeof getPublicBattleRaw>>>
@@ -3870,7 +3888,7 @@ export function useGetPublicBattleRaw<TData = Awaited<ReturnType<typeof getPubli
         > , 'initialData'
       >, request?: SecondParameter<typeof battlelogFetch>}
  , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getPublicBattleRaw>>, TError> }
 /** @summary Get raw payload for a public battle */
 export function useGetPublicBattleRaw<TData = Awaited<ReturnType<typeof getPublicBattleRaw>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
  pathParams: GetPublicBattleRawPathParameters, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getPublicBattleRaw>>, TError, TData>> & Pick<
@@ -3881,21 +3899,21 @@ export function useGetPublicBattleRaw<TData = Awaited<ReturnType<typeof getPubli
         > , 'initialData'
       >, request?: SecondParameter<typeof battlelogFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getPublicBattleRaw>>, TError> }
 /** @summary Get raw payload for a public battle */
 export function useGetPublicBattleRaw<TData = Awaited<ReturnType<typeof getPublicBattleRaw>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
  pathParams: GetPublicBattleRawPathParameters, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getPublicBattleRaw>>, TError, TData>>, request?: SecondParameter<typeof battlelogFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getPublicBattleRaw>>, TError> }
 /** @summary Get raw payload for a public battle */
 export function useGetPublicBattleRaw<TData = Awaited<ReturnType<typeof getPublicBattleRaw>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
  { battleId }: GetPublicBattleRawPathParameters, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getPublicBattleRaw>>, TError, TData>>, request?: SecondParameter<typeof battlelogFetch>}
  , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getPublicBattleRaw>>, TError> } {
 
   const queryOptions = getGetPublicBattleRawQueryOptions({ battleId },options)
 
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getPublicBattleRaw>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -3970,9 +3988,10 @@ export const getPublicBattleTimeline = async ({ battleId }: GetPublicBattleTimel
 
 
 export const getGetPublicBattleTimelineQueryKey = ({ battleId }: GetPublicBattleTimelinePathParameters,) => {
-    return [
+    const queryKey = [
     `/battles/public/${battleId}/timeline`
     ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof getPublicBattleTimeline>>, ErrorType<RequestValidationError | HttpErrorResponse>>;
     }
 
 
@@ -3991,7 +4010,7 @@ const {query: queryOptions, request: requestOptions} = options ?? {};
 
 
 
-   return  { queryKey, queryFn, enabled: battleId !== null && battleId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getPublicBattleTimeline>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, enabled: battleId !== null && battleId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getPublicBattleTimeline>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getPublicBattleTimeline>>, TError> }
 }
 
 export type GetPublicBattleTimelineQueryResult = NonNullable<Awaited<ReturnType<typeof getPublicBattleTimeline>>>
@@ -4008,7 +4027,7 @@ export function useGetPublicBattleTimeline<TData = Awaited<ReturnType<typeof get
         > , 'initialData'
       >, request?: SecondParameter<typeof battlelogFetch>}
  , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getPublicBattleTimeline>>, TError> }
 /** @summary Get computed timeline for a public battle */
 export function useGetPublicBattleTimeline<TData = Awaited<ReturnType<typeof getPublicBattleTimeline>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
  pathParams: GetPublicBattleTimelinePathParameters, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getPublicBattleTimeline>>, TError, TData>> & Pick<
@@ -4019,21 +4038,21 @@ export function useGetPublicBattleTimeline<TData = Awaited<ReturnType<typeof get
         > , 'initialData'
       >, request?: SecondParameter<typeof battlelogFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getPublicBattleTimeline>>, TError> }
 /** @summary Get computed timeline for a public battle */
 export function useGetPublicBattleTimeline<TData = Awaited<ReturnType<typeof getPublicBattleTimeline>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
  pathParams: GetPublicBattleTimelinePathParameters, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getPublicBattleTimeline>>, TError, TData>>, request?: SecondParameter<typeof battlelogFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getPublicBattleTimeline>>, TError> }
 /** @summary Get computed timeline for a public battle */
 export function useGetPublicBattleTimeline<TData = Awaited<ReturnType<typeof getPublicBattleTimeline>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
  { battleId }: GetPublicBattleTimelinePathParameters, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getPublicBattleTimeline>>, TError, TData>>, request?: SecondParameter<typeof battlelogFetch>}
  , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getPublicBattleTimeline>>, TError> } {
 
   const queryOptions = getGetPublicBattleTimelineQueryOptions({ battleId },options)
 
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getPublicBattleTimeline>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }

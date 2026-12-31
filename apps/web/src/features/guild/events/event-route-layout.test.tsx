@@ -1,5 +1,7 @@
 // @vitest-environment happy-dom
 
+import { createCurrentGuild } from "@/lib/testing/guild";
+import { createEventMaps } from "@/lib/testing/event";
 import { act, cleanup, render } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import {
@@ -12,7 +14,6 @@ import {
 import {
   getListEventMapsQueryKey,
   getGetCurrentUserAccessibleGuildsQueryKey,
-  type UserCurrentGuildResponseDto,
 } from "@lootlog/client/main";
 import { afterEach, expect, it, onTestFinished, vi } from "vitest";
 import { createTestGateway } from "@/lib/testing/gateway";
@@ -35,23 +36,15 @@ it.each(["guild-1", "guild-alias"])(
 
     onTestFinished(() => queryClient.clear());
     queryClient.setQueryData(getGetCurrentUserAccessibleGuildsQueryKey(), [
-      {
-        id: "guild-1",
-        name: "Test guild",
-        vanityUrl: "guild-alias",
-        ownerId: "owner-1",
-        publicStatsCardEnabled: false,
-        hasLootlogAccess: true,
-        isAccessDataStale: false,
-      },
-    ] satisfies UserCurrentGuildResponseDto[]);
+      createCurrentGuild({ vanityUrl: "guild-alias" }),
+    ]);
 
     const mapsKey = getListEventMapsQueryKey({
       guildId: routeGuildId,
       eventId: "event-1",
     });
 
-    queryClient.setQueryData(mapsKey, { heroNpcs: [] });
+    queryClient.setQueryData(mapsKey, createEventMaps());
     const root = createRootRoute();
 
     const eventRoute = createRoute({

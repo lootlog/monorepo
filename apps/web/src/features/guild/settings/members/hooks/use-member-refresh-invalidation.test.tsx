@@ -1,4 +1,5 @@
 // @vitest-environment happy-dom
+import { createGuild } from "@/lib/testing/guild";
 import { act, cleanup, renderHook } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import {
@@ -25,9 +26,10 @@ it("resolves the vanity route for refresh events and invalidates its member list
     defaultOptions: { queries: { staleTime: Infinity, retry: false } },
   });
 
-  client.setQueryData(getGetGuildByIdQueryKey({ guildId: "our-vanity" }), {
-    id: "canonical-id",
-  });
+  client.setQueryData(
+    getGetGuildByIdQueryKey({ guildId: "our-vanity" }),
+    createGuild({ id: "canonical-id", vanityUrl: "our-vanity" }),
+  );
 
   const membersKey = getGetGuildMembersQueryKey(
     { guildId: "our-vanity" },

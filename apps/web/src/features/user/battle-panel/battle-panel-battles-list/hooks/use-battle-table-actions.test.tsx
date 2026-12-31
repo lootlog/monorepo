@@ -40,7 +40,10 @@ const battles = [
 
 const setup = () => {
   const queryClient = new QueryClient();
-  queryClient.setQueryData(dashboardKey, { battles: [] });
+  queryClient.setQueryData(dashboardKey, {
+    battles: [],
+    pagination: { size: 0, hasNext: false, hasPrev: false },
+  });
   onTestFinished(() => queryClient.clear());
   const removeBattleFromSelection = vi.fn();
 

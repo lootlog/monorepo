@@ -1,3 +1,6 @@
+import { createUserPreferences } from "@/test/user-preferences-fixtures";
+import { createCatchingConfig } from "@/test/lootlog-config-fixtures";
+import { createTestGuild } from "@/test/guild-fixtures";
 import {
   act,
   fireEvent,
@@ -23,7 +26,6 @@ import { WorldMapProcessor } from "@/processors/world-map-processor";
 import { useNpcsStore } from "@/store/npcs.store";
 import { useSettingsStore } from "@/store/settings.store";
 import { useWindowsStore } from "@/store/windows.store";
-import { createTestGuild } from "@/test/guild-preferences-test";
 import { createHeroRun } from "@/test/hero-run-fixtures";
 import { createHeroSightingMember } from "@/test/hero-sighting-fixtures";
 import { ownerAccessPolicy } from "@/test/realtime-wire";
@@ -173,7 +175,7 @@ async function openRuns(
   const refreshConfig = () =>
     test.queryClient.setQueryData(
       getGetUserLootlogConfigByAccountIdQueryKey({ accountId: "1" }),
-      { "1": { catchingGuildIds: ["guild-1", "guild-2"] } },
+      createCatchingConfig({ "1": ["guild-1", "guild-2"] }, "1"),
     );
 
   refreshConfig();
@@ -186,11 +188,11 @@ async function openRuns(
     getGetCurrentUserAccessibleGuildsQueryKey(),
     guilds.map((guildId) => createTestGuild(guildId, guildId)),
   );
-  test.queryClient.setQueryData(getGetUserPreferencesQueryKey(), {
-    guildsOrder: [],
-    hiddenGuildIds: [],
-  });
-  test.queryClient.setQueryData(queryKeys.heroRuns("luvia"), runs());
+  test.queryClient.setQueryData(
+    getGetUserPreferencesQueryKey(),
+    createUserPreferences(),
+  );
+  test.queryClient.setQueryData(queryKeys.heroRuns("luvia"), [...runs()]);
   useWindowsStore.getState().setOpen("hero-runs", true);
   standAt(5, 5);
   render(<HeroRuns />, { wrapper: test.wrapper });
@@ -841,7 +843,7 @@ it("shows and refreshes the last visitor of a spawn without starting a search", 
   const reports: number[] = [];
   test.queryClient.setQueryData(
     getGetUserLootlogConfigByAccountIdQueryKey({ accountId: "1" }),
-    { "1": { catchingGuildIds: ["guild-1"] } },
+    createCatchingConfig({ "1": ["guild-1"] }, "1"),
   );
   test.queryClient.setQueryData(
     getGetGuildPermissionsQueryKey({ guildId: "guild-1" }),

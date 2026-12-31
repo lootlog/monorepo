@@ -1,3 +1,4 @@
+import { createTestGuild } from "@/test/guild-fixtures";
 import { render, screen } from "@testing-library/react";
 import { expect, it } from "vitest";
 import type { ServerEvent } from "@lootlog/protocol/realtime";
@@ -38,7 +39,7 @@ it("notifications window presents one report on a full list", async () => {
   const test = createNotificationTest();
 
   test.queryClient.setQueryData(getGetCurrentUserAccessibleGuildsQueryKey(), [
-    { id: "guild-1", name: "Guild" },
+    createTestGuild("guild-1", "Guild"),
   ]);
 
   render(<Notifications />, { wrapper: test.wrapper });

@@ -1,3 +1,4 @@
+import { createEventListItem } from "@/test/event-fixtures";
 import { act, renderHook } from "@testing-library/react";
 import { afterEach, expect, it, vi } from "vitest";
 import { getListEventsQueryKey } from "@lootlog/client/main";
@@ -23,11 +24,11 @@ it("unlocks signups in the second they open, between two refreshes of the event 
   queryClient.setQueryData(
     getListEventsQueryKey(targetRef, { world: targetRef.world }),
     [
-      {
+      createEventListItem({
         id: targetRef.eventId,
         assignmentTimeoutMinutes: 5,
         signupOpensAt: new Date(openedAt + 3_000).toISOString(),
-      },
+      }),
     ],
   );
 

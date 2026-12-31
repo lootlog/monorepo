@@ -1,3 +1,4 @@
+import { createCatchingConfig } from "@/test/lootlog-config-fixtures";
 import { act, render, waitFor } from "@testing-library/react";
 import { expect, it, onTestFinished, vi } from "vitest";
 import {
@@ -95,9 +96,10 @@ function prepareSpots() {
     }),
   );
   const key = getGetUserLootlogConfigByAccountIdQueryKey({ accountId: "1" });
-  test.queryClient.setQueryData(key, {
-    "1": { catchingGuildIds: ["guild-1", "guild-2"] },
-  });
+  test.queryClient.setQueryData(
+    key,
+    createCatchingConfig({ "1": ["guild-1", "guild-2"] }, "1"),
+  );
   test.queryClient.setQueryData(
     getGetGuildPermissionsQueryKey({ guildId: "guild-1" }),
     [Capability.LOOTLOG_HERO_SIGHTINGS_WRITE],
@@ -119,9 +121,10 @@ it("shares only visible hero spots with the selected enabled organization even w
   await waitFor(() => expect(sent).toHaveLength(1));
   stand(46);
   act(() => {
-    test.queryClient.setQueryData(key, {
-      "1": { catchingGuildIds: ["guild-2"] },
-    });
+    test.queryClient.setQueryData(
+      key,
+      createCatchingConfig({ "1": ["guild-2"] }, "1"),
+    );
   });
   stand(58);
   expect(sent).toEqual([

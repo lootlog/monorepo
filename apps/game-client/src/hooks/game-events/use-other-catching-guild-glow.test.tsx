@@ -1,3 +1,4 @@
+import { createTestGuild } from "@/test/guild-fixtures";
 import { seedRuntimeOthers } from "@/test/runtime-other-fixtures";
 import { act, renderHook, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -20,10 +21,7 @@ import {
 } from "@/test/test-runtime-window";
 
 import { createCatchingGuildsHttp } from "@/test/catching-guilds-http";
-import {
-  createGuildPreferencesTest,
-  createTestGuild,
-} from "@/test/guild-preferences-test";
+import { createGuildPreferencesTest } from "@/test/guild-preferences-test";
 
 let endpoint: ReturnType<typeof createCatchingGuildsHttp>;
 

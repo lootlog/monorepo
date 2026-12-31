@@ -47,9 +47,7 @@ export const getCurrentSettingsDocumentsQueryKey = () =>
   getSettingsDocumentsQueryKey(getCurrentSettingsContext());
 
 export const readCurrentSettingsDocuments = () =>
-  queryClient.getQueryData<SettingsDocuments>(
-    getCurrentSettingsDocumentsQueryKey(),
-  );
+  queryClient.getQueryData(getCurrentSettingsDocumentsQueryKey());
 
 const resolveSettingsScope = (
   scopeType: SettingsScopeType,
@@ -163,9 +161,9 @@ const applyServerDocuments = (
 
   const queryKey = getCurrentSettingsDocumentsQueryKey();
 
-  if (!queryClient.getQueryData<SettingsDocuments>(queryKey)) return false;
+  if (!queryClient.getQueryData(queryKey)) return false;
 
-  queryClient.setQueryData<SettingsDocuments>(queryKey, (current) =>
+  queryClient.setQueryData(queryKey, (current) =>
     mergeSettingsDocuments(current, response),
   );
 

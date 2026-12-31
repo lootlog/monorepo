@@ -4,11 +4,10 @@ import type {
   PartyReadyRoomProjection,
 } from "@lootlog/schema/party-ready-room";
 import type { QueryClient } from "@tanstack/react-query";
-import { queryKeys } from "@/lib/query-keys";
 import {
   EMPTY_READY_ROOM_CACHE,
   mergeReadyRoomProjection,
-  type ReadyRoomCache,
+  getReadyRoomsQueryKey,
 } from "@/features/party-finder/ready-room-cache";
 
 export function createReadyRoomParticipant(
@@ -65,7 +64,7 @@ export function seedReadyRoomCache(
   client: QueryClient,
   projections: PartyReadyRoomProjection[],
 ): void {
-  client.setQueryData<ReadyRoomCache>(queryKeys.readyRooms(), {
+  client.setQueryData(getReadyRoomsQueryKey(), {
     ...projections.reduce(mergeReadyRoomProjection, EMPTY_READY_ROOM_CACHE),
     listAppliedAt: Date.now(),
   });

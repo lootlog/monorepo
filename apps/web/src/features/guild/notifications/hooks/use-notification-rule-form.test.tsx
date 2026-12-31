@@ -75,10 +75,14 @@ const renderEditedRule = async (
 
   const requests: Request[] = [];
 
-  const rules = [
-    { ...scheduledRule, testTrigger, ...overrides },
-    { ...scheduledRule, testTrigger, id: 2, name: "Second rule" },
-  ];
+  const secondRule = {
+    ...scheduledRule,
+    testTrigger,
+    id: 2,
+    name: "Second rule",
+  };
+
+  const rules = [{ ...scheduledRule, testTrigger, ...overrides }, secondRule];
 
   onTestFinished(() => client.clear());
   onTestFinished(
@@ -153,7 +157,7 @@ const renderEditedRule = async (
     expect(hook.result.current.form.getValues("name")).toBe("Original rule"),
   );
 
-  return { ...hook, client, router, requests, rules };
+  return { ...hook, client, router, requests, secondRule };
 };
 
 it.each([
@@ -238,7 +242,7 @@ it("sends an explicit clear when a saved recurring end date is removed", async (
 });
 
 it("preserves edited fields and refreshes untouched fields across rule refetches", async () => {
-  const { result, client, router, rules } = await renderEditedRule();
+  const { result, client, router, secondRule } = await renderEditedRule();
 
   act(() => {
     result.current.form.setValue("name", "Unsaved name", { shouldDirty: true });
@@ -262,7 +266,7 @@ it("preserves edited fields and refreshes untouched fields across rule refetches
             name: "Changed remotely",
             scheduledAt: "2099-09-03T10:00:00.000Z",
           },
-          rules[1],
+          secondRule,
         ],
       },
     );

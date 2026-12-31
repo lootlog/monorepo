@@ -19,7 +19,14 @@ describe("battle panel character resolution", () => {
   it("selects the first available character when none was requested", async () => {
     const queryClient = new QueryClient();
     queryClient.setQueryData(getGetUserCharactersQueryKey(), {
-      characters: [{ id: "7" }, { id: "8" }],
+      characters: ["7", "8"].map((id) => ({
+        id,
+        name: `Character ${id}`,
+        world: "tempest",
+        icon: "hero.gif",
+        lvl: 300,
+        prof: "w",
+      })),
     });
     expect(await ensureBattlePanelCharacterId({ queryClient })).toBe("7");
     queryClient.clear();

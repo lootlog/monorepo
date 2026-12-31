@@ -46,7 +46,7 @@
     "@types/node": "catalog:",
     "@types/react": "catalog:",
     "effect": "catalog:",
-    "orval": "8.52.0",
+    "orval": "8.57.0",
     "react": "catalog:",
     "typescript": "catalog:"
   },

@@ -1,3 +1,4 @@
+import { createCurrentGuild } from "@/lib/testing/guild";
 import type { GatewayClientEvent } from "@/lib/gateway-client";
 import {
   createTestGateway,
@@ -67,7 +68,7 @@ function renderFeed(
 
   queryClient.setQueryData(
     getGetCurrentUserAccessibleGuildsQueryKey(),
-    organizationIds.map((id) => ({ id })),
+    organizationIds.map((id) => createCurrentGuild({ id })),
   );
   onTestFinished(() => queryClient.clear());
   const GatewayWrapper = gateway.wrapper;
@@ -757,7 +758,7 @@ it("keeps an empty feed healthy on resume during an outage and loads history whe
   mocks.request.mockResolvedValue(feedResponse());
   act(() =>
     queryClient.setQueryData(getGetCurrentUserAccessibleGuildsQueryKey(), [
-      { id: feedKill.guild.id },
+      createCurrentGuild({ id: feedKill.guild.id }),
     ]),
   );
   await act(() => vi.advanceTimersByTimeAsync(0));

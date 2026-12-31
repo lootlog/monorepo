@@ -1,3 +1,4 @@
+import { createGuild } from "./guild";
 import type { Capability } from "@lootlog/schema/permissions";
 import { TEST_THEME_CONTEXT } from "@/lib/testing/theme-context";
 import { sessionQueryOptions } from "@/hooks/auth/use-session-query";
@@ -11,7 +12,6 @@ import {
   getGetGuildPermissionsQueryKey,
   getGetUserTargetsQueryKey,
   getGetWatchedItemsQueryKey,
-  type GuildResponseDto,
 } from "@lootlog/client/main";
 import { createOrganizationTestWrapper } from "./router";
 
@@ -27,18 +27,7 @@ export async function createLootTestWrapper({
   client.setQueryData(getGetUserTargetsQueryKey(), []);
   client.setQueryData(getGetWatchedItemsQueryKey(), []);
 
-  const guild: GuildResponseDto = {
-    id: "guild-1",
-    name: "Guild",
-    ownerId: "owner",
-    publicStatsCardEnabled: false,
-    reservationMaxDurationMinutes: 120,
-    reservationMinDurationMinutes: 5,
-    reservationTimeGranularityMinutes: 5,
-    reservationMaxAdvanceDays: 7,
-    reservationActiveLimitPerSpot: 1,
-    lootDrawExcludedNpcTypes: ["HERO", "EVENT_HERO", "TITAN"],
-  };
+  const guild = createGuild();
 
   client.setQueryData(getGetGuildByIdQueryKey({ guildId: "guild-1" }), guild);
   client.setQueryData(

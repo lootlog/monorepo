@@ -206,9 +206,12 @@ describe("useTimersCache", () => {
         ),
       ];
 
+      const oldHistory = [createTimerHistoryFixture({ id: 1 })];
+      const freshHistory = [createTimerHistoryFixture({ id: 2 })];
+
       for (const key of [globalKey, detailKey, closedKey, ...unrelatedKeys])
-        queryClient.setQueryData(key, ["old"]);
-      const fetchHistory = vi.fn(async () => ["fresh"]);
+        queryClient.setQueryData(key, oldHistory);
+      const fetchHistory = vi.fn(async () => freshHistory);
 
       const observers = [globalKey, detailKey, closedKey].map(
         (queryKey, index) =>
@@ -232,11 +235,11 @@ describe("useTimersCache", () => {
       });
 
       await waitFor(() => {
-        expect(queryClient.getQueryData(globalKey)).toEqual(["fresh"]);
-        expect(queryClient.getQueryData(detailKey)).toEqual(["fresh"]);
+        expect(queryClient.getQueryData(globalKey)).toEqual(freshHistory);
+        expect(queryClient.getQueryData(detailKey)).toEqual(freshHistory);
       });
       expect(fetchHistory).toHaveBeenCalledTimes(2);
-      expect(queryClient.getQueryData(closedKey)).toEqual(["old"]);
+      expect(queryClient.getQueryData(closedKey)).toEqual(oldHistory);
       expect(queryClient.getQueryState(closedKey)?.isInvalidated).toBe(true);
 
       for (const key of unrelatedKeys)

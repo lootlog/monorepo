@@ -1,11 +1,10 @@
 // @vitest-environment happy-dom
 
+import { createCurrentGuild, createGuild } from "@/lib/testing/guild";
 import { initializeTestTranslations } from "@/lib/testing/i18n";
 import {
   getGetCurrentUserAccessibleGuildsQueryKey,
   getGetCurrentUserGuildsQueryKey,
-  type GuildResponseDto,
-  type UserCurrentGuildResponseDto,
 } from "@lootlog/client/main";
 import {
   configureApiClients,
@@ -42,29 +41,11 @@ afterEach(() => {
   onlineManager.setOnline(true);
 });
 
-const guild = {
-  id: "guild-1",
-  name: "Guild",
-  ownerId: "owner",
-  publicStatsCardEnabled: false,
-  reservationMaxDurationMinutes: 120,
-  reservationMinDurationMinutes: 5,
-  reservationTimeGranularityMinutes: 5,
-  reservationMaxAdvanceDays: 7,
-  reservationActiveLimitPerSpot: 1,
-  lootDrawExcludedNpcTypes: ["HERO", "EVENT_HERO", "TITAN"],
-} satisfies GuildResponseDto;
+const guild = createGuild();
 
 const refreshedGuilds = [
-  {
-    id: guild.id,
-    name: guild.name,
-    ownerId: guild.ownerId,
-    publicStatsCardEnabled: false,
-    hasLootlogAccess: true,
-    isAccessDataStale: false,
-  },
-] satisfies UserCurrentGuildResponseDto[];
+  createCurrentGuild({ id: guild.id, name: guild.name }),
+];
 
 const renderInit = async (
   fetchGuild: NonNullable<ApiServiceConfig["fetch"]>,

@@ -16216,9 +16216,10 @@ export const getUserFeed = async (params?: GetUserFeedParams, options?: Paramete
 
 
 export const getGetUserFeedQueryKey = (params?: GetUserFeedParams,) => {
-    return [
+    const queryKey = [
     `/users/@me/feed`, ...(params ? [params] : [])
     ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof getUserFeed>>, ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>;
     }
 
 
@@ -16237,7 +16238,7 @@ const {query: queryOptions, request: requestOptions} = options ?? {};
 
 
 
-   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getUserFeed>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getUserFeed>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getUserFeed>>, TError> }
 }
 
 export type GetUserFeedQueryResult = NonNullable<Awaited<ReturnType<typeof getUserFeed>>>
@@ -16254,7 +16255,7 @@ export function useGetUserFeed<TData = Awaited<ReturnType<typeof getUserFeed>>, 
         > , 'initialData'
       >, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getUserFeed>>, TError> }
 /** @summary Get recent activity across accessible Organizations */
 export function useGetUserFeed<TData = Awaited<ReturnType<typeof getUserFeed>>, TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>(
  params?: GetUserFeedParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getUserFeed>>, TError, TData>> & Pick<
@@ -16265,21 +16266,21 @@ export function useGetUserFeed<TData = Awaited<ReturnType<typeof getUserFeed>>, 
         > , 'initialData'
       >, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getUserFeed>>, TError> }
 /** @summary Get recent activity across accessible Organizations */
 export function useGetUserFeed<TData = Awaited<ReturnType<typeof getUserFeed>>, TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>(
  params?: GetUserFeedParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getUserFeed>>, TError, TData>>, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getUserFeed>>, TError> }
 /** @summary Get recent activity across accessible Organizations */
 export function useGetUserFeed<TData = Awaited<ReturnType<typeof getUserFeed>>, TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>(
  params?: GetUserFeedParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getUserFeed>>, TError, TData>>, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getUserFeed>>, TError> } {
 
   const queryOptions = getGetUserFeedQueryOptions(params,options)
 
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getUserFeed>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -16431,9 +16432,10 @@ export const getUserPreferences = async ( options?: Parameters<typeof mainFetch>
 
 
 export const getGetUserPreferencesQueryKey = () => {
-    return [
+    const queryKey = [
     `/users/@me/preferences`
     ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof getUserPreferences>>, ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>;
     }
 
 
@@ -16452,7 +16454,7 @@ const {query: queryOptions, request: requestOptions} = options ?? {};
 
 
 
-   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getUserPreferences>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getUserPreferences>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getUserPreferences>>, TError> }
 }
 
 export type GetUserPreferencesQueryResult = NonNullable<Awaited<ReturnType<typeof getUserPreferences>>>
@@ -16469,7 +16471,7 @@ export function useGetUserPreferences<TData = Awaited<ReturnType<typeof getUserP
         > , 'initialData'
       >, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getUserPreferences>>, TError> }
 /** @summary Get user preferences */
 export function useGetUserPreferences<TData = Awaited<ReturnType<typeof getUserPreferences>>, TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getUserPreferences>>, TError, TData>> & Pick<
@@ -16480,21 +16482,21 @@ export function useGetUserPreferences<TData = Awaited<ReturnType<typeof getUserP
         > , 'initialData'
       >, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getUserPreferences>>, TError> }
 /** @summary Get user preferences */
 export function useGetUserPreferences<TData = Awaited<ReturnType<typeof getUserPreferences>>, TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getUserPreferences>>, TError, TData>>, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getUserPreferences>>, TError> }
 /** @summary Get user preferences */
 export function useGetUserPreferences<TData = Awaited<ReturnType<typeof getUserPreferences>>, TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getUserPreferences>>, TError, TData>>, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getUserPreferences>>, TError> } {
 
   const queryOptions = getGetUserPreferencesQueryOptions(options)
 
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getUserPreferences>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -16643,9 +16645,10 @@ export const getUserLimits = async ( options?: Parameters<typeof mainFetch>[1]):
 
 
 export const getGetUserLimitsQueryKey = () => {
-    return [
+    const queryKey = [
     `/users/@me/limits`
     ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof getUserLimits>>, ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>;
     }
 
 
@@ -16664,7 +16667,7 @@ const {query: queryOptions, request: requestOptions} = options ?? {};
 
 
 
-   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getUserLimits>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getUserLimits>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getUserLimits>>, TError> }
 }
 
 export type GetUserLimitsQueryResult = NonNullable<Awaited<ReturnType<typeof getUserLimits>>>
@@ -16684,7 +16687,7 @@ export function useGetUserLimits<TData = Awaited<ReturnType<typeof getUserLimits
         > , 'initialData'
       >, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getUserLimits>>, TError> }
 /**
  * Return how many personal notification rules, watched items, custom themes and active API keys the authenticated user may hold.
  * @summary Get user limits
@@ -16698,7 +16701,7 @@ export function useGetUserLimits<TData = Awaited<ReturnType<typeof getUserLimits
         > , 'initialData'
       >, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getUserLimits>>, TError> }
 /**
  * Return how many personal notification rules, watched items, custom themes and active API keys the authenticated user may hold.
  * @summary Get user limits
@@ -16706,7 +16709,7 @@ export function useGetUserLimits<TData = Awaited<ReturnType<typeof getUserLimits
 export function useGetUserLimits<TData = Awaited<ReturnType<typeof getUserLimits>>, TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getUserLimits>>, TError, TData>>, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getUserLimits>>, TError> }
 /**
  * Return how many personal notification rules, watched items, custom themes and active API keys the authenticated user may hold.
  * @summary Get user limits
@@ -16714,11 +16717,11 @@ export function useGetUserLimits<TData = Awaited<ReturnType<typeof getUserLimits
 export function useGetUserLimits<TData = Awaited<ReturnType<typeof getUserLimits>>, TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getUserLimits>>, TError, TData>>, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getUserLimits>>, TError> } {
 
   const queryOptions = getGetUserLimitsQueryOptions(options)
 
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getUserLimits>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -16803,9 +16806,10 @@ export const getUserFeatures = async ( options?: Parameters<typeof mainFetch>[1]
 
 
 export const getGetUserFeaturesQueryKey = () => {
-    return [
+    const queryKey = [
     `/users/@me/features`
     ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof getUserFeatures>>, ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>;
     }
 
 
@@ -16824,7 +16828,7 @@ const {query: queryOptions, request: requestOptions} = options ?? {};
 
 
 
-   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getUserFeatures>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getUserFeatures>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getUserFeatures>>, TError> }
 }
 
 export type GetUserFeaturesQueryResult = NonNullable<Awaited<ReturnType<typeof getUserFeatures>>>
@@ -16844,7 +16848,7 @@ export function useGetUserFeatures<TData = Awaited<ReturnType<typeof getUserFeat
         > , 'initialData'
       >, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getUserFeatures>>, TError> }
 /**
  * Lists enabled platform features. Disabled features are unavailable to everyone, including platform administrators.
  * @summary Get the features available to the user
@@ -16858,7 +16862,7 @@ export function useGetUserFeatures<TData = Awaited<ReturnType<typeof getUserFeat
         > , 'initialData'
       >, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getUserFeatures>>, TError> }
 /**
  * Lists enabled platform features. Disabled features are unavailable to everyone, including platform administrators.
  * @summary Get the features available to the user
@@ -16866,7 +16870,7 @@ export function useGetUserFeatures<TData = Awaited<ReturnType<typeof getUserFeat
 export function useGetUserFeatures<TData = Awaited<ReturnType<typeof getUserFeatures>>, TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getUserFeatures>>, TError, TData>>, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getUserFeatures>>, TError> }
 /**
  * Lists enabled platform features. Disabled features are unavailable to everyone, including platform administrators.
  * @summary Get the features available to the user
@@ -16874,11 +16878,11 @@ export function useGetUserFeatures<TData = Awaited<ReturnType<typeof getUserFeat
 export function useGetUserFeatures<TData = Awaited<ReturnType<typeof getUserFeatures>>, TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getUserFeatures>>, TError, TData>>, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getUserFeatures>>, TError> } {
 
   const queryOptions = getGetUserFeaturesQueryOptions(options)
 
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getUserFeatures>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -16963,9 +16967,10 @@ export const getCurrentUserGuilds = async ( options?: Parameters<typeof mainFetc
 
 
 export const getGetCurrentUserGuildsQueryKey = () => {
-    return [
+    const queryKey = [
     `/users/@me/guilds`
     ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof getCurrentUserGuilds>>, ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>;
     }
 
 
@@ -16984,7 +16989,7 @@ const {query: queryOptions, request: requestOptions} = options ?? {};
 
 
 
-   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getCurrentUserGuilds>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getCurrentUserGuilds>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getCurrentUserGuilds>>, TError> }
 }
 
 export type GetCurrentUserGuildsQueryResult = NonNullable<Awaited<ReturnType<typeof getCurrentUserGuilds>>>
@@ -17004,7 +17009,7 @@ export function useGetCurrentUserGuilds<TData = Awaited<ReturnType<typeof getCur
         > , 'initialData'
       >, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getCurrentUserGuilds>>, TError> }
 /**
  * Retrieve the authenticated user's Discord guilds that also exist in Lootlog, together with Lootlog access status. The Discord guild list is cached for up to 15 minutes.
  * @summary Get current user guilds
@@ -17018,7 +17023,7 @@ export function useGetCurrentUserGuilds<TData = Awaited<ReturnType<typeof getCur
         > , 'initialData'
       >, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getCurrentUserGuilds>>, TError> }
 /**
  * Retrieve the authenticated user's Discord guilds that also exist in Lootlog, together with Lootlog access status. The Discord guild list is cached for up to 15 minutes.
  * @summary Get current user guilds
@@ -17026,7 +17031,7 @@ export function useGetCurrentUserGuilds<TData = Awaited<ReturnType<typeof getCur
 export function useGetCurrentUserGuilds<TData = Awaited<ReturnType<typeof getCurrentUserGuilds>>, TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getCurrentUserGuilds>>, TError, TData>>, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getCurrentUserGuilds>>, TError> }
 /**
  * Retrieve the authenticated user's Discord guilds that also exist in Lootlog, together with Lootlog access status. The Discord guild list is cached for up to 15 minutes.
  * @summary Get current user guilds
@@ -17034,11 +17039,11 @@ export function useGetCurrentUserGuilds<TData = Awaited<ReturnType<typeof getCur
 export function useGetCurrentUserGuilds<TData = Awaited<ReturnType<typeof getCurrentUserGuilds>>, TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getCurrentUserGuilds>>, TError, TData>>, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getCurrentUserGuilds>>, TError> } {
 
   const queryOptions = getGetCurrentUserGuildsQueryOptions(options)
 
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getCurrentUserGuilds>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -17200,9 +17205,10 @@ export const getCurrentUserAccessibleGuilds = async ( options?: Parameters<typeo
 
 
 export const getGetCurrentUserAccessibleGuildsQueryKey = () => {
-    return [
+    const queryKey = [
     `/users/@me/guilds/accessible`
     ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof getCurrentUserAccessibleGuilds>>, ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>;
     }
 
 
@@ -17221,7 +17227,7 @@ const {query: queryOptions, request: requestOptions} = options ?? {};
 
 
 
-   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getCurrentUserAccessibleGuilds>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getCurrentUserAccessibleGuilds>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getCurrentUserAccessibleGuilds>>, TError> }
 }
 
 export type GetCurrentUserAccessibleGuildsQueryResult = NonNullable<Awaited<ReturnType<typeof getCurrentUserAccessibleGuilds>>>
@@ -17241,7 +17247,7 @@ export function useGetCurrentUserAccessibleGuilds<TData = Awaited<ReturnType<typ
         > , 'initialData'
       >, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getCurrentUserAccessibleGuilds>>, TError> }
 /**
  * Retrieve the authenticated user's Lootlog guilds where cached member data indicates access
  * @summary Get accessible current user guilds
@@ -17255,7 +17261,7 @@ export function useGetCurrentUserAccessibleGuilds<TData = Awaited<ReturnType<typ
         > , 'initialData'
       >, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getCurrentUserAccessibleGuilds>>, TError> }
 /**
  * Retrieve the authenticated user's Lootlog guilds where cached member data indicates access
  * @summary Get accessible current user guilds
@@ -17263,7 +17269,7 @@ export function useGetCurrentUserAccessibleGuilds<TData = Awaited<ReturnType<typ
 export function useGetCurrentUserAccessibleGuilds<TData = Awaited<ReturnType<typeof getCurrentUserAccessibleGuilds>>, TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getCurrentUserAccessibleGuilds>>, TError, TData>>, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getCurrentUserAccessibleGuilds>>, TError> }
 /**
  * Retrieve the authenticated user's Lootlog guilds where cached member data indicates access
  * @summary Get accessible current user guilds
@@ -17271,11 +17277,11 @@ export function useGetCurrentUserAccessibleGuilds<TData = Awaited<ReturnType<typ
 export function useGetCurrentUserAccessibleGuilds<TData = Awaited<ReturnType<typeof getCurrentUserAccessibleGuilds>>, TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getCurrentUserAccessibleGuilds>>, TError, TData>>, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getCurrentUserAccessibleGuilds>>, TError> } {
 
   const queryOptions = getGetCurrentUserAccessibleGuildsQueryOptions(options)
 
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getCurrentUserAccessibleGuilds>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -17367,9 +17373,10 @@ export const getGameClientBootstrap = async (params: GetGameClientBootstrapParam
 
 
 export const getGetGameClientBootstrapQueryKey = (params?: GetGameClientBootstrapParams,) => {
-    return [
+    const queryKey = [
     `/users/@me/game-client/bootstrap`, ...(params ? [params] : [])
     ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof getGameClientBootstrap>>, ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>;
     }
 
 
@@ -17388,7 +17395,7 @@ const {query: queryOptions, request: requestOptions} = options ?? {};
 
 
 
-   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getGameClientBootstrap>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getGameClientBootstrap>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getGameClientBootstrap>>, TError> }
 }
 
 export type GetGameClientBootstrapQueryResult = NonNullable<Awaited<ReturnType<typeof getGameClientBootstrap>>>
@@ -17408,7 +17415,7 @@ export function useGetGameClientBootstrap<TData = Awaited<ReturnType<typeof getG
         > , 'initialData'
       >, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getGameClientBootstrap>>, TError> }
 /**
  * Return in one request what the game client reads at startup: accessible guilds, user preferences, the Lootlog configuration of the game account, its settings documents and the timer documents of every accessible guild. Each part applies the access policy of its own endpoint; a part that could not be read is null and must be read from that endpoint.
  * @summary Get the game client startup data
@@ -17422,7 +17429,7 @@ export function useGetGameClientBootstrap<TData = Awaited<ReturnType<typeof getG
         > , 'initialData'
       >, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getGameClientBootstrap>>, TError> }
 /**
  * Return in one request what the game client reads at startup: accessible guilds, user preferences, the Lootlog configuration of the game account, its settings documents and the timer documents of every accessible guild. Each part applies the access policy of its own endpoint; a part that could not be read is null and must be read from that endpoint.
  * @summary Get the game client startup data
@@ -17430,7 +17437,7 @@ export function useGetGameClientBootstrap<TData = Awaited<ReturnType<typeof getG
 export function useGetGameClientBootstrap<TData = Awaited<ReturnType<typeof getGameClientBootstrap>>, TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>(
  params: GetGameClientBootstrapParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getGameClientBootstrap>>, TError, TData>>, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getGameClientBootstrap>>, TError> }
 /**
  * Return in one request what the game client reads at startup: accessible guilds, user preferences, the Lootlog configuration of the game account, its settings documents and the timer documents of every accessible guild. Each part applies the access policy of its own endpoint; a part that could not be read is null and must be read from that endpoint.
  * @summary Get the game client startup data
@@ -17438,11 +17445,11 @@ export function useGetGameClientBootstrap<TData = Awaited<ReturnType<typeof getG
 export function useGetGameClientBootstrap<TData = Awaited<ReturnType<typeof getGameClientBootstrap>>, TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>(
  params: GetGameClientBootstrapParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getGameClientBootstrap>>, TError, TData>>, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getGameClientBootstrap>>, TError> } {
 
   const queryOptions = getGetGameClientBootstrapQueryOptions(params,options)
 
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getGameClientBootstrap>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -17526,9 +17533,10 @@ export const getCurrentMember = async ({ guildId }: GetCurrentMemberPathParamete
 
 
 export const getGetCurrentMemberQueryKey = ({ guildId }: GetCurrentMemberPathParameters,) => {
-    return [
+    const queryKey = [
     `/guilds/${guildId}/members/@me`
     ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof getCurrentMember>>, ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>;
     }
 
 
@@ -17547,7 +17555,7 @@ const {query: queryOptions, request: requestOptions} = options ?? {};
 
 
 
-   return  { queryKey, queryFn, enabled: guildId !== null && guildId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getCurrentMember>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, enabled: guildId !== null && guildId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getCurrentMember>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getCurrentMember>>, TError> }
 }
 
 export type GetCurrentMemberQueryResult = NonNullable<Awaited<ReturnType<typeof getCurrentMember>>>
@@ -17564,7 +17572,7 @@ export function useGetCurrentMember<TData = Awaited<ReturnType<typeof getCurrent
         > , 'initialData'
       >, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getCurrentMember>>, TError> }
 /** @summary Get current member */
 export function useGetCurrentMember<TData = Awaited<ReturnType<typeof getCurrentMember>>, TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>(
  pathParams: GetCurrentMemberPathParameters, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getCurrentMember>>, TError, TData>> & Pick<
@@ -17575,21 +17583,21 @@ export function useGetCurrentMember<TData = Awaited<ReturnType<typeof getCurrent
         > , 'initialData'
       >, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getCurrentMember>>, TError> }
 /** @summary Get current member */
 export function useGetCurrentMember<TData = Awaited<ReturnType<typeof getCurrentMember>>, TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>(
  pathParams: GetCurrentMemberPathParameters, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getCurrentMember>>, TError, TData>>, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getCurrentMember>>, TError> }
 /** @summary Get current member */
 export function useGetCurrentMember<TData = Awaited<ReturnType<typeof getCurrentMember>>, TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>(
  { guildId }: GetCurrentMemberPathParameters, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getCurrentMember>>, TError, TData>>, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getCurrentMember>>, TError> } {
 
   const queryOptions = getGetCurrentMemberQueryOptions({ guildId },options)
 
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getCurrentMember>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -17892,9 +17900,10 @@ export const getMemberLootlogConfigSummary = async ({ guildId, discordId }: GetM
 
 
 export const getGetMemberLootlogConfigSummaryQueryKey = ({ guildId, discordId }: GetMemberLootlogConfigSummaryPathParameters,) => {
-    return [
+    const queryKey = [
     `/guilds/${guildId}/members/${discordId}/lootlog-config-summary`
     ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof getMemberLootlogConfigSummary>>, ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>;
     }
 
 
@@ -17913,7 +17922,7 @@ const {query: queryOptions, request: requestOptions} = options ?? {};
 
 
 
-   return  { queryKey, queryFn, enabled: guildId !== null && guildId !== undefined && discordId !== null && discordId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getMemberLootlogConfigSummary>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, enabled: guildId !== null && guildId !== undefined && discordId !== null && discordId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getMemberLootlogConfigSummary>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getMemberLootlogConfigSummary>>, TError> }
 }
 
 export type GetMemberLootlogConfigSummaryQueryResult = NonNullable<Awaited<ReturnType<typeof getMemberLootlogConfigSummary>>>
@@ -17933,7 +17942,7 @@ export function useGetMemberLootlogConfigSummary<TData = Awaited<ReturnType<type
         > , 'initialData'
       >, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getMemberLootlogConfigSummary>>, TError> }
 /**
  * Retrieve a member's character configuration summary for this Lootlog (admin only). Lists only characters set up to submit loot to this Lootlog; characters set up only for other Lootlogs are never included.
  * @summary Get member lootlog config summary
@@ -17947,7 +17956,7 @@ export function useGetMemberLootlogConfigSummary<TData = Awaited<ReturnType<type
         > , 'initialData'
       >, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getMemberLootlogConfigSummary>>, TError> }
 /**
  * Retrieve a member's character configuration summary for this Lootlog (admin only). Lists only characters set up to submit loot to this Lootlog; characters set up only for other Lootlogs are never included.
  * @summary Get member lootlog config summary
@@ -17955,7 +17964,7 @@ export function useGetMemberLootlogConfigSummary<TData = Awaited<ReturnType<type
 export function useGetMemberLootlogConfigSummary<TData = Awaited<ReturnType<typeof getMemberLootlogConfigSummary>>, TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>(
  pathParams: GetMemberLootlogConfigSummaryPathParameters, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getMemberLootlogConfigSummary>>, TError, TData>>, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getMemberLootlogConfigSummary>>, TError> }
 /**
  * Retrieve a member's character configuration summary for this Lootlog (admin only). Lists only characters set up to submit loot to this Lootlog; characters set up only for other Lootlogs are never included.
  * @summary Get member lootlog config summary
@@ -17963,11 +17972,11 @@ export function useGetMemberLootlogConfigSummary<TData = Awaited<ReturnType<type
 export function useGetMemberLootlogConfigSummary<TData = Awaited<ReturnType<typeof getMemberLootlogConfigSummary>>, TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>(
  { guildId, discordId }: GetMemberLootlogConfigSummaryPathParameters, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getMemberLootlogConfigSummary>>, TError, TData>>, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getMemberLootlogConfigSummary>>, TError> } {
 
   const queryOptions = getGetMemberLootlogConfigSummaryQueryOptions({ guildId, discordId },options)
 
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getMemberLootlogConfigSummary>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -18061,9 +18070,10 @@ export const getGuildMembers = async ({ guildId }: GetGuildMembersPathParameters
 
 export const getGetGuildMembersQueryKey = ({ guildId }: GetGuildMembersPathParameters,
     params?: GetGuildMembersParams,) => {
-    return [
+    const queryKey = [
     `/guilds/${guildId}/members`, ...(params ? [params] : [])
     ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof getGuildMembers>>, ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>;
     }
 
 
@@ -18083,7 +18093,7 @@ const {query: queryOptions, request: requestOptions} = options ?? {};
 
 
 
-   return  { queryKey, queryFn, enabled: guildId !== null && guildId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getGuildMembers>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, enabled: guildId !== null && guildId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getGuildMembers>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getGuildMembers>>, TError> }
 }
 
 export type GetGuildMembersQueryResult = NonNullable<Awaited<ReturnType<typeof getGuildMembers>>>
@@ -18101,7 +18111,7 @@ export function useGetGuildMembers<TData = Awaited<ReturnType<typeof getGuildMem
         > , 'initialData'
       >, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getGuildMembers>>, TError> }
 /** @summary Get guild members */
 export function useGetGuildMembers<TData = Awaited<ReturnType<typeof getGuildMembers>>, TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>(
  pathParams: GetGuildMembersPathParameters,
@@ -18113,23 +18123,23 @@ export function useGetGuildMembers<TData = Awaited<ReturnType<typeof getGuildMem
         > , 'initialData'
       >, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getGuildMembers>>, TError> }
 /** @summary Get guild members */
 export function useGetGuildMembers<TData = Awaited<ReturnType<typeof getGuildMembers>>, TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>(
  pathParams: GetGuildMembersPathParameters,
     params?: GetGuildMembersParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getGuildMembers>>, TError, TData>>, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getGuildMembers>>, TError> }
 /** @summary Get guild members */
 export function useGetGuildMembers<TData = Awaited<ReturnType<typeof getGuildMembers>>, TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>(
  { guildId }: GetGuildMembersPathParameters,
     params?: GetGuildMembersParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getGuildMembers>>, TError, TData>>, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getGuildMembers>>, TError> } {
 
   const queryOptions = getGetGuildMembersQueryOptions({ guildId },params,options)
 
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getGuildMembers>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -18219,9 +18229,10 @@ export const getGuildMemberReferences = async ({ guildId }: GetGuildMemberRefere
 
 export const getGetGuildMemberReferencesQueryKey = ({ guildId }: GetGuildMemberReferencesPathParameters,
     params?: GetGuildMemberReferencesParams,) => {
-    return [
+    const queryKey = [
     `/guilds/${guildId}/members/references`, ...(params ? [params] : [])
     ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof getGuildMemberReferences>>, ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>;
     }
 
 
@@ -18241,7 +18252,7 @@ const {query: queryOptions, request: requestOptions} = options ?? {};
 
 
 
-   return  { queryKey, queryFn, enabled: guildId !== null && guildId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getGuildMemberReferences>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, enabled: guildId !== null && guildId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getGuildMemberReferences>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getGuildMemberReferences>>, TError> }
 }
 
 export type GetGuildMemberReferencesQueryResult = NonNullable<Awaited<ReturnType<typeof getGuildMemberReferences>>>
@@ -18262,7 +18273,7 @@ export function useGetGuildMemberReferences<TData = Awaited<ReturnType<typeof ge
         > , 'initialData'
       >, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getGuildMemberReferences>>, TError> }
 /**
  * Retrieve limited member reference data for guild-scoped historical views
  * @summary Get guild member references
@@ -18277,7 +18288,7 @@ export function useGetGuildMemberReferences<TData = Awaited<ReturnType<typeof ge
         > , 'initialData'
       >, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getGuildMemberReferences>>, TError> }
 /**
  * Retrieve limited member reference data for guild-scoped historical views
  * @summary Get guild member references
@@ -18286,7 +18297,7 @@ export function useGetGuildMemberReferences<TData = Awaited<ReturnType<typeof ge
  pathParams: GetGuildMemberReferencesPathParameters,
     params?: GetGuildMemberReferencesParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getGuildMemberReferences>>, TError, TData>>, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getGuildMemberReferences>>, TError> }
 /**
  * Retrieve limited member reference data for guild-scoped historical views
  * @summary Get guild member references
@@ -18295,11 +18306,11 @@ export function useGetGuildMemberReferences<TData = Awaited<ReturnType<typeof ge
  { guildId }: GetGuildMemberReferencesPathParameters,
     params?: GetGuildMemberReferencesParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getGuildMemberReferences>>, TError, TData>>, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getGuildMemberReferences>>, TError> } {
 
   const queryOptions = getGetGuildMemberReferencesQueryOptions({ guildId },params,options)
 
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getGuildMemberReferences>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -18388,9 +18399,10 @@ export const getGuildMembersSummary = async ({ guildId }: GetGuildMembersSummary
 
 
 export const getGetGuildMembersSummaryQueryKey = ({ guildId }: GetGuildMembersSummaryPathParameters,) => {
-    return [
+    const queryKey = [
     `/guilds/${guildId}/members/summary`
     ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof getGuildMembersSummary>>, ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>;
     }
 
 
@@ -18409,7 +18421,7 @@ const {query: queryOptions, request: requestOptions} = options ?? {};
 
 
 
-   return  { queryKey, queryFn, enabled: guildId !== null && guildId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getGuildMembersSummary>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, enabled: guildId !== null && guildId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getGuildMembersSummary>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getGuildMembersSummary>>, TError> }
 }
 
 export type GetGuildMembersSummaryQueryResult = NonNullable<Awaited<ReturnType<typeof getGuildMembersSummary>>>
@@ -18429,7 +18441,7 @@ export function useGetGuildMembersSummary<TData = Awaited<ReturnType<typeof getG
         > , 'initialData'
       >, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getGuildMembersSummary>>, TError> }
 /**
  * Retrieve lightweight active member data for game-client member lookups
  * @summary Get guild members summary
@@ -18443,7 +18455,7 @@ export function useGetGuildMembersSummary<TData = Awaited<ReturnType<typeof getG
         > , 'initialData'
       >, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getGuildMembersSummary>>, TError> }
 /**
  * Retrieve lightweight active member data for game-client member lookups
  * @summary Get guild members summary
@@ -18451,7 +18463,7 @@ export function useGetGuildMembersSummary<TData = Awaited<ReturnType<typeof getG
 export function useGetGuildMembersSummary<TData = Awaited<ReturnType<typeof getGuildMembersSummary>>, TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>(
  pathParams: GetGuildMembersSummaryPathParameters, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getGuildMembersSummary>>, TError, TData>>, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getGuildMembersSummary>>, TError> }
 /**
  * Retrieve lightweight active member data for game-client member lookups
  * @summary Get guild members summary
@@ -18459,11 +18471,11 @@ export function useGetGuildMembersSummary<TData = Awaited<ReturnType<typeof getG
 export function useGetGuildMembersSummary<TData = Awaited<ReturnType<typeof getGuildMembersSummary>>, TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>(
  { guildId }: GetGuildMembersSummaryPathParameters, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getGuildMembersSummary>>, TError, TData>>, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getGuildMembersSummary>>, TError> } {
 
   const queryOptions = getGetGuildMembersSummaryQueryOptions({ guildId },options)
 
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getGuildMembersSummary>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -18624,9 +18636,10 @@ export const getLatestRefreshJob = async ({ guildId }: GetLatestRefreshJobPathPa
 
 
 export const getGetLatestRefreshJobQueryKey = ({ guildId }: GetLatestRefreshJobPathParameters,) => {
-    return [
+    const queryKey = [
     `/guilds/${guildId}/members/refresh-jobs/latest`
     ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof getLatestRefreshJob>>, ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>;
     }
 
 
@@ -18645,7 +18658,7 @@ const {query: queryOptions, request: requestOptions} = options ?? {};
 
 
 
-   return  { queryKey, queryFn, enabled: guildId !== null && guildId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getLatestRefreshJob>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, enabled: guildId !== null && guildId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getLatestRefreshJob>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getLatestRefreshJob>>, TError> }
 }
 
 export type GetLatestRefreshJobQueryResult = NonNullable<Awaited<ReturnType<typeof getLatestRefreshJob>>>
@@ -18662,7 +18675,7 @@ export function useGetLatestRefreshJob<TData = Awaited<ReturnType<typeof getLate
         > , 'initialData'
       >, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getLatestRefreshJob>>, TError> }
 /** @summary Get latest refresh job */
 export function useGetLatestRefreshJob<TData = Awaited<ReturnType<typeof getLatestRefreshJob>>, TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>(
  pathParams: GetLatestRefreshJobPathParameters, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getLatestRefreshJob>>, TError, TData>> & Pick<
@@ -18673,21 +18686,21 @@ export function useGetLatestRefreshJob<TData = Awaited<ReturnType<typeof getLate
         > , 'initialData'
       >, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getLatestRefreshJob>>, TError> }
 /** @summary Get latest refresh job */
 export function useGetLatestRefreshJob<TData = Awaited<ReturnType<typeof getLatestRefreshJob>>, TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>(
  pathParams: GetLatestRefreshJobPathParameters, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getLatestRefreshJob>>, TError, TData>>, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getLatestRefreshJob>>, TError> }
 /** @summary Get latest refresh job */
 export function useGetLatestRefreshJob<TData = Awaited<ReturnType<typeof getLatestRefreshJob>>, TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>(
  { guildId }: GetLatestRefreshJobPathParameters, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getLatestRefreshJob>>, TError, TData>>, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getLatestRefreshJob>>, TError> } {
 
   const queryOptions = getGetLatestRefreshJobQueryOptions({ guildId },options)
 
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getLatestRefreshJob>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -18762,9 +18775,10 @@ export const getRefreshJobStatus = async ({ guildId, jobId }: GetRefreshJobStatu
 
 
 export const getGetRefreshJobStatusQueryKey = ({ guildId, jobId }: GetRefreshJobStatusPathParameters,) => {
-    return [
+    const queryKey = [
     `/guilds/${guildId}/members/refresh-jobs/${jobId}`
     ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof getRefreshJobStatus>>, ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>;
     }
 
 
@@ -18783,7 +18797,7 @@ const {query: queryOptions, request: requestOptions} = options ?? {};
 
 
 
-   return  { queryKey, queryFn, enabled: guildId !== null && guildId !== undefined && jobId !== null && jobId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getRefreshJobStatus>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, enabled: guildId !== null && guildId !== undefined && jobId !== null && jobId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getRefreshJobStatus>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getRefreshJobStatus>>, TError> }
 }
 
 export type GetRefreshJobStatusQueryResult = NonNullable<Awaited<ReturnType<typeof getRefreshJobStatus>>>
@@ -18800,7 +18814,7 @@ export function useGetRefreshJobStatus<TData = Awaited<ReturnType<typeof getRefr
         > , 'initialData'
       >, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getRefreshJobStatus>>, TError> }
 /** @summary Get refresh job status */
 export function useGetRefreshJobStatus<TData = Awaited<ReturnType<typeof getRefreshJobStatus>>, TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>(
  pathParams: GetRefreshJobStatusPathParameters, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getRefreshJobStatus>>, TError, TData>> & Pick<
@@ -18811,21 +18825,21 @@ export function useGetRefreshJobStatus<TData = Awaited<ReturnType<typeof getRefr
         > , 'initialData'
       >, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getRefreshJobStatus>>, TError> }
 /** @summary Get refresh job status */
 export function useGetRefreshJobStatus<TData = Awaited<ReturnType<typeof getRefreshJobStatus>>, TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>(
  pathParams: GetRefreshJobStatusPathParameters, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getRefreshJobStatus>>, TError, TData>>, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getRefreshJobStatus>>, TError> }
 /** @summary Get refresh job status */
 export function useGetRefreshJobStatus<TData = Awaited<ReturnType<typeof getRefreshJobStatus>>, TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>(
  { guildId, jobId }: GetRefreshJobStatusPathParameters, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getRefreshJobStatus>>, TError, TData>>, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getRefreshJobStatus>>, TError> } {
 
   const queryOptions = getGetRefreshJobStatusQueryOptions({ guildId, jobId },options)
 
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getRefreshJobStatus>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -18901,9 +18915,10 @@ export const getManageableUserGuilds = async ( options?: Parameters<typeof mainF
 
 
 export const getGetManageableUserGuildsQueryKey = () => {
-    return [
+    const queryKey = [
     `/guilds/@me/manageable`
     ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof getManageableUserGuilds>>, ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>;
     }
 
 
@@ -18922,7 +18937,7 @@ const {query: queryOptions, request: requestOptions} = options ?? {};
 
 
 
-   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getManageableUserGuilds>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getManageableUserGuilds>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getManageableUserGuilds>>, TError> }
 }
 
 export type GetManageableUserGuildsQueryResult = NonNullable<Awaited<ReturnType<typeof getManageableUserGuilds>>>
@@ -18942,7 +18957,7 @@ export function useGetManageableUserGuilds<TData = Awaited<ReturnType<typeof get
         > , 'initialData'
       >, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getManageableUserGuilds>>, TError> }
 /**
  * Retrieve guilds where the authenticated user has Discord administrator permissions
  * @summary Get manageable user guilds
@@ -18956,7 +18971,7 @@ export function useGetManageableUserGuilds<TData = Awaited<ReturnType<typeof get
         > , 'initialData'
       >, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getManageableUserGuilds>>, TError> }
 /**
  * Retrieve guilds where the authenticated user has Discord administrator permissions
  * @summary Get manageable user guilds
@@ -18964,7 +18979,7 @@ export function useGetManageableUserGuilds<TData = Awaited<ReturnType<typeof get
 export function useGetManageableUserGuilds<TData = Awaited<ReturnType<typeof getManageableUserGuilds>>, TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getManageableUserGuilds>>, TError, TData>>, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getManageableUserGuilds>>, TError> }
 /**
  * Retrieve guilds where the authenticated user has Discord administrator permissions
  * @summary Get manageable user guilds
@@ -18972,11 +18987,11 @@ export function useGetManageableUserGuilds<TData = Awaited<ReturnType<typeof get
 export function useGetManageableUserGuilds<TData = Awaited<ReturnType<typeof getManageableUserGuilds>>, TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getManageableUserGuilds>>, TError, TData>>, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getManageableUserGuilds>>, TError> } {
 
   const queryOptions = getGetManageableUserGuildsQueryOptions(options)
 
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getManageableUserGuilds>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -19060,9 +19075,10 @@ export const getGuildById = async ({ guildId }: GetGuildByIdPathParameters, opti
 
 
 export const getGetGuildByIdQueryKey = ({ guildId }: GetGuildByIdPathParameters,) => {
-    return [
+    const queryKey = [
     `/guilds/${guildId}`
     ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof getGuildById>>, ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>;
     }
 
 
@@ -19081,7 +19097,7 @@ const {query: queryOptions, request: requestOptions} = options ?? {};
 
 
 
-   return  { queryKey, queryFn, enabled: guildId !== null && guildId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getGuildById>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, enabled: guildId !== null && guildId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getGuildById>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getGuildById>>, TError> }
 }
 
 export type GetGuildByIdQueryResult = NonNullable<Awaited<ReturnType<typeof getGuildById>>>
@@ -19098,7 +19114,7 @@ export function useGetGuildById<TData = Awaited<ReturnType<typeof getGuildById>>
         > , 'initialData'
       >, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getGuildById>>, TError> }
 /** @summary Get guild by ID */
 export function useGetGuildById<TData = Awaited<ReturnType<typeof getGuildById>>, TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>(
  pathParams: GetGuildByIdPathParameters, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getGuildById>>, TError, TData>> & Pick<
@@ -19109,21 +19125,21 @@ export function useGetGuildById<TData = Awaited<ReturnType<typeof getGuildById>>
         > , 'initialData'
       >, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getGuildById>>, TError> }
 /** @summary Get guild by ID */
 export function useGetGuildById<TData = Awaited<ReturnType<typeof getGuildById>>, TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>(
  pathParams: GetGuildByIdPathParameters, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getGuildById>>, TError, TData>>, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getGuildById>>, TError> }
 /** @summary Get guild by ID */
 export function useGetGuildById<TData = Awaited<ReturnType<typeof getGuildById>>, TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>(
  { guildId }: GetGuildByIdPathParameters, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getGuildById>>, TError, TData>>, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getGuildById>>, TError> } {
 
   const queryOptions = getGetGuildByIdQueryOptions({ guildId },options)
 
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getGuildById>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -19268,9 +19284,10 @@ export const getWorldsByGuildId = async ({ guildId }: GetWorldsByGuildIdPathPara
 
 
 export const getGetWorldsByGuildIdQueryKey = ({ guildId }: GetWorldsByGuildIdPathParameters,) => {
-    return [
+    const queryKey = [
     `/guilds/${guildId}/worlds`
     ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof getWorldsByGuildId>>, ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>;
     }
 
 
@@ -19289,7 +19306,7 @@ const {query: queryOptions, request: requestOptions} = options ?? {};
 
 
 
-   return  { queryKey, queryFn, enabled: guildId !== null && guildId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getWorldsByGuildId>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, enabled: guildId !== null && guildId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getWorldsByGuildId>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getWorldsByGuildId>>, TError> }
 }
 
 export type GetWorldsByGuildIdQueryResult = NonNullable<Awaited<ReturnType<typeof getWorldsByGuildId>>>
@@ -19306,7 +19323,7 @@ export function useGetWorldsByGuildId<TData = Awaited<ReturnType<typeof getWorld
         > , 'initialData'
       >, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getWorldsByGuildId>>, TError> }
 /** @summary Get guild worlds */
 export function useGetWorldsByGuildId<TData = Awaited<ReturnType<typeof getWorldsByGuildId>>, TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>(
  pathParams: GetWorldsByGuildIdPathParameters, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getWorldsByGuildId>>, TError, TData>> & Pick<
@@ -19317,21 +19334,21 @@ export function useGetWorldsByGuildId<TData = Awaited<ReturnType<typeof getWorld
         > , 'initialData'
       >, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getWorldsByGuildId>>, TError> }
 /** @summary Get guild worlds */
 export function useGetWorldsByGuildId<TData = Awaited<ReturnType<typeof getWorldsByGuildId>>, TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>(
  pathParams: GetWorldsByGuildIdPathParameters, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getWorldsByGuildId>>, TError, TData>>, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getWorldsByGuildId>>, TError> }
 /** @summary Get guild worlds */
 export function useGetWorldsByGuildId<TData = Awaited<ReturnType<typeof getWorldsByGuildId>>, TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>(
  { guildId }: GetWorldsByGuildIdPathParameters, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getWorldsByGuildId>>, TError, TData>>, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getWorldsByGuildId>>, TError> } {
 
   const queryOptions = getGetWorldsByGuildIdQueryOptions({ guildId },options)
 
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getWorldsByGuildId>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -19407,9 +19424,10 @@ export const getGuildPermissions = async ({ guildId }: GetGuildPermissionsPathPa
 
 
 export const getGetGuildPermissionsQueryKey = ({ guildId }: GetGuildPermissionsPathParameters,) => {
-    return [
+    const queryKey = [
     `/guilds/${guildId}/permissions`
     ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof getGuildPermissions>>, ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>;
     }
 
 
@@ -19428,7 +19446,7 @@ const {query: queryOptions, request: requestOptions} = options ?? {};
 
 
 
-   return  { queryKey, queryFn, enabled: guildId !== null && guildId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getGuildPermissions>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, enabled: guildId !== null && guildId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getGuildPermissions>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getGuildPermissions>>, TError> }
 }
 
 export type GetGuildPermissionsQueryResult = NonNullable<Awaited<ReturnType<typeof getGuildPermissions>>>
@@ -19448,7 +19466,7 @@ export function useGetGuildPermissions<TData = Awaited<ReturnType<typeof getGuil
         > , 'initialData'
       >, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getGuildPermissions>>, TError> }
 /**
  * Resolved for the current member.
  * @summary Get guild permissions
@@ -19462,7 +19480,7 @@ export function useGetGuildPermissions<TData = Awaited<ReturnType<typeof getGuil
         > , 'initialData'
       >, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getGuildPermissions>>, TError> }
 /**
  * Resolved for the current member.
  * @summary Get guild permissions
@@ -19470,7 +19488,7 @@ export function useGetGuildPermissions<TData = Awaited<ReturnType<typeof getGuil
 export function useGetGuildPermissions<TData = Awaited<ReturnType<typeof getGuildPermissions>>, TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>(
  pathParams: GetGuildPermissionsPathParameters, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getGuildPermissions>>, TError, TData>>, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getGuildPermissions>>, TError> }
 /**
  * Resolved for the current member.
  * @summary Get guild permissions
@@ -19478,11 +19496,11 @@ export function useGetGuildPermissions<TData = Awaited<ReturnType<typeof getGuil
 export function useGetGuildPermissions<TData = Awaited<ReturnType<typeof getGuildPermissions>>, TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>(
  { guildId }: GetGuildPermissionsPathParameters, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getGuildPermissions>>, TError, TData>>, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getGuildPermissions>>, TError> } {
 
   const queryOptions = getGetGuildPermissionsQueryOptions({ guildId },options)
 
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getGuildPermissions>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -19566,9 +19584,10 @@ export const getGuildDiscordSyncStatus = async ({ guildId }: GetGuildDiscordSync
 
 
 export const getGetGuildDiscordSyncStatusQueryKey = ({ guildId }: GetGuildDiscordSyncStatusPathParameters,) => {
-    return [
+    const queryKey = [
     `/guilds/${guildId}/discord-sync`
     ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof getGuildDiscordSyncStatus>>, ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>;
     }
 
 
@@ -19587,7 +19606,7 @@ const {query: queryOptions, request: requestOptions} = options ?? {};
 
 
 
-   return  { queryKey, queryFn, enabled: guildId !== null && guildId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getGuildDiscordSyncStatus>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, enabled: guildId !== null && guildId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getGuildDiscordSyncStatus>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getGuildDiscordSyncStatus>>, TError> }
 }
 
 export type GetGuildDiscordSyncStatusQueryResult = NonNullable<Awaited<ReturnType<typeof getGuildDiscordSyncStatus>>>
@@ -19604,7 +19623,7 @@ export function useGetGuildDiscordSyncStatus<TData = Awaited<ReturnType<typeof g
         > , 'initialData'
       >, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getGuildDiscordSyncStatus>>, TError> }
 /** @summary Get guild Discord sync status */
 export function useGetGuildDiscordSyncStatus<TData = Awaited<ReturnType<typeof getGuildDiscordSyncStatus>>, TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>(
  pathParams: GetGuildDiscordSyncStatusPathParameters, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getGuildDiscordSyncStatus>>, TError, TData>> & Pick<
@@ -19615,21 +19634,21 @@ export function useGetGuildDiscordSyncStatus<TData = Awaited<ReturnType<typeof g
         > , 'initialData'
       >, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getGuildDiscordSyncStatus>>, TError> }
 /** @summary Get guild Discord sync status */
 export function useGetGuildDiscordSyncStatus<TData = Awaited<ReturnType<typeof getGuildDiscordSyncStatus>>, TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>(
  pathParams: GetGuildDiscordSyncStatusPathParameters, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getGuildDiscordSyncStatus>>, TError, TData>>, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getGuildDiscordSyncStatus>>, TError> }
 /** @summary Get guild Discord sync status */
 export function useGetGuildDiscordSyncStatus<TData = Awaited<ReturnType<typeof getGuildDiscordSyncStatus>>, TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>(
  { guildId }: GetGuildDiscordSyncStatusPathParameters, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getGuildDiscordSyncStatus>>, TError, TData>>, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getGuildDiscordSyncStatus>>, TError> } {
 
   const queryOptions = getGetGuildDiscordSyncStatusQueryOptions({ guildId },options)
 
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getGuildDiscordSyncStatus>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -19778,9 +19797,10 @@ export const getGuildAnnouncement = async ({ guildId }: GetGuildAnnouncementPath
 
 
 export const getGetGuildAnnouncementQueryKey = ({ guildId }: GetGuildAnnouncementPathParameters,) => {
-    return [
+    const queryKey = [
     `/guilds/${guildId}/announcement`
     ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof getGuildAnnouncement>>, ErrorType<RequestValidationError | HttpErrorResponse | ReauthenticationRequiredEncoded>>;
     }
 
 
@@ -19799,7 +19819,7 @@ const {query: queryOptions, request: requestOptions} = options ?? {};
 
 
 
-   return  { queryKey, queryFn, enabled: guildId !== null && guildId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getGuildAnnouncement>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, enabled: guildId !== null && guildId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getGuildAnnouncement>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getGuildAnnouncement>>, TError> }
 }
 
 export type GetGuildAnnouncementQueryResult = NonNullable<Awaited<ReturnType<typeof getGuildAnnouncement>>>
@@ -19819,7 +19839,7 @@ export function useGetGuildAnnouncement<TData = Awaited<ReturnType<typeof getGui
         > , 'initialData'
       >, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getGuildAnnouncement>>, TError> }
 /**
  * Returns the announcement the organization's administrators show to its members in game, or null when none is set.
  * @summary Get the organization announcement
@@ -19833,7 +19853,7 @@ export function useGetGuildAnnouncement<TData = Awaited<ReturnType<typeof getGui
         > , 'initialData'
       >, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getGuildAnnouncement>>, TError> }
 /**
  * Returns the announcement the organization's administrators show to its members in game, or null when none is set.
  * @summary Get the organization announcement
@@ -19841,7 +19861,7 @@ export function useGetGuildAnnouncement<TData = Awaited<ReturnType<typeof getGui
 export function useGetGuildAnnouncement<TData = Awaited<ReturnType<typeof getGuildAnnouncement>>, TError = ErrorType<RequestValidationError | HttpErrorResponse | ReauthenticationRequiredEncoded>>(
  pathParams: GetGuildAnnouncementPathParameters, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getGuildAnnouncement>>, TError, TData>>, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getGuildAnnouncement>>, TError> }
 /**
  * Returns the announcement the organization's administrators show to its members in game, or null when none is set.
  * @summary Get the organization announcement
@@ -19849,11 +19869,11 @@ export function useGetGuildAnnouncement<TData = Awaited<ReturnType<typeof getGui
 export function useGetGuildAnnouncement<TData = Awaited<ReturnType<typeof getGuildAnnouncement>>, TError = ErrorType<RequestValidationError | HttpErrorResponse | ReauthenticationRequiredEncoded>>(
  { guildId }: GetGuildAnnouncementPathParameters, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getGuildAnnouncement>>, TError, TData>>, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getGuildAnnouncement>>, TError> } {
 
   const queryOptions = getGetGuildAnnouncementQueryOptions({ guildId },options)
 
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getGuildAnnouncement>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -20015,9 +20035,10 @@ export const getGuildRoles = async ({ guildId }: GetGuildRolesPathParameters, op
 
 
 export const getGetGuildRolesQueryKey = ({ guildId }: GetGuildRolesPathParameters,) => {
-    return [
+    const queryKey = [
     `/guilds/${guildId}/roles`
     ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof getGuildRoles>>, ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>;
     }
 
 
@@ -20036,7 +20057,7 @@ const {query: queryOptions, request: requestOptions} = options ?? {};
 
 
 
-   return  { queryKey, queryFn, enabled: guildId !== null && guildId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getGuildRoles>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, enabled: guildId !== null && guildId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getGuildRoles>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getGuildRoles>>, TError> }
 }
 
 export type GetGuildRolesQueryResult = NonNullable<Awaited<ReturnType<typeof getGuildRoles>>>
@@ -20053,7 +20074,7 @@ export function useGetGuildRoles<TData = Awaited<ReturnType<typeof getGuildRoles
         > , 'initialData'
       >, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getGuildRoles>>, TError> }
 /** @summary Get guild roles */
 export function useGetGuildRoles<TData = Awaited<ReturnType<typeof getGuildRoles>>, TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>(
  pathParams: GetGuildRolesPathParameters, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getGuildRoles>>, TError, TData>> & Pick<
@@ -20064,21 +20085,21 @@ export function useGetGuildRoles<TData = Awaited<ReturnType<typeof getGuildRoles
         > , 'initialData'
       >, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getGuildRoles>>, TError> }
 /** @summary Get guild roles */
 export function useGetGuildRoles<TData = Awaited<ReturnType<typeof getGuildRoles>>, TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>(
  pathParams: GetGuildRolesPathParameters, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getGuildRoles>>, TError, TData>>, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getGuildRoles>>, TError> }
 /** @summary Get guild roles */
 export function useGetGuildRoles<TData = Awaited<ReturnType<typeof getGuildRoles>>, TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>(
  { guildId }: GetGuildRolesPathParameters, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getGuildRoles>>, TError, TData>>, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getGuildRoles>>, TError> } {
 
   const queryOptions = getGetGuildRolesQueryOptions({ guildId },options)
 
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getGuildRoles>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -20234,9 +20255,10 @@ export const getAllTimers = async (params?: GetAllTimersParams, options?: Parame
 
 
 export const getGetAllTimersQueryKey = (params?: GetAllTimersParams,) => {
-    return [
+    const queryKey = [
     `/timers`, ...(params ? [params] : [])
     ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof getAllTimers>>, ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>;
     }
 
 
@@ -20255,7 +20277,7 @@ const {query: queryOptions, request: requestOptions} = options ?? {};
 
 
 
-   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getAllTimers>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getAllTimers>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getAllTimers>>, TError> }
 }
 
 export type GetAllTimersQueryResult = NonNullable<Awaited<ReturnType<typeof getAllTimers>>>
@@ -20272,7 +20294,7 @@ export function useGetAllTimers<TData = Awaited<ReturnType<typeof getAllTimers>>
         > , 'initialData'
       >, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getAllTimers>>, TError> }
 /** @summary Get the user's timers in every accessible guild */
 export function useGetAllTimers<TData = Awaited<ReturnType<typeof getAllTimers>>, TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>(
  params?: GetAllTimersParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getAllTimers>>, TError, TData>> & Pick<
@@ -20283,21 +20305,21 @@ export function useGetAllTimers<TData = Awaited<ReturnType<typeof getAllTimers>>
         > , 'initialData'
       >, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getAllTimers>>, TError> }
 /** @summary Get the user's timers in every accessible guild */
 export function useGetAllTimers<TData = Awaited<ReturnType<typeof getAllTimers>>, TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>(
  params?: GetAllTimersParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getAllTimers>>, TError, TData>>, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getAllTimers>>, TError> }
 /** @summary Get the user's timers in every accessible guild */
 export function useGetAllTimers<TData = Awaited<ReturnType<typeof getAllTimers>>, TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>(
  params?: GetAllTimersParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getAllTimers>>, TError, TData>>, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getAllTimers>>, TError> } {
 
   const queryOptions = getGetAllTimersQueryOptions(params,options)
 
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getAllTimers>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -20380,9 +20402,10 @@ export const getRecentTimerHistory = async (params: GetRecentTimerHistoryParams,
 
 
 export const getGetRecentTimerHistoryQueryKey = (params?: GetRecentTimerHistoryParams,) => {
-    return [
+    const queryKey = [
     `/timers/history`, ...(params ? [params] : [])
     ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof getRecentTimerHistory>>, ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>;
     }
 
 
@@ -20401,7 +20424,7 @@ const {query: queryOptions, request: requestOptions} = options ?? {};
 
 
 
-   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getRecentTimerHistory>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getRecentTimerHistory>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getRecentTimerHistory>>, TError> }
 }
 
 export type GetRecentTimerHistoryQueryResult = NonNullable<Awaited<ReturnType<typeof getRecentTimerHistory>>>
@@ -20421,7 +20444,7 @@ export function useGetRecentTimerHistory<TData = Awaited<ReturnType<typeof getRe
         > , 'initialData'
       >, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getRecentTimerHistory>>, TError> }
 /**
  * Only entries the caller can see.
  * @summary Get recent timer action history
@@ -20435,7 +20458,7 @@ export function useGetRecentTimerHistory<TData = Awaited<ReturnType<typeof getRe
         > , 'initialData'
       >, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getRecentTimerHistory>>, TError> }
 /**
  * Only entries the caller can see.
  * @summary Get recent timer action history
@@ -20443,7 +20466,7 @@ export function useGetRecentTimerHistory<TData = Awaited<ReturnType<typeof getRe
 export function useGetRecentTimerHistory<TData = Awaited<ReturnType<typeof getRecentTimerHistory>>, TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>(
  params: GetRecentTimerHistoryParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getRecentTimerHistory>>, TError, TData>>, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getRecentTimerHistory>>, TError> }
 /**
  * Only entries the caller can see.
  * @summary Get recent timer action history
@@ -20451,11 +20474,11 @@ export function useGetRecentTimerHistory<TData = Awaited<ReturnType<typeof getRe
 export function useGetRecentTimerHistory<TData = Awaited<ReturnType<typeof getRecentTimerHistory>>, TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>(
  params: GetRecentTimerHistoryParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getRecentTimerHistory>>, TError, TData>>, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getRecentTimerHistory>>, TError> } {
 
   const queryOptions = getGetRecentTimerHistoryQueryOptions(params,options)
 
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getRecentTimerHistory>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -20549,9 +20572,10 @@ export const getTimers = async ({ guildId }: GetTimersPathParameters,
 
 export const getGetTimersQueryKey = ({ guildId }: GetTimersPathParameters,
     params?: GetTimersParams,) => {
-    return [
+    const queryKey = [
     `/guilds/${guildId}/timers`, ...(params ? [params] : [])
     ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof getTimers>>, ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>;
     }
 
 
@@ -20571,7 +20595,7 @@ const {query: queryOptions, request: requestOptions} = options ?? {};
 
 
 
-   return  { queryKey, queryFn, enabled: guildId !== null && guildId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getTimers>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, enabled: guildId !== null && guildId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getTimers>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getTimers>>, TError> }
 }
 
 export type GetTimersQueryResult = NonNullable<Awaited<ReturnType<typeof getTimers>>>
@@ -20589,7 +20613,7 @@ export function useGetTimers<TData = Awaited<ReturnType<typeof getTimers>>, TErr
         > , 'initialData'
       >, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getTimers>>, TError> }
 /** @summary Get guild timers */
 export function useGetTimers<TData = Awaited<ReturnType<typeof getTimers>>, TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>(
  pathParams: GetTimersPathParameters,
@@ -20601,23 +20625,23 @@ export function useGetTimers<TData = Awaited<ReturnType<typeof getTimers>>, TErr
         > , 'initialData'
       >, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getTimers>>, TError> }
 /** @summary Get guild timers */
 export function useGetTimers<TData = Awaited<ReturnType<typeof getTimers>>, TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>(
  pathParams: GetTimersPathParameters,
     params?: GetTimersParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getTimers>>, TError, TData>>, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getTimers>>, TError> }
 /** @summary Get guild timers */
 export function useGetTimers<TData = Awaited<ReturnType<typeof getTimers>>, TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>(
  { guildId }: GetTimersPathParameters,
     params?: GetTimersParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getTimers>>, TError, TData>>, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getTimers>>, TError> } {
 
   const queryOptions = getGetTimersQueryOptions({ guildId },params,options)
 
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getTimers>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -20707,9 +20731,10 @@ export const getHeroTimers = async ({ guildId }: GetHeroTimersPathParameters,
 
 export const getGetHeroTimersQueryKey = ({ guildId }: GetHeroTimersPathParameters,
     params?: GetHeroTimersParams,) => {
-    return [
+    const queryKey = [
     `/guilds/${guildId}/timers/heroes`, ...(params ? [params] : [])
     ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof getHeroTimers>>, ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>;
     }
 
 
@@ -20729,7 +20754,7 @@ const {query: queryOptions, request: requestOptions} = options ?? {};
 
 
 
-   return  { queryKey, queryFn, enabled: guildId !== null && guildId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getHeroTimers>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, enabled: guildId !== null && guildId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getHeroTimers>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getHeroTimers>>, TError> }
 }
 
 export type GetHeroTimersQueryResult = NonNullable<Awaited<ReturnType<typeof getHeroTimers>>>
@@ -20750,7 +20775,7 @@ export function useGetHeroTimers<TData = Awaited<ReturnType<typeof getHeroTimers
         > , 'initialData'
       >, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getHeroTimers>>, TError> }
 /**
  * Retrieve the latest timer of every hero and event hero on one Organization world, including timers whose spawn window has ended or that were deleted. Results omit timers the caller's roles cannot view.
  * @summary Get the latest hero timers
@@ -20765,7 +20790,7 @@ export function useGetHeroTimers<TData = Awaited<ReturnType<typeof getHeroTimers
         > , 'initialData'
       >, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getHeroTimers>>, TError> }
 /**
  * Retrieve the latest timer of every hero and event hero on one Organization world, including timers whose spawn window has ended or that were deleted. Results omit timers the caller's roles cannot view.
  * @summary Get the latest hero timers
@@ -20774,7 +20799,7 @@ export function useGetHeroTimers<TData = Awaited<ReturnType<typeof getHeroTimers
  pathParams: GetHeroTimersPathParameters,
     params: GetHeroTimersParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getHeroTimers>>, TError, TData>>, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getHeroTimers>>, TError> }
 /**
  * Retrieve the latest timer of every hero and event hero on one Organization world, including timers whose spawn window has ended or that were deleted. Results omit timers the caller's roles cannot view.
  * @summary Get the latest hero timers
@@ -20783,11 +20808,11 @@ export function useGetHeroTimers<TData = Awaited<ReturnType<typeof getHeroTimers
  { guildId }: GetHeroTimersPathParameters,
     params: GetHeroTimersParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getHeroTimers>>, TError, TData>>, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getHeroTimers>>, TError> } {
 
   const queryOptions = getGetHeroTimersQueryOptions({ guildId },params,options)
 
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getHeroTimers>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -20894,9 +20919,10 @@ export const searchNpcsWithTimerData = async ({ guildId }: SearchNpcsWithTimerDa
 
 export const getSearchNpcsWithTimerDataQueryKey = ({ guildId }: SearchNpcsWithTimerDataPathParameters,
     params?: SearchNpcsWithTimerDataParams,) => {
-    return [
+    const queryKey = [
     `/guilds/${guildId}/timers/npcs/search`, ...(params ? [params] : [])
     ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof searchNpcsWithTimerData>>, ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>;
     }
 
 
@@ -20916,7 +20942,7 @@ const {query: queryOptions, request: requestOptions} = options ?? {};
 
 
 
-   return  { queryKey, queryFn, enabled: guildId !== null && guildId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof searchNpcsWithTimerData>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, enabled: guildId !== null && guildId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof searchNpcsWithTimerData>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof searchNpcsWithTimerData>>, TError> }
 }
 
 export type SearchNpcsWithTimerDataQueryResult = NonNullable<Awaited<ReturnType<typeof searchNpcsWithTimerData>>>
@@ -20937,7 +20963,7 @@ export function useSearchNpcsWithTimerData<TData = Awaited<ReturnType<typeof sea
         > , 'initialData'
       >, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof searchNpcsWithTimerData>>, TError> }
 /**
  * Search the Organization's timed NPCs by name, runtime NPC id or template id, returning their latest respawn configuration. Results omit timers the caller's roles cannot view and cover every Organization world when `world` is omitted.
  * @summary Search NPCs with timer data
@@ -20952,7 +20978,7 @@ export function useSearchNpcsWithTimerData<TData = Awaited<ReturnType<typeof sea
         > , 'initialData'
       >, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof searchNpcsWithTimerData>>, TError> }
 /**
  * Search the Organization's timed NPCs by name, runtime NPC id or template id, returning their latest respawn configuration. Results omit timers the caller's roles cannot view and cover every Organization world when `world` is omitted.
  * @summary Search NPCs with timer data
@@ -20961,7 +20987,7 @@ export function useSearchNpcsWithTimerData<TData = Awaited<ReturnType<typeof sea
  pathParams: SearchNpcsWithTimerDataPathParameters,
     params?: SearchNpcsWithTimerDataParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof searchNpcsWithTimerData>>, TError, TData>>, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof searchNpcsWithTimerData>>, TError> }
 /**
  * Search the Organization's timed NPCs by name, runtime NPC id or template id, returning their latest respawn configuration. Results omit timers the caller's roles cannot view and cover every Organization world when `world` is omitted.
  * @summary Search NPCs with timer data
@@ -20970,11 +20996,11 @@ export function useSearchNpcsWithTimerData<TData = Awaited<ReturnType<typeof sea
  { guildId }: SearchNpcsWithTimerDataPathParameters,
     params?: SearchNpcsWithTimerDataParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof searchNpcsWithTimerData>>, TError, TData>>, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof searchNpcsWithTimerData>>, TError> } {
 
   const queryOptions = getSearchNpcsWithTimerDataQueryOptions({ guildId },params,options)
 
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof searchNpcsWithTimerData>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -21305,9 +21331,10 @@ export const getTimerHistory = async ({ guildId, timerIdentifier }: GetTimerHist
 
 export const getGetTimerHistoryQueryKey = ({ guildId, timerIdentifier }: GetTimerHistoryPathParameters,
     params?: GetTimerHistoryParams,) => {
-    return [
+    const queryKey = [
     `/guilds/${guildId}/timers/${timerIdentifier}/history`, ...(params ? [params] : [])
     ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof getTimerHistory>>, ErrorType<HttpErrorResponse | RequestValidationError | ReauthenticationRequiredEncoded>>;
     }
 
 
@@ -21327,7 +21354,7 @@ const {query: queryOptions, request: requestOptions} = options ?? {};
 
 
 
-   return  { queryKey, queryFn, enabled: guildId !== null && guildId !== undefined && timerIdentifier !== null && timerIdentifier !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getTimerHistory>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, enabled: guildId !== null && guildId !== undefined && timerIdentifier !== null && timerIdentifier !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getTimerHistory>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getTimerHistory>>, TError> }
 }
 
 export type GetTimerHistoryQueryResult = NonNullable<Awaited<ReturnType<typeof getTimerHistory>>>
@@ -21345,7 +21372,7 @@ export function useGetTimerHistory<TData = Awaited<ReturnType<typeof getTimerHis
         > , 'initialData'
       >, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getTimerHistory>>, TError> }
 /** @summary Get timer action history */
 export function useGetTimerHistory<TData = Awaited<ReturnType<typeof getTimerHistory>>, TError = ErrorType<HttpErrorResponse | RequestValidationError | ReauthenticationRequiredEncoded>>(
  pathParams: GetTimerHistoryPathParameters,
@@ -21357,23 +21384,23 @@ export function useGetTimerHistory<TData = Awaited<ReturnType<typeof getTimerHis
         > , 'initialData'
       >, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getTimerHistory>>, TError> }
 /** @summary Get timer action history */
 export function useGetTimerHistory<TData = Awaited<ReturnType<typeof getTimerHistory>>, TError = ErrorType<HttpErrorResponse | RequestValidationError | ReauthenticationRequiredEncoded>>(
  pathParams: GetTimerHistoryPathParameters,
     params: GetTimerHistoryParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getTimerHistory>>, TError, TData>>, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getTimerHistory>>, TError> }
 /** @summary Get timer action history */
 export function useGetTimerHistory<TData = Awaited<ReturnType<typeof getTimerHistory>>, TError = ErrorType<HttpErrorResponse | RequestValidationError | ReauthenticationRequiredEncoded>>(
  { guildId, timerIdentifier }: GetTimerHistoryPathParameters,
     params: GetTimerHistoryParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getTimerHistory>>, TError, TData>>, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getTimerHistory>>, TError> } {
 
   const queryOptions = getGetTimerHistoryQueryOptions({ guildId, timerIdentifier },params,options)
 
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getTimerHistory>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -21611,9 +21638,10 @@ export const getAllHeroRuns = async (params: GetAllHeroRunsParams, options?: Par
 
 
 export const getGetAllHeroRunsQueryKey = (params?: GetAllHeroRunsParams,) => {
-    return [
+    const queryKey = [
     `/hero-runs`, ...(params ? [params] : [])
     ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof getAllHeroRuns>>, ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>;
     }
 
 
@@ -21632,7 +21660,7 @@ const {query: queryOptions, request: requestOptions} = options ?? {};
 
 
 
-   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getAllHeroRuns>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getAllHeroRuns>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getAllHeroRuns>>, TError> }
 }
 
 export type GetAllHeroRunsQueryResult = NonNullable<Awaited<ReturnType<typeof getAllHeroRuns>>>
@@ -21652,7 +21680,7 @@ export function useGetAllHeroRuns<TData = Awaited<ReturnType<typeof getAllHeroRu
         > , 'initialData'
       >, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getAllHeroRuns>>, TError> }
 /**
  * The latest run per visible hero across the user’s Organizations. Includes unfinished searches with checked maps even after 24 hours.
  * @summary Get hero runs of every Organization
@@ -21666,7 +21694,7 @@ export function useGetAllHeroRuns<TData = Awaited<ReturnType<typeof getAllHeroRu
         > , 'initialData'
       >, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getAllHeroRuns>>, TError> }
 /**
  * The latest run per visible hero across the user’s Organizations. Includes unfinished searches with checked maps even after 24 hours.
  * @summary Get hero runs of every Organization
@@ -21674,7 +21702,7 @@ export function useGetAllHeroRuns<TData = Awaited<ReturnType<typeof getAllHeroRu
 export function useGetAllHeroRuns<TData = Awaited<ReturnType<typeof getAllHeroRuns>>, TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>(
  params: GetAllHeroRunsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getAllHeroRuns>>, TError, TData>>, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getAllHeroRuns>>, TError> }
 /**
  * The latest run per visible hero across the user’s Organizations. Includes unfinished searches with checked maps even after 24 hours.
  * @summary Get hero runs of every Organization
@@ -21682,11 +21710,11 @@ export function useGetAllHeroRuns<TData = Awaited<ReturnType<typeof getAllHeroRu
 export function useGetAllHeroRuns<TData = Awaited<ReturnType<typeof getAllHeroRuns>>, TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>(
  params: GetAllHeroRunsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getAllHeroRuns>>, TError, TData>>, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getAllHeroRuns>>, TError> } {
 
   const queryOptions = getGetAllHeroRunsQueryOptions(params,options)
 
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getAllHeroRuns>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -21781,9 +21809,10 @@ export const getHeroRuns = async ({ guildId }: GetHeroRunsPathParameters,
 
 export const getGetHeroRunsQueryKey = ({ guildId }: GetHeroRunsPathParameters,
     params?: GetHeroRunsParams,) => {
-    return [
+    const queryKey = [
     `/guilds/${guildId}/hero-runs`, ...(params ? [params] : [])
     ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof getHeroRuns>>, ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>;
     }
 
 
@@ -21803,7 +21832,7 @@ const {query: queryOptions, request: requestOptions} = options ?? {};
 
 
 
-   return  { queryKey, queryFn, enabled: guildId !== null && guildId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getHeroRuns>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, enabled: guildId !== null && guildId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getHeroRuns>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getHeroRuns>>, TError> }
 }
 
 export type GetHeroRunsQueryResult = NonNullable<Awaited<ReturnType<typeof getHeroRuns>>>
@@ -21824,7 +21853,7 @@ export function useGetHeroRuns<TData = Awaited<ReturnType<typeof getHeroRuns>>, 
         > , 'initialData'
       >, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getHeroRuns>>, TError> }
 /**
  * The latest run per hero from the last day plus older unfinished searches with checked maps.
  * @summary Get hero runs
@@ -21839,7 +21868,7 @@ export function useGetHeroRuns<TData = Awaited<ReturnType<typeof getHeroRuns>>, 
         > , 'initialData'
       >, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getHeroRuns>>, TError> }
 /**
  * The latest run per hero from the last day plus older unfinished searches with checked maps.
  * @summary Get hero runs
@@ -21848,7 +21877,7 @@ export function useGetHeroRuns<TData = Awaited<ReturnType<typeof getHeroRuns>>, 
  pathParams: GetHeroRunsPathParameters,
     params: GetHeroRunsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getHeroRuns>>, TError, TData>>, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getHeroRuns>>, TError> }
 /**
  * The latest run per hero from the last day plus older unfinished searches with checked maps.
  * @summary Get hero runs
@@ -21857,11 +21886,11 @@ export function useGetHeroRuns<TData = Awaited<ReturnType<typeof getHeroRuns>>, 
  { guildId }: GetHeroRunsPathParameters,
     params: GetHeroRunsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getHeroRuns>>, TError, TData>>, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getHeroRuns>>, TError> } {
 
   const queryOptions = getGetHeroRunsQueryOptions({ guildId },params,options)
 
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getHeroRuns>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -22038,9 +22067,10 @@ export const getHeroRunHistory = async ({ guildId }: GetHeroRunHistoryPathParame
 
 export const getGetHeroRunHistoryQueryKey = ({ guildId }: GetHeroRunHistoryPathParameters,
     params?: GetHeroRunHistoryParams,) => {
-    return [
+    const queryKey = [
     `/guilds/${guildId}/hero-runs/history`, ...(params ? [params] : [])
     ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof getHeroRunHistory>>, ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>;
     }
 
 
@@ -22060,7 +22090,7 @@ const {query: queryOptions, request: requestOptions} = options ?? {};
 
 
 
-   return  { queryKey, queryFn, enabled: guildId !== null && guildId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getHeroRunHistory>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, enabled: guildId !== null && guildId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getHeroRunHistory>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getHeroRunHistory>>, TError> }
 }
 
 export type GetHeroRunHistoryQueryResult = NonNullable<Awaited<ReturnType<typeof getHeroRunHistory>>>
@@ -22081,7 +22111,7 @@ export function useGetHeroRunHistory<TData = Awaited<ReturnType<typeof getHeroRu
         > , 'initialData'
       >, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getHeroRunHistory>>, TError> }
 /**
  * The latest finished runs in a world, newest first, for one hero or for all of them.
  * @summary Get hero run history
@@ -22096,7 +22126,7 @@ export function useGetHeroRunHistory<TData = Awaited<ReturnType<typeof getHeroRu
         > , 'initialData'
       >, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getHeroRunHistory>>, TError> }
 /**
  * The latest finished runs in a world, newest first, for one hero or for all of them.
  * @summary Get hero run history
@@ -22105,7 +22135,7 @@ export function useGetHeroRunHistory<TData = Awaited<ReturnType<typeof getHeroRu
  pathParams: GetHeroRunHistoryPathParameters,
     params: GetHeroRunHistoryParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getHeroRunHistory>>, TError, TData>>, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getHeroRunHistory>>, TError> }
 /**
  * The latest finished runs in a world, newest first, for one hero or for all of them.
  * @summary Get hero run history
@@ -22114,11 +22144,11 @@ export function useGetHeroRunHistory<TData = Awaited<ReturnType<typeof getHeroRu
  { guildId }: GetHeroRunHistoryPathParameters,
     params: GetHeroRunHistoryParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getHeroRunHistory>>, TError, TData>>, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getHeroRunHistory>>, TError> } {
 
   const queryOptions = getGetHeroRunHistoryQueryOptions({ guildId },params,options)
 
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getHeroRunHistory>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -22217,9 +22247,10 @@ export const getHeroRunRanking = async ({ guildId }: GetHeroRunRankingPathParame
 
 export const getGetHeroRunRankingQueryKey = ({ guildId }: GetHeroRunRankingPathParameters,
     params?: GetHeroRunRankingParams,) => {
-    return [
+    const queryKey = [
     `/guilds/${guildId}/hero-runs/ranking`, ...(params ? [params] : [])
     ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof getHeroRunRanking>>, ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>;
     }
 
 
@@ -22239,7 +22270,7 @@ const {query: queryOptions, request: requestOptions} = options ?? {};
 
 
 
-   return  { queryKey, queryFn, enabled: guildId !== null && guildId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getHeroRunRanking>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, enabled: guildId !== null && guildId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getHeroRunRanking>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getHeroRunRanking>>, TError> }
 }
 
 export type GetHeroRunRankingQueryResult = NonNullable<Awaited<ReturnType<typeof getHeroRunRanking>>>
@@ -22260,7 +22291,7 @@ export function useGetHeroRunRanking<TData = Awaited<ReturnType<typeof getHeroRu
         > , 'initialData'
       >, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getHeroRunRanking>>, TError> }
 /**
  * One point for a full lap and one for finding the hero, counted from Monday. A lap started right after another empty lap of the same hero gives no point.
  * @summary Get the weekly hero run ranking
@@ -22275,7 +22306,7 @@ export function useGetHeroRunRanking<TData = Awaited<ReturnType<typeof getHeroRu
         > , 'initialData'
       >, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getHeroRunRanking>>, TError> }
 /**
  * One point for a full lap and one for finding the hero, counted from Monday. A lap started right after another empty lap of the same hero gives no point.
  * @summary Get the weekly hero run ranking
@@ -22284,7 +22315,7 @@ export function useGetHeroRunRanking<TData = Awaited<ReturnType<typeof getHeroRu
  pathParams: GetHeroRunRankingPathParameters,
     params: GetHeroRunRankingParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getHeroRunRanking>>, TError, TData>>, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getHeroRunRanking>>, TError> }
 /**
  * One point for a full lap and one for finding the hero, counted from Monday. A lap started right after another empty lap of the same hero gives no point.
  * @summary Get the weekly hero run ranking
@@ -22293,11 +22324,11 @@ export function useGetHeroRunRanking<TData = Awaited<ReturnType<typeof getHeroRu
  { guildId }: GetHeroRunRankingPathParameters,
     params: GetHeroRunRankingParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getHeroRunRanking>>, TError, TData>>, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getHeroRunRanking>>, TError> } {
 
   const queryOptions = getGetHeroRunRankingQueryOptions({ guildId },params,options)
 
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getHeroRunRanking>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -22396,9 +22427,10 @@ export const getHeroSpotVisits = async ({ guildId }: GetHeroSpotVisitsPathParame
 
 export const getGetHeroSpotVisitsQueryKey = ({ guildId }: GetHeroSpotVisitsPathParameters,
     params?: GetHeroSpotVisitsParams,) => {
-    return [
+    const queryKey = [
     `/guilds/${guildId}/hero-runs/spot-visits`, ...(params ? [params] : [])
     ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof getHeroSpotVisits>>, ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>;
     }
 
 
@@ -22418,7 +22450,7 @@ const {query: queryOptions, request: requestOptions} = options ?? {};
 
 
 
-   return  { queryKey, queryFn, enabled: guildId !== null && guildId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getHeroSpotVisits>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, enabled: guildId !== null && guildId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getHeroSpotVisits>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getHeroSpotVisits>>, TError> }
 }
 
 export type GetHeroSpotVisitsQueryResult = NonNullable<Awaited<ReturnType<typeof getHeroSpotVisits>>>
@@ -22439,7 +22471,7 @@ export function useGetHeroSpotVisits<TData = Awaited<ReturnType<typeof getHeroSp
         > , 'initialData'
       >, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getHeroSpotVisits>>, TError> }
 /**
  * Requires hero sighting, online player and precise location read permissions. Visits are scoped to this Organization and world, independently of hero runs.
  * @summary Get the latest visit to each visible hero spawn spot
@@ -22454,7 +22486,7 @@ export function useGetHeroSpotVisits<TData = Awaited<ReturnType<typeof getHeroSp
         > , 'initialData'
       >, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getHeroSpotVisits>>, TError> }
 /**
  * Requires hero sighting, online player and precise location read permissions. Visits are scoped to this Organization and world, independently of hero runs.
  * @summary Get the latest visit to each visible hero spawn spot
@@ -22463,7 +22495,7 @@ export function useGetHeroSpotVisits<TData = Awaited<ReturnType<typeof getHeroSp
  pathParams: GetHeroSpotVisitsPathParameters,
     params: GetHeroSpotVisitsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getHeroSpotVisits>>, TError, TData>>, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getHeroSpotVisits>>, TError> }
 /**
  * Requires hero sighting, online player and precise location read permissions. Visits are scoped to this Organization and world, independently of hero runs.
  * @summary Get the latest visit to each visible hero spawn spot
@@ -22472,11 +22504,11 @@ export function useGetHeroSpotVisits<TData = Awaited<ReturnType<typeof getHeroSp
  { guildId }: GetHeroSpotVisitsPathParameters,
     params: GetHeroSpotVisitsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getHeroSpotVisits>>, TError, TData>>, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getHeroSpotVisits>>, TError> } {
 
   const queryOptions = getGetHeroSpotVisitsQueryOptions({ guildId },params,options)
 
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getHeroSpotVisits>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -22883,9 +22915,10 @@ export const getAllHeroSightings = async (params: GetAllHeroSightingsParams, opt
 
 
 export const getGetAllHeroSightingsQueryKey = (params?: GetAllHeroSightingsParams,) => {
-    return [
+    const queryKey = [
     `/hero-sightings`, ...(params ? [params] : [])
     ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof getAllHeroSightings>>, ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>;
     }
 
 
@@ -22904,7 +22937,7 @@ const {query: queryOptions, request: requestOptions} = options ?? {};
 
 
 
-   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getAllHeroSightings>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getAllHeroSightings>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getAllHeroSightings>>, TError> }
 }
 
 export type GetAllHeroSightingsQueryResult = NonNullable<Awaited<ReturnType<typeof getAllHeroSightings>>>
@@ -22924,7 +22957,7 @@ export function useGetAllHeroSightings<TData = Awaited<ReturnType<typeof getAllH
         > , 'initialData'
       >, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getAllHeroSightings>>, TError> }
 /**
  * The latest sighting of each hero from the last day, across every Organization of the authenticated user whose roles can see that hero.
  * @summary Get hero sightings of every Organization
@@ -22938,7 +22971,7 @@ export function useGetAllHeroSightings<TData = Awaited<ReturnType<typeof getAllH
         > , 'initialData'
       >, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getAllHeroSightings>>, TError> }
 /**
  * The latest sighting of each hero from the last day, across every Organization of the authenticated user whose roles can see that hero.
  * @summary Get hero sightings of every Organization
@@ -22946,7 +22979,7 @@ export function useGetAllHeroSightings<TData = Awaited<ReturnType<typeof getAllH
 export function useGetAllHeroSightings<TData = Awaited<ReturnType<typeof getAllHeroSightings>>, TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>(
  params: GetAllHeroSightingsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getAllHeroSightings>>, TError, TData>>, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getAllHeroSightings>>, TError> }
 /**
  * The latest sighting of each hero from the last day, across every Organization of the authenticated user whose roles can see that hero.
  * @summary Get hero sightings of every Organization
@@ -22954,11 +22987,11 @@ export function useGetAllHeroSightings<TData = Awaited<ReturnType<typeof getAllH
 export function useGetAllHeroSightings<TData = Awaited<ReturnType<typeof getAllHeroSightings>>, TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>(
  params: GetAllHeroSightingsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getAllHeroSightings>>, TError, TData>>, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getAllHeroSightings>>, TError> } {
 
   const queryOptions = getGetAllHeroSightingsQueryOptions(params,options)
 
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getAllHeroSightings>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -23053,9 +23086,10 @@ export const getHeroSightings = async ({ guildId }: GetHeroSightingsPathParamete
 
 export const getGetHeroSightingsQueryKey = ({ guildId }: GetHeroSightingsPathParameters,
     params?: GetHeroSightingsParams,) => {
-    return [
+    const queryKey = [
     `/guilds/${guildId}/hero-sightings`, ...(params ? [params] : [])
     ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof getHeroSightings>>, ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>;
     }
 
 
@@ -23075,7 +23109,7 @@ const {query: queryOptions, request: requestOptions} = options ?? {};
 
 
 
-   return  { queryKey, queryFn, enabled: guildId !== null && guildId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getHeroSightings>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, enabled: guildId !== null && guildId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getHeroSightings>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getHeroSightings>>, TError> }
 }
 
 export type GetHeroSightingsQueryResult = NonNullable<Awaited<ReturnType<typeof getHeroSightings>>>
@@ -23096,7 +23130,7 @@ export function useGetHeroSightings<TData = Awaited<ReturnType<typeof getHeroSig
         > , 'initialData'
       >, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getHeroSightings>>, TError> }
 /**
  * The latest sighting of each hero in a world from the last day, limited to heroes the caller's roles can see.
  * @summary Get Organization hero sightings
@@ -23111,7 +23145,7 @@ export function useGetHeroSightings<TData = Awaited<ReturnType<typeof getHeroSig
         > , 'initialData'
       >, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getHeroSightings>>, TError> }
 /**
  * The latest sighting of each hero in a world from the last day, limited to heroes the caller's roles can see.
  * @summary Get Organization hero sightings
@@ -23120,7 +23154,7 @@ export function useGetHeroSightings<TData = Awaited<ReturnType<typeof getHeroSig
  pathParams: GetHeroSightingsPathParameters,
     params: GetHeroSightingsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getHeroSightings>>, TError, TData>>, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getHeroSightings>>, TError> }
 /**
  * The latest sighting of each hero in a world from the last day, limited to heroes the caller's roles can see.
  * @summary Get Organization hero sightings
@@ -23129,11 +23163,11 @@ export function useGetHeroSightings<TData = Awaited<ReturnType<typeof getHeroSig
  { guildId }: GetHeroSightingsPathParameters,
     params: GetHeroSightingsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getHeroSightings>>, TError, TData>>, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getHeroSightings>>, TError> } {
 
   const queryOptions = getGetHeroSightingsQueryOptions({ guildId },params,options)
 
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getHeroSightings>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -23387,9 +23421,10 @@ export const getHeroSightingHistory = async ({ guildId }: GetHeroSightingHistory
 
 export const getGetHeroSightingHistoryQueryKey = ({ guildId }: GetHeroSightingHistoryPathParameters,
     params?: GetHeroSightingHistoryParams,) => {
-    return [
+    const queryKey = [
     `/guilds/${guildId}/hero-sightings/history`, ...(params ? [params] : [])
     ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof getHeroSightingHistory>>, ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>;
     }
 
 
@@ -23409,7 +23444,7 @@ const {query: queryOptions, request: requestOptions} = options ?? {};
 
 
 
-   return  { queryKey, queryFn, enabled: guildId !== null && guildId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getHeroSightingHistory>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, enabled: guildId !== null && guildId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getHeroSightingHistory>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getHeroSightingHistory>>, TError> }
 }
 
 export type GetHeroSightingHistoryQueryResult = NonNullable<Awaited<ReturnType<typeof getHeroSightingHistory>>>
@@ -23430,7 +23465,7 @@ export function useGetHeroSightingHistory<TData = Awaited<ReturnType<typeof getH
         > , 'initialData'
       >, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getHeroSightingHistory>>, TError> }
 /**
  * The retained sightings of one hero in a world, newest first.
  * @summary Get hero sighting history
@@ -23445,7 +23480,7 @@ export function useGetHeroSightingHistory<TData = Awaited<ReturnType<typeof getH
         > , 'initialData'
       >, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getHeroSightingHistory>>, TError> }
 /**
  * The retained sightings of one hero in a world, newest first.
  * @summary Get hero sighting history
@@ -23454,7 +23489,7 @@ export function useGetHeroSightingHistory<TData = Awaited<ReturnType<typeof getH
  pathParams: GetHeroSightingHistoryPathParameters,
     params: GetHeroSightingHistoryParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getHeroSightingHistory>>, TError, TData>>, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getHeroSightingHistory>>, TError> }
 /**
  * The retained sightings of one hero in a world, newest first.
  * @summary Get hero sighting history
@@ -23463,11 +23498,11 @@ export function useGetHeroSightingHistory<TData = Awaited<ReturnType<typeof getH
  { guildId }: GetHeroSightingHistoryPathParameters,
     params: GetHeroSightingHistoryParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getHeroSightingHistory>>, TError, TData>>, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getHeroSightingHistory>>, TError> } {
 
   const queryOptions = getGetHeroSightingHistoryQueryOptions({ guildId },params,options)
 
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getHeroSightingHistory>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -23710,9 +23745,10 @@ export const getUserLootlogConfigByAccountId = async ({ accountId }: GetUserLoot
 
 
 export const getGetUserLootlogConfigByAccountIdQueryKey = ({ accountId }: GetUserLootlogConfigByAccountIdPathParameters,) => {
-    return [
+    const queryKey = [
     `/users/@me/lootlog-config/accounts/${accountId}`
     ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof getUserLootlogConfigByAccountId>>, ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>;
     }
 
 
@@ -23731,7 +23767,7 @@ const {query: queryOptions, request: requestOptions} = options ?? {};
 
 
 
-   return  { queryKey, queryFn, enabled: accountId !== null && accountId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getUserLootlogConfigByAccountId>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, enabled: accountId !== null && accountId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getUserLootlogConfigByAccountId>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getUserLootlogConfigByAccountId>>, TError> }
 }
 
 export type GetUserLootlogConfigByAccountIdQueryResult = NonNullable<Awaited<ReturnType<typeof getUserLootlogConfigByAccountId>>>
@@ -23748,7 +23784,7 @@ export function useGetUserLootlogConfigByAccountId<TData = Awaited<ReturnType<ty
         > , 'initialData'
       >, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getUserLootlogConfigByAccountId>>, TError> }
 /** @summary Get user lootlog configuration */
 export function useGetUserLootlogConfigByAccountId<TData = Awaited<ReturnType<typeof getUserLootlogConfigByAccountId>>, TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>(
  pathParams: GetUserLootlogConfigByAccountIdPathParameters, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getUserLootlogConfigByAccountId>>, TError, TData>> & Pick<
@@ -23759,21 +23795,21 @@ export function useGetUserLootlogConfigByAccountId<TData = Awaited<ReturnType<ty
         > , 'initialData'
       >, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getUserLootlogConfigByAccountId>>, TError> }
 /** @summary Get user lootlog configuration */
 export function useGetUserLootlogConfigByAccountId<TData = Awaited<ReturnType<typeof getUserLootlogConfigByAccountId>>, TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>(
  pathParams: GetUserLootlogConfigByAccountIdPathParameters, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getUserLootlogConfigByAccountId>>, TError, TData>>, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getUserLootlogConfigByAccountId>>, TError> }
 /** @summary Get user lootlog configuration */
 export function useGetUserLootlogConfigByAccountId<TData = Awaited<ReturnType<typeof getUserLootlogConfigByAccountId>>, TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>(
  { accountId }: GetUserLootlogConfigByAccountIdPathParameters, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getUserLootlogConfigByAccountId>>, TError, TData>>, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getUserLootlogConfigByAccountId>>, TError> } {
 
   const queryOptions = getGetUserLootlogConfigByAccountIdQueryOptions({ accountId },options)
 
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getUserLootlogConfigByAccountId>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -24006,9 +24042,10 @@ export const getPreferences = async (params: GetPreferencesParams, options?: Par
 
 
 export const getGetPreferencesQueryKey = (params?: GetPreferencesParams,) => {
-    return [
+    const queryKey = [
     `/preferences`, ...(params ? [params] : [])
     ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof getPreferences>>, ErrorType<HttpErrorResponse | RequestValidationError | ReauthenticationRequiredEncoded>>;
     }
 
 
@@ -24027,7 +24064,7 @@ const {query: queryOptions, request: requestOptions} = options ?? {};
 
 
 
-   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getPreferences>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getPreferences>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getPreferences>>, TError> }
 }
 
 export type GetPreferencesQueryResult = NonNullable<Awaited<ReturnType<typeof getPreferences>>>
@@ -24044,7 +24081,7 @@ export function useGetPreferences<TData = Awaited<ReturnType<typeof getPreferenc
         > , 'initialData'
       >, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getPreferences>>, TError> }
 /** @summary Get effective settings for multiple domains */
 export function useGetPreferences<TData = Awaited<ReturnType<typeof getPreferences>>, TError = ErrorType<HttpErrorResponse | RequestValidationError | ReauthenticationRequiredEncoded>>(
  params: GetPreferencesParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getPreferences>>, TError, TData>> & Pick<
@@ -24055,21 +24092,21 @@ export function useGetPreferences<TData = Awaited<ReturnType<typeof getPreferenc
         > , 'initialData'
       >, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getPreferences>>, TError> }
 /** @summary Get effective settings for multiple domains */
 export function useGetPreferences<TData = Awaited<ReturnType<typeof getPreferences>>, TError = ErrorType<HttpErrorResponse | RequestValidationError | ReauthenticationRequiredEncoded>>(
  params: GetPreferencesParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getPreferences>>, TError, TData>>, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getPreferences>>, TError> }
 /** @summary Get effective settings for multiple domains */
 export function useGetPreferences<TData = Awaited<ReturnType<typeof getPreferences>>, TError = ErrorType<HttpErrorResponse | RequestValidationError | ReauthenticationRequiredEncoded>>(
  params: GetPreferencesParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getPreferences>>, TError, TData>>, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getPreferences>>, TError> } {
 
   const queryOptions = getGetPreferencesQueryOptions(params,options)
 
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getPreferences>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -24224,9 +24261,10 @@ export const getGuildPreferences = async (params: GetGuildPreferencesParams, opt
 
 
 export const getGetGuildPreferencesQueryKey = (params?: GetGuildPreferencesParams,) => {
-    return [
+    const queryKey = [
     `/preferences/guilds`, ...(params ? [params] : [])
     ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof getGuildPreferences>>, ErrorType<HttpErrorResponse | RequestValidationError | ReauthenticationRequiredEncoded>>;
     }
 
 
@@ -24245,7 +24283,7 @@ const {query: queryOptions, request: requestOptions} = options ?? {};
 
 
 
-   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getGuildPreferences>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getGuildPreferences>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getGuildPreferences>>, TError> }
 }
 
 export type GetGuildPreferencesQueryResult = NonNullable<Awaited<ReturnType<typeof getGuildPreferences>>>
@@ -24262,7 +24300,7 @@ export function useGetGuildPreferences<TData = Awaited<ReturnType<typeof getGuil
         > , 'initialData'
       >, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getGuildPreferences>>, TError> }
 /** @summary Get guild-scoped settings for several guilds in one request */
 export function useGetGuildPreferences<TData = Awaited<ReturnType<typeof getGuildPreferences>>, TError = ErrorType<HttpErrorResponse | RequestValidationError | ReauthenticationRequiredEncoded>>(
  params: GetGuildPreferencesParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getGuildPreferences>>, TError, TData>> & Pick<
@@ -24273,21 +24311,21 @@ export function useGetGuildPreferences<TData = Awaited<ReturnType<typeof getGuil
         > , 'initialData'
       >, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getGuildPreferences>>, TError> }
 /** @summary Get guild-scoped settings for several guilds in one request */
 export function useGetGuildPreferences<TData = Awaited<ReturnType<typeof getGuildPreferences>>, TError = ErrorType<HttpErrorResponse | RequestValidationError | ReauthenticationRequiredEncoded>>(
  params: GetGuildPreferencesParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getGuildPreferences>>, TError, TData>>, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getGuildPreferences>>, TError> }
 /** @summary Get guild-scoped settings for several guilds in one request */
 export function useGetGuildPreferences<TData = Awaited<ReturnType<typeof getGuildPreferences>>, TError = ErrorType<HttpErrorResponse | RequestValidationError | ReauthenticationRequiredEncoded>>(
  params: GetGuildPreferencesParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getGuildPreferences>>, TError, TData>>, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getGuildPreferences>>, TError> } {
 
   const queryOptions = getGetGuildPreferencesQueryOptions(params,options)
 
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getGuildPreferences>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -24381,9 +24419,10 @@ export const fetchLootsByGuildId = async ({ guildId }: FetchLootsByGuildIdPathPa
 
 export const getFetchLootsByGuildIdQueryKey = ({ guildId }: FetchLootsByGuildIdPathParameters,
     params?: FetchLootsByGuildIdParams,) => {
-    return [
+    const queryKey = [
     `/guilds/${guildId}/loots`, ...(params ? [params] : [])
     ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof fetchLootsByGuildId>>, ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>;
     }
 
 
@@ -24403,7 +24442,7 @@ const {query: queryOptions, request: requestOptions} = options ?? {};
 
 
 
-   return  { queryKey, queryFn, enabled: guildId !== null && guildId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof fetchLootsByGuildId>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, enabled: guildId !== null && guildId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof fetchLootsByGuildId>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof fetchLootsByGuildId>>, TError> }
 }
 
 export type FetchLootsByGuildIdQueryResult = NonNullable<Awaited<ReturnType<typeof fetchLootsByGuildId>>>
@@ -24424,7 +24463,7 @@ export function useFetchLootsByGuildId<TData = Awaited<ReturnType<typeof fetchLo
         > , 'initialData'
       >, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof fetchLootsByGuildId>>, TError> }
 /**
  * Retrieve one page of a guild's loots, newest first, with optional filters. Pass the `nextCursor` of a page as `cursor` to read the next page with the same filters; `nextCursor` is null on the last page. A cursor replayed with different filters, or one that cannot be decoded, is rejected with 400 `INVALID_CURSOR`.
  * @summary Get guild loots
@@ -24439,7 +24478,7 @@ export function useFetchLootsByGuildId<TData = Awaited<ReturnType<typeof fetchLo
         > , 'initialData'
       >, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof fetchLootsByGuildId>>, TError> }
 /**
  * Retrieve one page of a guild's loots, newest first, with optional filters. Pass the `nextCursor` of a page as `cursor` to read the next page with the same filters; `nextCursor` is null on the last page. A cursor replayed with different filters, or one that cannot be decoded, is rejected with 400 `INVALID_CURSOR`.
  * @summary Get guild loots
@@ -24448,7 +24487,7 @@ export function useFetchLootsByGuildId<TData = Awaited<ReturnType<typeof fetchLo
  pathParams: FetchLootsByGuildIdPathParameters,
     params?: FetchLootsByGuildIdParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof fetchLootsByGuildId>>, TError, TData>>, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof fetchLootsByGuildId>>, TError> }
 /**
  * Retrieve one page of a guild's loots, newest first, with optional filters. Pass the `nextCursor` of a page as `cursor` to read the next page with the same filters; `nextCursor` is null on the last page. A cursor replayed with different filters, or one that cannot be decoded, is rejected with 400 `INVALID_CURSOR`.
  * @summary Get guild loots
@@ -24457,11 +24496,11 @@ export function useFetchLootsByGuildId<TData = Awaited<ReturnType<typeof fetchLo
  { guildId }: FetchLootsByGuildIdPathParameters,
     params?: FetchLootsByGuildIdParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof fetchLootsByGuildId>>, TError, TData>>, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof fetchLootsByGuildId>>, TError> } {
 
   const queryOptions = getFetchLootsByGuildIdQueryOptions({ guildId },params,options)
 
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof fetchLootsByGuildId>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -24568,9 +24607,10 @@ export const getLootStats = async ({ guildId }: GetLootStatsPathParameters,
 
 export const getGetLootStatsQueryKey = ({ guildId }: GetLootStatsPathParameters,
     params?: GetLootStatsParams,) => {
-    return [
+    const queryKey = [
     `/guilds/${guildId}/loots/stats`, ...(params ? [params] : [])
     ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof getLootStats>>, ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>;
     }
 
 
@@ -24590,7 +24630,7 @@ const {query: queryOptions, request: requestOptions} = options ?? {};
 
 
 
-   return  { queryKey, queryFn, enabled: guildId !== null && guildId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getLootStats>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, enabled: guildId !== null && guildId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getLootStats>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getLootStats>>, TError> }
 }
 
 export type GetLootStatsQueryResult = NonNullable<Awaited<ReturnType<typeof getLootStats>>>
@@ -24611,7 +24651,7 @@ export function useGetLootStats<TData = Awaited<ReturnType<typeof getLootStats>>
         > , 'initialData'
       >, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getLootStats>>, TError> }
 /**
  * Retrieve aggregated loot statistics for a guild with optional time period and filters. A period starts its length before now, rounded down to the whole UTC hour, as kill statistics do. Timeline hours are UTC instants; days and weeks are calendar ones in Europe/Warsaw, given as their local midnight written in UTC. The strongest NPC of a loot names it: by type, then weight, level and id. legendaryItems counts every item of legendary rarity; topItems lists legends, which leave out blessings, upgrades and consumables.
  * @summary Get guild loot statistics
@@ -24626,7 +24666,7 @@ export function useGetLootStats<TData = Awaited<ReturnType<typeof getLootStats>>
         > , 'initialData'
       >, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getLootStats>>, TError> }
 /**
  * Retrieve aggregated loot statistics for a guild with optional time period and filters. A period starts its length before now, rounded down to the whole UTC hour, as kill statistics do. Timeline hours are UTC instants; days and weeks are calendar ones in Europe/Warsaw, given as their local midnight written in UTC. The strongest NPC of a loot names it: by type, then weight, level and id. legendaryItems counts every item of legendary rarity; topItems lists legends, which leave out blessings, upgrades and consumables.
  * @summary Get guild loot statistics
@@ -24635,7 +24675,7 @@ export function useGetLootStats<TData = Awaited<ReturnType<typeof getLootStats>>
  pathParams: GetLootStatsPathParameters,
     params?: GetLootStatsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getLootStats>>, TError, TData>>, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getLootStats>>, TError> }
 /**
  * Retrieve aggregated loot statistics for a guild with optional time period and filters. A period starts its length before now, rounded down to the whole UTC hour, as kill statistics do. Timeline hours are UTC instants; days and weeks are calendar ones in Europe/Warsaw, given as their local midnight written in UTC. The strongest NPC of a loot names it: by type, then weight, level and id. legendaryItems counts every item of legendary rarity; topItems lists legends, which leave out blessings, upgrades and consumables.
  * @summary Get guild loot statistics
@@ -24644,11 +24684,11 @@ export function useGetLootStats<TData = Awaited<ReturnType<typeof getLootStats>>
  { guildId }: GetLootStatsPathParameters,
     params?: GetLootStatsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getLootStats>>, TError, TData>>, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getLootStats>>, TError> } {
 
   const queryOptions = getGetLootStatsQueryOptions({ guildId },params,options)
 
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getLootStats>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -24744,9 +24784,10 @@ export const getUserLootStats = async (params?: GetUserLootStatsParams, options?
 
 
 export const getGetUserLootStatsQueryKey = (params?: GetUserLootStatsParams,) => {
-    return [
+    const queryKey = [
     `/users/@me/stats/loots`, ...(params ? [params] : [])
     ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof getUserLootStats>>, ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>;
     }
 
 
@@ -24765,7 +24806,7 @@ const {query: queryOptions, request: requestOptions} = options ?? {};
 
 
 
-   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getUserLootStats>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getUserLootStats>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getUserLootStats>>, TError> }
 }
 
 export type GetUserLootStatsQueryResult = NonNullable<Awaited<ReturnType<typeof getUserLootStats>>>
@@ -24785,7 +24826,7 @@ export function useGetUserLootStats<TData = Awaited<ReturnType<typeof getUserLoo
         > , 'initialData'
       >, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getUserLootStats>>, TError> }
 /**
  * Loots of fights that a character registered by the authenticated user took part in, limited to loots their Organizations let them read. Days are calendar days in Europe/Warsaw; the timeline is daily up to 30 days and weekly beyond. legendaryItems and caughtLegendaryItems count every item of legendary rarity; legends and monsters list legends, which leave out blessings, upgrades and consumables.
  * @summary Get personal loot statistics
@@ -24799,7 +24840,7 @@ export function useGetUserLootStats<TData = Awaited<ReturnType<typeof getUserLoo
         > , 'initialData'
       >, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getUserLootStats>>, TError> }
 /**
  * Loots of fights that a character registered by the authenticated user took part in, limited to loots their Organizations let them read. Days are calendar days in Europe/Warsaw; the timeline is daily up to 30 days and weekly beyond. legendaryItems and caughtLegendaryItems count every item of legendary rarity; legends and monsters list legends, which leave out blessings, upgrades and consumables.
  * @summary Get personal loot statistics
@@ -24807,7 +24848,7 @@ export function useGetUserLootStats<TData = Awaited<ReturnType<typeof getUserLoo
 export function useGetUserLootStats<TData = Awaited<ReturnType<typeof getUserLootStats>>, TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>(
  params?: GetUserLootStatsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getUserLootStats>>, TError, TData>>, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getUserLootStats>>, TError> }
 /**
  * Loots of fights that a character registered by the authenticated user took part in, limited to loots their Organizations let them read. Days are calendar days in Europe/Warsaw; the timeline is daily up to 30 days and weekly beyond. legendaryItems and caughtLegendaryItems count every item of legendary rarity; legends and monsters list legends, which leave out blessings, upgrades and consumables.
  * @summary Get personal loot statistics
@@ -24815,11 +24856,11 @@ export function useGetUserLootStats<TData = Awaited<ReturnType<typeof getUserLoo
 export function useGetUserLootStats<TData = Awaited<ReturnType<typeof getUserLootStats>>, TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>(
  params?: GetUserLootStatsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getUserLootStats>>, TError, TData>>, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getUserLootStats>>, TError> } {
 
   const queryOptions = getGetUserLootStatsQueryOptions(params,options)
 
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getUserLootStats>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -24904,9 +24945,10 @@ export const getUserWrapped = async ({ year }: GetUserWrappedPathParameters, opt
 
 
 export const getGetUserWrappedQueryKey = ({ year }: GetUserWrappedPathParameters,) => {
-    return [
+    const queryKey = [
     `/users/@me/wrapped/${year}`
     ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof getUserWrapped>>, ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>;
     }
 
 
@@ -24925,7 +24967,7 @@ const {query: queryOptions, request: requestOptions} = options ?? {};
 
 
 
-   return  { queryKey, queryFn, enabled: year !== null && year !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getUserWrapped>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, enabled: year !== null && year !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getUserWrapped>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getUserWrapped>>, TError> }
 }
 
 export type GetUserWrappedQueryResult = NonNullable<Awaited<ReturnType<typeof getUserWrapped>>>
@@ -24945,7 +24987,7 @@ export function useGetUserWrapped<TData = Awaited<ReturnType<typeof getUserWrapp
         > , 'initialData'
       >, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getUserWrapped>>, TError> }
 /**
  * Loots, kills, teammates, PvP and online time of the authenticated user for one calendar year in Europe/Warsaw. The result is stored: it is recomputed at most once a day while the year lasts and stays fixed once computed after the year ended. pvp and online are null when the user has none or their service did not answer. Loots are those of fights that a character registered by the user took part in, each counted once however many Organizations recorded it, limited to loots their Organizations let them read. legends leave out blessings, upgrades and consumables. legendsCaught and legendsToOthers follow the loot share; a legend without a known receiver counts in neither. Kills cover the tracked NPC types since kill history began, so trackedSince may be later than the start of the year. Teammates are other accounts met in those loots. Days, months, weekdays and hours are local to Europe/Warsaw.
  * @summary Get the personal year in review
@@ -24959,7 +25001,7 @@ export function useGetUserWrapped<TData = Awaited<ReturnType<typeof getUserWrapp
         > , 'initialData'
       >, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getUserWrapped>>, TError> }
 /**
  * Loots, kills, teammates, PvP and online time of the authenticated user for one calendar year in Europe/Warsaw. The result is stored: it is recomputed at most once a day while the year lasts and stays fixed once computed after the year ended. pvp and online are null when the user has none or their service did not answer. Loots are those of fights that a character registered by the user took part in, each counted once however many Organizations recorded it, limited to loots their Organizations let them read. legends leave out blessings, upgrades and consumables. legendsCaught and legendsToOthers follow the loot share; a legend without a known receiver counts in neither. Kills cover the tracked NPC types since kill history began, so trackedSince may be later than the start of the year. Teammates are other accounts met in those loots. Days, months, weekdays and hours are local to Europe/Warsaw.
  * @summary Get the personal year in review
@@ -24967,7 +25009,7 @@ export function useGetUserWrapped<TData = Awaited<ReturnType<typeof getUserWrapp
 export function useGetUserWrapped<TData = Awaited<ReturnType<typeof getUserWrapped>>, TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>(
  pathParams: GetUserWrappedPathParameters, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getUserWrapped>>, TError, TData>>, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getUserWrapped>>, TError> }
 /**
  * Loots, kills, teammates, PvP and online time of the authenticated user for one calendar year in Europe/Warsaw. The result is stored: it is recomputed at most once a day while the year lasts and stays fixed once computed after the year ended. pvp and online are null when the user has none or their service did not answer. Loots are those of fights that a character registered by the user took part in, each counted once however many Organizations recorded it, limited to loots their Organizations let them read. legends leave out blessings, upgrades and consumables. legendsCaught and legendsToOthers follow the loot share; a legend without a known receiver counts in neither. Kills cover the tracked NPC types since kill history began, so trackedSince may be later than the start of the year. Teammates are other accounts met in those loots. Days, months, weekdays and hours are local to Europe/Warsaw.
  * @summary Get the personal year in review
@@ -24975,11 +25017,11 @@ export function useGetUserWrapped<TData = Awaited<ReturnType<typeof getUserWrapp
 export function useGetUserWrapped<TData = Awaited<ReturnType<typeof getUserWrapped>>, TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>(
  { year }: GetUserWrappedPathParameters, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getUserWrapped>>, TError, TData>>, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getUserWrapped>>, TError> } {
 
   const queryOptions = getGetUserWrappedQueryOptions({ year },options)
 
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getUserWrapped>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -25064,9 +25106,10 @@ export const getUserWrappedTitle = async ({ year }: GetUserWrappedTitlePathParam
 
 
 export const getGetUserWrappedTitleQueryKey = ({ year }: GetUserWrappedTitlePathParameters,) => {
-    return [
+    const queryKey = [
     `/users/@me/wrapped/${year}/title`
     ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof getUserWrappedTitle>>, ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>;
     }
 
 
@@ -25085,7 +25128,7 @@ const {query: queryOptions, request: requestOptions} = options ?? {};
 
 
 
-   return  { queryKey, queryFn, enabled: year !== null && year !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getUserWrappedTitle>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, enabled: year !== null && year !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getUserWrappedTitle>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getUserWrappedTitle>>, TError> }
 }
 
 export type GetUserWrappedTitleQueryResult = NonNullable<Awaited<ReturnType<typeof getUserWrappedTitle>>>
@@ -25105,7 +25148,7 @@ export function useGetUserWrappedTitle<TData = Awaited<ReturnType<typeof getUser
         > , 'initialData'
       >, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getUserWrappedTitle>>, TError> }
 /**
  * The title of the year from the last stored year in review of the authenticated user, without computing it. title is null until the user opens their year in review for that year.
  * @summary Get the stored title of the year
@@ -25119,7 +25162,7 @@ export function useGetUserWrappedTitle<TData = Awaited<ReturnType<typeof getUser
         > , 'initialData'
       >, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getUserWrappedTitle>>, TError> }
 /**
  * The title of the year from the last stored year in review of the authenticated user, without computing it. title is null until the user opens their year in review for that year.
  * @summary Get the stored title of the year
@@ -25127,7 +25170,7 @@ export function useGetUserWrappedTitle<TData = Awaited<ReturnType<typeof getUser
 export function useGetUserWrappedTitle<TData = Awaited<ReturnType<typeof getUserWrappedTitle>>, TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>(
  pathParams: GetUserWrappedTitlePathParameters, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getUserWrappedTitle>>, TError, TData>>, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getUserWrappedTitle>>, TError> }
 /**
  * The title of the year from the last stored year in review of the authenticated user, without computing it. title is null until the user opens their year in review for that year.
  * @summary Get the stored title of the year
@@ -25135,11 +25178,11 @@ export function useGetUserWrappedTitle<TData = Awaited<ReturnType<typeof getUser
 export function useGetUserWrappedTitle<TData = Awaited<ReturnType<typeof getUserWrappedTitle>>, TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>(
  { year }: GetUserWrappedTitlePathParameters, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getUserWrappedTitle>>, TError, TData>>, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getUserWrappedTitle>>, TError> } {
 
   const queryOptions = getGetUserWrappedTitleQueryOptions({ year },options)
 
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getUserWrappedTitle>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -25457,9 +25500,10 @@ export const getWrappedTitles = async ( options?: Parameters<typeof mainFetch>[1
 
 
 export const getGetWrappedTitlesQueryKey = () => {
-    return [
+    const queryKey = [
     `/wrapped-titles`
     ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof getWrappedTitles>>, ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>;
     }
 
 
@@ -25478,7 +25522,7 @@ const {query: queryOptions, request: requestOptions} = options ?? {};
 
 
 
-   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getWrappedTitles>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getWrappedTitles>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getWrappedTitles>>, TError> }
 }
 
 export type GetWrappedTitlesQueryResult = NonNullable<Awaited<ReturnType<typeof getWrappedTitles>>>
@@ -25498,7 +25542,7 @@ export function useGetWrappedTitles<TData = Awaited<ReturnType<typeof getWrapped
         > , 'initialData'
       >, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getWrappedTitles>>, TError> }
 /**
  * List every Margonem account whose latest proven player chose to show a title of the year, with that title, for any signed-in user; the list names no Lootlog user and is empty while the feature is switched off
  * @summary Get the titles of the year shown in the game
@@ -25512,7 +25556,7 @@ export function useGetWrappedTitles<TData = Awaited<ReturnType<typeof getWrapped
         > , 'initialData'
       >, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getWrappedTitles>>, TError> }
 /**
  * List every Margonem account whose latest proven player chose to show a title of the year, with that title, for any signed-in user; the list names no Lootlog user and is empty while the feature is switched off
  * @summary Get the titles of the year shown in the game
@@ -25520,7 +25564,7 @@ export function useGetWrappedTitles<TData = Awaited<ReturnType<typeof getWrapped
 export function useGetWrappedTitles<TData = Awaited<ReturnType<typeof getWrappedTitles>>, TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getWrappedTitles>>, TError, TData>>, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getWrappedTitles>>, TError> }
 /**
  * List every Margonem account whose latest proven player chose to show a title of the year, with that title, for any signed-in user; the list names no Lootlog user and is empty while the feature is switched off
  * @summary Get the titles of the year shown in the game
@@ -25528,11 +25572,11 @@ export function useGetWrappedTitles<TData = Awaited<ReturnType<typeof getWrapped
 export function useGetWrappedTitles<TData = Awaited<ReturnType<typeof getWrappedTitles>>, TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getWrappedTitles>>, TError, TData>>, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getWrappedTitles>>, TError> } {
 
   const queryOptions = getGetWrappedTitlesQueryOptions(options)
 
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getWrappedTitles>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -25617,9 +25661,10 @@ export const getGuildWrapped = async ({ guildId, year }: GetGuildWrappedPathPara
 
 
 export const getGetGuildWrappedQueryKey = ({ guildId, year }: GetGuildWrappedPathParameters,) => {
-    return [
+    const queryKey = [
     `/guilds/${guildId}/wrapped/${year}`
     ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof getGuildWrapped>>, ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>;
     }
 
 
@@ -25638,7 +25683,7 @@ const {query: queryOptions, request: requestOptions} = options ?? {};
 
 
 
-   return  { queryKey, queryFn, enabled: guildId !== null && guildId !== undefined && year !== null && year !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getGuildWrapped>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, enabled: guildId !== null && guildId !== undefined && year !== null && year !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getGuildWrapped>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getGuildWrapped>>, TError> }
 }
 
 export type GetGuildWrappedQueryResult = NonNullable<Awaited<ReturnType<typeof getGuildWrapped>>>
@@ -25658,7 +25703,7 @@ export function useGetGuildWrapped<TData = Awaited<ReturnType<typeof getGuildWra
         > , 'initialData'
       >, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getGuildWrapped>>, TError> }
 /**
  * Loots, kills and awards of one Organization for a calendar year in Europe/Warsaw, limited to the loots and kills the caller's roles may read; the result is stored per visibility and recomputed at most once a day while the year lasts. luckiest caught the most legends by loot share; unluckiest has the lowest share of caught legends among those who watched at least ten go to someone else. socialite met the most different accounts in loots with a heroic or legendary item. hardestWorker and nightOwl (22:00 to 05:00) are Members by kills; the other awards name characters. standing ranks the Organization by its loots among all Organizations and names none of them; it is null when fewer than ten have loots or the caller cannot read every loot of the Organization.
  * @summary Get the Organization year in review
@@ -25672,7 +25717,7 @@ export function useGetGuildWrapped<TData = Awaited<ReturnType<typeof getGuildWra
         > , 'initialData'
       >, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getGuildWrapped>>, TError> }
 /**
  * Loots, kills and awards of one Organization for a calendar year in Europe/Warsaw, limited to the loots and kills the caller's roles may read; the result is stored per visibility and recomputed at most once a day while the year lasts. luckiest caught the most legends by loot share; unluckiest has the lowest share of caught legends among those who watched at least ten go to someone else. socialite met the most different accounts in loots with a heroic or legendary item. hardestWorker and nightOwl (22:00 to 05:00) are Members by kills; the other awards name characters. standing ranks the Organization by its loots among all Organizations and names none of them; it is null when fewer than ten have loots or the caller cannot read every loot of the Organization.
  * @summary Get the Organization year in review
@@ -25680,7 +25725,7 @@ export function useGetGuildWrapped<TData = Awaited<ReturnType<typeof getGuildWra
 export function useGetGuildWrapped<TData = Awaited<ReturnType<typeof getGuildWrapped>>, TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>(
  pathParams: GetGuildWrappedPathParameters, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getGuildWrapped>>, TError, TData>>, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getGuildWrapped>>, TError> }
 /**
  * Loots, kills and awards of one Organization for a calendar year in Europe/Warsaw, limited to the loots and kills the caller's roles may read; the result is stored per visibility and recomputed at most once a day while the year lasts. luckiest caught the most legends by loot share; unluckiest has the lowest share of caught legends among those who watched at least ten go to someone else. socialite met the most different accounts in loots with a heroic or legendary item. hardestWorker and nightOwl (22:00 to 05:00) are Members by kills; the other awards name characters. standing ranks the Organization by its loots among all Organizations and names none of them; it is null when fewer than ten have loots or the caller cannot read every loot of the Organization.
  * @summary Get the Organization year in review
@@ -25688,11 +25733,11 @@ export function useGetGuildWrapped<TData = Awaited<ReturnType<typeof getGuildWra
 export function useGetGuildWrapped<TData = Awaited<ReturnType<typeof getGuildWrapped>>, TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>(
  { guildId, year }: GetGuildWrappedPathParameters, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getGuildWrapped>>, TError, TData>>, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getGuildWrapped>>, TError> } {
 
   const queryOptions = getGetGuildWrappedQueryOptions({ guildId, year },options)
 
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getGuildWrapped>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -25787,9 +25832,10 @@ export const resolveLootItemByHid = async ({ guildId }: ResolveLootItemByHidPath
 
 export const getResolveLootItemByHidQueryKey = ({ guildId }: ResolveLootItemByHidPathParameters,
     params?: ResolveLootItemByHidParams,) => {
-    return [
+    const queryKey = [
     `/guilds/${guildId}/loots/items/resolve`, ...(params ? [params] : [])
     ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof resolveLootItemByHid>>, ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>;
     }
 
 
@@ -25809,7 +25855,7 @@ const {query: queryOptions, request: requestOptions} = options ?? {};
 
 
 
-   return  { queryKey, queryFn, enabled: guildId !== null && guildId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof resolveLootItemByHid>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, enabled: guildId !== null && guildId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof resolveLootItemByHid>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof resolveLootItemByHid>>, TError> }
 }
 
 export type ResolveLootItemByHidQueryResult = NonNullable<Awaited<ReturnType<typeof resolveLootItemByHid>>>
@@ -25830,7 +25876,7 @@ export function useResolveLootItemByHid<TData = Awaited<ReturnType<typeof resolv
         > , 'initialData'
       >, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof resolveLootItemByHid>>, TError> }
 /**
  * Returns the item without its full loot.
  * @summary Resolve loot item by HID
@@ -25845,7 +25891,7 @@ export function useResolveLootItemByHid<TData = Awaited<ReturnType<typeof resolv
         > , 'initialData'
       >, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof resolveLootItemByHid>>, TError> }
 /**
  * Returns the item without its full loot.
  * @summary Resolve loot item by HID
@@ -25854,7 +25900,7 @@ export function useResolveLootItemByHid<TData = Awaited<ReturnType<typeof resolv
  pathParams: ResolveLootItemByHidPathParameters,
     params: ResolveLootItemByHidParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof resolveLootItemByHid>>, TError, TData>>, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof resolveLootItemByHid>>, TError> }
 /**
  * Returns the item without its full loot.
  * @summary Resolve loot item by HID
@@ -25863,11 +25909,11 @@ export function useResolveLootItemByHid<TData = Awaited<ReturnType<typeof resolv
  { guildId }: ResolveLootItemByHidPathParameters,
     params: ResolveLootItemByHidParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof resolveLootItemByHid>>, TError, TData>>, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof resolveLootItemByHid>>, TError> } {
 
   const queryOptions = getResolveLootItemByHidQueryOptions({ guildId },params,options)
 
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof resolveLootItemByHid>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -25955,9 +26001,10 @@ export const fetchLootById = async ({ guildId, lootId }: FetchLootByIdPathParame
 
 
 export const getFetchLootByIdQueryKey = ({ guildId, lootId }: FetchLootByIdPathParameters,) => {
-    return [
+    const queryKey = [
     `/guilds/${guildId}/loots/${lootId}`
     ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof fetchLootById>>, ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>;
     }
 
 
@@ -25976,7 +26023,7 @@ const {query: queryOptions, request: requestOptions} = options ?? {};
 
 
 
-   return  { queryKey, queryFn, enabled: guildId !== null && guildId !== undefined && lootId !== null && lootId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof fetchLootById>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, enabled: guildId !== null && guildId !== undefined && lootId !== null && lootId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof fetchLootById>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof fetchLootById>>, TError> }
 }
 
 export type FetchLootByIdQueryResult = NonNullable<Awaited<ReturnType<typeof fetchLootById>>>
@@ -25993,7 +26040,7 @@ export function useFetchLootById<TData = Awaited<ReturnType<typeof fetchLootById
         > , 'initialData'
       >, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof fetchLootById>>, TError> }
 /** @summary Get a loot */
 export function useFetchLootById<TData = Awaited<ReturnType<typeof fetchLootById>>, TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>(
  pathParams: FetchLootByIdPathParameters, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof fetchLootById>>, TError, TData>> & Pick<
@@ -26004,21 +26051,21 @@ export function useFetchLootById<TData = Awaited<ReturnType<typeof fetchLootById
         > , 'initialData'
       >, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof fetchLootById>>, TError> }
 /** @summary Get a loot */
 export function useFetchLootById<TData = Awaited<ReturnType<typeof fetchLootById>>, TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>(
  pathParams: FetchLootByIdPathParameters, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof fetchLootById>>, TError, TData>>, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof fetchLootById>>, TError> }
 /** @summary Get a loot */
 export function useFetchLootById<TData = Awaited<ReturnType<typeof fetchLootById>>, TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>(
  { guildId, lootId }: FetchLootByIdPathParameters, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof fetchLootById>>, TError, TData>>, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof fetchLootById>>, TError> } {
 
   const queryOptions = getFetchLootByIdQueryOptions({ guildId, lootId },options)
 
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof fetchLootById>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -26239,9 +26286,10 @@ export const getLootComments = async ({ guildId, lootId }: GetLootCommentsPathPa
 
 
 export const getGetLootCommentsQueryKey = ({ guildId, lootId }: GetLootCommentsPathParameters,) => {
-    return [
+    const queryKey = [
     `/guilds/${guildId}/loots/${lootId}/comments`
     ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof getLootComments>>, ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>;
     }
 
 
@@ -26260,7 +26308,7 @@ const {query: queryOptions, request: requestOptions} = options ?? {};
 
 
 
-   return  { queryKey, queryFn, enabled: guildId !== null && guildId !== undefined && lootId !== null && lootId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getLootComments>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, enabled: guildId !== null && guildId !== undefined && lootId !== null && lootId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getLootComments>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getLootComments>>, TError> }
 }
 
 export type GetLootCommentsQueryResult = NonNullable<Awaited<ReturnType<typeof getLootComments>>>
@@ -26277,7 +26325,7 @@ export function useGetLootComments<TData = Awaited<ReturnType<typeof getLootComm
         > , 'initialData'
       >, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getLootComments>>, TError> }
 /** @summary Get loot comments */
 export function useGetLootComments<TData = Awaited<ReturnType<typeof getLootComments>>, TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>(
  pathParams: GetLootCommentsPathParameters, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getLootComments>>, TError, TData>> & Pick<
@@ -26288,21 +26336,21 @@ export function useGetLootComments<TData = Awaited<ReturnType<typeof getLootComm
         > , 'initialData'
       >, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getLootComments>>, TError> }
 /** @summary Get loot comments */
 export function useGetLootComments<TData = Awaited<ReturnType<typeof getLootComments>>, TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>(
  pathParams: GetLootCommentsPathParameters, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getLootComments>>, TError, TData>>, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getLootComments>>, TError> }
 /** @summary Get loot comments */
 export function useGetLootComments<TData = Awaited<ReturnType<typeof getLootComments>>, TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>(
  { guildId, lootId }: GetLootCommentsPathParameters, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getLootComments>>, TError, TData>>, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getLootComments>>, TError> } {
 
   const queryOptions = getGetLootCommentsQueryOptions({ guildId, lootId },options)
 
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getLootComments>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -26452,9 +26500,10 @@ export const getLootDraws = async ({ guildId, lootId }: GetLootDrawsPathParamete
 
 
 export const getGetLootDrawsQueryKey = ({ guildId, lootId }: GetLootDrawsPathParameters,) => {
-    return [
+    const queryKey = [
     `/guilds/${guildId}/loots/${lootId}/draws`
     ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof getLootDraws>>, ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>;
     }
 
 
@@ -26473,7 +26522,7 @@ const {query: queryOptions, request: requestOptions} = options ?? {};
 
 
 
-   return  { queryKey, queryFn, enabled: guildId !== null && guildId !== undefined && lootId !== null && lootId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getLootDraws>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, enabled: guildId !== null && guildId !== undefined && lootId !== null && lootId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getLootDraws>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getLootDraws>>, TError> }
 }
 
 export type GetLootDrawsQueryResult = NonNullable<Awaited<ReturnType<typeof getLootDraws>>>
@@ -26493,7 +26542,7 @@ export function useGetLootDraws<TData = Awaited<ReturnType<typeof getLootDraws>>
         > , 'initialData'
       >, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getLootDraws>>, TError> }
 /**
  * List the draws run for a loot's items, newest first, voided ones included
  * @summary Get loot draws
@@ -26507,7 +26556,7 @@ export function useGetLootDraws<TData = Awaited<ReturnType<typeof getLootDraws>>
         > , 'initialData'
       >, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getLootDraws>>, TError> }
 /**
  * List the draws run for a loot's items, newest first, voided ones included
  * @summary Get loot draws
@@ -26515,7 +26564,7 @@ export function useGetLootDraws<TData = Awaited<ReturnType<typeof getLootDraws>>
 export function useGetLootDraws<TData = Awaited<ReturnType<typeof getLootDraws>>, TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>(
  pathParams: GetLootDrawsPathParameters, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getLootDraws>>, TError, TData>>, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getLootDraws>>, TError> }
 /**
  * List the draws run for a loot's items, newest first, voided ones included
  * @summary Get loot draws
@@ -26523,11 +26572,11 @@ export function useGetLootDraws<TData = Awaited<ReturnType<typeof getLootDraws>>
 export function useGetLootDraws<TData = Awaited<ReturnType<typeof getLootDraws>>, TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>(
  { guildId, lootId }: GetLootDrawsPathParameters, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getLootDraws>>, TError, TData>>, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getLootDraws>>, TError> } {
 
   const queryOptions = getGetLootDrawsQueryOptions({ guildId, lootId },options)
 
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getLootDraws>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -26995,9 +27044,10 @@ export const getLootlogConfig = async ({ guildId }: GetLootlogConfigPathParamete
 
 
 export const getGetLootlogConfigQueryKey = ({ guildId }: GetLootlogConfigPathParameters,) => {
-    return [
+    const queryKey = [
     `/guilds/${guildId}/lootlog-config`
     ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof getLootlogConfig>>, ErrorType<RequestValidationError | HttpErrorResponse | ReauthenticationRequiredEncoded>>;
     }
 
 
@@ -27016,7 +27066,7 @@ const {query: queryOptions, request: requestOptions} = options ?? {};
 
 
 
-   return  { queryKey, queryFn, enabled: guildId !== null && guildId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getLootlogConfig>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, enabled: guildId !== null && guildId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getLootlogConfig>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getLootlogConfig>>, TError> }
 }
 
 export type GetLootlogConfigQueryResult = NonNullable<Awaited<ReturnType<typeof getLootlogConfig>>>
@@ -27033,7 +27083,7 @@ export function useGetLootlogConfig<TData = Awaited<ReturnType<typeof getLootlog
         > , 'initialData'
       >, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getLootlogConfig>>, TError> }
 /** @summary Get lootlog configuration */
 export function useGetLootlogConfig<TData = Awaited<ReturnType<typeof getLootlogConfig>>, TError = ErrorType<RequestValidationError | HttpErrorResponse | ReauthenticationRequiredEncoded>>(
  pathParams: GetLootlogConfigPathParameters, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getLootlogConfig>>, TError, TData>> & Pick<
@@ -27044,21 +27094,21 @@ export function useGetLootlogConfig<TData = Awaited<ReturnType<typeof getLootlog
         > , 'initialData'
       >, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getLootlogConfig>>, TError> }
 /** @summary Get lootlog configuration */
 export function useGetLootlogConfig<TData = Awaited<ReturnType<typeof getLootlogConfig>>, TError = ErrorType<RequestValidationError | HttpErrorResponse | ReauthenticationRequiredEncoded>>(
  pathParams: GetLootlogConfigPathParameters, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getLootlogConfig>>, TError, TData>>, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getLootlogConfig>>, TError> }
 /** @summary Get lootlog configuration */
 export function useGetLootlogConfig<TData = Awaited<ReturnType<typeof getLootlogConfig>>, TError = ErrorType<RequestValidationError | HttpErrorResponse | ReauthenticationRequiredEncoded>>(
  { guildId }: GetLootlogConfigPathParameters, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getLootlogConfig>>, TError, TData>>, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getLootlogConfig>>, TError> } {
 
   const queryOptions = getGetLootlogConfigQueryOptions({ guildId },options)
 
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getLootlogConfig>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -27211,9 +27261,10 @@ export const healthCheck = async ( options?: Parameters<typeof mainFetch>[1]): P
 
 
 export const getHealthCheckQueryKey = () => {
-    return [
+    const queryKey = [
     `/healthz`
     ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof healthCheck>>, ErrorType<RequestValidationError | HttpErrorResponse>>;
     }
 
 
@@ -27232,7 +27283,7 @@ const {query: queryOptions, request: requestOptions} = options ?? {};
 
 
 
-   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof healthCheck>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof healthCheck>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof healthCheck>>, TError> }
 }
 
 export type HealthCheckQueryResult = NonNullable<Awaited<ReturnType<typeof healthCheck>>>
@@ -27249,7 +27300,7 @@ export function useHealthCheck<TData = Awaited<ReturnType<typeof healthCheck>>, 
         > , 'initialData'
       >, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof healthCheck>>, TError> }
 /** @summary Health check */
 export function useHealthCheck<TData = Awaited<ReturnType<typeof healthCheck>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof healthCheck>>, TError, TData>> & Pick<
@@ -27260,21 +27311,21 @@ export function useHealthCheck<TData = Awaited<ReturnType<typeof healthCheck>>, 
         > , 'initialData'
       >, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof healthCheck>>, TError> }
 /** @summary Health check */
 export function useHealthCheck<TData = Awaited<ReturnType<typeof healthCheck>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof healthCheck>>, TError, TData>>, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof healthCheck>>, TError> }
 /** @summary Health check */
 export function useHealthCheck<TData = Awaited<ReturnType<typeof healthCheck>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof healthCheck>>, TError, TData>>, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof healthCheck>>, TError> } {
 
   const queryOptions = getHealthCheckQueryOptions(options)
 
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof healthCheck>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -27349,9 +27400,10 @@ export const getChatMessages = async ({ guildId }: GetChatMessagesPathParameters
 
 
 export const getGetChatMessagesQueryKey = ({ guildId }: GetChatMessagesPathParameters,) => {
-    return [
+    const queryKey = [
     `/guilds/${guildId}/chat-messages`
     ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof getChatMessages>>, ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>;
     }
 
 
@@ -27370,7 +27422,7 @@ const {query: queryOptions, request: requestOptions} = options ?? {};
 
 
 
-   return  { queryKey, queryFn, enabled: guildId !== null && guildId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getChatMessages>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, enabled: guildId !== null && guildId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getChatMessages>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getChatMessages>>, TError> }
 }
 
 export type GetChatMessagesQueryResult = NonNullable<Awaited<ReturnType<typeof getChatMessages>>>
@@ -27387,7 +27439,7 @@ export function useGetChatMessages<TData = Awaited<ReturnType<typeof getChatMess
         > , 'initialData'
       >, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getChatMessages>>, TError> }
 /** @summary Get chat messages */
 export function useGetChatMessages<TData = Awaited<ReturnType<typeof getChatMessages>>, TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>(
  pathParams: GetChatMessagesPathParameters, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getChatMessages>>, TError, TData>> & Pick<
@@ -27398,21 +27450,21 @@ export function useGetChatMessages<TData = Awaited<ReturnType<typeof getChatMess
         > , 'initialData'
       >, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getChatMessages>>, TError> }
 /** @summary Get chat messages */
 export function useGetChatMessages<TData = Awaited<ReturnType<typeof getChatMessages>>, TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>(
  pathParams: GetChatMessagesPathParameters, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getChatMessages>>, TError, TData>>, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getChatMessages>>, TError> }
 /** @summary Get chat messages */
 export function useGetChatMessages<TData = Awaited<ReturnType<typeof getChatMessages>>, TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>(
  { guildId }: GetChatMessagesPathParameters, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getChatMessages>>, TError, TData>>, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getChatMessages>>, TError> } {
 
   const queryOptions = getGetChatMessagesQueryOptions({ guildId },options)
 
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getChatMessages>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -27707,9 +27759,10 @@ export const listReservationSpots = async ({ guildId }: ListReservationSpotsPath
 
 
 export const getListReservationSpotsQueryKey = ({ guildId }: ListReservationSpotsPathParameters,) => {
-    return [
+    const queryKey = [
     `/guilds/${guildId}/reservation-spots`
     ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof listReservationSpots>>, ErrorType<RequestValidationError | HttpErrorResponse | ReauthenticationRequiredEncoded>>;
     }
 
 
@@ -27728,7 +27781,7 @@ const {query: queryOptions, request: requestOptions} = options ?? {};
 
 
 
-   return  { queryKey, queryFn, enabled: guildId !== null && guildId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listReservationSpots>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, enabled: guildId !== null && guildId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listReservationSpots>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listReservationSpots>>, TError> }
 }
 
 export type ListReservationSpotsQueryResult = NonNullable<Awaited<ReturnType<typeof listReservationSpots>>>
@@ -27745,7 +27798,7 @@ export function useListReservationSpots<TData = Awaited<ReturnType<typeof listRe
         > , 'initialData'
       >, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listReservationSpots>>, TError> }
 /** @summary List reservation spots with current availability */
 export function useListReservationSpots<TData = Awaited<ReturnType<typeof listReservationSpots>>, TError = ErrorType<RequestValidationError | HttpErrorResponse | ReauthenticationRequiredEncoded>>(
  pathParams: ListReservationSpotsPathParameters, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listReservationSpots>>, TError, TData>> & Pick<
@@ -27756,21 +27809,21 @@ export function useListReservationSpots<TData = Awaited<ReturnType<typeof listRe
         > , 'initialData'
       >, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listReservationSpots>>, TError> }
 /** @summary List reservation spots with current availability */
 export function useListReservationSpots<TData = Awaited<ReturnType<typeof listReservationSpots>>, TError = ErrorType<RequestValidationError | HttpErrorResponse | ReauthenticationRequiredEncoded>>(
  pathParams: ListReservationSpotsPathParameters, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listReservationSpots>>, TError, TData>>, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listReservationSpots>>, TError> }
 /** @summary List reservation spots with current availability */
 export function useListReservationSpots<TData = Awaited<ReturnType<typeof listReservationSpots>>, TError = ErrorType<RequestValidationError | HttpErrorResponse | ReauthenticationRequiredEncoded>>(
  { guildId }: ListReservationSpotsPathParameters, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listReservationSpots>>, TError, TData>>, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listReservationSpots>>, TError> } {
 
   const queryOptions = getListReservationSpotsQueryOptions({ guildId },options)
 
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listReservationSpots>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -27855,9 +27908,10 @@ export const listSpotReservations = async ({ guildId, spotId }: ListSpotReservat
 
 export const getListSpotReservationsQueryKey = ({ guildId, spotId }: ListSpotReservationsPathParameters,
     params?: ListSpotReservationsParams,) => {
-    return [
+    const queryKey = [
     `/guilds/${guildId}/reservation-spots/${spotId}/reservations`, ...(params ? [params] : [])
     ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof listSpotReservations>>, ErrorType<HttpErrorResponse | RequestValidationError | ReauthenticationRequiredEncoded>>;
     }
 
 
@@ -27877,7 +27931,7 @@ const {query: queryOptions, request: requestOptions} = options ?? {};
 
 
 
-   return  { queryKey, queryFn, enabled: guildId !== null && guildId !== undefined && spotId !== null && spotId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listSpotReservations>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, enabled: guildId !== null && guildId !== undefined && spotId !== null && spotId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listSpotReservations>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listSpotReservations>>, TError> }
 }
 
 export type ListSpotReservationsQueryResult = NonNullable<Awaited<ReturnType<typeof listSpotReservations>>>
@@ -27895,7 +27949,7 @@ export function useListSpotReservations<TData = Awaited<ReturnType<typeof listSp
         > , 'initialData'
       >, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listSpotReservations>>, TError> }
 /** @summary List reservations for one spot and time window */
 export function useListSpotReservations<TData = Awaited<ReturnType<typeof listSpotReservations>>, TError = ErrorType<HttpErrorResponse | RequestValidationError | ReauthenticationRequiredEncoded>>(
  pathParams: ListSpotReservationsPathParameters,
@@ -27907,23 +27961,23 @@ export function useListSpotReservations<TData = Awaited<ReturnType<typeof listSp
         > , 'initialData'
       >, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listSpotReservations>>, TError> }
 /** @summary List reservations for one spot and time window */
 export function useListSpotReservations<TData = Awaited<ReturnType<typeof listSpotReservations>>, TError = ErrorType<HttpErrorResponse | RequestValidationError | ReauthenticationRequiredEncoded>>(
  pathParams: ListSpotReservationsPathParameters,
     params: ListSpotReservationsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listSpotReservations>>, TError, TData>>, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listSpotReservations>>, TError> }
 /** @summary List reservations for one spot and time window */
 export function useListSpotReservations<TData = Awaited<ReturnType<typeof listSpotReservations>>, TError = ErrorType<HttpErrorResponse | RequestValidationError | ReauthenticationRequiredEncoded>>(
  { guildId, spotId }: ListSpotReservationsPathParameters,
     params: ListSpotReservationsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listSpotReservations>>, TError, TData>>, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listSpotReservations>>, TError> } {
 
   const queryOptions = getListSpotReservationsQueryOptions({ guildId, spotId },params,options)
 
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listSpotReservations>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -28302,9 +28356,10 @@ export const listMyReservations = async (params?: ListMyReservationsParams, opti
 
 
 export const getListMyReservationsQueryKey = (params?: ListMyReservationsParams,) => {
-    return [
+    const queryKey = [
     `/users/@me/reservations`, ...(params ? [params] : [])
     ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof listMyReservations>>, ErrorType<RequestValidationError | HttpErrorResponse | ReauthenticationRequiredEncoded>>;
     }
 
 
@@ -28323,7 +28378,7 @@ const {query: queryOptions, request: requestOptions} = options ?? {};
 
 
 
-   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listMyReservations>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listMyReservations>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listMyReservations>>, TError> }
 }
 
 export type ListMyReservationsQueryResult = NonNullable<Awaited<ReturnType<typeof listMyReservations>>>
@@ -28340,7 +28395,7 @@ export function useListMyReservations<TData = Awaited<ReturnType<typeof listMyRe
         > , 'initialData'
       >, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listMyReservations>>, TError> }
 /** @summary List the current user's reservations */
 export function useListMyReservations<TData = Awaited<ReturnType<typeof listMyReservations>>, TError = ErrorType<RequestValidationError | HttpErrorResponse | ReauthenticationRequiredEncoded>>(
  params?: ListMyReservationsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listMyReservations>>, TError, TData>> & Pick<
@@ -28351,21 +28406,21 @@ export function useListMyReservations<TData = Awaited<ReturnType<typeof listMyRe
         > , 'initialData'
       >, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listMyReservations>>, TError> }
 /** @summary List the current user's reservations */
 export function useListMyReservations<TData = Awaited<ReturnType<typeof listMyReservations>>, TError = ErrorType<RequestValidationError | HttpErrorResponse | ReauthenticationRequiredEncoded>>(
  params?: ListMyReservationsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listMyReservations>>, TError, TData>>, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listMyReservations>>, TError> }
 /** @summary List the current user's reservations */
 export function useListMyReservations<TData = Awaited<ReturnType<typeof listMyReservations>>, TError = ErrorType<RequestValidationError | HttpErrorResponse | ReauthenticationRequiredEncoded>>(
  params?: ListMyReservationsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listMyReservations>>, TError, TData>>, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listMyReservations>>, TError> } {
 
   const queryOptions = getListMyReservationsQueryOptions(params,options)
 
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listMyReservations>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -28587,9 +28642,10 @@ export const listReservationShares = async ({ guildId }: ListReservationSharesPa
 
 
 export const getListReservationSharesQueryKey = ({ guildId }: ListReservationSharesPathParameters,) => {
-    return [
+    const queryKey = [
     `/guilds/${guildId}/reservation-shares`
     ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof listReservationShares>>, ErrorType<RequestValidationError | HttpErrorResponse | ReauthenticationRequiredEncoded>>;
     }
 
 
@@ -28608,7 +28664,7 @@ const {query: queryOptions, request: requestOptions} = options ?? {};
 
 
 
-   return  { queryKey, queryFn, enabled: guildId !== null && guildId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listReservationShares>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, enabled: guildId !== null && guildId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listReservationShares>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listReservationShares>>, TError> }
 }
 
 export type ListReservationSharesQueryResult = NonNullable<Awaited<ReturnType<typeof listReservationShares>>>
@@ -28625,7 +28681,7 @@ export function useListReservationShares<TData = Awaited<ReturnType<typeof listR
         > , 'initialData'
       >, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listReservationShares>>, TError> }
 /** @summary List reservation calendar partners and pending invitations */
 export function useListReservationShares<TData = Awaited<ReturnType<typeof listReservationShares>>, TError = ErrorType<RequestValidationError | HttpErrorResponse | ReauthenticationRequiredEncoded>>(
  pathParams: ListReservationSharesPathParameters, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listReservationShares>>, TError, TData>> & Pick<
@@ -28636,21 +28692,21 @@ export function useListReservationShares<TData = Awaited<ReturnType<typeof listR
         > , 'initialData'
       >, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listReservationShares>>, TError> }
 /** @summary List reservation calendar partners and pending invitations */
 export function useListReservationShares<TData = Awaited<ReturnType<typeof listReservationShares>>, TError = ErrorType<RequestValidationError | HttpErrorResponse | ReauthenticationRequiredEncoded>>(
  pathParams: ListReservationSharesPathParameters, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listReservationShares>>, TError, TData>>, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listReservationShares>>, TError> }
 /** @summary List reservation calendar partners and pending invitations */
 export function useListReservationShares<TData = Awaited<ReturnType<typeof listReservationShares>>, TError = ErrorType<RequestValidationError | HttpErrorResponse | ReauthenticationRequiredEncoded>>(
  { guildId }: ListReservationSharesPathParameters, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listReservationShares>>, TError, TData>>, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listReservationShares>>, TError> } {
 
   const queryOptions = getListReservationSharesQueryOptions({ guildId },options)
 
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listReservationShares>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -28944,9 +29000,10 @@ export const previewReservationShareInvitation = async ({ token }: PreviewReserv
 
 
 export const getPreviewReservationShareInvitationQueryKey = ({ token }: PreviewReservationShareInvitationPathParameters,) => {
-    return [
+    const queryKey = [
     `/reservation-share-invitations/${token}`
     ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof previewReservationShareInvitation>>, ErrorType<RequestValidationError | HttpErrorResponse | ReauthenticationRequiredEncoded>>;
     }
 
 
@@ -28965,7 +29022,7 @@ const {query: queryOptions, request: requestOptions} = options ?? {};
 
 
 
-   return  { queryKey, queryFn, enabled: token !== null && token !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof previewReservationShareInvitation>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, enabled: token !== null && token !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof previewReservationShareInvitation>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof previewReservationShareInvitation>>, TError> }
 }
 
 export type PreviewReservationShareInvitationQueryResult = NonNullable<Awaited<ReturnType<typeof previewReservationShareInvitation>>>
@@ -28982,7 +29039,7 @@ export function usePreviewReservationShareInvitation<TData = Awaited<ReturnType<
         > , 'initialData'
       >, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof previewReservationShareInvitation>>, TError> }
 /** @summary Preview a reservation sharing invitation */
 export function usePreviewReservationShareInvitation<TData = Awaited<ReturnType<typeof previewReservationShareInvitation>>, TError = ErrorType<RequestValidationError | HttpErrorResponse | ReauthenticationRequiredEncoded>>(
  pathParams: PreviewReservationShareInvitationPathParameters, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof previewReservationShareInvitation>>, TError, TData>> & Pick<
@@ -28993,21 +29050,21 @@ export function usePreviewReservationShareInvitation<TData = Awaited<ReturnType<
         > , 'initialData'
       >, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof previewReservationShareInvitation>>, TError> }
 /** @summary Preview a reservation sharing invitation */
 export function usePreviewReservationShareInvitation<TData = Awaited<ReturnType<typeof previewReservationShareInvitation>>, TError = ErrorType<RequestValidationError | HttpErrorResponse | ReauthenticationRequiredEncoded>>(
  pathParams: PreviewReservationShareInvitationPathParameters, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof previewReservationShareInvitation>>, TError, TData>>, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof previewReservationShareInvitation>>, TError> }
 /** @summary Preview a reservation sharing invitation */
 export function usePreviewReservationShareInvitation<TData = Awaited<ReturnType<typeof previewReservationShareInvitation>>, TError = ErrorType<RequestValidationError | HttpErrorResponse | ReauthenticationRequiredEncoded>>(
  { token }: PreviewReservationShareInvitationPathParameters, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof previewReservationShareInvitation>>, TError, TData>>, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof previewReservationShareInvitation>>, TError> } {
 
   const queryOptions = getPreviewReservationShareInvitationQueryOptions({ token },options)
 
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof previewReservationShareInvitation>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -29156,9 +29213,10 @@ export const getGuildTargets = async ({ guildId }: GetGuildTargetsPathParameters
 
 
 export const getGetGuildTargetsQueryKey = ({ guildId }: GetGuildTargetsPathParameters,) => {
-    return [
+    const queryKey = [
     `/guilds/${guildId}/notifications/targets`
     ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof getGuildTargets>>, ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>;
     }
 
 
@@ -29177,7 +29235,7 @@ const {query: queryOptions, request: requestOptions} = options ?? {};
 
 
 
-   return  { queryKey, queryFn, enabled: guildId !== null && guildId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getGuildTargets>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, enabled: guildId !== null && guildId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getGuildTargets>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getGuildTargets>>, TError> }
 }
 
 export type GetGuildTargetsQueryResult = NonNullable<Awaited<ReturnType<typeof getGuildTargets>>>
@@ -29194,7 +29252,7 @@ export function useGetGuildTargets<TData = Awaited<ReturnType<typeof getGuildTar
         > , 'initialData'
       >, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getGuildTargets>>, TError> }
 /** @summary Get guild notification targets */
 export function useGetGuildTargets<TData = Awaited<ReturnType<typeof getGuildTargets>>, TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>(
  pathParams: GetGuildTargetsPathParameters, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getGuildTargets>>, TError, TData>> & Pick<
@@ -29205,21 +29263,21 @@ export function useGetGuildTargets<TData = Awaited<ReturnType<typeof getGuildTar
         > , 'initialData'
       >, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getGuildTargets>>, TError> }
 /** @summary Get guild notification targets */
 export function useGetGuildTargets<TData = Awaited<ReturnType<typeof getGuildTargets>>, TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>(
  pathParams: GetGuildTargetsPathParameters, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getGuildTargets>>, TError, TData>>, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getGuildTargets>>, TError> }
 /** @summary Get guild notification targets */
 export function useGetGuildTargets<TData = Awaited<ReturnType<typeof getGuildTargets>>, TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>(
  { guildId }: GetGuildTargetsPathParameters, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getGuildTargets>>, TError, TData>>, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getGuildTargets>>, TError> } {
 
   const queryOptions = getGetGuildTargetsQueryOptions({ guildId },options)
 
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getGuildTargets>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -29369,9 +29427,10 @@ export const getAvailableGuildTargets = async ({ guildId }: GetAvailableGuildTar
 
 
 export const getGetAvailableGuildTargetsQueryKey = ({ guildId }: GetAvailableGuildTargetsPathParameters,) => {
-    return [
+    const queryKey = [
     `/guilds/${guildId}/notifications/targets/available`
     ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof getAvailableGuildTargets>>, ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>;
     }
 
 
@@ -29390,7 +29449,7 @@ const {query: queryOptions, request: requestOptions} = options ?? {};
 
 
 
-   return  { queryKey, queryFn, enabled: guildId !== null && guildId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getAvailableGuildTargets>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, enabled: guildId !== null && guildId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getAvailableGuildTargets>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getAvailableGuildTargets>>, TError> }
 }
 
 export type GetAvailableGuildTargetsQueryResult = NonNullable<Awaited<ReturnType<typeof getAvailableGuildTargets>>>
@@ -29410,7 +29469,7 @@ export function useGetAvailableGuildTargets<TData = Awaited<ReturnType<typeof ge
         > , 'initialData'
       >, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getAvailableGuildTargets>>, TError> }
 /**
  * Discord channels that can be chosen as targets.
  * @summary Get available guild notification targets
@@ -29424,7 +29483,7 @@ export function useGetAvailableGuildTargets<TData = Awaited<ReturnType<typeof ge
         > , 'initialData'
       >, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getAvailableGuildTargets>>, TError> }
 /**
  * Discord channels that can be chosen as targets.
  * @summary Get available guild notification targets
@@ -29432,7 +29491,7 @@ export function useGetAvailableGuildTargets<TData = Awaited<ReturnType<typeof ge
 export function useGetAvailableGuildTargets<TData = Awaited<ReturnType<typeof getAvailableGuildTargets>>, TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>(
  pathParams: GetAvailableGuildTargetsPathParameters, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getAvailableGuildTargets>>, TError, TData>>, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getAvailableGuildTargets>>, TError> }
 /**
  * Discord channels that can be chosen as targets.
  * @summary Get available guild notification targets
@@ -29440,11 +29499,11 @@ export function useGetAvailableGuildTargets<TData = Awaited<ReturnType<typeof ge
 export function useGetAvailableGuildTargets<TData = Awaited<ReturnType<typeof getAvailableGuildTargets>>, TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>(
  { guildId }: GetAvailableGuildTargetsPathParameters, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getAvailableGuildTargets>>, TError, TData>>, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getAvailableGuildTargets>>, TError> } {
 
   const queryOptions = getGetAvailableGuildTargetsQueryOptions({ guildId },options)
 
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getAvailableGuildTargets>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -29675,9 +29734,10 @@ export const getGuildRules = async ({ guildId }: GetGuildRulesPathParameters, op
 
 
 export const getGetGuildRulesQueryKey = ({ guildId }: GetGuildRulesPathParameters,) => {
-    return [
+    const queryKey = [
     `/guilds/${guildId}/notifications/rules`
     ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof getGuildRules>>, ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>;
     }
 
 
@@ -29696,7 +29756,7 @@ const {query: queryOptions, request: requestOptions} = options ?? {};
 
 
 
-   return  { queryKey, queryFn, enabled: guildId !== null && guildId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getGuildRules>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, enabled: guildId !== null && guildId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getGuildRules>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getGuildRules>>, TError> }
 }
 
 export type GetGuildRulesQueryResult = NonNullable<Awaited<ReturnType<typeof getGuildRules>>>
@@ -29713,7 +29773,7 @@ export function useGetGuildRules<TData = Awaited<ReturnType<typeof getGuildRules
         > , 'initialData'
       >, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getGuildRules>>, TError> }
 /** @summary Get guild notification rules */
 export function useGetGuildRules<TData = Awaited<ReturnType<typeof getGuildRules>>, TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>(
  pathParams: GetGuildRulesPathParameters, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getGuildRules>>, TError, TData>> & Pick<
@@ -29724,21 +29784,21 @@ export function useGetGuildRules<TData = Awaited<ReturnType<typeof getGuildRules
         > , 'initialData'
       >, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getGuildRules>>, TError> }
 /** @summary Get guild notification rules */
 export function useGetGuildRules<TData = Awaited<ReturnType<typeof getGuildRules>>, TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>(
  pathParams: GetGuildRulesPathParameters, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getGuildRules>>, TError, TData>>, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getGuildRules>>, TError> }
 /** @summary Get guild notification rules */
 export function useGetGuildRules<TData = Awaited<ReturnType<typeof getGuildRules>>, TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>(
  { guildId }: GetGuildRulesPathParameters, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getGuildRules>>, TError, TData>>, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getGuildRules>>, TError> } {
 
   const queryOptions = getGetGuildRulesQueryOptions({ guildId },options)
 
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getGuildRules>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -30185,9 +30245,10 @@ export const getGuildJobs = async ({ guildId }: GetGuildJobsPathParameters, opti
 
 
 export const getGetGuildJobsQueryKey = ({ guildId }: GetGuildJobsPathParameters,) => {
-    return [
+    const queryKey = [
     `/guilds/${guildId}/notifications/jobs`
     ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof getGuildJobs>>, ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>;
     }
 
 
@@ -30206,7 +30267,7 @@ const {query: queryOptions, request: requestOptions} = options ?? {};
 
 
 
-   return  { queryKey, queryFn, enabled: guildId !== null && guildId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getGuildJobs>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, enabled: guildId !== null && guildId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getGuildJobs>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getGuildJobs>>, TError> }
 }
 
 export type GetGuildJobsQueryResult = NonNullable<Awaited<ReturnType<typeof getGuildJobs>>>
@@ -30226,7 +30287,7 @@ export function useGetGuildJobs<TData = Awaited<ReturnType<typeof getGuildJobs>>
         > , 'initialData'
       >, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getGuildJobs>>, TError> }
 /**
  * Pending and recent jobs.
  * @summary Get guild notification jobs
@@ -30240,7 +30301,7 @@ export function useGetGuildJobs<TData = Awaited<ReturnType<typeof getGuildJobs>>
         > , 'initialData'
       >, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getGuildJobs>>, TError> }
 /**
  * Pending and recent jobs.
  * @summary Get guild notification jobs
@@ -30248,7 +30309,7 @@ export function useGetGuildJobs<TData = Awaited<ReturnType<typeof getGuildJobs>>
 export function useGetGuildJobs<TData = Awaited<ReturnType<typeof getGuildJobs>>, TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>(
  pathParams: GetGuildJobsPathParameters, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getGuildJobs>>, TError, TData>>, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getGuildJobs>>, TError> }
 /**
  * Pending and recent jobs.
  * @summary Get guild notification jobs
@@ -30256,11 +30317,11 @@ export function useGetGuildJobs<TData = Awaited<ReturnType<typeof getGuildJobs>>
 export function useGetGuildJobs<TData = Awaited<ReturnType<typeof getGuildJobs>>, TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>(
  { guildId }: GetGuildJobsPathParameters, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getGuildJobs>>, TError, TData>>, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getGuildJobs>>, TError> } {
 
   const queryOptions = getGetGuildJobsQueryOptions({ guildId },options)
 
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getGuildJobs>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -30421,9 +30482,10 @@ export const getUserTargets = async ( options?: Parameters<typeof mainFetch>[1])
 
 
 export const getGetUserTargetsQueryKey = () => {
-    return [
+    const queryKey = [
     `/users/@me/notifications/targets`
     ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof getUserTargets>>, ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>;
     }
 
 
@@ -30442,7 +30504,7 @@ const {query: queryOptions, request: requestOptions} = options ?? {};
 
 
 
-   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getUserTargets>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getUserTargets>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getUserTargets>>, TError> }
 }
 
 export type GetUserTargetsQueryResult = NonNullable<Awaited<ReturnType<typeof getUserTargets>>>
@@ -30459,7 +30521,7 @@ export function useGetUserTargets<TData = Awaited<ReturnType<typeof getUserTarge
         > , 'initialData'
       >, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getUserTargets>>, TError> }
 /** @summary Get user notification targets */
 export function useGetUserTargets<TData = Awaited<ReturnType<typeof getUserTargets>>, TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getUserTargets>>, TError, TData>> & Pick<
@@ -30470,21 +30532,21 @@ export function useGetUserTargets<TData = Awaited<ReturnType<typeof getUserTarge
         > , 'initialData'
       >, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getUserTargets>>, TError> }
 /** @summary Get user notification targets */
 export function useGetUserTargets<TData = Awaited<ReturnType<typeof getUserTargets>>, TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getUserTargets>>, TError, TData>>, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getUserTargets>>, TError> }
 /** @summary Get user notification targets */
 export function useGetUserTargets<TData = Awaited<ReturnType<typeof getUserTargets>>, TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getUserTargets>>, TError, TData>>, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getUserTargets>>, TError> } {
 
   const queryOptions = getGetUserTargetsQueryOptions(options)
 
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getUserTargets>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -30852,9 +30914,10 @@ export const getUserRules = async ( options?: Parameters<typeof mainFetch>[1]): 
 
 
 export const getGetUserRulesQueryKey = () => {
-    return [
+    const queryKey = [
     `/users/@me/notifications/rules`
     ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof getUserRules>>, ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>;
     }
 
 
@@ -30873,7 +30936,7 @@ const {query: queryOptions, request: requestOptions} = options ?? {};
 
 
 
-   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getUserRules>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getUserRules>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getUserRules>>, TError> }
 }
 
 export type GetUserRulesQueryResult = NonNullable<Awaited<ReturnType<typeof getUserRules>>>
@@ -30890,7 +30953,7 @@ export function useGetUserRules<TData = Awaited<ReturnType<typeof getUserRules>>
         > , 'initialData'
       >, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getUserRules>>, TError> }
 /** @summary Get user notification rules */
 export function useGetUserRules<TData = Awaited<ReturnType<typeof getUserRules>>, TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getUserRules>>, TError, TData>> & Pick<
@@ -30901,21 +30964,21 @@ export function useGetUserRules<TData = Awaited<ReturnType<typeof getUserRules>>
         > , 'initialData'
       >, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getUserRules>>, TError> }
 /** @summary Get user notification rules */
 export function useGetUserRules<TData = Awaited<ReturnType<typeof getUserRules>>, TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getUserRules>>, TError, TData>>, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getUserRules>>, TError> }
 /** @summary Get user notification rules */
 export function useGetUserRules<TData = Awaited<ReturnType<typeof getUserRules>>, TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getUserRules>>, TError, TData>>, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getUserRules>>, TError> } {
 
   const queryOptions = getGetUserRulesQueryOptions(options)
 
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getUserRules>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -31211,9 +31274,10 @@ export const getUserJobs = async ( options?: Parameters<typeof mainFetch>[1]): P
 
 
 export const getGetUserJobsQueryKey = () => {
-    return [
+    const queryKey = [
     `/users/@me/notifications/jobs`
     ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof getUserJobs>>, ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>;
     }
 
 
@@ -31232,7 +31296,7 @@ const {query: queryOptions, request: requestOptions} = options ?? {};
 
 
 
-   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getUserJobs>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getUserJobs>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getUserJobs>>, TError> }
 }
 
 export type GetUserJobsQueryResult = NonNullable<Awaited<ReturnType<typeof getUserJobs>>>
@@ -31252,7 +31316,7 @@ export function useGetUserJobs<TData = Awaited<ReturnType<typeof getUserJobs>>, 
         > , 'initialData'
       >, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getUserJobs>>, TError> }
 /**
  * Pending and recent jobs.
  * @summary Get user notification jobs
@@ -31266,7 +31330,7 @@ export function useGetUserJobs<TData = Awaited<ReturnType<typeof getUserJobs>>, 
         > , 'initialData'
       >, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getUserJobs>>, TError> }
 /**
  * Pending and recent jobs.
  * @summary Get user notification jobs
@@ -31274,7 +31338,7 @@ export function useGetUserJobs<TData = Awaited<ReturnType<typeof getUserJobs>>, 
 export function useGetUserJobs<TData = Awaited<ReturnType<typeof getUserJobs>>, TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getUserJobs>>, TError, TData>>, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getUserJobs>>, TError> }
 /**
  * Pending and recent jobs.
  * @summary Get user notification jobs
@@ -31282,11 +31346,11 @@ export function useGetUserJobs<TData = Awaited<ReturnType<typeof getUserJobs>>, 
 export function useGetUserJobs<TData = Awaited<ReturnType<typeof getUserJobs>>, TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getUserJobs>>, TError, TData>>, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getUserJobs>>, TError> } {
 
   const queryOptions = getGetUserJobsQueryOptions(options)
 
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getUserJobs>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -31370,9 +31434,10 @@ export const getWatchedItems = async ( options?: Parameters<typeof mainFetch>[1]
 
 
 export const getGetWatchedItemsQueryKey = () => {
-    return [
+    const queryKey = [
     `/users/@me/notifications/watched-items`
     ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof getWatchedItems>>, ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>;
     }
 
 
@@ -31391,7 +31456,7 @@ const {query: queryOptions, request: requestOptions} = options ?? {};
 
 
 
-   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getWatchedItems>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getWatchedItems>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getWatchedItems>>, TError> }
 }
 
 export type GetWatchedItemsQueryResult = NonNullable<Awaited<ReturnType<typeof getWatchedItems>>>
@@ -31408,7 +31473,7 @@ export function useGetWatchedItems<TData = Awaited<ReturnType<typeof getWatchedI
         > , 'initialData'
       >, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getWatchedItems>>, TError> }
 /** @summary Get watched items */
 export function useGetWatchedItems<TData = Awaited<ReturnType<typeof getWatchedItems>>, TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getWatchedItems>>, TError, TData>> & Pick<
@@ -31419,21 +31484,21 @@ export function useGetWatchedItems<TData = Awaited<ReturnType<typeof getWatchedI
         > , 'initialData'
       >, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getWatchedItems>>, TError> }
 /** @summary Get watched items */
 export function useGetWatchedItems<TData = Awaited<ReturnType<typeof getWatchedItems>>, TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getWatchedItems>>, TError, TData>>, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getWatchedItems>>, TError> }
 /** @summary Get watched items */
 export function useGetWatchedItems<TData = Awaited<ReturnType<typeof getWatchedItems>>, TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getWatchedItems>>, TError, TData>>, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getWatchedItems>>, TError> } {
 
   const queryOptions = getGetWatchedItemsQueryOptions(options)
 
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getWatchedItems>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -31964,9 +32029,10 @@ export const getActiveReadyRoom = async (params: GetActiveReadyRoomParams, optio
 
 
 export const getGetActiveReadyRoomQueryKey = (params?: GetActiveReadyRoomParams,) => {
-    return [
+    const queryKey = [
     `/messaging/party-gathering/active`, ...(params ? [params] : [])
     ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof getActiveReadyRoom>>, ErrorType<RequestValidationError | HttpErrorResponse | ReauthenticationRequiredEncoded>>;
     }
 
 
@@ -31985,7 +32051,7 @@ const {query: queryOptions, request: requestOptions} = options ?? {};
 
 
 
-   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getActiveReadyRoom>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getActiveReadyRoom>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getActiveReadyRoom>>, TError> }
 }
 
 export type GetActiveReadyRoomQueryResult = NonNullable<Awaited<ReturnType<typeof getActiveReadyRoom>>>
@@ -32001,7 +32067,7 @@ export function useGetActiveReadyRoom<TData = Awaited<ReturnType<typeof getActiv
         > , 'initialData'
       >, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getActiveReadyRoom>>, TError> }
 export function useGetActiveReadyRoom<TData = Awaited<ReturnType<typeof getActiveReadyRoom>>, TError = ErrorType<RequestValidationError | HttpErrorResponse | ReauthenticationRequiredEncoded>>(
  params: GetActiveReadyRoomParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getActiveReadyRoom>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
@@ -32011,19 +32077,19 @@ export function useGetActiveReadyRoom<TData = Awaited<ReturnType<typeof getActiv
         > , 'initialData'
       >, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getActiveReadyRoom>>, TError> }
 export function useGetActiveReadyRoom<TData = Awaited<ReturnType<typeof getActiveReadyRoom>>, TError = ErrorType<RequestValidationError | HttpErrorResponse | ReauthenticationRequiredEncoded>>(
  params: GetActiveReadyRoomParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getActiveReadyRoom>>, TError, TData>>, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getActiveReadyRoom>>, TError> }
 export function useGetActiveReadyRoom<TData = Awaited<ReturnType<typeof getActiveReadyRoom>>, TError = ErrorType<RequestValidationError | HttpErrorResponse | ReauthenticationRequiredEncoded>>(
  params: GetActiveReadyRoomParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getActiveReadyRoom>>, TError, TData>>, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getActiveReadyRoom>>, TError> } {
 
   const queryOptions = getGetActiveReadyRoomQueryOptions(params,options)
 
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getActiveReadyRoom>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -32092,9 +32158,10 @@ export const listReadyRooms = async ( options?: Parameters<typeof mainFetch>[1])
 
 
 export const getListReadyRoomsQueryKey = () => {
-    return [
+    const queryKey = [
     `/messaging/party-gathering`
     ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof listReadyRooms>>, ErrorType<RequestValidationError | HttpErrorResponse | ReauthenticationRequiredEncoded>>;
     }
 
 
@@ -32113,7 +32180,7 @@ const {query: queryOptions, request: requestOptions} = options ?? {};
 
 
 
-   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listReadyRooms>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listReadyRooms>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listReadyRooms>>, TError> }
 }
 
 export type ListReadyRoomsQueryResult = NonNullable<Awaited<ReturnType<typeof listReadyRooms>>>
@@ -32129,7 +32196,7 @@ export function useListReadyRooms<TData = Awaited<ReturnType<typeof listReadyRoo
         > , 'initialData'
       >, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listReadyRooms>>, TError> }
 export function useListReadyRooms<TData = Awaited<ReturnType<typeof listReadyRooms>>, TError = ErrorType<RequestValidationError | HttpErrorResponse | ReauthenticationRequiredEncoded>>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listReadyRooms>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
@@ -32139,19 +32206,19 @@ export function useListReadyRooms<TData = Awaited<ReturnType<typeof listReadyRoo
         > , 'initialData'
       >, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listReadyRooms>>, TError> }
 export function useListReadyRooms<TData = Awaited<ReturnType<typeof listReadyRooms>>, TError = ErrorType<RequestValidationError | HttpErrorResponse | ReauthenticationRequiredEncoded>>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listReadyRooms>>, TError, TData>>, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listReadyRooms>>, TError> }
 export function useListReadyRooms<TData = Awaited<ReturnType<typeof listReadyRooms>>, TError = ErrorType<RequestValidationError | HttpErrorResponse | ReauthenticationRequiredEncoded>>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listReadyRooms>>, TError, TData>>, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listReadyRooms>>, TError> } {
 
   const queryOptions = getListReadyRoomsQueryOptions(options)
 
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listReadyRooms>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -32293,9 +32360,10 @@ export const getReadyRoom = async ({ notificationId }: GetReadyRoomPathParameter
 
 
 export const getGetReadyRoomQueryKey = ({ notificationId }: GetReadyRoomPathParameters,) => {
-    return [
+    const queryKey = [
     `/messaging/party-gathering/${notificationId}`
     ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof getReadyRoom>>, ErrorType<RequestValidationError | HttpErrorResponse | ReauthenticationRequiredEncoded>>;
     }
 
 
@@ -32314,7 +32382,7 @@ const {query: queryOptions, request: requestOptions} = options ?? {};
 
 
 
-   return  { queryKey, queryFn, enabled: notificationId !== null && notificationId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getReadyRoom>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, enabled: notificationId !== null && notificationId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getReadyRoom>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getReadyRoom>>, TError> }
 }
 
 export type GetReadyRoomQueryResult = NonNullable<Awaited<ReturnType<typeof getReadyRoom>>>
@@ -32330,7 +32398,7 @@ export function useGetReadyRoom<TData = Awaited<ReturnType<typeof getReadyRoom>>
         > , 'initialData'
       >, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getReadyRoom>>, TError> }
 export function useGetReadyRoom<TData = Awaited<ReturnType<typeof getReadyRoom>>, TError = ErrorType<RequestValidationError | HttpErrorResponse | ReauthenticationRequiredEncoded>>(
  pathParams: GetReadyRoomPathParameters, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getReadyRoom>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
@@ -32340,19 +32408,19 @@ export function useGetReadyRoom<TData = Awaited<ReturnType<typeof getReadyRoom>>
         > , 'initialData'
       >, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getReadyRoom>>, TError> }
 export function useGetReadyRoom<TData = Awaited<ReturnType<typeof getReadyRoom>>, TError = ErrorType<RequestValidationError | HttpErrorResponse | ReauthenticationRequiredEncoded>>(
  pathParams: GetReadyRoomPathParameters, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getReadyRoom>>, TError, TData>>, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getReadyRoom>>, TError> }
 export function useGetReadyRoom<TData = Awaited<ReturnType<typeof getReadyRoom>>, TError = ErrorType<RequestValidationError | HttpErrorResponse | ReauthenticationRequiredEncoded>>(
  { notificationId }: GetReadyRoomPathParameters, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getReadyRoom>>, TError, TData>>, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getReadyRoom>>, TError> } {
 
   const queryOptions = getGetReadyRoomQueryOptions({ notificationId },options)
 
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getReadyRoom>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -32928,9 +32996,10 @@ export const listEvents = async ({ guildId }: ListEventsPathParameters,
 
 export const getListEventsQueryKey = ({ guildId }: ListEventsPathParameters,
     params?: ListEventsParams,) => {
-    return [
+    const queryKey = [
     `/guilds/${guildId}/events`, ...(params ? [params] : [])
     ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof listEvents>>, ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>;
     }
 
 
@@ -32950,7 +33019,7 @@ const {query: queryOptions, request: requestOptions} = options ?? {};
 
 
 
-   return  { queryKey, queryFn, enabled: guildId !== null && guildId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listEvents>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, enabled: guildId !== null && guildId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listEvents>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listEvents>>, TError> }
 }
 
 export type ListEventsQueryResult = NonNullable<Awaited<ReturnType<typeof listEvents>>>
@@ -32968,7 +33037,7 @@ export function useListEvents<TData = Awaited<ReturnType<typeof listEvents>>, TE
         > , 'initialData'
       >, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listEvents>>, TError> }
 /** @summary List guild events */
 export function useListEvents<TData = Awaited<ReturnType<typeof listEvents>>, TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>(
  pathParams: ListEventsPathParameters,
@@ -32980,23 +33049,23 @@ export function useListEvents<TData = Awaited<ReturnType<typeof listEvents>>, TE
         > , 'initialData'
       >, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listEvents>>, TError> }
 /** @summary List guild events */
 export function useListEvents<TData = Awaited<ReturnType<typeof listEvents>>, TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>(
  pathParams: ListEventsPathParameters,
     params?: ListEventsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listEvents>>, TError, TData>>, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listEvents>>, TError> }
 /** @summary List guild events */
 export function useListEvents<TData = Awaited<ReturnType<typeof listEvents>>, TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>(
  { guildId }: ListEventsPathParameters,
     params?: ListEventsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listEvents>>, TError, TData>>, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listEvents>>, TError> } {
 
   const queryOptions = getListEventsQueryOptions({ guildId },params,options)
 
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listEvents>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -33149,9 +33218,10 @@ export const showEvent = async ({ guildId, eventId }: ShowEventPathParameters, o
 
 
 export const getShowEventQueryKey = ({ guildId, eventId }: ShowEventPathParameters,) => {
-    return [
+    const queryKey = [
     `/guilds/${guildId}/events/${eventId}`
     ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof showEvent>>, ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>;
     }
 
 
@@ -33170,7 +33240,7 @@ const {query: queryOptions, request: requestOptions} = options ?? {};
 
 
 
-   return  { queryKey, queryFn, enabled: guildId !== null && guildId !== undefined && eventId !== null && eventId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof showEvent>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, enabled: guildId !== null && guildId !== undefined && eventId !== null && eventId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof showEvent>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof showEvent>>, TError> }
 }
 
 export type ShowEventQueryResult = NonNullable<Awaited<ReturnType<typeof showEvent>>>
@@ -33187,7 +33257,7 @@ export function useShowEvent<TData = Awaited<ReturnType<typeof showEvent>>, TErr
         > , 'initialData'
       >, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof showEvent>>, TError> }
 /** @summary Get event details */
 export function useShowEvent<TData = Awaited<ReturnType<typeof showEvent>>, TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>(
  pathParams: ShowEventPathParameters, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof showEvent>>, TError, TData>> & Pick<
@@ -33198,21 +33268,21 @@ export function useShowEvent<TData = Awaited<ReturnType<typeof showEvent>>, TErr
         > , 'initialData'
       >, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof showEvent>>, TError> }
 /** @summary Get event details */
 export function useShowEvent<TData = Awaited<ReturnType<typeof showEvent>>, TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>(
  pathParams: ShowEventPathParameters, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof showEvent>>, TError, TData>>, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof showEvent>>, TError> }
 /** @summary Get event details */
 export function useShowEvent<TData = Awaited<ReturnType<typeof showEvent>>, TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>(
  { guildId, eventId }: ShowEventPathParameters, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof showEvent>>, TError, TData>>, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof showEvent>>, TError> } {
 
   const queryOptions = getShowEventQueryOptions({ guildId, eventId },options)
 
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof showEvent>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -33438,9 +33508,10 @@ export const listEventAudit = async ({ guildId, eventId }: ListEventAuditPathPar
 
 
 export const getListEventAuditQueryKey = ({ guildId, eventId }: ListEventAuditPathParameters,) => {
-    return [
+    const queryKey = [
     `/guilds/${guildId}/events/${eventId}/audit`
     ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof listEventAudit>>, ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>;
     }
 
 
@@ -33459,7 +33530,7 @@ const {query: queryOptions, request: requestOptions} = options ?? {};
 
 
 
-   return  { queryKey, queryFn, enabled: guildId !== null && guildId !== undefined && eventId !== null && eventId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listEventAudit>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, enabled: guildId !== null && guildId !== undefined && eventId !== null && eventId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listEventAudit>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listEventAudit>>, TError> }
 }
 
 export type ListEventAuditQueryResult = NonNullable<Awaited<ReturnType<typeof listEventAudit>>>
@@ -33476,7 +33547,7 @@ export function useListEventAudit<TData = Awaited<ReturnType<typeof listEventAud
         > , 'initialData'
       >, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listEventAudit>>, TError> }
 /** @summary List the latest 100 administrative actions for an event visible in full */
 export function useListEventAudit<TData = Awaited<ReturnType<typeof listEventAudit>>, TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>(
  pathParams: ListEventAuditPathParameters, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listEventAudit>>, TError, TData>> & Pick<
@@ -33487,21 +33558,21 @@ export function useListEventAudit<TData = Awaited<ReturnType<typeof listEventAud
         > , 'initialData'
       >, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listEventAudit>>, TError> }
 /** @summary List the latest 100 administrative actions for an event visible in full */
 export function useListEventAudit<TData = Awaited<ReturnType<typeof listEventAudit>>, TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>(
  pathParams: ListEventAuditPathParameters, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listEventAudit>>, TError, TData>>, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listEventAudit>>, TError> }
 /** @summary List the latest 100 administrative actions for an event visible in full */
 export function useListEventAudit<TData = Awaited<ReturnType<typeof listEventAudit>>, TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>(
  { guildId, eventId }: ListEventAuditPathParameters, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listEventAudit>>, TError, TData>>, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listEventAudit>>, TError> } {
 
   const queryOptions = getListEventAuditQueryOptions({ guildId, eventId },options)
 
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listEventAudit>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -33586,9 +33657,10 @@ export const getEventActivityReport = async ({ guildId, eventId }: GetEventActiv
 
 export const getGetEventActivityReportQueryKey = ({ guildId, eventId }: GetEventActivityReportPathParameters,
     params?: GetEventActivityReportParams,) => {
-    return [
+    const queryKey = [
     `/guilds/${guildId}/events/${eventId}/statistics/activity`, ...(params ? [params] : [])
     ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof getEventActivityReport>>, ErrorType<HttpErrorResponse | RequestValidationError | ReauthenticationRequiredEncoded>>;
     }
 
 
@@ -33608,7 +33680,7 @@ const {query: queryOptions, request: requestOptions} = options ?? {};
 
 
 
-   return  { queryKey, queryFn, enabled: guildId !== null && guildId !== undefined && eventId !== null && eventId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getEventActivityReport>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, enabled: guildId !== null && guildId !== undefined && eventId !== null && eventId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getEventActivityReport>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getEventActivityReport>>, TError> }
 }
 
 export type GetEventActivityReportQueryResult = NonNullable<Awaited<ReturnType<typeof getEventActivityReport>>>
@@ -33626,7 +33698,7 @@ export function useGetEventActivityReport<TData = Awaited<ReturnType<typeof getE
         > , 'initialData'
       >, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getEventActivityReport>>, TError> }
 /** @summary Get member contributions, handoffs, window outcomes and hourly map coverage for visible targets */
 export function useGetEventActivityReport<TData = Awaited<ReturnType<typeof getEventActivityReport>>, TError = ErrorType<HttpErrorResponse | RequestValidationError | ReauthenticationRequiredEncoded>>(
  pathParams: GetEventActivityReportPathParameters,
@@ -33638,23 +33710,23 @@ export function useGetEventActivityReport<TData = Awaited<ReturnType<typeof getE
         > , 'initialData'
       >, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getEventActivityReport>>, TError> }
 /** @summary Get member contributions, handoffs, window outcomes and hourly map coverage for visible targets */
 export function useGetEventActivityReport<TData = Awaited<ReturnType<typeof getEventActivityReport>>, TError = ErrorType<HttpErrorResponse | RequestValidationError | ReauthenticationRequiredEncoded>>(
  pathParams: GetEventActivityReportPathParameters,
     params?: GetEventActivityReportParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getEventActivityReport>>, TError, TData>>, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getEventActivityReport>>, TError> }
 /** @summary Get member contributions, handoffs, window outcomes and hourly map coverage for visible targets */
 export function useGetEventActivityReport<TData = Awaited<ReturnType<typeof getEventActivityReport>>, TError = ErrorType<HttpErrorResponse | RequestValidationError | ReauthenticationRequiredEncoded>>(
  { guildId, eventId }: GetEventActivityReportPathParameters,
     params?: GetEventActivityReportParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getEventActivityReport>>, TError, TData>>, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getEventActivityReport>>, TError> } {
 
   const queryOptions = getGetEventActivityReportQueryOptions({ guildId, eventId },params,options)
 
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getEventActivityReport>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -33743,9 +33815,10 @@ export const listEventWindowHistory = async ({ guildId, eventId }: ListEventWind
 
 export const getListEventWindowHistoryQueryKey = ({ guildId, eventId }: ListEventWindowHistoryPathParameters,
     params?: ListEventWindowHistoryParams,) => {
-    return [
+    const queryKey = [
     `/guilds/${guildId}/events/${eventId}/windows/history`, ...(params ? [params] : [])
     ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof listEventWindowHistory>>, ErrorType<HttpErrorResponse | RequestValidationError | ReauthenticationRequiredEncoded>>;
     }
 
 
@@ -33765,7 +33838,7 @@ const {query: queryOptions, request: requestOptions} = options ?? {};
 
 
 
-   return  { queryKey, queryFn, enabled: guildId !== null && guildId !== undefined && eventId !== null && eventId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listEventWindowHistory>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, enabled: guildId !== null && guildId !== undefined && eventId !== null && eventId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listEventWindowHistory>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listEventWindowHistory>>, TError> }
 }
 
 export type ListEventWindowHistoryQueryResult = NonNullable<Awaited<ReturnType<typeof listEventWindowHistory>>>
@@ -33783,7 +33856,7 @@ export function useListEventWindowHistory<TData = Awaited<ReturnType<typeof list
         > , 'initialData'
       >, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listEventWindowHistory>>, TError> }
 /** @summary List cancelled windows and windows awaiting review */
 export function useListEventWindowHistory<TData = Awaited<ReturnType<typeof listEventWindowHistory>>, TError = ErrorType<HttpErrorResponse | RequestValidationError | ReauthenticationRequiredEncoded>>(
  pathParams: ListEventWindowHistoryPathParameters,
@@ -33795,23 +33868,23 @@ export function useListEventWindowHistory<TData = Awaited<ReturnType<typeof list
         > , 'initialData'
       >, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listEventWindowHistory>>, TError> }
 /** @summary List cancelled windows and windows awaiting review */
 export function useListEventWindowHistory<TData = Awaited<ReturnType<typeof listEventWindowHistory>>, TError = ErrorType<HttpErrorResponse | RequestValidationError | ReauthenticationRequiredEncoded>>(
  pathParams: ListEventWindowHistoryPathParameters,
     params?: ListEventWindowHistoryParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listEventWindowHistory>>, TError, TData>>, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listEventWindowHistory>>, TError> }
 /** @summary List cancelled windows and windows awaiting review */
 export function useListEventWindowHistory<TData = Awaited<ReturnType<typeof listEventWindowHistory>>, TError = ErrorType<HttpErrorResponse | RequestValidationError | ReauthenticationRequiredEncoded>>(
  { guildId, eventId }: ListEventWindowHistoryPathParameters,
     params?: ListEventWindowHistoryParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listEventWindowHistory>>, TError, TData>>, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listEventWindowHistory>>, TError> } {
 
   const queryOptions = getListEventWindowHistoryQueryOptions({ guildId, eventId },params,options)
 
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listEventWindowHistory>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -33900,9 +33973,10 @@ export const listEventLoots = async ({ guildId, eventId }: ListEventLootsPathPar
 
 export const getListEventLootsQueryKey = ({ guildId, eventId }: ListEventLootsPathParameters,
     params?: ListEventLootsParams,) => {
-    return [
+    const queryKey = [
     `/guilds/${guildId}/events/${eventId}/loots`, ...(params ? [params] : [])
     ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof listEventLoots>>, ErrorType<HttpErrorResponse | RequestValidationError | ReauthenticationRequiredEncoded>>;
     }
 
 
@@ -33922,7 +33996,7 @@ const {query: queryOptions, request: requestOptions} = options ?? {};
 
 
 
-   return  { queryKey, queryFn, enabled: guildId !== null && guildId !== undefined && eventId !== null && eventId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listEventLoots>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, enabled: guildId !== null && guildId !== undefined && eventId !== null && eventId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listEventLoots>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listEventLoots>>, TError> }
 }
 
 export type ListEventLootsQueryResult = NonNullable<Awaited<ReturnType<typeof listEventLoots>>>
@@ -33940,7 +34014,7 @@ export function useListEventLoots<TData = Awaited<ReturnType<typeof listEventLoo
         > , 'initialData'
       >, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listEventLoots>>, TError> }
 /** @summary List visible loot in the event world and date range */
 export function useListEventLoots<TData = Awaited<ReturnType<typeof listEventLoots>>, TError = ErrorType<HttpErrorResponse | RequestValidationError | ReauthenticationRequiredEncoded>>(
  pathParams: ListEventLootsPathParameters,
@@ -33952,23 +34026,23 @@ export function useListEventLoots<TData = Awaited<ReturnType<typeof listEventLoo
         > , 'initialData'
       >, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listEventLoots>>, TError> }
 /** @summary List visible loot in the event world and date range */
 export function useListEventLoots<TData = Awaited<ReturnType<typeof listEventLoots>>, TError = ErrorType<HttpErrorResponse | RequestValidationError | ReauthenticationRequiredEncoded>>(
  pathParams: ListEventLootsPathParameters,
     params?: ListEventLootsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listEventLoots>>, TError, TData>>, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listEventLoots>>, TError> }
 /** @summary List visible loot in the event world and date range */
 export function useListEventLoots<TData = Awaited<ReturnType<typeof listEventLoots>>, TError = ErrorType<HttpErrorResponse | RequestValidationError | ReauthenticationRequiredEncoded>>(
  { guildId, eventId }: ListEventLootsPathParameters,
     params?: ListEventLootsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listEventLoots>>, TError, TData>>, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listEventLoots>>, TError> } {
 
   const queryOptions = getListEventLootsQueryOptions({ guildId, eventId },params,options)
 
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listEventLoots>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -34048,9 +34122,10 @@ export const showEventAnalytics = async ({ guildId, eventId }: ShowEventAnalytic
 
 
 export const getShowEventAnalyticsQueryKey = ({ guildId, eventId }: ShowEventAnalyticsPathParameters,) => {
-    return [
+    const queryKey = [
     `/guilds/${guildId}/events/${eventId}/statistics`
     ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof showEventAnalytics>>, ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>;
     }
 
 
@@ -34069,7 +34144,7 @@ const {query: queryOptions, request: requestOptions} = options ?? {};
 
 
 
-   return  { queryKey, queryFn, enabled: guildId !== null && guildId !== undefined && eventId !== null && eventId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof showEventAnalytics>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, enabled: guildId !== null && guildId !== undefined && eventId !== null && eventId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof showEventAnalytics>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof showEventAnalytics>>, TError> }
 }
 
 export type ShowEventAnalyticsQueryResult = NonNullable<Awaited<ReturnType<typeof showEventAnalytics>>>
@@ -34089,7 +34164,7 @@ export function useShowEventAnalytics<TData = Awaited<ReturnType<typeof showEven
         > , 'initialData'
       >, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof showEventAnalytics>>, TError> }
 /**
  * Get cached event analytics summary with loot, coverage and member highlights
  * @summary Get event analytics summary
@@ -34103,7 +34178,7 @@ export function useShowEventAnalytics<TData = Awaited<ReturnType<typeof showEven
         > , 'initialData'
       >, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof showEventAnalytics>>, TError> }
 /**
  * Get cached event analytics summary with loot, coverage and member highlights
  * @summary Get event analytics summary
@@ -34111,7 +34186,7 @@ export function useShowEventAnalytics<TData = Awaited<ReturnType<typeof showEven
 export function useShowEventAnalytics<TData = Awaited<ReturnType<typeof showEventAnalytics>>, TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>(
  pathParams: ShowEventAnalyticsPathParameters, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof showEventAnalytics>>, TError, TData>>, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof showEventAnalytics>>, TError> }
 /**
  * Get cached event analytics summary with loot, coverage and member highlights
  * @summary Get event analytics summary
@@ -34119,11 +34194,11 @@ export function useShowEventAnalytics<TData = Awaited<ReturnType<typeof showEven
 export function useShowEventAnalytics<TData = Awaited<ReturnType<typeof showEventAnalytics>>, TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>(
  { guildId, eventId }: ShowEventAnalyticsPathParameters, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof showEventAnalytics>>, TError, TData>>, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof showEventAnalytics>>, TError> } {
 
   const queryOptions = getShowEventAnalyticsQueryOptions({ guildId, eventId },options)
 
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof showEventAnalytics>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -34218,9 +34293,10 @@ export const listEventMaps = async ({ guildId, eventId }: ListEventMapsPathParam
 
 export const getListEventMapsQueryKey = ({ guildId, eventId }: ListEventMapsPathParameters,
     params?: ListEventMapsParams,) => {
-    return [
+    const queryKey = [
     `/guilds/${guildId}/events/${eventId}/maps`, ...(params ? [params] : [])
     ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof listEventMaps>>, ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>;
     }
 
 
@@ -34240,7 +34316,7 @@ const {query: queryOptions, request: requestOptions} = options ?? {};
 
 
 
-   return  { queryKey, queryFn, enabled: guildId !== null && guildId !== undefined && eventId !== null && eventId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listEventMaps>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, enabled: guildId !== null && guildId !== undefined && eventId !== null && eventId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listEventMaps>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listEventMaps>>, TError> }
 }
 
 export type ListEventMapsQueryResult = NonNullable<Awaited<ReturnType<typeof listEventMaps>>>
@@ -34261,7 +34337,7 @@ export function useListEventMaps<TData = Awaited<ReturnType<typeof listEventMaps
         > , 'initialData'
       >, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listEventMaps>>, TError> }
 /**
  * Map assignments grouped by target. Supply heroId to fetch one visible target.
  * @summary Get event maps
@@ -34276,7 +34352,7 @@ export function useListEventMaps<TData = Awaited<ReturnType<typeof listEventMaps
         > , 'initialData'
       >, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listEventMaps>>, TError> }
 /**
  * Map assignments grouped by target. Supply heroId to fetch one visible target.
  * @summary Get event maps
@@ -34285,7 +34361,7 @@ export function useListEventMaps<TData = Awaited<ReturnType<typeof listEventMaps
  pathParams: ListEventMapsPathParameters,
     params?: ListEventMapsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listEventMaps>>, TError, TData>>, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listEventMaps>>, TError> }
 /**
  * Map assignments grouped by target. Supply heroId to fetch one visible target.
  * @summary Get event maps
@@ -34294,11 +34370,11 @@ export function useListEventMaps<TData = Awaited<ReturnType<typeof listEventMaps
  { guildId, eventId }: ListEventMapsPathParameters,
     params?: ListEventMapsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listEventMaps>>, TError, TData>>, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listEventMaps>>, TError> } {
 
   const queryOptions = getListEventMapsQueryOptions({ guildId, eventId },params,options)
 
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listEventMaps>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -34387,9 +34463,10 @@ export const listEventMapVisits = async ({ guildId, eventId }: ListEventMapVisit
 
 
 export const getListEventMapVisitsQueryKey = ({ guildId, eventId }: ListEventMapVisitsPathParameters,) => {
-    return [
+    const queryKey = [
     `/guilds/${guildId}/events/${eventId}/map-visits`
     ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof listEventMapVisits>>, ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>;
     }
 
 
@@ -34408,7 +34485,7 @@ const {query: queryOptions, request: requestOptions} = options ?? {};
 
 
 
-   return  { queryKey, queryFn, enabled: guildId !== null && guildId !== undefined && eventId !== null && eventId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listEventMapVisits>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, enabled: guildId !== null && guildId !== undefined && eventId !== null && eventId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listEventMapVisits>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listEventMapVisits>>, TError> }
 }
 
 export type ListEventMapVisitsQueryResult = NonNullable<Awaited<ReturnType<typeof listEventMapVisits>>>
@@ -34428,7 +34505,7 @@ export function useListEventMapVisits<TData = Awaited<ReturnType<typeof listEven
         > , 'initialData'
       >, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listEventMapVisits>>, TError> }
 /**
  * The most recent active visit to each visible event map from the last day. Requires `LOOTLOG_ONLINE_PLAYERS_READ` and `LOOTLOG_PRESENCE_LOCATION_READ`.
  * @summary Get latest event map visits
@@ -34442,7 +34519,7 @@ export function useListEventMapVisits<TData = Awaited<ReturnType<typeof listEven
         > , 'initialData'
       >, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listEventMapVisits>>, TError> }
 /**
  * The most recent active visit to each visible event map from the last day. Requires `LOOTLOG_ONLINE_PLAYERS_READ` and `LOOTLOG_PRESENCE_LOCATION_READ`.
  * @summary Get latest event map visits
@@ -34450,7 +34527,7 @@ export function useListEventMapVisits<TData = Awaited<ReturnType<typeof listEven
 export function useListEventMapVisits<TData = Awaited<ReturnType<typeof listEventMapVisits>>, TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>(
  pathParams: ListEventMapVisitsPathParameters, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listEventMapVisits>>, TError, TData>>, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listEventMapVisits>>, TError> }
 /**
  * The most recent active visit to each visible event map from the last day. Requires `LOOTLOG_ONLINE_PLAYERS_READ` and `LOOTLOG_PRESENCE_LOCATION_READ`.
  * @summary Get latest event map visits
@@ -34458,11 +34535,11 @@ export function useListEventMapVisits<TData = Awaited<ReturnType<typeof listEven
 export function useListEventMapVisits<TData = Awaited<ReturnType<typeof listEventMapVisits>>, TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>(
  { guildId, eventId }: ListEventMapVisitsPathParameters, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listEventMapVisits>>, TError, TData>>, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listEventMapVisits>>, TError> } {
 
   const queryOptions = getListEventMapVisitsQueryOptions({ guildId, eventId },options)
 
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listEventMapVisits>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -35836,9 +35913,10 @@ export const getEventLocations = async ({ guildId, eventId, heroId }: GetEventLo
 
 
 export const getGetEventLocationsQueryKey = ({ guildId, eventId, heroId }: GetEventLocationsPathParameters,) => {
-    return [
+    const queryKey = [
     `/guilds/${guildId}/events/${eventId}/heroes/${heroId}/locations`
     ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof getEventLocations>>, ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>;
     }
 
 
@@ -35857,7 +35935,7 @@ const {query: queryOptions, request: requestOptions} = options ?? {};
 
 
 
-   return  { queryKey, queryFn, enabled: guildId !== null && guildId !== undefined && eventId !== null && eventId !== undefined && heroId !== null && heroId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getEventLocations>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, enabled: guildId !== null && guildId !== undefined && eventId !== null && eventId !== undefined && heroId !== null && heroId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getEventLocations>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getEventLocations>>, TError> }
 }
 
 export type GetEventLocationsQueryResult = NonNullable<Awaited<ReturnType<typeof getEventLocations>>>
@@ -35877,7 +35955,7 @@ export function useGetEventLocations<TData = Awaited<ReturnType<typeof getEventL
         > , 'initialData'
       >, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getEventLocations>>, TError> }
 /**
  * Each location includes its maps.
  * @summary Get hero locations
@@ -35891,7 +35969,7 @@ export function useGetEventLocations<TData = Awaited<ReturnType<typeof getEventL
         > , 'initialData'
       >, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getEventLocations>>, TError> }
 /**
  * Each location includes its maps.
  * @summary Get hero locations
@@ -35899,7 +35977,7 @@ export function useGetEventLocations<TData = Awaited<ReturnType<typeof getEventL
 export function useGetEventLocations<TData = Awaited<ReturnType<typeof getEventLocations>>, TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>(
  pathParams: GetEventLocationsPathParameters, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getEventLocations>>, TError, TData>>, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getEventLocations>>, TError> }
 /**
  * Each location includes its maps.
  * @summary Get hero locations
@@ -35907,11 +35985,11 @@ export function useGetEventLocations<TData = Awaited<ReturnType<typeof getEventL
 export function useGetEventLocations<TData = Awaited<ReturnType<typeof getEventLocations>>, TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>(
  { guildId, eventId, heroId }: GetEventLocationsPathParameters, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getEventLocations>>, TError, TData>>, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getEventLocations>>, TError> } {
 
   const queryOptions = getGetEventLocationsQueryOptions({ guildId, eventId, heroId },options)
 
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getEventLocations>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -36377,9 +36455,10 @@ export const listPendingParticipationConfirmations = async ({ guildId, eventId }
 
 
 export const getListPendingParticipationConfirmationsQueryKey = ({ guildId, eventId }: ListPendingParticipationConfirmationsPathParameters,) => {
-    return [
+    const queryKey = [
     `/guilds/${guildId}/events/${eventId}/participation-confirmations/pending`
     ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof listPendingParticipationConfirmations>>, ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>;
     }
 
 
@@ -36398,7 +36477,7 @@ const {query: queryOptions, request: requestOptions} = options ?? {};
 
 
 
-   return  { queryKey, queryFn, enabled: guildId !== null && guildId !== undefined && eventId !== null && eventId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listPendingParticipationConfirmations>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, enabled: guildId !== null && guildId !== undefined && eventId !== null && eventId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listPendingParticipationConfirmations>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listPendingParticipationConfirmations>>, TError> }
 }
 
 export type ListPendingParticipationConfirmationsQueryResult = NonNullable<Awaited<ReturnType<typeof listPendingParticipationConfirmations>>>
@@ -36418,7 +36497,7 @@ export function useListPendingParticipationConfirmations<TData = Awaited<ReturnT
         > , 'initialData'
       >, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listPendingParticipationConfirmations>>, TError> }
 /**
  * Pending and expired confirmations of the authenticated member.
  * @summary Get participation confirmations
@@ -36432,7 +36511,7 @@ export function useListPendingParticipationConfirmations<TData = Awaited<ReturnT
         > , 'initialData'
       >, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listPendingParticipationConfirmations>>, TError> }
 /**
  * Pending and expired confirmations of the authenticated member.
  * @summary Get participation confirmations
@@ -36440,7 +36519,7 @@ export function useListPendingParticipationConfirmations<TData = Awaited<ReturnT
 export function useListPendingParticipationConfirmations<TData = Awaited<ReturnType<typeof listPendingParticipationConfirmations>>, TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>(
  pathParams: ListPendingParticipationConfirmationsPathParameters, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listPendingParticipationConfirmations>>, TError, TData>>, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listPendingParticipationConfirmations>>, TError> }
 /**
  * Pending and expired confirmations of the authenticated member.
  * @summary Get participation confirmations
@@ -36448,11 +36527,11 @@ export function useListPendingParticipationConfirmations<TData = Awaited<ReturnT
 export function useListPendingParticipationConfirmations<TData = Awaited<ReturnType<typeof listPendingParticipationConfirmations>>, TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>(
  { guildId, eventId }: ListPendingParticipationConfirmationsPathParameters, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listPendingParticipationConfirmations>>, TError, TData>>, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listPendingParticipationConfirmations>>, TError> } {
 
   const queryOptions = getListPendingParticipationConfirmationsQueryOptions({ guildId, eventId },options)
 
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listPendingParticipationConfirmations>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -36697,9 +36776,10 @@ export const listEventRanking = async ({ guildId, eventId }: ListEventRankingPat
 
 export const getListEventRankingQueryKey = ({ guildId, eventId }: ListEventRankingPathParameters,
     params?: ListEventRankingParams,) => {
-    return [
+    const queryKey = [
     `/guilds/${guildId}/events/${eventId}/ranking`, ...(params ? [params] : [])
     ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof listEventRanking>>, ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>;
     }
 
 
@@ -36719,7 +36799,7 @@ const {query: queryOptions, request: requestOptions} = options ?? {};
 
 
 
-   return  { queryKey, queryFn, enabled: guildId !== null && guildId !== undefined && eventId !== null && eventId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listEventRanking>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, enabled: guildId !== null && guildId !== undefined && eventId !== null && eventId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listEventRanking>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listEventRanking>>, TError> }
 }
 
 export type ListEventRankingQueryResult = NonNullable<Awaited<ReturnType<typeof listEventRanking>>>
@@ -36737,7 +36817,7 @@ export function useListEventRanking<TData = Awaited<ReturnType<typeof listEventR
         > , 'initialData'
       >, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listEventRanking>>, TError> }
 /** @summary Get event ranking */
 export function useListEventRanking<TData = Awaited<ReturnType<typeof listEventRanking>>, TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>(
  pathParams: ListEventRankingPathParameters,
@@ -36749,23 +36829,23 @@ export function useListEventRanking<TData = Awaited<ReturnType<typeof listEventR
         > , 'initialData'
       >, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listEventRanking>>, TError> }
 /** @summary Get event ranking */
 export function useListEventRanking<TData = Awaited<ReturnType<typeof listEventRanking>>, TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>(
  pathParams: ListEventRankingPathParameters,
     params?: ListEventRankingParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listEventRanking>>, TError, TData>>, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listEventRanking>>, TError> }
 /** @summary Get event ranking */
 export function useListEventRanking<TData = Awaited<ReturnType<typeof listEventRanking>>, TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>(
  { guildId, eventId }: ListEventRankingPathParameters,
     params?: ListEventRankingParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listEventRanking>>, TError, TData>>, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listEventRanking>>, TError> } {
 
   const queryOptions = getListEventRankingQueryOptions({ guildId, eventId },params,options)
 
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listEventRanking>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -36922,9 +37002,10 @@ export const listEventHeroTimers = async ({ guildId, eventId }: ListEventHeroTim
 
 
 export const getListEventHeroTimersQueryKey = ({ guildId, eventId }: ListEventHeroTimersPathParameters,) => {
-    return [
+    const queryKey = [
     `/guilds/${guildId}/events/${eventId}/timers`
     ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof listEventHeroTimers>>, ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>;
     }
 
 
@@ -36943,7 +37024,7 @@ const {query: queryOptions, request: requestOptions} = options ?? {};
 
 
 
-   return  { queryKey, queryFn, enabled: guildId !== null && guildId !== undefined && eventId !== null && eventId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listEventHeroTimers>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, enabled: guildId !== null && guildId !== undefined && eventId !== null && eventId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listEventHeroTimers>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listEventHeroTimers>>, TError> }
 }
 
 export type ListEventHeroTimersQueryResult = NonNullable<Awaited<ReturnType<typeof listEventHeroTimers>>>
@@ -36960,7 +37041,7 @@ export function useListEventHeroTimers<TData = Awaited<ReturnType<typeof listEve
         > , 'initialData'
       >, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listEventHeroTimers>>, TError> }
 /** @summary Get event hero timers */
 export function useListEventHeroTimers<TData = Awaited<ReturnType<typeof listEventHeroTimers>>, TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>(
  pathParams: ListEventHeroTimersPathParameters, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listEventHeroTimers>>, TError, TData>> & Pick<
@@ -36971,21 +37052,21 @@ export function useListEventHeroTimers<TData = Awaited<ReturnType<typeof listEve
         > , 'initialData'
       >, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listEventHeroTimers>>, TError> }
 /** @summary Get event hero timers */
 export function useListEventHeroTimers<TData = Awaited<ReturnType<typeof listEventHeroTimers>>, TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>(
  pathParams: ListEventHeroTimersPathParameters, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listEventHeroTimers>>, TError, TData>>, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listEventHeroTimers>>, TError> }
 /** @summary Get event hero timers */
 export function useListEventHeroTimers<TData = Awaited<ReturnType<typeof listEventHeroTimers>>, TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>(
  { guildId, eventId }: ListEventHeroTimersPathParameters, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listEventHeroTimers>>, TError, TData>>, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listEventHeroTimers>>, TError> } {
 
   const queryOptions = getListEventHeroTimersQueryOptions({ guildId, eventId },options)
 
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listEventHeroTimers>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -37060,9 +37141,10 @@ export const getEventHeroStats = async ({ guildId, eventId }: GetEventHeroStatsP
 
 
 export const getGetEventHeroStatsQueryKey = ({ guildId, eventId }: GetEventHeroStatsPathParameters,) => {
-    return [
+    const queryKey = [
     `/guilds/${guildId}/events/${eventId}/hero-stats`
     ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof getEventHeroStats>>, ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>;
     }
 
 
@@ -37081,7 +37163,7 @@ const {query: queryOptions, request: requestOptions} = options ?? {};
 
 
 
-   return  { queryKey, queryFn, enabled: guildId !== null && guildId !== undefined && eventId !== null && eventId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getEventHeroStats>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, enabled: guildId !== null && guildId !== undefined && eventId !== null && eventId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getEventHeroStats>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getEventHeroStats>>, TError> }
 }
 
 export type GetEventHeroStatsQueryResult = NonNullable<Awaited<ReturnType<typeof getEventHeroStats>>>
@@ -37098,7 +37180,7 @@ export function useGetEventHeroStats<TData = Awaited<ReturnType<typeof getEventH
         > , 'initialData'
       >, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getEventHeroStats>>, TError> }
 /** @summary Get event hero stats */
 export function useGetEventHeroStats<TData = Awaited<ReturnType<typeof getEventHeroStats>>, TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>(
  pathParams: GetEventHeroStatsPathParameters, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getEventHeroStats>>, TError, TData>> & Pick<
@@ -37109,21 +37191,21 @@ export function useGetEventHeroStats<TData = Awaited<ReturnType<typeof getEventH
         > , 'initialData'
       >, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getEventHeroStats>>, TError> }
 /** @summary Get event hero stats */
 export function useGetEventHeroStats<TData = Awaited<ReturnType<typeof getEventHeroStats>>, TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>(
  pathParams: GetEventHeroStatsPathParameters, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getEventHeroStats>>, TError, TData>>, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getEventHeroStats>>, TError> }
 /** @summary Get event hero stats */
 export function useGetEventHeroStats<TData = Awaited<ReturnType<typeof getEventHeroStats>>, TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>(
  { guildId, eventId }: GetEventHeroStatsPathParameters, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getEventHeroStats>>, TError, TData>>, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getEventHeroStats>>, TError> } {
 
   const queryOptions = getGetEventHeroStatsQueryOptions({ guildId, eventId },options)
 
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getEventHeroStats>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -37209,9 +37291,10 @@ export const listEventKillHistory = async ({ guildId, eventId }: ListEventKillHi
 
 export const getListEventKillHistoryQueryKey = ({ guildId, eventId }: ListEventKillHistoryPathParameters,
     params?: ListEventKillHistoryParams,) => {
-    return [
+    const queryKey = [
     `/guilds/${guildId}/events/${eventId}/kill-history`, ...(params ? [params] : [])
     ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof listEventKillHistory>>, ErrorType<HttpErrorResponse | RequestValidationError | ReauthenticationRequiredEncoded>>;
     }
 
 
@@ -37231,7 +37314,7 @@ const {query: queryOptions, request: requestOptions} = options ?? {};
 
 
 
-   return  { queryKey, queryFn, enabled: guildId !== null && guildId !== undefined && eventId !== null && eventId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listEventKillHistory>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, enabled: guildId !== null && guildId !== undefined && eventId !== null && eventId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listEventKillHistory>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listEventKillHistory>>, TError> }
 }
 
 export type ListEventKillHistoryQueryResult = NonNullable<Awaited<ReturnType<typeof listEventKillHistory>>>
@@ -37252,7 +37335,7 @@ export function useListEventKillHistory<TData = Awaited<ReturnType<typeof listEv
         > , 'initialData'
       >, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listEventKillHistory>>, TError> }
 /**
  * Read visible kills in descending (killedAt, id) order. Filter by hero or member. Cursors are opaque and scoped to the Organization, event and filters. Continuation reads current data, not a frozen snapshot. Full participants and map data are available from kill detail and timeline endpoints.
  * @summary List event kill history summaries
@@ -37267,7 +37350,7 @@ export function useListEventKillHistory<TData = Awaited<ReturnType<typeof listEv
         > , 'initialData'
       >, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listEventKillHistory>>, TError> }
 /**
  * Read visible kills in descending (killedAt, id) order. Filter by hero or member. Cursors are opaque and scoped to the Organization, event and filters. Continuation reads current data, not a frozen snapshot. Full participants and map data are available from kill detail and timeline endpoints.
  * @summary List event kill history summaries
@@ -37276,7 +37359,7 @@ export function useListEventKillHistory<TData = Awaited<ReturnType<typeof listEv
  pathParams: ListEventKillHistoryPathParameters,
     params?: ListEventKillHistoryParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listEventKillHistory>>, TError, TData>>, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listEventKillHistory>>, TError> }
 /**
  * Read visible kills in descending (killedAt, id) order. Filter by hero or member. Cursors are opaque and scoped to the Organization, event and filters. Continuation reads current data, not a frozen snapshot. Full participants and map data are available from kill detail and timeline endpoints.
  * @summary List event kill history summaries
@@ -37285,11 +37368,11 @@ export function useListEventKillHistory<TData = Awaited<ReturnType<typeof listEv
  { guildId, eventId }: ListEventKillHistoryPathParameters,
     params?: ListEventKillHistoryParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listEventKillHistory>>, TError, TData>>, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listEventKillHistory>>, TError> } {
 
   const queryOptions = getListEventKillHistoryQueryOptions({ guildId, eventId },params,options)
 
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listEventKillHistory>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -37378,9 +37461,10 @@ export const getEventKillDetail = async ({ guildId, eventId, heroId, killId }: G
 
 
 export const getGetEventKillDetailQueryKey = ({ guildId, eventId, heroId, killId }: GetEventKillDetailPathParameters,) => {
-    return [
+    const queryKey = [
     `/guilds/${guildId}/events/${eventId}/heroes/${heroId}/kills/${killId}`
     ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof getEventKillDetail>>, ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>;
     }
 
 
@@ -37399,7 +37483,7 @@ const {query: queryOptions, request: requestOptions} = options ?? {};
 
 
 
-   return  { queryKey, queryFn, enabled: guildId !== null && guildId !== undefined && eventId !== null && eventId !== undefined && heroId !== null && heroId !== undefined && killId !== null && killId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getEventKillDetail>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, enabled: guildId !== null && guildId !== undefined && eventId !== null && eventId !== undefined && heroId !== null && heroId !== undefined && killId !== null && killId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getEventKillDetail>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getEventKillDetail>>, TError> }
 }
 
 export type GetEventKillDetailQueryResult = NonNullable<Awaited<ReturnType<typeof getEventKillDetail>>>
@@ -37419,7 +37503,7 @@ export function useGetEventKillDetail<TData = Awaited<ReturnType<typeof getEvent
         > , 'initialData'
       >, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getEventKillDetail>>, TError> }
 /**
  * Includes participants, the scoring breakdown and matching loots.
  * @summary Get kill details
@@ -37433,7 +37517,7 @@ export function useGetEventKillDetail<TData = Awaited<ReturnType<typeof getEvent
         > , 'initialData'
       >, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getEventKillDetail>>, TError> }
 /**
  * Includes participants, the scoring breakdown and matching loots.
  * @summary Get kill details
@@ -37441,7 +37525,7 @@ export function useGetEventKillDetail<TData = Awaited<ReturnType<typeof getEvent
 export function useGetEventKillDetail<TData = Awaited<ReturnType<typeof getEventKillDetail>>, TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>(
  pathParams: GetEventKillDetailPathParameters, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getEventKillDetail>>, TError, TData>>, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getEventKillDetail>>, TError> }
 /**
  * Includes participants, the scoring breakdown and matching loots.
  * @summary Get kill details
@@ -37449,11 +37533,11 @@ export function useGetEventKillDetail<TData = Awaited<ReturnType<typeof getEvent
 export function useGetEventKillDetail<TData = Awaited<ReturnType<typeof getEventKillDetail>>, TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>(
  { guildId, eventId, heroId, killId }: GetEventKillDetailPathParameters, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getEventKillDetail>>, TError, TData>>, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getEventKillDetail>>, TError> } {
 
   const queryOptions = getGetEventKillDetailQueryOptions({ guildId, eventId, heroId, killId },options)
 
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getEventKillDetail>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -37616,9 +37700,10 @@ export const getEventKillTimeline = async ({ guildId, eventId, heroId, killId }:
 
 
 export const getGetEventKillTimelineQueryKey = ({ guildId, eventId, heroId, killId }: GetEventKillTimelinePathParameters,) => {
-    return [
+    const queryKey = [
     `/guilds/${guildId}/events/${eventId}/heroes/${heroId}/kills/${killId}/timeline`
     ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof getEventKillTimeline>>, ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>;
     }
 
 
@@ -37637,7 +37722,7 @@ const {query: queryOptions, request: requestOptions} = options ?? {};
 
 
 
-   return  { queryKey, queryFn, enabled: guildId !== null && guildId !== undefined && eventId !== null && eventId !== undefined && heroId !== null && heroId !== undefined && killId !== null && killId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getEventKillTimeline>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, enabled: guildId !== null && guildId !== undefined && eventId !== null && eventId !== undefined && heroId !== null && heroId !== undefined && killId !== null && killId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getEventKillTimeline>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getEventKillTimeline>>, TError> }
 }
 
 export type GetEventKillTimelineQueryResult = NonNullable<Awaited<ReturnType<typeof getEventKillTimeline>>>
@@ -37657,7 +37742,7 @@ export function useGetEventKillTimeline<TData = Awaited<ReturnType<typeof getEve
         > , 'initialData'
       >, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getEventKillTimeline>>, TError> }
 /**
  * Includes map assignments and coverage gaps.
  * @summary Get kill timeline data
@@ -37671,7 +37756,7 @@ export function useGetEventKillTimeline<TData = Awaited<ReturnType<typeof getEve
         > , 'initialData'
       >, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getEventKillTimeline>>, TError> }
 /**
  * Includes map assignments and coverage gaps.
  * @summary Get kill timeline data
@@ -37679,7 +37764,7 @@ export function useGetEventKillTimeline<TData = Awaited<ReturnType<typeof getEve
 export function useGetEventKillTimeline<TData = Awaited<ReturnType<typeof getEventKillTimeline>>, TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>(
  pathParams: GetEventKillTimelinePathParameters, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getEventKillTimeline>>, TError, TData>>, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getEventKillTimeline>>, TError> }
 /**
  * Includes map assignments and coverage gaps.
  * @summary Get kill timeline data
@@ -37687,11 +37772,11 @@ export function useGetEventKillTimeline<TData = Awaited<ReturnType<typeof getEve
 export function useGetEventKillTimeline<TData = Awaited<ReturnType<typeof getEventKillTimeline>>, TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>(
  { guildId, eventId, heroId, killId }: GetEventKillTimelinePathParameters, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getEventKillTimeline>>, TError, TData>>, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getEventKillTimeline>>, TError> } {
 
   const queryOptions = getGetEventKillTimelineQueryOptions({ guildId, eventId, heroId, killId },options)
 
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getEventKillTimeline>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -37776,9 +37861,10 @@ export const getHeroCoverageGaps = async ({ guildId, eventId, heroId }: GetHeroC
 
 
 export const getGetHeroCoverageGapsQueryKey = ({ guildId, eventId, heroId }: GetHeroCoverageGapsPathParameters,) => {
-    return [
+    const queryKey = [
     `/guilds/${guildId}/events/${eventId}/heroes/${heroId}/coverage-gaps`
     ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof getHeroCoverageGaps>>, ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>;
     }
 
 
@@ -37797,7 +37883,7 @@ const {query: queryOptions, request: requestOptions} = options ?? {};
 
 
 
-   return  { queryKey, queryFn, enabled: guildId !== null && guildId !== undefined && eventId !== null && eventId !== undefined && heroId !== null && heroId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getHeroCoverageGaps>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, enabled: guildId !== null && guildId !== undefined && eventId !== null && eventId !== undefined && heroId !== null && heroId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getHeroCoverageGaps>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getHeroCoverageGaps>>, TError> }
 }
 
 export type GetHeroCoverageGapsQueryResult = NonNullable<Awaited<ReturnType<typeof getHeroCoverageGaps>>>
@@ -37817,7 +37903,7 @@ export function useGetHeroCoverageGaps<TData = Awaited<ReturnType<typeof getHero
         > , 'initialData'
       >, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getHeroCoverageGaps>>, TError> }
 /**
  * Periods when the hero's maps were unassigned or uncovered.
  * @summary Get hero coverage gaps
@@ -37831,7 +37917,7 @@ export function useGetHeroCoverageGaps<TData = Awaited<ReturnType<typeof getHero
         > , 'initialData'
       >, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getHeroCoverageGaps>>, TError> }
 /**
  * Periods when the hero's maps were unassigned or uncovered.
  * @summary Get hero coverage gaps
@@ -37839,7 +37925,7 @@ export function useGetHeroCoverageGaps<TData = Awaited<ReturnType<typeof getHero
 export function useGetHeroCoverageGaps<TData = Awaited<ReturnType<typeof getHeroCoverageGaps>>, TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>(
  pathParams: GetHeroCoverageGapsPathParameters, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getHeroCoverageGaps>>, TError, TData>>, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getHeroCoverageGaps>>, TError> }
 /**
  * Periods when the hero's maps were unassigned or uncovered.
  * @summary Get hero coverage gaps
@@ -37847,11 +37933,11 @@ export function useGetHeroCoverageGaps<TData = Awaited<ReturnType<typeof getHero
 export function useGetHeroCoverageGaps<TData = Awaited<ReturnType<typeof getHeroCoverageGaps>>, TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>(
  { guildId, eventId, heroId }: GetHeroCoverageGapsPathParameters, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getHeroCoverageGaps>>, TError, TData>>, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getHeroCoverageGaps>>, TError> } {
 
   const queryOptions = getGetHeroCoverageGapsQueryOptions({ guildId, eventId, heroId },options)
 
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getHeroCoverageGaps>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -37936,9 +38022,10 @@ export const getMapCoverageGaps = async ({ guildId, eventId, mapId }: GetMapCove
 
 
 export const getGetMapCoverageGapsQueryKey = ({ guildId, eventId, mapId }: GetMapCoverageGapsPathParameters,) => {
-    return [
+    const queryKey = [
     `/guilds/${guildId}/events/${eventId}/maps/${mapId}/coverage-gaps`
     ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof getMapCoverageGaps>>, ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>;
     }
 
 
@@ -37957,7 +38044,7 @@ const {query: queryOptions, request: requestOptions} = options ?? {};
 
 
 
-   return  { queryKey, queryFn, enabled: guildId !== null && guildId !== undefined && eventId !== null && eventId !== undefined && mapId !== null && mapId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getMapCoverageGaps>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, enabled: guildId !== null && guildId !== undefined && eventId !== null && eventId !== undefined && mapId !== null && mapId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getMapCoverageGaps>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getMapCoverageGaps>>, TError> }
 }
 
 export type GetMapCoverageGapsQueryResult = NonNullable<Awaited<ReturnType<typeof getMapCoverageGaps>>>
@@ -37977,7 +38064,7 @@ export function useGetMapCoverageGaps<TData = Awaited<ReturnType<typeof getMapCo
         > , 'initialData'
       >, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getMapCoverageGaps>>, TError> }
 /**
  * Periods when the map was unassigned or uncovered.
  * @summary Get map coverage gaps
@@ -37991,7 +38078,7 @@ export function useGetMapCoverageGaps<TData = Awaited<ReturnType<typeof getMapCo
         > , 'initialData'
       >, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getMapCoverageGaps>>, TError> }
 /**
  * Periods when the map was unassigned or uncovered.
  * @summary Get map coverage gaps
@@ -37999,7 +38086,7 @@ export function useGetMapCoverageGaps<TData = Awaited<ReturnType<typeof getMapCo
 export function useGetMapCoverageGaps<TData = Awaited<ReturnType<typeof getMapCoverageGaps>>, TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>(
  pathParams: GetMapCoverageGapsPathParameters, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getMapCoverageGaps>>, TError, TData>>, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getMapCoverageGaps>>, TError> }
 /**
  * Periods when the map was unassigned or uncovered.
  * @summary Get map coverage gaps
@@ -38007,11 +38094,11 @@ export function useGetMapCoverageGaps<TData = Awaited<ReturnType<typeof getMapCo
 export function useGetMapCoverageGaps<TData = Awaited<ReturnType<typeof getMapCoverageGaps>>, TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>(
  { guildId, eventId, mapId }: GetMapCoverageGapsPathParameters, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getMapCoverageGaps>>, TError, TData>>, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getMapCoverageGaps>>, TError> } {
 
   const queryOptions = getGetMapCoverageGapsQueryOptions({ guildId, eventId, mapId },options)
 
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getMapCoverageGaps>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -38096,9 +38183,10 @@ export const getActiveGapForMap = async ({ guildId, eventId, mapId }: GetActiveG
 
 
 export const getGetActiveGapForMapQueryKey = ({ guildId, eventId, mapId }: GetActiveGapForMapPathParameters,) => {
-    return [
+    const queryKey = [
     `/guilds/${guildId}/events/${eventId}/maps/${mapId}/active-gap`
     ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof getActiveGapForMap>>, ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>;
     }
 
 
@@ -38117,7 +38205,7 @@ const {query: queryOptions, request: requestOptions} = options ?? {};
 
 
 
-   return  { queryKey, queryFn, enabled: guildId !== null && guildId !== undefined && eventId !== null && eventId !== undefined && mapId !== null && mapId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getActiveGapForMap>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, enabled: guildId !== null && guildId !== undefined && eventId !== null && eventId !== undefined && mapId !== null && mapId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getActiveGapForMap>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getActiveGapForMap>>, TError> }
 }
 
 export type GetActiveGapForMapQueryResult = NonNullable<Awaited<ReturnType<typeof getActiveGapForMap>>>
@@ -38137,7 +38225,7 @@ export function useGetActiveGapForMap<TData = Awaited<ReturnType<typeof getActiv
         > , 'initialData'
       >, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getActiveGapForMap>>, TError> }
 /**
  * Null when the map has no ongoing gap.
  * @summary Get active coverage gap for map
@@ -38151,7 +38239,7 @@ export function useGetActiveGapForMap<TData = Awaited<ReturnType<typeof getActiv
         > , 'initialData'
       >, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getActiveGapForMap>>, TError> }
 /**
  * Null when the map has no ongoing gap.
  * @summary Get active coverage gap for map
@@ -38159,7 +38247,7 @@ export function useGetActiveGapForMap<TData = Awaited<ReturnType<typeof getActiv
 export function useGetActiveGapForMap<TData = Awaited<ReturnType<typeof getActiveGapForMap>>, TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>(
  pathParams: GetActiveGapForMapPathParameters, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getActiveGapForMap>>, TError, TData>>, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getActiveGapForMap>>, TError> }
 /**
  * Null when the map has no ongoing gap.
  * @summary Get active coverage gap for map
@@ -38167,11 +38255,11 @@ export function useGetActiveGapForMap<TData = Awaited<ReturnType<typeof getActiv
 export function useGetActiveGapForMap<TData = Awaited<ReturnType<typeof getActiveGapForMap>>, TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>(
  { guildId, eventId, mapId }: GetActiveGapForMapPathParameters, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getActiveGapForMap>>, TError, TData>>, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getActiveGapForMap>>, TError> } {
 
   const queryOptions = getGetActiveGapForMapQueryOptions({ guildId, eventId, mapId },options)
 
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getActiveGapForMap>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -38255,9 +38343,10 @@ export const getActiveGapsForHero = async ({ guildId, eventId, heroId }: GetActi
 
 
 export const getGetActiveGapsForHeroQueryKey = ({ guildId, eventId, heroId }: GetActiveGapsForHeroPathParameters,) => {
-    return [
+    const queryKey = [
     `/guilds/${guildId}/events/${eventId}/heroes/${heroId}/active-gaps`
     ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof getActiveGapsForHero>>, ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>;
     }
 
 
@@ -38276,7 +38365,7 @@ const {query: queryOptions, request: requestOptions} = options ?? {};
 
 
 
-   return  { queryKey, queryFn, enabled: guildId !== null && guildId !== undefined && eventId !== null && eventId !== undefined && heroId !== null && heroId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getActiveGapsForHero>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, enabled: guildId !== null && guildId !== undefined && eventId !== null && eventId !== undefined && heroId !== null && heroId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getActiveGapsForHero>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getActiveGapsForHero>>, TError> }
 }
 
 export type GetActiveGapsForHeroQueryResult = NonNullable<Awaited<ReturnType<typeof getActiveGapsForHero>>>
@@ -38293,7 +38382,7 @@ export function useGetActiveGapsForHero<TData = Awaited<ReturnType<typeof getAct
         > , 'initialData'
       >, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getActiveGapsForHero>>, TError> }
 /** @summary Get all active coverage gaps for hero */
 export function useGetActiveGapsForHero<TData = Awaited<ReturnType<typeof getActiveGapsForHero>>, TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>(
  pathParams: GetActiveGapsForHeroPathParameters, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getActiveGapsForHero>>, TError, TData>> & Pick<
@@ -38304,21 +38393,21 @@ export function useGetActiveGapsForHero<TData = Awaited<ReturnType<typeof getAct
         > , 'initialData'
       >, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getActiveGapsForHero>>, TError> }
 /** @summary Get all active coverage gaps for hero */
 export function useGetActiveGapsForHero<TData = Awaited<ReturnType<typeof getActiveGapsForHero>>, TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>(
  pathParams: GetActiveGapsForHeroPathParameters, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getActiveGapsForHero>>, TError, TData>>, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getActiveGapsForHero>>, TError> }
 /** @summary Get all active coverage gaps for hero */
 export function useGetActiveGapsForHero<TData = Awaited<ReturnType<typeof getActiveGapsForHero>>, TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>(
  { guildId, eventId, heroId }: GetActiveGapsForHeroPathParameters, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getActiveGapsForHero>>, TError, TData>>, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getActiveGapsForHero>>, TError> } {
 
   const queryOptions = getGetActiveGapsForHeroQueryOptions({ guildId, eventId, heroId },options)
 
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getActiveGapsForHero>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -38394,9 +38483,10 @@ export const getHeroPresenceStats = async ({ guildId, eventId, heroId }: GetHero
 
 
 export const getGetHeroPresenceStatsQueryKey = ({ guildId, eventId, heroId }: GetHeroPresenceStatsPathParameters,) => {
-    return [
+    const queryKey = [
     `/guilds/${guildId}/events/${eventId}/heroes/${heroId}/presence-stats`
     ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof getHeroPresenceStats>>, ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>;
     }
 
 
@@ -38415,7 +38505,7 @@ const {query: queryOptions, request: requestOptions} = options ?? {};
 
 
 
-   return  { queryKey, queryFn, enabled: guildId !== null && guildId !== undefined && eventId !== null && eventId !== undefined && heroId !== null && heroId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getHeroPresenceStats>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, enabled: guildId !== null && guildId !== undefined && eventId !== null && eventId !== undefined && heroId !== null && heroId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getHeroPresenceStats>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getHeroPresenceStats>>, TError> }
 }
 
 export type GetHeroPresenceStatsQueryResult = NonNullable<Awaited<ReturnType<typeof getHeroPresenceStats>>>
@@ -38435,7 +38525,7 @@ export function useGetHeroPresenceStats<TData = Awaited<ReturnType<typeof getHer
         > , 'initialData'
       >, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getHeroPresenceStats>>, TError> }
 /**
  * Aggregated over the members assigned to the hero's maps.
  * @summary Get presence statistics for hero
@@ -38449,7 +38539,7 @@ export function useGetHeroPresenceStats<TData = Awaited<ReturnType<typeof getHer
         > , 'initialData'
       >, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getHeroPresenceStats>>, TError> }
 /**
  * Aggregated over the members assigned to the hero's maps.
  * @summary Get presence statistics for hero
@@ -38457,7 +38547,7 @@ export function useGetHeroPresenceStats<TData = Awaited<ReturnType<typeof getHer
 export function useGetHeroPresenceStats<TData = Awaited<ReturnType<typeof getHeroPresenceStats>>, TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>(
  pathParams: GetHeroPresenceStatsPathParameters, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getHeroPresenceStats>>, TError, TData>>, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getHeroPresenceStats>>, TError> }
 /**
  * Aggregated over the members assigned to the hero's maps.
  * @summary Get presence statistics for hero
@@ -38465,11 +38555,11 @@ export function useGetHeroPresenceStats<TData = Awaited<ReturnType<typeof getHer
 export function useGetHeroPresenceStats<TData = Awaited<ReturnType<typeof getHeroPresenceStats>>, TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>(
  { guildId, eventId, heroId }: GetHeroPresenceStatsPathParameters, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getHeroPresenceStats>>, TError, TData>>, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getHeroPresenceStats>>, TError> } {
 
   const queryOptions = getGetHeroPresenceStatsQueryOptions({ guildId, eventId, heroId },options)
 
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getHeroPresenceStats>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -38554,9 +38644,10 @@ export const getHeroRespawnConfig = async ({ guildId, eventId, heroId }: GetHero
 
 
 export const getGetHeroRespawnConfigQueryKey = ({ guildId, eventId, heroId }: GetHeroRespawnConfigPathParameters,) => {
-    return [
+    const queryKey = [
     `/guilds/${guildId}/events/${eventId}/heroes/${heroId}/respawn-config`
     ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof getHeroRespawnConfig>>, ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>;
     }
 
 
@@ -38575,7 +38666,7 @@ const {query: queryOptions, request: requestOptions} = options ?? {};
 
 
 
-   return  { queryKey, queryFn, enabled: guildId !== null && guildId !== undefined && eventId !== null && eventId !== undefined && heroId !== null && heroId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getHeroRespawnConfig>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, enabled: guildId !== null && guildId !== undefined && eventId !== null && eventId !== undefined && heroId !== null && heroId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getHeroRespawnConfig>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getHeroRespawnConfig>>, TError> }
 }
 
 export type GetHeroRespawnConfigQueryResult = NonNullable<Awaited<ReturnType<typeof getHeroRespawnConfig>>>
@@ -38595,7 +38686,7 @@ export function useGetHeroRespawnConfig<TData = Awaited<ReturnType<typeof getHer
         > , 'initialData'
       >, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getHeroRespawnConfig>>, TError> }
 /**
  * Includes the current respawn window and the default respawn times.
  * @summary Get hero respawn configuration
@@ -38609,7 +38700,7 @@ export function useGetHeroRespawnConfig<TData = Awaited<ReturnType<typeof getHer
         > , 'initialData'
       >, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getHeroRespawnConfig>>, TError> }
 /**
  * Includes the current respawn window and the default respawn times.
  * @summary Get hero respawn configuration
@@ -38617,7 +38708,7 @@ export function useGetHeroRespawnConfig<TData = Awaited<ReturnType<typeof getHer
 export function useGetHeroRespawnConfig<TData = Awaited<ReturnType<typeof getHeroRespawnConfig>>, TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>(
  pathParams: GetHeroRespawnConfigPathParameters, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getHeroRespawnConfig>>, TError, TData>>, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getHeroRespawnConfig>>, TError> }
 /**
  * Includes the current respawn window and the default respawn times.
  * @summary Get hero respawn configuration
@@ -38625,11 +38716,11 @@ export function useGetHeroRespawnConfig<TData = Awaited<ReturnType<typeof getHer
 export function useGetHeroRespawnConfig<TData = Awaited<ReturnType<typeof getHeroRespawnConfig>>, TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>(
  { guildId, eventId, heroId }: GetHeroRespawnConfigPathParameters, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getHeroRespawnConfig>>, TError, TData>>, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getHeroRespawnConfig>>, TError> } {
 
   const queryOptions = getGetHeroRespawnConfigQueryOptions({ guildId, eventId, heroId },options)
 
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getHeroRespawnConfig>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -38869,9 +38960,10 @@ export const listPinnedEvents = async ({ guildId }: ListPinnedEventsPathParamete
 
 
 export const getListPinnedEventsQueryKey = ({ guildId }: ListPinnedEventsPathParameters,) => {
-    return [
+    const queryKey = [
     `/guilds/${guildId}/pinned-events`
     ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof listPinnedEvents>>, ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>;
     }
 
 
@@ -38890,7 +38982,7 @@ const {query: queryOptions, request: requestOptions} = options ?? {};
 
 
 
-   return  { queryKey, queryFn, enabled: guildId !== null && guildId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listPinnedEvents>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, enabled: guildId !== null && guildId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listPinnedEvents>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listPinnedEvents>>, TError> }
 }
 
 export type ListPinnedEventsQueryResult = NonNullable<Awaited<ReturnType<typeof listPinnedEvents>>>
@@ -38907,7 +38999,7 @@ export function useListPinnedEvents<TData = Awaited<ReturnType<typeof listPinned
         > , 'initialData'
       >, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listPinnedEvents>>, TError> }
 /** @summary List active pinned events */
 export function useListPinnedEvents<TData = Awaited<ReturnType<typeof listPinnedEvents>>, TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>(
  pathParams: ListPinnedEventsPathParameters, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listPinnedEvents>>, TError, TData>> & Pick<
@@ -38918,21 +39010,21 @@ export function useListPinnedEvents<TData = Awaited<ReturnType<typeof listPinned
         > , 'initialData'
       >, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listPinnedEvents>>, TError> }
 /** @summary List active pinned events */
 export function useListPinnedEvents<TData = Awaited<ReturnType<typeof listPinnedEvents>>, TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>(
  pathParams: ListPinnedEventsPathParameters, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listPinnedEvents>>, TError, TData>>, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listPinnedEvents>>, TError> }
 /** @summary List active pinned events */
 export function useListPinnedEvents<TData = Awaited<ReturnType<typeof listPinnedEvents>>, TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>(
  { guildId }: ListPinnedEventsPathParameters, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listPinnedEvents>>, TError, TData>>, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listPinnedEvents>>, TError> } {
 
   const queryOptions = getListPinnedEventsQueryOptions({ guildId },options)
 
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listPinnedEvents>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -39153,9 +39245,10 @@ export const getWorldAtlas = async ( options?: Parameters<typeof mainFetch>[1]):
 
 
 export const getGetWorldAtlasQueryKey = () => {
-    return [
+    const queryKey = [
     `/maps/atlas`
     ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof getWorldAtlas>>, ErrorType<RequestValidationError | HttpErrorResponse>>;
     }
 
 
@@ -39174,7 +39267,7 @@ const {query: queryOptions, request: requestOptions} = options ?? {};
 
 
 
-   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getWorldAtlas>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getWorldAtlas>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getWorldAtlas>>, TError> }
 }
 
 export type GetWorldAtlasQueryResult = NonNullable<Awaited<ReturnType<typeof getWorldAtlas>>>
@@ -39191,7 +39284,7 @@ export function useGetWorldAtlas<TData = Awaited<ReturnType<typeof getWorldAtlas
         > , 'initialData'
       >, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getWorldAtlas>>, TError> }
 /** @summary Read public map dimensions and exits without NPC or player data */
 export function useGetWorldAtlas<TData = Awaited<ReturnType<typeof getWorldAtlas>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getWorldAtlas>>, TError, TData>> & Pick<
@@ -39202,21 +39295,21 @@ export function useGetWorldAtlas<TData = Awaited<ReturnType<typeof getWorldAtlas
         > , 'initialData'
       >, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getWorldAtlas>>, TError> }
 /** @summary Read public map dimensions and exits without NPC or player data */
 export function useGetWorldAtlas<TData = Awaited<ReturnType<typeof getWorldAtlas>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getWorldAtlas>>, TError, TData>>, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getWorldAtlas>>, TError> }
 /** @summary Read public map dimensions and exits without NPC or player data */
 export function useGetWorldAtlas<TData = Awaited<ReturnType<typeof getWorldAtlas>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getWorldAtlas>>, TError, TData>>, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getWorldAtlas>>, TError> } {
 
   const queryOptions = getGetWorldAtlasQueryOptions(options)
 
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getWorldAtlas>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -39298,9 +39391,10 @@ export const getWorldMap = async (params?: GetWorldMapParams, options?: Paramete
 
 
 export const getGetWorldMapQueryKey = (params?: GetWorldMapParams,) => {
-    return [
+    const queryKey = [
     `/maps/world`, ...(params ? [params] : [])
     ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof getWorldMap>>, ErrorType<RequestValidationError | HttpErrorResponse>>;
     }
 
 
@@ -39319,7 +39413,7 @@ const {query: queryOptions, request: requestOptions} = options ?? {};
 
 
 
-   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getWorldMap>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getWorldMap>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getWorldMap>>, TError> }
 }
 
 export type GetWorldMapQueryResult = NonNullable<Awaited<ReturnType<typeof getWorldMap>>>
@@ -39336,7 +39430,7 @@ export function useGetWorldMap<TData = Awaited<ReturnType<typeof getWorldMap>>, 
         > , 'initialData'
       >, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getWorldMap>>, TError> }
 /** @summary Read public map geometry and spawn points */
 export function useGetWorldMap<TData = Awaited<ReturnType<typeof getWorldMap>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
  params?: GetWorldMapParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getWorldMap>>, TError, TData>> & Pick<
@@ -39347,21 +39441,21 @@ export function useGetWorldMap<TData = Awaited<ReturnType<typeof getWorldMap>>, 
         > , 'initialData'
       >, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getWorldMap>>, TError> }
 /** @summary Read public map geometry and spawn points */
 export function useGetWorldMap<TData = Awaited<ReturnType<typeof getWorldMap>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
  params?: GetWorldMapParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getWorldMap>>, TError, TData>>, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getWorldMap>>, TError> }
 /** @summary Read public map geometry and spawn points */
 export function useGetWorldMap<TData = Awaited<ReturnType<typeof getWorldMap>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
  params?: GetWorldMapParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getWorldMap>>, TError, TData>>, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getWorldMap>>, TError> } {
 
   const queryOptions = getGetWorldMapQueryOptions(params,options)
 
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getWorldMap>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -39510,9 +39604,10 @@ export const getMaps = async ( options?: Parameters<typeof mainFetch>[1]): Promi
 
 
 export const getGetMapsQueryKey = () => {
-    return [
+    const queryKey = [
     `/maps`
     ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof getMaps>>, ErrorType<RequestValidationError | HttpErrorResponse>>;
     }
 
 
@@ -39531,7 +39626,7 @@ const {query: queryOptions, request: requestOptions} = options ?? {};
 
 
 
-   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getMaps>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getMaps>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getMaps>>, TError> }
 }
 
 export type GetMapsQueryResult = NonNullable<Awaited<ReturnType<typeof getMaps>>>
@@ -39551,7 +39646,7 @@ export function useGetMaps<TData = Awaited<ReturnType<typeof getMaps>>, TError =
         > , 'initialData'
       >, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getMaps>>, TError> }
 /**
  * Cached for one hour.
  * @summary Get all game maps
@@ -39565,7 +39660,7 @@ export function useGetMaps<TData = Awaited<ReturnType<typeof getMaps>>, TError =
         > , 'initialData'
       >, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getMaps>>, TError> }
 /**
  * Cached for one hour.
  * @summary Get all game maps
@@ -39573,7 +39668,7 @@ export function useGetMaps<TData = Awaited<ReturnType<typeof getMaps>>, TError =
 export function useGetMaps<TData = Awaited<ReturnType<typeof getMaps>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getMaps>>, TError, TData>>, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getMaps>>, TError> }
 /**
  * Cached for one hour.
  * @summary Get all game maps
@@ -39581,11 +39676,11 @@ export function useGetMaps<TData = Awaited<ReturnType<typeof getMaps>>, TError =
 export function useGetMaps<TData = Awaited<ReturnType<typeof getMaps>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getMaps>>, TError, TData>>, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getMaps>>, TError> } {
 
   const queryOptions = getGetMapsQueryOptions(options)
 
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getMaps>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -39669,9 +39764,10 @@ export const getMapTemplates = async ({ guildId }: GetMapTemplatesPathParameters
 
 
 export const getGetMapTemplatesQueryKey = ({ guildId }: GetMapTemplatesPathParameters,) => {
-    return [
+    const queryKey = [
     `/guilds/${guildId}/map-templates`
     ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof getMapTemplates>>, ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>;
     }
 
 
@@ -39690,7 +39786,7 @@ const {query: queryOptions, request: requestOptions} = options ?? {};
 
 
 
-   return  { queryKey, queryFn, enabled: guildId !== null && guildId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getMapTemplates>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, enabled: guildId !== null && guildId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getMapTemplates>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getMapTemplates>>, TError> }
 }
 
 export type GetMapTemplatesQueryResult = NonNullable<Awaited<ReturnType<typeof getMapTemplates>>>
@@ -39707,7 +39803,7 @@ export function useGetMapTemplates<TData = Awaited<ReturnType<typeof getMapTempl
         > , 'initialData'
       >, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getMapTemplates>>, TError> }
 /** @summary Get map templates */
 export function useGetMapTemplates<TData = Awaited<ReturnType<typeof getMapTemplates>>, TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>(
  pathParams: GetMapTemplatesPathParameters, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getMapTemplates>>, TError, TData>> & Pick<
@@ -39718,21 +39814,21 @@ export function useGetMapTemplates<TData = Awaited<ReturnType<typeof getMapTempl
         > , 'initialData'
       >, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getMapTemplates>>, TError> }
 /** @summary Get map templates */
 export function useGetMapTemplates<TData = Awaited<ReturnType<typeof getMapTemplates>>, TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>(
  pathParams: GetMapTemplatesPathParameters, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getMapTemplates>>, TError, TData>>, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getMapTemplates>>, TError> }
 /** @summary Get map templates */
 export function useGetMapTemplates<TData = Awaited<ReturnType<typeof getMapTemplates>>, TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>(
  { guildId }: GetMapTemplatesPathParameters, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getMapTemplates>>, TError, TData>>, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getMapTemplates>>, TError> } {
 
   const queryOptions = getGetMapTemplatesQueryOptions({ guildId },options)
 
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getMapTemplates>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -40124,9 +40220,10 @@ export const getGuildKillStats = async ({ guildId }: GetGuildKillStatsPathParame
 
 export const getGetGuildKillStatsQueryKey = ({ guildId }: GetGuildKillStatsPathParameters,
     params?: GetGuildKillStatsParams,) => {
-    return [
+    const queryKey = [
     `/guilds/${guildId}/stats/kills`, ...(params ? [params] : [])
     ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof getGuildKillStats>>, ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>;
     }
 
 
@@ -40146,7 +40243,7 @@ const {query: queryOptions, request: requestOptions} = options ?? {};
 
 
 
-   return  { queryKey, queryFn, enabled: guildId !== null && guildId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getGuildKillStats>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, enabled: guildId !== null && guildId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getGuildKillStats>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getGuildKillStats>>, TError> }
 }
 
 export type GetGuildKillStatsQueryResult = NonNullable<Awaited<ReturnType<typeof getGuildKillStats>>>
@@ -40167,7 +40264,7 @@ export function useGetGuildKillStats<TData = Awaited<ReturnType<typeof getGuildK
         > , 'initialData'
       >, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getGuildKillStats>>, TError> }
 /**
  * Includes an overview and a member ranking.
  * @summary Get guild kill statistics
@@ -40182,7 +40279,7 @@ export function useGetGuildKillStats<TData = Awaited<ReturnType<typeof getGuildK
         > , 'initialData'
       >, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getGuildKillStats>>, TError> }
 /**
  * Includes an overview and a member ranking.
  * @summary Get guild kill statistics
@@ -40191,7 +40288,7 @@ export function useGetGuildKillStats<TData = Awaited<ReturnType<typeof getGuildK
  pathParams: GetGuildKillStatsPathParameters,
     params?: GetGuildKillStatsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getGuildKillStats>>, TError, TData>>, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getGuildKillStats>>, TError> }
 /**
  * Includes an overview and a member ranking.
  * @summary Get guild kill statistics
@@ -40200,11 +40297,11 @@ export function useGetGuildKillStats<TData = Awaited<ReturnType<typeof getGuildK
  { guildId }: GetGuildKillStatsPathParameters,
     params?: GetGuildKillStatsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getGuildKillStats>>, TError, TData>>, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getGuildKillStats>>, TError> } {
 
   const queryOptions = getGetGuildKillStatsQueryOptions({ guildId },params,options)
 
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getGuildKillStats>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -40293,9 +40390,10 @@ export const getUserKillStats = async ( options?: Parameters<typeof mainFetch>[1
 
 
 export const getGetUserKillStatsQueryKey = () => {
-    return [
+    const queryKey = [
     `/users/@me/stats/kills`
     ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof getUserKillStats>>, ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>;
     }
 
 
@@ -40314,7 +40412,7 @@ const {query: queryOptions, request: requestOptions} = options ?? {};
 
 
 
-   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getUserKillStats>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getUserKillStats>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getUserKillStats>>, TError> }
 }
 
 export type GetUserKillStatsQueryResult = NonNullable<Awaited<ReturnType<typeof getUserKillStats>>>
@@ -40334,7 +40432,7 @@ export function useGetUserKillStats<TData = Awaited<ReturnType<typeof getUserKil
         > , 'initialData'
       >, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getUserKillStats>>, TError> }
 /**
  * Lifetime kill count and worlds for the authenticated user, counting each kill once.
  * @summary Get personal kill statistics
@@ -40348,7 +40446,7 @@ export function useGetUserKillStats<TData = Awaited<ReturnType<typeof getUserKil
         > , 'initialData'
       >, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getUserKillStats>>, TError> }
 /**
  * Lifetime kill count and worlds for the authenticated user, counting each kill once.
  * @summary Get personal kill statistics
@@ -40356,7 +40454,7 @@ export function useGetUserKillStats<TData = Awaited<ReturnType<typeof getUserKil
 export function useGetUserKillStats<TData = Awaited<ReturnType<typeof getUserKillStats>>, TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getUserKillStats>>, TError, TData>>, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getUserKillStats>>, TError> }
 /**
  * Lifetime kill count and worlds for the authenticated user, counting each kill once.
  * @summary Get personal kill statistics
@@ -40364,11 +40462,11 @@ export function useGetUserKillStats<TData = Awaited<ReturnType<typeof getUserKil
 export function useGetUserKillStats<TData = Awaited<ReturnType<typeof getUserKillStats>>, TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getUserKillStats>>, TError, TData>>, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getUserKillStats>>, TError> } {
 
   const queryOptions = getGetUserKillStatsQueryOptions(options)
 
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getUserKillStats>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -40460,9 +40558,10 @@ export const getUserKillAnalytics = async (params?: GetUserKillAnalyticsParams, 
 
 
 export const getGetUserKillAnalyticsQueryKey = (params?: GetUserKillAnalyticsParams,) => {
-    return [
+    const queryKey = [
     `/users/@me/stats/kills/analytics`, ...(params ? [params] : [])
     ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof getUserKillAnalytics>>, ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>;
     }
 
 
@@ -40481,7 +40580,7 @@ const {query: queryOptions, request: requestOptions} = options ?? {};
 
 
 
-   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getUserKillAnalytics>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getUserKillAnalytics>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getUserKillAnalytics>>, TError> }
 }
 
 export type GetUserKillAnalyticsQueryResult = NonNullable<Awaited<ReturnType<typeof getUserKillAnalytics>>>
@@ -40501,7 +40600,7 @@ export function useGetUserKillAnalytics<TData = Awaited<ReturnType<typeof getUse
         > , 'initialData'
       >, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getUserKillAnalytics>>, TError> }
 /**
  * Calendar-day analytics in Europe/Warsaw. Current-day/hour data is partial; untimed lifetime history is never distributed backwards. The NPC ranking lists up to 500 NPCs killed in the period, most killed first. npcLimit and npcType affect the ranking only. Comparisons exclude the current incomplete hour.
  * @summary Get personal kill analytics
@@ -40515,7 +40614,7 @@ export function useGetUserKillAnalytics<TData = Awaited<ReturnType<typeof getUse
         > , 'initialData'
       >, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getUserKillAnalytics>>, TError> }
 /**
  * Calendar-day analytics in Europe/Warsaw. Current-day/hour data is partial; untimed lifetime history is never distributed backwards. The NPC ranking lists up to 500 NPCs killed in the period, most killed first. npcLimit and npcType affect the ranking only. Comparisons exclude the current incomplete hour.
  * @summary Get personal kill analytics
@@ -40523,7 +40622,7 @@ export function useGetUserKillAnalytics<TData = Awaited<ReturnType<typeof getUse
 export function useGetUserKillAnalytics<TData = Awaited<ReturnType<typeof getUserKillAnalytics>>, TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>(
  params?: GetUserKillAnalyticsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getUserKillAnalytics>>, TError, TData>>, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getUserKillAnalytics>>, TError> }
 /**
  * Calendar-day analytics in Europe/Warsaw. Current-day/hour data is partial; untimed lifetime history is never distributed backwards. The NPC ranking lists up to 500 NPCs killed in the period, most killed first. npcLimit and npcType affect the ranking only. Comparisons exclude the current incomplete hour.
  * @summary Get personal kill analytics
@@ -40531,11 +40630,11 @@ export function useGetUserKillAnalytics<TData = Awaited<ReturnType<typeof getUse
 export function useGetUserKillAnalytics<TData = Awaited<ReturnType<typeof getUserKillAnalytics>>, TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>(
  params?: GetUserKillAnalyticsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getUserKillAnalytics>>, TError, TData>>, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getUserKillAnalytics>>, TError> } {
 
   const queryOptions = getGetUserKillAnalyticsQueryOptions(params,options)
 
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getUserKillAnalytics>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -40626,9 +40725,10 @@ export const getUserKillActivity = async (params?: GetUserKillActivityParams, op
 
 
 export const getGetUserKillActivityQueryKey = (params?: GetUserKillActivityParams,) => {
-    return [
+    const queryKey = [
     `/users/@me/stats/kills/activity`, ...(params ? [params] : [])
     ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof getUserKillActivity>>, ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>;
     }
 
 
@@ -40647,7 +40747,7 @@ const {query: queryOptions, request: requestOptions} = options ?? {};
 
 
 
-   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getUserKillActivity>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getUserKillActivity>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getUserKillActivity>>, TError> }
 }
 
 export type GetUserKillActivityQueryResult = NonNullable<Awaited<ReturnType<typeof getUserKillActivity>>>
@@ -40664,7 +40764,7 @@ export function useGetUserKillActivity<TData = Awaited<ReturnType<typeof getUser
         > , 'initialData'
       >, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getUserKillActivity>>, TError> }
 /** @summary Get 16 weeks of personal kill activity */
 export function useGetUserKillActivity<TData = Awaited<ReturnType<typeof getUserKillActivity>>, TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>(
  params?: GetUserKillActivityParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getUserKillActivity>>, TError, TData>> & Pick<
@@ -40675,21 +40775,21 @@ export function useGetUserKillActivity<TData = Awaited<ReturnType<typeof getUser
         > , 'initialData'
       >, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getUserKillActivity>>, TError> }
 /** @summary Get 16 weeks of personal kill activity */
 export function useGetUserKillActivity<TData = Awaited<ReturnType<typeof getUserKillActivity>>, TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>(
  params?: GetUserKillActivityParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getUserKillActivity>>, TError, TData>>, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getUserKillActivity>>, TError> }
 /** @summary Get 16 weeks of personal kill activity */
 export function useGetUserKillActivity<TData = Awaited<ReturnType<typeof getUserKillActivity>>, TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>(
  params?: GetUserKillActivityParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getUserKillActivity>>, TError, TData>>, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getUserKillActivity>>, TError> } {
 
   const queryOptions = getGetUserKillActivityQueryOptions(params,options)
 
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getUserKillActivity>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -40765,9 +40865,10 @@ export const getUserKillCharacters = async ( options?: Parameters<typeof mainFet
 
 
 export const getGetUserKillCharactersQueryKey = () => {
-    return [
+    const queryKey = [
     `/users/@me/stats/kills/characters`
     ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof getUserKillCharacters>>, ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>;
     }
 
 
@@ -40786,7 +40887,7 @@ const {query: queryOptions, request: requestOptions} = options ?? {};
 
 
 
-   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getUserKillCharacters>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getUserKillCharacters>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getUserKillCharacters>>, TError> }
 }
 
 export type GetUserKillCharactersQueryResult = NonNullable<Awaited<ReturnType<typeof getUserKillCharacters>>>
@@ -40806,7 +40907,7 @@ export function useGetUserKillCharacters<TData = Awaited<ReturnType<typeof getUs
         > , 'initialData'
       >, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getUserKillCharacters>>, TError> }
 /**
  * Characters of the authenticated user with kills recorded since per-character tracking began, most recently active first.
  * @summary List characters with personal kills
@@ -40820,7 +40921,7 @@ export function useGetUserKillCharacters<TData = Awaited<ReturnType<typeof getUs
         > , 'initialData'
       >, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getUserKillCharacters>>, TError> }
 /**
  * Characters of the authenticated user with kills recorded since per-character tracking began, most recently active first.
  * @summary List characters with personal kills
@@ -40828,7 +40929,7 @@ export function useGetUserKillCharacters<TData = Awaited<ReturnType<typeof getUs
 export function useGetUserKillCharacters<TData = Awaited<ReturnType<typeof getUserKillCharacters>>, TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getUserKillCharacters>>, TError, TData>>, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getUserKillCharacters>>, TError> }
 /**
  * Characters of the authenticated user with kills recorded since per-character tracking began, most recently active first.
  * @summary List characters with personal kills
@@ -40836,11 +40937,11 @@ export function useGetUserKillCharacters<TData = Awaited<ReturnType<typeof getUs
 export function useGetUserKillCharacters<TData = Awaited<ReturnType<typeof getUserKillCharacters>>, TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getUserKillCharacters>>, TError, TData>>, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getUserKillCharacters>>, TError> } {
 
   const queryOptions = getGetUserKillCharactersQueryOptions(options)
 
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getUserKillCharacters>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -40940,9 +41041,10 @@ export const getUserNpcKills = async (params?: GetUserNpcKillsParams, options?: 
 
 
 export const getGetUserNpcKillsQueryKey = (params?: GetUserNpcKillsParams,) => {
-    return [
+    const queryKey = [
     `/users/@me/kills/npcs`, ...(params ? [params] : [])
     ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof getUserNpcKills>>, ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>;
     }
 
 
@@ -40961,7 +41063,7 @@ const {query: queryOptions, request: requestOptions} = options ?? {};
 
 
 
-   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getUserNpcKills>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getUserNpcKills>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getUserNpcKills>>, TError> }
 }
 
 export type GetUserNpcKillsQueryResult = NonNullable<Awaited<ReturnType<typeof getUserNpcKills>>>
@@ -40981,7 +41083,7 @@ export function useGetUserNpcKills<TData = Awaited<ReturnType<typeof getUserNpcK
         > , 'initialData'
       >, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getUserNpcKills>>, TError> }
 /**
  * NPCs the authenticated user killed; `search` filters them.
  * @summary Get paginated list of killed NPCs
@@ -40995,7 +41097,7 @@ export function useGetUserNpcKills<TData = Awaited<ReturnType<typeof getUserNpcK
         > , 'initialData'
       >, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getUserNpcKills>>, TError> }
 /**
  * NPCs the authenticated user killed; `search` filters them.
  * @summary Get paginated list of killed NPCs
@@ -41003,7 +41105,7 @@ export function useGetUserNpcKills<TData = Awaited<ReturnType<typeof getUserNpcK
 export function useGetUserNpcKills<TData = Awaited<ReturnType<typeof getUserNpcKills>>, TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>(
  params?: GetUserNpcKillsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getUserNpcKills>>, TError, TData>>, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getUserNpcKills>>, TError> }
 /**
  * NPCs the authenticated user killed; `search` filters them.
  * @summary Get paginated list of killed NPCs
@@ -41011,11 +41113,11 @@ export function useGetUserNpcKills<TData = Awaited<ReturnType<typeof getUserNpcK
 export function useGetUserNpcKills<TData = Awaited<ReturnType<typeof getUserNpcKills>>, TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>(
  params?: GetUserNpcKillsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getUserNpcKills>>, TError, TData>>, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getUserNpcKills>>, TError> } {
 
   const queryOptions = getGetUserNpcKillsQueryOptions(params,options)
 
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getUserNpcKills>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -41109,9 +41211,10 @@ export const getGuildTopNpcs = async ({ guildId }: GetGuildTopNpcsPathParameters
 
 export const getGetGuildTopNpcsQueryKey = ({ guildId }: GetGuildTopNpcsPathParameters,
     params?: GetGuildTopNpcsParams,) => {
-    return [
+    const queryKey = [
     `/guilds/${guildId}/stats/kills/top-npcs`, ...(params ? [params] : [])
     ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof getGuildTopNpcs>>, ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>;
     }
 
 
@@ -41131,7 +41234,7 @@ const {query: queryOptions, request: requestOptions} = options ?? {};
 
 
 
-   return  { queryKey, queryFn, enabled: guildId !== null && guildId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getGuildTopNpcs>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, enabled: guildId !== null && guildId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getGuildTopNpcs>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getGuildTopNpcs>>, TError> }
 }
 
 export type GetGuildTopNpcsQueryResult = NonNullable<Awaited<ReturnType<typeof getGuildTopNpcs>>>
@@ -41149,7 +41252,7 @@ export function useGetGuildTopNpcs<TData = Awaited<ReturnType<typeof getGuildTop
         > , 'initialData'
       >, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getGuildTopNpcs>>, TError> }
 /** @summary Get top killed NPCs in guild */
 export function useGetGuildTopNpcs<TData = Awaited<ReturnType<typeof getGuildTopNpcs>>, TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>(
  pathParams: GetGuildTopNpcsPathParameters,
@@ -41161,23 +41264,23 @@ export function useGetGuildTopNpcs<TData = Awaited<ReturnType<typeof getGuildTop
         > , 'initialData'
       >, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getGuildTopNpcs>>, TError> }
 /** @summary Get top killed NPCs in guild */
 export function useGetGuildTopNpcs<TData = Awaited<ReturnType<typeof getGuildTopNpcs>>, TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>(
  pathParams: GetGuildTopNpcsPathParameters,
     params?: GetGuildTopNpcsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getGuildTopNpcs>>, TError, TData>>, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getGuildTopNpcs>>, TError> }
 /** @summary Get top killed NPCs in guild */
 export function useGetGuildTopNpcs<TData = Awaited<ReturnType<typeof getGuildTopNpcs>>, TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>(
  { guildId }: GetGuildTopNpcsPathParameters,
     params?: GetGuildTopNpcsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getGuildTopNpcs>>, TError, TData>>, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getGuildTopNpcs>>, TError> } {
 
   const queryOptions = getGetGuildTopNpcsQueryOptions({ guildId },params,options)
 
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getGuildTopNpcs>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -41267,9 +41370,10 @@ export const getNpcKillers = async ({ guildId, npcId }: GetNpcKillersPathParamet
 
 export const getGetNpcKillersQueryKey = ({ guildId, npcId }: GetNpcKillersPathParameters,
     params?: GetNpcKillersParams,) => {
-    return [
+    const queryKey = [
     `/guilds/${guildId}/stats/kills/npcs/${npcId}/killers`, ...(params ? [params] : [])
     ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof getNpcKillers>>, ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>;
     }
 
 
@@ -41289,7 +41393,7 @@ const {query: queryOptions, request: requestOptions} = options ?? {};
 
 
 
-   return  { queryKey, queryFn, enabled: guildId !== null && guildId !== undefined && npcId !== null && npcId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getNpcKillers>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, enabled: guildId !== null && guildId !== undefined && npcId !== null && npcId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getNpcKillers>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getNpcKillers>>, TError> }
 }
 
 export type GetNpcKillersQueryResult = NonNullable<Awaited<ReturnType<typeof getNpcKillers>>>
@@ -41310,7 +41414,7 @@ export function useGetNpcKillers<TData = Awaited<ReturnType<typeof getNpcKillers
         > , 'initialData'
       >, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getNpcKillers>>, TError> }
 /**
  * Members sorted by kill count.
  * @summary Get the killers ranking of an NPC
@@ -41325,7 +41429,7 @@ export function useGetNpcKillers<TData = Awaited<ReturnType<typeof getNpcKillers
         > , 'initialData'
       >, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getNpcKillers>>, TError> }
 /**
  * Members sorted by kill count.
  * @summary Get the killers ranking of an NPC
@@ -41334,7 +41438,7 @@ export function useGetNpcKillers<TData = Awaited<ReturnType<typeof getNpcKillers
  pathParams: GetNpcKillersPathParameters,
     params?: GetNpcKillersParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getNpcKillers>>, TError, TData>>, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getNpcKillers>>, TError> }
 /**
  * Members sorted by kill count.
  * @summary Get the killers ranking of an NPC
@@ -41343,11 +41447,11 @@ export function useGetNpcKillers<TData = Awaited<ReturnType<typeof getNpcKillers
  { guildId, npcId }: GetNpcKillersPathParameters,
     params?: GetNpcKillersParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getNpcKillers>>, TError, TData>>, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getNpcKillers>>, TError> } {
 
   const queryOptions = getGetNpcKillersQueryOptions({ guildId, npcId },params,options)
 
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getNpcKillers>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -41454,9 +41558,10 @@ export const getMemberKills = async ({ guildId, memberId }: GetMemberKillsPathPa
 
 export const getGetMemberKillsQueryKey = ({ guildId, memberId }: GetMemberKillsPathParameters,
     params?: GetMemberKillsParams,) => {
-    return [
+    const queryKey = [
     `/guilds/${guildId}/stats/kills/members/${memberId}`, ...(params ? [params] : [])
     ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof getMemberKills>>, ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>;
     }
 
 
@@ -41476,7 +41581,7 @@ const {query: queryOptions, request: requestOptions} = options ?? {};
 
 
 
-   return  { queryKey, queryFn, enabled: guildId !== null && guildId !== undefined && memberId !== null && memberId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getMemberKills>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, enabled: guildId !== null && guildId !== undefined && memberId !== null && memberId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getMemberKills>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getMemberKills>>, TError> }
 }
 
 export type GetMemberKillsQueryResult = NonNullable<Awaited<ReturnType<typeof getMemberKills>>>
@@ -41497,7 +41602,7 @@ export function useGetMemberKills<TData = Awaited<ReturnType<typeof getMemberKil
         > , 'initialData'
       >, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getMemberKills>>, TError> }
 /**
  * Includes an overview and the NPCs the member killed.
  * @summary Get a guild member's kill statistics
@@ -41512,7 +41617,7 @@ export function useGetMemberKills<TData = Awaited<ReturnType<typeof getMemberKil
         > , 'initialData'
       >, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getMemberKills>>, TError> }
 /**
  * Includes an overview and the NPCs the member killed.
  * @summary Get a guild member's kill statistics
@@ -41521,7 +41626,7 @@ export function useGetMemberKills<TData = Awaited<ReturnType<typeof getMemberKil
  pathParams: GetMemberKillsPathParameters,
     params?: GetMemberKillsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getMemberKills>>, TError, TData>>, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getMemberKills>>, TError> }
 /**
  * Includes an overview and the NPCs the member killed.
  * @summary Get a guild member's kill statistics
@@ -41530,11 +41635,11 @@ export function useGetMemberKills<TData = Awaited<ReturnType<typeof getMemberKil
  { guildId, memberId }: GetMemberKillsPathParameters,
     params?: GetMemberKillsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getMemberKills>>, TError, TData>>, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getMemberKills>>, TError> } {
 
   const queryOptions = getGetMemberKillsQueryOptions({ guildId, memberId },params,options)
 
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getMemberKills>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -41700,9 +41805,10 @@ export const getPublicGuildStatsCard = async ({ guildId }: GetPublicGuildStatsCa
 
 
 export const getGetPublicGuildStatsCardQueryKey = ({ guildId }: GetPublicGuildStatsCardPathParameters,) => {
-    return [
+    const queryKey = [
     `/public/guilds/${guildId}/stats-card.png`
     ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof getPublicGuildStatsCard>>, ErrorType<RequestValidationError | HttpErrorResponse>>;
     }
 
 
@@ -41721,7 +41827,7 @@ const {query: queryOptions, request: requestOptions} = options ?? {};
 
 
 
-   return  { queryKey, queryFn, enabled: guildId !== null && guildId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getPublicGuildStatsCard>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, enabled: guildId !== null && guildId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getPublicGuildStatsCard>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getPublicGuildStatsCard>>, TError> }
 }
 
 export type GetPublicGuildStatsCardQueryResult = NonNullable<Awaited<ReturnType<typeof getPublicGuildStatsCard>>>
@@ -41741,7 +41847,7 @@ export function useGetPublicGuildStatsCard<TData = Awaited<ReturnType<typeof get
         > , 'initialData'
       >, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getPublicGuildStatsCard>>, TError> }
 /**
  * A PNG image with lightweight loot statistics.
  * @summary Get public guild loot stats card
@@ -41755,7 +41861,7 @@ export function useGetPublicGuildStatsCard<TData = Awaited<ReturnType<typeof get
         > , 'initialData'
       >, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getPublicGuildStatsCard>>, TError> }
 /**
  * A PNG image with lightweight loot statistics.
  * @summary Get public guild loot stats card
@@ -41763,7 +41869,7 @@ export function useGetPublicGuildStatsCard<TData = Awaited<ReturnType<typeof get
 export function useGetPublicGuildStatsCard<TData = Awaited<ReturnType<typeof getPublicGuildStatsCard>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
  pathParams: GetPublicGuildStatsCardPathParameters, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getPublicGuildStatsCard>>, TError, TData>>, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getPublicGuildStatsCard>>, TError> }
 /**
  * A PNG image with lightweight loot statistics.
  * @summary Get public guild loot stats card
@@ -41771,11 +41877,11 @@ export function useGetPublicGuildStatsCard<TData = Awaited<ReturnType<typeof get
 export function useGetPublicGuildStatsCard<TData = Awaited<ReturnType<typeof getPublicGuildStatsCard>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
  { guildId }: GetPublicGuildStatsCardPathParameters, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getPublicGuildStatsCard>>, TError, TData>>, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getPublicGuildStatsCard>>, TError> } {
 
   const queryOptions = getGetPublicGuildStatsCardQueryOptions({ guildId },options)
 
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getPublicGuildStatsCard>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -41860,9 +41966,10 @@ export const getSharedWrapped = async ({ token }: GetSharedWrappedPathParameters
 
 
 export const getGetSharedWrappedQueryKey = ({ token }: GetSharedWrappedPathParameters,) => {
-    return [
+    const queryKey = [
     `/public/wrapped/${token}`
     ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof getSharedWrapped>>, ErrorType<RequestValidationError | HttpErrorResponse>>;
     }
 
 
@@ -41881,7 +41988,7 @@ const {query: queryOptions, request: requestOptions} = options ?? {};
 
 
 
-   return  { queryKey, queryFn, enabled: token !== null && token !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getSharedWrapped>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, enabled: token !== null && token !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getSharedWrapped>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getSharedWrapped>>, TError> }
 }
 
 export type GetSharedWrappedQueryResult = NonNullable<Awaited<ReturnType<typeof getSharedWrapped>>>
@@ -41901,7 +42008,7 @@ export function useGetSharedWrapped<TData = Awaited<ReturnType<typeof getSharedW
         > , 'initialData'
       >, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getSharedWrapped>>, TError> }
 /**
  * The year in review its owner shared, read by share token without signing in. It names no Organization and carries no User, account or character identifier.
  * @summary Get a shared year in review
@@ -41915,7 +42022,7 @@ export function useGetSharedWrapped<TData = Awaited<ReturnType<typeof getSharedW
         > , 'initialData'
       >, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getSharedWrapped>>, TError> }
 /**
  * The year in review its owner shared, read by share token without signing in. It names no Organization and carries no User, account or character identifier.
  * @summary Get a shared year in review
@@ -41923,7 +42030,7 @@ export function useGetSharedWrapped<TData = Awaited<ReturnType<typeof getSharedW
 export function useGetSharedWrapped<TData = Awaited<ReturnType<typeof getSharedWrapped>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
  pathParams: GetSharedWrappedPathParameters, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getSharedWrapped>>, TError, TData>>, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getSharedWrapped>>, TError> }
 /**
  * The year in review its owner shared, read by share token without signing in. It names no Organization and carries no User, account or character identifier.
  * @summary Get a shared year in review
@@ -41931,11 +42038,11 @@ export function useGetSharedWrapped<TData = Awaited<ReturnType<typeof getSharedW
 export function useGetSharedWrapped<TData = Awaited<ReturnType<typeof getSharedWrapped>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
  { token }: GetSharedWrappedPathParameters, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getSharedWrapped>>, TError, TData>>, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getSharedWrapped>>, TError> } {
 
   const queryOptions = getGetSharedWrappedQueryOptions({ token },options)
 
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getSharedWrapped>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -42020,9 +42127,10 @@ export const getSharedWrappedCard = async ({ token }: GetSharedWrappedCardPathPa
 
 
 export const getGetSharedWrappedCardQueryKey = ({ token }: GetSharedWrappedCardPathParameters,) => {
-    return [
+    const queryKey = [
     `/public/wrapped/${token}/card.png`
     ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof getSharedWrappedCard>>, ErrorType<RequestValidationError | HttpErrorResponse>>;
     }
 
 
@@ -42041,7 +42149,7 @@ const {query: queryOptions, request: requestOptions} = options ?? {};
 
 
 
-   return  { queryKey, queryFn, enabled: token !== null && token !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getSharedWrappedCard>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, enabled: token !== null && token !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getSharedWrappedCard>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getSharedWrappedCard>>, TError> }
 }
 
 export type GetSharedWrappedCardQueryResult = NonNullable<Awaited<ReturnType<typeof getSharedWrappedCard>>>
@@ -42061,7 +42169,7 @@ export function useGetSharedWrappedCard<TData = Awaited<ReturnType<typeof getSha
         > , 'initialData'
       >, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getSharedWrappedCard>>, TError> }
 /**
  * A 1200x630 PNG with the headline figures of a shared year in review, used as its link preview image.
  * @summary Get the card image of a shared year in review
@@ -42075,7 +42183,7 @@ export function useGetSharedWrappedCard<TData = Awaited<ReturnType<typeof getSha
         > , 'initialData'
       >, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getSharedWrappedCard>>, TError> }
 /**
  * A 1200x630 PNG with the headline figures of a shared year in review, used as its link preview image.
  * @summary Get the card image of a shared year in review
@@ -42083,7 +42191,7 @@ export function useGetSharedWrappedCard<TData = Awaited<ReturnType<typeof getSha
 export function useGetSharedWrappedCard<TData = Awaited<ReturnType<typeof getSharedWrappedCard>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
  pathParams: GetSharedWrappedCardPathParameters, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getSharedWrappedCard>>, TError, TData>>, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getSharedWrappedCard>>, TError> }
 /**
  * A 1200x630 PNG with the headline figures of a shared year in review, used as its link preview image.
  * @summary Get the card image of a shared year in review
@@ -42091,11 +42199,11 @@ export function useGetSharedWrappedCard<TData = Awaited<ReturnType<typeof getSha
 export function useGetSharedWrappedCard<TData = Awaited<ReturnType<typeof getSharedWrappedCard>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
  { token }: GetSharedWrappedCardPathParameters, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getSharedWrappedCard>>, TError, TData>>, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getSharedWrappedCard>>, TError> } {
 
   const queryOptions = getGetSharedWrappedCardQueryOptions({ token },options)
 
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getSharedWrappedCard>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -42180,9 +42288,10 @@ export const getGuildDocuments = async ({ guildId }: GetGuildDocumentsPathParame
 
 
 export const getGetGuildDocumentsQueryKey = ({ guildId }: GetGuildDocumentsPathParameters,) => {
-    return [
+    const queryKey = [
     `/guilds/${guildId}/docs`
     ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof getGuildDocuments>>, ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>;
     }
 
 
@@ -42201,7 +42310,7 @@ const {query: queryOptions, request: requestOptions} = options ?? {};
 
 
 
-   return  { queryKey, queryFn, enabled: guildId !== null && guildId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getGuildDocuments>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, enabled: guildId !== null && guildId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getGuildDocuments>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getGuildDocuments>>, TError> }
 }
 
 export type GetGuildDocumentsQueryResult = NonNullable<Awaited<ReturnType<typeof getGuildDocuments>>>
@@ -42221,7 +42330,7 @@ export function useGetGuildDocuments<TData = Awaited<ReturnType<typeof getGuildD
         > , 'initialData'
       >, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getGuildDocuments>>, TError> }
 /**
  * Summaries without document content.
  * @summary Get guild documents
@@ -42235,7 +42344,7 @@ export function useGetGuildDocuments<TData = Awaited<ReturnType<typeof getGuildD
         > , 'initialData'
       >, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getGuildDocuments>>, TError> }
 /**
  * Summaries without document content.
  * @summary Get guild documents
@@ -42243,7 +42352,7 @@ export function useGetGuildDocuments<TData = Awaited<ReturnType<typeof getGuildD
 export function useGetGuildDocuments<TData = Awaited<ReturnType<typeof getGuildDocuments>>, TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>(
  pathParams: GetGuildDocumentsPathParameters, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getGuildDocuments>>, TError, TData>>, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getGuildDocuments>>, TError> }
 /**
  * Summaries without document content.
  * @summary Get guild documents
@@ -42251,11 +42360,11 @@ export function useGetGuildDocuments<TData = Awaited<ReturnType<typeof getGuildD
 export function useGetGuildDocuments<TData = Awaited<ReturnType<typeof getGuildDocuments>>, TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>(
  { guildId }: GetGuildDocumentsPathParameters, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getGuildDocuments>>, TError, TData>>, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getGuildDocuments>>, TError> } {
 
   const queryOptions = getGetGuildDocumentsQueryOptions({ guildId },options)
 
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getGuildDocuments>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -42417,9 +42526,10 @@ export const getGuildDocumentTrash = async ({ guildId }: GetGuildDocumentTrashPa
 
 
 export const getGetGuildDocumentTrashQueryKey = ({ guildId }: GetGuildDocumentTrashPathParameters,) => {
-    return [
+    const queryKey = [
     `/guilds/${guildId}/docs/trash`
     ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof getGuildDocumentTrash>>, ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>;
     }
 
 
@@ -42438,7 +42548,7 @@ const {query: queryOptions, request: requestOptions} = options ?? {};
 
 
 
-   return  { queryKey, queryFn, enabled: guildId !== null && guildId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getGuildDocumentTrash>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, enabled: guildId !== null && guildId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getGuildDocumentTrash>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getGuildDocumentTrash>>, TError> }
 }
 
 export type GetGuildDocumentTrashQueryResult = NonNullable<Awaited<ReturnType<typeof getGuildDocumentTrash>>>
@@ -42455,7 +42565,7 @@ export function useGetGuildDocumentTrash<TData = Awaited<ReturnType<typeof getGu
         > , 'initialData'
       >, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getGuildDocumentTrash>>, TError> }
 /** @summary Get deleted guild documents */
 export function useGetGuildDocumentTrash<TData = Awaited<ReturnType<typeof getGuildDocumentTrash>>, TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>(
  pathParams: GetGuildDocumentTrashPathParameters, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getGuildDocumentTrash>>, TError, TData>> & Pick<
@@ -42466,21 +42576,21 @@ export function useGetGuildDocumentTrash<TData = Awaited<ReturnType<typeof getGu
         > , 'initialData'
       >, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getGuildDocumentTrash>>, TError> }
 /** @summary Get deleted guild documents */
 export function useGetGuildDocumentTrash<TData = Awaited<ReturnType<typeof getGuildDocumentTrash>>, TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>(
  pathParams: GetGuildDocumentTrashPathParameters, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getGuildDocumentTrash>>, TError, TData>>, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getGuildDocumentTrash>>, TError> }
 /** @summary Get deleted guild documents */
 export function useGetGuildDocumentTrash<TData = Awaited<ReturnType<typeof getGuildDocumentTrash>>, TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>(
  { guildId }: GetGuildDocumentTrashPathParameters, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getGuildDocumentTrash>>, TError, TData>>, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getGuildDocumentTrash>>, TError> } {
 
   const queryOptions = getGetGuildDocumentTrashQueryOptions({ guildId },options)
 
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getGuildDocumentTrash>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -42556,9 +42666,10 @@ export const getGuildDocumentHistory = async ({ guildId, docId }: GetGuildDocume
 
 
 export const getGetGuildDocumentHistoryQueryKey = ({ guildId, docId }: GetGuildDocumentHistoryPathParameters,) => {
-    return [
+    const queryKey = [
     `/guilds/${guildId}/docs/${docId}/history`
     ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof getGuildDocumentHistory>>, ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>;
     }
 
 
@@ -42577,7 +42688,7 @@ const {query: queryOptions, request: requestOptions} = options ?? {};
 
 
 
-   return  { queryKey, queryFn, enabled: guildId !== null && guildId !== undefined && docId !== null && docId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getGuildDocumentHistory>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, enabled: guildId !== null && guildId !== undefined && docId !== null && docId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getGuildDocumentHistory>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getGuildDocumentHistory>>, TError> }
 }
 
 export type GetGuildDocumentHistoryQueryResult = NonNullable<Awaited<ReturnType<typeof getGuildDocumentHistory>>>
@@ -42597,7 +42708,7 @@ export function useGetGuildDocumentHistory<TData = Awaited<ReturnType<typeof get
         > , 'initialData'
       >, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getGuildDocumentHistory>>, TError> }
 /**
  * Version metadata only; read a snapshot for its content.
  * @summary Get guild document history
@@ -42611,7 +42722,7 @@ export function useGetGuildDocumentHistory<TData = Awaited<ReturnType<typeof get
         > , 'initialData'
       >, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getGuildDocumentHistory>>, TError> }
 /**
  * Version metadata only; read a snapshot for its content.
  * @summary Get guild document history
@@ -42619,7 +42730,7 @@ export function useGetGuildDocumentHistory<TData = Awaited<ReturnType<typeof get
 export function useGetGuildDocumentHistory<TData = Awaited<ReturnType<typeof getGuildDocumentHistory>>, TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>(
  pathParams: GetGuildDocumentHistoryPathParameters, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getGuildDocumentHistory>>, TError, TData>>, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getGuildDocumentHistory>>, TError> }
 /**
  * Version metadata only; read a snapshot for its content.
  * @summary Get guild document history
@@ -42627,11 +42738,11 @@ export function useGetGuildDocumentHistory<TData = Awaited<ReturnType<typeof get
 export function useGetGuildDocumentHistory<TData = Awaited<ReturnType<typeof getGuildDocumentHistory>>, TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>(
  { guildId, docId }: GetGuildDocumentHistoryPathParameters, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getGuildDocumentHistory>>, TError, TData>>, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getGuildDocumentHistory>>, TError> } {
 
   const queryOptions = getGetGuildDocumentHistoryQueryOptions({ guildId, docId },options)
 
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getGuildDocumentHistory>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -42715,9 +42826,10 @@ export const getGuildDocumentHistorySnapshot = async ({ guildId, docId, historyI
 
 
 export const getGetGuildDocumentHistorySnapshotQueryKey = ({ guildId, docId, historyId }: GetGuildDocumentHistorySnapshotPathParameters,) => {
-    return [
+    const queryKey = [
     `/guilds/${guildId}/docs/${docId}/history/${historyId}`
     ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof getGuildDocumentHistorySnapshot>>, ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>;
     }
 
 
@@ -42736,7 +42848,7 @@ const {query: queryOptions, request: requestOptions} = options ?? {};
 
 
 
-   return  { queryKey, queryFn, enabled: guildId !== null && guildId !== undefined && docId !== null && docId !== undefined && historyId !== null && historyId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getGuildDocumentHistorySnapshot>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, enabled: guildId !== null && guildId !== undefined && docId !== null && docId !== undefined && historyId !== null && historyId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getGuildDocumentHistorySnapshot>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getGuildDocumentHistorySnapshot>>, TError> }
 }
 
 export type GetGuildDocumentHistorySnapshotQueryResult = NonNullable<Awaited<ReturnType<typeof getGuildDocumentHistorySnapshot>>>
@@ -42753,7 +42865,7 @@ export function useGetGuildDocumentHistorySnapshot<TData = Awaited<ReturnType<ty
         > , 'initialData'
       >, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getGuildDocumentHistorySnapshot>>, TError> }
 /** @summary Get guild document history snapshot */
 export function useGetGuildDocumentHistorySnapshot<TData = Awaited<ReturnType<typeof getGuildDocumentHistorySnapshot>>, TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>(
  pathParams: GetGuildDocumentHistorySnapshotPathParameters, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getGuildDocumentHistorySnapshot>>, TError, TData>> & Pick<
@@ -42764,21 +42876,21 @@ export function useGetGuildDocumentHistorySnapshot<TData = Awaited<ReturnType<ty
         > , 'initialData'
       >, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getGuildDocumentHistorySnapshot>>, TError> }
 /** @summary Get guild document history snapshot */
 export function useGetGuildDocumentHistorySnapshot<TData = Awaited<ReturnType<typeof getGuildDocumentHistorySnapshot>>, TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>(
  pathParams: GetGuildDocumentHistorySnapshotPathParameters, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getGuildDocumentHistorySnapshot>>, TError, TData>>, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getGuildDocumentHistorySnapshot>>, TError> }
 /** @summary Get guild document history snapshot */
 export function useGetGuildDocumentHistorySnapshot<TData = Awaited<ReturnType<typeof getGuildDocumentHistorySnapshot>>, TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>(
  { guildId, docId, historyId }: GetGuildDocumentHistorySnapshotPathParameters, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getGuildDocumentHistorySnapshot>>, TError, TData>>, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getGuildDocumentHistorySnapshot>>, TError> } {
 
   const queryOptions = getGetGuildDocumentHistorySnapshotQueryOptions({ guildId, docId, historyId },options)
 
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getGuildDocumentHistorySnapshot>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -42854,9 +42966,10 @@ export const getGuildDocument = async ({ guildId, docId }: GetGuildDocumentPathP
 
 
 export const getGetGuildDocumentQueryKey = ({ guildId, docId }: GetGuildDocumentPathParameters,) => {
-    return [
+    const queryKey = [
     `/guilds/${guildId}/docs/${docId}`
     ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof getGuildDocument>>, ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>;
     }
 
 
@@ -42875,7 +42988,7 @@ const {query: queryOptions, request: requestOptions} = options ?? {};
 
 
 
-   return  { queryKey, queryFn, enabled: guildId !== null && guildId !== undefined && docId !== null && docId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getGuildDocument>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, enabled: guildId !== null && guildId !== undefined && docId !== null && docId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getGuildDocument>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getGuildDocument>>, TError> }
 }
 
 export type GetGuildDocumentQueryResult = NonNullable<Awaited<ReturnType<typeof getGuildDocument>>>
@@ -42895,7 +43008,7 @@ export function useGetGuildDocument<TData = Awaited<ReturnType<typeof getGuildDo
         > , 'initialData'
       >, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getGuildDocument>>, TError> }
 /**
  * Includes its current Lexical state.
  * @summary Get guild document
@@ -42909,7 +43022,7 @@ export function useGetGuildDocument<TData = Awaited<ReturnType<typeof getGuildDo
         > , 'initialData'
       >, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getGuildDocument>>, TError> }
 /**
  * Includes its current Lexical state.
  * @summary Get guild document
@@ -42917,7 +43030,7 @@ export function useGetGuildDocument<TData = Awaited<ReturnType<typeof getGuildDo
 export function useGetGuildDocument<TData = Awaited<ReturnType<typeof getGuildDocument>>, TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>(
  pathParams: GetGuildDocumentPathParameters, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getGuildDocument>>, TError, TData>>, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getGuildDocument>>, TError> }
 /**
  * Includes its current Lexical state.
  * @summary Get guild document
@@ -42925,11 +43038,11 @@ export function useGetGuildDocument<TData = Awaited<ReturnType<typeof getGuildDo
 export function useGetGuildDocument<TData = Awaited<ReturnType<typeof getGuildDocument>>, TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>(
  { guildId, docId }: GetGuildDocumentPathParameters, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getGuildDocument>>, TError, TData>>, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getGuildDocument>>, TError> } {
 
   const queryOptions = getGetGuildDocumentQueryOptions({ guildId, docId },options)
 
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getGuildDocument>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -43318,9 +43431,10 @@ export const getInteractiveTheme = async ( options?: Parameters<typeof mainFetch
 
 
 export const getGetInteractiveThemeQueryKey = () => {
-    return [
+    const queryKey = [
     `/users/@me/interactive-theme`
     ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof getInteractiveTheme>>, ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>;
     }
 
 
@@ -43339,7 +43453,7 @@ const {query: queryOptions, request: requestOptions} = options ?? {};
 
 
 
-   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getInteractiveTheme>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getInteractiveTheme>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getInteractiveTheme>>, TError> }
 }
 
 export type GetInteractiveThemeQueryResult = NonNullable<Awaited<ReturnType<typeof getInteractiveTheme>>>
@@ -43356,7 +43470,7 @@ export function useGetInteractiveTheme<TData = Awaited<ReturnType<typeof getInte
         > , 'initialData'
       >, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getInteractiveTheme>>, TError> }
 /** @summary Read the current user's interactive theme */
 export function useGetInteractiveTheme<TData = Awaited<ReturnType<typeof getInteractiveTheme>>, TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getInteractiveTheme>>, TError, TData>> & Pick<
@@ -43367,21 +43481,21 @@ export function useGetInteractiveTheme<TData = Awaited<ReturnType<typeof getInte
         > , 'initialData'
       >, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getInteractiveTheme>>, TError> }
 /** @summary Read the current user's interactive theme */
 export function useGetInteractiveTheme<TData = Awaited<ReturnType<typeof getInteractiveTheme>>, TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getInteractiveTheme>>, TError, TData>>, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getInteractiveTheme>>, TError> }
 /** @summary Read the current user's interactive theme */
 export function useGetInteractiveTheme<TData = Awaited<ReturnType<typeof getInteractiveTheme>>, TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getInteractiveTheme>>, TError, TData>>, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getInteractiveTheme>>, TError> } {
 
   const queryOptions = getGetInteractiveThemeQueryOptions(options)
 
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getInteractiveTheme>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -43529,9 +43643,10 @@ export const getThemes = async ( options?: Parameters<typeof mainFetch>[1]): Pro
 
 
 export const getGetThemesQueryKey = () => {
-    return [
+    const queryKey = [
     `/users/@me/themes`
     ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof getThemes>>, ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>;
     }
 
 
@@ -43550,7 +43665,7 @@ const {query: queryOptions, request: requestOptions} = options ?? {};
 
 
 
-   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getThemes>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getThemes>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getThemes>>, TError> }
 }
 
 export type GetThemesQueryResult = NonNullable<Awaited<ReturnType<typeof getThemes>>>
@@ -43567,7 +43682,7 @@ export function useGetThemes<TData = Awaited<ReturnType<typeof getThemes>>, TErr
         > , 'initialData'
       >, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getThemes>>, TError> }
 /** @summary Get user themes */
 export function useGetThemes<TData = Awaited<ReturnType<typeof getThemes>>, TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getThemes>>, TError, TData>> & Pick<
@@ -43578,21 +43693,21 @@ export function useGetThemes<TData = Awaited<ReturnType<typeof getThemes>>, TErr
         > , 'initialData'
       >, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getThemes>>, TError> }
 /** @summary Get user themes */
 export function useGetThemes<TData = Awaited<ReturnType<typeof getThemes>>, TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getThemes>>, TError, TData>>, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getThemes>>, TError> }
 /** @summary Get user themes */
 export function useGetThemes<TData = Awaited<ReturnType<typeof getThemes>>, TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getThemes>>, TError, TData>>, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getThemes>>, TError> } {
 
   const queryOptions = getGetThemesQueryOptions(options)
 
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getThemes>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -43744,9 +43859,10 @@ export const getTheme = async ({ themeId }: GetThemePathParameters, options?: Pa
 
 
 export const getGetThemeQueryKey = ({ themeId }: GetThemePathParameters,) => {
-    return [
+    const queryKey = [
     `/users/@me/themes/${themeId}`
     ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof getTheme>>, ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>;
     }
 
 
@@ -43765,7 +43881,7 @@ const {query: queryOptions, request: requestOptions} = options ?? {};
 
 
 
-   return  { queryKey, queryFn, enabled: themeId !== null && themeId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getTheme>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, enabled: themeId !== null && themeId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getTheme>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getTheme>>, TError> }
 }
 
 export type GetThemeQueryResult = NonNullable<Awaited<ReturnType<typeof getTheme>>>
@@ -43782,7 +43898,7 @@ export function useGetTheme<TData = Awaited<ReturnType<typeof getTheme>>, TError
         > , 'initialData'
       >, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getTheme>>, TError> }
 /** @summary Get user theme */
 export function useGetTheme<TData = Awaited<ReturnType<typeof getTheme>>, TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>(
  pathParams: GetThemePathParameters, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getTheme>>, TError, TData>> & Pick<
@@ -43793,21 +43909,21 @@ export function useGetTheme<TData = Awaited<ReturnType<typeof getTheme>>, TError
         > , 'initialData'
       >, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getTheme>>, TError> }
 /** @summary Get user theme */
 export function useGetTheme<TData = Awaited<ReturnType<typeof getTheme>>, TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>(
  pathParams: GetThemePathParameters, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getTheme>>, TError, TData>>, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getTheme>>, TError> }
 /** @summary Get user theme */
 export function useGetTheme<TData = Awaited<ReturnType<typeof getTheme>>, TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>(
  { themeId }: GetThemePathParameters, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getTheme>>, TError, TData>>, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getTheme>>, TError> } {
 
   const queryOptions = getGetThemeQueryOptions({ themeId },options)
 
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getTheme>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -44184,9 +44300,10 @@ export const getSharedTheme = async ({ shareToken }: GetSharedThemePathParameter
 
 
 export const getGetSharedThemeQueryKey = ({ shareToken }: GetSharedThemePathParameters,) => {
-    return [
+    const queryKey = [
     `/public/themes/${shareToken}`
     ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof getSharedTheme>>, ErrorType<RequestValidationError | HttpErrorResponse>>;
     }
 
 
@@ -44205,7 +44322,7 @@ const {query: queryOptions, request: requestOptions} = options ?? {};
 
 
 
-   return  { queryKey, queryFn, enabled: shareToken !== null && shareToken !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getSharedTheme>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, enabled: shareToken !== null && shareToken !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getSharedTheme>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getSharedTheme>>, TError> }
 }
 
 export type GetSharedThemeQueryResult = NonNullable<Awaited<ReturnType<typeof getSharedTheme>>>
@@ -44225,7 +44342,7 @@ export function useGetSharedTheme<TData = Awaited<ReturnType<typeof getSharedThe
         > , 'initialData'
       >, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getSharedTheme>>, TError> }
 /**
  * Read a theme shared by link; the response names no author
  * @summary Get shared theme
@@ -44239,7 +44356,7 @@ export function useGetSharedTheme<TData = Awaited<ReturnType<typeof getSharedThe
         > , 'initialData'
       >, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getSharedTheme>>, TError> }
 /**
  * Read a theme shared by link; the response names no author
  * @summary Get shared theme
@@ -44247,7 +44364,7 @@ export function useGetSharedTheme<TData = Awaited<ReturnType<typeof getSharedThe
 export function useGetSharedTheme<TData = Awaited<ReturnType<typeof getSharedTheme>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
  pathParams: GetSharedThemePathParameters, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getSharedTheme>>, TError, TData>>, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getSharedTheme>>, TError> }
 /**
  * Read a theme shared by link; the response names no author
  * @summary Get shared theme
@@ -44255,11 +44372,11 @@ export function useGetSharedTheme<TData = Awaited<ReturnType<typeof getSharedThe
 export function useGetSharedTheme<TData = Awaited<ReturnType<typeof getSharedTheme>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
  { shareToken }: GetSharedThemePathParameters, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getSharedTheme>>, TError, TData>>, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getSharedTheme>>, TError> } {
 
   const queryOptions = getGetSharedThemeQueryOptions({ shareToken },options)
 
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getSharedTheme>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -44344,9 +44461,10 @@ export const getEquipmentSets = async ( options?: Parameters<typeof mainFetch>[1
 
 
 export const getGetEquipmentSetsQueryKey = () => {
-    return [
+    const queryKey = [
     `/users/@me/equipment-sets`
     ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof getEquipmentSets>>, ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>;
     }
 
 
@@ -44365,7 +44483,7 @@ const {query: queryOptions, request: requestOptions} = options ?? {};
 
 
 
-   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getEquipmentSets>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getEquipmentSets>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getEquipmentSets>>, TError> }
 }
 
 export type GetEquipmentSetsQueryResult = NonNullable<Awaited<ReturnType<typeof getEquipmentSets>>>
@@ -44385,7 +44503,7 @@ export function useGetEquipmentSets<TData = Awaited<ReturnType<typeof getEquipme
         > , 'initialData'
       >, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getEquipmentSets>>, TError> }
 /**
  * List the authenticated user's saved wiki equipment sets, own characters and opponents, oldest first
  * @summary Get saved equipment sets
@@ -44399,7 +44517,7 @@ export function useGetEquipmentSets<TData = Awaited<ReturnType<typeof getEquipme
         > , 'initialData'
       >, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getEquipmentSets>>, TError> }
 /**
  * List the authenticated user's saved wiki equipment sets, own characters and opponents, oldest first
  * @summary Get saved equipment sets
@@ -44407,7 +44525,7 @@ export function useGetEquipmentSets<TData = Awaited<ReturnType<typeof getEquipme
 export function useGetEquipmentSets<TData = Awaited<ReturnType<typeof getEquipmentSets>>, TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getEquipmentSets>>, TError, TData>>, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getEquipmentSets>>, TError> }
 /**
  * List the authenticated user's saved wiki equipment sets, own characters and opponents, oldest first
  * @summary Get saved equipment sets
@@ -44415,11 +44533,11 @@ export function useGetEquipmentSets<TData = Awaited<ReturnType<typeof getEquipme
 export function useGetEquipmentSets<TData = Awaited<ReturnType<typeof getEquipmentSets>>, TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getEquipmentSets>>, TError, TData>>, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getEquipmentSets>>, TError> } {
 
   const queryOptions = getGetEquipmentSetsQueryOptions(options)
 
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getEquipmentSets>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -44739,9 +44857,10 @@ export const getAuras = async (params?: GetAurasParams, options?: Parameters<typ
 
 
 export const getGetAurasQueryKey = (params?: GetAurasParams,) => {
-    return [
+    const queryKey = [
     `/character-auras`, ...(params ? [params] : [])
     ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof getAuras>>, ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>;
     }
 
 
@@ -44760,7 +44879,7 @@ const {query: queryOptions, request: requestOptions} = options ?? {};
 
 
 
-   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getAuras>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getAuras>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getAuras>>, TError> }
 }
 
 export type GetAurasQueryResult = NonNullable<Awaited<ReturnType<typeof getAuras>>>
@@ -44780,7 +44899,7 @@ export function useGetAuras<TData = Awaited<ReturnType<typeof getAuras>>, TError
         > , 'initialData'
       >, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getAuras>>, TError> }
 /**
  * List every Margonem character that wears an aura, with its account, for any signed-in user; the list names no Lootlog user
  * @summary Get character auras
@@ -44794,7 +44913,7 @@ export function useGetAuras<TData = Awaited<ReturnType<typeof getAuras>>, TError
         > , 'initialData'
       >, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getAuras>>, TError> }
 /**
  * List every Margonem character that wears an aura, with its account, for any signed-in user; the list names no Lootlog user
  * @summary Get character auras
@@ -44802,7 +44921,7 @@ export function useGetAuras<TData = Awaited<ReturnType<typeof getAuras>>, TError
 export function useGetAuras<TData = Awaited<ReturnType<typeof getAuras>>, TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>(
  params?: GetAurasParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getAuras>>, TError, TData>>, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getAuras>>, TError> }
 /**
  * List every Margonem character that wears an aura, with its account, for any signed-in user; the list names no Lootlog user
  * @summary Get character auras
@@ -44810,11 +44929,11 @@ export function useGetAuras<TData = Awaited<ReturnType<typeof getAuras>>, TError
 export function useGetAuras<TData = Awaited<ReturnType<typeof getAuras>>, TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>(
  params?: GetAurasParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getAuras>>, TError, TData>>, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getAuras>>, TError> } {
 
   const queryOptions = getGetAurasQueryOptions(params,options)
 
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getAuras>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -44906,9 +45025,10 @@ export const getOwnAura = async (params?: GetOwnAuraParams, options?: Parameters
 
 
 export const getGetOwnAuraQueryKey = (params?: GetOwnAuraParams,) => {
-    return [
+    const queryKey = [
     `/users/@me/character-aura`, ...(params ? [params] : [])
     ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof getOwnAura>>, ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>;
     }
 
 
@@ -44927,7 +45047,7 @@ const {query: queryOptions, request: requestOptions} = options ?? {};
 
 
 
-   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getOwnAura>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getOwnAura>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getOwnAura>>, TError> }
 }
 
 export type GetOwnAuraQueryResult = NonNullable<Awaited<ReturnType<typeof getOwnAura>>>
@@ -44947,7 +45067,7 @@ export function useGetOwnAura<TData = Awaited<ReturnType<typeof getOwnAura>>, TE
         > , 'initialData'
       >, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getOwnAura>>, TError> }
 /**
  * Return the user's equipped auras and available choices. canChange covers general auras. personalAuraIds lists all personal choices available in the requested catalog, including shared auras.
  * @summary Get own character aura
@@ -44961,7 +45081,7 @@ export function useGetOwnAura<TData = Awaited<ReturnType<typeof getOwnAura>>, TE
         > , 'initialData'
       >, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getOwnAura>>, TError> }
 /**
  * Return the user's equipped auras and available choices. canChange covers general auras. personalAuraIds lists all personal choices available in the requested catalog, including shared auras.
  * @summary Get own character aura
@@ -44969,7 +45089,7 @@ export function useGetOwnAura<TData = Awaited<ReturnType<typeof getOwnAura>>, TE
 export function useGetOwnAura<TData = Awaited<ReturnType<typeof getOwnAura>>, TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>(
  params?: GetOwnAuraParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getOwnAura>>, TError, TData>>, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getOwnAura>>, TError> }
 /**
  * Return the user's equipped auras and available choices. canChange covers general auras. personalAuraIds lists all personal choices available in the requested catalog, including shared auras.
  * @summary Get own character aura
@@ -44977,11 +45097,11 @@ export function useGetOwnAura<TData = Awaited<ReturnType<typeof getOwnAura>>, TE
 export function useGetOwnAura<TData = Awaited<ReturnType<typeof getOwnAura>>, TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>(
  params?: GetOwnAuraParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getOwnAura>>, TError, TData>>, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getOwnAura>>, TError> } {
 
   const queryOptions = getGetOwnAuraQueryOptions(params,options)
 
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getOwnAura>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -45150,9 +45270,10 @@ export const listBingoBoards = async ({ guildId }: ListBingoBoardsPathParameters
 
 
 export const getListBingoBoardsQueryKey = ({ guildId }: ListBingoBoardsPathParameters,) => {
-    return [
+    const queryKey = [
     `/guilds/${guildId}/bingo`
     ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof listBingoBoards>>, ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>;
     }
 
 
@@ -45171,7 +45292,7 @@ const {query: queryOptions, request: requestOptions} = options ?? {};
 
 
 
-   return  { queryKey, queryFn, enabled: guildId !== null && guildId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listBingoBoards>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, enabled: guildId !== null && guildId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listBingoBoards>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listBingoBoards>>, TError> }
 }
 
 export type ListBingoBoardsQueryResult = NonNullable<Awaited<ReturnType<typeof listBingoBoards>>>
@@ -45188,7 +45309,7 @@ export function useListBingoBoards<TData = Awaited<ReturnType<typeof listBingoBo
         > , 'initialData'
       >, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listBingoBoards>>, TError> }
 /** @summary List organization Bingo boards */
 export function useListBingoBoards<TData = Awaited<ReturnType<typeof listBingoBoards>>, TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>(
  pathParams: ListBingoBoardsPathParameters, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listBingoBoards>>, TError, TData>> & Pick<
@@ -45199,21 +45320,21 @@ export function useListBingoBoards<TData = Awaited<ReturnType<typeof listBingoBo
         > , 'initialData'
       >, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listBingoBoards>>, TError> }
 /** @summary List organization Bingo boards */
 export function useListBingoBoards<TData = Awaited<ReturnType<typeof listBingoBoards>>, TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>(
  pathParams: ListBingoBoardsPathParameters, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listBingoBoards>>, TError, TData>>, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listBingoBoards>>, TError> }
 /** @summary List organization Bingo boards */
 export function useListBingoBoards<TData = Awaited<ReturnType<typeof listBingoBoards>>, TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>(
  { guildId }: ListBingoBoardsPathParameters, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listBingoBoards>>, TError, TData>>, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listBingoBoards>>, TError> } {
 
   const queryOptions = getListBingoBoardsQueryOptions({ guildId },options)
 
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listBingoBoards>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -45362,9 +45483,10 @@ export const getBingoBoard = async ({ guildId, boardId }: GetBingoBoardPathParam
 
 
 export const getGetBingoBoardQueryKey = ({ guildId, boardId }: GetBingoBoardPathParameters,) => {
-    return [
+    const queryKey = [
     `/guilds/${guildId}/bingo/${boardId}`
     ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof getBingoBoard>>, ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>;
     }
 
 
@@ -45383,7 +45505,7 @@ const {query: queryOptions, request: requestOptions} = options ?? {};
 
 
 
-   return  { queryKey, queryFn, enabled: guildId !== null && guildId !== undefined && boardId !== null && boardId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getBingoBoard>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, enabled: guildId !== null && guildId !== undefined && boardId !== null && boardId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getBingoBoard>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getBingoBoard>>, TError> }
 }
 
 export type GetBingoBoardQueryResult = NonNullable<Awaited<ReturnType<typeof getBingoBoard>>>
@@ -45400,7 +45522,7 @@ export function useGetBingoBoard<TData = Awaited<ReturnType<typeof getBingoBoard
         > , 'initialData'
       >, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getBingoBoard>>, TError> }
 /** @summary Get organization Bingo board details */
 export function useGetBingoBoard<TData = Awaited<ReturnType<typeof getBingoBoard>>, TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>(
  pathParams: GetBingoBoardPathParameters, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getBingoBoard>>, TError, TData>> & Pick<
@@ -45411,21 +45533,21 @@ export function useGetBingoBoard<TData = Awaited<ReturnType<typeof getBingoBoard
         > , 'initialData'
       >, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getBingoBoard>>, TError> }
 /** @summary Get organization Bingo board details */
 export function useGetBingoBoard<TData = Awaited<ReturnType<typeof getBingoBoard>>, TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>(
  pathParams: GetBingoBoardPathParameters, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getBingoBoard>>, TError, TData>>, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getBingoBoard>>, TError> }
 /** @summary Get organization Bingo board details */
 export function useGetBingoBoard<TData = Awaited<ReturnType<typeof getBingoBoard>>, TError = ErrorType<RequestValidationError | ReauthenticationRequiredEncoded | HttpErrorResponse>>(
  { guildId, boardId }: GetBingoBoardPathParameters, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getBingoBoard>>, TError, TData>>, request?: SecondParameter<typeof mainFetch>}
  , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getBingoBoard>>, TError> } {
 
   const queryOptions = getGetBingoBoardQueryOptions({ guildId, boardId },options)
 
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getBingoBoard>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }

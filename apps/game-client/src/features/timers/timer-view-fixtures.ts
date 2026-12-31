@@ -1,3 +1,4 @@
+import { createTestGuild } from "@/test/guild-fixtures";
 import { Capability } from "@lootlog/schema/permissions";
 import {
   getGetGuildPermissionsQueryKey,
@@ -9,7 +10,6 @@ import { useSettingsStore } from "@/store/settings.store";
 import { useWindowsStore } from "@/store/windows.store";
 import { setTestRuntimeGame } from "@/test/test-runtime-window";
 import type { Timer } from "@/api/timers.api";
-import { createTimerGuildFixture } from "@/test/timer-fixtures";
 import { createTimerHttpFixture } from "@/test/timer-http-fixtures";
 
 export const createTimerViewFixture = (timers: Timer[] = []) => {
@@ -35,7 +35,7 @@ export const createTimerViewFixture = (timers: Timer[] = []) => {
   fixture.queryClient.setQueryData(queryKeys.timers("gefion"), timers);
   fixture.queryClient.setQueryData(
     getGetCurrentUserAccessibleGuildsQueryKey(),
-    [createTimerGuildFixture()],
+    [createTestGuild()],
   );
   fixture.queryClient.setQueryData(
     getGetGuildPermissionsQueryKey({ guildId: "guild-1" }),

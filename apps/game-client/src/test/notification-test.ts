@@ -1,11 +1,9 @@
+import { createUserPreferences } from "@/test/user-preferences-fixtures";
 import { createGameAccountPreferences } from "./game-account-preferences-fixtures";
 import type { SoundSettingsFixture } from "@/test/sound-settings-fixtures";
 import { onTestFinished, vi } from "vitest";
 import { createRealtimeTest } from "@/test/realtime-test";
-import {
-  getGetUserPreferencesQueryKey,
-  type UserPreferencesResponseDto,
-} from "@lootlog/client/main";
+import { getGetUserPreferencesQueryKey } from "@lootlog/client/main";
 import {
   accountPreferenceValues,
   seedSettingsDocumentValues,
@@ -13,7 +11,6 @@ import {
   userPreferenceValues,
 } from "@/test/settings-documents-fixtures";
 import { createNotificationsSettings } from "@/lib/game-account-preferences";
-import { CHAT_APPEARANCE_READABLE_PRESET } from "@lootlog/schema/chat-appearance";
 import { useSettingsStore } from "@/store/settings.store";
 import { useWindowsStore } from "@/store/windows.store";
 
@@ -32,14 +29,7 @@ export const createNotificationTest = () => {
     autoHideTimeout: 30,
   };
 
-  const userPreferences: UserPreferencesResponseDto = {
-    userId: "user",
-    guildsOrder: [],
-    hiddenGuildIds: [],
-    theme: "dark",
-    chatAppearance: CHAT_APPEARANCE_READABLE_PRESET,
-    mutes: { players: [], npcs: [] },
-  };
+  const userPreferences = createUserPreferences({ theme: "dark" });
 
   const soundSettings: SoundSettingsFixture = {
     notificationsVolume: 0.5,

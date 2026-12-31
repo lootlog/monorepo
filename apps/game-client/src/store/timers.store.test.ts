@@ -1,9 +1,9 @@
+import { createUserPreferences } from "@/test/user-preferences-fixtures";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { CustomTimerColor } from "@lootlog/schema/timer-settings";
 import { getGetUserPreferencesQueryKey } from "@lootlog/client/main";
 import { settingsPatchQueue } from "@/lib/settings-persistence/settings-patch-client";
 import { queryClient } from "@/lib/query-client";
-import { CHAT_APPEARANCE_READABLE_PRESET } from "@lootlog/schema/chat-appearance";
 
 const enqueue = vi
   .spyOn(settingsPatchQueue, "enqueue")
@@ -28,14 +28,10 @@ describe("timers.store", () => {
   beforeEach(() => {
     enqueue.mockClear();
     queryClient.clear();
-    queryClient.setQueryData(getGetUserPreferencesQueryKey(), {
-      userId: "user",
-      guildsOrder: [],
-      hiddenGuildIds: [],
-      theme: "default",
-      chatAppearance: CHAT_APPEARANCE_READABLE_PRESET,
-      mutes: { players: [], npcs: [] },
-    });
+    queryClient.setQueryData(
+      getGetUserPreferencesQueryKey(),
+      createUserPreferences(),
+    );
     vi.useFakeTimers();
     window.localStorage.removeItem(TIMERS_STORAGE_KEY);
     useTimersStore.setState(useTimersStore.getInitialState(), true);

@@ -1,3 +1,5 @@
+import { createTestGuild } from "@/test/guild-fixtures";
+import { createUserPreferences } from "@/test/user-preferences-fixtures";
 import { readReadyRoomCache } from "@/features/party-finder/hooks/use-ready-rooms";
 import {
   act,
@@ -77,17 +79,17 @@ const setup = async (
   const harness = createRealtimeTest();
   seedReadyRoomCache(harness.queryClient, []);
   useHiddenPartyGatheringsStore.setState({ hiddenByScope: {} });
-  useHotkeysStore.getState().resetAll();
+  useHotkeysStore.setState(useHotkeysStore.getInitialState(), true);
   useChatStore.setState(useChatStore.getInitialState(), true);
   setTestRuntimeGame({ hero: { accountId: "account-1", characterId: "101" } });
   harness.queryClient.setQueryData(
     getGetCurrentUserAccessibleGuildsQueryKey(),
-    [{ id: "guild-1", name: "Guild" }],
+    [createTestGuild("guild-1", "Guild")],
   );
-  harness.queryClient.setQueryData(getGetUserPreferencesQueryKey(), {
-    guildsOrder: [],
-    hiddenGuildIds: [],
-  });
+  harness.queryClient.setQueryData(
+    getGetUserPreferencesQueryKey(),
+    createUserPreferences(),
+  );
   harness.queryClient.setQueryData(
     getGetGuildPermissionsQueryKey({ guildId: "guild-1" }),
     [],
@@ -140,7 +142,7 @@ const setup = async (
     view.unmount();
     restoreApi();
     useHiddenPartyGatheringsStore.setState({ hiddenByScope: {} });
-    useHotkeysStore.getState().resetAll();
+    useHotkeysStore.setState(useHotkeysStore.getInitialState(), true);
     useChatStore.setState(useChatStore.getInitialState(), true);
   });
   act(() => harness.setSessionDiscordId("current-discord"));

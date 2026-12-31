@@ -1,3 +1,4 @@
+import { createCatchingConfig } from "@/test/lootlog-config-fixtures";
 import { afterEach, beforeEach, expect, it, onTestFinished, vi } from "vitest";
 import { waitFor } from "@testing-library/react";
 import { configureApiClients } from "@lootlog/client/transport";
@@ -107,9 +108,10 @@ const createFixture = () => {
       main: { baseUrl: "https://api.example.test", fetch },
     }),
   );
-  queryClient.setQueryData(configKey, {
-    "101": { catchingGuildIds: ["guild-1"] },
-  });
+  queryClient.setQueryData(
+    configKey,
+    createCatchingConfig({ "101": ["guild-1"] }),
+  );
   const processor = new NpcsDeleteProcessor();
 
   return {
@@ -235,7 +237,7 @@ it("does not submit low-weight NPCs", () => {
 
 it("does not submit without whitelisted guilds", () => {
   const fixture = createFixture();
-  queryClient.setQueryData(configKey, { "101": { catchingGuildIds: [] } });
+  queryClient.setQueryData(configKey, createCatchingConfig({ "101": [] }));
   fixture.handle({ npcs_del: [{ id: 500, respBaseSeconds: 30 }] });
   expect(skippedTimerReasons()).toEqual([
     { reason: "no-catching-organization" },
@@ -244,7 +246,7 @@ it("does not submit without whitelisted guilds", () => {
 
 it("does not submit when the loaded configuration has no entry for the character", () => {
   const fixture = createFixture();
-  queryClient.setQueryData(configKey, { "999": { catchingGuildIds: ["g"] } });
+  queryClient.setQueryData(configKey, createCatchingConfig({ "999": ["g"] }));
   fixture.handle({ npcs_del: [{ id: 500, respBaseSeconds: 30 }] });
   expect(skippedTimerReasons()).toEqual([
     { reason: "no-catching-organization" },
@@ -266,7 +268,7 @@ it.each(["refetching", "invalidated"] as const)(
   "keeps an explicitly empty whitelist while its configuration is %s",
   async (state) => {
     const fixture = createFixture();
-    queryClient.setQueryData(configKey, { "101": { catchingGuildIds: [] } });
+    queryClient.setQueryData(configKey, createCatchingConfig({ "101": [] }));
 
     if (state === "invalidated") {
       await queryClient.invalidateQueries({ queryKey: configKey });
@@ -290,11 +292,9 @@ it.each(["refetching", "invalidated"] as const)(
 it("skips timers of a character that has caught for no Lootlog for longer than the stale time", () => {
   const fixture = createFixture();
 
-  queryClient.setQueryData(
-    configKey,
-    { "101": { catchingGuildIds: [] } },
-    { updatedAt: fixedNow.getTime() - 10 * 60_000 },
-  );
+  queryClient.setQueryData(configKey, createCatchingConfig({ "101": [] }), {
+    updatedAt: fixedNow.getTime() - 10 * 60_000,
+  });
   fixture.handle({ npcs_del: [{ id: 500, respBaseSeconds: 30 }] });
   expect(fixture.requests).toHaveLength(0);
   expect(skippedTimerReasons()).toEqual([
@@ -317,7 +317,7 @@ it("submits while configuration is pending and does not replay", async () => {
 
   fixture.handle({ npcs_del: [{ id: 500, respBaseSeconds: 30 }] });
   await waitFor(() => expect(fixture.requests).toHaveLength(1));
-  pending.resolve({ "101": { catchingGuildIds: ["guild-1"] } });
+  pending.resolve(createCatchingConfig({ "101": ["guild-1"] }));
   await config;
 
   expect(fixture.requests).toHaveLength(1);
@@ -335,7 +335,7 @@ it.each(["missing", "empty"] as const)(
     queryClient.clear();
 
     if (cached === "empty") {
-      queryClient.setQueryData(configKey, { "101": { catchingGuildIds: [] } });
+      queryClient.setQueryData(configKey, createCatchingConfig({ "101": [] }));
     }
 
     await expect(

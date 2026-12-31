@@ -1,10 +1,10 @@
 // @vitest-environment happy-dom
+import { createCurrentGuild } from "@/lib/testing/guild";
 import { createTestSession } from "@/lib/testing/session";
 
 import {
   getGetCurrentUserAccessibleGuildsQueryKey,
   getGetUserPreferencesQueryKey,
-  type UserCurrentGuildResponseDto,
 } from "@lootlog/client/main";
 import type { RealtimeWebSocket } from "@lootlog/client/realtime";
 import { configureApiClients } from "@lootlog/client/transport";
@@ -115,7 +115,7 @@ const wireAt = (index: number) => {
 
 const setup = async (
   openDuringCommit = false,
-  guilds = [{ id: "guild-1", vanityUrl: null }],
+  guilds = [createCurrentGuild()],
 ) => {
   vi.stubGlobal("WebSocket", Wire);
 
@@ -223,7 +223,7 @@ it("does not open a connection without Organizations and starts when membership 
   expect(Wire.instances).toHaveLength(0);
   act(() => {
     client.setQueryData(getGetCurrentUserAccessibleGuildsQueryKey(), [
-      { id: "guild-1", vanityUrl: null },
+      createCurrentGuild(),
     ]);
   });
   await waitFor(() => expect(Wire.instances).toHaveLength(1));
@@ -290,15 +290,11 @@ it("refreshes accessible Organizations and disconnects when permissions remove t
 });
 
 it("refreshes full Organization DTOs after permissions change while keeping an authorized connection", async () => {
-  const guild = {
-    id: "guild-1",
+  const guild = createCurrentGuild({
     name: "Current guild",
     vanityUrl: "current-alias",
-    ownerId: "owner-1",
     publicStatsCardEnabled: true,
-    hasLootlogAccess: true,
-    isAccessDataStale: false,
-  } satisfies UserCurrentGuildResponseDto;
+  });
 
   const fetchGuilds = vi.fn(async () => Response.json([guild]));
   onTestFinished(

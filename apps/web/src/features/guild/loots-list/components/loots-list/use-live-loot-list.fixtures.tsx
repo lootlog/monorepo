@@ -1,3 +1,4 @@
+import { createCurrentGuild } from "@/lib/testing/guild";
 import { TEST_THEME_CONTEXT } from "@/lib/testing/theme-context";
 import { act, cleanup, render, screen } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
@@ -54,15 +55,11 @@ function Probe() {
   );
 }
 
-export const accessibleGuild = {
+export const accessibleGuild = createCurrentGuild({
   id: "one",
   name: "One",
   vanityUrl: "alias",
-  ownerId: "owner",
-  publicStatsCardEnabled: false,
-  hasLootlogAccess: true,
-  isAccessDataStale: false,
-};
+});
 
 export const loot = {
   id: 1,

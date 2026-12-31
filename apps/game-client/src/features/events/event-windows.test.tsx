@@ -1,3 +1,12 @@
+import { createTestGuild } from "@/test/guild-fixtures";
+import { createUserPreferences } from "@/test/user-preferences-fixtures";
+import {
+  createEventHero,
+  createEventListItem,
+  createEventMap,
+  createEventMapMember,
+  createEventTimer,
+} from "@/test/event-fixtures";
 import {
   act,
   fireEvent,
@@ -44,25 +53,18 @@ async function openEvents(
   await test.join();
   const { guildId, world, heroId, eventId } = targetRef;
 
-  const hero = {
+  const hero = createEventHero({
     id: heroId,
-    npcName: "Hipotermia",
-    npcLvl: 120,
-    npcId: 1,
     guardMode: "ACTIVE_ASSIGNED",
-    locations: [],
     maps: [
-      {
-        id: "map",
-        mapName: "Grota",
-        mapId: 8,
-        assignedMembers: [{ id: 1, userId: "mine", name: "Guard" }],
-      },
+      createEventMap({
+        assignedMembers: [createEventMapMember({ name: "Guard" })],
+      }),
     ],
-  };
+  });
 
   test.queryClient.setQueryData(getGetCurrentUserAccessibleGuildsQueryKey(), [
-    { id: guildId, name: "Clan", hasLootlogAccess: true },
+    createTestGuild(guildId, "Clan"),
   ]);
   test.queryClient.setQueryData(
     getGetGuildPermissionsQueryKey(targetRef),
@@ -75,36 +77,29 @@ async function openEvents(
     npcName: "Władca Mrozu",
     npcId: 2,
     maps: [
-      {
-        ...hero.maps[0],
-        id: "snow",
-        mapId: 15,
-        mapName: "Śnieżna Knieja",
-        assignedMembers: [],
-      },
+      createEventMap({ id: "snow", mapId: 15, mapName: "Śnieżna Knieja" }),
     ],
   };
 
   const heroNpcs = dual ? [hero, frost] : [hero];
 
   test.queryClient.setQueryData(getListEventsQueryKey(targetRef, { world }), [
-    { id: eventId, name: "Event", heroNpcs },
+    createEventListItem({ id: eventId, heroNpcs }),
   ]);
   test.queryClient.setQueryData(
     getListEventMapsQueryKey(targetRef, { heroId }),
-    {
-      heroNpcs: [hero],
-    },
+    { id: eventId, heroNpcs: [hero] },
   );
   test.queryClient.setQueryData(getListEventHeroTimersQueryKey(targetRef), []);
 
   if (dual) {
     test.queryClient.setQueryData(getListEventMapsQueryKey(targetRef), {
+      id: eventId,
       heroNpcs,
     });
     test.queryClient.setQueryData(
       getListEventMapsQueryKey(targetRef, { heroId: frost.id }),
-      { heroNpcs: [frost] },
+      { id: eventId, heroNpcs: [frost] },
     );
   }
 
@@ -251,11 +246,11 @@ it("warns when an assigned guard goes AFK while a bystander remains", async () =
   fireEvent.click(alerts);
   act(() =>
     test.queryClient.setQueryData(getListEventHeroTimersQueryKey(targetRef), [
-      {
+      createEventTimer({
         heroId: targetRef.heroId,
         minSpawnTime: "2025-01-01T00:00:00Z",
         maxSpawnTime: "2099-01-01T00:00:00Z",
-      },
+      }),
     ]),
   );
   await screen.findByText("Obserwujesz obstawę");
@@ -277,13 +272,13 @@ it("warns when an assigned guard goes AFK while a bystander remains", async () =
 it("switches the event list with the character's organization even when the other list is empty", async () => {
   const { queryClient } = await openEvents([Capability.LOOTLOG_EVENTS_READ]);
   const guildId = "guild-2";
-  queryClient.setQueryData(getGetUserPreferencesQueryKey(), {
-    guildsOrder: [],
-    hiddenGuildIds: [],
-  });
+  queryClient.setQueryData(
+    getGetUserPreferencesQueryKey(),
+    createUserPreferences(),
+  );
   queryClient.setQueryData(getGetCurrentUserAccessibleGuildsQueryKey(), [
-    { id: targetRef.guildId, name: "Clan", hasLootlogAccess: true },
-    { id: guildId, name: "Beta", hasLootlogAccess: true },
+    createTestGuild(targetRef.guildId, "Clan"),
+    createTestGuild(guildId, "Beta"),
   ]);
   queryClient.setQueryData(getGetGuildPermissionsQueryKey({ guildId }), [
     Capability.LOOTLOG_EVENTS_READ,

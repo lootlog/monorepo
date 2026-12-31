@@ -1,3 +1,5 @@
+import { createUserPreferences } from "@/test/user-preferences-fixtures";
+import { createTestGuild } from "@/test/guild-fixtures";
 import {
   act,
   fireEvent,
@@ -14,7 +16,6 @@ import {
   getGetUserPreferencesQueryKey,
   type ChatMessageResponseDto,
 } from "@lootlog/client/main";
-import { CHAT_APPEARANCE_READABLE_PRESET } from "@lootlog/schema/chat-appearance";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { useWindowsStore } from "@/store/windows.store";
@@ -23,7 +24,6 @@ import {
   captureRuntimeMessages,
   setTestRuntimeGame,
 } from "@/test/test-runtime-window";
-import { createTestGuild } from "@/test/guild-preferences-test";
 import { COMMAND_DRAFT_KEY } from "./command-draft";
 import { CommandWindow } from "./command";
 
@@ -103,14 +103,10 @@ beforeEach(() => {
     createTestGuild("guild-1", "Alpha"),
     createTestGuild("guild-2", "Beta"),
   ]);
-  queryClient.setQueryData(getGetUserPreferencesQueryKey(), {
-    userId: "user",
-    guildsOrder: [],
-    hiddenGuildIds: [],
-    theme: "default",
-    chatAppearance: CHAT_APPEARANCE_READABLE_PRESET,
-    mutes: { players: [], npcs: [] },
-  });
+  queryClient.setQueryData(
+    getGetUserPreferencesQueryKey(),
+    createUserPreferences(),
+  );
 
   for (const guildId of ["guild-1", "guild-2"]) {
     queryClient.setQueryData(getGetGuildPermissionsQueryKey({ guildId }), []);

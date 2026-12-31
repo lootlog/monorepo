@@ -17,8 +17,10 @@ import { configureGameClientPlatform } from "@/lib/game-client-platform";
 import { disposeSocket } from "@/lib/socket";
 import { RealtimeWire } from "@/test/realtime-wire";
 import { useGlobalStore } from "@/store/global.store";
-import { queryKeys } from "@/lib/query-keys";
-import { EMPTY_READY_ROOM_CACHE } from "@/features/party-finder/ready-room-cache";
+import {
+  EMPTY_READY_ROOM_CACHE,
+  getReadyRoomsQueryKey,
+} from "@/features/party-finder/ready-room-cache";
 
 const NO_ACCESS_POLICY_OBSERVERS = [] as const;
 
@@ -96,7 +98,7 @@ describe("usePartyReadyRoomSync", () => {
     useGlobalStore
       .getState()
       .setSocketState({ connected: false, joined: false });
-    queryClient.setQueryData(queryKeys.readyRooms(), EMPTY_READY_ROOM_CACHE);
+    queryClient.setQueryData(getReadyRoomsQueryKey(), EMPTY_READY_ROOM_CACHE);
     const response = Promise.withResolvers<PartyReadyRoomProjection[]>();
     listReadyRooms.mockReturnValue(response.promise);
     renderSync();

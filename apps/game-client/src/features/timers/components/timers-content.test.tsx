@@ -1,3 +1,4 @@
+import { createTestGuild } from "@/test/guild-fixtures";
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { QueryClientProvider } from "@tanstack/react-query";
@@ -12,10 +13,7 @@ import { useTimersStore } from "@/store/timers.store";
 import { useSettingsStore } from "@/store/settings.store";
 import { useGameStore } from "@/store/game.store";
 import { setTestRuntimeGame } from "@/test/test-runtime-window";
-import {
-  createTimerFixture,
-  createTimerGuildFixture,
-} from "@/test/timer-fixtures";
+import { createTimerFixture } from "@/test/timer-fixtures";
 import { createTimerHttpFixture } from "@/test/timer-http-fixtures";
 import { TimersContent } from "./timers-content";
 
@@ -49,10 +47,7 @@ const mountContent = (
 
   fixture.queryClient.setQueryData(
     getGetCurrentUserAccessibleGuildsQueryKey(),
-    [
-      createTimerGuildFixture(),
-      createTimerGuildFixture({ id: "guild-2", name: "Beta" }),
-    ],
+    [createTestGuild(), createTestGuild("guild-2", "Beta")],
   );
   fixture.queryClient.setQueryData(
     getGetWorldsByGuildIdQueryKey({ guildId: "guild-1" }),

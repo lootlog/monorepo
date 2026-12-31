@@ -1,7 +1,6 @@
 import type {
   TimerHistoryResponseDto,
   TimerResponseDto,
-  UserCurrentGuildResponseDto,
 } from "@lootlog/client/main";
 import { NpcType } from "@/api/npcs.api";
 import type { Timer } from "@/api/timers.api";
@@ -125,17 +124,5 @@ export const createTimerHistoryFixture = (
   maxSpawnTime: new Date(2026, 4, 3, 12, 10).toISOString(),
   canRestore: true,
   createdAt: new Date(2026, 4, 3, 12, 1, 2).toISOString(),
-  ...overrides,
-});
-
-export const createTimerGuildFixture = (
-  overrides: Partial<UserCurrentGuildResponseDto> = {},
-): UserCurrentGuildResponseDto => ({
-  id: "guild-1",
-  name: "Alpha",
-  ownerId: "owner",
-  publicStatsCardEnabled: false,
-  hasLootlogAccess: true,
-  isAccessDataStale: false,
   ...overrides,
 });

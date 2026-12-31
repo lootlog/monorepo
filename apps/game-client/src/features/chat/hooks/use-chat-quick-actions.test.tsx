@@ -1,3 +1,5 @@
+import { createTestGuild } from "@/test/guild-fixtures";
+import { createUserPreferences } from "@/test/user-preferences-fixtures";
 import { useWindowsStore } from "@/store/windows.store";
 import userEvent from "@testing-library/user-event";
 import { ChatQuickActionStrip } from "../components/chat-quick-action-strip";
@@ -44,12 +46,12 @@ beforeEach(() => {
     defaultOptions: { queries: { retry: false }, mutations: { retry: false } },
   });
   queryClient.setQueryData(getGetCurrentUserAccessibleGuildsQueryKey(), [
-    { id: "a", name: "Organization A", icon: null, vanityUrl: null },
+    createTestGuild("a", "Organization A"),
   ]);
-  queryClient.setQueryData(getGetUserPreferencesQueryKey(), {
-    guildsOrder: [],
-    hiddenGuildIds: [],
-  });
+  queryClient.setQueryData(
+    getGetUserPreferencesQueryKey(),
+    createUserPreferences(),
+  );
   useHotkeysStore.getState().resetAll();
   request.mockReset();
   restoreApi = configureApiClients({

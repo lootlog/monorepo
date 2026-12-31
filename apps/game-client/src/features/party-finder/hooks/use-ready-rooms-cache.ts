@@ -6,21 +6,20 @@ import {
 import { getReadyRoom } from "@lootlog/client/main";
 import { useQueryClient, type QueryClient } from "@tanstack/react-query";
 import { queryClient as gameQueryClient } from "@/lib/query-client";
-import { queryKeys } from "@/lib/query-keys";
 import {
   applyReadyRoomUpdate,
   EMPTY_READY_ROOM_CACHE,
   mergeReadyRoomProjection,
   removeReadyRoom,
-  type ReadyRoomCache,
   type ReadyRoomProjections,
+  getReadyRoomsQueryKey,
 } from "@/features/party-finder/ready-room-cache";
 
 const writeReadyRoomCache = (
   client: QueryClient,
   update: (cache: ReadyRoomProjections) => ReadyRoomProjections,
 ) => {
-  client.setQueryData<ReadyRoomCache>(queryKeys.readyRooms(), (cache) => {
+  client.setQueryData(getReadyRoomsQueryKey(), (cache) => {
     const current = cache ?? EMPTY_READY_ROOM_CACHE;
 
     return { ...current, ...update(current) };

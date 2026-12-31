@@ -1,10 +1,10 @@
+import type { SettingsDocuments } from "@/lib/settings-persistence/settings-documents";
 import { QueryClientProvider } from "@tanstack/react-query";
 import { getCurrentSettingsDocumentsQueryKey } from "@/lib/settings-persistence/settings-patch-client";
 import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-import type { SettingsDocumentsResponseDto } from "@lootlog/client/main";
 import { createGuildPreferencesTest } from "@/test/guild-preferences-test";
 import { ChatFiltersSettings } from "./chat-filters-settings";
 
@@ -12,7 +12,7 @@ let harness: ReturnType<typeof createGuildPreferencesTest>;
 
 const patchRequest = vi.fn<typeof fetch>();
 
-const settingsDocuments: SettingsDocumentsResponseDto = {
+const settingsDocuments: SettingsDocuments = {
   domains: {
     chat: {
       effective: { hiddenNpcTypes: ["TITAN"] },

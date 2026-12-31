@@ -1,3 +1,4 @@
+import { MEMBER_GUILD } from "@/test/member-session-fixtures";
 import { QueryClient } from "@tanstack/react-query";
 import { afterEach, expect, it } from "vitest";
 import {
@@ -15,19 +16,8 @@ import {
   startGameClientBootstrap,
 } from "./game-client-bootstrap";
 
-const guild = {
-  id: "guild-1",
-  name: "Test guild",
-  icon: null,
-  vanityUrl: null,
-  ownerId: "discord-1",
-  publicStatsCardEnabled: false,
-  hasLootlogAccess: true,
-  isAccessDataStale: false,
-};
-
 const bootstrap: GameClientBootstrapResponseDto = {
-  accessibleGuilds: [guild],
+  accessibleGuilds: [MEMBER_GUILD],
   guildPermissions: null,
   userPreferences: null,
   lootlogConfig: null,
@@ -72,11 +62,11 @@ it("leaves an unavailable part, and every later refetch, to the query's own endp
     setTestRuntimeGame({ hero: { accountId: "202", characterId: "7" } });
     useGlobalStore.setState({ gameState: { gameInitialized: true } });
 
-    expect(await startup).toEqual([[guild], undefined]);
+    expect(await startup).toEqual([[MEMBER_GUILD], undefined]);
     expect(requests).toEqual([
       { gameAccountId: "202", characterId: "7", auraCatalog: "2" },
     ]);
-    expect(client.getQueryData(guildsKey)).toEqual([guild]);
+    expect(client.getQueryData(guildsKey)).toEqual([MEMBER_GUILD]);
     expect(client.getQueryData(preferencesKey)).toBeUndefined();
     expect(
       await readGameClientBootstrap("accessibleGuilds", guildsKey),
@@ -95,7 +85,7 @@ it("answers a guild's permissions query only for guilds the bootstrap read", asy
       fetch: async () =>
         Response.json({
           ...bootstrap,
-          accessibleGuilds: [guild, { ...guild, id: "guild-2" }],
+          accessibleGuilds: [MEMBER_GUILD, { ...MEMBER_GUILD, id: "guild-2" }],
           guildPermissions: { "guild-1": ["LOOTLOG_ACCESS"] },
         }),
     },
