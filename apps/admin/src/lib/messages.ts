@@ -5,7 +5,10 @@ import type {
   OrganizationOperatorAction,
 } from "@lootlog/schema/admin-organizations";
 import type { DiscordGuildSyncStatus } from "@lootlog/schema/discord";
-import type { PersonalCharacterAuraId } from "@lootlog/schema/character-aura";
+import {
+  SHARED_PERSONAL_AURA_IDS,
+  type PersonalCharacterAuraId,
+} from "@lootlog/schema/character-aura";
 import type { PlatformFeature } from "@lootlog/schema/platform-features";
 import type { PlatformRole } from "@lootlog/schema/platform-roles";
 import type { Plan } from "@lootlog/schema/plans";
@@ -89,7 +92,13 @@ export const personalAuraText: Record<PersonalCharacterAuraId, string> = {
   kyubi: "Kyubi",
   bladecourt: "Sąd ostrzy",
   leviathan: "Lewiatan",
+  cranes: "Papierowe żurawie",
+  stormwolf: "Wilk burzy",
 };
+
+const sharedAuraNames = new Intl.ListFormat("pl").format(
+  SHARED_PERSONAL_AURA_IDS.map((id) => personalAuraText[id]),
+);
 
 export const auditActionText: Record<AdminAuditAction, string> = {
   "roles.set": "Zmiana ról",
@@ -338,7 +347,7 @@ export const text = {
 
   aurasHeading: "Aury",
   aurasDescription:
-    "Nadania dotyczą tego użytkownika. Aurę założy na postaciach z kont Margonem, na których potwierdził grę w Lootlogu.",
+    "Nadania dotyczą tego użytkownika. Na wspólnej postaci widać ostatnio wybraną aurę.",
   aurasUnavailable:
     "Nie udało się wczytać aur. Odśwież stronę za chwilę; pozostałe dane użytkownika są aktualne.",
   aurasAdmin:
@@ -350,15 +359,14 @@ export const text = {
   aurasGranted: "Nadane",
   aurasNotGranted: "Brak",
   aurasPersonalHeading: "Aury osobiste",
-  aurasPersonalDescription:
-    "Lista pokazuje tylko indywidualne nadania. Dostęp do aur ogólnych lub nadanie dowolnej aury osobistej odblokowuje też Kyubi, Sąd ostrzy i Lewiatana.",
+  aurasPersonalDescription: `Lista pokazuje tylko indywidualne nadania. Przy dostępie do aur ogólnych lub dowolnym nadaniu dostępne są też ${sharedAuraNames}.`,
   aurasGrantPersonal: "Nadaj",
   aurasGrantPersonalLabel: (aura: string) => `Nadaj aurę osobistą: ${aura}`,
   aurasRevoke: "Cofnij nadania aur osobistych",
   aurasRevokeConfirmTitle: (name: string) =>
     `Cofnąć nadania aur osobistych użytkownikowi ${name}?`,
   aurasRevokeConfirmDescription:
-    "Cofniesz wszystkie indywidualne nadania. Użytkownik z dostępem do aur ogólnych zachowa też Kyubi, Sąd ostrzy i Lewiatana. Administrator zachowa wszystkie aury.",
+    "Cofniesz wszystkie indywidualne nadania. Jeśli użytkownik ma dostęp do aur ogólnych, zachowa też wspólne aury osobiste. Administrator zachowa wszystkie aury.",
 
   planHeading: "Plan",
   planUserDescription:

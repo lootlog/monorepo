@@ -488,7 +488,8 @@ paths:
             type: string
             enum:
               - "2"
-            description: Include second-generation personal auras in the response. Omit for clients that only recognize the original catalog.
+              - "3"
+            description: Return auras through the requested catalog version. Version 2 adds Kyubi, Blade Court and Leviathan. Version 3 adds Paper Cranes and Storm Wolf. Omit for the original catalog.
           required: false
       security:
         - bearer: []
@@ -16136,7 +16137,8 @@ paths:
             type: string
             enum:
               - "2"
-            description: Include second-generation personal auras in the response. Omit for clients that only recognize the original catalog.
+              - "3"
+            description: Return auras through the requested catalog version. Version 2 adds Kyubi, Blade Court and Leviathan. Version 3 adds Paper Cranes and Storm Wolf. Omit for the original catalog.
           required: false
       security:
         - bearer: []
@@ -16187,7 +16189,8 @@ paths:
             type: string
             enum:
               - "2"
-            description: Include second-generation personal auras in the response. Omit for clients that only recognize the original catalog.
+              - "3"
+            description: Return auras through the requested catalog version. Version 2 adds Kyubi, Blade Court and Leviathan. Version 3 adds Paper Cranes and Storm Wolf. Omit for the original catalog.
           required: false
       security:
         - bearer: []
@@ -16237,7 +16240,8 @@ paths:
             type: string
             enum:
               - "2"
-            description: Include second-generation personal auras in the response. Omit for clients that only recognize the original catalog.
+              - "3"
+            description: Return auras through the requested catalog version. Version 2 adds Kyubi, Blade Court and Leviathan. Version 3 adds Paper Cranes and Storm Wolf. Omit for the original catalog.
           required: false
       security:
         - bearer: []
@@ -16276,7 +16280,7 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HttpErrorResponse"
-      description: Choose an available aura for a Margonem character or pass null to remove your own choice. General aura access or any personal grant unlocks Kyubi, Blade Court and Leviathan. An unavailable choice returns 403.
+      description: Choose an available aura for a Margonem character or pass null to remove your own choice. General aura access or any personal grant unlocks all shared auras. An unavailable choice returns 403.
       summary: Update own character aura
       requestBody:
         content:
@@ -18090,6 +18094,8 @@ components:
               - kyubi
               - bladecourt
               - leviathan
+              - cranes
+              - stormwolf
         canGrant:
           type: boolean
       required:
@@ -18170,6 +18176,8 @@ components:
             - kyubi
             - bladecourt
             - leviathan
+            - cranes
+            - stormwolf
       required:
         - gameVersion
         - gameAccountId
@@ -18249,6 +18257,8 @@ components:
                 - kyubi
                 - bladecourt
                 - leviathan
+                - cranes
+                - stormwolf
             - type: "null"
       required:
         - gameAccountId

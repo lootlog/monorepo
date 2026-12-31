@@ -28,7 +28,7 @@ record each interpretation so it is not "fixed" back to a wrong reading.
 - **`useLootSearchCommand`** (`apps/web/src/features/guild/loots-list/components/loots-filters/use-loot-search-command.ts`): NPC and item catalog searches send no world, because every world of an edition shares NPCs and items; only character searches use the selected world. `use-loot-filters-sidebar.ts` follows the same rule.
 - **`buildLootRoster`** (`apps/web/src/features/guild/loots-list/components/loots-list/build-loot-roster.ts`): Map players pair with loot recipients by character id only, because names are not unique across worlds and legacy records without ids must not merge by name.
 - **`npcSpawnPositionTable`** (`apps/api/src/database/drizzle/npc-spawn.schema.ts`): Spawn tiles carry no world, Organization, or reporter, because maps are identical on every world and the data feeds the public wiki; `reports` counts submissions, not kills.
-- **`userMargonemAccountTable`** (`apps/api/src/database/drizzle/user.schema.ts`): An account belongs to every User the gateway verified with Margonem's signed proof, and a shared account is attributed to the User with the latest `verifiedAt` for per-account data such as auras.
+- **`userMargonemAccountTable`** (`apps/api/src/database/drizzle/user.schema.ts`): An account belongs to every User the gateway verified with Margonem's signed proof, and a shared account is attributed to the User with the latest `verifiedAt` for per-account data such as Wrapped titles.
 - **`ITEM_HID_IN_TEXT_PATTERN`** (`apps/web/src/lib/utils/hid-detection.ts`): An item reference needs the full 64-digit hex id, because Margonem always writes item ids that way.
 
 ### NPC identity and derived ids

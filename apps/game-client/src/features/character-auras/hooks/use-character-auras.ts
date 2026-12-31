@@ -14,6 +14,7 @@ import type {
 import { useSocket } from "@/contexts/socket-context";
 import { readGameClientBootstrap } from "@/lib/game-client-bootstrap";
 import { AURA_CATALOG, queryKeys } from "@/lib/query-keys";
+import { subscribeAuraMenu } from "@/lib/margonem-runtime/adapters/aura-menu-runtime-adapter";
 import { auraRuntimeAdapter } from "@/lib/margonem-runtime/adapters/aura-runtime-adapter";
 import { legacyAuraRuntimeAdapter } from "@/lib/margonem-runtime/adapters/legacy-aura-runtime-adapter";
 import { subscribeCharacterTipUpdates } from "@/lib/margonem-runtime/adapters/tooltip-runtime-adapter";
@@ -120,6 +121,7 @@ export const useCharacterAuras = () => {
   });
 
   const tipAuras = useRef(targets.byKey);
+  const legacyTooltip = useRef<CharacterAuraTooltip | null>(null);
   const drawn = useRef<ReadonlyMap<string, CharacterAuraId>>(new Map());
   const heroMark = useRef<string | null>(null);
 
@@ -132,7 +134,18 @@ export const useCharacterAuras = () => {
 
   // oxlint-disable-next-line lootlog/no-unreasoned-state-sync -- Margonem tooltip subscription that adds aura details
   useEffect(() => {
-    if (!canvas || !hasAuras) return;
+    if (!available || !hasAuras) return;
+
+    if (!canvas) {
+      const tooltip = new CharacterAuraTooltip("legacy");
+      legacyTooltip.current = tooltip;
+
+      return () => {
+        tooltip.dispose();
+        legacyTooltip.current = null;
+      };
+    }
+
     const layer = auraRuntimeAdapter.getTipLayer();
     const tooltip = layer ? new CharacterAuraTooltip(layer) : null;
 
@@ -147,7 +160,7 @@ export const useCharacterAuras = () => {
       unsubscribe?.();
       tooltip?.dispose();
     };
-  }, [canvas, hasAuras]);
+  }, [available, canvas, hasAuras]);
 
   // oxlint-disable-next-line lootlog/no-unreasoned-state-sync -- pushes the aura targets into the aura renderer
   useEffect(() => {
@@ -155,7 +168,11 @@ export const useCharacterAuras = () => {
     tipAuras.current = targets.byKey;
     renderer.setTargets(mapAuras === "off" ? new Map() : targets.byCharacter);
 
-    if (!canvas) return;
+    if (!canvas) {
+      legacyTooltip.current?.setLegacyTargets(targets);
+
+      return;
+    }
 
     const changed = new Set<string>();
 
@@ -181,6 +198,15 @@ export const useCharacterAuras = () => {
 
     auraRuntimeAdapter.refreshTips(changed, heroChanged);
   }, [renderer, canvas, targets, mapAuras, heroKey, heroAura]);
+
+  const ownWolf = mapAuras !== "off" && heroAura === "stormwolf";
+
+  // oxlint-disable-next-line lootlog/no-unreasoned-state-sync -- synchronizes the hero's wolf with the native menu
+  useEffect(() => {
+    if (!renderer || !ownWolf) return;
+
+    return subscribeAuraMenu(canvas, (event) => renderer.reactToMenu(event));
+  }, [canvas, ownWolf, renderer]);
 
   // oxlint-disable-next-line lootlog/no-unreasoned-state-sync -- clears the aura renderer targets on unmount
   useEffect(() => {

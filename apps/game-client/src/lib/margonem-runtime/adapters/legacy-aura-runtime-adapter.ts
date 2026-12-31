@@ -4,6 +4,7 @@ import {
 } from "./aura-runtime-adapter";
 import {
   getLegacyOtherElement,
+  getLegacyOtherIdAt,
   getLegacyRuntimeOther,
 } from "./tooltip-runtime-adapter";
 
@@ -26,6 +27,10 @@ export type LegacyAuraLayerBox = {
 type LegacyAuraRuntimeWindow = Window & {
   Engine?: unknown;
   map?: { id?: number };
+  Tip?: {
+    tip?: { 0?: HTMLElement };
+    target?: { 0?: HTMLElement } | null;
+  };
 };
 
 const getRuntimeWindow = (): LegacyAuraRuntimeWindow => window;
@@ -141,6 +146,31 @@ export const legacyAuraRuntimeAdapter = {
 
   getMapId(): number | undefined {
     return getRuntimeWindow().map?.id;
+  },
+
+  getTip() {
+    const active = getRuntimeWindow().Tip;
+    const tip = active?.tip?.[0];
+    const target = active?.target?.[0];
+
+    if (!tip?.isConnected || !target?.isConnected) return null;
+
+    if (target === document.getElementById("hero"))
+      return { tip, target, owner: null };
+
+    const characterId = getLegacyOtherIdAt(target);
+
+    if (!characterId || target !== getLegacyOtherElement(characterId))
+      return null;
+    const account = getLegacyRuntimeOther(characterId)?.account;
+
+    if (account === undefined) return null;
+
+    return { tip, target, owner: { accountId: String(account), characterId } };
+  },
+
+  isCurrentTipTarget(target: HTMLElement): boolean {
+    return target.isConnected && getRuntimeWindow().Tip?.target?.[0] === target;
   },
 
   getHero(): LegacyAuraCharacter | null {

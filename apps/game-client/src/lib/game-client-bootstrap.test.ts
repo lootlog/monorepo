@@ -74,7 +74,7 @@ it("leaves an unavailable part, and every later refetch, to the query's own endp
 
     expect(await startup).toEqual([[guild], undefined]);
     expect(requests).toEqual([
-      { gameAccountId: "202", characterId: "7", auraCatalog: "2" },
+      { gameAccountId: "202", characterId: "7", auraCatalog: "3" },
     ]);
     expect(client.getQueryData(guildsKey)).toEqual([guild]);
     expect(client.getQueryData(preferencesKey)).toBeUndefined();

@@ -68,7 +68,7 @@ describe("SettingsTabs", () => {
     expect(screen.getByText("Głośność główna")).toBeInTheDocument();
   });
 
-  it("offers the shared trio to a personal holder and saves a choice without unlocking general auras", async () => {
+  it("loads and saves a new shared aura without unlocking general or private auras", async () => {
     const user = userEvent.setup();
     setTestRuntimeGame({ hero: { accountId: "7", characterId: "42" } });
 
@@ -76,15 +76,24 @@ describe("SettingsTabs", () => {
       auras: [],
       canChange: false,
       canGrant: false,
-      personalAuraIds: ["kyubi", "bladecourt", "leviathan"],
+      personalAuraIds: [
+        "kyubi",
+        "bladecourt",
+        "leviathan",
+        "cranes",
+        "stormwolf",
+      ],
     };
 
     const key = queryKeys.ownAura();
-    harness.queryClient.setQueryData(key, own);
+    harness.queryClient.setQueryData(key, {
+      ...own,
+      personalAuraIds: ["kyubi"],
+    });
     harness.request.mockImplementation(async (input, init) => {
       const request = new Request(input, init);
 
-      if (new URL(request.url).searchParams.get("auraCatalog") !== "2")
+      if (new URL(request.url).searchParams.get("auraCatalog") !== "3")
         return Response.json({ ...own, personalAuraIds: [] });
 
       return Response.json(
@@ -97,11 +106,15 @@ describe("SettingsTabs", () => {
     await user.click(screen.getByRole("tab", { name: "Wygląd" }));
     await user.click(screen.getByRole("tab", { name: "Aura postaci" }));
 
+    const cranes = await screen.findByRole("radio", {
+      name: "Papierowe żurawie",
+    });
+
     expect(screen.getByRole("radio", { name: "Brak" })).toBeChecked();
-    expect(screen.getAllByRole("radio")).toHaveLength(4);
-    expect(screen.getByRole("radio", { name: "Sąd ostrzy" })).toBeEnabled();
-    expect(screen.getByRole("radio", { name: "Lewiatan" })).toBeEnabled();
-    await user.click(screen.getByRole("radio", { name: "Kyubi" }));
+    expect(screen.queryByRole("radio", { name: "Boski blask" })).toBeNull();
+    expect(screen.queryByRole("radio", { name: "Podniebie" })).toBeNull();
+    expect(screen.getByRole("radio", { name: "Kyubi" })).toBeEnabled();
+    await user.click(cranes);
     await waitFor(() =>
       expect(
         harness.queryClient.getQueryData<OwnCharacterAuraResponseDto>(key)
@@ -111,7 +124,7 @@ describe("SettingsTabs", () => {
           gameVersion: "pl",
           gameAccountId: "7",
           characterId: "42",
-          auraId: "kyubi",
+          auraId: "cranes",
         },
       ]),
     );

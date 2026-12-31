@@ -221,6 +221,47 @@ describe("API RPC boundary", () => {
     expect(await limits()).toEqual(omit(USER_PLANS.free, ["characterAuras"]));
   });
 
+  it("keeps a newer aura equipped when an older client updates another character", async () => {
+    const target = { userId: caller.userId };
+    const own = "/users/@me/character-aura";
+    const account = { gameVersion: "pl", gameAccountId: "101" };
+    const wolf = { ...account, characterId: "1", auraId: "stormwolf" };
+    const kyubi = { ...account, characterId: "2", auraId: "kyubi" };
+
+    const equip = async (version: string, choice: typeof wolf) =>
+      (
+        await request(`${own}?auraCatalog=${version}`, {
+          method: "PUT",
+          body: JSON.stringify(choice),
+        })
+      ).json();
+
+    const list = async (version: string) =>
+      (await request(`/character-auras?auraCatalog=${version}`)).json();
+
+    await callOperatorRpc(ADMIN_RPC_TOKEN, (client) =>
+      client.grantPersonalCharacterAura({
+        ...target,
+        operatorUserId: platformAdminId,
+        auraId: "cranes",
+      }),
+    );
+
+    try {
+      expect(await equip("3", wolf)).toMatchObject({ auras: [wolf] });
+      expect(await equip("2", kyubi)).toMatchObject({
+        auras: [kyubi],
+        personalAuraIds: ["kyubi", "bladecourt", "leviathan"],
+      });
+      expect(await list("2")).toEqual({ auras: [kyubi] });
+      expect(await list("3")).toEqual({ auras: [wolf, kyubi] });
+    } finally {
+      await callOperatorRpc(ADMIN_RPC_TOKEN, (client) =>
+        client.revokePersonalCharacterAuras(target),
+      );
+    }
+  });
+
   it("does not record a phantom revocation for an account without a Premium grant", async () => {
     const target = { userId: "user-without-preferences" };
 

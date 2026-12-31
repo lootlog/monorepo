@@ -36,7 +36,13 @@ const NO_OVERRIDES: UserOverrides = {
 
 const WRITTEN_AT = new Date("2026-11-23T12:00:00.000Z");
 
-const SHARED_AURAS = ["kyubi", "bladecourt", "leviathan"] as const;
+const SHARED_AURAS = [
+  "kyubi",
+  "bladecourt",
+  "leviathan",
+  "cranes",
+  "stormwolf",
+] as const;
 
 const entitle = (
   boundary: Boundary,
@@ -378,7 +384,7 @@ describe("character auras", () => {
     );
   });
 
-  it("unlocks the shared trio alongside a direct grant without unlocking other choices", async () => {
+  it("unlocks shared auras alongside a direct grant without unlocking other choices", async () => {
     const { announced, run } = await setup(["admin"]);
 
     await run((data) =>
@@ -436,7 +442,7 @@ describe("character auras", () => {
     ]);
   });
 
-  it("shares the trio once while keeping the operator's grants explicit", async () => {
+  it("lists shared auras once while keeping the operator's grants explicit", async () => {
     const { run, announced } = await setup(["admin"]);
     await run((data) => data.grantPersonalAura("admin", "holder", "kyubi"));
 
@@ -636,14 +642,14 @@ describe("character auras", () => {
       data.updateOwnAura("player", character("101"), "frost"),
     );
     await run((data) =>
-      data.updateOwnAura("player", character("101", 2), "leviathan"),
+      data.updateOwnAura("player", character("101", 2), "stormwolf"),
     );
 
     const own = () => run((data) => data.getOwnAura("player"));
 
     expect((await own()).personalAuraIds).toEqual(SHARED_AURAS);
     expect(await run((data) => data.getAuras)).toEqual({
-      auras: [shown("101", "frost"), shown("101", "leviathan", 2)],
+      auras: [shown("101", "frost"), shown("101", "stormwolf", 2)],
     });
 
     await boundary.run(

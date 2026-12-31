@@ -40,7 +40,7 @@ export class CharacterAurasGroup extends apiGroup("character-auras")
       .annotate(OpenApi.Summary, "Update own character aura")
       .annotate(
         OpenApi.Description,
-        "Choose an available aura for a Margonem character or pass null to remove your own choice. General aura access or any personal grant unlocks Kyubi, Blade Court and Leviathan. An unavailable choice returns 403.",
+        "Choose an available aura for a Margonem character or pass null to remove your own choice. General aura access or any personal grant unlocks all shared auras. An unavailable choice returns 403.",
       ),
   )
   .middleware(BearerSecurityMiddleware) {}

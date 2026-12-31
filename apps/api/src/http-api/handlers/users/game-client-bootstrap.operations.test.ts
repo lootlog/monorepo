@@ -73,6 +73,10 @@ const original = {
 
 const kyubi = { ...original, characterId: "8", auraId: "kyubi" } as const;
 
+const cranes = { ...original, characterId: "9", auraId: "cranes" } as const;
+
+const equipped = [original, kyubi, cranes];
+
 const announcement = {
   text: "Zbiórka na Tytana o 20:00",
   enabled: true,
@@ -184,12 +188,12 @@ const run = ({
         Layer.succeed(
           CharacterAurasData,
           CharacterAurasData.of({
-            getAuras: Effect.succeed({ auras: [original, kyubi] }),
+            getAuras: Effect.succeed({ auras: equipped }),
             getOwnAura: () =>
               Effect.succeed({
-                auras: [original, kyubi],
+                auras: equipped,
                 canChange: false,
-                personalAuraIds: ["skyborne", "kyubi"],
+                personalAuraIds: ["skyborne", "kyubi", "cranes"],
                 canGrant: false,
               }),
             updateOwnAura: notReadAtStartup,
@@ -205,19 +209,25 @@ const run = ({
   );
 
 describe("getGameClientBootstrap", () => {
-  it("limits both equipped auras and personal grants to the client's catalog", async () => {
+  it("limits equipped auras and personal choices to the client's catalog", async () => {
     const legacy = await run();
-    const current = await run({ auraQuery: { auraCatalog: "2" } });
+    const previous = await run({ auraQuery: { auraCatalog: "2" } });
+    const current = await run({ auraQuery: { auraCatalog: "3" } });
 
     expect(legacy.characterAuras?.auras).toEqual([original]);
     expect(legacy.characterAura).toMatchObject({
       auras: [original],
       personalAuraIds: ["skyborne"],
     });
-    expect(current.characterAuras?.auras).toEqual([original, kyubi]);
-    expect(current.characterAura).toMatchObject({
+    expect(previous.characterAuras?.auras).toEqual([original, kyubi]);
+    expect(previous.characterAura).toMatchObject({
       auras: [original, kyubi],
       personalAuraIds: ["skyborne", "kyubi"],
+    });
+    expect(current.characterAuras?.auras).toEqual([original, kyubi, cranes]);
+    expect(current.characterAura).toMatchObject({
+      auras: [original, kyubi, cranes],
+      personalAuraIds: ["skyborne", "kyubi", "cranes"],
     });
   });
 

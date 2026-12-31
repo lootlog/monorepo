@@ -146,7 +146,7 @@ it("draws the hero's personal Leviathan without general aura access or a map lay
   expect(game.drawnOrders()).toEqual([0]);
 });
 
-it.each(["kyubi", "bladecourt", "leviathan"] as const)(
+it.each(["kyubi", "bladecourt", "leviathan", "stormwolf"] as const)(
   "keeps %s behind a character who turns in place without taking a step",
   (auraId) => {
     let now = 0;
@@ -182,6 +182,25 @@ it.each(["kyubi", "bladecourt", "leviathan"] as const)(
     expect(opacity(left)).toBeGreaterThan(2 * opacity(right));
   },
 );
+
+it("keeps the wolf near a player running with the scrolling map", () => {
+  let now = 0;
+  vi.spyOn(performance, "now").mockImplementation(() => now);
+  const game = setGame();
+  const { context } = game.canvas.create(240, 240);
+  canvasAuraRenderer.setTargets(new Map([["42", "stormwolf"]]));
+  game.face(2);
+
+  for (let frame = 0; frame <= 100; frame++) {
+    now += 20;
+    game.getOffset.mockReturnValue([Math.round(frame * 3.2), 0]);
+    context.clearRect(0, 0, 240, 240);
+    game.playFrame(context);
+  }
+
+  const wolf = context.getImageData(52, 94, 40, 70);
+  expect(wolf.data.some((value, i) => i % 4 === 3 && value > 192)).toBe(true);
+});
 
 it("stops drawing an aura whose drawing keeps failing although its update succeeds", () => {
   vi.spyOn(console, "warn").mockImplementation(() => {});

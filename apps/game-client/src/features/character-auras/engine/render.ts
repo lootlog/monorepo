@@ -1,3 +1,4 @@
+import type { AuraMenuEvent } from "@/lib/margonem-runtime/adapters/aura-menu-runtime-adapter";
 import { clamp } from "es-toolkit";
 import { hexToRgb } from "@lootlog/domain/color";
 import {
@@ -16,7 +17,7 @@ import {
   type EmitterSpec,
   type SpawnFrame,
 } from "./particles";
-import { Spring, TrailingSprings } from "./physics";
+import { Pursuit, Spring, TrailingSprings } from "./physics";
 import {
   bindLightPixels,
   jagged,
@@ -200,6 +201,7 @@ export class Aura {
   private shifted = Infinity;
   private spring: Spring | null = null;
   private kitSprings?: TrailingSprings;
+  private pursuit?: Pursuit;
   private lastCenter: { x: number; y: number } | null = null;
   private motion = { vx: 0, vy: 0 };
   private lastPrint: { x: number; y: number; side: number } | null = null;
@@ -270,13 +272,7 @@ export class Aura {
         feetY: place.feetY - 2,
         top: place.y + bounds.y,
         half: bounds.w / 2,
-        burst:
-          this.burst < 0 || !this.preset.burst
-            ? -1
-            : Math.min(
-                1,
-                this.burst + this.carry / this.burstLength(this.preset.burst),
-              ),
+        burst: this.burstPhase(),
         light,
         mid,
         dark,
@@ -328,6 +324,7 @@ export class Aura {
     this.bolts = [];
     this.dragon = null;
     this.kitSprings = undefined;
+    this.pursuit = undefined;
     this.burst = -1;
     this.trail = [];
     this.frozenAt = null;
@@ -339,6 +336,25 @@ export class Aura {
     this.inner.key = "";
   }
 
+  private burstPhase() {
+    const kind = this.preset.burst;
+
+    return this.burst < 0 || !kind
+      ? -1
+      : Math.min(1, this.burst + this.carry / this.burstLength(kind));
+  }
+
+  private companionMotion() {
+    if (!this.preset.kit) return;
+    const companion = KITS[this.preset.kit].companion;
+
+    if (companion) return (this.pursuit ??= new Pursuit(companion));
+  }
+
+  reactToMenu(event: AuraMenuEvent): void {
+    this.companionMotion()?.menu(event);
+  }
+
   update(dt: number, place: AuraPlacement | null, intensity: number): void {
     const before = this.age;
     this.age += Math.max(0, dt);
@@ -347,6 +363,15 @@ export class Aura {
     if (this.preset.herald && pulseStarted(before, this.age))
       this.nextBurst = Math.min(this.nextBurst, ARRIVAL_BURST);
     this.carry += Math.max(0, dt);
+
+    if (place?.ground && this.preset.kit) {
+      const pursuit = this.companionMotion();
+
+      if (pursuit?.advance(place, dt, this.burstPhase())) this.revision++;
+
+      if (pursuit?.busy) this.burst = -1;
+    }
+
     let steps = 0;
 
     while (this.carry >= TICK) {
@@ -429,11 +454,17 @@ export class Aura {
     else if (teleported) this.spring.snap(head.x, head.y);
     else this.spring.step(head.x, head.y, TICK);
 
-    const stiffness = this.preset.kit && KITS[this.preset.kit].springStiffness;
+    const kit = this.preset.kit && KITS[this.preset.kit];
 
-    if (stiffness && place.ground) {
-      this.kitSprings ??= new TrailingSprings(stiffness);
-      this.kitSprings.step(frame.feet, TICK, teleported, place.facing);
+    if (kit?.springStiffness && place.ground) {
+      this.kitSprings ??= new TrailingSprings(kit.springStiffness);
+      this.kitSprings.step(
+        frame.feet,
+        TICK,
+        teleported,
+        place.facing,
+        this.pursuit,
+      );
     }
 
     frame.motion = this.motion;
@@ -607,11 +638,11 @@ export class Aura {
       if (summon) drawSummonBack(ctx, place, summon);
 
       if (place.ground) this.drawDoubles(ctx, place, false, intensity);
-      blitSnapshot(ctx, this.back, place, "dim");
+      blitSnapshot(ctx, this.back, place, "dim", this.pursuit);
 
       if (!(p.bare && place.ground))
         this.drawOutline(ctx, place, glow, this.compositeKey(intensity));
-      blitSnapshot(ctx, this.back, place, "lit");
+      blitSnapshot(ctx, this.back, place, "lit", this.pursuit);
     } finally {
       ctx.restore();
     }
@@ -655,8 +686,8 @@ export class Aura {
     try {
       if (place.ground)
         this.drawInner(ctx, place, glow, this.compositeKey(intensity));
-      blitSnapshot(ctx, this.front, place, "dim");
-      blitSnapshot(ctx, this.front, place, "lit");
+      blitSnapshot(ctx, this.front, place, "dim", this.pursuit);
+      blitSnapshot(ctx, this.front, place, "lit", this.pursuit);
 
       if (place.ground) this.drawDoubles(ctx, place, true, intensity);
       const summon = this.summon(place, intensity);
@@ -704,6 +735,16 @@ export class Aura {
     this.prepare(snap.worldLit, snap.worldDim, box);
     snap.worldLit.soft = false;
     snap.worldDim.soft = false;
+
+    if (this.pursuit && this.preset.kit)
+      KITS[this.preset.kit].scenery?.(
+        this.brush(intensity),
+        place,
+        front,
+        this.burst,
+        this.burstFacing,
+        this.pursuit,
+      );
     this.drawParticles(place, front);
     this.drawDragonWorld(place, front, intensity);
     this.finish(snap.worldLit, snap.worldDim, box);
@@ -770,6 +811,7 @@ export class Aura {
         burst,
         this.kitSprings?.offsets,
         this.burstFacing,
+        this.pursuit,
       );
 
     if (fx.includes("clockwork") && !front) {
@@ -1196,6 +1238,12 @@ export class Aura {
     if (!kind) return;
     const k = clamp(intensity, 0.5, 1.5);
 
+    if (this.pursuit?.busy) {
+      this.nextBurst = Math.max(0.5, this.nextBurst - TICK);
+
+      return;
+    }
+
     if (this.burst >= 0) {
       this.advanceBurst(kind, place, frame, k);
 
@@ -1207,6 +1255,7 @@ export class Aura {
     if (this.nextBurst > 0) return;
     this.nextBurst = 4.5 + this.rng() * 3;
     this.burst = 0;
+
     this.burstFacing = place.facing;
     this.startBurst(kind, place, frame, k);
   }
