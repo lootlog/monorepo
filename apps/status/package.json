@@ -17,11 +17,11 @@
     "@lootlog/domain": "workspace:*",
     "@lootlog/ui": "workspace:*",
     "@tanstack/react-query": "catalog:",
-    "i18next": "^27.2.11",
-    "lucide-react": "^1.89.0",
+    "i18next": "^27.2.17",
+    "lucide-react": "^1.96.0",
     "react": "catalog:",
     "react-dom": "catalog:",
-    "react-i18next": "^18.0.3"
+    "react-i18next": "^18.0.5"
   },
   "devDependencies": {
     "@lootlog/typescript-config": "workspace:*",
@@ -34,6 +34,6 @@
     "typescript": "catalog:",
     "vite": "catalog:",
     "vitest": "catalog:",
-    "wrangler": "^4.171.1"
+    "wrangler": "^4.177.0"
   }
 }

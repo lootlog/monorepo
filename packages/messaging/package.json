@@ -15,14 +15,14 @@
   },
   "dependencies": {
     "@lootlog/protocol": "workspace:*",
-    "amqplib": "^2.4.3",
+    "amqplib": "^2.4.5",
     "effect": "catalog:"
   },
   "devDependencies": {
-    "@effect/tsgo": "0.76.0",
+    "@effect/tsgo": "0.80.0",
     "@lootlog/typescript-config": "workspace:*",
     "@types/node": "catalog:",
-    "testcontainers": "^12.2.2",
+    "testcontainers": "^12.2.4",
     "typescript": "catalog:"
   }
 }
