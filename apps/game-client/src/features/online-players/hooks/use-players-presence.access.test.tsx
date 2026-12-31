@@ -4,15 +4,14 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   createOnlinePlayersTest,
   createOnlinePresence,
+  createPresenceDelta,
+  createPresencePolicy,
   createPresenceSnapshot,
   type PresenceSnapshotData,
 } from "@/test/online-players-fixtures";
 import {
-  delta,
-  fullPolicy,
   mountPresence,
   permissionEvent,
-  policy,
 } from "./use-players-presence.fixtures";
 import { usePlayersPresence } from "./use-players-presence";
 
@@ -78,7 +77,7 @@ describe("usePlayersPresence access and connection", () => {
     harness.open();
     await harness.join(
       ["guild-1", "guild-2"],
-      policy(
+      createPresencePolicy(
         [
           Capability.LOOTLOG_ONLINE_PLAYERS_READ,
           Capability.LOOTLOG_PRESENCE_LOCATION_READ,
@@ -106,7 +105,7 @@ describe("usePlayersPresence access and connection", () => {
     const rows = result.current.onlinePlayers;
     await harness.receive(
       permissionEvent(
-        policy(
+        createPresencePolicy(
           [
             Capability.LOOTLOG_ONLINE_PLAYERS_READ,
             Capability.LOOTLOG_PRESENCE_LOCATION_READ,
@@ -122,7 +121,9 @@ describe("usePlayersPresence access and connection", () => {
     act(() => result.current.retry());
     await waitFor(() => expect(harness.fetchPresence).toHaveBeenCalledTimes(2));
     await harness.receive(
-      permissionEvent(policy([Capability.LOOTLOG_ONLINE_PLAYERS_READ])),
+      permissionEvent(
+        createPresencePolicy([Capability.LOOTLOG_ONLINE_PLAYERS_READ]),
+      ),
     );
     expect(result.current.onlinePlayers["discord-1"]?.[0]?.player?.name).toBe(
       "Hero",
@@ -144,13 +145,15 @@ describe("usePlayersPresence access and connection", () => {
     const { result } = await mountPresence(harness);
     await waitFor(() => expect(result.current.hasLoaded).toBe(true));
     await harness.receive(
-      permissionEvent(policy([Capability.LOOTLOG_ONLINE_PLAYERS_READ])),
+      permissionEvent(
+        createPresencePolicy([Capability.LOOTLOG_ONLINE_PLAYERS_READ]),
+      ),
     );
     const rows = result.current.onlinePlayers;
     vi.useFakeTimers();
     await harness.receive(
-      permissionEvent(fullPolicy()),
-      permissionEvent(fullPolicy()),
+      permissionEvent(createPresencePolicy()),
+      permissionEvent(createPresencePolicy()),
     );
     await act(() => vi.advanceTimersByTimeAsync(4999));
     expect(result.current.onlinePlayers).toBe(rows);
@@ -169,9 +172,11 @@ describe("usePlayersPresence access and connection", () => {
     harness.fetchPresence.mockResolvedValue(createPresenceSnapshot([]));
     const { result } = await mountPresence(harness);
     await waitFor(() => expect(result.current.hasLoaded).toBe(true));
-    await harness.receive(delta(createOnlinePresence()));
+    await harness.receive(createPresenceDelta(createOnlinePresence()));
     await harness.receive(
-      permissionEvent(policy([Capability.LOOTLOG_ONLINE_PLAYERS_READ])),
+      permissionEvent(
+        createPresencePolicy([Capability.LOOTLOG_ONLINE_PLAYERS_READ]),
+      ),
     );
     act(() => frame?.(16));
     expect(result.current.onlinePlayers["discord-1"]?.[0]?.player?.name).toBe(
@@ -183,7 +188,7 @@ describe("usePlayersPresence access and connection", () => {
     expect(
       result.current.onlinePlayers["discord-1"]?.[0]?.player?.location,
     ).toBeUndefined();
-    await harness.receive(delta(createOnlinePresence()));
+    await harness.receive(createPresenceDelta(createOnlinePresence()));
     act(() => frame?.(24));
     expect(result.current.onlinePlayers["discord-1"]?.[0]?.player?.name).toBe(
       "Hero",
@@ -191,17 +196,17 @@ describe("usePlayersPresence access and connection", () => {
     expect(
       result.current.onlinePlayers["discord-1"]?.[0]?.player?.location,
     ).toBeUndefined();
-    await harness.receive(delta(createOnlinePresence()));
+    await harness.receive(createPresenceDelta(createOnlinePresence()));
     act(() => frame?.(32));
     expect(
       result.current.onlinePlayers["discord-1"]?.[0]?.mapName,
     ).toBeUndefined();
     await harness.receive(
-      permissionEvent(policy([])),
-      delta(createOnlinePresence()),
+      permissionEvent(createPresencePolicy([])),
+      createPresenceDelta(createOnlinePresence()),
     );
     expect(result.current.onlinePlayers).toEqual({});
-    await harness.receive(permissionEvent(fullPolicy()));
+    await harness.receive(permissionEvent(createPresencePolicy()));
     act(() => frame?.(48));
     expect(result.current.onlinePlayers).toEqual({});
   });

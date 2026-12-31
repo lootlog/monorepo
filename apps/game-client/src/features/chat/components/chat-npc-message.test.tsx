@@ -104,19 +104,7 @@ describe("ChatNpcMessage", () => {
       settingsDocuments,
     );
 
-    const patchRequest = vi
-      .fn<typeof fetch>()
-      .mockImplementation(() =>
-        Promise.resolve(
-          Response.json(
-            harness.queryClient.getQueryData(
-              getCurrentSettingsDocumentsQueryKey(),
-            ),
-          ),
-        ),
-      );
-
-    harness.request.mockImplementation(patchRequest);
+    harness.request.mockImplementation(harness.respondWithSettings);
     renderUi(
       <ChatTranscriptPopups>
         <div>
@@ -140,7 +128,7 @@ describe("ChatNpcMessage", () => {
     );
 
     await waitFor(() =>
-      expect(patchRequest.mock.calls[0]?.[1]?.body).toBe(
+      expect(harness.request.mock.calls[0]?.[1]?.body).toBe(
         JSON.stringify({
           operations: [
             {

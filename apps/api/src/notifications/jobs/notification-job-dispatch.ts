@@ -1,3 +1,4 @@
+import { isPersonalDigest } from "#src/notifications/rules/notification-rule-policy";
 import { isObjectRecord } from "@lootlog/schema/records";
 import type { NotificationContentModule } from "#src/notifications/content/notification-content.service";
 import { TaggedError as TaggedErrorClass } from "effect/Schema";
@@ -205,6 +206,10 @@ export const makeNotificationJobDispatch = (
       !(yield* permissions.canReadLootSource(job.id, job.ownerId))
     ) {
       return yield* block("Loot source is no longer visible");
+    }
+
+    if (isPersonalDigest(job.rule.ownerType, job.rule.triggerType)) {
+      return yield* block("Periodic digests require an Organization");
     }
 
     const blockedReason = targetBlockedReason(job.target);

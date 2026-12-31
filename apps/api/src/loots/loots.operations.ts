@@ -84,59 +84,42 @@ type LootsFailure =
 
 type LootsEffect<A> = Effect.Effect<A, LootsFailure>;
 
+type LootScope = {
+  readonly guild: Guild;
+  readonly lootId: number;
+  readonly accessPolicy: AccessPolicy;
+  readonly roles: Role[];
+};
+
+type LootMutation = LootScope & { readonly discordId: string };
+
 export interface LootsOperations {
-  readonly getComments: (options: {
-    readonly guild: Guild;
-    readonly lootId: number;
-    readonly accessPolicy: AccessPolicy;
-    readonly roles: Role[];
-  }) => LootsEffect<LootComments>;
-  readonly archiveLoot: (options: {
-    readonly discordId: string;
-    readonly guild: Guild;
-    readonly lootId: number;
-    readonly accessPolicy: AccessPolicy;
-    readonly roles: Role[];
-  }) => LootsEffect<void>;
-  readonly createComment: (options: {
-    readonly discordId: string;
-    readonly guild: Guild;
-    readonly lootId: number;
-    readonly body: CreateLootCommentRequest;
-    readonly accessPolicy: AccessPolicy;
-    readonly roles: Role[];
-  }) => LootsEffect<LootComment>;
-  readonly getDraws: (options: {
-    readonly guild: Guild;
-    readonly lootId: number;
-    readonly accessPolicy: AccessPolicy;
-    readonly roles: Role[];
-  }) => LootsEffect<ReadonlyArray<LootDrawResponse>>;
-  readonly createDraw: (options: {
-    readonly discordId: string;
-    readonly guild: Guild;
-    readonly lootId: number;
-    readonly body: CreateLootDrawRequest;
-    readonly accessPolicy: AccessPolicy;
-    readonly roles: Role[];
-  }) => LootsEffect<LootDrawResponse>;
-  readonly voidDraw: (options: {
-    readonly discordId: string;
-    readonly guild: Guild;
-    readonly lootId: number;
-    readonly drawId: number;
-    readonly body: VoidLootDrawRequest;
-    readonly accessPolicy: AccessPolicy;
-    readonly roles: Role[];
-  }) => LootsEffect<LootDrawResponse>;
-  readonly setLike: (options: {
-    readonly discordId: string;
-    readonly guild: Guild;
-    readonly lootId: number;
-    readonly liked: boolean;
-    readonly accessPolicy: AccessPolicy;
-    readonly roles: Role[];
-  }) => LootsEffect<LootLikes>;
+  readonly getComments: (options: LootScope) => LootsEffect<LootComments>;
+  readonly archiveLoot: (options: LootMutation) => LootsEffect<void>;
+  readonly createComment: (
+    options: LootMutation & {
+      readonly body: CreateLootCommentRequest;
+    },
+  ) => LootsEffect<LootComment>;
+  readonly getDraws: (
+    options: LootScope,
+  ) => LootsEffect<ReadonlyArray<LootDrawResponse>>;
+  readonly createDraw: (
+    options: LootMutation & {
+      readonly body: CreateLootDrawRequest;
+    },
+  ) => LootsEffect<LootDrawResponse>;
+  readonly voidDraw: (
+    options: LootMutation & {
+      readonly drawId: number;
+      readonly body: VoidLootDrawRequest;
+    },
+  ) => LootsEffect<LootDrawResponse>;
+  readonly setLike: (
+    options: LootMutation & {
+      readonly liked: boolean;
+    },
+  ) => LootsEffect<LootLikes>;
   readonly fetchLootsByGuildId: (
     guild: Guild,
     accessPolicy: AccessPolicy,
@@ -262,30 +245,26 @@ export const makeLootsOperations = ({
       { concurrency: "unbounded", discard: true },
     );
 
-  const visibleLoot = (
-    guild: Guild,
-    accessPolicy: AccessPolicy,
-    roles: Role[],
-    lootId: number,
-  ) =>
-    query.fetchLootById(
+  const requireVisibleLoot = Effect.fnUntraced(function* (
+    { guild, accessPolicy, roles, lootId }: LootScope,
+    code?: ErrorKey,
+  ) {
+    const loot = yield* query.fetchLootById(
       guild,
       getEffectiveCapabilities(accessPolicy),
       roles,
       lootId,
     );
 
+    if (!loot) return yield* new ResourceNotFoundError({ code });
+
+    return loot;
+  });
+
   return {
     getComments: (options) =>
       Effect.gen(function* () {
-        const loot = yield* visibleLoot(
-          options.guild,
-          options.accessPolicy,
-          options.roles,
-          options.lootId,
-        );
-
-        if (!loot) return yield* new ResourceNotFoundError();
+        yield* requireVisibleLoot(options);
 
         return yield* persistence.listComments(
           options.guild.id,
@@ -295,18 +274,7 @@ export const makeLootsOperations = ({
 
     archiveLoot: (options) =>
       Effect.gen(function* () {
-        const loot = yield* visibleLoot(
-          options.guild,
-          options.accessPolicy,
-          options.roles,
-          options.lootId,
-        );
-
-        if (!loot) {
-          return yield* new ResourceNotFoundError({
-            code: ErrorKey.CANT_DELETE_LOOT,
-          });
-        }
+        yield* requireVisibleLoot(options, ErrorKey.CANT_DELETE_LOOT);
 
         const archived = yield* persistence.archive({
           discordId: options.discordId,
@@ -326,14 +294,7 @@ export const makeLootsOperations = ({
 
     createComment: (options) =>
       Effect.gen(function* () {
-        const loot = yield* visibleLoot(
-          options.guild,
-          options.accessPolicy,
-          options.roles,
-          options.lootId,
-        );
-
-        if (!loot) return yield* new ResourceNotFoundError();
+        yield* requireVisibleLoot(options);
 
         const comment = yield* persistence.createComment({
           discordId: options.discordId,
@@ -349,28 +310,14 @@ export const makeLootsOperations = ({
 
     getDraws: (options) =>
       Effect.gen(function* () {
-        const loot = yield* visibleLoot(
-          options.guild,
-          options.accessPolicy,
-          options.roles,
-          options.lootId,
-        );
-
-        if (!loot) return yield* new ResourceNotFoundError();
+        yield* requireVisibleLoot(options);
 
         return yield* persistence.listDraws(options.guild.id, options.lootId);
       }),
 
     createDraw: (options) =>
       Effect.gen(function* () {
-        const loot = yield* visibleLoot(
-          options.guild,
-          options.accessPolicy,
-          options.roles,
-          options.lootId,
-        );
-
-        if (!loot) return yield* new ResourceNotFoundError();
+        const loot = yield* requireVisibleLoot(options);
 
         const built = buildLootDrawEntrants(
           loot,
@@ -404,14 +351,7 @@ export const makeLootsOperations = ({
 
     voidDraw: (options) =>
       Effect.gen(function* () {
-        const loot = yield* visibleLoot(
-          options.guild,
-          options.accessPolicy,
-          options.roles,
-          options.lootId,
-        );
-
-        if (!loot) return yield* new ResourceNotFoundError();
+        yield* requireVisibleLoot(options);
 
         const draw = yield* persistence.voidDraw({
           discordId: options.discordId,
@@ -429,14 +369,7 @@ export const makeLootsOperations = ({
 
     setLike: (options) =>
       Effect.gen(function* () {
-        const loot = yield* visibleLoot(
-          options.guild,
-          options.accessPolicy,
-          options.roles,
-          options.lootId,
-        );
-
-        if (!loot) return yield* new ResourceNotFoundError();
+        yield* requireVisibleLoot(options);
 
         const likes = yield* persistence.setLike({
           discordId: options.discordId,

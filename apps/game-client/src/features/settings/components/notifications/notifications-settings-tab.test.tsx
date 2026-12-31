@@ -1,10 +1,5 @@
 import { renderSettingsTab } from "@/test/settings-render";
-import {
-  accountPreferenceValues,
-  createSettingsDocuments,
-  readSeededSettingsDocuments,
-  seedSettingsDocuments,
-} from "@/test/settings-documents-fixtures";
+import { settingsPatchQueue } from "@/lib/settings-persistence/settings-patch-client";
 import { createGameAccountPreferences } from "@/test/game-account-preferences-fixtures";
 import { setTestRuntimeGame } from "@/test/test-runtime-window";
 import { act, screen, waitFor, within } from "@testing-library/react";
@@ -15,14 +10,6 @@ import { beforeEach, describe, expect, it } from "vitest";
 import { NotificationsSettingsTab } from "./notifications-settings-tab";
 
 let harness: ReturnType<typeof createGuildPreferencesTest>;
-
-const seedAccountPreferences = (
-  preferences: Parameters<typeof accountPreferenceValues>[0],
-) =>
-  seedSettingsDocuments(
-    harness.queryClient,
-    createSettingsDocuments(accountPreferenceValues(preferences)),
-  );
 
 beforeEach(() => {
   harness = createGuildPreferencesTest();
@@ -37,7 +24,7 @@ describe("NotificationsSettingsTab", () => {
     const initial = createGameAccountPreferences("202");
     initial.notifications.HERO.show = false;
     initial.notifications.COLOSSUS.show = true;
-    seedAccountPreferences(initial);
+    harness.seedAccountPreferences(initial);
     render();
 
     expect(
@@ -65,7 +52,7 @@ describe("NotificationsSettingsTab", () => {
     initial.notifications.HERO.highlight = false;
     initial.notifications.COLOSSUS.show = true;
     initial.notifications.COLOSSUS.highlight = false;
-    seedAccountPreferences(initial);
+    harness.seedAccountPreferences(initial);
     render();
 
     const cellOf = (id: string) => {
@@ -98,7 +85,7 @@ describe("NotificationsSettingsTab", () => {
     initial.notifications.COLOSSUS.highlight = false;
     initial.notifications.TITAN.show = false;
     initial.notifications.TITAN.highlight = false;
-    seedAccountPreferences(initial);
+    harness.seedAccountPreferences(initial);
     render();
 
     const header = screen.getByRole("button", { name: "Podświetlenie" });
@@ -120,12 +107,8 @@ describe("NotificationsSettingsTab", () => {
     const initial = createGameAccountPreferences("202");
     initial.notifications.HERO.show = false;
     initial.notifications.guildIds = ["guild-1", "guild-2"];
-    seedAccountPreferences(initial);
-    harness.request.mockImplementation(() =>
-      Promise.resolve(
-        Response.json(readSeededSettingsDocuments(harness.queryClient)),
-      ),
-    );
+    harness.seedAccountPreferences(initial);
+    harness.request.mockImplementation(harness.respondWithSettings);
     render();
 
     const picker = screen.getByRole("group", { name: "Lootlogi" });
@@ -135,18 +118,23 @@ describe("NotificationsSettingsTab", () => {
     expect(alpha).toHaveAttribute("aria-pressed", "true");
     expect(beta).toHaveAttribute("aria-pressed", "true");
     await user.click(beta);
+    await act(() => settingsPatchQueue.flush());
 
-    await waitFor(() => {
-      const body = JSON.parse(String(harness.request.mock.calls[0]?.[1]?.body));
-      expect(body.operations[0].set.presentation).toEqual({
-        guildIds: ["guild-1"],
-      });
-    });
+    expect(harness.request).toHaveBeenCalledOnce();
+    const body = JSON.parse(String(harness.request.mock.calls[0]?.[1]?.body));
+    expect(body.operations).toEqual([
+      {
+        domain: "notifications",
+        scope: { type: "GAME_ACCOUNT", id: "202" },
+        set: { presentation: { guildIds: ["guild-1"] } },
+        unset: [],
+      },
+    ]);
   });
 
   it("lists servers in the order chosen in the servers tab, hidden ones included", () => {
     setTestRuntimeGame({ hero: { accountId: "202" } });
-    seedAccountPreferences(createGameAccountPreferences("202"));
+    harness.seedAccountPreferences(createGameAccountPreferences("202"));
     harness.setPreferences({
       guildsOrder: ["guild-3", "guild-1"],
       hiddenGuildIds: ["guild-1"],
@@ -167,12 +155,8 @@ describe("NotificationsSettingsTab", () => {
     setTestRuntimeGame({ hero: { accountId: "202" } });
     const initial = createGameAccountPreferences("202");
     initial.notifications.ELITE2.show = true;
-    seedAccountPreferences(initial);
-    harness.request.mockImplementation(() =>
-      Promise.resolve(
-        Response.json(readSeededSettingsDocuments(harness.queryClient)),
-      ),
-    );
+    harness.seedAccountPreferences(initial);
+    harness.request.mockImplementation(harness.respondWithSettings);
     render();
 
     const timeout = document.getElementById("ELITE2-auto-hide-timeout");
@@ -195,12 +179,12 @@ describe("NotificationsSettingsTab", () => {
 
     const initial = createGameAccountPreferences("202");
     initial.notifications.ELITE2.show = true;
-    seedAccountPreferences(initial);
+    harness.seedAccountPreferences(initial);
     render();
     const control = document.getElementById("ELITE2-show");
     expect(control).toBeChecked();
     act(() =>
-      seedAccountPreferences({
+      harness.seedAccountPreferences({
         ...initial,
         notifications: {
           ...initial.notifications,

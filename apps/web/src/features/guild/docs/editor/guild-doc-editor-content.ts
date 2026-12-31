@@ -30,7 +30,3 @@ export const serializeGuildDocEditorState = (
   state: SerializedEditorState,
 ): GuildDocEditorContent | null =>
   Option.getOrNull(decodeGuildDocContent(JSON.parse(JSON.stringify(state))));
-
-export const stringifyGuildDocEditorContent = (
-  content: GuildDocEditorContent,
-) => JSON.stringify(content);

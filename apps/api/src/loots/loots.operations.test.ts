@@ -353,7 +353,7 @@ describe("loot detail concurrent reads", () => {
     expect(await next).toEqual(loot);
   });
 
-  it("keeps mutation visibility checks independent of an in-flight public read", async () => {
+  it("keeps loot operations independent of an in-flight detail read after visibility is revoked", async () => {
     const finish = Promise.withResolvers<void>();
     let reads = 0;
 
@@ -375,32 +375,40 @@ describe("loot detail concurrent reads", () => {
       operations.fetchLootById(guild, policy, [role], 42),
     );
 
-    await expect(
-      Effect.runPromise(
-        operations.archiveLoot({
-          guild,
-          accessPolicy: policy,
-          roles: [role],
-          discordId: "owner",
-          lootId: 42,
-        }),
-      ),
-    ).rejects.toThrow();
-    expect(
-      await Effect.runPromise(
-        Effect.flip(
-          operations.setLike({
-            guild,
-            accessPolicy: policy,
-            roles: [role],
-            discordId: "owner",
-            lootId: 42,
-            liked: true,
-          }),
-        ),
-      ),
-    ).toBeInstanceOf(ResourceNotFoundError);
-    expect(reads).toBe(3);
+    const options = {
+      guild,
+      accessPolicy: policy,
+      roles: [role],
+      discordId: "owner",
+      lootId: 42,
+    };
+
+    const archiveError = await Effect.runPromise(
+      Effect.flip(operations.archiveLoot(options)),
+    );
+
+    expect(archiveError).toBeInstanceOf(ResourceNotFoundError);
+    expect(archiveError).toMatchObject({ body: { code: "CANT_DELETE_LOOT" } });
+
+    const actions: Effect.Effect<unknown, unknown>[] = [
+      operations.getComments(options),
+      operations.createComment({ ...options, body: { content: "Comment" } }),
+      operations.getDraws(options),
+      operations.voidDraw({
+        ...options,
+        drawId: 1,
+        body: { reason: "Mistake" },
+      }),
+      operations.setLike({ ...options, liked: true }),
+    ];
+
+    for (const action of actions) {
+      const error = await Effect.runPromise(Effect.flip(action));
+      expect(error).toBeInstanceOf(ResourceNotFoundError);
+      expect(error).toMatchObject({ body: { code: "NOT_FOUND" } });
+    }
+
+    expect(reads).toBe(2 + actions.length);
     finish.resolve();
     await pending;
   });

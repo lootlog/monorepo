@@ -7,6 +7,7 @@ import { createDatabaseBoundary } from "../../test/database-fixtures.js";
 import { createGuildFixture } from "../../test/organization-fixtures.js";
 import {
   createNotificationRuleFixture,
+  notificationRuleDependencies,
   createNotificationTargetFixture,
   createNotificationJobFixture,
 } from "../../test/notification-fixtures.js";
@@ -91,12 +92,8 @@ test("keys cannot inspect or mutate multi-organization rules, watched items or s
     const cancel = mock(() => Effect.void);
 
     const rules = makeNotificationRuleOperations(database, {
-      ensureGuildPermissions: () => Effect.void,
-      rebuildJobs: () => Effect.void,
+      ...notificationRuleDependencies,
       cancelJobs: cancel,
-      buildTestPayload: () => Effect.succeed({}),
-      createTestJob: () => Effect.succeed(null),
-      enqueueJob: () => Effect.void,
     });
 
     const targets = makeNotificationUserTargets(database, {
@@ -180,14 +177,10 @@ test("new user event rules keep the effective key organizations when their filte
         .values(createNotificationTargetFixture({ ownerId: "discord-1" })),
     );
 
-    const rules = makeNotificationRuleOperations(database, {
-      ensureGuildPermissions: () => Effect.void,
-      rebuildJobs: () => Effect.void,
-      cancelJobs: () => Effect.void,
-      buildTestPayload: () => Effect.succeed({}),
-      createTestJob: () => Effect.succeed(null),
-      enqueueJob: () => Effect.void,
-    });
+    const rules = makeNotificationRuleOperations(
+      database,
+      notificationRuleDependencies,
+    );
 
     const created = await boundary.run(
       rules

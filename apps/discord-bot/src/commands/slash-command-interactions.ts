@@ -280,6 +280,17 @@ const replyPayload = (reply: CommandReply) => ({
   allowedMentions: { parse: [], users: [...(reply.pings ?? [])] },
 });
 
+const editReply = (
+  interaction: Pick<ChatInputCommandInteraction, "editReply">,
+  reply: CommandReply,
+) =>
+  Effect.tryPromise(() =>
+    interaction.editReply({
+      content: reply.content ?? null,
+      ...replyPayload(reply),
+    }),
+  );
+
 const handleCommand = (
   interaction: ChatInputCommandInteraction<"cached" | "raw">,
   commandsByName: ReadonlyMap<string, SlashCommand>,
@@ -302,12 +313,7 @@ const handleCommand = (
       commandsByName,
     );
 
-    yield* Effect.tryPromise(() =>
-      interaction.editReply({
-        content: reply.content ?? null,
-        ...replyPayload(reply),
-      }),
-    );
+    yield* editReply(interaction, reply);
   }).pipe(
     Effect.catchCause((cause) =>
       Effect.logError("Discord slash command reply failed", cause),
@@ -362,12 +368,7 @@ const handleComponent = (
       return;
     }
 
-    yield* Effect.tryPromise(() =>
-      interaction.editReply({
-        content: reply.content ?? null,
-        ...replyPayload(reply),
-      }),
-    );
+    yield* editReply(interaction, reply);
   }).pipe(
     Effect.catchCause((cause) =>
       Effect.logError("Discord component interaction failed", cause),
@@ -393,12 +394,7 @@ const handleUserContext = (
       { concurrency: "unbounded" },
     );
 
-    yield* Effect.tryPromise(() =>
-      interaction.editReply({
-        content: reply.content ?? null,
-        ...replyPayload(reply),
-      }),
-    );
+    yield* editReply(interaction, reply);
   }).pipe(
     Effect.catchCause((cause) =>
       Effect.logError("Discord user context command failed", cause),

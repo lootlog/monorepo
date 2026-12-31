@@ -45,6 +45,17 @@ const profileOf = (set: EquipmentSet) => {
   return profile;
 };
 
+const scoreByRuleCount = ({ mine }: Fighters) => {
+  const score = mine.tactics.rules.length;
+
+  return Promise.resolve({
+    winRate: 0,
+    margin: score,
+    score,
+    outcomes: Float32Array.of(score),
+  });
+};
+
 const MINE = warrior(60);
 
 const FIGHTERS: Fighters = {
@@ -207,16 +218,7 @@ describe("mastery optimizer", () => {
       settle: (fighters) => Promise.resolve(withSettledAi(fighters)),
       seed: 3,
       fallbacks: TACTIC_FALLBACKS,
-      score: ({ mine }) => {
-        const score = mine.tactics.rules.length;
-
-        return Promise.resolve({
-          winRate: 0,
-          margin: score,
-          score,
-          outcomes: Float32Array.of(score),
-        });
-      },
+      score: scoreByRuleCount,
       onProgress: () => {},
     });
 
@@ -240,16 +242,7 @@ describe("mastery optimizer", () => {
         settle: (fighters) => Promise.resolve(withSettledAi(fighters)),
         seed,
         fallbacks: TACTIC_FALLBACKS,
-        score: ({ mine }) => {
-          const score = mine.tactics.rules.length;
-
-          return Promise.resolve({
-            winRate: 0,
-            margin: score,
-            score,
-            outcomes: Float32Array.of(score),
-          });
-        },
+        score: scoreByRuleCount,
         onProgress: () => {},
       });
 

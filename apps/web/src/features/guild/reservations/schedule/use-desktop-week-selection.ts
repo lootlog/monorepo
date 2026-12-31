@@ -1,4 +1,8 @@
-import { minutesOfDay, scheduleRange } from "./schedule-time";
+import {
+  minutesOfDay,
+  scheduleRange,
+  selectedSlotRange,
+} from "./schedule-time";
 import type { ReservationSettings } from "@lootlog/domain/reservations";
 import { useRef, useState } from "react";
 import { useMinuteTimestamp } from "@/hooks/utils/use-minute-timestamp";
@@ -89,13 +93,12 @@ export function useDesktopWeekSelection({
 
   const getSelectionRange = (): ReservationRange | null => {
     if (!selection) return null;
-    const first = dateFromPoint(selection.anchor);
-    const second = dateFromPoint(selection.current);
-    const startsAt = first < second ? first : second;
-    const lastStart = first < second ? second : first;
-    const endsAt = new Date(lastStart.getTime() + minuteStep * 60_000);
 
-    return { startsAt, endsAt };
+    return selectedSlotRange(
+      dateFromPoint(selection.anchor),
+      minuteStep,
+      dateFromPoint(selection.current),
+    );
   };
 
   const selectionStyles = (() => {

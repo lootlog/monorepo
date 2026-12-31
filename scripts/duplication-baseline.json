@@ -2,13 +2,9 @@
   "apps/web/src/features/guild/events/components/dialogs/close-respawn-window-dialog.tsx": 2,
   "apps/web/src/features/guild/events/components/dialogs/open-respawn-window-dialog.tsx": 2,
   "apps/web/src/features/guild/reservations/schedule/reservation-form.tsx": 2,
-  "apps/web/src/features/guild/stats/member-stats-page.tsx": 1,
-  "apps/web/src/features/guild/stats/stats-npcs-list.tsx": 1,
   "apps/web/src/features/user/battle-panel/battle-panel-statistics/head-to-head-page-variant.tsx": 1,
   "apps/web/src/features/user/battle-panel/battle-panel-statistics/player-vs-player-full-page.tsx": 1,
   "apps/web/src/features/user/reservations/edit-my-reservation-form.tsx": 2,
-  "apps/web/src/routes/_authenticated/$guildId/notifications/channels.tsx": 4,
-  "apps/web/src/routes/_authenticated/$guildId/notifications/index.tsx": 4,
   "apps/web/src/themes/rias/gremory-circle.tsx": 2,
   "apps/web/src/themes/rukia/frozen-circle.tsx": 2
 }

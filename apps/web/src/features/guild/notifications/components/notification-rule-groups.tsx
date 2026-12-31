@@ -4,13 +4,13 @@ import { SUPPORTED_GUILD_NOTIFICATION_TRIGGER_TYPES } from "../utils/notificatio
 import { groupBy } from "es-toolkit";
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
-import type { NotificationsOverview } from "../use-notifications-overview";
+import type { NotificationRulesOverview } from "../use-notifications-overview";
 import { NotificationRuleRow } from "./notification-rule-row";
 import { useCancelNotificationJob } from "./use-cancel-notification-job";
 
 type NotificationRuleGroupsProps = {
-  overview: NotificationsOverview;
-  rules: NotificationsOverview["rules"];
+  overview: NotificationRulesOverview;
+  rules: NotificationRulesOverview["rules"];
   empty: ReactNode;
 };
 

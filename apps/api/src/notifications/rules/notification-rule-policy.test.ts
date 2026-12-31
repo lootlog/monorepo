@@ -1,4 +1,11 @@
-import { afterEach, describe, expect, it, setSystemTime } from "bun:test";
+import {
+  afterEach,
+  beforeEach,
+  describe,
+  expect,
+  it,
+  setSystemTime,
+} from "bun:test";
 import { createNotificationRuleFixture } from "../../../test/notification-fixtures.js";
 import {
   NotificationOwnerType,
@@ -10,12 +17,206 @@ import {
   updateNotificationRuleValues,
 } from "#src/notifications/rules/notification-rule-policy";
 
+beforeEach(() => setSystemTime(new Date("2026-09-01T08:00:00Z")));
+
 afterEach(() => setSystemTime());
 
 describe("notification rule policy", () => {
-  it("replaces an old one-time start with the next occurrence of a daily schedule", () => {
-    setSystemTime(new Date("2026-09-01T08:00:00.000Z"));
+  it("only enables periodic digests for an Organization and lets users disable existing unsupported rules", () => {
+    const digest = {
+      triggerType: "PERIODIC_DIGEST",
+      targetIds: [1],
+      scheduleIntervalType: "DAILY",
+      scheduleTimezone: "Europe/Warsaw",
+      scheduleTimeOfDay: "14:00",
+    } as const;
 
+    expect(() =>
+      createNotificationRuleValues("USER", "user-1", digest),
+    ).toThrow("INVALID_NOTIFICATION_SCHEDULE");
+
+    const existing = createNotificationRuleFixture({
+      triggerType: "PERIODIC_DIGEST",
+    });
+
+    const disabled = updateNotificationRuleValues("USER", existing, {
+      enabled: false,
+    });
+
+    expect(disabled.enabled).toBeFalse();
+    expect(() =>
+      updateNotificationRuleValues("USER", disabled, { enabled: true }),
+    ).toThrow("INVALID_NOTIFICATION_SCHEDULE");
+    expect(
+      createNotificationRuleValues("GUILD", "guild-1", digest).scheduledAt,
+    ).toBeInstanceOf(Date);
+  });
+
+  it("requires a world when switching from a scheduled message to an event rule", () => {
+    const message = createNotificationRuleFixture({ world: null });
+    expect(() =>
+      updateNotificationRuleValues("GUILD", message, {
+        triggerType: "HERO_SIGHTED",
+      }),
+    ).toThrow("NOTIFICATION_RULE_WORLD_REQUIRED");
+
+    const eventRule = updateNotificationRuleValues("GUILD", message, {
+      triggerType: "HERO_SIGHTED",
+      world: "fobos",
+    });
+
+    expect(
+      updateNotificationRuleValues("GUILD", eventRule, { name: "hero" }).world,
+    ).toBe("fobos");
+  });
+
+  it("rejects active schedules that cannot produce their first or next delivery", () => {
+    const scheduledAt = "2026-09-06T22:30:00Z";
+
+    for (const schedule of [
+      {},
+      { scheduleIntervalType: "HOURLY", scheduledAt },
+      { scheduleIntervalType: "HOURLY", scheduleIntervalValue: 2 },
+      { scheduleIntervalType: "DAILY", scheduledAt },
+      { scheduleIntervalType: "WEEKLY", scheduleTimeOfDay: "00:30" },
+      { scheduleIntervalType: "WEEKLY", scheduleWeekday: 1, scheduledAt },
+    ] as const) {
+      expect(() =>
+        createNotificationRuleValues(NotificationOwnerType.GUILD, "guild-1", {
+          triggerType: "SCHEDULED_MESSAGE",
+          targetIds: [1],
+          ...schedule,
+        }),
+      ).toThrow("INVALID_NOTIFICATION_SCHEDULE");
+    }
+  });
+
+  it.each([
+    { scheduleIntervalType: "ONCE", scheduledAt: "2026-09-01T09:59:59+02:00" },
+    {
+      scheduleIntervalType: "HOURLY",
+      scheduleIntervalValue: 2,
+      scheduledAt: "2026-09-01T08:00:00Z",
+    },
+    {
+      scheduleIntervalType: "DAILY",
+      scheduleTimeOfDay: "12:30",
+      scheduledUntil: "2026-09-01T10:29:59Z",
+    },
+  ] as const)(
+    "rejects an active $scheduleIntervalType rule without a future delivery inside its window",
+    (schedule) => {
+      expect(() =>
+        createNotificationRuleValues("GUILD", "guild-1", {
+          triggerType: "SCHEDULED_MESSAGE",
+          targetIds: [1],
+          ...schedule,
+        }),
+      ).toThrow("INVALID_NOTIFICATION_SCHEDULE");
+    },
+  );
+
+  it("lets a completed message be renamed and disabled but requires a future start to reactivate it", () => {
+    const completed = createNotificationRuleFixture({
+      scheduleIntervalType: "ONCE",
+      scheduledAt: new Date("2026-08-31T12:00:00Z"),
+    });
+
+    expect(
+      updateNotificationRuleValues("USER", completed, { name: "Sent" }),
+    ).toMatchObject({
+      name: "Sent",
+      scheduledAt: completed.scheduledAt,
+    });
+
+    const disabled = updateNotificationRuleValues("USER", completed, {
+      enabled: false,
+    });
+
+    expect(disabled.enabled).toBeFalse();
+    expect(() =>
+      updateNotificationRuleValues("USER", disabled, { enabled: true }),
+    ).toThrow("INVALID_NOTIFICATION_SCHEDULE");
+  });
+
+  it("checks a partial end date against the saved start, including the last allowed instant", () => {
+    const start = "2026-09-02T12:00:00Z";
+
+    const hourly = createNotificationRuleFixture({
+      scheduleIntervalType: "HOURLY",
+      scheduleIntervalValue: 3,
+      scheduledAt: new Date(start),
+    });
+
+    expect(() =>
+      updateNotificationRuleValues("USER", hourly, {
+        scheduledUntil: "2026-09-02T11:59:59Z",
+      }),
+    ).toThrow("INVALID_NOTIFICATION_SCHEDULE");
+    expect(
+      updateNotificationRuleValues("USER", hourly, { scheduledUntil: start })
+        .scheduledUntil,
+    ).toEqual(new Date(start));
+  });
+
+  it("allows disabling an incomplete saved schedule and requires a complete schedule to re-enable it", () => {
+    const incomplete = createNotificationRuleFixture({
+      scheduleIntervalType: "WEEKLY",
+      scheduleWeekday: null,
+    });
+
+    const disabled = updateNotificationRuleValues("GUILD", incomplete, {
+      enabled: false,
+    });
+
+    expect(disabled.enabled).toBeFalse();
+    expect(() =>
+      updateNotificationRuleValues("GUILD", disabled, { enabled: true }),
+    ).toThrow("INVALID_NOTIFICATION_SCHEDULE");
+    expect(
+      updateNotificationRuleValues("GUILD", disabled, {
+        enabled: true,
+        scheduleWeekday: 0,
+      }).scheduleWeekday,
+    ).toBe(0);
+  });
+
+  it("checks an explicit weekly start against the local weekday, including a partial update", () => {
+    const scheduledAt = "2026-09-13T22:30:00Z";
+
+    const schedule = {
+      triggerType: "SCHEDULED_MESSAGE",
+      targetIds: [1],
+      scheduleIntervalType: "WEEKLY",
+      scheduleTimeOfDay: "00:30",
+      scheduleWeekday: 1,
+      scheduledAt,
+    } as const;
+
+    expect(() =>
+      createNotificationRuleValues("GUILD", "guild-1", {
+        ...schedule,
+        scheduleWeekday: 0,
+      }),
+    ).toThrow("INVALID_NOTIFICATION_SCHEDULE");
+    const monday = createNotificationRuleValues("GUILD", "guild-1", schedule);
+    expect(monday.scheduledAt).toEqual(new Date(scheduledAt));
+    expect(() =>
+      updateNotificationRuleValues("GUILD", monday, {
+        scheduledAt: "2026-09-13T21:30:00Z",
+      }),
+    ).toThrow("INVALID_NOTIFICATION_SCHEDULE");
+    expect(
+      updateNotificationRuleValues("GUILD", monday, { name: "same schedule" })
+        .scheduledAt,
+    ).toEqual(new Date(scheduledAt));
+    expect(
+      updateNotificationRuleValues("GUILD", monday, { scheduleWeekday: 0 })
+        .scheduledAt,
+    ).toEqual(new Date("2026-09-05T22:30:00Z"));
+  });
+
+  it("replaces an old one-time start with the next occurrence of a daily schedule", () => {
     const values = updateNotificationRuleValues(
       NotificationOwnerType.GUILD,
       createNotificationRuleFixture({
@@ -31,8 +232,6 @@ describe("notification rule policy", () => {
   });
 
   it("reschedules a weekly rule when the visible weekday and time change", () => {
-    setSystemTime(new Date("2026-09-01T08:00:00.000Z"));
-
     const values = updateNotificationRuleValues(
       NotificationOwnerType.GUILD,
       createNotificationRuleFixture({

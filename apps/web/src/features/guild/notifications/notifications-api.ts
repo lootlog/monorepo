@@ -1,4 +1,9 @@
+import { prefetchRouteQuery } from "@/lib/router/route-prefetch";
 import {
+  getGetGuildJobsQueryOptions,
+  getGetGuildRulesQueryOptions,
+  getGetGuildTargetsQueryOptions,
+  getGetGuildDiscordSyncStatusQueryOptions,
   getGetGuildJobsQueryKey,
   getGetGuildRulesQueryKey,
   getGetGuildTargetsQueryKey,
@@ -11,6 +16,23 @@ import {
   type NotificationTargetResponseDto,
 } from "@lootlog/client/main";
 import type { QueryClient } from "@tanstack/react-query";
+
+export const prefetchNotificationsOverview = (
+  client: QueryClient,
+  guildId: string,
+  view: "rules" | "channels",
+) => {
+  void prefetchRouteQuery(client, getGetGuildTargetsQueryOptions({ guildId }));
+  void prefetchRouteQuery(client, getGetGuildRulesQueryOptions({ guildId }));
+
+  if (view === "rules")
+    void prefetchRouteQuery(client, getGetGuildJobsQueryOptions({ guildId }));
+
+  void prefetchRouteQuery(
+    client,
+    getGetGuildDiscordSyncStatusQueryOptions({ guildId }),
+  );
+};
 
 export type GuildNotificationCacheSnapshot = {
   rules: GuildNotificationRulesResponseDto | undefined;

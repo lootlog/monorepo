@@ -1,12 +1,9 @@
 import { CHAT_APPEARANCE_READABLE_PRESET } from "@lootlog/schema/chat-appearance";
 import { configureApiClients } from "@lootlog/client/transport";
-import {
-  focusManager,
-  QueryClient,
-  QueryClientProvider,
-} from "@tanstack/react-query";
+import { focusManager, QueryClient } from "@tanstack/react-query";
 import { act, renderHook, waitFor } from "@testing-library/react";
-import { createElement, type ReactNode } from "react";
+import { createQueryClientWrapper } from "@/test/query-client-wrapper";
+import { useSettingsSaveStatusStore } from "@/lib/settings-persistence/settings-save-status.store";
 import {
   afterEach,
   beforeEach,
@@ -38,7 +35,8 @@ afterEach(() => {
   vi.useRealTimers();
 });
 
-const respond = vi.fn<() => Promise<UserPreferencesResponseDto>>();
+const respond =
+  vi.fn<(request: Request) => Promise<UserPreferencesResponseDto>>();
 
 const createTestUserPreferences = (): UserPreferencesResponseDto => ({
   userId: "user-1",
@@ -62,11 +60,6 @@ const createTestUserPreferences = (): UserPreferencesResponseDto => ({
   },
 });
 
-const createWrapper = (queryClient: QueryClient) => {
-  return ({ children }: { children: ReactNode }) =>
-    createElement(QueryClientProvider, { client: queryClient }, children);
-};
-
 describe("useUpdateUserPreferences", () => {
   let queryClient: QueryClient;
 
@@ -87,7 +80,8 @@ describe("useUpdateUserPreferences", () => {
     const restore = configureApiClients({
       main: {
         baseUrl: "https://api.example.test",
-        fetch: async () => Response.json(await respond()),
+        fetch: async (input, init) =>
+          Response.json(await respond(new Request(input, init))),
       },
     });
 
@@ -112,7 +106,7 @@ describe("useUpdateUserPreferences", () => {
     );
 
     const { result } = renderHook(() => useUpdateUserPreferences(), {
-      wrapper: createWrapper(queryClient),
+      wrapper: createQueryClientWrapper(queryClient),
     });
 
     act(() => result.current.mutate(payload));
@@ -147,7 +141,7 @@ describe("useUpdateUserPreferences", () => {
     respond.mockResolvedValue({ ...preferences, hiddenGuildIds: ["guild-1"] });
 
     const { result } = renderHook(() => useUserPreferences(), {
-      wrapper: createWrapper(queryClient),
+      wrapper: createQueryClientWrapper(queryClient),
     });
 
     await act(async () => {
@@ -165,83 +159,158 @@ describe("useUpdateUserPreferences", () => {
     focusManager.setFocused(undefined);
   });
 
-  it("derives a queued update from the optimistic cache and keeps it past the earlier response", async () => {
-    const firstDeferred = Promise.withResolvers<UserPreferencesResponseDto>();
+  it.each([
+    { first: "saved", second: "saved", hidden: ["guild-1", "guild-2"] },
+    { first: "failed", second: "failed", hidden: [] },
+    { first: "saved", second: "failed", hidden: ["guild-1"] },
+    { first: "failed", second: "saved", hidden: ["guild-1", "guild-2"] },
+  ])(
+    "keeps queued visibility changes until both saves settle and restores the last confirmed preferences ($first then $second)",
+    async ({ first, second, hidden }) => {
+      const firstDeferred = Promise.withResolvers<UserPreferencesResponseDto>();
 
-    const secondDeferred = Promise.withResolvers<UserPreferencesResponseDto>();
+      const secondDeferred =
+        Promise.withResolvers<UserPreferencesResponseDto>();
 
-    const previousData = createTestUserPreferences();
+      const previousData = createTestUserPreferences();
+      const queryKey = UsersModule.getGetUserPreferencesQueryKey();
+
+      const readHiddenGuildIds = () =>
+        queryClient.getQueryData<UserPreferencesResponseDto>(queryKey)
+          ?.hiddenGuildIds;
+
+      respond
+        .mockReturnValueOnce(firstDeferred.promise)
+        .mockReturnValueOnce(secondDeferred.promise);
+      queryClient.setQueryData(queryKey, previousData);
+
+      const wrapper = createQueryClientWrapper(queryClient);
+      const switcher = renderHook(useUpdateUserPreferences, { wrapper });
+      const settings = renderHook(useUpdateUserPreferences, { wrapper });
+
+      act(() => {
+        switcher.result.current.mutateFromCurrent((current) => ({
+          hiddenGuildIds: [...(current?.hiddenGuildIds ?? []), "guild-1"],
+        }));
+        settings.result.current.mutateFromCurrent((current) => ({
+          hiddenGuildIds: [...(current?.hiddenGuildIds ?? []), "guild-2"],
+        }));
+      });
+
+      expect(readHiddenGuildIds()).toEqual(["guild-1", "guild-2"]);
+      await waitFor(() => expect(respond).toHaveBeenCalledTimes(1));
+
+      const firstResponse = {
+        ...previousData,
+        hiddenGuildIds: ["guild-1"],
+        theme: "updated",
+      };
+
+      if (first === "saved") firstDeferred.resolve(firstResponse);
+      else firstDeferred.reject(new Error("First save failed"));
+      await waitFor(() => expect(respond).toHaveBeenCalledTimes(2));
+      expect(readHiddenGuildIds()).toEqual(["guild-1", "guild-2"]);
+
+      if (second === "saved") {
+        secondDeferred.resolve({
+          ...firstResponse,
+          hiddenGuildIds: ["guild-1", "guild-2"],
+        });
+      } else {
+        secondDeferred.reject(new Error("Second save failed"));
+      }
+
+      await waitFor(() =>
+        expect(settings.result.current.status).toBe(
+          second === "saved" ? "success" : "error",
+        ),
+      );
+      expect(queryClient.getQueryData(queryKey)).toEqual({
+        ...previousData,
+        theme: first === "saved" || second === "saved" ? "updated" : "default",
+        hiddenGuildIds: hidden,
+      });
+      expect(useSettingsSaveStatusStore.getState().status).toBe(
+        second === "saved" ? "saved" : "error",
+      );
+      expect(respond).toHaveBeenCalledTimes(2);
+    },
+  );
+
+  it("retries a rejected visibility change without replaying a successful reorder", async () => {
+    const previous = createTestUserPreferences();
+    const reordered = { ...previous, guildsOrder: ["guild-2", "guild-1"] };
     const queryKey = UsersModule.getGetUserPreferencesQueryKey();
-
-    const readHiddenGuildIds = () =>
-      queryClient.getQueryData<UserPreferencesResponseDto>(queryKey)
-        ?.hiddenGuildIds;
-
+    queryClient.setQueryData(queryKey, previous);
+    const visibility = { hiddenGuildIds: ["guild-1"] };
     respond
-      .mockReturnValueOnce(firstDeferred.promise)
-      .mockReturnValueOnce(secondDeferred.promise);
-    queryClient.setQueryData(queryKey, previousData);
+      .mockRejectedValueOnce(new Error("Visibility save failed"))
+      .mockResolvedValueOnce(reordered)
+      .mockResolvedValueOnce({ ...reordered, ...visibility });
 
-    const { result } = renderHook(() => useUpdateUserPreferences(), {
-      wrapper: createWrapper(queryClient),
+    const { result } = renderHook(useUpdateUserPreferences, {
+      wrapper: createQueryClientWrapper(queryClient),
     });
 
     act(() => {
-      result.current.mutateFromCurrent((current) => ({
-        hiddenGuildIds: [...(current?.hiddenGuildIds ?? []), "guild-1"],
-      }));
-      result.current.mutateFromCurrent((current) => ({
-        hiddenGuildIds: [...(current?.hiddenGuildIds ?? []), "guild-2"],
-      }));
-    });
-
-    expect(readHiddenGuildIds()).toEqual(["guild-1", "guild-2"]);
-    await waitFor(() => expect(respond).toHaveBeenCalledTimes(1));
-
-    firstDeferred.resolve({ ...previousData, hiddenGuildIds: ["guild-1"] });
-    await waitFor(() => expect(respond).toHaveBeenCalledTimes(2));
-    expect(readHiddenGuildIds()).toEqual(["guild-1", "guild-2"]);
-
-    secondDeferred.resolve({
-      ...previousData,
-      hiddenGuildIds: ["guild-1", "guild-2"],
+      result.current.mutate(visibility);
+      result.current.mutate({ guildsOrder: reordered.guildsOrder });
     });
     await waitFor(() => expect(result.current.isSuccess).toBe(true));
-    expect(readHiddenGuildIds()).toEqual(["guild-1", "guild-2"]);
+    expect(queryClient.getQueryData(queryKey)).toEqual(reordered);
+    expect(useSettingsSaveStatusStore.getState().status).toBe("error");
+    act(() => useSettingsSaveStatusStore.getState().retry?.());
+    await waitFor(() =>
+      expect(useSettingsSaveStatusStore.getState().status).toBe("saved"),
+    );
+    expect(respond).toHaveBeenCalledTimes(3);
+    expect(await respond.mock.calls[2]![0].json()).toEqual(visibility);
+    expect(queryClient.getQueryData(queryKey)).toEqual({
+      ...reordered,
+      ...visibility,
+    });
+  });
+
+  it("does not restore another user's preferences after clearing the session", async () => {
+    const queryKey = UsersModule.getGetUserPreferencesQueryKey();
+    const deferred = Promise.withResolvers<UserPreferencesResponseDto>();
+    respond.mockReturnValue(deferred.promise);
+    queryClient.setQueryData(queryKey, createTestUserPreferences());
+
+    const { result } = renderHook(useUpdateUserPreferences, {
+      wrapper: createQueryClientWrapper(queryClient),
+    });
+
+    act(() => result.current.mutate({ hiddenGuildIds: ["guild-1"] }));
+    await waitFor(() => expect(respond).toHaveBeenCalledOnce());
+    queryClient.clear();
+    const newPreferences = { ...createTestUserPreferences(), userId: "user-2" };
+    queryClient.setQueryData(queryKey, newPreferences);
+    deferred.reject(new Error("Session expired"));
+    await waitFor(() => expect(result.current.isError).toBe(true));
+    expect(queryClient.getQueryData(queryKey)).toEqual(newPreferences);
   });
 
   it("restores the previous cache entry when the mutation fails", async () => {
     const previousData = createTestUserPreferences();
-
-    const payload: UpdateUserPreferencesDto = {
-      mutes: {
-        players: [{ discordId: "discord-3", displayName: "Gamma" }],
-      },
-    };
-
-    respond.mockRejectedValue(new Error("Request failed"));
-    queryClient.setQueryData(
-      UsersModule.getGetUserPreferencesQueryKey(),
-      previousData,
-    );
+    const queryKey = UsersModule.getGetUserPreferencesQueryKey();
+    const deferred = Promise.withResolvers<UserPreferencesResponseDto>();
+    respond.mockReturnValue(deferred.promise);
+    queryClient.setQueryData(queryKey, previousData);
 
     const { result } = renderHook(() => useUpdateUserPreferences(), {
-      wrapper: createWrapper(queryClient),
+      wrapper: createQueryClientWrapper(queryClient),
     });
 
-    await act(async () => {
-      await result.current.mutateAsync(payload).catch(() => undefined);
+    act(() => result.current.mutate({ hiddenGuildIds: ["guild-1"] }));
+    expect(queryClient.getQueryData(queryKey)).toMatchObject({
+      hiddenGuildIds: ["guild-1"],
     });
 
-    await waitFor(() => {
-      expect(
-        queryClient.getQueryData<UserPreferencesResponseDto>(
-          UsersModule.getGetUserPreferencesQueryKey(),
-        ),
-      ).toEqual(previousData);
-    });
-
-    expect(result.current.isError).toBe(true);
+    await waitFor(() => expect(respond).toHaveBeenCalledOnce());
+    deferred.reject(new Error("Request failed"));
+    await waitFor(() => expect(result.current.isError).toBe(true));
+    expect(queryClient.getQueryData(queryKey)).toEqual(previousData);
   });
 
   it("replaces the cache with the server response after success", async () => {
@@ -263,7 +332,7 @@ describe("useUpdateUserPreferences", () => {
     );
 
     const { result } = renderHook(() => useUpdateUserPreferences(), {
-      wrapper: createWrapper(queryClient),
+      wrapper: createQueryClientWrapper(queryClient),
     });
 
     await act(async () => {

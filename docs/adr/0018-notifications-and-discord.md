@@ -19,6 +19,10 @@ so a lost entry would strand a job unless something recovers it.
 
 ### Notification scheduling and recovery
 
+- **`reloadAfterWrite`** (`apps/api/src/notifications/rules/notification-rule-operations.ts`) rebuilds user-authored scheduled messages on save. Personal cancellation is restricted to scheduled-message jobs. Reservation reminders and DM tests own their jobs independently. Only an Organization has the activity scope required to build a periodic digest.
+- **Schedule validation** applies to the merged rule. Weekly dates use the rule's local weekday. A supplied start on a different weekday would otherwise move every later delivery. An existing inconsistent series realigns at the next occurrence.
+- **Rollout** starts with callers supplying valid schedules and moving any personal digests to an Organization they manage. Deploy the API and workers together. Do not replay old one-time messages automatically. History retention can remove a cancellation record. Check pending jobs, then explicitly save a future occurrence if the owner still wants it.
+
 - **`makeNotificationJobRecovery`** (`apps/api/src/notifications/jobs/notification-job-recovery.ts`): the dispatch queue is a PENDING job's only trigger and its entry is written after the row commits, so each recovery pass re-queues overdue jobs still worth sending and closes stale ones so recurring rules can plan their next occurrence. It re-enqueues by job id because the queue keeps one entry per id.
 - **`OVERDUE_AFTER_MS`** (`apps/api/src/notifications/jobs/notification-job-recovery.ts`): two minutes marks a PENDING job as having lost its queue entry, because a due job is normally claimed within seconds.
 - **`MISSED_AFTER_MS`** and `staleAt` (`apps/api/src/notifications/jobs/notification-job-recovery.ts`): a reminder closes as stale after 15 minutes because the announced event has started, while a timer warning stays deliverable until its spawn window closes, since timer updates can schedule it late.

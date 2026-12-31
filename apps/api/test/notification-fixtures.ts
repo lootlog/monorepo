@@ -1,3 +1,5 @@
+import { Effect } from "effect";
+import type { NotificationRuleDependencies } from "../src/notifications/rules/notification-rule-operations.js";
 import type {
   NotificationStoredTarget,
   NotificationStoredJob,
@@ -81,3 +83,12 @@ export const createNotificationTargetFixture = (
   updatedAt: new Date(0),
   ...overrides,
 });
+
+export const notificationRuleDependencies: NotificationRuleDependencies = {
+  ensureGuildPermissions: () => Effect.void,
+  rebuildJobs: () => Effect.void,
+  cancelJobs: () => Effect.void,
+  buildTestPayload: () => Effect.die("Unexpected test payload"),
+  createTestJob: () => Effect.die("Unexpected test job"),
+  enqueueJob: () => Effect.die("Unexpected test enqueue"),
+};

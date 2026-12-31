@@ -1,4 +1,4 @@
-import type { FightSetup } from "./fight-events";
+import type { FightEvent, FightSetup } from "./fight-events";
 import type { Tactics } from "./fight-skills";
 import {
   NO_LEGENDARY_BONUSES,
@@ -11,6 +11,11 @@ import {
   tallyFights,
   type FightSummary,
 } from "./fight-summary";
+
+export const strikesBy = (events: readonly FightEvent[], actor: number) =>
+  events.flatMap((event) =>
+    event.kind === "strike" && event.actor === actor ? [event] : [],
+  );
 
 export const NO_TACTICS: Tactics = {
   rules: [],

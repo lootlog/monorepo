@@ -20,7 +20,7 @@ import {
   type ActiveSkill,
 } from "./fight-skills";
 import { seededRandom } from "./fight-random";
-import { fighter, NO_DAMAGE } from "./fight.fixtures";
+import { strikesBy, fighter, NO_DAMAGE } from "./fight.fixtures";
 
 describe("damage and defence", () => {
   const eventsOf = (mine: Partial<Combatant>, theirs: Partial<Combatant>) => {
@@ -42,11 +42,6 @@ describe("damage and defence", () => {
 
     return events;
   };
-
-  const strikesBy = (events: readonly FightEvent[], actor: number) =>
-    events.flatMap((event) =>
-      event.kind === "strike" && event.actor === actor ? [event] : [],
-    );
 
   const mage = {
     profession: "m" as const,

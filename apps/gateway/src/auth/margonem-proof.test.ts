@@ -8,7 +8,7 @@ import {
   setSystemTime,
   test,
 } from "bun:test";
-import { generateKeyPairSync, sign } from "node:crypto";
+import { generateKeyPairSync, sign, type KeyObject } from "node:crypto";
 import { TestClock } from "effect/testing";
 import { Effect, Fiber } from "effect";
 import { makeMargonemProofVerifier } from "./margonem-proof.js";
@@ -52,6 +52,21 @@ const proofOptions = () => {
     },
   };
 };
+
+const signedProof = (
+  options: ReturnType<typeof proofOptions>,
+  key: KeyObject,
+) => ({
+  ...options,
+  proof: {
+    ...options.proof,
+    signatureBase64: sign(
+      "sha256",
+      Buffer.from(options.proof.validatedString),
+      key,
+    ).toString("base64"),
+  },
+});
 
 const response = (body: Uint8Array) => new Response(new Uint8Array(body));
 
@@ -205,19 +220,13 @@ describe("Margonem proof verifier", () => {
     const signedAt = (ts: number) => {
       const validatedString = `${options.accountId}+${options.proof.token}+${ts}+0+`;
 
-      return {
-        ...options,
-        proof: {
-          ...options.proof,
-          ts,
-          validatedString,
-          signatureBase64: sign(
-            "sha256",
-            Buffer.from(validatedString),
-            pair.privateKey,
-          ).toString("base64"),
+      return signedProof(
+        {
+          ...options,
+          proof: { ...options.proof, ts, validatedString },
         },
-      };
+        pair.privateKey,
+      );
     };
 
     await Effect.runPromise(
@@ -262,25 +271,18 @@ describe("Margonem proof verifier", () => {
 
     const options = proofOptions();
 
-    const signedBy = (key: typeof enPair.privateKey) => ({
-      ...options,
-      proof: {
-        ...options.proof,
-        signatureBase64: sign(
-          "sha256",
-          Buffer.from(options.proof.validatedString),
-          key,
-        ).toString("base64"),
-      },
-    });
-
     await expect(
       Effect.runPromise(
-        verifier.verify({ ...signedBy(enPair.privateKey), gameVersion: "en" }),
+        verifier.verify({
+          ...signedProof(options, enPair.privateKey),
+          gameVersion: "en",
+        }),
       ),
     ).resolves.toEqual({ valid: true });
     await expect(
-      Effect.runPromise(verifier.verify(signedBy(enPair.privateKey))),
+      Effect.runPromise(
+        verifier.verify(signedProof(options, enPair.privateKey)),
+      ),
     ).resolves.toEqual({ valid: false, reason: "invalid proof signature" });
   });
 
@@ -307,39 +309,33 @@ describe("Margonem proof verifier", () => {
 
     const options = proofOptions();
 
-    const signed = (key: typeof oldPair.privateKey) => ({
-      ...options,
-      proof: {
-        ...options.proof,
-        signatureBase64: sign(
-          "sha256",
-          Buffer.from(options.proof.validatedString),
-          key,
-        ).toString("base64"),
-      },
-    });
-
     await Effect.runPromise(
       Effect.gen(function* () {
         yield* TestClock.setTime(options.proof.ts);
-        expect(yield* verifier.verify(signed(oldPair.privateKey))).toEqual({
+        expect(
+          yield* verifier.verify(signedProof(options, oldPair.privateKey)),
+        ).toEqual({
           valid: true,
         });
         unavailable = true;
-        expect((yield* verifier.verify(signed(newPair.privateKey))).valid).toBe(
-          false,
-        );
+        expect(
+          (yield* verifier.verify(signedProof(options, newPair.privateKey)))
+            .valid,
+        ).toBe(false);
         expect(get).toHaveBeenCalledTimes(2);
         currentPem = newPair.publicKey
           .export({ type: "spki", format: "pem" })
           .toString();
         unavailable = false;
-        expect((yield* verifier.verify(signed(newPair.privateKey))).valid).toBe(
-          false,
-        );
+        expect(
+          (yield* verifier.verify(signedProof(options, newPair.privateKey)))
+            .valid,
+        ).toBe(false);
         expect(get).toHaveBeenCalledTimes(2);
         yield* TestClock.adjust(60_000);
-        expect(yield* verifier.verify(signed(newPair.privateKey))).toEqual({
+        expect(
+          yield* verifier.verify(signedProof(options, newPair.privateKey)),
+        ).toEqual({
           valid: true,
         });
         expect(get).toHaveBeenCalledTimes(3);

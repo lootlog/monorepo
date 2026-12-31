@@ -2,8 +2,6 @@ import { StatsRankingList } from "./components/stats-ranking-list";
 import { StatisticsQueryState } from "@/components/common/statistics-query-state";
 import { StatsResultsSurface } from "./components/stats-results-surface";
 import { TablePaginationFooter } from "@/components/ui/table-pagination-footer";
-import type { KillStatsFiltersProps } from "@/features/kills/components/kill-stats-filters";
-import { TRACKABLE_NPC_TYPES } from "@lootlog/domain/npc-type";
 import { StatsMobileListSkeleton } from "@/components/common/stats-mobile-list-skeleton";
 import { StatsTableResults } from "./components/stats-table-results";
 import { useStatsNpcsListModel } from "./use-stats-npcs-list-model";
@@ -14,10 +12,7 @@ export const StatsNpcsList = () => {
     search,
     handleSearchChange,
     settings,
-    handleNpcTypeChange,
-    handleMinLvlChange,
-    handleMaxLvlChange,
-    handlePeriodChange,
+    filterProps,
     query,
     paginatedData,
     hasActiveFilters,
@@ -31,22 +26,6 @@ export const StatsNpcsList = () => {
     handleNextPage,
     handleClearFilters,
   } = useStatsNpcsListModel();
-
-  const filterProps: KillStatsFiltersProps = {
-    period: settings.period,
-    onPeriodChange: handlePeriodChange,
-    level: {
-      minLvl: settings.minLvl,
-      maxLvl: settings.maxLvl,
-      onMinLvlChange: handleMinLvlChange,
-      onMaxLvlChange: handleMaxLvlChange,
-    },
-    npcType: {
-      types: TRACKABLE_NPC_TYPES,
-      value: settings.npcType === "ALL" ? undefined : settings.npcType,
-      onValueChange: handleNpcTypeChange,
-    },
-  };
 
   const results = (
     <StatsTableResults

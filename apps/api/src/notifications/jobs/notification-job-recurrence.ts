@@ -1,3 +1,4 @@
+import { isPersonalDigest } from "#src/notifications/rules/notification-rule-policy";
 import { finalStatuses } from "./notification-job-operations.js";
 import { MARGONEM_TIME_ZONE } from "@lootlog/datetime";
 import { scheduleNotificationOccurrence } from "./notification-scheduled-occurrence.js";
@@ -53,6 +54,7 @@ export const makeNotificationJobRecurrence = (
     if (
       !rule ||
       !rule.enabled ||
+      isPersonalDigest(rule.ownerType, rule.triggerType) ||
       !rule.scheduledAt ||
       !rule.scheduleIntervalType ||
       rule.scheduleIntervalType === NotificationScheduleIntervalType.ONCE

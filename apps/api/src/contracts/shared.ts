@@ -6,6 +6,10 @@ import {
 } from "@lootlog/schema/http-scalars";
 import { NpcTypeSchema } from "@lootlog/schema/npc-type";
 
+export const ClockTime = Schema.String.check(
+  Schema.isPattern(new RegExp("^([01]\\d|2[0-3]):([0-5]\\d)$", "u")),
+);
+
 export const PngCard = Schema.Uint8Array.pipe(
   HttpApiSchema.asUint8Array({ contentType: "image/png" }),
 );

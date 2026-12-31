@@ -26,13 +26,9 @@ import {
   FiniteNumber,
   WorldParam,
 } from "@lootlog/schema/http-scalars";
-import { MemberIdParam, MemberSummary } from "#src/contracts/shared";
+import { ClockTime, MemberIdParam, MemberSummary } from "#src/contracts/shared";
 
 const SpawnWindowTimestamp = DateTimeString.check(Schema.isMinLength(1));
-
-const ScoringClockTime = Schema.String.check(
-  Schema.isPattern(new RegExp("^([01]\\d|2[0-3]):([0-5]\\d)$", "u")),
-);
 
 export const eventTargetFields = {
   patrolFreshMinutes: Schema.optionalKey(
@@ -124,14 +120,14 @@ const BooleanScoringCondition = Schema.Struct({
 
 const KillTimeWindowCondition = Schema.Struct({
   type: Schema.Literal("KILL_TIME_IN_WINDOW"),
-  from: ScoringClockTime,
-  to: ScoringClockTime,
+  from: ClockTime,
+  to: ClockTime,
 });
 
 const RespawnWindowCoverageCondition = Schema.Struct({
   type: Schema.Literal("RESPAWN_WINDOW_COVERAGE"),
-  from: ScoringClockTime,
-  to: ScoringClockTime,
+  from: ClockTime,
+  to: ClockTime,
   operator: Schema.Literals(EVENT_SCORING_NUMERIC_OPERATORS),
   value: FiniteNumber,
 });

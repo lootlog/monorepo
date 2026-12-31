@@ -42,10 +42,7 @@ export const publicSystemData = Layer.unwrap(
       read: readSharedWrapped,
       cache: config.isLocal
         ? { get: () => Effect.succeed(null), set: () => Effect.void }
-        : {
-            get: (key) => redis.get(key),
-            set: (key, value, ttl) => redis.set(key, value, ttl),
-          },
+        : redis,
     });
 
     const getMaps = makeMapsOperation({

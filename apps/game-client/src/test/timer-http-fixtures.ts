@@ -5,6 +5,7 @@ import {
   type UserPreferencesResponseDto,
 } from "@lootlog/client/main";
 import { QueryClient } from "@tanstack/react-query";
+import { createQueryClientWrapper } from "./query-client-wrapper";
 import { configureApiClients } from "@lootlog/client/transport";
 import { queryKeys } from "@/lib/query-keys";
 import { settingsPatchQueue } from "@/lib/settings-persistence/settings-patch-client";
@@ -65,6 +66,7 @@ export const createTimerHttpFixture = (
 
   return {
     queryClient,
+    wrapper: createQueryClientWrapper(queryClient),
     requests,
     history,
     restored,

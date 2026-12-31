@@ -9,10 +9,7 @@ import { useTranslation } from "react-i18next";
 import { FilterBar } from "@/components/common/filter-bar";
 import { StatsComputedAt } from "@/components/common/stats-computed-at";
 import "@/components/common/ranking-previews.css";
-import {
-  KillStatsFilters,
-  type KillStatsFiltersProps,
-} from "@/features/kills/components/kill-stats-filters";
+import { KillStatsFilters } from "@/features/kills/components/kill-stats-filters";
 import { KillStatsStackedFilters } from "@/features/kills/components/kill-stats-stacked-filters";
 import { KillStatsOverview } from "@/components/common/kill-analytics/kill-stats-overview";
 import { KillStatsTimeline } from "./components/kill-stats-timeline";
@@ -32,9 +29,7 @@ export const KillStats = () => {
   const {
     settings,
     hasActiveFilters,
-    setMinLvl,
-    setMaxLvl,
-    setPeriod,
+    levelFilters: filterProps,
     resetFilters,
   } = useStatsSettings();
 
@@ -61,17 +56,6 @@ export const KillStats = () => {
       query: { enabled: useScoped, placeholderData: undefined },
     },
   );
-
-  const filterProps: KillStatsFiltersProps = {
-    period: settings.period,
-    onPeriodChange: setPeriod,
-    level: {
-      minLvl: settings.minLvl,
-      maxLvl: settings.maxLvl,
-      onMinLvlChange: setMinLvl,
-      onMaxLvlChange: setMaxLvl,
-    },
-  };
 
   const activeCount = countActiveKillStatsFilters(filterProps);
 

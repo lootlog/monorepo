@@ -1,6 +1,5 @@
-import { QueryClientProvider } from "@tanstack/react-query";
+import { createQueryClientWrapper } from "./query-client-wrapper";
 import { onTestFinished, vi } from "vitest";
-import type { ReactNode } from "react";
 import { configureApiClients } from "@lootlog/client/transport";
 import {
   getGetCurrentUserAccessibleGuildsQueryKey,
@@ -13,7 +12,9 @@ import { CHAT_APPEARANCE_READABLE_PRESET } from "@lootlog/schema/chat-appearance
 import { queryClient } from "@/lib/query-client";
 import { settingsPatchQueue } from "@/lib/settings-persistence/settings-patch-client";
 import {
+  accountPreferenceValues,
   createSettingsDocuments,
+  readSeededSettingsDocuments,
   seedSettingsDocuments,
 } from "./settings-documents-fixtures";
 
@@ -82,9 +83,16 @@ export const createGuildPreferencesTest = () => {
     main: { baseUrl: "https://api.example.test", fetch: request },
   });
 
-  const wrapper = ({ children }: { children: ReactNode }) => (
-    <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>
-  );
+  const seedAccountPreferences = (
+    preferences: Parameters<typeof accountPreferenceValues>[0],
+  ) =>
+    seedSettingsDocuments(
+      queryClient,
+      createSettingsDocuments(accountPreferenceValues(preferences)),
+    );
+
+  const respondWithSettings = () =>
+    Promise.resolve(Response.json(readSeededSettingsDocuments(queryClient)));
 
   onTestFinished(() => {
     restore();
@@ -97,7 +105,9 @@ export const createGuildPreferencesTest = () => {
     preferencesKey,
     guildsKey,
     setPreferences,
+    seedAccountPreferences,
+    respondWithSettings,
     request,
-    wrapper,
+    wrapper: createQueryClientWrapper(queryClient),
   };
 };

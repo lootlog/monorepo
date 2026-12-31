@@ -96,6 +96,19 @@ describe("notification-schedule-time.util", () => {
       expect(scheduledAt?.toISOString()).toBe("2026-04-04T07:00:00.000Z");
     });
 
+    it("realigns a saved weekly schedule that started on a different local weekday", () => {
+      const scheduledAt = calculateNextOccurrenceInTimeZone({
+        currentScheduledAt: new Date("2026-03-28T08:00:00.000Z"),
+        intervalType: NotificationScheduleIntervalType.WEEKLY,
+        intervalValue: null,
+        weekday: 0,
+        timeOfDay: "09:00",
+        timeZone,
+      });
+
+      expect(scheduledAt?.toISOString()).toBe("2026-03-29T07:00:00.000Z");
+    });
+
     it("returns null when recurring schedules are missing required timing fields", () => {
       expect(
         calculateNextOccurrenceInTimeZone({

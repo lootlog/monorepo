@@ -112,6 +112,7 @@ export const KillsPage: React.FC = () => {
     {
       query: {
         staleTime: 30_000,
+        placeholderData: undefined,
       },
     },
   );

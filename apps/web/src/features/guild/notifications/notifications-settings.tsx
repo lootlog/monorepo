@@ -14,7 +14,7 @@ import { useTranslation } from "react-i18next";
 import { NotificationRuleGroups } from "./components/notification-rule-groups";
 import { NotificationsInfoButton } from "./components/notifications-info-button";
 import { NotificationRuleGroupsSkeleton } from "./notification-rule-groups-skeleton";
-import { useNotificationsOverview } from "./use-notifications-overview";
+import { useNotificationRules } from "./use-notifications-overview";
 import {
   getNotificationTriggerTranslationKey,
   getGuildNotificationTargetLabel,
@@ -22,7 +22,7 @@ import {
 
 export const NotificationsSettings = () => {
   const { t } = useTranslation();
-  const overview = useNotificationsOverview();
+  const overview = useNotificationRules();
   const { guildId, hasRequiredPermissions, limits } = overview;
 
   const {

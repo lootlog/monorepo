@@ -1,3 +1,7 @@
+import {
+  isPersonalDigest,
+  isScheduledMessage,
+} from "#src/notifications/rules/notification-rule-policy";
 import type { NotificationRecurrenceContent } from "./notification-job-recurrence.js";
 import { scheduleNotificationOccurrence } from "./notification-scheduled-occurrence.js";
 import { Clock, Effect, Predicate } from "effect";
@@ -272,11 +276,15 @@ export const makeNotificationJobRebuild = (
     const rule = yield* store.findRule(ruleId);
 
     if (!rule) return;
-    yield* scheduler.cancel({ ruleId });
+    yield* scheduler.cancel(
+      rule.ownerType === NotificationOwnerType.USER
+        ? { ruleId, sourceEntityType: "scheduled-message" }
+        : { ruleId },
+    );
 
     if (
-      (rule.triggerType === NotificationTriggerType.SCHEDULED_MESSAGE ||
-        rule.triggerType === NotificationTriggerType.PERIODIC_DIGEST) &&
+      isScheduledMessage(rule.triggerType) &&
+      !isPersonalDigest(rule.ownerType, rule.triggerType) &&
       rule.enabled &&
       rule.scheduledAt
     ) {

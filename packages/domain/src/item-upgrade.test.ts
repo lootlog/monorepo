@@ -15,8 +15,6 @@ import { itemUpgradeCost } from "./item-upgrade-cost.js";
 import { decodeItemUpgrade } from "./item-upgrade-link.js";
 import { itemStatValue } from "./item-stat.js";
 
-const statOf = (stat: string, key: string) => itemStatValue(stat, key);
-
 const necklace = {
   stat: "act=5;binds;crit=3;da=122;evade=23;heal=514;lowcrit=4;lowevade=23;lvl=227;rarity=heroic;sa=178",
   lvl: 227,
@@ -40,16 +38,16 @@ describe("item upgrade", () => {
   it("computes bonuses at the virtual level from the number the item was given", () => {
     const upgraded = upgradeItemStat(necklace, { level: 5 });
 
-    expect(statOf(upgraded, "da")).toBe("139");
-    expect(statOf(upgraded, "sa")).toBe("205");
-    expect(statOf(upgraded, "heal")).toBe("628");
-    expect(statOf(upgraded, "crit")).toBe("3");
-    expect(statOf(upgraded, "lvl")).toBe("227");
-    expect(statOf(upgraded, "enhancement_upgrade_lvl")).toBe("5");
+    expect(itemStatValue(upgraded, "da")).toBe("139");
+    expect(itemStatValue(upgraded, "sa")).toBe("205");
+    expect(itemStatValue(upgraded, "heal")).toBe("628");
+    expect(itemStatValue(upgraded, "crit")).toBe("3");
+    expect(itemStatValue(upgraded, "lvl")).toBe("227");
+    expect(itemStatValue(upgraded, "enhancement_upgrade_lvl")).toBe("5");
   });
 
   it("grows weapon damage with the rarity and level power", () => {
-    expect(statOf(upgradeItemStat(sword, { level: 5 }), "dmg")).toBe(
+    expect(itemStatValue(upgradeItemStat(sword, { level: 5 }), "dmg")).toBe(
       "6050,7394",
     );
   });
@@ -78,7 +76,7 @@ describe("item upgrade", () => {
       { level: 5 },
     );
 
-    expect(statOf(upgraded, "legbon")).toBe("lastheal,230");
+    expect(itemStatValue(upgraded, "legbon")).toBe("lastheal,230");
   });
 
   it("leaves items the game cannot upgrade as they are", () => {
@@ -100,25 +98,34 @@ describe("item upgrade", () => {
       type: "QUIVER",
     };
 
-    expect(statOf(upgradeItemStat(quiver, { level: 5 }), "poison")).not.toBe(
-      statOf(quiver.stat, "poison"),
-    );
+    expect(
+      itemStatValue(upgradeItemStat(quiver, { level: 5 }), "poison"),
+    ).not.toBe(itemStatValue(quiver.stat, "poison"));
     expect(upgradeBonusOptions(quiver)).not.toEqual([]);
   });
 
   it("adds the chosen +5 bonus from the item's class pool at the virtual level", () => {
     const withStrength = upgradeItemStat(necklace, { level: 5, bonus: "ds" });
 
-    expect(statOf(withStrength, "bonus")).toBe("ds,150");
-    expect(statOf(withStrength, "ds")).toBe("150");
+    expect(itemStatValue(withStrength, "bonus")).toBe("ds,150");
+    expect(itemStatValue(withStrength, "ds")).toBe("150");
     expect(
-      statOf(upgradeItemStat(necklace, { level: 5, bonus: "heal" }), "heal"),
+      itemStatValue(
+        upgradeItemStat(necklace, { level: 5, bonus: "heal" }),
+        "heal",
+      ),
     ).toBe("1249");
     expect(
-      statOf(upgradeItemStat(necklace, { level: 5, bonus: "acdmg" }), "bonus"),
+      itemStatValue(
+        upgradeItemStat(necklace, { level: 5, bonus: "acdmg" }),
+        "bonus",
+      ),
     ).toBeUndefined();
     expect(
-      statOf(upgradeItemStat(necklace, { level: 4, bonus: "ds" }), "bonus"),
+      itemStatValue(
+        upgradeItemStat(necklace, { level: 4, bonus: "ds" }),
+        "bonus",
+      ),
     ).toBeUndefined();
   });
 
@@ -132,8 +139,8 @@ describe("item upgrade", () => {
 
     const upgraded = upgradeItemStat(orb, { level: 5, bonus: "sa" });
 
-    expect(statOf(upgraded, "sa")).toBe("181");
-    expect(statOf(upgraded, "bonus")).toBe("sa,87");
+    expect(itemStatValue(upgraded, "sa")).toBe("181");
+    expect(itemStatValue(upgraded, "bonus")).toBe("sa,87");
     expect(
       upgradeBonusOptions(orb).find(({ key }) => key === "sa")?.value,
     ).toEqual([87]);
@@ -147,13 +154,13 @@ describe("item upgrade", () => {
       bonus: "enfatig",
     });
 
-    expect(statOf(drainsEnergy, "enfatig")).toBe("80,12");
-    expect(statOf(drainsEnergy, "bonus")).toBe("enfatig,40,12");
+    expect(itemStatValue(drainsEnergy, "enfatig")).toBe("80,12");
+    expect(itemStatValue(drainsEnergy, "bonus")).toBe("enfatig,40,12");
 
     const drainsMana = upgradeItemStat(sword, { level: 5, bonus: "manafatig" });
 
-    expect(statOf(drainsMana, "manafatig")).toBe("40,27");
-    expect(statOf(drainsMana, "bonus")).toBe("manafatig,40,27");
+    expect(itemStatValue(drainsMana, "manafatig")).toBe("40,27");
+    expect(itemStatValue(drainsMana, "bonus")).toBe("manafatig,40,27");
     expect(upgradeBonusOptions(sword).map(({ key }) => key)).not.toContain(
       "manadest",
     );
@@ -178,11 +185,14 @@ describe("item upgrade", () => {
       type: "HELMET",
     };
 
-    expect(statOf(upgradeItemStat(helmet, { level: 5 }), "absorb")).toBe(
+    expect(itemStatValue(upgradeItemStat(helmet, { level: 5 }), "absorb")).toBe(
       "4608",
     );
     expect(
-      statOf(upgradeItemStat(helmet, { level: 5, bonus: "absorb" }), "bonus"),
+      itemStatValue(
+        upgradeItemStat(helmet, { level: 5, bonus: "absorb" }),
+        "bonus",
+      ),
     ).toBe("absorb,649");
   });
 
@@ -291,9 +301,9 @@ describe("item reforge", () => {
 
     expect(reforged.lvl).toBe(294);
     expect(reforged.stat).toBe(itemAtLevel(reforged, 294).stat);
-    expect(Number(statOf(reforged.stat, "hp"))).toBeGreaterThan(2418);
-    expect(statOf(reforged.stat, "lvlupgs")).toBe("5");
-    expect(statOf(reforged.stat, "lvlnext")).toBe("295");
+    expect(Number(itemStatValue(reforged.stat, "hp"))).toBeGreaterThan(2418);
+    expect(itemStatValue(reforged.stat, "lvlupgs")).toBe("5");
+    expect(itemStatValue(reforged.stat, "lvlnext")).toBe("295");
   });
 
   it("stops at the reforges the item allows", () => {
@@ -301,8 +311,8 @@ describe("item reforge", () => {
 
     expect(itemReforges(baton)).toBe(9);
     expect(maxed.lvl).toBe(299);
-    expect(statOf(maxed.stat, "lvlupgs")).toBeUndefined();
-    expect(statOf(maxed.stat, "lvlnext")).toBeUndefined();
+    expect(itemStatValue(maxed.stat, "lvlupgs")).toBeUndefined();
+    expect(itemStatValue(maxed.stat, "lvlnext")).toBeUndefined();
     expect(reforgeItem(necklace, 3)).toBe(necklace);
   });
 

@@ -150,6 +150,19 @@ const flushMessages = async (): Promise<void> => {
   await Promise.resolve();
 };
 
+const captureSockets = () => {
+  const sockets: TestWebSocket[] = [];
+
+  const webSocketFactory = () => {
+    const socket = new TestWebSocket();
+    sockets.push(socket);
+
+    return socket;
+  };
+
+  return { sockets, webSocketFactory };
+};
+
 const socketAt = (sockets: TestWebSocket[], index: number): TestWebSocket => {
   const socket = sockets[index];
 
@@ -170,17 +183,12 @@ const heartbeatSession = async () => {
   vi.useFakeTimers();
   let now = 0;
   vi.spyOn(performance, "now").mockImplementation(() => now);
-  const sockets: TestWebSocket[] = [];
+  const { sockets, webSocketFactory } = captureSockets();
 
   const client = new RealtimeClient({
     url: "https://gateway.example.test",
     random: () => 0,
-    webSocketFactory: () => {
-      const socket = new TestWebSocket();
-      sockets.push(socket);
-
-      return socket;
-    },
+    webSocketFactory,
   });
 
   client.connect();
@@ -253,7 +261,7 @@ describe("RealtimeClient", () => {
   });
 
   it("uses a credential-free websocket URL and exposes request/response plus events", async () => {
-    const sockets: TestWebSocket[] = [];
+    const { sockets, webSocketFactory } = captureSockets();
     const states: string[] = [];
     const events: string[] = [];
 
@@ -262,10 +270,8 @@ describe("RealtimeClient", () => {
       path: "/ws",
       webSocketFactory: (url) => {
         expect(url).toBe("wss://gateway.example.test/ws");
-        const socket = new TestWebSocket();
-        sockets.push(socket);
 
-        return socket;
+        return webSocketFactory();
       },
     });
 
@@ -315,17 +321,12 @@ describe("RealtimeClient", () => {
 
   it("does not also auto-join when a connection observer starts the session", async () => {
     vi.useFakeTimers();
-    const sockets: TestWebSocket[] = [];
+    const { sockets, webSocketFactory } = captureSockets();
 
     const client = new RealtimeClient({
       url: "https://gateway.example.test",
       random: () => 0,
-      webSocketFactory: () => {
-        const socket = new TestWebSocket();
-        sockets.push(socket);
-
-        return socket;
-      },
+      webSocketFactory,
     });
 
     client.subscribeState((state) => {
@@ -384,16 +385,11 @@ describe("RealtimeClient", () => {
 
   it("does not replay a queued proof onto a replacement connection", async () => {
     vi.useFakeTimers();
-    const sockets: TestWebSocket[] = [];
+    const { sockets, webSocketFactory } = captureSockets();
 
     const client = new RealtimeClient({
       url: "https://gateway.example.test",
-      webSocketFactory: () => {
-        const socket = new TestWebSocket();
-        sockets.push(socket);
-
-        return socket;
-      },
+      webSocketFactory,
     });
 
     client.setReconnectHandler(async () => undefined);
@@ -441,17 +437,12 @@ describe("RealtimeClient", () => {
     "automatically reconnects after a rejected join only when retryable is %s",
     async (retryable) => {
       vi.useFakeTimers();
-      const sockets: TestWebSocket[] = [];
+      const { sockets, webSocketFactory } = captureSockets();
 
       const client = new RealtimeClient({
         url: "https://gateway.example.test",
         random: () => 0,
-        webSocketFactory: () => {
-          const socket = new TestWebSocket();
-          sockets.push(socket);
-
-          return socket;
-        },
+        webSocketFactory,
       });
 
       client.connect();
@@ -574,18 +565,13 @@ describe("RealtimeClient", () => {
     vi.useFakeTimers();
     let now = 0;
     vi.spyOn(performance, "now").mockImplementation(() => now);
-    const sockets: TestWebSocket[] = [];
+    const { sockets, webSocketFactory } = captureSockets();
     const latencies: Array<number | null> = [];
 
     const client = new RealtimeClient({
       url: "https://gateway.example.test",
       random: () => 0,
-      webSocketFactory: () => {
-        const socket = new TestWebSocket();
-        sockets.push(socket);
-
-        return socket;
-      },
+      webSocketFactory,
     });
 
     client.subscribeHeartbeatLatency((latency) => latencies.push(latency));
@@ -613,18 +599,13 @@ describe("RealtimeClient", () => {
 
   it("rejoins and restores logical subscriptions after jittered reconnect", async () => {
     vi.useFakeTimers();
-    const sockets: TestWebSocket[] = [];
+    const { sockets, webSocketFactory } = captureSockets();
 
     const client = new RealtimeClient({
       url: "https://gateway.example.test",
       reconnectBaseDelayMs: 1_000,
       random: () => 0,
-      webSocketFactory: () => {
-        const socket = new TestWebSocket();
-        sockets.push(socket);
-
-        return socket;
-      },
+      webSocketFactory,
     });
 
     client.connect();
@@ -664,7 +645,7 @@ describe("RealtimeClient", () => {
   });
 
   it("sends scope changes made while a rejoin restores its subscriptions", async () => {
-    const sockets: TestWebSocket[] = [];
+    const { sockets, webSocketFactory } = captureSockets();
 
     const chat = {
       topic: "organization.chat",
@@ -678,12 +659,7 @@ describe("RealtimeClient", () => {
 
     const client = new RealtimeClient({
       url: "https://gateway.example.test",
-      webSocketFactory: () => {
-        const socket = new TestWebSocket();
-        sockets.push(socket);
-
-        return socket;
-      },
+      webSocketFactory,
     });
 
     void client.subscribeScope(chat);
@@ -721,18 +697,13 @@ describe("RealtimeClient", () => {
 
   it("runs the reconnect handler and heartbeats the restored presence session", async () => {
     vi.useFakeTimers();
-    const sockets: TestWebSocket[] = [];
+    const { sockets, webSocketFactory } = captureSockets();
 
     const client = new RealtimeClient({
       url: "https://gateway.example.test",
       reconnectBaseDelayMs: 1_000,
       random: () => 0,
-      webSocketFactory: () => {
-        const socket = new TestWebSocket();
-        sockets.push(socket);
-
-        return socket;
-      },
+      webSocketFactory,
     });
 
     let now = 1_000;
@@ -790,18 +761,13 @@ describe("RealtimeClient", () => {
 
   it("backs off when sockets open but session joins keep failing", async () => {
     vi.useFakeTimers();
-    const sockets: TestWebSocket[] = [];
+    const { sockets, webSocketFactory } = captureSockets();
 
     const client = new RealtimeClient({
       url: "https://gateway.example.test",
       reconnectBaseDelayMs: 1_000,
       random: () => 0,
-      webSocketFactory: () => {
-        const socket = new TestWebSocket();
-        sockets.push(socket);
-
-        return socket;
-      },
+      webSocketFactory,
     });
 
     client.connect();
@@ -827,18 +793,13 @@ describe("RealtimeClient", () => {
 
   it("waits the delay a busy gateway asks for before reconnecting after a rejected join", async () => {
     vi.useFakeTimers();
-    const sockets: TestWebSocket[] = [];
+    const { sockets, webSocketFactory } = captureSockets();
 
     const client = new RealtimeClient({
       url: "https://gateway.example.test",
       reconnectBaseDelayMs: 1_000,
       random: () => 0,
-      webSocketFactory: () => {
-        const socket = new TestWebSocket();
-        sockets.push(socket);
-
-        return socket;
-      },
+      webSocketFactory,
     });
 
     client.connect();
@@ -860,18 +821,13 @@ describe("RealtimeClient", () => {
 
   it("reconnects instead of staying half-joined after a malformed join response", async () => {
     vi.useFakeTimers();
-    const sockets: TestWebSocket[] = [];
+    const { sockets, webSocketFactory } = captureSockets();
 
     const client = new RealtimeClient({
       url: "https://gateway.example.test",
       reconnectBaseDelayMs: 1_000,
       random: () => 0,
-      webSocketFactory: () => {
-        const socket = new TestWebSocket();
-        sockets.push(socket);
-
-        return socket;
-      },
+      webSocketFactory,
     });
 
     client.connect();
@@ -898,18 +854,13 @@ describe("RealtimeClient", () => {
 
   it("spreads rejoins across the reconnect window when a gateway replica restarts", async () => {
     vi.useFakeTimers();
-    const sockets: TestWebSocket[] = [];
+    const { sockets, webSocketFactory } = captureSockets();
 
     const client = new RealtimeClient({
       url: "https://gateway.example.test",
       reconnectBaseDelayMs: 1_000,
       random: () => 0.5,
-      webSocketFactory: () => {
-        const socket = new TestWebSocket();
-        sockets.push(socket);
-
-        return socket;
-      },
+      webSocketFactory,
     });
 
     client.connect();
@@ -933,7 +884,7 @@ describe("RealtimeClient", () => {
 
   it("offers the JSON frame protocol on reconnect", async () => {
     vi.useFakeTimers();
-    const sockets: TestWebSocket[] = [];
+    const { sockets, webSocketFactory } = captureSockets();
     const protocolsSeen: Array<string[] | undefined> = [];
 
     const client = new RealtimeClient({
@@ -943,10 +894,8 @@ describe("RealtimeClient", () => {
       webSocketFactory: (url, protocols) => {
         expect(url).toBe("wss://gateway.example.test/ws");
         protocolsSeen.push(protocols);
-        const socket = new TestWebSocket();
-        sockets.push(socket);
 
-        return socket;
+        return webSocketFactory();
       },
     });
 

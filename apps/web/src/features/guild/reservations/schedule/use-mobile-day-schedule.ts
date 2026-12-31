@@ -1,4 +1,8 @@
-import { minutesOfDay, scheduleRange } from "./schedule-time";
+import {
+  minutesOfDay,
+  scheduleRange,
+  selectedSlotRange,
+} from "./schedule-time";
 import { useEffect, useEffectEvent, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import { usePrefersReducedMotion } from "@lootlog/ui/hooks/use-prefers-reduced-motion";
@@ -444,10 +448,7 @@ export function useMobileDaySchedule({
       return;
     }
 
-    onRangeSelect({
-      startsAt,
-      endsAt: new Date(startsAt.getTime() + defaultDurationMinutes * 60_000),
-    });
+    onRangeSelect(selectedSlotRange(startsAt, defaultDurationMinutes));
   };
 
   return {

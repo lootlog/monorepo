@@ -81,7 +81,7 @@ export function createAutoTimer(
   });
 }
 
-export type CreateManualTimerOptions = ManualTimerRequest & {
+type CreateManualTimerOptions = ManualTimerRequest & {
   world: string;
   guildIds: string[];
 };

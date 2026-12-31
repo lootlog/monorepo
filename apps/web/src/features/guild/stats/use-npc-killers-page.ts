@@ -25,7 +25,7 @@ export function useNpcKillersPage() {
     hasActiveFilters,
     pageIndex,
     setPageIndex,
-    setPeriod,
+    periodFilter: filterProps,
     setSearch,
     resetFilters,
   } = useStatsSettings();
@@ -69,7 +69,7 @@ export function useNpcKillersPage() {
     search: searchDraft,
     handleSearchChange: setSearch,
     settings,
-    handlePeriodChange: setPeriod,
+    filterProps,
     hasActiveFilters,
     paginatedKillers,
     cursor,

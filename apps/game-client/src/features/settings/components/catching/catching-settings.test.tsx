@@ -1,7 +1,16 @@
 import { MEMBER_GUILD, MEMBER_SESSION } from "@/test/member-session-fixtures";
-import { render, screen, waitFor } from "@testing-library/react";
+import {
+  act,
+  render,
+  renderHook,
+  screen,
+  waitFor,
+} from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { QueryClientProvider } from "@tanstack/react-query";
+import { getGetUserLootlogConfigByAccountIdQueryKey } from "@lootlog/client/main";
+import { getFreshCharacterCatchingGuildIds } from "@/hooks/api/use-lootlog-characters-config";
+import { useCharacterCatchingSelection } from "@/hooks/use-character-catching-selection";
+import { createQueryClientWrapper } from "@/test/query-client-wrapper";
 import { configureApiClients } from "@lootlog/client/transport";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import {
@@ -9,7 +18,10 @@ import {
   createGameRealtimeClient,
 } from "@/lib/game-client-platform";
 import { queryClient } from "@/lib/query-client";
-import { setTestRuntimeGame } from "@/test/test-runtime-window";
+import {
+  captureRuntimeMessages,
+  setTestRuntimeGame,
+} from "@/test/test-runtime-window";
 import { useSettingsSaveStatusStore } from "@/lib/settings-persistence/settings-save-status.store";
 import { CatchingSettings } from "./catching-settings";
 
@@ -25,8 +37,18 @@ const characterConfig = (characterId: string, catchingGuildIds: string[]) => ({
 
 const restores: Array<() => void> = [];
 
-const serve = () => {
+const queryKey = getGetUserLootlogConfigByAccountIdQueryKey({
+  accountId: "202",
+});
+
+const wrapper = createQueryClientWrapper(queryClient);
+
+const applyButton = () =>
+  screen.getByRole("button", { name: "Zastosuj do wszystkich postaci" });
+
+const serve = (read?: () => Promise<Response>, failedCharacterId?: string) => {
   const pendingWrites: Array<() => void> = [];
+  const targets: string[] = [];
 
   const http: typeof fetch = async (input, init) => {
     const request = new Request(input, init);
@@ -46,10 +68,13 @@ const serve = () => {
 
     if (path === "/users/@me/lootlog-config/accounts/202") {
       if (request.method === "GET")
-        return Response.json({
-          "101": characterConfig("101", []),
-          "102": characterConfig("102", []),
-        });
+        return (
+          read?.() ??
+          Response.json({
+            "101": characterConfig("101", []),
+            "102": characterConfig("102", []),
+          })
+        );
 
       // SAFETY: the catching form writes one CreateOrUpdateLootlogCharacterConfigDto.
       const body = (await request.json()) as {
@@ -57,7 +82,11 @@ const serve = () => {
         catchingGuildIds: string[];
       };
 
+      targets.push(body.characterId);
       await new Promise<void>((resolve) => pendingWrites.push(resolve));
+
+      if (body.characterId === failedCharacterId)
+        return new Response(null, { status: 500 });
 
       return Response.json(
         characterConfig(body.characterId, body.catchingGuildIds),
@@ -79,6 +108,7 @@ const serve = () => {
 
   return {
     pendingWrites,
+    targets,
     release: () => {
       for (const resolve of pendingWrites.splice(0)) resolve();
     },
@@ -115,11 +145,7 @@ describe("CatchingSettings", () => {
     const { pendingWrites, release } = serve();
     const user = userEvent.setup();
 
-    render(
-      <QueryClientProvider client={queryClient}>
-        <CatchingSettings />
-      </QueryClientProvider>,
-    );
+    render(<CatchingSettings />, { wrapper });
 
     await user.click(
       await screen.findByRole("button", { name: MEMBER_GUILD.name }),
@@ -128,8 +154,65 @@ describe("CatchingSettings", () => {
     expect(isSaving(characterCard("Alpha"))).toBe(true);
 
     await user.click(characterCard("Beta"));
+    expect(applyButton()).toBeDisabled();
     release();
 
     await waitFor(() => expect(isSaving(characterCard("Alpha"))).toBe(false));
+    await waitFor(() => expect(applyButton()).toBeEnabled());
+  });
+
+  it("cannot copy an empty fallback while loading or after the account read fails", async () => {
+    const read = Promise.withResolvers<Response>();
+    serve(() => read.promise);
+    render(<CatchingSettings />, { wrapper });
+    expect(applyButton()).toBeDisabled();
+    read.resolve(new Response(null, { status: 500 }));
+    await waitFor(() =>
+      expect(queryClient.getQueryState(queryKey)?.status).toBe("error"),
+    );
+    expect(applyButton()).toBeDisabled();
+  });
+
+  it("locks all pickers during apply-to-all, preserves partial saves on refresh failure and retries only rejected targets", async () => {
+    const messages = captureRuntimeMessages();
+    queryClient.setQueryData(queryKey, {
+      "101": characterConfig("101", [MEMBER_GUILD.id]),
+      "102": characterConfig("102", []),
+    });
+
+    const { pendingWrites, targets, release } = serve(
+      async () => new Response(null, { status: 500 }),
+      "102",
+    );
+
+    const user = userEvent.setup();
+    render(<CatchingSettings />, { wrapper });
+
+    const warning = renderHook(() => useCharacterCatchingSelection("101"), {
+      wrapper,
+    });
+
+    await user.click(characterCard("Beta"));
+    await user.click(applyButton());
+    await waitFor(() => expect(pendingWrites).toHaveLength(2));
+    expect(getFreshCharacterCatchingGuildIds("202", "101")).toBeUndefined();
+    await waitFor(() =>
+      expect(warning.result.current.isConfigLoading).toBe(true),
+    );
+    release();
+    await waitFor(() => expect(queryClient.isMutating()).toBe(0));
+    expect(messages).toEqual([
+      "Zaktualizowano 1/2 postaci. Część zmian się nie udała.",
+    ]);
+    expect(queryClient.getQueryData(queryKey)).toEqual({
+      "101": characterConfig("101", []),
+      "102": characterConfig("102", []),
+    });
+    expect(getFreshCharacterCatchingGuildIds("202", "101")).toBeUndefined();
+    expect(applyButton()).toBeDisabled();
+    act(() => useSettingsSaveStatusStore.getState().retry?.());
+    await waitFor(() => expect(targets).toEqual(["101", "102", "102"]));
+    release();
+    await waitFor(() => expect(queryClient.isMutating()).toBe(0));
   });
 });

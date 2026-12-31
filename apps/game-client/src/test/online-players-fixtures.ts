@@ -1,9 +1,38 @@
+import { createAccessPolicySnapshot } from "@lootlog/protocol/realtime/access-policy";
+import { Capability } from "@lootlog/schema/permissions";
 import { vi } from "vitest";
 import type {
   PresenceWithLocation,
   ServerEvent,
 } from "@lootlog/protocol/realtime";
 import { createRealtimeTest } from "@/test/realtime-test";
+
+export const createPresencePolicy = (
+  permissions: Capability[] = [
+    Capability.LOOTLOG_ONLINE_PLAYERS_READ,
+    Capability.LOOTLOG_PRESENCE_LOCATION_READ,
+  ],
+  organizationIds = ["guild-1"],
+) =>
+  createAccessPolicySnapshot(
+    organizationIds.map((id) => ({
+      guild: { id, ownerId: "owner" },
+      roles: [{ permissions, lvlRangeFrom: 1, lvlRangeTo: 300 }],
+    })),
+    "user",
+  );
+
+export const createPresenceDelta = (
+  ...presences: PresenceWithLocation[]
+): ServerEvent => ({
+  v: 1,
+  type: "presence.delta",
+  data: {
+    organizationId: "guild-1",
+    revision: 2,
+    changes: presences.map((presence) => ({ action: "upsert", presence })),
+  },
+});
 
 export type PresenceSnapshotData = Extract<
   ServerEvent,

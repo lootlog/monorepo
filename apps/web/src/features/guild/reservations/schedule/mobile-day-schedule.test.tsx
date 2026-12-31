@@ -79,14 +79,15 @@ afterEach(() => {
   coarsePointer = true;
   vi.useRealTimers();
   vi.unstubAllGlobals();
+  vi.unstubAllEnvs();
 });
 
 const renderSchedule = (
   onRangeSelect = vi.fn(),
   segments: ReservationSegment[] = [],
   onDaySwipe = vi.fn(),
+  date = new Date(2026, 0, 8),
 ) => {
-  const date = new Date(2026, 0, 8);
   const onReservationSelect = vi.fn();
 
   const result = render(
@@ -283,6 +284,41 @@ describe("MobileDaySchedule", () => {
       endsAt: expectedEndsAt,
     });
   });
+
+  it.each([
+    ["2027-03-28", "01:00Z", "02:00Z"],
+    ["2027-10-31", "00:00Z", "01:00Z"],
+  ])(
+    "keeps a one-hour booking when holding the 02:00 row on %s",
+    (day, start, end) => {
+      vi.stubEnv("TZ", "Europe/Warsaw");
+      vi.useFakeTimers();
+      const date = new Date(day + "T00:00");
+      vi.setSystemTime(date);
+
+      const { grid, onRangeSelect } = renderSchedule(
+        undefined,
+        [],
+        undefined,
+        date,
+      );
+
+      const touch = {
+        clientX: LABEL_COLUMN_WIDTH + 40,
+        clientY: 2 * MIN_ROW_HEIGHT + 1,
+        identifier: 1,
+      };
+
+      fireEvent.touchStart(grid, { touches: [touch] });
+      act(() => vi.advanceTimersByTime(400));
+      fireEvent.touchEnd(grid, { changedTouches: [touch], touches: [] });
+
+      expect(onRangeSelect).toHaveBeenCalledWith({
+        startsAt: new Date(day + "T" + start),
+        endsAt: new Date(day + "T" + end),
+      });
+    },
+  );
 
   it("starts touch range selection only after a long press", () => {
     vi.useFakeTimers();

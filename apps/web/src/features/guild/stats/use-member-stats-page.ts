@@ -4,7 +4,7 @@ import { useTranslation } from "react-i18next";
 
 import { useGetMemberKills } from "@lootlog/client/main";
 
-import { getMemberColor } from "@/utils/get-member-color";
+import { discordRoleCssColor } from "@lootlog/domain/member-display-role";
 import { useGuildMemberMap } from "@/hooks/api/use-guild-member-map";
 import { useStatsSettings } from "./hooks/use-stats-settings";
 
@@ -26,26 +26,27 @@ export function useMemberStatsPage() {
     settings,
     searchDraft,
     hasActiveFilters,
-    setMinLvl,
-    setMaxLvl,
-    setNpcType,
-    setPeriod,
+    npcFilters: filterProps,
     setSearch,
     resetFilters,
   } = useStatsSettings();
 
   const filterParams = buildMemberKillsParams(settings);
 
-  const pages = useCursorStack(JSON.stringify(filterParams));
+  const pages = useCursorStack(
+    JSON.stringify({ guildId, memberId, filterParams }),
+  );
 
-  const { data, isLoading } = useGetMemberKills(
+  const query = useGetMemberKills(
     {
       guildId,
       memberId,
     },
     buildMemberKillsParams(settings, pages.cursor),
+    { query: { placeholderData: undefined } },
   );
 
+  const { data } = query;
   const membersMap = useGuildMemberMap(guildId);
 
   const handleNextPage = () => {
@@ -54,22 +55,15 @@ export function useMemberStatsPage() {
 
   const guildMember = membersMap.get(data?.member?.userId ?? "");
 
-  const adaptedMember = guildMember
-    ? {
-        roles: [{ position: 0, color: guildMember.color }],
-      }
-    : undefined;
-
-  const memberColor = getMemberColor(adaptedMember);
+  const memberColor = discordRoleCssColor(guildMember?.color) ?? "inherit";
 
   const member = data?.member;
 
   return {
     handleClearFilters: resetFilters,
     member,
-    isLoading,
+    query,
     t,
-    data,
     settings,
     hasActiveFilters,
     firstRank: pages.pageIndex * ITEMS_PER_PAGE,
@@ -77,10 +71,7 @@ export function useMemberStatsPage() {
     memberColor,
     search: searchDraft,
     handleSearchChange: setSearch,
-    handleNpcTypeChange: setNpcType,
-    handleMinLvlChange: setMinLvl,
-    handleMaxLvlChange: setMaxLvl,
-    handlePeriodChange: setPeriod,
+    filterProps,
     guildId,
     handlePreviousPage: pages.goToPrevious,
     handleNextPage,

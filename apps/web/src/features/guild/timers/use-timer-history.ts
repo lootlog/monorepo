@@ -19,11 +19,10 @@ export const useTimerHistory = (
   target: TimerHistoryTarget | null,
   open: boolean,
 ) => {
-  const { guildId, worlds, hasWorldsError, refetchWorlds } = useGuildWorldScope(
-    {
-      enabled: open,
-    },
-  );
+  const recent = target?.kind === "recent";
+  const scope = useGuildWorldScope({ enabled: open && recent });
+  const { guildId, worlds } = scope;
+  const hasWorldsError = recent && scope.hasWorldsError;
 
   const queryGuildId = guildId ?? "";
   const enabled = open && Boolean(guildId);
@@ -52,13 +51,15 @@ export const useTimerHistory = (
         .sort((first, second) => second.id - first.id)
         .slice(0, TIMER_HISTORY_LIMIT),
       isPending:
-        (worlds === undefined && !hasWorldsError) ||
+        (recent && worlds === undefined && !hasWorldsError) ||
         results.some((result) => result.isPending),
       isError: hasWorldsError || results.some((result) => result.isError),
-      isFetching: results.some((result) => result.isFetching),
+      isFetching:
+        (recent && scope.isFetchingWorlds) ||
+        results.some((result) => result.isFetching),
       refetch: () =>
         Promise.all([
-          ...(hasWorldsError ? [refetchWorlds()] : []),
+          ...(hasWorldsError ? [scope.refetchWorlds()] : []),
           ...results.map((result) => result.refetch()),
         ]),
     }),

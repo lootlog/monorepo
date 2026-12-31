@@ -24,14 +24,24 @@ const recurringRule: NotificationRuleWithTargets = {
 };
 
 describe("notification job recurrence", () => {
-  it("does not advance while the current cycle still has pending work", async () => {
+  it.each([
+    {
+      reason: "a pending job",
+      rule: recurringRule,
+      statuses: [{ status: NotificationJobStatus.PENDING }],
+    },
+    {
+      reason: "a personal digest",
+      rule: { ...recurringRule, triggerType: "PERIODIC_DIGEST" as const },
+      statuses: [],
+    },
+  ])("does not advance a cycle with $reason", async ({ rule, statuses }) => {
     let advanced = false;
 
     const scheduleNext = makeNotificationJobRecurrence(
       {
-        findRule: () => Effect.succeed(recurringRule),
-        cycleStatuses: () =>
-          Effect.succeed([{ status: NotificationJobStatus.PENDING }]),
+        findRule: () => Effect.succeed(rule),
+        cycleStatuses: () => Effect.succeed(statuses),
         advance: () =>
           Effect.sync(() => {
             advanced = true;

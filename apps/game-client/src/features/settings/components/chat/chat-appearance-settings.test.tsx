@@ -22,8 +22,6 @@ import { useSettingsStore } from "@/store/settings.store";
 
 let harness: ReturnType<typeof createGuildPreferencesTest>;
 
-const patchRequest = vi.fn<typeof fetch>();
-
 const settingsDocuments: SettingsDocumentsResponseDto = {
   domains: {
     appearance: {
@@ -49,18 +47,7 @@ describe("ChatAppearanceSettingsForm", () => {
       getCurrentSettingsDocumentsQueryKey(),
       settingsDocuments,
     );
-    patchRequest
-      .mockReset()
-      .mockImplementation(() =>
-        Promise.resolve(
-          Response.json(
-            harness.queryClient.getQueryData(
-              getCurrentSettingsDocumentsQueryKey(),
-            ),
-          ),
-        ),
-      );
-    harness.request.mockImplementation(patchRequest);
+    harness.request.mockImplementation(harness.respondWithSettings);
   });
 
   it("shows the guild label option only when world selection is allowed", () => {
@@ -102,7 +89,7 @@ describe("ChatAppearanceSettingsForm", () => {
     await user.click(screen.getByRole("radio", { name: /^Kompaktowy/ }));
 
     await waitFor(() => {
-      expect(patchRequest.mock.calls[0]?.[1]?.body).toBe(
+      expect(harness.request.mock.calls[0]?.[1]?.body).toBe(
         JSON.stringify({
           operations: [
             {
@@ -152,7 +139,7 @@ describe("ChatAppearanceSettingsForm", () => {
 
   it("keeps slider changes local until the interaction is committed", async () => {
     const queryClient = harness.queryClient;
-    patchRequest.mockResolvedValue(
+    harness.request.mockResolvedValue(
       Response.json({
         domains: {
           appearance: {
@@ -200,7 +187,7 @@ describe("ChatAppearanceSettingsForm", () => {
         queryClient.getQueryData(getCurrentSettingsDocumentsQueryKey()),
       ).fontScalePercent,
     ).toBe(100);
-    expect(patchRequest).not.toHaveBeenCalled();
+    expect(harness.request).not.toHaveBeenCalled();
 
     fireEvent.pointerUp(sliderControl, {
       button: 0,
@@ -215,13 +202,13 @@ describe("ChatAppearanceSettingsForm", () => {
         queryClient.getQueryData(getCurrentSettingsDocumentsQueryKey()),
       ).fontScalePercent,
     ).toBe(70);
-    await waitFor(() => expect(patchRequest).toHaveBeenCalledOnce());
+    await waitFor(() => expect(harness.request).toHaveBeenCalledOnce());
   });
 
   it("updates NPC location and coordinates with one control", async () => {
     const user = userEvent.setup();
     const queryClient = harness.queryClient;
-    patchRequest.mockResolvedValue(Response.json(settingsDocuments));
+    harness.request.mockResolvedValue(Response.json(settingsDocuments));
 
     render(
       <QueryClientProvider client={queryClient}>
@@ -236,7 +223,7 @@ describe("ChatAppearanceSettingsForm", () => {
     );
 
     await waitFor(() => {
-      expect(patchRequest.mock.calls[0]?.[1]?.body).toBe(
+      expect(harness.request.mock.calls[0]?.[1]?.body).toBe(
         JSON.stringify({
           operations: [
             {

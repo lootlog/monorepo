@@ -25,6 +25,20 @@ const makeChatMessage = (overrides?: Partial<ChatMessageType>) =>
     ...overrides,
   });
 
+const hydraNpc = {
+  id: 10,
+  name: "Hydra",
+  icon: "npc.png",
+  x: 1,
+  y: 2,
+  hpp: 100,
+  location: "Cave",
+  lvl: 50,
+  prof: "m",
+  type: 1,
+  wt: 100,
+};
+
 describe("chat helpers", () => {
   it("merges a reconnect snapshot without duplicating IDs or reordering updates", () => {
     const cachedMessages = [
@@ -278,29 +292,19 @@ describe("chat helpers", () => {
       message: "",
       timestamp: "2026-01-01T10:00:00.000Z",
       type: MessageType.NPC,
-      npc: {
-        id: 10,
-        name: "Hydra",
-        icon: "npc.png",
-        x: 1,
-        y: 2,
-        hpp: 100,
-        location: "Cave",
-        lvl: 50,
-        prof: "m",
-        type: 1,
-        wt: 100,
-      },
+      npc: { ...hydraNpc },
     });
 
     const secondNpcMessage = makeChatMessage({
       ...firstNpcMessage,
+      npc: { ...hydraNpc },
       id: "npc-2",
       timestamp: "2026-01-01T10:00:30.000Z",
     });
 
     const nextBurstNpcMessage = makeChatMessage({
       ...firstNpcMessage,
+      npc: { ...hydraNpc },
       id: "npc-3",
       timestamp: "2026-01-01T10:01:01.000Z",
     });
@@ -335,20 +339,6 @@ describe("chat helpers", () => {
   });
 
   it("groups interleaved NPC messages by payload instead of adjacency", () => {
-    const hydraNpc = {
-      id: 10,
-      name: "Hydra",
-      icon: "npc.png",
-      x: 1,
-      y: 2,
-      hpp: 100,
-      location: "Cave",
-      lvl: 50,
-      prof: "m",
-      type: 1,
-      wt: 100,
-    };
-
     const dragonNpc = {
       id: 11,
       name: "Dragon",
@@ -369,7 +359,7 @@ describe("chat helpers", () => {
         message: "",
         timestamp: "2026-01-01T10:00:00.000Z",
         type: MessageType.NPC,
-        npc: hydraNpc,
+        npc: { ...hydraNpc },
       }),
       makeChatMessage({
         id: "npc-b-1",
@@ -383,7 +373,7 @@ describe("chat helpers", () => {
         message: "",
         timestamp: "2026-01-01T10:00:10.000Z",
         type: MessageType.NPC,
-        npc: hydraNpc,
+        npc: { ...hydraNpc },
       }),
       makeChatMessage({
         id: "npc-b-2",
@@ -424,38 +414,14 @@ describe("chat helpers", () => {
         message: "",
         timestamp: "2026-01-01T10:00:00.000Z",
         type: MessageType.NPC,
-        npc: {
-          id: 10,
-          name: "Hydra",
-          icon: "npc.png",
-          x: 1,
-          y: 2,
-          hpp: 100,
-          location: "Cave",
-          lvl: 50,
-          prof: "m",
-          type: 1,
-          wt: 100,
-        },
+        npc: { ...hydraNpc },
       }),
       makeChatMessage({
         id: "npc-2",
         message: "",
         timestamp: "2026-01-01T10:00:30.000Z",
         type: MessageType.NPC,
-        npc: {
-          id: 10,
-          name: "Hydra",
-          icon: "npc.png",
-          x: 4,
-          y: 2,
-          hpp: 100,
-          location: "Cave",
-          lvl: 50,
-          prof: "m",
-          type: 1,
-          wt: 100,
-        },
+        npc: { ...hydraNpc, x: 4 },
       }),
     ]);
 
@@ -489,23 +455,12 @@ describe("chat helpers", () => {
       message: "",
       timestamp: "2026-01-01T10:00:00.000Z",
       type: MessageType.NPC,
-      npc: {
-        id: 10,
-        name: "Hydra",
-        icon: "npc.png",
-        x: 1,
-        y: 2,
-        hpp: 100,
-        location: "Cave",
-        lvl: 50,
-        prof: "m",
-        type: 1,
-        wt: 100,
-      },
+      npc: { ...hydraNpc },
     });
 
     const messages = Array.from({ length: 15 }, (_, index) => ({
       ...firstMessage,
+      npc: { ...hydraNpc },
       id: `npc-${index}`,
       senderId: `sender-${index % 4}`,
       timestamp: new Date(

@@ -1,9 +1,6 @@
 import { reportSettingsSave } from "@/lib/settings-persistence/settings-save-status.store";
-import {
-  useMutation,
-  useQueryClient,
-  type MutateOptions,
-} from "@tanstack/react-query";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { createOptimisticSettingsUpdate } from "@lootlog/client/optimistic-settings";
 import {
   getGetUserPreferencesQueryKey,
   useGetUserPreferences,
@@ -14,7 +11,20 @@ import {
 } from "@lootlog/client/main";
 import { readGameClientBootstrap } from "@/lib/game-client-bootstrap";
 
-const MUTATION_KEY = ["updateUserPreferences"];
+const applyOptimisticPreferences = createOptimisticSettingsUpdate<
+  UserPreferencesResponseDto,
+  UpdateUserPreferencesDto
+>(
+  getGetUserPreferencesQueryKey,
+  (current, { mutes: _mutes, ...patch }) => ({
+    ...current,
+    ...patch,
+    chatAppearance: patch.chatAppearance
+      ? { ...current.chatAppearance, ...patch.chatAppearance }
+      : current.chatAppearance,
+  }),
+  { key: (patch) => Object.keys(patch).sort().join(",") },
+);
 
 export const useUserPreferences = (enabled = true) => {
   const queryKey = getGetUserPreferencesQueryKey();
@@ -42,65 +52,32 @@ export const useUpdateUserPreferences = () => {
   const queryClient = useQueryClient();
   const queryKey = getGetUserPreferencesQueryKey();
 
-  const hasLaterUpdates = () =>
-    queryClient.isMutating({ mutationKey: MUTATION_KEY }) > 1;
-
   const mutation = useMutation({
-    mutationKey: MUTATION_KEY,
+    mutationKey: ["updateUserPreferences"],
     scope: { id: "user-preferences" },
     mutationFn: (payload: UpdateUserPreferencesDto) =>
       updateUserPreferences(payload),
-    onMutate: async (payload) => {
+    onMutate: (payload) => {
       reportSettingsSave.saving();
 
-      const previousData =
-        queryClient.getQueryData<UserPreferencesResponseDto>(queryKey);
+      return applyOptimisticPreferences(queryClient, payload);
+    },
+    onSettled: (saved, _error, _payload, finish) => {
+      const result = finish?.(saved);
 
-      if (previousData) {
-        const { mutes: _mutes, ...personalPayload } = payload;
+      if (!result) return;
 
-        queryClient.setQueryData<UserPreferencesResponseDto>(queryKey, {
-          ...previousData,
-          ...personalPayload,
-          chatAppearance: payload.chatAppearance
-            ? {
-                ...previousData.chatAppearance,
-                ...payload.chatAppearance,
-              }
-            : previousData.chatAppearance,
+      if (result.failed.length === 0) reportSettingsSave.saved();
+      else
+        reportSettingsSave.failed(() => {
+          for (const patch of result.failed) mutation.mutate(patch);
         });
-      }
-
-      await queryClient.cancelQueries({ queryKey });
-
-      return { previousData };
-    },
-    onError: (_error, payload, context) => {
-      reportSettingsSave.failed(() => mutation.mutate(payload));
-
-      if (!context?.previousData || hasLaterUpdates()) {
-        return;
-      }
-
-      queryClient.setQueryData(queryKey, context.previousData);
-    },
-    onSuccess: (data) => {
-      if (!hasLaterUpdates()) {
-        queryClient.setQueryData(queryKey, data);
-      }
-
-      reportSettingsSave.saved();
     },
   });
 
   const mutateFromCurrent = (
     updater: UserPreferencesUpdater,
-    options?: MutateOptions<
-      UserPreferencesResponseDto,
-      Error,
-      UpdateUserPreferencesDto,
-      { previousData: UserPreferencesResponseDto | undefined }
-    >,
+    options?: Parameters<typeof mutation.mutate>[1],
   ) =>
     mutation.mutate(
       updater(queryClient.getQueryData<UserPreferencesResponseDto>(queryKey)),

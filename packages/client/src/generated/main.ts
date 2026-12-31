@@ -9087,7 +9087,7 @@ export interface UpdateNotificationRuleDto {
      * @maximum 6
      */
   scheduleWeekday?: number;
-  /** @pattern ^\d{2}:\d{2}$ */
+  /** @pattern ^([01]\d|2[0-3]):([0-5]\d)$ */
   scheduleTimeOfDay?: string;
   scheduledUntil?: string | null;
   /** @maxLength 50 */
@@ -9203,7 +9203,7 @@ export interface CreateNotificationRuleDto {
      * @maximum 6
      */
   scheduleWeekday?: number;
-  /** @pattern ^\d{2}:\d{2}$ */
+  /** @pattern ^([01]\d|2[0-3]):([0-5]\d)$ */
   scheduleTimeOfDay?: string;
   scheduledUntil?: string | null;
   /** @maxLength 50 */

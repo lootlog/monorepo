@@ -3,6 +3,41 @@ title: Contract changelog
 description: Every change to the HTTP, realtime and game client contracts, by the date it reached production.
 ---
 
+## Unreleased — Notification schedules (breaking)
+
+Creating or updating an enabled personal `SCHEDULED_MESSAGE` rule now schedules
+a delivery for each eligible target. Disabling it cancels pending deliveries.
+Existing one-time rules are not replayed automatically.
+
+For enabled scheduled messages, the API validates the resulting schedule after
+applying a partial update. Supply the following fields for each interval.
+
+| `scheduleIntervalType` | Required schedule fields                                     |
+| ---------------------- | ------------------------------------------------------------ |
+| `ONCE` (default)       | `scheduledAt` with a UTC offset or `Z`                       |
+| `HOURLY`               | `scheduledAt` and `scheduleIntervalValue` from 1 to 24 hours |
+| `DAILY`                | `scheduleTimeOfDay`                                          |
+| `WEEKLY`               | `scheduleTimeOfDay` and `scheduleWeekday` (Sunday is 0)      |
+
+When you create, reschedule or re-enable a rule, its first occurrence must be
+in the future. If you set `scheduledUntil`, it can equal or follow that first
+occurrence. You can still rename or disable a completed one-time rule.
+
+Use `00:00` through `23:59` for `scheduleTimeOfDay`. Personal daily and weekly
+rules also require `scheduleTimezone`, for example `Europe/Warsaw`. Omit
+`scheduledAt` to calculate the next local occurrence. An explicit weekly start
+must fall on the specified weekday in the schedule's time zone.
+
+Use a nonblank `world` for world-specific rules, including when switching
+from a scheduled message. Supply it when you change the trigger if the rule
+has no world yet.
+
+`PERIODIC_DIGEST` summarizes an Organization. Before enabling a digest, move
+it to `POST /guilds/{guildId}/notifications/rules` with that Organization's
+channel targets. Disable or delete any old personal digest. The personal
+endpoint rejects enabled digests because it has no Organization to summarize.
+Previously queued personal digests are marked blocked at dispatch.
+
 ## Unreleased — Global chat removed (breaking)
 
 Remove calls to all `/global-chat/*` endpoints and subscriptions to

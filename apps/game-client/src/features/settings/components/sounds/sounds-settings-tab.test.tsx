@@ -1,7 +1,6 @@
 import { render as renderUi, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, onTestFinished, vi } from "vitest";
-import { getCurrentSettingsDocumentsQueryKey } from "@/lib/settings-persistence/settings-patch-client";
 import {
   seedSettingsDocumentValues,
   soundSettingValues,
@@ -14,13 +13,11 @@ import { SoundsSettingsTab } from "./sounds-settings-tab";
 
 let harness: ReturnType<typeof createGuildPreferencesTest>;
 
-const patchRequest = vi.fn<typeof fetch>();
-
 const render = () =>
   renderUi(<SoundsSettingsTab />, { wrapper: harness.wrapper });
 
 const lastPatchOperations = () => {
-  const body = patchRequest.mock.lastCall?.[1]?.body;
+  const body = harness.request.mock.lastCall?.[1]?.body;
 
   return body ? JSON.parse(String(body)).operations : undefined;
 };
@@ -39,18 +36,7 @@ describe("SoundsSettingsTab", () => {
         }),
       ),
     );
-    patchRequest
-      .mockReset()
-      .mockImplementation(() =>
-        Promise.resolve(
-          Response.json(
-            harness.queryClient.getQueryData(
-              getCurrentSettingsDocumentsQueryKey(),
-            ),
-          ),
-        ),
-      );
-    harness.request.mockImplementation(patchRequest);
+    harness.request.mockImplementation(harness.respondWithSettings);
     useSettingsStore.setState({ soundsMuted: false, masterVolume: 0.8 });
     setTestRuntimeGame({ interface: "ni" });
   });
@@ -128,7 +114,7 @@ describe("SoundsSettingsTab", () => {
     expect(screen.getByText("Nieprawidłowy adres URL")).toBeInTheDocument();
     expect(input).toHaveAttribute("aria-invalid", "true");
     await vi.runOnlyPendingTimersAsync();
-    expect(patchRequest).not.toHaveBeenCalled();
+    expect(harness.request).not.toHaveBeenCalled();
   });
 
   it("saves a valid sound url for the field", async () => {
