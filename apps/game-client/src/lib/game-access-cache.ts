@@ -1,6 +1,7 @@
 import { indexPolicyOrganizations } from "@/lib/index-policy-organizations";
 import { queryKeys } from "@/lib/query-keys";
 import { Schema } from "effect";
+import { getTimerHistoryGuildId } from "@lootlog/client/timers";
 import type { QueryClient, Query } from "@tanstack/react-query";
 import {
   getGetGuildPermissionsQueryKey,
@@ -17,8 +18,6 @@ import {
 import { Capability } from "@lootlog/schema/permissions";
 
 const isQueryPath = Schema.is(Schema.String);
-
-const isGuildQueryParams = Schema.is(Schema.Struct({ guildId: Schema.String }));
 
 type TimerRecord =
   | { guildId: string; npc: { type: string; lvl: number } }
@@ -105,22 +104,19 @@ export const isOrganizationMetadataMissing = (
   );
 };
 
-export const getTimerQueryGuildId = (
-  query: Query,
-): string | null | undefined => {
-  const [path, params] = query.queryKey;
+const getTimerQueryScope = ({ queryKey }: Query) => {
+  const [path] = queryKey;
 
-  if (path === "/timers" || path === "/hero-sightings" || path === "/hero-runs")
-    return null;
+  if (path === "/hero-sightings" || path === "/hero-runs")
+    return {
+      guildId: null,
+      permission: Capability.LOOTLOG_HERO_SIGHTINGS_READ,
+    };
 
-  if (path === "/timers/history") {
-    if (isGuildQueryParams(params)) return params.guildId;
-  }
+  const guildId = path === "/timers" ? null : getTimerHistoryGuildId(queryKey);
 
-  if (isQueryPath(path))
-    return /^\/guilds\/([^/]+)\/timers\/[^/]+\/history$/.exec(path)?.[1];
-
-  return undefined;
+  if (guildId !== undefined)
+    return { guildId, permission: Capability.LOOTLOG_TIMERS_READ };
 };
 
 const reconcileTimers = (
@@ -147,15 +143,11 @@ const reconcileTimers = (
   );
 
   for (const query of queryClient.getQueryCache().getAll()) {
-    const scope = getTimerQueryGuildId(query);
+    const target = getTimerQueryScope(query);
 
-    if (scope === undefined) continue;
+    if (!target) continue;
 
-    const readPermission =
-      query.queryKey[0] === "/hero-sightings" ||
-      query.queryKey[0] === "/hero-runs"
-        ? Capability.LOOTLOG_HERO_SIGHTINGS_READ
-        : Capability.LOOTLOG_TIMERS_READ;
+    const { guildId: scope, permission: readPermission } = target;
 
     const canReadScope = policy.organizations.some(
       (organization) =>
@@ -170,13 +162,9 @@ const reconcileTimers = (
       (scope === null ? restricted.size > 0 : restricted.has(scope))
     ) {
       const preserveInitialRequest = initial && scope === null && canReadScope;
+      const { dataUpdatedAt, isInvalidated, fetchStatus } = query.state;
 
-      if (
-        !preserveInitialRequest &&
-        query.state.fetchStatus === "fetching" &&
-        query.state.data === undefined &&
-        canReadScope
-      )
+      if (!preserveInitialRequest && fetchStatus !== "idle" && canReadScope)
         pendingQueries.add(query);
 
       if (!preserveInitialRequest)
@@ -184,11 +172,17 @@ const reconcileTimers = (
           queryKey: query.queryKey,
           exact: true,
         });
-      queryClient.setQueryData<TimerRecord[]>(query.queryKey, (rows) => {
-        if (!rows) return preserveInitialRequest ? rows : [];
+      queryClient.setQueryData<TimerRecord[]>(
+        query.queryKey,
+        (rows) => {
+          if (!rows) return canReadScope ? rows : [];
 
-        return filterTimers(rows, policy);
-      });
+          return filterTimers(rows, policy);
+        },
+        { updatedAt: dataUpdatedAt },
+      );
+
+      if (isInvalidated && canReadScope) query.invalidate();
     }
 
     if (

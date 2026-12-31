@@ -1,3 +1,4 @@
+import { canReadTimer } from "@lootlog/client/timers";
 import {
   diffAccessPolicies,
   type AccessPolicyChange,
@@ -136,6 +137,12 @@ export class GatewayClient {
 
   get connected(): boolean {
     return this.wasConnected;
+  }
+
+  canReadTimer(
+    timer: Pick<ServerEventPayload<"timer.created">, "guildId" | "npc">,
+  ): boolean {
+    return canReadTimer(this.accessPolicy, timer);
   }
 
   connect(): void {

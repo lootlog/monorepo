@@ -48,6 +48,14 @@ const getSelectionRange = (input: HTMLInputElement): [number, number] => [
   input.selectionEnd ?? input.value.length,
 ];
 
+const previousWordStart = (value: string, caret: number) => {
+  let index = value.slice(0, caret).trimEnd().length;
+
+  while (index > 0 && !/\s/u.test(value.charAt(index - 1))) index--;
+
+  return index;
+};
+
 export const stopPropagation = (event: { stopPropagation: () => void }) => {
   event.stopPropagation();
 };
@@ -148,45 +156,14 @@ export const useChatInputEditing = ({
     }
   };
 
-  const deletePreviousWord = (input: HTMLInputElement) => {
-    const [start, end] = getSelectionRange(input);
-
-    if (start !== end) {
-      replaceRange(start, end, "");
-
-      return;
-    }
-
-    const prefix = input.value.slice(0, end);
-    const deletion = prefix.match(/\S+\s*$/u) ?? prefix.match(/\s+$/u);
-
-    if (deletion) {
-      replaceRange(end - deletion[0].length, end, "");
-    }
-  };
-
-  const deleteMentionAtCaret = (
-    input: HTMLInputElement,
-    key: "Backspace" | "Delete",
-  ) => {
-    const [caret, selectionEnd] = getSelectionRange(input);
-
-    if (caret !== selectionEnd) {
-      return false;
-    }
-
+  const deleteMentionInRange = (from: number, to: number) => {
     let start = 0;
 
     for (const segment of segments) {
       const end = start + segment.text.length;
 
-      const touchesCaret =
-        key === "Backspace"
-          ? caret > start && caret <= end
-          : caret >= start && caret < end;
-
-      if (segment.isMention && touchesCaret) {
-        replaceRange(start, end, "");
+      if (segment.isMention && from < end && to > start) {
+        replaceRange(Math.min(start, from), Math.max(end, to), "");
 
         return true;
       }
@@ -211,27 +188,40 @@ export const useChatInputEditing = ({
       return;
     }
 
-    if (event.key === "Backspace" && event.ctrlKey) {
-      if (!event.altKey && !event.metaKey) {
-        event.preventDefault();
-        deletePreviousWord(input);
+    const [start, end] = getSelectionRange(input);
+    const backwards = event.key === "Backspace";
+
+    if (backwards && event.ctrlKey) {
+      if (event.altKey || event.metaKey) return;
+
+      event.preventDefault();
+
+      if (start !== end) {
+        replaceRange(start, end, "");
+
+        return;
       }
+
+      const from = previousWordStart(input.value, start);
+
+      if (from < end && !deleteMentionInRange(from, end))
+        replaceRange(from, end, "");
 
       return;
     }
 
-    const [start, end] = getSelectionRange(input);
+    if (start !== end) return;
 
-    if (event.key === "Backspace" && hiddenPrefix && start === 0 && end === 0) {
+    if (backwards && hiddenPrefix && start === 0) {
       event.preventDefault();
       onChange(text, 0);
 
       return;
     }
 
-    if (deleteMentionAtCaret(input, event.key)) {
-      event.preventDefault();
-    }
+    const from = backwards ? start - 1 : start;
+
+    if (deleteMentionInRange(from, from + 1)) event.preventDefault();
   };
 
   const handlePaste = (event: ClipboardEvent<HTMLInputElement>) => {

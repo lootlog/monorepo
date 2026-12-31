@@ -726,19 +726,40 @@ it("never resubmits a repeated battle, however late or after a page reload", asy
   expect(fixture.battles()).toHaveLength(1);
 });
 
-it("lets a repeat resend a battle whose submission failed in transit", async () => {
-  const fixture = createBattleTest();
-  fixture.fail(503);
-  const warning = vi.spyOn(console, "warn").mockImplementation(() => {});
-  const processor = new BattleEventProcessor();
-  await processor.handle(pvpStart());
-  await processor.handle(end);
-  await waitFor(() => expect(warning).toHaveBeenCalled(), { timeout: 3_000 });
+it.each(["none", "claim", "release"] as const)(
+  "only resends a repeated battle after transit failure (storage write failure: %s)",
+  async (failure) => {
+    const fixture = createBattleTest();
+    fixture.fail(503);
+    vi.useFakeTimers();
+    onTestFinished(() => {
+      vi.useRealTimers();
+    });
+    vi.spyOn(console, "warn").mockImplementation(() => {});
+    const write = vi.spyOn(sessionStorage, "setItem");
 
-  fixture.fail(201);
-  await processor.handle(repeatOfPvpBattle);
-  await waitFor(() => expect(fixture.battles()).toHaveLength(4));
-});
+    const quotaExceeded = () => {
+      throw new DOMException("Storage full", "QuotaExceededError");
+    };
+
+    const processor = new BattleEventProcessor();
+
+    if (failure === "claim") write.mockImplementationOnce(quotaExceeded);
+    await processor.handle(pvpStart());
+    await processor.handle(end);
+    await processor.handle(repeatOfPvpBattle);
+    expect(fixture.battles()).toHaveLength(1);
+
+    if (failure === "release") write.mockImplementationOnce(quotaExceeded);
+    await vi.runAllTimersAsync();
+    expect(fixture.battles()).toHaveLength(3);
+
+    fixture.fail(201);
+    await processor.handle(repeatOfPvpBattle);
+    await processor.handle(repeatOfPvpBattle);
+    expect(fixture.battles()).toHaveLength(4);
+  },
+);
 
 it("does not resend a battle the server rejected", async () => {
   const fixture = createBattleTest();

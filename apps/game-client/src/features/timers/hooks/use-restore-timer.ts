@@ -10,10 +10,11 @@ import { getFixedT } from "@/i18n/translation";
 const t = getFixedT("timers");
 
 export const useRestoreTimer = (onRestored: () => void) => {
-  const { upsertTimer } = useTimersCache();
+  const { upsertTimer, captureRevision } = useTimersCache();
   const { mutate, isPending } = useRestoreTimerFromHistory();
 
   const restoreTimer = (entry: TimerHistoryResponseDto) => {
+    const before = captureRevision(entry.world);
     mutate(
       {
         pathParams: {
@@ -23,7 +24,7 @@ export const useRestoreTimer = (onRestored: () => void) => {
       },
       {
         onSuccess: (timer) => {
-          upsertTimer(normalizeTimerResponse(timer));
+          upsertTimer(normalizeTimerResponse(timer), before);
           showRuntimeMessage(
             t(
               entry.action === "RESET"

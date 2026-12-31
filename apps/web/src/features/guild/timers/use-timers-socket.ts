@@ -2,13 +2,15 @@ import { useEffect } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { getGetTimersQueryKey } from "@lootlog/client/main";
 import {
-  removeTimerFromCollection,
-  upsertTimerInCollection,
-  type TimerIdentity,
-} from "@lootlog/domain/timers";
+  patchTimerList,
+  getTimerHistoryGuildId,
+  invalidateTimerHistory,
+} from "@lootlog/client/timers";
+import type { TimerIdentity } from "@lootlog/domain/timers";
 import type { TimerUpdated } from "@lootlog/protocol/realtime/organization-events";
 import { DateTimeString } from "@lootlog/schema/http-scalars";
 import { Option, Schema } from "effect";
+import { guildRouteIds } from "@/lib/current-user-guilds";
 import type {
   GatewayAccessUpdate,
   GatewayClient,
@@ -48,9 +50,20 @@ type Options = {
   guilds: readonly { id: string; vanityUrl?: string | null }[] | undefined;
 };
 
-const isTimerPath = Schema.is(
-  Schema.String.check(Schema.isPattern(/^\/guilds\/[^/]+\/timers$/)),
-);
+const isQueryPath = Schema.is(Schema.String);
+
+const timerQueries = (ids?: readonly string[]) => ({
+  predicate: ({ queryKey }: { queryKey: readonly unknown[] }) => {
+    const [path] = queryKey;
+
+    const guildId = isQueryPath(path)
+      ? (/^\/guilds\/([^/]+)\/timers(?:\/heroes)?$/.exec(path)?.[1] ??
+        getTimerHistoryGuildId(queryKey))
+      : undefined;
+
+    return guildId !== undefined && (!ids || ids.includes(guildId));
+  },
+});
 
 const decodeTimerParameters = Schema.decodeUnknownOption(
   Schema.UndefinedOr(Schema.Struct({ world: Schema.optional(Schema.String) })),
@@ -61,17 +74,9 @@ export const useTimersSocket = ({ socket, guilds }: Options) => {
 
   // oxlint-disable-next-line lootlog/no-unreasoned-state-sync -- gateway socket listeners that write timer changes into the query cache
   useEffect(() => {
-    const allTimers = {
-      predicate: (query: { queryKey: readonly unknown[] }) =>
-        isTimerPath(query.queryKey[0]),
-    };
+    const allTimers = timerQueries();
 
-    const organizationPaths = (guildId: string) => {
-      const guild = guilds?.find((entry) => entry.id === guildId);
-      const ids = guild?.vanityUrl ? [guildId, guild.vanityUrl] : [guildId];
-
-      return ids.map((id) => getGetTimersQueryKey({ guildId: id })[0]);
-    };
+    const organizationIds = (guildId: string) => guildRouteIds(guilds, guildId);
 
     const reconcile = () => {
       void queryClient.cancelQueries(allTimers);
@@ -83,8 +88,16 @@ export const useTimersSocket = ({ socket, guilds }: Options) => {
 
       if (Option.isNone(decodedIdentity)) return;
 
+      const malformed = timer && !isTimerView(timer);
+
+      if (timer && !malformed && !socket.canReadTimer(timer)) return;
+
       const identity = decodedIdentity.value;
-      const paths = organizationPaths(identity.guildId);
+      const ids = organizationIds(identity.guildId);
+      const paths = ids.map((guildId) => getGetTimersQueryKey({ guildId })[0]);
+
+      for (const guildId of ids)
+        void invalidateTimerHistory(queryClient, { ...identity, guildId });
 
       for (const [queryKey] of queryClient.getQueriesData<TimerUpdated[]>({
         predicate: (query) => {
@@ -100,44 +113,28 @@ export const useTimersSocket = ({ socket, guilds }: Options) => {
       })) {
         const query = { queryKey, exact: true };
 
-        if (timer && !isTimerView(timer)) {
+        if (malformed) {
           void queryClient.cancelQueries(query);
           void queryClient.invalidateQueries(query);
           continue;
         }
 
-        const state = queryClient.getQueryState(queryKey);
-
-        const needsSnapshot =
-          state?.data === undefined || state.fetchStatus === "fetching";
-
-        if (needsSnapshot) void queryClient.cancelQueries(query);
-
-        queryClient.setQueryData<TimerUpdated[]>(
+        patchTimerList(
+          queryClient,
           queryKey,
-          (old) =>
-            timer
-              ? upsertTimerInCollection(old, timer)
-              : removeTimerFromCollection(old, identity),
-          { updatedAt: state?.dataUpdatedAt },
+          timer
+            ? { kind: "upsert", timer }
+            : { kind: "remove", timer: identity },
         );
-
-        if (needsSnapshot) void queryClient.invalidateQueries(query);
       }
     };
 
-    const clearRestrictedTimers = (organizationIds?: readonly string[]) => {
-      const paths = organizationIds?.flatMap(organizationPaths);
-
-      const filters = {
-        predicate: (query: { queryKey: readonly unknown[] }) =>
-          allTimers.predicate(query) &&
-          (!paths || paths.some((path) => path === query.queryKey[0])),
-      };
+    const clearRestrictedTimers = (restrictedIds?: readonly string[]) => {
+      const filters = timerQueries(restrictedIds?.flatMap(organizationIds));
 
       void queryClient.cancelQueries(filters);
       queryClient.removeQueries({ ...filters, type: "inactive" });
-      queryClient.setQueriesData<TimerUpdated[]>(filters, []);
+      queryClient.setQueriesData(filters, []);
       void queryClient.invalidateQueries(filters);
     };
 

@@ -96,9 +96,10 @@ export const writeGuildTimer = (
       ),
     Effect.gen(function* () {
       const result = yield* persist;
+
+      if (Predicate.isTagged(result, "Duplicate")) return;
       const response = mapTimerResponse(result.projection);
 
-      if (Predicate.isTagged(result, "Duplicate")) return response;
       yield* ports.signalEventHeroChecks;
 
       yield* ports.invalidateList(guildId);

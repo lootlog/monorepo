@@ -122,7 +122,17 @@ export const makeHttpBoundaryFixture = (live?: {
     (input: RequestInfo | URL, init?: RequestInit) => {
       const request = new Request(input, init);
 
-      return new URL(request.url).host === "auth.test"
+      const { host } = new URL(request.url);
+
+      if (host === "cards.test")
+        return Promise.resolve(
+          Response.json({
+            "Titan A": [{ lvl: 120 }],
+            "Titan B": [{ lvl: 140 }],
+          }),
+        );
+
+      return host === "auth.test"
         ? authRpcBoundary.handler(request)
         : globalThis.fetch(request);
     },

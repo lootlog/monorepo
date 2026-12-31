@@ -4,6 +4,8 @@ import { isHeroTrackerName } from "./npc-type.js";
 
 type NpcType = (typeof NpcTypeValues)[keyof typeof NpcTypeValues];
 
+export const MIN_MANUAL_TIMER_NPC_ID = 1_000_000_000;
+
 const MAX_HASHED_KEY_LENGTH = 256;
 
 export const hashNpcKey = (key: string): number => {

@@ -78,6 +78,13 @@ for (const timer of timers)
 Pass `{ signal }` as the last argument to cancel a read with an
 `AbortController`.
 
+For `getTimerHistory`, `resetTimer` and `deleteTimer`, pass
+`encodeURIComponent(timer.timerKey)` as `timerIdentifier`. The SDK inserts
+this value directly into the URL. Keep the original key when matching
+realtime events. If a proxy rejects encoded slashes in a manual timer name,
+you can use `String(timer.npcId)` within the same Organization and world.
+The API rejects ambiguous numeric identifiers.
+
 The public stats card operation `getPublicGuildStatsCard`
 returns a PNG as a `Blob`. Use `await card.arrayBuffer()` to read the bytes.
 If you typed a wrapper as `Promise<void>`, change it to `Promise<Blob>` or

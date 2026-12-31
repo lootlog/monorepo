@@ -2,6 +2,7 @@ import { useEffect } from "react";
 import { useQueryClient, type QueryClient } from "@tanstack/react-query";
 import type { AccessPolicyChange } from "@lootlog/protocol/realtime/access-policy";
 import { Option, Schema } from "effect";
+import { guildRouteIds } from "@/lib/current-user-guilds";
 import type {
   GatewayAccessUpdate,
   GatewayClient,
@@ -44,11 +45,7 @@ export const useGuildRecordSocket = <Record extends { guildId: string }>({
 
   // oxlint-disable-next-line lootlog/no-unreasoned-state-sync -- gateway socket listeners that write Organization records into the query cache
   useEffect(() => {
-    const organizationIds = (guildId: string) => {
-      const guild = guilds?.find((entry) => entry.id === guildId);
-
-      return guild?.vanityUrl ? [guildId, guild.vanityUrl] : [guildId];
-    };
+    const organizationIds = (guildId: string) => guildRouteIds(guilds, guildId);
 
     const refetch = (ids?: readonly string[]) => {
       const queries = feed.queries(ids);

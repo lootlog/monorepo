@@ -34,6 +34,7 @@ const documents = (
 
 it.each([
   { filterSaved: true, pauseSaved: true },
+  { filterSaved: true, pauseSaved: false },
   { filterSaved: false, pauseSaved: false },
   { filterSaved: false, pauseSaved: true },
 ])(
@@ -57,6 +58,7 @@ it.each([
       defaultOptions: { queries: { staleTime: Infinity } },
     });
 
+    onTestFinished(() => queryClient.clear());
     queryClient.setQueryData(
       getGetUserPreferencesQueryKey(),
       createUserPreferences(),
@@ -90,14 +92,16 @@ it.each([
                 withLootOnly: true,
               }),
             )
-          : new Response(null, { status: 400 }),
+          : new Response(null, { status: 503 }),
       );
     });
     await waitFor(() => expect(responses).toHaveLength(2));
-    expect(result.current.settings).toMatchObject({
-      withLootOnly: true,
-      paused: true,
-    });
+    await waitFor(() =>
+      expect(result.current.settings).toMatchObject({
+        withLootOnly: filterSaved,
+        paused: true,
+      }),
+    );
 
     await act(async () => {
       responses[1]?.(
@@ -109,7 +113,7 @@ it.each([
                 paused: true,
               }),
             )
-          : new Response(null, { status: 400 }),
+          : new Response(null, { status: 503 }),
       );
     });
     await waitFor(() => expect(queryClient.isMutating()).toBe(0));

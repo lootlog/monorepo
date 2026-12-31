@@ -8,6 +8,8 @@ import { createElement, type ReactNode } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { Timer } from "@/api/timers.api";
 import { queryKeys } from "@/lib/query-keys";
+import { createGameAccessCache } from "@/lib/game-access-cache";
+import { ownerAccessPolicy } from "@/test/realtime-wire";
 import { createHeroRun } from "@/test/hero-run-fixtures";
 import { useTimersCache } from "./use-timers-cache";
 import {
@@ -35,48 +37,43 @@ describe("useTimersCache", () => {
   const wrapper = ({ children }: { children: ReactNode }) =>
     createElement(QueryClientProvider, { client: queryClient }, children);
 
-  it("keeps an unseen timer list fetchable after an incremental upsert", async () => {
-    const fetchTimers = vi
-      .fn<() => Promise<Timer[]>>()
-      .mockResolvedValue([createTimer({ timerKey: "server-timer" })]);
+  describe.each(["unseen", "invalidated"] as const)("%s world", (state) => {
+    it.each(["upsert", "remove"] as const)(
+      "still loads the full list after a socket %s",
+      async (operation) => {
+        const timer = createTimer({ timerKey: "socket-timer" });
+        const queryKey = queryKeys.timers(timer.world);
+        const serverTimers = [createTimer({ timerKey: "server-timer" })];
 
-    const { result } = renderHook(() => useTimersCache(), { wrapper });
+        if (operation === "upsert") serverTimers.push(timer);
 
-    result.current.upsertTimer(createTimer({ timerKey: "socket-timer" }));
+        if (state === "invalidated") {
+          const previousTimers = [createTimer({ timerKey: "expired-timer" })];
 
-    const timers = await queryClient.fetchQuery({
-      queryKey: queryKeys.timers("luvia"),
-      queryFn: fetchTimers,
-      staleTime: 30_000,
-    });
+          if (operation === "remove") previousTimers.push(timer);
+          queryClient.setQueryData(queryKey, previousTimers);
+          await queryClient.invalidateQueries({
+            queryKey: queryKeys.allTimers(),
+          });
+        }
 
-    expect(fetchTimers).toHaveBeenCalledOnce();
-    expect(timers).toEqual([createTimer({ timerKey: "server-timer" })]);
-  });
+        const { result } = renderHook(() => useTimersCache(), { wrapper });
 
-  it("keeps an unseen timer list fetchable after an incremental removal", async () => {
-    const serverTimers = [createTimer({ timerKey: "server-timer" })];
+        if (operation === "upsert") result.current.upsertTimer(timer);
+        else result.current.removeTimer(timer);
 
-    const fetchTimers = vi
-      .fn<() => Promise<Timer[]>>()
-      .mockResolvedValue(serverTimers);
+        const fetchTimers = vi.fn(async () => serverTimers);
 
-    const { result } = renderHook(() => useTimersCache(), { wrapper });
+        const timers = await queryClient.fetchQuery({
+          queryKey,
+          queryFn: fetchTimers,
+          staleTime: 30_000,
+        });
 
-    result.current.removeTimer({
-      world: "luvia",
-      guildId: "guild-1",
-      timerKey: "socket-timer",
-    });
-
-    const timers = await queryClient.fetchQuery({
-      queryKey: queryKeys.timers("luvia"),
-      queryFn: fetchTimers,
-      staleTime: 30_000,
-    });
-
-    expect(fetchTimers).toHaveBeenCalledOnce();
-    expect(timers).toEqual(serverTimers);
+        expect(timers).toEqual(serverTimers);
+        expect(fetchTimers).toHaveBeenCalledOnce();
+      },
+    );
   });
 
   it("upserts timers by identity and clears their pending flag", () => {
@@ -265,6 +262,21 @@ describe("useTimersCache", () => {
 
     result.current.removeTimer(timer);
     expect(queryClient.getQueryData(key)).toEqual([otherOrganizationTimer]);
+  });
+
+  it("keeps a late timer update out of the list after losing its Organization", () => {
+    const timer = createTimer();
+    const other = createTimer({ guildId: "guild-2" });
+    const key = queryKeys.timers(timer.world);
+    const access = createGameAccessCache(queryClient);
+    access.apply(ownerAccessPolicy([timer.guildId, other.guildId]));
+    queryClient.setQueryData(key, [timer, other]);
+    const { result } = renderHook(() => useTimersCache(), { wrapper });
+
+    access.apply(ownerAccessPolicy([other.guildId]));
+    result.current.upsertTimer({ ...timer, wasReset: true });
+    expect(queryClient.getQueryData(key)).toEqual([other]);
+    access.dispose();
   });
 
   it("keeps a superseded search out of the game after the new timer disappears", () => {

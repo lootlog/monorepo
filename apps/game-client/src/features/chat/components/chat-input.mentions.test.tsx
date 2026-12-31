@@ -7,6 +7,7 @@ import {
   mockScrollIntoView,
   render,
   getEditor,
+  setEditorSelection,
   createSentMessageResponse,
 } from "./chat-input.fixtures";
 import { ChatInput } from "./chat-input";
@@ -165,6 +166,21 @@ describe("ChatInput mentions", () => {
     expect(
       screen.queryByRole("option", { name: "@Member Zeta" }),
     ).not.toBeInTheDocument();
+  });
+
+  it("removes a whole multi-word mention with Ctrl+Backspace and restores it in one undo", async () => {
+    const user = userEvent.setup();
+    render(<ChatInput selectedGuildId="guild-1" />);
+    const editor = getEditor();
+    await user.click(editor);
+    await user.paste("Hej @Raid Team wracamy");
+    setEditorSelection({ editor, start: 15, end: 15 });
+    await user.keyboard("{Control>}{Backspace}{/Control}");
+
+    expect(editor.value).toBe("Hej wracamy");
+    expect(editor.selectionStart).toBe(4);
+    await user.keyboard("{Control>}z{/Control}");
+    expect(editor.value).toBe("Hej @Raid Team wracamy");
   });
 
   it("keeps resolved mentions atomic and serializes them as plain chat text", async () => {

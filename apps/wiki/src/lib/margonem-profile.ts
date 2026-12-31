@@ -17,24 +17,35 @@ export type MargonemProfileLink =
   | { kind: "character"; character: ProfileCharacter }
   | { kind: "account" };
 
-const PROFILE_LINK =
-  /margonem\.pl\/profile\/view,\d{1,10}(?:[^#\s]*#char_(\d{1,10}),([a-z0-9]{1,32}))?/i;
+const PROFILE_PATH = /^\/profile\/view,[1-9]\d{0,9}\/?$/i;
+
+const CHARACTER_FRAGMENT = /^#char_([1-9]\d{0,9}),([a-z0-9]{1,32})$/i;
 
 export const parseMargonemProfileLink = (
   text: string,
 ): MargonemProfileLink | null => {
-  const match = PROFILE_LINK.exec(text.trim());
+  const link = text.trim();
+  const url = URL.parse(link) ?? URL.parse(`https://${link}`);
 
-  if (!match) return null;
+  if (
+    !url ||
+    (url.protocol !== "https:" && url.protocol !== "http:") ||
+    (url.hostname !== "margonem.pl" &&
+      !url.hostname.endsWith(".margonem.pl")) ||
+    !PROFILE_PATH.test(url.pathname)
+  )
+    return null;
 
-  const [, id, world] = match;
+  if (!/^#char_/i.test(url.hash)) return { kind: "account" };
 
-  return id === undefined || world === undefined
-    ? { kind: "account" }
-    : {
-        kind: "character",
-        character: { id: Number(id), world: world.toLowerCase() },
-      };
+  const [, id, world] = CHARACTER_FRAGMENT.exec(url.hash) ?? [];
+
+  if (!id || !world) return null;
+
+  return {
+    kind: "character",
+    character: { id: Number(id), world: world.toLowerCase() },
+  };
 };
 
 export const characterEquipmentUrl = ({ id, world }: ProfileCharacter) =>

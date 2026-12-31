@@ -1,3 +1,5 @@
+import { trimEnd } from "es-toolkit/string";
+
 export const PUBLIC_SITE_ORIGINS = {
   web: "https://lootlog.pl",
   docs: "https://docs.lootlog.pl",
@@ -11,6 +13,9 @@ export const COMMUNITY_LINKS = {
   latestRelease: "https://github.com/lootlog/monorepo/releases/latest",
   discord: "https://discord.gg/mPcczaeYMu",
 } as const;
+
+export const stripTrailingSlashes = (pathname: string) =>
+  trimEnd(pathname, "/");
 
 export const WEB_SIGN_IN_PATH = "/signin";
 

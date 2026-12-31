@@ -1,4 +1,7 @@
-import { getGetHeroSpotVisitsQueryKey } from "@lootlog/client/main";
+import {
+  getGetHeroSpotVisitsQueryKey,
+  getGetRecentTimerHistoryQueryKey,
+} from "@lootlog/client/main";
 import { QueryClient, QueryObserver } from "@tanstack/react-query";
 import { createAccessPolicySnapshot } from "@lootlog/protocol/realtime/access-policy";
 import { Capability } from "@lootlog/schema/permissions";
@@ -31,6 +34,37 @@ const timer = (guildId: string, type: string, lvl = 100) => ({
 });
 
 afterEach(() => vi.useRealTimers());
+
+it("loads timer history on first open when the popover was closed during join", async () => {
+  const client = new QueryClient();
+  const manager = createGameAccessCache(client);
+  const history = [timer("a", "ELITE2")];
+
+  const options = {
+    queryKey: getGetRecentTimerHistoryQueryKey({
+      guildId: "a",
+      world: "alpha",
+      limit: 10,
+    }),
+    queryFn: vi.fn(async () => history),
+    staleTime: 30_000,
+  };
+
+  const observer = new QueryObserver(client, { ...options, enabled: false });
+  const off = observer.subscribe(() => {});
+
+  try {
+    manager.apply(policy());
+    expect(options.queryFn).not.toHaveBeenCalled();
+    observer.setOptions({ ...options, enabled: true });
+    await observer.getCurrentQuery().promise;
+    expect(observer.getCurrentResult().data).toEqual(history);
+  } finally {
+    off();
+    manager.dispose();
+    client.clear();
+  }
+});
 
 it.each([
   ["/timers/history", { guildId: "a", world: "alpha" }],
@@ -107,7 +141,7 @@ it("does not restart initial timer requests when the first policy denies their s
   }
 });
 
-it("removes only revoked timer tiers from every world and both history caches", () => {
+it("removes only revoked timer tiers without making stale history current", async () => {
   const client = new QueryClient();
   const manager = createGameAccessCache(client);
   const before = policy();
@@ -133,6 +167,12 @@ it("removes only revoked timer tiers from every world and both history caches", 
     "/guilds/b/timers/titan/history",
   ]);
 
+  const recent = getGetRecentTimerHistoryQueryKey({
+    guildId: "a",
+    world: "alpha",
+  });
+
+  await client.invalidateQueries({ queryKey: recent });
   manager.apply(policy(false));
 
   for (const world of ["alpha", "beta"])
@@ -149,6 +189,14 @@ it("removes only revoked timer tiers from every world and both history caches", 
   expect(client.getQueryData(["/guilds/b/timers/titan/history"])).toBe(
     otherReference,
   );
+
+  const reopened = await client.fetchQuery({
+    queryKey: recent,
+    queryFn: async () => [],
+    staleTime: 30_000,
+  });
+
+  expect(reopened).toEqual([]);
   manager.dispose();
 });
 

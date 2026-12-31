@@ -1,4 +1,4 @@
-import { activeEventCondition } from "#src/events/event-scope-query";
+import { activeEventHeroCondition } from "#src/events/event-scope-query";
 import { and, eq, or } from "drizzle-orm";
 import { AccessRequirement } from "@lootlog/domain/access-policy";
 import { canViewNpcTimer } from "@lootlog/domain/npc-permissions";
@@ -61,13 +61,11 @@ export const activeTimerEventCondition = (
   now: Date,
 ) =>
   and(
-    eq(eventTable.guildId, guildId),
-    eq(eventTable.world, world),
+    activeEventHeroCondition(guildId, world, now),
     or(
       eq(eventHeroNpcTable.npcId, npcId),
       eq(eventHeroNpcTable.npcName, npcName),
     ),
-    activeEventCondition(now),
   );
 
 type TimerEventNpc = Pick<typeof timerTable.$inferSelect, "npcId" | "npc">;

@@ -26,7 +26,7 @@ it.each([
   { action: "DELETE", match: "id", removeRow: false },
   { action: "DELETE", match: "name", removeRow: true },
 ] as const)(
-  "protects $action recovery when an event activates (match: $match, missing row: $removeRow)",
+  "blocks $action recovery only for active event targets, ignoring retired ones (match: $match, missing row: $removeRow)",
   async ({ action, match, removeRow }) => {
     const {
       boundary,
@@ -71,6 +71,13 @@ it.each([
             updatedAt: new Date(now),
           },
           {
+            id: "retired-target",
+            guildId: access.guild.id,
+            world: original.world,
+            name: "Ongoing event",
+            updatedAt: fixedNow,
+          },
+          {
             id: "other-world",
             guildId: access.guild.id,
             world: "other-world",
@@ -88,12 +95,15 @@ it.each([
       );
       await boundary.run(
         database.insert(eventHeroNpcTable).values(
-          ["scheduled", "other-world", "other-guild"].map((eventId) => ({
-            id: `${eventId}-hero`,
-            eventId,
-            npcId: match === "id" ? original.npcId : null,
-            npcName: match === "name" ? original.npc.name : "Different name",
-          })),
+          ["scheduled", "retired-target", "other-world", "other-guild"].map(
+            (eventId) => ({
+              id: `${eventId}-hero`,
+              eventId,
+              retiredAt: eventId === "retired-target" ? fixedNow : null,
+              npcId: match === "id" ? original.npcId : null,
+              npcName: match === "name" ? original.npc.name : "Different name",
+            }),
+          ),
         ),
       );
       const history = makeTimerHistory(database);

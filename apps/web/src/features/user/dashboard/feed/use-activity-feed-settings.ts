@@ -1,5 +1,9 @@
-import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { createOptimisticSettingsUpdate } from "@lootlog/client/optimistic-settings";
+import {
+  useMutation,
+  useMutationState,
+  useQueryClient,
+  type MutationState,
+} from "@tanstack/react-query";
 import {
   getGetPreferencesQueryKey,
   patchPreferences,
@@ -16,48 +20,31 @@ import { useUserPreferences } from "@/hooks/api/user/use-user-preferences";
 
 const params = { domains: "general" };
 
+const MUTATION_KEY = ["activityFeedSettings"];
+
 const readSettings = (data: SettingsDocumentsResponseDto | undefined) =>
   parseActivityFeedSettings(data?.domains.general?.effective.activityFeed);
-
-const withSettings = (
-  data: SettingsDocumentsResponseDto,
-  settings: ActivityFeedSettings,
-): SettingsDocumentsResponseDto => {
-  const general = data.domains.general;
-
-  if (!general) return data;
-
-  return {
-    ...data,
-    domains: {
-      ...data.domains,
-      general: {
-        ...general,
-        effective: { ...general.effective, activityFeed: settings },
-      },
-    },
-  };
-};
-
-const applyFeedSettings = createOptimisticSettingsUpdate<
-  SettingsDocumentsResponseDto,
-  Partial<ActivityFeedSettings>
->(
-  () => getGetPreferencesQueryKey(params),
-  (data, patch) => withSettings(data, { ...readSettings(data), ...patch }),
-);
 
 export function useActivityFeedSettings() {
   const { t } = useTranslation();
   const queryClient = useQueryClient();
+  const queryKey = getGetPreferencesQueryKey(params);
   const { data: preferences } = useUserPreferences();
 
   const query = useGetPreferences(params, {
     query: { staleTime: 60_000, retry: false },
   });
 
+  const pending = useMutationState<
+    MutationState<
+      SettingsDocumentsResponseDto,
+      Error,
+      Partial<ActivityFeedSettings>
+    >
+  >({ filters: { mutationKey: MUTATION_KEY, status: "pending" } });
+
   const mutation = useMutation({
-    mutationKey: ["activityFeedSettings"],
+    mutationKey: MUTATION_KEY,
     scope: { id: "activity-feed-settings" },
     mutationFn: (patch: Partial<ActivityFeedSettings>) => {
       if (!preferences) throw new Error("User preferences are not loaded");
@@ -78,17 +65,21 @@ export function useActivityFeedSettings() {
         ],
       });
     },
-    onMutate: (patch) => applyFeedSettings(queryClient, patch),
-    onSettled: (saved, _error, _patch, finish) => {
-      finish?.(saved);
-    },
     onError: () => {
       toast.error(t("statistics.feedSettingsError"));
     },
+    onSuccess: async (data) => {
+      await queryClient.cancelQueries({ queryKey });
+      queryClient.setQueryData(queryKey, data);
+    },
   });
 
+  const settings = { ...readSettings(query.data) };
+
+  for (const { variables } of pending) Object.assign(settings, variables);
+
   return {
-    settings: readSettings(query.data),
+    settings,
     isReady: query.isSuccess || query.isError,
     canSave: preferences !== undefined && query.isSuccess,
     update: (patch: Partial<ActivityFeedSettings>) => mutation.mutate(patch),
