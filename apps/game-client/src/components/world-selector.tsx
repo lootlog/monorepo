@@ -11,7 +11,7 @@ import { type FC, useEffect } from "react";
 import { useLocalStorage } from "@lootlog/ui/hooks/use-local-storage";
 import { storageKey } from "@/lib/storage-key";
 import { getFixedT } from "@/i18n/translation";
-import { useShallow } from "zustand/react/shallow";
+import { useSelectedLootlogGuildId } from "@/hooks/use-selected-lootlog-guild";
 import { useDelayedVisibility } from "@/hooks/ui/use-delayed-visibility";
 import { useLootlogGuilds } from "@/hooks/use-lootlog-guilds";
 
@@ -44,19 +44,13 @@ export const WorldSelector: FC<WorldSelectorProps> = ({
   const accountId = useGameStore((state) => state.game?.hero.accountId ?? "");
   const defaultWorld = useGameStore((state) => state.game?.world ?? "unknown");
 
-  const { guildId, world, setWorld } = useSettingsStore(
-    useShallow((state) => {
-      const currentGuildId = state.guildIdByCharId[characterId];
+  const guildId = useSelectedLootlogGuildId();
 
-      return {
-        guildId: currentGuildId,
-        world: currentGuildId
-          ? state.worldByGuildId[currentGuildId]
-          : undefined,
-        setWorld: state.setWorld,
-      };
-    }),
+  const world = useSettingsStore((state) =>
+    guildId ? state.worldByGuildId[guildId] : undefined,
   );
+
+  const setWorld = useSettingsStore((state) => state.setWorld);
 
   const {
     data: worlds,

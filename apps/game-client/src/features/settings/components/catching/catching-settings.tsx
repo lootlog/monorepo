@@ -17,7 +17,7 @@ import {
   LOOTLOG_CHARACTERS_CONFIG_MUTATION_KEY,
 } from "@/hooks/api/use-update-lootlog-characters-config";
 import {
-  reportSettingsSave,
+  reportCatchingSave,
   useSettingsSaveStatusStore,
 } from "@/lib/settings-persistence/settings-save-status.store";
 import { useGameStore } from "@/store/game.store";
@@ -103,7 +103,7 @@ export const CatchingSettings = () => {
       };
     },
     onMutate: async ({ targetCharacterIds }) => {
-      reportSettingsSave.saving(targetCharacterIds.map(getCatchingSaveKey));
+      reportCatchingSave.saving(targetCharacterIds.map(getCatchingSaveKey));
       const query = queryClient.getQueryCache().find({ queryKey });
       await queryClient.cancelQueries({ queryKey });
 
@@ -125,7 +125,7 @@ export const CatchingSettings = () => {
       if (queryClient.getQueryCache().find({ queryKey }) !== query) return;
 
       if (failed.length === 0) {
-        reportSettingsSave.saved();
+        reportCatchingSave.saved();
 
         return;
       }
@@ -134,7 +134,7 @@ export const CatchingSettings = () => {
         saved.map(({ characterId }) => getCatchingSaveKey(characterId)),
         "saved",
       );
-      reportSettingsSave.failed(() =>
+      reportCatchingSave.failed(() =>
         applyToAllMutation.mutate({ ...variables, targetCharacterIds: failed }),
       );
 

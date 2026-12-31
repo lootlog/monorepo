@@ -38,16 +38,25 @@ export type SettingsPatchQueue = {
   enqueue: (patch: QueuedSettingsPatch) => void;
   flush: (options?: SettingsSendOptions) => Promise<void>;
   retry: () => Promise<void>;
+  pendingOperations: (key: QueryKey) => SettingsOperation[];
   reset: () => void;
 };
 
 const operationKey = (operation: SettingsOperation) =>
-  `${operation.domain}:${operation.scope.type}:${operation.scope.id}`;
+  operation.scope.type === "USER"
+    ? `${operation.domain}:USER`
+    : `${operation.domain}:${operation.scope.type}:${operation.scope.id}`;
 
 const mergeOperations = (
   current: SettingsOperation,
   incoming: SettingsOperation,
 ): SettingsOperation | undefined => {
+  if (
+    Boolean(current.guard?.onlyIfDefault) !==
+    Boolean(incoming.guard?.onlyIfDefault)
+  )
+    return undefined;
+
   const currentPaths = [
     ...collectLeafPaths(current.set).map(({ path }) => path),
     ...current.unset,
@@ -85,9 +94,23 @@ const mergeOperations = (
     unset.add(path);
   }
 
+  const guard = current.guard ?? incoming.guard;
+
   return {
+    ...(guard && {
+      guard: {
+        ...guard,
+        lists: { ...incoming.guard?.lists, ...current.guard?.lists },
+        existingEntries: [
+          ...new Set([
+            ...(current.guard?.existingEntries ?? []),
+            ...(incoming.guard?.existingEntries ?? []),
+          ]),
+        ],
+      },
+    }),
     domain: current.domain,
-    scope: current.scope,
+    scope: current.scope.id ? current.scope : incoming.scope,
     set,
     unset: [...unset],
   };
@@ -104,9 +127,14 @@ const groupIntoBatches = (patches: QueuedSettingsPatch[]) => {
 
   const [firstBatch, ...otherBatches] = grouped;
 
-  const scopedBatches = firstBatch
-    ? [[...userOnly, ...firstBatch], ...otherBatches]
-    : [userOnly];
+  const splitGuild =
+    firstBatch?.[0]?.operation.scope.type === "GUILD" &&
+    [...userOnly, ...firstBatch].some(({ operation }) => operation.guard);
+
+  const scopedBatches =
+    firstBatch && !splitGuild
+      ? [[...userOnly, ...firstBatch], ...otherBatches]
+      : [userOnly, ...grouped];
 
   return scopedBatches.flatMap((patches) => {
     const batches: QueuedSettingsPatch[][] = [];
@@ -141,6 +169,8 @@ export const createSettingsPatchQueue = <TResponse>(
   let retained = new Map<string, QueuedSettingsPatch[]>();
   let timeoutId: ReturnType<typeof setTimeout> | null = null;
   let inFlight: Promise<void> | null = null;
+  let sending: QueuedSettingsPatch[] = [];
+  let sendOptions: SettingsSendOptions = {};
 
   const takePending = () => {
     const patches = [...pending.values()].flat();
@@ -199,6 +229,7 @@ export const createSettingsPatchQueue = <TResponse>(
 
     const batches = groupIntoBatches(patches);
     let confirmedBatches = 0;
+    sending = batches.flat();
 
     try {
       let cacheMatchesServer = true;
@@ -209,9 +240,10 @@ export const createSettingsPatchQueue = <TResponse>(
         // oxlint-disable-next-line no-await-in-loop, react-doctor/async-await-in-loop -- batches apply in order, and a server document can cancel the remaining batches
         const response = await config.send(operations, options);
         confirmedBatches++;
+        sending = batches.slice(confirmedBatches).flat();
 
         if (config.applyServerDocuments?.(response, operations)) {
-          for (const patch of batches.slice(confirmedBatches).flat()) {
+          for (const patch of sending) {
             config.applyOptimistic(patch);
           }
 
@@ -223,13 +255,12 @@ export const createSettingsPatchQueue = <TResponse>(
         for (const patch of batch) patch.afterSave?.();
       }
 
-      if (pending.size === 0) {
-        if (!cacheMatchesServer) await reconcile(collectQueryKeys(patches));
+      if (!cacheMatchesServer) await reconcile(collectQueryKeys(patches));
 
-        if (pending.size > 0) config.onStatus("saving");
-        else config.onStatus(retained.size > 0 ? "error" : "saved");
-      }
+      if (pending.size === 0)
+        config.onStatus(retained.size > 0 ? "error" : "saved");
     } catch (error) {
+      sending = [];
       const queued = takePending();
 
       const failedPatches = [
@@ -249,12 +280,18 @@ export const createSettingsPatchQueue = <TResponse>(
   };
 
   const run = (options: SettingsSendOptions = {}) => {
-    if (inFlight) return inFlight;
+    if (inFlight) {
+      if (options.keepalive) sendOptions.keepalive = true;
+
+      return inFlight;
+    }
+
+    sendOptions = { ...options };
 
     inFlight = (async () => {
       while (pending.size > 0) {
         // oxlint-disable-next-line no-await-in-loop -- patches enqueued during a send go out in the next, ordered round
-        await sendPatches(takePending(), options);
+        await sendPatches(takePending(), sendOptions);
       }
     })().finally(() => {
       inFlight = null;
@@ -273,6 +310,13 @@ export const createSettingsPatchQueue = <TResponse>(
   };
 
   return {
+    pendingOperations: (key) =>
+      [...sending, ...[...pending.values()].flat()].flatMap(
+        ({ queryKeys, operation }) =>
+          queryKeys.some((queryKey) => isEqual(queryKey, key))
+            ? [operation]
+            : [],
+      ),
     enqueue: (patch) => {
       const key = operationKey(patch.operation);
       const existing = pending.get(key) ?? retained.get(key);
@@ -308,6 +352,7 @@ export const createSettingsPatchQueue = <TResponse>(
       if (timeoutId) clearTimeout(timeoutId);
       timeoutId = null;
       pending.clear();
+      sending = [];
       retained = new Map();
       config.onStatus("idle");
     },

@@ -4,7 +4,13 @@ export type SettingsSaveStatus = "idle" | "saving" | "saved" | "error";
 
 export type SettingsSaveMarkStatus = "saving" | "saved" | "error";
 
-export type SettingsSaveMark = { status: SettingsSaveMarkStatus; at: number };
+type SettingsWriter = "documents" | "preferences" | "catching" | "standalone";
+
+export type SettingsSaveMark = {
+  status: SettingsSaveMarkStatus;
+  at: number;
+  writer: SettingsWriter;
+};
 
 const KEY_MARK_VISIBLE_MS = 1500;
 
@@ -13,8 +19,16 @@ interface SettingsSaveStatusState {
   savedAt: number | null;
   retry: (() => void) | null;
   keyMarks: Record<string, SettingsSaveMark>;
-  setStatus: (status: SettingsSaveStatus, retry?: () => void) => void;
-  markKeys: (keys: readonly string[], status: SettingsSaveMarkStatus) => void;
+  setStatus: (
+    status: SettingsSaveStatus,
+    retry?: () => void,
+    writer?: SettingsWriter,
+  ) => void;
+  markKeys: (
+    keys: readonly string[],
+    status: SettingsSaveMarkStatus,
+    writer?: SettingsWriter,
+  ) => void;
 }
 
 const keyMarkTimeouts = new Map<string, ReturnType<typeof setTimeout>>();
@@ -23,14 +37,21 @@ export const useSettingsSaveStatusStore = create<SettingsSaveStatusState>()((
   set,
   get,
 ) => {
-  const markKeys: SettingsSaveStatusState["markKeys"] = (keys, status) => {
+  const saving = new Set<SettingsWriter>();
+  const failed = new Map<SettingsWriter, (() => void) | undefined>();
+
+  const markKeys: SettingsSaveStatusState["markKeys"] = (
+    keys,
+    status,
+    writer = "documents",
+  ) => {
     if (keys.length === 0) return;
     const at = Date.now();
 
     set((state) => {
       const keyMarks = { ...state.keyMarks };
 
-      for (const key of keys) keyMarks[key] = { status, at };
+      for (const key of keys) keyMarks[key] = { status, at, writer };
 
       return { keyMarks };
     });
@@ -59,12 +80,15 @@ export const useSettingsSaveStatusStore = create<SettingsSaveStatusState>()((
     }
   };
 
-  const resolveSavingKeys = (status: "saved" | "error") => {
-    const savingKeys = Object.entries(get().keyMarks)
-      .filter(([, mark]) => mark.status === "saving")
-      .map(([key]) => key);
+  const resolveSavingKeys = (
+    status: "saved" | "error",
+    writer: SettingsWriter,
+  ) => {
+    const keys = Object.entries(get().keyMarks).flatMap(([key, mark]) =>
+      mark.status === "saving" && mark.writer === writer ? [key] : [],
+    );
 
-    markKeys(savingKeys, status);
+    markKeys(keys, status, writer);
   };
 
   return {
@@ -72,16 +96,40 @@ export const useSettingsSaveStatusStore = create<SettingsSaveStatusState>()((
     savedAt: null,
     retry: null,
     keyMarks: {},
-    setStatus: (status, retry) => {
-      if (status === "saved") {
-        set({ status, savedAt: Date.now(), retry: null });
-        resolveSavingKeys("saved");
+    setStatus: (status, retry, writer = "documents") => {
+      if (status === "idle") {
+        saving.clear();
+        failed.clear();
+        set({ status, retry: null, keyMarks: {}, savedAt: null });
 
         return;
       }
 
-      if (status === "error") resolveSavingKeys("error");
-      set({ status, retry: status === "error" ? (retry ?? null) : null });
+      failed.delete(writer);
+
+      if (status === "saving") saving.add(writer);
+      else {
+        saving.delete(writer);
+
+        if (status === "error") failed.set(writer, retry);
+        resolveSavingKeys(status, writer);
+      }
+
+      if (failed.size) {
+        const retries = [...failed.values()].filter(
+          (retry) => retry !== undefined,
+        );
+
+        set({
+          status: "error",
+          retry: retries.length
+            ? () => {
+                for (const retry of retries) retry();
+              }
+            : null,
+        });
+      } else if (saving.size) set({ status: "saving", retry: null });
+      else set({ status: "saved", savedAt: Date.now(), retry: null });
     },
     markKeys,
   };
@@ -121,13 +169,20 @@ export const useSettingsKeysSaveMark = (
 export const useSettingsSaveStatus = () =>
   useSettingsSaveStatusStore((state) => state.status);
 
-export const reportSettingsSave = {
+const createSaveReporter = (writer: SettingsWriter) => ({
   saving: (keys: readonly string[] = []) => {
     const store = useSettingsSaveStatusStore.getState();
-    store.markKeys(keys, "saving");
-    store.setStatus("saving");
+    store.markKeys(keys, "saving", writer);
+    store.setStatus("saving", undefined, writer);
   },
-  saved: () => useSettingsSaveStatusStore.getState().setStatus("saved"),
+  saved: () =>
+    useSettingsSaveStatusStore.getState().setStatus("saved", undefined, writer),
   failed: (retry: () => void) =>
-    useSettingsSaveStatusStore.getState().setStatus("error", retry),
-};
+    useSettingsSaveStatusStore.getState().setStatus("error", retry, writer),
+});
+
+export const reportSettingsSave = createSaveReporter("standalone");
+
+export const reportUserPreferencesSave = createSaveReporter("preferences");
+
+export const reportCatchingSave = createSaveReporter("catching");

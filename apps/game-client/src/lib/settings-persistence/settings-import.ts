@@ -2,12 +2,15 @@ import { Schema } from "effect";
 import { storageKey } from "@/lib/storage-key";
 import { isObjectRecord } from "@lootlog/schema/records";
 import type { SettingsCatalogValue } from "@lootlog/domain/settings-documents";
-import type { SettingsDomain } from "@lootlog/schema/settings-documents";
+import {
+  SETTINGS_DOMAINS,
+  type SettingsDomain,
+} from "@lootlog/schema/settings-documents";
 import { decodeTimerSettings } from "@lootlog/schema/timer-settings";
 import {
   areSettingsValuesEqual,
   getSettingsDefaultValue,
-  hasStoredSettingsValue,
+  selectSettingsSource,
   type GuildSettingsDocuments,
   type SettingsDocuments,
   type SettingsOperation,
@@ -30,7 +33,9 @@ export type SettingsImportState = {
 export const readSettingsImportState = (): SettingsImportState => {
   try {
     const raw = localStorage.getItem(SETTINGS_IMPORT_STORAGE_KEY);
-    const parsed: unknown = raw ? JSON.parse(raw) : null;
+
+    if (raw === null) return { version: IMPORT_VERSION, done: {} };
+    const parsed: unknown = JSON.parse(raw);
 
     if (
       isObjectRecord(parsed) &&
@@ -39,24 +44,31 @@ export const readSettingsImportState = (): SettingsImportState => {
     ) {
       const done: SettingsImportState["done"] = {};
 
-      for (const [domain, value] of Object.entries(parsed.done)) {
-        if (value !== true) continue;
-        // SAFETY: only catalog domains are ever written to the done map.
-        const catalogDomain = domain as SettingsDomain;
-        done[catalogDomain] = true;
+      for (const domain of SETTINGS_DOMAINS) {
+        if (parsed.done[domain] === true) done[domain] = true;
       }
 
       return { version: IMPORT_VERSION, done };
     }
   } catch {}
 
-  return { version: IMPORT_VERSION, done: {} };
+  return {
+    version: IMPORT_VERSION,
+    done: Object.fromEntries(
+      SETTINGS_DOMAINS.map((domain) => [domain, true] as const),
+    ),
+  };
 };
 
 export const markSettingsImportDone = (domain: SettingsDomain) => {
   const state = readSettingsImportState();
+
+  if (state.done[domain]) return;
   state.done[domain] = true;
-  localStorage.setItem(SETTINGS_IMPORT_STORAGE_KEY, JSON.stringify(state));
+
+  try {
+    localStorage.setItem(SETTINGS_IMPORT_STORAGE_KEY, JSON.stringify(state));
+  } catch {}
 };
 
 type LocalSettingsSnapshot = {
@@ -110,8 +122,8 @@ const TIMER_APPEARANCE_FIELDS = [
 
 const isImportable = (
   documents: SettingsDocuments | undefined,
-  key: Parameters<typeof hasStoredSettingsValue>[1],
-) => !hasStoredSettingsValue(documents, key);
+  key: Parameters<typeof selectSettingsSource>[1],
+) => selectSettingsSource(documents, key) === "DEFAULT";
 
 const differsFromDefault = (
   key: Parameters<typeof getSettingsDefaultValue>[0],
@@ -186,25 +198,24 @@ const collectGuildTimerListImports = (
   guildDocuments: GuildSettingsDocuments | undefined,
 ) => {
   const patches: EnqueueSettingsPatchInput[] = [];
-  const accessible = new Set(accessibleGuildIds);
 
-  for (const field of ["hiddenTimers", "pinnedTimers"] as const) {
-    for (const [guildId, list] of Object.entries(timers[field] ?? {})) {
-      if (
-        guildId === GLOBAL_TIMER_SETTINGS_KEY ||
-        list.length === 0 ||
-        !accessible.has(guildId) ||
-        !isImportable(guildDocuments?.guilds[guildId], `timers.${field}`)
-      ) {
-        continue;
+  for (const guildId of new Set(accessibleGuildIds)) {
+    const documents = guildDocuments?.guilds[guildId];
+
+    if (!documents || guildId === GLOBAL_TIMER_SETTINGS_KEY) continue;
+
+    const set: SettingsOperation["set"] = {};
+
+    for (const field of ["hiddenTimers", "pinnedTimers"] as const) {
+      const list = timers[field]?.[guildId];
+
+      if (list?.length && isImportable(documents, `timers.${field}`)) {
+        set[field] = list;
       }
+    }
 
-      patches.push({
-        domain: "timers",
-        scopeType: "GUILD",
-        guildId,
-        set: { [field]: list },
-      });
+    if (Object.keys(set).length > 0) {
+      patches.push({ domain: "timers", scopeType: "GUILD", guildId, set });
     }
   }
 
@@ -276,8 +287,7 @@ const planGameDataImport = (
 
   if (
     isImportable(documents, "gameData.battlePanel") &&
-    local.battlePanel &&
-    differsFromDefault("gameData.battlePanel", local.battlePanel)
+    local.battlePanel?.isBattleCollectionEnabled === true
   ) {
     plan.patches.push({
       domain: "gameData",

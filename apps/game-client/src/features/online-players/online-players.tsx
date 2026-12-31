@@ -1,7 +1,7 @@
 import { DraggableWindow } from "@/components/draggable-window/draggable-window";
 import { OnlinePlayersActions } from "@/features/online-players/components/online-players-actions";
 import { OnlinePlayersList } from "@/features/online-players/components/online-players-list";
-import { useOnlinePlayersScope } from "@/features/online-players/hooks/use-online-players-scope";
+import { useSelectedLootlogWorld } from "@/hooks/use-selected-lootlog-guild";
 import { usePlayersPresence } from "@/features/online-players/hooks/use-players-presence";
 import { countOnlinePlayers } from "@/features/online-players/online-players-list.helpers";
 import { useOnlinePlayersStore } from "@/features/online-players/online-players.store";
@@ -22,7 +22,7 @@ export const OnlinePlayers = () => {
     (state) => state.toggleFiltersVisible,
   );
 
-  const { guildId, viewedWorld } = useOnlinePlayersScope();
+  const { guildId, world: viewedWorld } = useSelectedLootlogWorld();
   const presence = usePlayersPresence(open ? guildId : undefined, viewedWorld);
 
   const title =

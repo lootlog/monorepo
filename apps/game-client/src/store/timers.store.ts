@@ -196,24 +196,27 @@ export const useTimersStore = create<TimersState>()(
       ) => {
         const current = get()[field][guildId] ?? [];
 
+        if (current.includes(timerId) === selected) return;
+
         const next = selected
-          ? [...new Set([...current, timerId])]
+          ? [...current, timerId]
           : current.filter((id) => id !== timerId);
 
         setWithTimestamp(() => ({
           [field]: { ...get()[field], [guildId]: next },
         }));
-        syncGuildTimerList(guildId, field, next);
+        syncGuildTimerList(guildId, field, next, current);
       };
 
       const setCustomList = (id: string, list: CustomTimerList | undefined) => {
         const customLists = { ...get().customLists };
+        const previous = customLists[id];
 
         if (list) customLists[id] = list;
         else delete customLists[id];
 
         setWithTimestamp(() => ({ customLists }));
-        syncCustomList(id, list);
+        syncCustomList(id, list, previous);
       };
 
       return {

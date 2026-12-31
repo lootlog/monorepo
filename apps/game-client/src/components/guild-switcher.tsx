@@ -7,9 +7,11 @@ import type { FC } from "react";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { GuildButton } from "@/components/guild-button";
 import { getFixedT } from "@/i18n/translation";
-import { useCurrentCharacterId } from "@/hooks/use-selected-lootlog-guild";
+import {
+  useCurrentCharacter,
+  useSelectedLootlogGuildId,
+} from "@/hooks/use-selected-lootlog-guild";
 import { useLootlogGuilds } from "@/hooks/use-lootlog-guilds";
-import { useShallow } from "zustand/react/shallow";
 import { AsyncStatusIndicator } from "@/components/async-status-indicator";
 import { useWindowsStore } from "@/store/windows.store";
 import { Settings } from "lucide-react";
@@ -87,7 +89,7 @@ export const GuildSwitcher: FC<GuildSwitcherProps> = ({
   unreadGuildIds,
   value,
 }) => {
-  const characterId = useCurrentCharacterId();
+  const character = useCurrentCharacter();
 
   const { guildsQuery, preferencesQuery, visibleGuilds } = useLootlogGuilds();
 
@@ -104,12 +106,8 @@ export const GuildSwitcher: FC<GuildSwitcherProps> = ({
   const updatePreferences = useUpdateUserPreferences();
   const openAndFocus = useWindowsStore((state) => state.openAndFocus);
 
-  const { setGuildId, guildId } = useSettingsStore(
-    useShallow((state) => ({
-      setGuildId: state.setGuildId,
-      guildId: characterId ? state.guildIdByCharId[characterId] : undefined,
-    })),
-  );
+  const guildId = useSelectedLootlogGuildId();
+  const setGuildId = useSettingsStore((state) => state.setGuildId);
 
   const hiddenGuildIds = userPreferences?.hiddenGuildIds;
 
@@ -135,8 +133,8 @@ export const GuildSwitcher: FC<GuildSwitcherProps> = ({
       return;
     }
 
-    if (characterId) {
-      setGuildId(characterId, newGuildId);
+    if (character) {
+      setGuildId(character, newGuildId);
     }
   };
 

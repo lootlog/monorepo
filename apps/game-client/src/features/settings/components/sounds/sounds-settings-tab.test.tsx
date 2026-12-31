@@ -8,6 +8,7 @@ import {
 import { createGuildPreferencesTest } from "@/test/guild-preferences-test";
 import { createSoundSettings } from "@/test/sound-settings-fixtures";
 import { setTestRuntimeGame } from "@/test/test-runtime-window";
+import { settingsPatchQueue } from "@/lib/settings-persistence/settings-patch-client";
 import { useSettingsStore } from "@/store/settings.store";
 import { SoundsSettingsTab } from "./sounds-settings-tab";
 
@@ -117,28 +118,25 @@ describe("SoundsSettingsTab", () => {
     expect(harness.request).not.toHaveBeenCalled();
   });
 
-  it("saves a valid sound url for the field", async () => {
+  it("saves a detector URL without replacing the volume with the local default", async () => {
     const user = userEvent.setup();
     render();
 
     const input = screen.getAllByRole("textbox", { name: "Heros" })[1]!;
     await user.type(input, "https://audio.test/hero.mp3");
 
-    await waitFor(() => {
-      expect(lastPatchOperations()).toEqual([
-        expect.objectContaining({
-          domain: "sounds",
-          set: {
-            detectorConfig: {
-              HERO: { volume: 0.5, soundUrl: "https://audio.test/hero.mp3" },
-            },
-          },
-        }),
-      ]);
-    });
+    await settingsPatchQueue.flush();
+    expect(lastPatchOperations()).toEqual([
+      expect.objectContaining({
+        domain: "sounds",
+        set: {
+          detectorConfig: { HERO: { soundUrl: "https://audio.test/hero.mp3" } },
+        },
+      }),
+    ]);
   });
 
-  it("enables timer sounds for one NPC type without touching its sound url", async () => {
+  it("changes the timer sound switch and URL independently for one NPC type", async () => {
     const user = userEvent.setup();
     render();
 
@@ -146,13 +144,23 @@ describe("SoundsSettingsTab", () => {
       screen.getByRole("switch", { name: "Dźwięk dla typu Heros" }),
     );
 
-    await waitFor(() => {
-      expect(lastPatchOperations()).toEqual([
-        expect.objectContaining({
-          domain: "sounds",
-          set: { timersConfig: { HERO: { enabled: true } } },
-        }),
-      ]);
-    });
+    await settingsPatchQueue.flush();
+    expect(lastPatchOperations()).toEqual([
+      expect.objectContaining({
+        domain: "sounds",
+        set: { timersConfig: { HERO: { enabled: true } } },
+      }),
+    ]);
+
+    const soundUrl = "https://audio.test/hero.mp3";
+    const input = screen.getAllByRole("textbox", { name: "Heros" })[2]!;
+    await user.type(input, soundUrl);
+    await settingsPatchQueue.flush();
+    expect(lastPatchOperations()).toEqual([
+      expect.objectContaining({
+        domain: "sounds",
+        set: { timersConfig: { HERO: { soundUrl } } },
+      }),
+    ]);
   });
 });

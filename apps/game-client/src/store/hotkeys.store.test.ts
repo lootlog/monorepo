@@ -1,5 +1,49 @@
-import { describe, expect, it } from "vitest";
-import { migrateHotkeysState } from "./hotkeys.store";
+import { applySettingsPatch } from "@lootlog/domain/settings-resolver";
+import { describe, expect, it, onTestFinished } from "vitest";
+import { settingsPatchQueue } from "@/lib/settings-persistence/settings-patch-client";
+import { createGuildPreferencesTest } from "@/test/guild-preferences-test";
+import { migrateHotkeysState, useHotkeysStore } from "./hotkeys.store";
+
+it("preserves another browser's binding when assigning and resetting a different shortcut", async () => {
+  const harness = createGuildPreferencesTest();
+  harness.request.mockImplementation(harness.respondWithSettings);
+  const { bindings, setBinding, resetBinding } = useHotkeysStore.getState();
+  onTestFinished(() => {
+    useHotkeysStore.setState({ bindings });
+  });
+
+  const custom = {
+    type: "keyboard" as const,
+    key: "J",
+    shift: false,
+    ctrl: true,
+    alt: true,
+  };
+
+  const other = { ...custom, key: "X" };
+
+  const save = async () => {
+    await settingsPatchQueue.flush();
+
+    const body = JSON.parse(
+      String(harness.request.mock.calls.at(-1)?.[1]?.body),
+    );
+
+    return applySettingsPatch({
+      ...body.operations[0],
+      currentOverrides: { hotkeys: { "toggle-timers": other } },
+    });
+  };
+
+  setBinding("toggle-chat", custom);
+  expect(await save()).toEqual({
+    hotkeys: { "toggle-timers": other, "toggle-chat": custom },
+  });
+  resetBinding("toggle-chat");
+  expect(await save()).toEqual({
+    hotkeys: { "toggle-timers": other, "toggle-chat": bindings["toggle-chat"] },
+  });
+});
 
 describe("migrateHotkeysState", () => {
   it("adds missing default bindings without replacing custom bindings", () => {

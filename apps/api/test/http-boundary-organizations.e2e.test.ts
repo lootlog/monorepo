@@ -50,6 +50,80 @@ describe("API HTTP boundary Organizations", () => {
 
   afterAll(fixture.close);
 
+  it("keeps simultaneous visibility edits from two game accounts on the same Discord user", async () => {
+    const hide = (guildId: string) =>
+      request("/users/@me/preferences", {
+        method: "PATCH",
+        body: JSON.stringify({
+          hiddenGuildIds: [guildId],
+          previousHiddenGuildIds: [],
+        }),
+      });
+
+    const results = await Promise.all([hide("guild-1"), hide("guild-2")]);
+    expect(results.map(({ status }) => status)).toEqual([200, 200]);
+    const read = await request("/users/@me/preferences");
+    expect(await read.json()).toMatchObject({
+      hiddenGuildIds: expect.arrayContaining(["guild-1", "guild-2"]),
+    });
+  });
+
+  it("shares the user layer without sharing data of same-numbered characters on two accounts", async () => {
+    const save = (gameAccountId: string, enabled: boolean) =>
+      request("/preferences", {
+        method: "PATCH",
+        body: JSON.stringify({
+          context: { gameAccountId, characterId: "101" },
+          operations: [
+            {
+              domain: "gameData",
+              scope: { type: "GAME_ACCOUNT", id: gameAccountId },
+              set: { pings: { enabled } },
+            },
+            {
+              domain: "gameData",
+              scope: { type: "CHARACTER", id: `${gameAccountId}:101` },
+              set: { battlePanel: { isBattleCollectionEnabled: enabled } },
+            },
+            ...(enabled
+              ? [
+                  {
+                    domain: "general",
+                    scope: { type: "USER", id: caller.userId },
+                    set: { allowWorldSelection: true },
+                  },
+                ]
+              : []),
+          ],
+        }),
+      });
+
+    const results = await Promise.all([save("202", true), save("303", false)]);
+    expect(results.map(({ status }) => status)).toEqual([200, 200]);
+
+    const read = async (id: string) =>
+      (
+        await request(
+          `/preferences?domains=gameData,general&gameAccountId=${id}&characterId=101`,
+        )
+      ).json();
+
+    const settings = (enabled: boolean) => ({
+      domains: {
+        general: { effective: { allowWorldSelection: true } },
+        gameData: {
+          effective: {
+            pings: { enabled },
+            battlePanel: { isBattleCollectionEnabled: enabled },
+          },
+        },
+      },
+    });
+
+    expect(await read("202")).toMatchObject(settings(true));
+    expect(await read("303")).toMatchObject(settings(false));
+  });
+
   it("caps the Organization chat history the game client loads at startup and keeps it under its byte budget, so a lost trim or per-message bloat fails", async () => {
     const send = (index: number) =>
       request(`/guilds/${authorizedGuildId}/chat-messages`, {

@@ -58,6 +58,7 @@ describe("ChatFiltersSettings", () => {
               scope: { type: "USER", id: "user-1" },
               set: { hiddenNpcTypes: ["ELITE2", "TITAN"] },
               unset: [],
+              expectedUpdatedAt: null,
             },
           ],
           context: {},

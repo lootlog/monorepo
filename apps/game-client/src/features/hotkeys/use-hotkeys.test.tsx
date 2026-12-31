@@ -18,7 +18,7 @@ import {
   readCurrentSettingsDocuments,
   settingsPatchQueue,
 } from "@/lib/settings-persistence/settings-patch-client";
-import { seedSettingsDocumentValues } from "@/test/settings-documents-fixtures";
+import { createGuildPreferencesTest } from "@/test/guild-preferences-test";
 import {
   createPingPressIdentity,
   pingInteractionController,
@@ -46,7 +46,8 @@ describe("useHotkeys", () => {
   beforeEach(() => {
     vi.clearAllMocks();
     pingInteractionController.cancel();
-    useHotkeysStore.getState().resetAll();
+    useHotkeysStore.setState(useHotkeysStore.getInitialState(), true);
+    onTestFinished(() => settingsPatchQueue.reset());
     useWindowsStore.setState((state) => ({
       ...state,
       "quick-access": {
@@ -430,7 +431,8 @@ describe("useHotkeys", () => {
 });
 
 it("opens party creation once and ignores typing and repeated keys", () => {
-  useHotkeysStore.getState().resetAll();
+  useHotkeysStore.setState(useHotkeysStore.getInitialState(), true);
+  onTestFinished(() => settingsPatchQueue.reset());
   useHotkeysStore.getState().setBinding("create-party-gathering", {
     type: "keyboard",
     key: "G",
@@ -463,22 +465,19 @@ it("opens party creation once and ignores typing and repeated keys", () => {
   expect(useWindowsStore.getState()["create-party-gathering"].open).toBe(false);
 });
 
-it("switches detector auto-send for every type on the current character only", () => {
+it("switches detector auto-send for every type on the current character only", async () => {
   setTestRuntimeGame({ hero: { accountId: "202", characterId: "101" } });
-  queryClient.clear();
-  seedSettingsDocumentValues(queryClient, {});
-  const enqueue = vi.spyOn(settingsPatchQueue, "enqueue");
-  onTestFinished(() => {
-    enqueue.mockRestore();
-    settingsPatchQueue.reset();
-  });
-  useHotkeysStore.getState().resetAll();
-  useHotkeysStore.getState().setBinding("toggle-detector-auto-send", {
-    type: "keyboard",
-    key: "A",
-    alt: true,
-    ctrl: false,
-    shift: false,
+  const harness = createGuildPreferencesTest();
+  harness.request.mockImplementation(harness.respondWithSettings);
+  useHotkeysStore.getState().applyBindings({
+    ...useHotkeysStore.getInitialState().bindings,
+    "toggle-detector-auto-send": {
+      type: "keyboard",
+      key: "A",
+      alt: true,
+      ctrl: false,
+      shift: false,
+    },
   });
   renderHook(() => useHotkeys());
 
@@ -497,9 +496,15 @@ it("switches detector auto-send for every type on the current character only", (
 
   press();
   expect(isEnabled()).toBe(false);
+  await settingsPatchQueue.flush();
   press();
   expect(isEnabled()).toBe(true);
-  expect(enqueue.mock.calls.map(([patch]) => patch.operation)).toEqual([
+  await settingsPatchQueue.flush();
+  expect(
+    harness.request.mock.calls.flatMap(
+      ([, init]) => JSON.parse(String(init?.body)).operations,
+    ),
+  ).toEqual([
     expect.objectContaining({
       domain: "gameData",
       scope: { type: "CHARACTER", id: "202:101" },

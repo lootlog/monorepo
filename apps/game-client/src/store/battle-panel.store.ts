@@ -4,8 +4,10 @@ import {
   type SettingsCatalogValue,
 } from "@lootlog/domain/settings-documents";
 import { areSettingsValuesEqual } from "@/lib/settings-persistence/settings-documents";
+import { isBoolean, isPlainObject } from "es-toolkit";
 import { create } from "zustand";
 import { createJSONStorage, persist } from "zustand/middleware";
+import { createChangedOnlyStorage } from "./changed-only-storage";
 import { storageKey } from "@/lib/storage-key";
 import { enqueueSettingsPatch } from "@/lib/settings-persistence/settings-patch-client";
 
@@ -75,7 +77,14 @@ export const useBattlePanelStore = create<BattlePanelState>()(
       partialize: (state) => ({
         isBattleCollectionEnabled: state.isBattleCollectionEnabled,
       }),
-      storage: createJSONStorage(() => localStorage),
+      storage: createChangedOnlyStorage(createJSONStorage(() => localStorage)),
+      merge: (stored, current) =>
+        isPlainObject(stored) && isBoolean(stored.isBattleCollectionEnabled)
+          ? {
+              ...current,
+              isBattleCollectionEnabled: stored.isBattleCollectionEnabled,
+            }
+          : current,
       version: 1,
     },
   ),

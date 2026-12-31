@@ -3,7 +3,7 @@ import {
   normalizeMutedNpcs,
   normalizeMutedPlayers,
 } from "@lootlog/domain/account-preferences";
-import { and, eq } from "drizzle-orm";
+import { and, eq, sql } from "drizzle-orm";
 import type { EffectDrizzleQueryError } from "drizzle-orm/effect-core/errors";
 import { Clock, Effect, type Schema } from "effect";
 import {
@@ -66,6 +66,28 @@ const response = (
   chatAppearance,
   mutes,
 });
+
+const hiddenGuildChanges = ({
+  previousHiddenGuildIds: previous,
+  hiddenGuildIds: next,
+}: UpdateUserPreferencesRequest) => {
+  if (!previous || !next) return {};
+
+  const hidden = new Set(next);
+  const original = new Set(previous);
+  const added = next.filter((id) => !original.has(id));
+  const removed = previous.filter((id) => !hidden.has(id));
+
+  return {
+    hiddenGuildIds: sql<string[]>`ARRAY(
+    SELECT guild_id
+    FROM unnest(${userSettingsTable.hiddenGuildIds} || ${sql.param(added)}::text[])
+      WITH ORDINALITY AS ids(guild_id, position)
+    WHERE guild_id <> ALL(${sql.param(removed)}::text[])
+    GROUP BY guild_id ORDER BY min(position)
+  )`,
+  };
+};
 
 const readPreferences = (
   database: typeof ApiDatabase.Service,
@@ -187,6 +209,7 @@ export const makeUserPreferencesData = (
             target: userSettingsTable.userId,
             set: {
               ...settingsUpdate,
+              ...hiddenGuildChanges(payload),
               ...(payload.theme !== undefined && {
                 interactiveThemeActive: false,
               }),

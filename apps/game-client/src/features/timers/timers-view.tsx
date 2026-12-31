@@ -6,7 +6,7 @@ import { DraggableWindow } from "@/components/draggable-window/draggable-window"
 import { AddTimerPanel } from "@/features/timers/components/add-timer-panel";
 import { TimersActions } from "@/features/timers/components/timers-actions";
 import { TimersContent } from "@/features/timers/components/timers-content";
-import { useTimersWorld } from "@/features/timers/hooks/use-timers-world";
+import { useSelectedLootlogWorld } from "@/hooks/use-selected-lootlog-guild";
 import { useTimerListProjection } from "@/features/timers/hooks/use-timer-list-projection";
 import { UnderBagTimersHeader } from "@/features/timers/components/under-bag-timers-header";
 import { useTimersLoadState } from "@/features/timers/hooks/use-timers-load-state";
@@ -37,7 +37,7 @@ export const TimersView = ({ isOpen, isUnderBag }: TimersViewProps) => {
     allowWorldSelection,
     guildId,
     world: desiredWorld,
-  } = useTimersWorld();
+  } = useSelectedLootlogWorld();
 
   const setOpen = useWindowsStore((state) => state.setOpen);
   const [addTimerOpen, setAddTimerOpen] = useState(false);

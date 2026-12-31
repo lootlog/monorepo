@@ -1,5 +1,6 @@
 import { createTestGuild } from "@/test/guild-fixtures";
 import { createUserPreferences } from "@/test/user-preferences-fixtures";
+import { settingsPatchQueue } from "@/lib/settings-persistence/settings-patch-client";
 import { readReadyRoomCache } from "@/features/party-finder/hooks/use-ready-rooms";
 import {
   act,
@@ -140,6 +141,7 @@ const setup = async (
 
   onTestFinished(() => {
     view.unmount();
+    settingsPatchQueue.reset();
     restoreApi();
     useHiddenPartyGatheringsStore.setState({ hiddenByScope: {} });
     useHotkeysStore.setState(useHotkeysStore.getInitialState(), true);

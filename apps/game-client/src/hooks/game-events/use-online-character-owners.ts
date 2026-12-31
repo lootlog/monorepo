@@ -1,6 +1,5 @@
 import { useSocket } from "@/contexts/socket-context";
 import { useGuildMembersSummary } from "@/hooks/api/guild-members-summary-query";
-import { useGameStore } from "@/store/game.store";
 import { mapGuildMembersByUserId } from "@/lib/api/generated-helpers";
 import { getPlayersPresenceSource } from "@/lib/players-presence-source";
 import type { AppSocket } from "@/lib/socket";
@@ -8,14 +7,9 @@ import {
   type GuildMembersByUserId,
   useOnlineCharacterOwnersStore,
 } from "@/store/online-character-owners.store";
-import { useSettingsStore } from "@/store/settings.store";
-import { useSelectedLootlogGuildId } from "@/hooks/use-selected-lootlog-guild";
+import { useSelectedLootlogWorld } from "@/hooks/use-selected-lootlog-guild";
 import { useEffect, useRef } from "react";
 import { useShiftCatchingGuildsGuildId } from "./use-shift-catching-guilds-guild-id";
-
-function getCurrentWorld(): string | undefined {
-  return useGameStore.getState().game?.world;
-}
 
 const OWNERS_FRESH_MS = 30_000;
 
@@ -101,17 +95,10 @@ function hydrateOnlineCharacterOwners({
 }
 
 export function useOnlineCharacterOwners(): void {
-  const selectedGuildId = useSelectedLootlogGuildId();
+  const { guildId: selectedGuildId, world } = useSelectedLootlogWorld();
   const shiftGuildId = useShiftCatchingGuildsGuildId();
   const active = shiftGuildId !== null;
-
-  const selectedWorldSetting = useSettingsStore((state) =>
-    shiftGuildId === null ? undefined : state.worldByGuildId[shiftGuildId],
-  );
-
-  const selectedWorld = active
-    ? (selectedWorldSetting ?? getCurrentWorld())
-    : undefined;
+  const selectedWorld = active ? world : undefined;
 
   const { connected, joined, socket } = useSocket();
 

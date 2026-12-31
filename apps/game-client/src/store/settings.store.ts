@@ -1,11 +1,23 @@
-import { clamp, isPlainObject, pick, pickBy } from "es-toolkit";
+import {
+  clamp,
+  isBoolean,
+  isString,
+  isPlainObject,
+  pick,
+  pickBy,
+} from "es-toolkit";
 import { create } from "zustand";
 import { createJSONStorage, persist } from "zustand/middleware";
 import type { MapAuraMode } from "@lootlog/schema/character-aura";
 import {
   DEVICE_SETTINGS_CATALOG,
+  getCharacterSettingsScopeId,
   type MobileUiMode,
 } from "@lootlog/domain/settings-documents";
+import {
+  getSelectedLootlogGuildId,
+  type GuildSelectionCharacter,
+} from "@/lib/selected-lootlog-guild";
 import { storageKey } from "@/lib/storage-key";
 import { createChangedOnlyStorage } from "./changed-only-storage";
 import { enqueueSettingsPatch } from "@/lib/settings-persistence/settings-patch-client";
@@ -37,8 +49,11 @@ interface StoredSettings {
 }
 
 interface SettingsState extends StoredSettings {
-  ensureGuildId: (charId: string, orderedGuildIds: string[]) => void;
-  setGuildId: (charId: string, guildId: string) => void;
+  ensureGuildId: (
+    character: GuildSelectionCharacter,
+    orderedGuildIds: string[],
+  ) => void;
+  setGuildId: (character: GuildSelectionCharacter, guildId: string) => void;
   setLootDebugLoggingEnabled: (enabled: boolean) => void;
   setMapAuras: (mode: MapAuraMode) => void;
   setMobileUiMode: (mode: MobileUiMode) => void;
@@ -51,15 +66,32 @@ interface SettingsState extends StoredSettings {
   toggleWrappedTitlesShown: () => void;
 }
 
+const disabledByDefault = {
+  defaultValue: false,
+  isValid: isBoolean,
+};
+
+const localSettings = {
+  ...DEVICE_SETTINGS_CATALOG,
+  lootDebugLoggingEnabled: disabledByDefault,
+  allowWorldSelection: disabledByDefault,
+};
+
+const isSelection = (entry: [string, unknown]): entry is [string, string] =>
+  entry[0] !== "" && isString(entry[1]) && entry[1] !== "";
+
 const mergeDeviceSettings = (
   state: StoredSettings,
   previous?: StoredSettings,
 ) => {
+  const raw = localStorage.getItem(STORAGE_KEY);
+
+  if (!raw) return state;
+
   let stored: unknown;
 
   try {
-    const raw = localStorage.getItem(STORAGE_KEY);
-    stored = raw && JSON.parse(raw);
+    stored = JSON.parse(raw);
   } catch {
     return state;
   }
@@ -75,14 +107,17 @@ const mergeDeviceSettings = (
   const latest = stored.state;
 
   const unchanged = pickBy(
-    DEVICE_SETTINGS_CATALOG,
+    localSettings,
     (setting, key) =>
       state[key] !== latest[key] &&
-      state[key] === (previous?.[key] ?? setting.defaultValue) &&
+      state[key] ===
+        (setting.isValid(previous?.[key])
+          ? previous?.[key]
+          : setting.defaultValue) &&
       setting.isValid(latest[key]),
   );
 
-  return { ...state, ...pick(latest, Object.keys(unchanged)) };
+  return { ...latest, ...state, ...pick(latest, Object.keys(unchanged)) };
 };
 
 export const useSettingsStore = create<SettingsState>()(
@@ -98,34 +133,28 @@ export const useSettingsStore = create<SettingsState>()(
       allowWorldSelection: false,
       worldByGuildId: {},
       guildIdByCharId: {},
-      ensureGuildId: (charId, orderedGuildIds) => {
-        set((state) => {
-          const currentGuildId = state.guildIdByCharId[charId];
+      ensureGuildId: (character, orderedGuildIds) => {
+        const guildId = getSelectedLootlogGuildId(
+          get().guildIdByCharId,
+          character,
+        );
 
-          const hasCurrentGuild =
-            currentGuildId === "all" ||
-            Boolean(currentGuildId && orderedGuildIds.includes(currentGuildId));
-
-          const selectedGuildId = hasCurrentGuild
-            ? currentGuildId
+        const selected =
+          guildId && (guildId === "all" || orderedGuildIds.includes(guildId))
+            ? guildId
             : orderedGuildIds[0];
 
-          if (!selectedGuildId) return state;
-
-          if (hasCurrentGuild) return state;
-
-          return {
-            guildIdByCharId: {
-              ...state.guildIdByCharId,
-              [charId]: selectedGuildId,
-            },
-          };
-        });
+        if (selected) get().setGuildId(character, selected);
       },
-      setGuildId: (charId, guildId) =>
-        set((state) => ({
-          guildIdByCharId: { ...state.guildIdByCharId, [charId]: guildId },
-        })),
+      setGuildId: ({ accountId, characterId }, guildId) => {
+        const scope = getCharacterSettingsScopeId(accountId, characterId);
+        const current = get().guildIdByCharId;
+
+        if (current[scope] === guildId && !current[characterId]) return;
+
+        const { [characterId]: _legacy, ...others } = current;
+        set({ guildIdByCharId: { ...others, [scope]: guildId } });
+      },
       setLootDebugLoggingEnabled: (lootDebugLoggingEnabled) => {
         set({ lootDebugLoggingEnabled });
       },
@@ -178,6 +207,28 @@ export const useSettingsStore = create<SettingsState>()(
     }),
     {
       name: STORAGE_KEY,
+      merge: (stored, current) => {
+        if (!isPlainObject(stored)) return current;
+
+        const valid = pickBy(localSettings, (setting, key) =>
+          setting.isValid(stored[key]),
+        );
+
+        return {
+          ...current,
+          ...pick(stored, Object.keys(valid)),
+          guildIdByCharId: isPlainObject(stored.guildIdByCharId)
+            ? Object.fromEntries(
+                Object.entries(stored.guildIdByCharId).filter(isSelection),
+              )
+            : current.guildIdByCharId,
+          worldByGuildId: isPlainObject(stored.worldByGuildId)
+            ? Object.fromEntries(
+                Object.entries(stored.worldByGuildId).filter(isSelection),
+              )
+            : current.worldByGuildId,
+        };
+      },
       partialize: (state) => ({
         animationEffectsEnabled: state.animationEffectsEnabled,
         mapAuras: state.mapAuras,

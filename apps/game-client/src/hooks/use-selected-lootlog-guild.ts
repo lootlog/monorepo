@@ -1,21 +1,48 @@
 import { useEffect } from "react";
 import { useUserPreferences } from "@/hooks/api/use-user-preferences";
-import { getVisibleLootlogGuilds } from "@/lib/selected-lootlog-guild";
+import { useShallow } from "zustand/react/shallow";
+import {
+  getVisibleLootlogGuilds,
+  getSelectedLootlogGuildId,
+} from "@/lib/selected-lootlog-guild";
 import { useGlobalStore } from "@/store/global.store";
 import { useSettingsStore } from "@/store/settings.store";
 import { useGameStore } from "@/store/game.store";
 import { useAccessibleGuilds } from "@/hooks/api/use-accessible-guilds";
 
-export function useCurrentCharacterId(): string | null {
-  return useGameStore((state) => state.game?.hero.characterId ?? null);
+export function useCurrentCharacter() {
+  return useGameStore(
+    useShallow(({ game }) => {
+      const hero = game?.hero;
+
+      return hero?.accountId && hero.characterId
+        ? { accountId: hero.accountId, characterId: hero.characterId }
+        : undefined;
+    }),
+  );
 }
 
 export function useSelectedLootlogGuildId(): string | undefined {
-  const characterId = useCurrentCharacterId();
+  const character = useCurrentCharacter();
 
   return useSettingsStore((state) =>
-    characterId ? state.guildIdByCharId[characterId] : undefined,
+    getSelectedLootlogGuildId(state.guildIdByCharId, character),
   );
+}
+
+export function useSelectedLootlogWorld() {
+  const guildId = useSelectedLootlogGuildId();
+  const currentWorld = useGameStore((state) => state.game?.world ?? "unknown");
+
+  const allowWorldSelection = useSettingsStore(
+    (state) => state.allowWorldSelection,
+  );
+
+  const selectedWorld = useSettingsStore((state) =>
+    guildId && allowWorldSelection ? state.worldByGuildId[guildId] : undefined,
+  );
+
+  return { allowWorldSelection, guildId, world: selectedWorld ?? currentWorld };
 }
 
 export function useSelectedLootlogGuildInitialization(): void {
@@ -23,8 +50,8 @@ export function useSelectedLootlogGuildInitialization(): void {
     (state) => state.gameState.gameInitialized,
   );
 
-  const characterId = useCurrentCharacterId();
-  const queryEnabled = gameInitialized && Boolean(characterId);
+  const character = useCurrentCharacter();
+  const queryEnabled = gameInitialized && Boolean(character);
 
   const { data: guilds, isFetched: areGuildsFetched } =
     useAccessibleGuilds(queryEnabled);
@@ -38,7 +65,7 @@ export function useSelectedLootlogGuildInitialization(): void {
   useEffect(() => {
     if (
       !queryEnabled ||
-      !characterId ||
+      !character ||
       !areGuildsFetched ||
       !areUserPreferencesFetched ||
       !guilds?.length
@@ -52,11 +79,11 @@ export function useSelectedLootlogGuildInitialization(): void {
       userPreferences?.hiddenGuildIds,
     ).map((guild) => guild.id);
 
-    ensureGuildId(characterId, orderedGuildIds);
+    ensureGuildId(character, orderedGuildIds);
   }, [
     areGuildsFetched,
     areUserPreferencesFetched,
-    characterId,
+    character,
     ensureGuildId,
     guilds,
     queryEnabled,

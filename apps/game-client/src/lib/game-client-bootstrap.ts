@@ -62,6 +62,7 @@ const createBootstrapParts = (): BootstrapParts => ({
 type Bootstrap = {
   settled: boolean;
   readonly parts: Promise<BootstrapParts>;
+  readonly invalidated: Set<BootstrapPart>;
 };
 
 let current: Bootstrap | undefined;
@@ -106,7 +107,11 @@ const waitForCharacter = (signal: AbortSignal) =>
 
 const BOOTSTRAP_REQUEST_TIMEOUT_MS = 10_000;
 
-const load = async (queryClient: QueryClient, signal: AbortSignal) => {
+const load = async (
+  queryClient: QueryClient,
+  signal: AbortSignal,
+  invalidated: Set<BootstrapPart>,
+) => {
   const { accountId, characterId } = await waitForCharacter(signal);
 
   const response = await getGameClientBootstrap(
@@ -122,6 +127,7 @@ const load = async (queryClient: QueryClient, signal: AbortSignal) => {
     data: BootstrapPartData[Part],
     cached: BootstrapPartData[Part] = data,
   ) => {
+    if (invalidated.has(part)) return;
     parts[part].set(hashKey(queryKey), data);
 
     if (queryClient.getQueryData(queryKey) === undefined)
@@ -206,9 +212,12 @@ const load = async (queryClient: QueryClient, signal: AbortSignal) => {
 export const startGameClientBootstrap = (queryClient: QueryClient) => {
   const controller = new AbortController();
 
+  const invalidated = new Set<BootstrapPart>();
+
   const bootstrap: Bootstrap = {
+    invalidated,
     settled: false,
-    parts: load(queryClient, controller.signal)
+    parts: load(queryClient, controller.signal, invalidated)
       .catch(createBootstrapParts)
       .finally(() => {
         bootstrap.settled = true;
@@ -224,13 +233,18 @@ export const startGameClientBootstrap = (queryClient: QueryClient) => {
   };
 };
 
+export const invalidateGameClientBootstrap = (part: BootstrapPart) => {
+  if (current && !current.settled) current.invalidated.add(part);
+};
+
 export const readGameClientBootstrap = async <Part extends BootstrapPart>(
   part: Part,
   queryKey: QueryKey,
 ): Promise<BootstrapPartData[Part] | undefined> => {
   const bootstrap = current;
 
-  if (!bootstrap || bootstrap.settled) return undefined;
+  if (!bootstrap || bootstrap.settled || bootstrap.invalidated.has(part))
+    return undefined;
 
   return (await bootstrap.parts)[part].get(hashKey(queryKey));
 };

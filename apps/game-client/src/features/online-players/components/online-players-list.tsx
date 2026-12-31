@@ -4,7 +4,7 @@ import { OnlinePlayersListContent } from "@/features/online-players/components/o
 import { useOnlinePlayersFilters } from "@/features/online-players/hooks/use-online-players-filters";
 import { OnlinePlayersFilters } from "@/features/online-players/components/online-players-filters";
 import { usePlayersPresence } from "@/features/online-players/hooks/use-players-presence";
-import { useOnlinePlayersScope } from "@/features/online-players/hooks/use-online-players-scope";
+import { useSelectedLootlogWorld } from "@/hooks/use-selected-lootlog-guild";
 import type { OnlinePlayersViewMode } from "@/features/online-players/online-players.types";
 import { useGuildMembersSummary } from "@/hooks/api/guild-members-summary-query";
 import { useMemberInvalidation } from "@/hooks/api/use-member-invalidation";
@@ -85,7 +85,11 @@ export const OnlinePlayersList: FC<OnlinePlayersListProps> = ({
   viewMode,
   filtersVisible,
 }) => {
-  const { allowWorldSelection, guildId, viewedWorld } = useOnlinePlayersScope();
+  const {
+    allowWorldSelection,
+    guildId,
+    world: viewedWorld,
+  } = useSelectedLootlogWorld();
 
   const filterScope = useGameStore((state) =>
     getCharacterFilterScopeKey(state.game, viewedWorld),

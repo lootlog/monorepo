@@ -12,8 +12,15 @@ import { setTestRuntimeGame } from "@/test/test-runtime-window";
 import { npcsDetectionProcessor } from "@/processors/npcs-detection-processor";
 import { useBattlePanelStore } from "@/store/battle-panel.store";
 import { useGlobalStore } from "@/store/global.store";
+import { useHotkeysStore } from "@/store/hotkeys.store";
+import { useSettingsStore } from "@/store/settings.store";
 import { useTimersStore } from "@/store/timers.store";
-import { markSettingsImportDone } from "./settings-import";
+import {
+  markSettingsImportDone,
+  readSettingsImportState,
+  SETTINGS_IMPORT_STORAGE_KEY,
+} from "./settings-import";
+import { getGuildTimersDocumentsQueryKey } from "./settings-documents";
 import {
   enqueueSettingsPatch,
   settingsPatchQueue,
@@ -31,17 +38,26 @@ const patchBodies: string[] = [];
 
 const patchKeepalive: Array<boolean | undefined> = [];
 
-const respond = (harness: Harness) =>
+const respond = (
+  harness: Harness,
+  overrides: {
+    guildDocuments?: () => Promise<Response>;
+    userPreferences?: () => Promise<Response>;
+  } = {},
+) =>
   harness.request.mockImplementation((input, init) => {
     const url = new URL(input instanceof Request ? input.url : String(input));
 
     if (url.pathname === getGetUserPreferencesUrl()) {
+      if (overrides.userPreferences) return overrides.userPreferences();
+
       return Promise.resolve(
         Response.json(harness.queryClient.getQueryData(harness.preferencesKey)),
       );
     }
 
     if (url.pathname === "/preferences/guilds") {
+      if (overrides.guildDocuments) return overrides.guildDocuments();
       const guildIds = url.searchParams.get("guildIds")?.split(",") ?? [];
 
       return Promise.resolve(
@@ -71,6 +87,17 @@ const respond = (harness: Harness) =>
     return harness.respondWithSettings();
   });
 
+const startLegacyImport = (harness: Harness) => {
+  localStorage.removeItem(SETTINGS_IMPORT_STORAGE_KEY);
+  seedSettingsDocuments(
+    harness.queryClient,
+    createSettingsDocuments({
+      "notifications.presentation": {},
+      "gameData.detector": {},
+    }),
+  );
+};
+
 describe("useSettingsHydration", () => {
   let harness: Harness;
 
@@ -85,6 +112,173 @@ describe("useSettingsHydration", () => {
 
     for (const domain of SETTINGS_DOMAINS) markSettingsImportDone(domain);
     respond(harness);
+  });
+
+  it("preserves legacy timers through a failed guild fetch and imports them once it succeeds", async () => {
+    startLegacyImport(harness);
+
+    const queryKey = getGuildTimersDocumentsQueryKey([
+      "guild-1",
+      "guild-2",
+      "guild-3",
+    ]);
+
+    useTimersStore.setState({
+      updatedAt: 123,
+      displayConfig: {
+        ...useTimersStore.getState().displayConfig,
+        fontSize: 19,
+      },
+      hiddenTimers: { global: ["A"], "guild-1": ["B"] },
+      pinnedTimers: { "guild-1": ["C"] },
+    });
+    respond(harness, {
+      guildDocuments: async () => new Response(null, { status: 503 }),
+    });
+    renderHook(() => useSettingsHydration(), { wrapper: harness.wrapper });
+    await waitFor(() =>
+      expect(harness.queryClient.getQueryState(queryKey)?.status).toBe("error"),
+    );
+    await act(() => settingsPatchQueue.flush());
+    expect(patchBodies).toEqual([]);
+    expect(readSettingsImportState().done.timers).toBeUndefined();
+    expect(useTimersStore.getState()).toMatchObject({
+      displayConfig: { fontSize: 19 },
+      hiddenTimers: { global: ["A"], "guild-1": ["B"] },
+    });
+
+    respond(harness);
+    await act(() => harness.queryClient.refetchQueries({ queryKey }));
+    await waitFor(() =>
+      expect(useTimersStore.getState().hiddenTimers["guild-1"]).toEqual([
+        "hidden-guild-1",
+      ]),
+    );
+    await act(() => settingsPatchQueue.flush());
+
+    const operations = patchBodies.flatMap(
+      (body) => JSON.parse(body).operations,
+    );
+
+    expect(operations).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({
+          domain: "timers",
+          scope: { type: "USER", id: "user" },
+          set: expect.objectContaining({ hiddenTimers: ["A"] }),
+        }),
+        expect.objectContaining({
+          domain: "appearance",
+          set: expect.objectContaining({
+            timers: expect.objectContaining({
+              displayConfig: expect.objectContaining({ fontSize: 19 }),
+            }),
+          }),
+        }),
+        expect.objectContaining({
+          domain: "timers",
+          scope: { type: "GUILD", id: "guild-1" },
+          set: { pinnedTimers: ["C"] },
+        }),
+      ]),
+    );
+    expect(readSettingsImportState().done.timers).toBe(true);
+  });
+
+  it("waits for the user id before importing and does not upload untouched controls or battle defaults", async () => {
+    startLegacyImport(harness);
+    onTestFinished(() => {
+      useSettingsStore.setState(useSettingsStore.getInitialState(), true);
+    });
+    useSettingsStore.getState().setAllowWorldSelection(true);
+    const user = harness.queryClient.getQueryData(harness.preferencesKey);
+    harness.queryClient.removeQueries({ queryKey: harness.preferencesKey });
+    const pending = Promise.withResolvers<Response>();
+    respond(harness, { userPreferences: () => pending.promise });
+    renderHook(() => useSettingsHydration(), { wrapper: harness.wrapper });
+    await waitFor(() =>
+      expect(
+        harness.queryClient.getQueryState(
+          getGuildTimersDocumentsQueryKey(["guild-1", "guild-2", "guild-3"]),
+        )?.status,
+      ).toBe("success"),
+    );
+    await act(() => settingsPatchQueue.flush());
+    expect(useSettingsStore.getState().allowWorldSelection).toBe(true);
+    expect(patchBodies).toEqual([]);
+    await act(async () => pending.resolve(Response.json(user)));
+    await waitFor(() =>
+      expect(
+        readSeededSettingsDocuments(harness.queryClient)?.domains.general
+          ?.effective.allowWorldSelection,
+      ).toBe(true),
+    );
+    await act(() => settingsPatchQueue.flush());
+    expect(patchBodies.flatMap((body) => JSON.parse(body).operations)).toEqual([
+      expect.objectContaining({
+        domain: "general",
+        scope: { type: "USER", id: "user" },
+        set: { allowWorldSelection: true },
+      }),
+    ]);
+    expect(readSettingsImportState().done.general).toBe(true);
+  });
+
+  it("uses the current account and character defaults after import without changing device preferences", async () => {
+    onTestFinished(() => {
+      useSettingsStore.setState(useSettingsStore.getInitialState(), true);
+      useBattlePanelStore.setState(useBattlePanelStore.getInitialState(), true);
+      useHotkeysStore.setState(useHotkeysStore.getInitialState(), true);
+    });
+    useSettingsStore.getState().setAllowWorldSelection(true);
+    useSettingsStore.getState().setMasterVolume(0.27);
+    useBattlePanelStore.getState().setBattleCollectionEnabled(true);
+    useBattlePanelStore.getState().hydratePvp({ mapEnabled: true });
+    useHotkeysStore.getState().applyBindings({
+      ...useHotkeysStore.getState().bindings,
+      "toggle-chat": {
+        type: "keyboard",
+        key: "Z",
+        shift: true,
+        ctrl: true,
+        alt: false,
+      },
+    });
+    useTimersStore.setState({
+      generalConfig: {
+        ...useTimersStore.getState().generalConfig,
+        compactView: true,
+      },
+    });
+    seedSettingsDocuments(
+      harness.queryClient,
+      createSettingsDocuments({
+        "notifications.presentation": {},
+        "gameData.detector": {},
+      }),
+    );
+
+    renderHook(() => useSettingsHydration(), { wrapper: harness.wrapper });
+    await waitFor(() =>
+      expect(useTimersStore.getState().hiddenTimers["guild-1"]).toEqual([
+        "hidden-guild-1",
+      ]),
+    );
+    await act(() => settingsPatchQueue.flush());
+
+    expect(useSettingsStore.getState()).toMatchObject({
+      allowWorldSelection: false,
+      masterVolume: 0.27,
+    });
+    expect(useBattlePanelStore.getState()).toMatchObject({
+      isBattleCollectionEnabled: false,
+      pvp: { mapEnabled: false },
+    });
+    expect(useHotkeysStore.getState().bindings).toEqual(
+      useHotkeysStore.getInitialState().bindings,
+    );
+    expect(useTimersStore.getState().generalConfig.compactView).toBe(false);
+    expect(patchBodies).toEqual([]);
   });
 
   it("cancels the settings HTTP request when its last observer unmounts", async () => {

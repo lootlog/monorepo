@@ -1,5 +1,6 @@
 import { createTestGuild } from "@/test/guild-fixtures";
 import { createUserPreferences } from "@/test/user-preferences-fixtures";
+import { settingsPatchQueue } from "@/lib/settings-persistence/settings-patch-client";
 import { useWindowsStore } from "@/store/windows.store";
 import userEvent from "@testing-library/user-event";
 import { ChatQuickActionStrip } from "../components/chat-quick-action-strip";
@@ -52,7 +53,7 @@ beforeEach(() => {
     getGetUserPreferencesQueryKey(),
     createUserPreferences(),
   );
-  useHotkeysStore.getState().resetAll();
+  useHotkeysStore.setState(useHotkeysStore.getInitialState(), true);
   request.mockReset();
   restoreApi = configureApiClients({
     main: { baseUrl: "https://api.example.test", fetch: request },
@@ -60,6 +61,7 @@ beforeEach(() => {
 });
 
 afterEach(() => {
+  settingsPatchQueue.reset();
   restoreApi();
   queryClient.clear();
   vi.restoreAllMocks();

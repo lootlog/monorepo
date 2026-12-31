@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { createStore } from "zustand/vanilla";
 import { createJSONStorage, persist } from "zustand/middleware";
 import { createChangedOnlyStorage } from "./changed-only-storage";
@@ -37,12 +37,26 @@ describe("changed-only storage", () => {
     localStorage.removeItem(STORAGE_KEY);
   });
 
-  it("hydrates with defaults when storage holds a non-object JSON value", () => {
-    localStorage.setItem(STORAGE_KEY, "42");
+  it("keeps newer data intact when an older client tries to persist a change", () => {
+    using _warning = vi.spyOn(console, "error").mockImplementation(() => {});
+    const future = JSON.stringify({ state: { kept: "saved" }, version: 1 });
+    localStorage.setItem(STORAGE_KEY, future);
     const store = createPersistedStore();
 
-    expect(store.persist.hasHydrated()).toBe(true);
-    expect(store.getState().kept).toBe("initial");
-    localStorage.removeItem(STORAGE_KEY);
+    store.setState({ kept: "changed" });
+    expect(store.getState().kept).toBe("changed");
+    expect(localStorage.getItem(STORAGE_KEY)).toBe(future);
   });
+
+  it.each(["42", "{"])(
+    "hydrates with defaults for unusable storage %s",
+    (raw) => {
+      localStorage.setItem(STORAGE_KEY, raw);
+      const store = createPersistedStore();
+
+      expect(store.persist.hasHydrated()).toBe(true);
+      expect(store.getState().kept).toBe("initial");
+      localStorage.removeItem(STORAGE_KEY);
+    },
+  );
 });

@@ -1,4 +1,6 @@
+import { isObjectRecord } from "@lootlog/schema/records";
 import { collectLeafPaths } from "@lootlog/domain/settings-paths";
+import { invalidateGameClientBootstrap } from "@/lib/game-client-bootstrap";
 import { queryClient } from "@/lib/query-client";
 import { getFixedT } from "@/i18n/translation";
 import { useGameStore } from "@/store/game.store";
@@ -6,14 +8,13 @@ import { getCharacterSettingsScopeId } from "@lootlog/domain/settings-documents"
 import type { SettingsDomain } from "@lootlog/schema/settings-documents";
 import {
   getGetUserPreferencesQueryKey,
-  patchPreferences,
+  getUserPreferences,
   type SettingsDocumentsContextDto,
   type UserPreferencesResponseDto,
 } from "@lootlog/client/main";
 import type { QueryKey } from "@tanstack/react-query";
 import { showRuntimeMessage } from "@/lib/margonem-runtime/adapters/legacy-ui-runtime-adapter";
 import {
-  decodeSettingsDocuments,
   applyGuildSettingsOperation,
   applySettingsOperation,
   GUILD_TIMERS_DOCUMENTS_QUERY_KEY_PREFIX,
@@ -26,6 +27,10 @@ import {
   type SettingsScope,
   type SettingsScopeType,
 } from "./settings-documents";
+import {
+  guardSettingsEdit,
+  sendSettingsEdits,
+} from "./settings-patch-conflicts";
 import { createSettingsPatchQueue } from "./settings-patch-queue";
 import { useSettingsSaveStatusStore } from "./settings-save-status.store";
 
@@ -59,7 +64,9 @@ const resolveSettingsScope = (
     case "USER": {
       const userId = getCurrentUserId();
 
-      return userId ? { type: "USER", id: userId } : undefined;
+      if (!userId && !context.gameAccountId) return undefined;
+
+      return { type: "USER", id: userId ?? "" };
     }
 
     case "GAME_ACCOUNT":
@@ -131,11 +138,35 @@ const applyServerDocuments = (
 ) => {
   const context = getPatchContext(operations);
 
+  if (operations.some(isGuildOperation))
+    invalidateGameClientBootstrap("guildTimerDocuments");
+
+  if (operations.some((operation) => !isGuildOperation(operation)))
+    invalidateGameClientBootstrap("settingsDocuments");
+
   if (!context) return false;
 
   if (context.guildId) {
     const guildId = context.guildId;
     let applied = false;
+    let needsRefresh = false;
+
+    const queries = queryClient.getQueriesData<GuildSettingsDocuments>({
+      queryKey: GUILD_TIMERS_DOCUMENTS_QUERY_KEY_PREFIX,
+    });
+
+    for (const [queryKey, documents] of queries) {
+      const params = queryKey[1];
+
+      if (
+        !isObjectRecord(params) ||
+        !String(params.guildIds).split(",").includes(guildId)
+      )
+        continue;
+
+      if (!documents?.guilds[guildId]) needsRefresh = true;
+      void queryClient.cancelQueries({ queryKey, exact: true });
+    }
 
     queryClient.setQueriesData<GuildSettingsDocuments>(
       { queryKey: GUILD_TIMERS_DOCUMENTS_QUERY_KEY_PREFIX },
@@ -156,10 +187,12 @@ const applyServerDocuments = (
       },
     );
 
-    return applied;
+    return applied && !needsRefresh;
   }
 
   const queryKey = getCurrentSettingsDocumentsQueryKey();
+
+  void queryClient.cancelQueries({ queryKey });
 
   if (!queryClient.getQueryData(queryKey)) return false;
 
@@ -171,13 +204,34 @@ const applyServerDocuments = (
 };
 
 export const settingsPatchQueue = createSettingsPatchQueue({
-  send: async (operations, { keepalive }) =>
-    decodeSettingsDocuments(
-      await patchPreferences(
-        { operations, context: getPatchContext(operations) },
-        { keepalive },
+  send: async (operations, options) => {
+    const context = getPatchContext(operations);
+
+    if (!operations.some(({ scope }) => scope.type === "USER" && !scope.id))
+      return sendSettingsEdits(operations, context, options);
+
+    const userId =
+      getCurrentUserId() ??
+      (
+        await queryClient.fetchQuery({
+          queryKey: getGetUserPreferencesQueryKey(),
+          queryFn: ({ signal }) => getUserPreferences({ signal }),
+          retry: false,
+        })
+      ).userId;
+
+    if (!userId) throw new Error("Missing settings user");
+
+    return sendSettingsEdits(
+      operations.map((operation) =>
+        operation.scope.type === "USER" && !operation.scope.id
+          ? { ...operation, scope: { type: "USER", id: userId } }
+          : operation,
       ),
-    ),
+      context,
+      options,
+    );
+  },
   applyOptimistic: ({ operation, queryKeys }) => {
     for (const queryKey of queryKeys) {
       applyOptimisticOperation(queryKey, operation);
@@ -200,9 +254,9 @@ export const settingsPatchQueue = createSettingsPatchQueue({
 
 export const flushSettingsOnPageHide = () => {
   const flush = () => void settingsPatchQueue.flush({ keepalive: true });
-  window.addEventListener("pagehide", flush);
+  window.addEventListener("pagehide", flush, true);
 
-  return () => window.removeEventListener("pagehide", flush);
+  return () => window.removeEventListener("pagehide", flush, true);
 };
 
 export type EnqueueSettingsPatchInput = {
@@ -212,6 +266,8 @@ export type EnqueueSettingsPatchInput = {
   scopeType?: SettingsScopeType;
   guildId?: string;
   afterSave?: () => void;
+  previousLists?: Record<string, readonly string[]>;
+  onlyIfDefault?: boolean;
 };
 
 export const enqueueSettingsPatch = ({
@@ -221,6 +277,8 @@ export const enqueueSettingsPatch = ({
   scopeType = "USER",
   guildId,
   afterSave,
+  previousLists,
+  onlyIfDefault,
 }: EnqueueSettingsPatchInput): boolean => {
   const scope = resolveSettingsScope(scopeType, guildId);
 
@@ -241,11 +299,40 @@ export const enqueueSettingsPatch = ({
   const saveStatusStore = useSettingsSaveStatusStore.getState();
   saveStatusStore.markKeys(settingKeys, "saving");
 
+  const marks = useSettingsSaveStatusStore.getState().keyMarks;
+
+  const documents =
+    scope.type === "GUILD"
+      ? queryClient
+          .getQueriesData<GuildSettingsDocuments>({
+            queryKey: GUILD_TIMERS_DOCUMENTS_QUERY_KEY_PREFIX,
+          })
+          .sort(
+            ([a], [b]) =>
+              (queryClient.getQueryState(b)?.dataUpdatedAt ?? 0) -
+              (queryClient.getQueryState(a)?.dataUpdatedAt ?? 0),
+          )
+          .map(([, documents]) => documents?.guilds[scope.id])
+          .find(Boolean)
+      : readCurrentSettingsDocuments();
+
   settingsPatchQueue.enqueue({
-    operation: { domain, scope, set, unset },
+    operation: guardSettingsEdit(
+      { domain, scope, set, unset },
+      documents,
+      previousLists,
+      onlyIfDefault,
+    ),
     queryKeys,
     afterSave: () => {
-      saveStatusStore.markKeys(settingKeys, "saved");
+      const current = useSettingsSaveStatusStore.getState().keyMarks;
+      saveStatusStore.markKeys(
+        settingKeys.filter(
+          (key) =>
+            current[key] === marks[key] || current[key]?.status !== "saving",
+        ),
+        "saved",
+      );
       afterSave?.();
     },
   });

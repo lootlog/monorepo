@@ -39499,6 +39499,11 @@ components:
           items:
             type: string
             minLength: 1
+        previousHiddenGuildIds:
+          type: array
+          items:
+            type: string
+            minLength: 1
         theme:
           anyOf:
             - type: string

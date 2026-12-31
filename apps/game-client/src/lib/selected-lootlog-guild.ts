@@ -1,5 +1,6 @@
 import { orderGuilds as orderLootlogGuilds } from "@lootlog/domain/guild-preferences";
-import { useGameStore } from "@/store/game.store";
+import { getCharacterSettingsScopeId } from "@lootlog/domain/settings-documents";
+import type { RuntimeHero } from "@/lib/margonem-runtime/runtime.types";
 import type { GuildIdentity } from "@/lib/api/generated-helpers";
 
 export function getVisibleLootlogGuilds(
@@ -18,16 +19,23 @@ export function getVisibleLootlogGuilds(
   );
 }
 
+export type GuildSelectionCharacter = Pick<
+  RuntimeHero,
+  "accountId" | "characterId"
+>;
+
 export function getSelectedLootlogGuildId(
   guildIdByCharId: Record<string, string | undefined>,
+  character: GuildSelectionCharacter | undefined,
 ): string | undefined {
-  const currentCharacterId = useGameStore.getState().game?.hero.characterId;
+  if (!character?.accountId || !character.characterId) return undefined;
 
-  if (!currentCharacterId) {
-    return undefined;
-  }
+  const { accountId, characterId } = character;
 
-  return guildIdByCharId[currentCharacterId];
+  return (
+    guildIdByCharId[getCharacterSettingsScopeId(accountId, characterId)] ??
+    guildIdByCharId[characterId]
+  );
 }
 
 export function isConcreteLootlogGuildId(

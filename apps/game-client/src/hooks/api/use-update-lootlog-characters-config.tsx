@@ -1,5 +1,5 @@
 import {
-  reportSettingsSave,
+  reportCatchingSave,
   useSettingsSaveStatusStore,
 } from "@/lib/settings-persistence/settings-save-status.store";
 import { createOptimisticSettingsUpdate } from "@lootlog/client/optimistic-settings";
@@ -70,7 +70,7 @@ export const useUpdateLootlogCharactersConfig = () => {
 
       if (!accountId) return;
 
-      reportSettingsSave.saving([getCatchingSaveKey(variables.characterId)]);
+      reportCatchingSave.saving([getCatchingSaveKey(variables.characterId)]);
 
       return applyCharacterConfig(queryClient, {
         ...variables,
@@ -88,7 +88,7 @@ export const useUpdateLootlogCharactersConfig = () => {
       if (!result) return;
 
       if (result.failed.length === 0) {
-        reportSettingsSave.saved();
+        reportCatchingSave.saved();
 
         return;
       }
@@ -96,7 +96,7 @@ export const useUpdateLootlogCharactersConfig = () => {
       useSettingsSaveStatusStore
         .getState()
         .markKeys(result.savedKeys.map(getCatchingSaveKey), "saved");
-      reportSettingsSave.failed(() => {
+      reportCatchingSave.failed(() => {
         for (const { characterId, catchingGuildIds } of result.failed) {
           mutation.mutate({ characterId, catchingGuildIds });
         }

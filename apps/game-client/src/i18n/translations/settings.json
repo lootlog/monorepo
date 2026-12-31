@@ -537,6 +537,7 @@
     "saving": "Zapisywanie…",
     "saved": "Zapisano",
     "error": "Błąd zapisu",
+    "localError": "Nie zapisano w przeglądarce",
     "retry": "Ponów"
   },
   "nav": {

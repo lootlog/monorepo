@@ -7,6 +7,7 @@ import {
 } from "@lootlog/client/main";
 import { useQuery } from "@tanstack/react-query";
 import {
+  GUILD_TIMERS_DOCUMENTS_QUERY_KEY_PREFIX,
   decodeSettingsDocuments,
   decodeGuildSettingsDocuments,
   getGuildTimersDocumentsParams,
@@ -14,6 +15,8 @@ import {
   getSettingsDocumentsParams,
   type GuildSettingsDocuments,
 } from "./settings-documents";
+import { projectPendingEdit } from "./settings-patch-conflicts";
+import { settingsPatchQueue } from "./settings-patch-client";
 import { readGameClientBootstrap } from "@/lib/game-client-bootstrap";
 
 const QUERY_OPTIONS = {
@@ -39,9 +42,22 @@ export const useSettingsDocuments = () => {
   const queryKey = getGetPreferencesQueryKey(params);
 
   return useQuery({
-    queryFn: async ({ signal }) =>
-      (await readGameClientBootstrap("settingsDocuments", queryKey)) ??
-      decodeSettingsDocuments(await getPreferences(params, { signal })),
+    queryFn: async ({ signal }) => {
+      const initial = await readGameClientBootstrap(
+        "settingsDocuments",
+        queryKey,
+      );
+
+      signal.throwIfAborted();
+
+      const documents =
+        initial ??
+        decodeSettingsDocuments(await getPreferences(params, { signal }));
+
+      return settingsPatchQueue
+        .pendingOperations(queryKey)
+        .reduce(projectPendingEdit, documents);
+    },
     queryKey,
     enabled: gameInitialized,
     ...QUERY_OPTIONS,
@@ -58,13 +74,38 @@ export const useGuildTimersDocuments = (guildIds: readonly string[]) => {
 
   return useQuery({
     queryKey,
-    queryFn: async ({ signal }): Promise<GuildSettingsDocuments> =>
-      (await readGameClientBootstrap("guildTimerDocuments", queryKey)) ??
-      decodeGuildSettingsDocuments(
-        await getGuildPreferences(params, {
-          signal,
-        }),
-      ),
+    queryFn: async ({ signal }): Promise<GuildSettingsDocuments> => {
+      const initial = await readGameClientBootstrap(
+        "guildTimerDocuments",
+        queryKey,
+      );
+
+      signal.throwIfAborted();
+
+      const documents =
+        initial ??
+        decodeGuildSettingsDocuments(
+          await getGuildPreferences(params, {
+            signal,
+          }),
+        );
+
+      return settingsPatchQueue
+        .pendingOperations(GUILD_TIMERS_DOCUMENTS_QUERY_KEY_PREFIX)
+        .reduce((current, operation) => {
+          const id = operation.scope.id;
+          const guild = current.guilds[id];
+
+          if (!guild) return current;
+
+          return {
+            guilds: {
+              ...current.guilds,
+              [id]: projectPendingEdit(guild, operation),
+            },
+          };
+        }, documents);
+    },
     enabled: gameInitialized && guildIds.length > 0,
     ...QUERY_OPTIONS,
   });

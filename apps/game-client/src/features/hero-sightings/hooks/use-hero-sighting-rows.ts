@@ -1,12 +1,12 @@
 import { projectHeroSightingRows } from "@/features/hero-sightings/hero-sighting-rows";
-import { useTimersWorld } from "@/features/timers/hooks/use-timers-world";
+import { useSelectedLootlogWorld } from "@/hooks/use-selected-lootlog-guild";
 import { useHeroSightings } from "@/hooks/api/use-hero-sightings";
 import { useTimersStore } from "@/store/timers.store";
 import { useNow } from "@/hooks/ui/use-now";
 import { useLoadedTimers } from "@/hooks/api/use-timers";
 
 export const useHeroSightingRows = (showOlder = false) => {
-  const { guildId, world } = useTimersWorld();
+  const { guildId, world } = useSelectedLootlogWorld();
 
   const isGrouping = useTimersStore(
     (state) => state.generalConfig.timersGrouping,
