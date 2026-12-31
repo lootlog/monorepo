@@ -1,3 +1,4 @@
+import { createTestGuild } from "@/test/guild-fixtures";
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { QueryClientProvider } from "@tanstack/react-query";
@@ -8,10 +9,7 @@ import {
   getGetCurrentUserAccessibleGuildsQueryKey,
 } from "@lootlog/client/main";
 import { createTimerHttpFixture } from "@/test/timer-http-fixtures";
-import {
-  createTimerFixture,
-  createTimerGuildFixture,
-} from "@/test/timer-fixtures";
+import { createTimerFixture } from "@/test/timer-fixtures";
 import {
   ContextMenu,
   ContextMenuTrigger,
@@ -27,10 +25,7 @@ const setup = async (permissions: Capability[][] | null) => {
   onTestFinished(fixture.cleanup);
   fixture.queryClient.setQueryData(
     getGetCurrentUserAccessibleGuildsQueryKey(),
-    [
-      createTimerGuildFixture(),
-      createTimerGuildFixture({ id: "guild-2", name: "Beta" }),
-    ],
+    [createTestGuild(), createTestGuild("guild-2", "Beta")],
   );
   permissions?.forEach((data, index) =>
     fixture.queryClient.setQueryData(

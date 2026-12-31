@@ -1,3 +1,4 @@
+import { createCatchingConfig } from "@/test/lootlog-config-fixtures";
 import { beforeEach, expect, it, onTestFinished } from "vitest";
 import { waitFor } from "@testing-library/react";
 import { configureApiClients } from "@lootlog/client/transport";
@@ -67,9 +68,10 @@ const createFixture = () => {
       },
     }),
   );
-  queryClient.setQueryData(configKey, {
-    "101": { catchingGuildIds: ["guild-1"] },
-  });
+  queryClient.setQueryData(
+    configKey,
+    createCatchingConfig({ "101": ["guild-1"] }),
+  );
   const processor = new HeroTrackerTimerProcessor();
 
   return {

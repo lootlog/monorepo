@@ -1,3 +1,9 @@
+import {
+  createEventHero,
+  createEventMap,
+  createEventMapMember,
+  createEventTimer,
+} from "@/test/event-fixtures";
 import { act, render, renderHook, waitFor } from "@testing-library/react";
 import { expect, it } from "vitest";
 import { createAccessPolicy } from "@lootlog/domain/access-policy";
@@ -46,29 +52,13 @@ it("delivers a fresh targeted relief request only once, without re-announcing af
       guild="Clan"
       connected={connected}
       hidden
-      hero={{
-        id: "ice",
-        npcName: "Hipotermia",
-        npcLvl: 120,
-        npcId: 1,
-        npcIcon: null,
-        locations: [],
+      hero={createEventHero({
         maps: [
-          {
+          createEventMap({
             id: id === "own2" ? "map2" : "map",
-            mapName: "Grota",
             mapId: id === "own2" ? 9 : 8,
-            locationId: null,
             assignedMembers: id.startsWith("own")
-              ? [
-                  {
-                    id: 1,
-                    name: "Tester",
-                    userId: "mine",
-                    avatar: null,
-                    roles: [],
-                  },
-                ]
+              ? [createEventMapMember()]
               : [],
             reliefRequests: [
               {
@@ -78,9 +68,9 @@ it("delivers a fresh targeted relief request only once, without re-announcing af
                 expiresAt: new Date(now + delay).toISOString(),
               },
             ],
-          },
+          }),
         ],
-      }}
+      })}
       timer={undefined}
       reviews={undefined}
       access={access}
@@ -122,22 +112,11 @@ it("announces a respawn window that opened while the game tab was in the backgro
       guild="Clan"
       connected
       hidden
-      hero={{
-        id: "ice",
-        npcName: "Hipotermia",
-        npcLvl: 120,
-        npcId: 1,
-        npcIcon: null,
-        locations: [],
-        maps: [],
-      }}
-      timer={{
-        npcId: 1,
-        npc: { name: "Hipotermia", icon: null },
-        world: targetRef.world,
+      hero={createEventHero()}
+      timer={createEventTimer({
         minSpawnTime: new Date(opensAt).toISOString(),
         maxSpawnTime: new Date(opensAt + 3_600_000).toISOString(),
-      }}
+      })}
       reviews={undefined}
       access={access}
       now={now}

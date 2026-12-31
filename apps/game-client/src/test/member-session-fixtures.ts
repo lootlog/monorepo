@@ -1,12 +1,8 @@
-export const MEMBER_GUILD = {
-  id: "guild-1",
-  name: "Test guild",
-  icon: null,
+import { createTestGuild } from "./guild-fixtures";
+
+export const MEMBER_GUILD = createTestGuild("guild-1", "Test guild", {
   ownerId: "discord-1",
-  publicStatsCardEnabled: false,
-  hasLootlogAccess: true,
-  isAccessDataStale: false,
-};
+});
 
 export const MEMBER_SESSION = {
   user: {

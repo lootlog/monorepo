@@ -1,3 +1,4 @@
+import { createCurrentGuild } from "@/lib/testing/guild";
 import type { GatewayClientEvent } from "@/lib/gateway-client";
 import {
   createTestGateway,
@@ -83,7 +84,7 @@ async function respond(input: RequestInfo | URL, init?: RequestInit) {
 
 function seedAccount(queryClient: QueryClient) {
   queryClient.setQueryData(getGetCurrentUserAccessibleGuildsQueryKey(), [
-    { id: feedKill.guild.id, name: feedKill.guild.name },
+    createCurrentGuild({ id: feedKill.guild.id, name: feedKill.guild.name }),
   ]);
   queryClient.setQueryData(
     getGetUserPreferencesQueryKey(),

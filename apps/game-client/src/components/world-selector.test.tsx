@@ -1,11 +1,9 @@
+import { createTestGuild } from "@/test/guild-fixtures";
 import { setTestRuntimeGame } from "@/test/test-runtime-window";
 import { render as renderUi, screen } from "@testing-library/react";
 import { beforeEach, describe, expect, it } from "vitest";
 import { getGetWorldsByGuildIdQueryKey } from "@lootlog/client/main";
-import {
-  createGuildPreferencesTest,
-  createTestGuild,
-} from "@/test/guild-preferences-test";
+import { createGuildPreferencesTest } from "@/test/guild-preferences-test";
 import { useSettingsStore } from "@/store/settings.store";
 import { WorldSelector } from "./world-selector";
 

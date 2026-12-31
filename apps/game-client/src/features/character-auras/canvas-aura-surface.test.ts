@@ -161,7 +161,12 @@ it.each(["map auras", "animations"])(
         profession: "w",
       },
     });
-    queryClient.setQueryData(queryKeys.ownAura(), { auras: [] });
+    queryClient.setQueryData(queryKeys.ownAura(), {
+      auras: [],
+      canChange: false,
+      personalAuraIds: [],
+      canGrant: false,
+    });
     queryClient.setQueryData(queryKeys.auras(), {
       auras: [
         {

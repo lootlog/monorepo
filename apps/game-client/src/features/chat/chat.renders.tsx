@@ -1,3 +1,5 @@
+import { createTestGuild } from "@/test/guild-fixtures";
+import { createUserPreferences } from "@/test/user-preferences-fixtures";
 import { Capability } from "@lootlog/schema/permissions";
 import { render, screen } from "@testing-library/react";
 import { expect, it } from "vitest";
@@ -19,8 +21,8 @@ import { Chat } from "./chat";
 const HISTORY_START_MS = Date.parse("2026-04-22T10:00:00.000Z");
 
 const GUILDS = [
-  { id: "guild-1", name: "Guild" },
-  { id: "guild-2", name: "Second guild" },
+  createTestGuild("guild-1", "Guild"),
+  createTestGuild("guild-2", "Second guild"),
 ];
 
 const historyMessage = (index: number) =>
@@ -55,10 +57,10 @@ it("chat transcript receives another unread message on a full history", async ()
     getGetCurrentUserAccessibleGuildsQueryKey(),
     GUILDS,
   );
-  harness.queryClient.setQueryData(getGetUserPreferencesQueryKey(), {
-    guildsOrder: [],
-    hiddenGuildIds: [],
-  });
+  harness.queryClient.setQueryData(
+    getGetUserPreferencesQueryKey(),
+    createUserPreferences(),
+  );
 
   for (const { id: guildId } of GUILDS) {
     harness.queryClient.setQueryData(

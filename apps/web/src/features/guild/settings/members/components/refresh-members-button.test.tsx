@@ -10,6 +10,7 @@ afterEach(() => {
 });
 
 // @vitest-environment happy-dom
+import { createGuild } from "@/lib/testing/guild";
 import {
   act,
   cleanup,
@@ -27,6 +28,7 @@ import {
   getGetGuildByIdQueryKey,
   getGetGuildMembersQueryKey,
   getGetLatestRefreshJobQueryKey,
+  type MemberRefreshJobResponseDto,
   type MemberResponseDto,
 } from "@lootlog/client/main";
 import {
@@ -56,7 +58,11 @@ const latestJobKey = getGetLatestRefreshJobQueryKey({
   guildId: "guild-alias",
 });
 
-const job = (id: number, status: string, processedMembers: number) => ({
+const job = (
+  id: number,
+  status: MemberRefreshJobResponseDto["status"],
+  processedMembers: number,
+): MemberRefreshJobResponseDto => ({
   id,
   guildId: "guild-1",
   status,
@@ -110,9 +116,10 @@ async function setup(routes: Record<string, () => Promise<Response>>) {
   });
 
   onTestFinished(() => client.clear());
-  client.setQueryData(getGetGuildByIdQueryKey({ guildId: "guild-alias" }), {
-    id: "guild-1",
-  });
+  client.setQueryData(
+    getGetGuildByIdQueryKey({ guildId: "guild-alias" }),
+    createGuild({ vanityUrl: "guild-alias" }),
+  );
 
   const gateway = createTestGateway();
   const Router = await createOrganizationTestWrapper("/guild-alias");

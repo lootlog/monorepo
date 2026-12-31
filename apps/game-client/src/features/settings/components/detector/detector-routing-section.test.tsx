@@ -1,3 +1,4 @@
+import { createTestGuild } from "@/test/guild-fixtures";
 import {
   render as renderUi,
   screen,
@@ -8,7 +9,6 @@ import userEvent from "@testing-library/user-event";
 import type { DetectorRoutingRule } from "@lootlog/schema/account-preferences";
 import { beforeEach, describe, expect, it } from "vitest";
 import { DetectorRoutingSection } from "./detector-routing-section";
-import type { GuildIdentity } from "@/lib/api/generated-helpers";
 import { createDetectorSettings } from "@/lib/game-account-preferences";
 import { createGameAccountPreferences } from "@/test/game-account-preferences-fixtures";
 import { createGuildPreferencesTest } from "@/test/guild-preferences-test";
@@ -33,13 +33,13 @@ const gameDataOperations = (set: {
 const render = () =>
   renderUi(<DetectorRoutingSection />, { wrapper: harness.wrapper });
 
-const guilds: GuildIdentity[] = [
-  { id: "guild-1", name: "Alpha", icon: null },
-  { id: "guild-2", name: "Beta", icon: null },
-  { id: "guild-3", name: "Gamma", icon: null },
-  { id: "guild-4", name: "Delta", icon: null },
-  { id: "guild-5", name: "Epsilon", icon: null },
-  { id: "guild-6", name: "Zeta", icon: null },
+const guilds = [
+  createTestGuild("guild-1", "Alpha"),
+  createTestGuild("guild-2", "Beta"),
+  createTestGuild("guild-3", "Gamma"),
+  createTestGuild("guild-4", "Delta"),
+  createTestGuild("guild-5", "Epsilon"),
+  createTestGuild("guild-6", "Zeta"),
 ];
 
 const firstRule: DetectorRoutingRule = {

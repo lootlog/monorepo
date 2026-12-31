@@ -1,3 +1,4 @@
+import { queryOptions } from "@tanstack/react-query";
 import { isEqual } from "es-toolkit";
 import { Schema } from "effect";
 import {
@@ -86,7 +87,10 @@ export const getSettingsDocumentsParams = (
 
 export const getSettingsDocumentsQueryKey = (
   context: SettingsDocumentsContext,
-) => getGetPreferencesQueryKey(getSettingsDocumentsParams(context));
+) =>
+  queryOptions<SettingsDocuments>({
+    queryKey: getGetPreferencesQueryKey(getSettingsDocumentsParams(context)),
+  }).queryKey;
 
 export const getGuildTimersDocumentsParams = (
   guildIds: readonly string[],

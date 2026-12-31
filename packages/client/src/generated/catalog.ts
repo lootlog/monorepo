@@ -1379,9 +1379,10 @@ export const healthCheck = async ( options?: Parameters<typeof catalogFetch>[1])
 
 
 export const getHealthCheckQueryKey = () => {
-    return [
+    const queryKey = [
     `/healthz`
     ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof healthCheck>>, ErrorType<RequestValidationError | HttpErrorResponse>>;
     }
 
 
@@ -1400,7 +1401,7 @@ const {query: queryOptions, request: requestOptions} = options ?? {};
 
 
 
-   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof healthCheck>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof healthCheck>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof healthCheck>>, TError> }
 }
 
 export type HealthCheckQueryResult = NonNullable<Awaited<ReturnType<typeof healthCheck>>>
@@ -1417,7 +1418,7 @@ export function useHealthCheck<TData = Awaited<ReturnType<typeof healthCheck>>, 
         > , 'initialData'
       >, request?: SecondParameter<typeof catalogFetch>}
  , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof healthCheck>>, TError> }
 /** @summary Health check */
 export function useHealthCheck<TData = Awaited<ReturnType<typeof healthCheck>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof healthCheck>>, TError, TData>> & Pick<
@@ -1428,21 +1429,21 @@ export function useHealthCheck<TData = Awaited<ReturnType<typeof healthCheck>>, 
         > , 'initialData'
       >, request?: SecondParameter<typeof catalogFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof healthCheck>>, TError> }
 /** @summary Health check */
 export function useHealthCheck<TData = Awaited<ReturnType<typeof healthCheck>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof healthCheck>>, TError, TData>>, request?: SecondParameter<typeof catalogFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof healthCheck>>, TError> }
 /** @summary Health check */
 export function useHealthCheck<TData = Awaited<ReturnType<typeof healthCheck>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof healthCheck>>, TError, TData>>, request?: SecondParameter<typeof catalogFetch>}
  , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof healthCheck>>, TError> } {
 
   const queryOptions = getHealthCheckQueryOptions(options)
 
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof healthCheck>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -1532,9 +1533,10 @@ export const getItems = async (params?: GetItemsParams, options?: Parameters<typ
 
 
 export const getGetItemsQueryKey = (params?: GetItemsParams,) => {
-    return [
+    const queryKey = [
     `/catalog/items`, ...(params ? [params] : [])
     ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof getItems>>, ErrorType<RequestValidationError | HttpErrorResponse>>;
     }
 
 
@@ -1553,7 +1555,7 @@ const {query: queryOptions, request: requestOptions} = options ?? {};
 
 
 
-   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getItems>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getItems>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getItems>>, TError> }
 }
 
 export type GetItemsQueryResult = NonNullable<Awaited<ReturnType<typeof getItems>>>
@@ -1570,7 +1572,7 @@ export function useGetItems<TData = Awaited<ReturnType<typeof getItems>>, TError
         > , 'initialData'
       >, request?: SecondParameter<typeof catalogFetch>}
  , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getItems>>, TError> }
 /** @summary List items in the public catalog */
 export function useGetItems<TData = Awaited<ReturnType<typeof getItems>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
  params?: GetItemsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getItems>>, TError, TData>> & Pick<
@@ -1581,21 +1583,21 @@ export function useGetItems<TData = Awaited<ReturnType<typeof getItems>>, TError
         > , 'initialData'
       >, request?: SecondParameter<typeof catalogFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getItems>>, TError> }
 /** @summary List items in the public catalog */
 export function useGetItems<TData = Awaited<ReturnType<typeof getItems>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
  params?: GetItemsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getItems>>, TError, TData>>, request?: SecondParameter<typeof catalogFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getItems>>, TError> }
 /** @summary List items in the public catalog */
 export function useGetItems<TData = Awaited<ReturnType<typeof getItems>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
  params?: GetItemsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getItems>>, TError, TData>>, request?: SecondParameter<typeof catalogFetch>}
  , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getItems>>, TError> } {
 
   const queryOptions = getGetItemsQueryOptions(params,options)
 
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getItems>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -1685,9 +1687,10 @@ export const getNpcs = async (params?: GetNpcsParams, options?: Parameters<typeo
 
 
 export const getGetNpcsQueryKey = (params?: GetNpcsParams,) => {
-    return [
+    const queryKey = [
     `/catalog/npcs`, ...(params ? [params] : [])
     ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof getNpcs>>, ErrorType<RequestValidationError | HttpErrorResponse>>;
     }
 
 
@@ -1706,7 +1709,7 @@ const {query: queryOptions, request: requestOptions} = options ?? {};
 
 
 
-   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getNpcs>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getNpcs>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getNpcs>>, TError> }
 }
 
 export type GetNpcsQueryResult = NonNullable<Awaited<ReturnType<typeof getNpcs>>>
@@ -1723,7 +1726,7 @@ export function useGetNpcs<TData = Awaited<ReturnType<typeof getNpcs>>, TError =
         > , 'initialData'
       >, request?: SecondParameter<typeof catalogFetch>}
  , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getNpcs>>, TError> }
 /** @summary List NPCs in the public catalog */
 export function useGetNpcs<TData = Awaited<ReturnType<typeof getNpcs>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
  params?: GetNpcsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getNpcs>>, TError, TData>> & Pick<
@@ -1734,21 +1737,21 @@ export function useGetNpcs<TData = Awaited<ReturnType<typeof getNpcs>>, TError =
         > , 'initialData'
       >, request?: SecondParameter<typeof catalogFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getNpcs>>, TError> }
 /** @summary List NPCs in the public catalog */
 export function useGetNpcs<TData = Awaited<ReturnType<typeof getNpcs>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
  params?: GetNpcsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getNpcs>>, TError, TData>>, request?: SecondParameter<typeof catalogFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getNpcs>>, TError> }
 /** @summary List NPCs in the public catalog */
 export function useGetNpcs<TData = Awaited<ReturnType<typeof getNpcs>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
  params?: GetNpcsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getNpcs>>, TError, TData>>, request?: SecondParameter<typeof catalogFetch>}
  , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getNpcs>>, TError> } {
 
   const queryOptions = getGetNpcsQueryOptions(params,options)
 
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getNpcs>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -1830,9 +1833,10 @@ export const getEvents = async (params?: GetEventsParams, options?: Parameters<t
 
 
 export const getGetEventsQueryKey = (params?: GetEventsParams,) => {
-    return [
+    const queryKey = [
     `/catalog/events`, ...(params ? [params] : [])
     ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof getEvents>>, ErrorType<RequestValidationError | HttpErrorResponse>>;
     }
 
 
@@ -1851,7 +1855,7 @@ const {query: queryOptions, request: requestOptions} = options ?? {};
 
 
 
-   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getEvents>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getEvents>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getEvents>>, TError> }
 }
 
 export type GetEventsQueryResult = NonNullable<Awaited<ReturnType<typeof getEvents>>>
@@ -1868,7 +1872,7 @@ export function useGetEvents<TData = Awaited<ReturnType<typeof getEvents>>, TErr
         > , 'initialData'
       >, request?: SecondParameter<typeof catalogFetch>}
  , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getEvents>>, TError> }
 /** @summary List events in the public catalog */
 export function useGetEvents<TData = Awaited<ReturnType<typeof getEvents>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
  params?: GetEventsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getEvents>>, TError, TData>> & Pick<
@@ -1879,21 +1883,21 @@ export function useGetEvents<TData = Awaited<ReturnType<typeof getEvents>>, TErr
         > , 'initialData'
       >, request?: SecondParameter<typeof catalogFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getEvents>>, TError> }
 /** @summary List events in the public catalog */
 export function useGetEvents<TData = Awaited<ReturnType<typeof getEvents>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
  params?: GetEventsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getEvents>>, TError, TData>>, request?: SecondParameter<typeof catalogFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getEvents>>, TError> }
 /** @summary List events in the public catalog */
 export function useGetEvents<TData = Awaited<ReturnType<typeof getEvents>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
  params?: GetEventsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getEvents>>, TError, TData>>, request?: SecondParameter<typeof catalogFetch>}
  , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getEvents>>, TError> } {
 
   const queryOptions = getGetEventsQueryOptions(params,options)
 
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getEvents>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -1975,9 +1979,10 @@ export const getCatalogIndex = async (params?: GetCatalogIndexParams, options?: 
 
 
 export const getGetCatalogIndexQueryKey = (params?: GetCatalogIndexParams,) => {
-    return [
+    const queryKey = [
     `/catalog/index`, ...(params ? [params] : [])
     ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof getCatalogIndex>>, ErrorType<RequestValidationError | HttpErrorResponse>>;
     }
 
 
@@ -1996,7 +2001,7 @@ const {query: queryOptions, request: requestOptions} = options ?? {};
 
 
 
-   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getCatalogIndex>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getCatalogIndex>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getCatalogIndex>>, TError> }
 }
 
 export type GetCatalogIndexQueryResult = NonNullable<Awaited<ReturnType<typeof getCatalogIndex>>>
@@ -2013,7 +2018,7 @@ export function useGetCatalogIndex<TData = Awaited<ReturnType<typeof getCatalogI
         > , 'initialData'
       >, request?: SecondParameter<typeof catalogFetch>}
  , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getCatalogIndex>>, TError> }
 /** @summary List every item and NPC in the public catalog */
 export function useGetCatalogIndex<TData = Awaited<ReturnType<typeof getCatalogIndex>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
  params?: GetCatalogIndexParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getCatalogIndex>>, TError, TData>> & Pick<
@@ -2024,21 +2029,21 @@ export function useGetCatalogIndex<TData = Awaited<ReturnType<typeof getCatalogI
         > , 'initialData'
       >, request?: SecondParameter<typeof catalogFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getCatalogIndex>>, TError> }
 /** @summary List every item and NPC in the public catalog */
 export function useGetCatalogIndex<TData = Awaited<ReturnType<typeof getCatalogIndex>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
  params?: GetCatalogIndexParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getCatalogIndex>>, TError, TData>>, request?: SecondParameter<typeof catalogFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getCatalogIndex>>, TError> }
 /** @summary List every item and NPC in the public catalog */
 export function useGetCatalogIndex<TData = Awaited<ReturnType<typeof getCatalogIndex>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
  params?: GetCatalogIndexParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getCatalogIndex>>, TError, TData>>, request?: SecondParameter<typeof catalogFetch>}
  , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getCatalogIndex>>, TError> } {
 
   const queryOptions = getGetCatalogIndexQueryOptions(params,options)
 
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getCatalogIndex>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -2198,9 +2203,10 @@ export const listCatalogReports = async (params?: ListCatalogReportsParams, opti
 
 
 export const getListCatalogReportsQueryKey = (params?: ListCatalogReportsParams,) => {
-    return [
+    const queryKey = [
     `/catalog/reports`, ...(params ? [params] : [])
     ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof listCatalogReports>>, ErrorType<RequestValidationError | HttpErrorResponse>>;
     }
 
 
@@ -2219,7 +2225,7 @@ const {query: queryOptions, request: requestOptions} = options ?? {};
 
 
 
-   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listCatalogReports>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listCatalogReports>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listCatalogReports>>, TError> }
 }
 
 export type ListCatalogReportsQueryResult = NonNullable<Awaited<ReturnType<typeof listCatalogReports>>>
@@ -2239,7 +2245,7 @@ export function useListCatalogReports<TData = Awaited<ReturnType<typeof listCata
         > , 'initialData'
       >, request?: SecondParameter<typeof catalogFetch>}
  , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listCatalogReports>>, TError> }
 /**
  * List the pages with reports of one status and their reports; catalog moderators only.
  * @summary List reported catalog pages
@@ -2253,7 +2259,7 @@ export function useListCatalogReports<TData = Awaited<ReturnType<typeof listCata
         > , 'initialData'
       >, request?: SecondParameter<typeof catalogFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listCatalogReports>>, TError> }
 /**
  * List the pages with reports of one status and their reports; catalog moderators only.
  * @summary List reported catalog pages
@@ -2261,7 +2267,7 @@ export function useListCatalogReports<TData = Awaited<ReturnType<typeof listCata
 export function useListCatalogReports<TData = Awaited<ReturnType<typeof listCatalogReports>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
  params?: ListCatalogReportsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listCatalogReports>>, TError, TData>>, request?: SecondParameter<typeof catalogFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listCatalogReports>>, TError> }
 /**
  * List the pages with reports of one status and their reports; catalog moderators only.
  * @summary List reported catalog pages
@@ -2269,11 +2275,11 @@ export function useListCatalogReports<TData = Awaited<ReturnType<typeof listCata
 export function useListCatalogReports<TData = Awaited<ReturnType<typeof listCatalogReports>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
  params?: ListCatalogReportsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listCatalogReports>>, TError, TData>>, request?: SecondParameter<typeof catalogFetch>}
  , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listCatalogReports>>, TError> } {
 
   const queryOptions = getListCatalogReportsQueryOptions(params,options)
 
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listCatalogReports>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -2364,9 +2370,10 @@ export const getOwnCatalogReports = async (params: GetOwnCatalogReportsParams, o
 
 
 export const getGetOwnCatalogReportsQueryKey = (params?: GetOwnCatalogReportsParams,) => {
-    return [
+    const queryKey = [
     `/catalog/reports/own`, ...(params ? [params] : [])
     ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof getOwnCatalogReports>>, ErrorType<RequestValidationError | HttpErrorResponse>>;
     }
 
 
@@ -2385,7 +2392,7 @@ const {query: queryOptions, request: requestOptions} = options ?? {};
 
 
 
-   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getOwnCatalogReports>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getOwnCatalogReports>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getOwnCatalogReports>>, TError> }
 }
 
 export type GetOwnCatalogReportsQueryResult = NonNullable<Awaited<ReturnType<typeof getOwnCatalogReports>>>
@@ -2402,7 +2409,7 @@ export function useGetOwnCatalogReports<TData = Awaited<ReturnType<typeof getOwn
         > , 'initialData'
       >, request?: SecondParameter<typeof catalogFetch>}
  , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getOwnCatalogReports>>, TError> }
 /** @summary Get your open report about a catalog page */
 export function useGetOwnCatalogReports<TData = Awaited<ReturnType<typeof getOwnCatalogReports>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
  params: GetOwnCatalogReportsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getOwnCatalogReports>>, TError, TData>> & Pick<
@@ -2413,21 +2420,21 @@ export function useGetOwnCatalogReports<TData = Awaited<ReturnType<typeof getOwn
         > , 'initialData'
       >, request?: SecondParameter<typeof catalogFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getOwnCatalogReports>>, TError> }
 /** @summary Get your open report about a catalog page */
 export function useGetOwnCatalogReports<TData = Awaited<ReturnType<typeof getOwnCatalogReports>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
  params: GetOwnCatalogReportsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getOwnCatalogReports>>, TError, TData>>, request?: SecondParameter<typeof catalogFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getOwnCatalogReports>>, TError> }
 /** @summary Get your open report about a catalog page */
 export function useGetOwnCatalogReports<TData = Awaited<ReturnType<typeof getOwnCatalogReports>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
  params: GetOwnCatalogReportsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getOwnCatalogReports>>, TError, TData>>, request?: SecondParameter<typeof catalogFetch>}
  , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getOwnCatalogReports>>, TError> } {
 
   const queryOptions = getGetOwnCatalogReportsQueryOptions(params,options)
 
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getOwnCatalogReports>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -2579,9 +2586,10 @@ export const getCatalogReportViewer = async ( options?: Parameters<typeof catalo
 
 
 export const getGetCatalogReportViewerQueryKey = () => {
-    return [
+    const queryKey = [
     `/catalog/reports/viewer`
     ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof getCatalogReportViewer>>, ErrorType<RequestValidationError | HttpErrorResponse>>;
     }
 
 
@@ -2600,7 +2608,7 @@ const {query: queryOptions, request: requestOptions} = options ?? {};
 
 
 
-   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getCatalogReportViewer>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getCatalogReportViewer>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getCatalogReportViewer>>, TError> }
 }
 
 export type GetCatalogReportViewerQueryResult = NonNullable<Awaited<ReturnType<typeof getCatalogReportViewer>>>
@@ -2617,7 +2625,7 @@ export function useGetCatalogReportViewer<TData = Awaited<ReturnType<typeof getC
         > , 'initialData'
       >, request?: SecondParameter<typeof catalogFetch>}
  , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getCatalogReportViewer>>, TError> }
 /** @summary Get what the caller may do with reports */
 export function useGetCatalogReportViewer<TData = Awaited<ReturnType<typeof getCatalogReportViewer>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getCatalogReportViewer>>, TError, TData>> & Pick<
@@ -2628,21 +2636,21 @@ export function useGetCatalogReportViewer<TData = Awaited<ReturnType<typeof getC
         > , 'initialData'
       >, request?: SecondParameter<typeof catalogFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getCatalogReportViewer>>, TError> }
 /** @summary Get what the caller may do with reports */
 export function useGetCatalogReportViewer<TData = Awaited<ReturnType<typeof getCatalogReportViewer>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getCatalogReportViewer>>, TError, TData>>, request?: SecondParameter<typeof catalogFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getCatalogReportViewer>>, TError> }
 /** @summary Get what the caller may do with reports */
 export function useGetCatalogReportViewer<TData = Awaited<ReturnType<typeof getCatalogReportViewer>>, TError = ErrorType<RequestValidationError | HttpErrorResponse>>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getCatalogReportViewer>>, TError, TData>>, request?: SecondParameter<typeof catalogFetch>}
  , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getCatalogReportViewer>>, TError> } {
 
   const queryOptions = getGetCatalogReportViewerQueryOptions(options)
 
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getCatalogReportViewer>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }

@@ -1,3 +1,8 @@
+import {
+  createEventHero,
+  createEventMap,
+  createEventMapMember,
+} from "@/test/event-fixtures";
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import { configureApiClients } from "@lootlog/client/transport";
 import {
@@ -12,13 +17,12 @@ import {
 } from "@/test/online-players-fixtures";
 import { EventMapList } from "./event-map-list";
 
-const grove = {
+const grove = createEventMap({
   id: "grove",
   mapName: "Gaj",
   mapId: 7,
-  locationId: null,
   assignedMembers: [
-    { id: 2, name: "Kora", userId: "kora", avatar: null, roles: [] },
+    createEventMapMember({ id: 2, name: "Kora", userId: "kora" }),
   ],
   reliefRequests: [
     {
@@ -28,18 +32,9 @@ const grove = {
       expiresAt: "2026-03-21T12:05:00Z",
     },
   ],
-};
+});
 
-const maps = [
-  grove,
-  {
-    id: "woods",
-    mapName: "Las",
-    mapId: 8,
-    locationId: null,
-    assignedMembers: [],
-  },
-];
+const maps = [grove, createEventMap({ id: "woods", mapName: "Las" })];
 
 const now = Date.parse("2026-03-21T12:00:00Z");
 
@@ -50,16 +45,7 @@ const props = {
     heroId: "ice",
     world: "alpha",
   },
-  hero: {
-    id: "ice",
-    npcId: 1,
-    npcName: "Hipotermia",
-    npcType: "EVENT_HERO" as const,
-    npcLvl: 40,
-    npcIcon: null,
-    maps,
-    locations: [],
-  },
+  hero: createEventHero({ npcType: "EVENT_HERO", npcLvl: 40, maps }),
   locations: maps,
   here: 8,
   user: "visitor",
@@ -229,8 +215,8 @@ it.each([null, 3])(
     test.queryClient.setQueryData(
       getGetGuildMembersSummaryQueryKey({ guildId: "guild-1" }),
       [
-        { id: 2, name: "Kora" },
-        { id: 3, name: "Lidia" },
+        { id: 2, userId: "kora", name: "Kora" },
+        { id: 3, userId: "lidia", name: "Lidia" },
       ],
     );
     const requests: unknown[] = [];

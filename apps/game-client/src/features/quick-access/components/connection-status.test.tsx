@@ -1,6 +1,6 @@
+import { createTestGuild } from "@/test/guild-fixtures";
 import { publishedPresence } from "@/test/realtime-wire";
 import { createTimerRealtimeFixture } from "@/test/timer-realtime-fixtures";
-import { createTimerGuildFixture } from "@/test/timer-fixtures";
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { QueryClientProvider } from "@tanstack/react-query";
@@ -18,10 +18,7 @@ it("shows connecting, then memberships and heartbeat latency, and lets a dropped
   const user = userEvent.setup();
   const fixture = createTimerHttpFixture();
 
-  const guilds = [
-    createTimerGuildFixture(),
-    createTimerGuildFixture({ id: "guild-2", name: "Beta" }),
-  ];
+  const guilds = [createTestGuild(), createTestGuild("guild-2", "Beta")];
 
   fixture.queryClient.setQueryData(
     getGetCurrentUserAccessibleGuildsQueryKey(),

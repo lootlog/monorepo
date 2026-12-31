@@ -1,4 +1,5 @@
-import { MEMBER_SESSION } from "@/test/member-session-fixtures";
+import { createUserPreferences } from "@/test/user-preferences-fixtures";
+import { MEMBER_GUILD, MEMBER_SESSION } from "@/test/member-session-fixtures";
 import { act, cleanup, render, waitFor } from "@testing-library/react";
 import { afterEach, expect, it, vi } from "vitest";
 import { QueryClientProvider } from "@tanstack/react-query";
@@ -58,35 +59,8 @@ it("starts an initialized character with one bootstrap request, without repeatin
     "gameData.airTags": { enabled: true },
   });
 
-  const accessibleGuilds = [
-    {
-      id: "guild-1",
-      name: "Test guild",
-      icon: null,
-      ownerId: "discord-1",
-      publicStatsCardEnabled: false,
-      hasLootlogAccess: true,
-      isAccessDataStale: false,
-    },
-  ];
-
-  const userPreferences = {
-    userId: "user",
-    guildsOrder: ["guild-1"],
-    hiddenGuildIds: [],
-    theme: "default",
-    chatAppearance: {
-      npcLayout: "tile",
-      fontScalePercent: 100,
-      messageGapPx: 4,
-      showTimestamp: true,
-      showGuildLabel: true,
-      showNpcAvatar: true,
-      showNpcLevel: true,
-      showNpcLocationAndCoordinates: true,
-    },
-    mutes: { players: [], npcs: [] },
-  };
+  const accessibleGuilds = [MEMBER_GUILD];
+  const userPreferences = createUserPreferences({ guildsOrder: ["guild-1"] });
 
   const requests: string[] = [];
   const unexpected: string[] = [];

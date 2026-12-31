@@ -1,3 +1,4 @@
+import type { SettingsDocuments } from "@/lib/settings-persistence/settings-documents";
 import { QueryClientProvider } from "@tanstack/react-query";
 import { getChatAppearanceFromDocuments } from "@/lib/settings-persistence/use-appearance-settings";
 import { getCurrentSettingsDocumentsQueryKey } from "@/lib/settings-persistence/settings-patch-client";
@@ -16,24 +17,23 @@ import {
 import { DEFAULT_NPC_TYPE_COLORS } from "@lootlog/schema/npc-appearance";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-import type { SettingsDocumentsResponseDto } from "@lootlog/client/main";
 import { createGuildPreferencesTest } from "@/test/guild-preferences-test";
 import { useSettingsStore } from "@/store/settings.store";
 
 let harness: ReturnType<typeof createGuildPreferencesTest>;
 
-const settingsDocuments: SettingsDocumentsResponseDto = {
-  domains: {
-    appearance: {
-      effective: {
-        chat: CHAT_APPEARANCE_READABLE_PRESET,
-        npcColors: DEFAULT_NPC_TYPE_COLORS,
-      },
-      layers: [],
-      sources: {},
-      schemaVersion: 1,
-    },
+const appearanceDocument: SettingsDocuments["domains"][string] = {
+  effective: {
+    chat: CHAT_APPEARANCE_READABLE_PRESET,
+    npcColors: DEFAULT_NPC_TYPE_COLORS,
   },
+  layers: [],
+  sources: {},
+  schemaVersion: 1,
+};
+
+const settingsDocuments: SettingsDocuments = {
+  domains: { appearance: appearanceDocument },
 };
 
 import { ChatAppearanceSettingsForm } from "./chat-appearance-settings";
@@ -113,7 +113,7 @@ describe("ChatAppearanceSettingsForm", () => {
       queryClient.setQueryData(getCurrentSettingsDocumentsQueryKey(), {
         domains: {
           appearance: {
-            ...settingsDocuments.domains.appearance,
+            ...appearanceDocument,
             effective: {
               chat: { ...CHAT_APPEARANCE_READABLE_PRESET, ...change },
               npcColors: DEFAULT_NPC_TYPE_COLORS,
@@ -143,7 +143,7 @@ describe("ChatAppearanceSettingsForm", () => {
       Response.json({
         domains: {
           appearance: {
-            ...settingsDocuments.domains.appearance,
+            ...appearanceDocument,
             effective: {
               chat: {
                 ...CHAT_APPEARANCE_READABLE_PRESET,

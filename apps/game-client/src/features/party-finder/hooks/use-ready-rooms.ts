@@ -6,7 +6,6 @@ import {
 } from "@tanstack/react-query";
 import { listReadyRooms } from "@lootlog/client/main";
 import { queryClient as gameQueryClient } from "@/lib/query-client";
-import { queryKeys } from "@/lib/query-keys";
 import { useGlobalStore } from "@/store/global.store";
 import {
   applyAuthoritativeReadyRoomSync,
@@ -17,14 +16,14 @@ import {
   selectOwnedReadyRoom,
   selectReadyRoomForCharacter,
   type ReadyRoomCache,
+  getReadyRoomsQueryKey,
 } from "@/features/party-finder/ready-room-cache";
 import { useGameStore } from "@/store/game.store";
 
 export const readReadyRoomCache = (
   client: QueryClient = gameQueryClient,
 ): ReadyRoomCache =>
-  client.getQueryData<ReadyRoomCache>(queryKeys.readyRooms()) ??
-  EMPTY_READY_ROOM_CACHE;
+  client.getQueryData(getReadyRoomsQueryKey()) ?? EMPTY_READY_ROOM_CACHE;
 
 export const areReadyRoomsSynchronized = (
   client: QueryClient = gameQueryClient,
@@ -33,7 +32,7 @@ export const areReadyRoomsSynchronized = (
   readReadyRoomCache(client).listAppliedAt !== null;
 
 export const invalidateReadyRoomSync = (client: QueryClient): void => {
-  client.setQueryData<ReadyRoomCache>(queryKeys.readyRooms(), (cache) =>
+  client.setQueryData(getReadyRoomsQueryKey(), (cache) =>
     cache ? { ...cache, listAppliedAt: null } : cache,
   );
 };
@@ -42,10 +41,7 @@ export const clearReadyRoomCache = (
   client: QueryClient = gameQueryClient,
 ): void => {
   resetReadyRoomObservationSequence();
-  client.setQueryData<ReadyRoomCache>(
-    queryKeys.readyRooms(),
-    EMPTY_READY_ROOM_CACHE,
-  );
+  client.setQueryData(getReadyRoomsQueryKey(), EMPTY_READY_ROOM_CACHE);
 };
 
 export const useReadyRooms = <TData = ReadyRoomCache>(
@@ -55,7 +51,7 @@ export const useReadyRooms = <TData = ReadyRoomCache>(
   const joined = useGlobalStore((state) => state.socketState.joined);
 
   return useQuery({
-    queryKey: queryKeys.readyRooms(),
+    queryKey: getReadyRoomsQueryKey(),
     enabled: joined,
     select,
     staleTime: () =>

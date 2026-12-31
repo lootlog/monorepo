@@ -11,6 +11,8 @@ import {
   getGetRecentTimerHistoryQueryKey,
   getGetTimerHistoryQueryKey,
   getGetTimersQueryKey,
+  type TimerHistoryResponseDto,
+  type TimerResponseDto,
   useGetTimers,
 } from "@lootlog/client/main";
 import type { TimerUpdated } from "@lootlog/protocol/realtime/organization-events";
@@ -26,7 +28,7 @@ import {
 } from "@/lib/testing/gateway";
 import { useTimersSocket } from "./use-timers-socket";
 
-const timer: TimerUpdated = {
+const timer = {
   guildId: "one",
   world: "tempest",
   timerKey: "npc:1",
@@ -49,7 +51,7 @@ const timer: TimerUpdated = {
   },
   deletedAt: null,
   entranceClosesAt: null,
-};
+} satisfies TimerUpdated & TimerResponseDto;
 
 const guilds = [
   { id: "one", vanityUrl: "alias" },
@@ -67,9 +69,37 @@ const timerHistory = (guildId: string, timerIdentifier = timer.timerKey) =>
     { world: timer.world, limit: 20 },
   );
 
-const beforeDelete = [{ action: "CREATE", canRestore: false }];
+const createdEntry: TimerHistoryResponseDto = {
+  id: 1,
+  guildId: timer.guildId,
+  guildName: "One",
+  world: timer.world,
+  timerKey: timer.timerKey,
+  npcId: timer.npcId,
+  npc: timer.npc,
+  action: "CREATE",
+  member: {
+    id: 1,
+    userId: "user-1",
+    guildId: timer.guildId,
+    type: "USER",
+    name: "Member",
+    active: true,
+    roles: [],
+    updatedAt: timer.updatedAt,
+  },
+  minSpawnTime: timer.minSpawnTime,
+  maxSpawnTime: timer.maxSpawnTime,
+  canRestore: false,
+  createdAt: timer.updatedAt,
+};
 
-const afterDelete = [{ action: "DELETE", canRestore: true }, ...beforeDelete];
+const beforeDelete = [createdEntry];
+
+const afterDelete: TimerHistoryResponseDto[] = [
+  { ...createdEntry, id: 2, action: "DELETE", canRestore: true },
+  createdEntry,
+];
 
 const openHistory = (
   client: QueryClient,

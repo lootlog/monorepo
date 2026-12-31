@@ -1,4 +1,4 @@
-import { CHAT_APPEARANCE_READABLE_PRESET } from "@lootlog/schema/chat-appearance";
+import { createUserPreferences } from "@/test/user-preferences-fixtures";
 import { configureApiClients } from "@lootlog/client/transport";
 import { focusManager, QueryClient } from "@tanstack/react-query";
 import { act, renderHook, waitFor } from "@testing-library/react";
@@ -38,27 +38,25 @@ afterEach(() => {
 const respond =
   vi.fn<(request: Request) => Promise<UserPreferencesResponseDto>>();
 
-const createTestUserPreferences = (): UserPreferencesResponseDto => ({
-  userId: "user-1",
-  guildsOrder: ["guild-1"],
-  hiddenGuildIds: [],
-  theme: "default",
-  chatAppearance: CHAT_APPEARANCE_READABLE_PRESET,
-  mutes: {
-    players: [{ discordId: "discord-1", displayName: "Alpha" }],
-    npcs: [
-      {
-        npcKey: "npc-1",
-        npcId: 1,
-        name: "Orla",
-        npcType: "HERO",
-        lvl: 120,
-        prof: "w",
-        icon: "orla.png",
-      },
-    ],
-  },
-});
+const createStoredPreferences = () =>
+  createUserPreferences({
+    userId: "user-1",
+    guildsOrder: ["guild-1"],
+    mutes: {
+      players: [{ discordId: "discord-1", displayName: "Alpha" }],
+      npcs: [
+        {
+          npcKey: "npc-1",
+          npcId: 1,
+          name: "Orla",
+          npcType: "HERO",
+          lvl: 120,
+          prof: "w",
+          icon: "orla.png",
+        },
+      ],
+    },
+  });
 
 describe("useUpdateUserPreferences", () => {
   let queryClient: QueryClient;
@@ -93,7 +91,7 @@ describe("useUpdateUserPreferences", () => {
 
   it("optimistically merges a partial chat appearance patch", async () => {
     const deferred = Promise.withResolvers<UserPreferencesResponseDto>();
-    const previousData = createTestUserPreferences();
+    const previousData = createStoredPreferences();
 
     const payload: UpdateUserPreferencesDto = {
       chatAppearance: { messageGapPx: 12 },
@@ -133,7 +131,7 @@ describe("useUpdateUserPreferences", () => {
   });
 
   it("keeps saved preferences on focus until they are explicitly invalidated", async () => {
-    const preferences = createTestUserPreferences();
+    const preferences = createStoredPreferences();
     const queryKey = UsersModule.getGetUserPreferencesQueryKey();
     queryClient.setQueryData(queryKey, preferences, {
       updatedAt: fixedNow.getTime() - 120_000,
@@ -172,7 +170,7 @@ describe("useUpdateUserPreferences", () => {
       const secondDeferred =
         Promise.withResolvers<UserPreferencesResponseDto>();
 
-      const previousData = createTestUserPreferences();
+      const previousData = createStoredPreferences();
       const queryKey = UsersModule.getGetUserPreferencesQueryKey();
 
       const readHiddenGuildIds = () =>
@@ -238,7 +236,7 @@ describe("useUpdateUserPreferences", () => {
   );
 
   it("retries a rejected visibility change without replaying a successful reorder", async () => {
-    const previous = createTestUserPreferences();
+    const previous = createStoredPreferences();
     const reordered = { ...previous, guildsOrder: ["guild-2", "guild-1"] };
     const queryKey = UsersModule.getGetUserPreferencesQueryKey();
     queryClient.setQueryData(queryKey, previous);
@@ -275,7 +273,7 @@ describe("useUpdateUserPreferences", () => {
     const queryKey = UsersModule.getGetUserPreferencesQueryKey();
     const deferred = Promise.withResolvers<UserPreferencesResponseDto>();
     respond.mockReturnValue(deferred.promise);
-    queryClient.setQueryData(queryKey, createTestUserPreferences());
+    queryClient.setQueryData(queryKey, createStoredPreferences());
 
     const { result } = renderHook(useUpdateUserPreferences, {
       wrapper: createQueryClientWrapper(queryClient),
@@ -284,7 +282,7 @@ describe("useUpdateUserPreferences", () => {
     act(() => result.current.mutate({ hiddenGuildIds: ["guild-1"] }));
     await waitFor(() => expect(respond).toHaveBeenCalledOnce());
     queryClient.clear();
-    const newPreferences = { ...createTestUserPreferences(), userId: "user-2" };
+    const newPreferences = { ...createStoredPreferences(), userId: "user-2" };
     queryClient.setQueryData(queryKey, newPreferences);
     deferred.reject(new Error("Session expired"));
     await waitFor(() => expect(result.current.isError).toBe(true));
@@ -292,7 +290,7 @@ describe("useUpdateUserPreferences", () => {
   });
 
   it("restores the previous cache entry when the mutation fails", async () => {
-    const previousData = createTestUserPreferences();
+    const previousData = createStoredPreferences();
     const queryKey = UsersModule.getGetUserPreferencesQueryKey();
     const deferred = Promise.withResolvers<UserPreferencesResponseDto>();
     respond.mockReturnValue(deferred.promise);
@@ -314,7 +312,7 @@ describe("useUpdateUserPreferences", () => {
   });
 
   it("replaces the cache with the server response after success", async () => {
-    const previousData = createTestUserPreferences();
+    const previousData = createStoredPreferences();
 
     const serverData: UserPreferencesResponseDto = {
       ...previousData,

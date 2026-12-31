@@ -200,6 +200,4 @@ export const seedSettingsDocuments = (
 };
 
 export const readSeededSettingsDocuments = (queryClient: QueryClient) =>
-  queryClient.getQueryData<SettingsDocuments>(
-    getCurrentSettingsDocumentsQueryKey(),
-  );
+  queryClient.getQueryData(getCurrentSettingsDocumentsQueryKey());

@@ -1,10 +1,10 @@
+import { createTestGuild } from "@/test/guild-fixtures";
 import { act, renderHook, waitFor } from "@testing-library/react";
 import { expect, it } from "vitest";
 import { createAccessPolicySnapshot } from "@lootlog/protocol/realtime/access-policy";
 import { Capability } from "@lootlog/schema/permissions";
 import { createGameAccessCache } from "@/lib/game-access-cache";
 import { createTimerHttpFixture } from "@/test/timer-http-fixtures";
-import { createTimerGuildFixture } from "@/test/timer-fixtures";
 import { queryKeys } from "@/lib/query-keys";
 import { useAccessibleGuilds } from "./use-accessible-guilds";
 
@@ -27,8 +27,8 @@ it.each([false, true])(
   "finishes the initial guild request once and removes revoked metadata (missing grant: %s)",
   async (missingGrant) => {
     const response = Promise.withResolvers<Response>();
-    const guild = createTimerGuildFixture({ id: "a" });
-    const added = createTimerGuildFixture({ id: "b" });
+    const guild = createTestGuild("a");
+    const added = createTestGuild("b");
     let initial = true;
 
     const fixture = createTimerHttpFixture(() => {
@@ -52,9 +52,7 @@ it.each([false, true])(
       await waitFor(() => expect(fixture.requests).toHaveLength(1));
       act(() => access.apply(policy(missingGrant ? ["a", "b"] : ["a"])));
       expect(fixture.requests).toHaveLength(1);
-      response.resolve(
-        Response.json([guild, createTimerGuildFixture({ id: "removed" })]),
-      );
+      response.resolve(Response.json([guild, createTestGuild("removed")]));
       await waitFor(() => expect(result.current.isSuccess).toBe(true));
       expect(result.current.data?.map(({ id }) => id)).toEqual(
         missingGrant ? ["a", "b"] : ["a"],

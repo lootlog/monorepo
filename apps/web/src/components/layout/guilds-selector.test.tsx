@@ -1,4 +1,5 @@
 // @vitest-environment happy-dom
+import { createCurrentGuild } from "@/lib/testing/guild";
 import { TEST_THEME_CONTEXT } from "@/lib/testing/theme-context";
 import { initializeTestTranslations } from "@/lib/testing/i18n";
 import {
@@ -39,16 +40,8 @@ import { GuildsSelector } from "./guilds-selector";
 
 await initializeTestTranslations();
 
-const guilds: UserCurrentGuildResponseDto[] = ["Alpha", "Beta"].map(
-  (name, index) => ({
-    id: `guild-${index + 1}`,
-    name,
-    icon: null,
-    ownerId: "owner",
-    publicStatsCardEnabled: false,
-    hasLootlogAccess: true,
-    isAccessDataStale: false,
-  }),
+const guilds = ["Alpha", "Beta"].map((name, index) =>
+  createCurrentGuild({ id: `guild-${index + 1}`, name }),
 );
 
 const preferencesKey = getGetUserPreferencesQueryKey();

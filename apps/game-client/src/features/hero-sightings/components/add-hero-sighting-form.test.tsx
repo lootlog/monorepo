@@ -1,3 +1,4 @@
+import { createTestGuild } from "@/test/guild-fixtures";
 import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { QueryClientProvider } from "@tanstack/react-query";
@@ -9,7 +10,6 @@ import {
 } from "@lootlog/client/main";
 import { Capability } from "@lootlog/schema/permissions";
 import { createHeroSighting } from "@/test/hero-sighting-fixtures";
-import { createTimerGuildFixture } from "@/test/timer-fixtures";
 import { createTimerHttpFixture } from "@/test/timer-http-fixtures";
 import { useHeroSightingsStore } from "@/store/hero-sightings.store";
 import {
@@ -40,10 +40,7 @@ const mountForm = (rejectingGuildId?: string) => {
   setTestRuntimeGame();
   fixture.queryClient.setQueryData(
     getGetCurrentUserAccessibleGuildsQueryKey(),
-    [
-      createTimerGuildFixture(),
-      createTimerGuildFixture({ id: "guild-2", name: "Beta" }),
-    ],
+    [createTestGuild(), createTestGuild("guild-2", "Beta")],
   );
   fixture.queryClient.setQueryData(
     getGetUserLootlogConfigByAccountIdQueryKey({

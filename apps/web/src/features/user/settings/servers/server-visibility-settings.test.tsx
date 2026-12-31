@@ -1,3 +1,4 @@
+import { createCurrentGuild } from "@/lib/testing/guild";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { configureApiClients } from "@lootlog/client/transport";
 import {
@@ -65,11 +66,9 @@ describe("ServerVisibilitySettings", () => {
     });
     onTestFinished(() => client.clear());
 
-    const guilds = ["Alpha", "Beta", "Gamma"].map((name, index) => ({
-      id: `guild-${index + 1}`,
-      name,
-      icon: null,
-    }));
+    const guilds = ["Alpha", "Beta", "Gamma"].map((name, index) =>
+      createCurrentGuild({ id: `guild-${index + 1}`, name }),
+    );
 
     let preferences = createUserPreferences({
       guildsOrder: ["guild-2", "guild-1"],

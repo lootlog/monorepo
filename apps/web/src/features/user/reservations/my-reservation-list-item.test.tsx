@@ -1,3 +1,4 @@
+import { createCurrentGuild } from "@/lib/testing/guild";
 import type { ReactElement } from "react";
 import { createOrganizationTestWrapper } from "@/lib/testing/router";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
@@ -69,16 +70,11 @@ const client = new QueryClient({
 });
 
 client.setQueryData(getGetCurrentUserGuildsQueryKey(), [
-  {
-    id: "guild-1",
+  createCurrentGuild({
     name: "ZGARBIENI",
     icon: guildIconUrl,
     vanityUrl: "zgarbieni",
-    ownerId: "owner-1",
-    publicStatsCardEnabled: true,
-    hasLootlogAccess: true,
-    isAccessDataStale: false,
-  },
+  }),
 ]);
 
 const renderItem = (ui: ReactElement) =>

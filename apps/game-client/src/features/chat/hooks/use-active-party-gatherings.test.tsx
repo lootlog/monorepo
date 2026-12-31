@@ -1,3 +1,5 @@
+import { createTestGuild } from "@/test/guild-fixtures";
+import { createUserPreferences } from "@/test/user-preferences-fixtures";
 import { ownerAccessPolicy } from "@/test/realtime-wire";
 import type { ServerEvent } from "@lootlog/client/realtime";
 import type { PartyGatheringSummary } from "@lootlog/schema/party-ready-room";
@@ -17,12 +19,12 @@ import { useActivePartyGatherings } from "./use-active-party-gatherings";
 it("discovers gatherings on join and preserves visible state during refresh failures", async () => {
   const harness = createRealtimeTest();
   const guildsKey = getGetCurrentUserAccessibleGuildsQueryKey();
-  const guilds = [{ id: "guild-1", name: "Guild" }];
+  const guilds = [createTestGuild("guild-1", "Guild")];
   harness.queryClient.setQueryData(guildsKey, guilds);
-  harness.queryClient.setQueryData(getGetUserPreferencesQueryKey(), {
-    guildsOrder: [],
-    hiddenGuildIds: [],
-  });
+  harness.queryClient.setQueryData(
+    getGetUserPreferencesQueryKey(),
+    createUserPreferences(),
+  );
 
   const room: ActivePartyGatheringSummary = {
     notificationId: "active",
@@ -157,12 +159,12 @@ it("patches observer rosters without HTTP and preserves pushes over delayed disc
   const harness = createRealtimeTest();
   harness.queryClient.setQueryData(
     getGetCurrentUserAccessibleGuildsQueryKey(),
-    [{ id: "guild-1", name: "Guild" }],
+    [createTestGuild("guild-1", "Guild")],
   );
-  harness.queryClient.setQueryData(getGetUserPreferencesQueryKey(), {
-    guildsOrder: [],
-    hiddenGuildIds: [],
-  });
+  harness.queryClient.setQueryData(
+    getGetUserPreferencesQueryKey(),
+    createUserPreferences(),
+  );
 
   const room = {
     notificationId: "observed-room",
@@ -384,8 +386,8 @@ it("patches observer rosters without HTTP and preserves pushes over delayed disc
       harness.queryClient.setQueryData(
         getGetCurrentUserAccessibleGuildsQueryKey(),
         [
-          { id: "guild-1", name: "First" },
-          { id: "guild-2", name: "Second" },
+          createTestGuild("guild-1", "First"),
+          createTestGuild("guild-2", "Second"),
         ],
       ),
     );

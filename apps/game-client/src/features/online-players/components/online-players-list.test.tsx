@@ -1,3 +1,5 @@
+import { createUserPreferences } from "@/test/user-preferences-fixtures";
+import { createTestGuild } from "@/test/guild-fixtures";
 import {
   act,
   fireEvent,
@@ -10,15 +12,12 @@ import type { ReactElement } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { createAccessPolicySnapshot } from "@lootlog/protocol/realtime/access-policy";
 import { Capability } from "@lootlog/schema/permissions";
-import { CHAT_APPEARANCE_READABLE_PRESET } from "@lootlog/schema/chat-appearance";
 import {
   getGetGuildMembersSummaryQueryKey,
   getGetCurrentUserAccessibleGuildsQueryKey,
   getGetUserPreferencesQueryKey,
   type MemberSummaryResponseDto,
-  type UserPreferencesResponseDto,
 } from "@lootlog/client/main";
-import { createTestGuild } from "@/test/guild-preferences-test";
 import { setTestRuntimeGame } from "@/test/test-runtime-window";
 import { useSettingsStore } from "@/store/settings.store";
 import {
@@ -62,15 +61,6 @@ const initialPresences = () => [
   person("Scout", 80, "h", "11", "discord-1", "Torneg"),
 ];
 
-const preferences: UserPreferencesResponseDto = {
-  userId: "user",
-  guildsOrder: [],
-  hiddenGuildIds: [],
-  theme: "default",
-  chatAppearance: CHAT_APPEARANCE_READABLE_PRESET,
-  mutes: { players: [], npcs: [] },
-};
-
 describe("OnlinePlayersList", () => {
   let harness: ReturnType<typeof createOnlinePlayersTest>;
   beforeEach(() => {
@@ -91,7 +81,7 @@ describe("OnlinePlayersList", () => {
     );
     harness.queryClient.setQueryData(
       getGetUserPreferencesQueryKey(),
-      preferences,
+      createUserPreferences(),
     );
     setMembers([{ id: 1, userId: "discord-1", name: "Discord User" }]);
     harness.fetchPresence.mockImplementation((organizationId) =>

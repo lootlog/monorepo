@@ -1,3 +1,4 @@
+import { createTestGuild } from "@/test/guild-fixtures";
 import { fireEvent, render, screen } from "@testing-library/react";
 import { expect, it } from "vitest";
 import {
@@ -53,7 +54,7 @@ const presentDelta = async (viewMode: OnlinePlayersViewMode) => {
   );
   harness.queryClient.setQueryData(
     getGetCurrentUserAccessibleGuildsQueryKey(),
-    [{ id: "guild-1", name: "Guild" }],
+    [createTestGuild("guild-1", "Guild")],
   );
   harness.queryClient.setQueryData(
     getGetGuildMembersSummaryQueryKey({ guildId: "guild-1" }),

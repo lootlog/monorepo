@@ -166,10 +166,18 @@ describe("LootSearchCommand search failures", () => {
                 id: 1,
                 name: "Nieaktualny wynik",
                 icon: "",
+                stat: "",
                 rarity: null,
+                type: null,
                 lvl: 1,
+                droppedBy: [],
+                revisions: [],
+                elasticLevel: false,
+                event: false,
+                retired: false,
               },
             ],
+            estimatedTotalHits: 1,
           },
         );
       }

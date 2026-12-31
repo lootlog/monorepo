@@ -1,3 +1,4 @@
+import { createChatMessage } from "@/test/chat-fixtures";
 import { readReadyRoomCache } from "@/features/party-finder/hooks/use-ready-rooms";
 import { configureApiClients } from "@lootlog/client/transport";
 import type { PartyReadyRoomProjection } from "@lootlog/schema/party-ready-room";
@@ -109,7 +110,7 @@ describe("useCancelPartyGathering", () => {
       guildId: "guild-1",
     });
 
-    queryClient.setQueryData(chatQueryKey, [{ id: "message-1" }]);
+    queryClient.setQueryData(chatQueryKey, [createChatMessage()]);
 
     const { result } = renderHook(() => useCancelPartyGathering(), {
       wrapper: createWrapper(queryClient).wrapper,

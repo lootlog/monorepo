@@ -1,3 +1,4 @@
+import { createGuild } from "@/lib/testing/guild";
 import { configureApiClients } from "@lootlog/client/transport";
 import type { GuildResponseDto } from "@lootlog/client/main";
 import {
@@ -31,18 +32,7 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
-const guildFixture = {
-  id: "guild-1",
-  name: "Guild",
-  ownerId: "owner",
-  publicStatsCardEnabled: false,
-  reservationMaxDurationMinutes: 120,
-  reservationMinDurationMinutes: 5,
-  reservationTimeGranularityMinutes: 5,
-  reservationMaxAdvanceDays: 7,
-  reservationActiveLimitPerSpot: 1,
-  lootDrawExcludedNpcTypes: ["HERO", "EVENT_HERO", "TITAN"],
-} satisfies GuildResponseDto;
+const guildFixture = createGuild();
 
 const renderForm = async (
   save: (init?: RequestInit) => Promise<Response>,

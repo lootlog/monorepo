@@ -1,3 +1,5 @@
+import { queryOptions } from "@tanstack/react-query";
+import { getListReadyRoomsQueryKey } from "@lootlog/client/main";
 import type {
   PartyReadyRoomClientUpdate,
   PartyReadyRoomOrganizerProjection,
@@ -30,6 +32,11 @@ export type ReadyRoomProjections = {
 export type ReadyRoomCache = ReadyRoomProjections & {
   listAppliedAt: number | null;
 };
+
+export const getReadyRoomsQueryKey = () =>
+  queryOptions<ReadyRoomCache>({
+    queryKey: getListReadyRoomsQueryKey(),
+  }).queryKey;
 
 export const EMPTY_READY_ROOM_CACHE: ReadyRoomCache = {
   projections: {},

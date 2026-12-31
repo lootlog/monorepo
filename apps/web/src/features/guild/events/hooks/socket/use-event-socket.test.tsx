@@ -1,5 +1,6 @@
 // @vitest-environment happy-dom
 
+import { createEventMaps, createEventOverview } from "@/lib/testing/event";
 import { act, cleanup, renderHook } from "@testing-library/react";
 import {
   QueryClient,
@@ -12,6 +13,8 @@ import {
   getListEventMapVisitsQueryKey,
   getListEventMapsQueryKey,
   getShowEventQueryKey,
+  type EventMapVisitDto,
+  type EventOverviewResponseDto,
 } from "@lootlog/client/main";
 import { createTestGateway } from "@/lib/testing/gateway";
 import { useEventSocket } from "./use-event-socket";
@@ -19,6 +22,8 @@ import { useEventSocket } from "./use-event-socket";
 const routeScope = { guildId: "guild-alias", eventId: "event-1" };
 
 const mapsKey = getListEventMapsQueryKey(routeScope);
+
+const NO_VISITS: EventMapVisitDto[] = [];
 
 const overviewKey = getShowEventQueryKey(routeScope);
 
@@ -70,21 +75,46 @@ describe("useEventSocket", () => {
   });
 
   it.each([
-    ["event.map-status-updated", undefined, getListEventMapVisitsQueryKey],
-    ["event.map-status-updated", "presence", getListEventMapVisitsQueryKey],
-    ["event.hero-killed", undefined, getShowEventQueryKey],
-    ["event.respawn-window-opened", undefined, getListEventMapsQueryKey],
-    ["event.respawn-window-closed", undefined, getListEventMapsQueryKey],
+    [
+      "event.map-status-updated",
+      undefined,
+      getListEventMapVisitsQueryKey,
+      NO_VISITS,
+    ],
+    [
+      "event.map-status-updated",
+      "presence",
+      getListEventMapVisitsQueryKey,
+      NO_VISITS,
+    ],
+    [
+      "event.hero-killed",
+      undefined,
+      getShowEventQueryKey,
+      createEventOverview(),
+    ],
+    [
+      "event.respawn-window-opened",
+      undefined,
+      getListEventMapsQueryKey,
+      createEventMaps(),
+    ],
+    [
+      "event.respawn-window-closed",
+      undefined,
+      getListEventMapsQueryKey,
+      createEventMaps(),
+    ],
   ] as const)(
     "refreshes alias-scoped event data for %s (%s)",
-    (type, reason, getKey) => {
+    (type, reason, getKey, cached) => {
       const { gateway, queryClient } = setup();
       const routeKey = getKey(routeScope);
       const otherGuildKey = getKey({ ...routeScope, guildId: "other-guild" });
       const otherEventKey = getKey({ ...routeScope, eventId: "event-2" });
 
       for (const queryKey of [routeKey, otherGuildKey, otherEventKey]) {
-        queryClient.setQueryData(queryKey, { items: [] });
+        queryClient.setQueryData(queryKey, cached);
       }
 
       const payload = {
@@ -122,10 +152,8 @@ describe("useEventSocket", () => {
     "ignores realtime messages outside the resolved event scope: %j",
     (payload) => {
       const { gateway, queryClient } = setup();
-      queryClient.setQueryData(mapsKey, { heroNpcs: [] });
-      queryClient.setQueryData(getListEventMapVisitsQueryKey(routeScope), {
-        items: [],
-      });
+      queryClient.setQueryData(mapsKey, createEventMaps());
+      queryClient.setQueryData(getListEventMapVisitsQueryKey(routeScope), []);
 
       act(() =>
         gateway.deliver({
@@ -184,14 +212,18 @@ describe("useEventSocket", () => {
 
   it("replaces an older overview refresh when another kill arrives", async () => {
     const { gateway, queryClient } = setup();
-    queryClient.setQueryData(overviewKey, { heroes: ["initial"] });
+    queryClient.setQueryData(
+      overviewKey,
+      createEventOverview({ name: "Initial" }),
+    );
 
-    const olderResponse = pendingRead<{ heroes: string[] }>();
+    const newest = createEventOverview({ name: "Newest" });
+    const olderResponse = pendingRead<EventOverviewResponseDto>();
 
     const fetchOverview = vi
       .fn()
       .mockReturnValueOnce(olderResponse.promise)
-      .mockResolvedValueOnce({ heroes: ["newest"] });
+      .mockResolvedValueOnce(newest);
 
     const observer = new QueryObserver(queryClient, {
       queryKey: overviewKey,
@@ -223,14 +255,12 @@ describe("useEventSocket", () => {
       });
     });
     expect(fetchOverview).toHaveBeenCalledTimes(2);
-    expect(queryClient.getQueryData(overviewKey)).toEqual({
-      heroes: ["newest"],
-    });
+    expect(queryClient.getQueryData(overviewKey)).toEqual(newest);
 
-    await act(async () => olderResponse.complete({ heroes: ["older"] }));
-    expect(queryClient.getQueryData(overviewKey)).toEqual({
-      heroes: ["newest"],
-    });
+    await act(async () =>
+      olderResponse.complete(createEventOverview({ name: "Older" })),
+    );
+    expect(queryClient.getQueryData(overviewKey)).toEqual(newest);
   });
 
   it("refreshes member-history and detail points after another member edits the ranking", async () => {
@@ -283,11 +313,10 @@ describe("useEventSocket", () => {
 
   it("fetches the overview once for a realtime change and stops listening after unmount", async () => {
     const { gateway, queryClient, unmount } = setup();
-    queryClient.setQueryData(overviewKey, { heroes: [] });
+    queryClient.setQueryData(overviewKey, createEventOverview());
+    const updated = createEventOverview({ name: "Updated" });
 
-    const fetchOverview = vi
-      .fn()
-      .mockResolvedValue({ heroes: ["updated-hero"] });
+    const fetchOverview = vi.fn().mockResolvedValue(updated);
 
     const observer = new QueryObserver(queryClient, {
       queryKey: overviewKey,
@@ -310,9 +339,7 @@ describe("useEventSocket", () => {
       gateway.deliver(event);
     });
     expect(fetchOverview).toHaveBeenCalledTimes(1);
-    expect(queryClient.getQueryData(overviewKey)).toEqual({
-      heroes: ["updated-hero"],
-    });
+    expect(queryClient.getQueryData(overviewKey)).toEqual(updated);
     unmount();
     await act(async () => {
       gateway.deliver(event);

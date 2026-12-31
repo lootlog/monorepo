@@ -1,4 +1,5 @@
 // @vitest-environment happy-dom
+import { Capability } from "@lootlog/schema/permissions";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import {
   createMemoryHistory,
@@ -74,7 +75,7 @@ const responses = new Map<string, object>(
   }),
 );
 
-async function renderEvents(path: string, capabilities: string[]) {
+async function renderEvents(path: string, capabilities: Capability[]) {
   const requests: Request[] = [];
 
   const client = new QueryClient({
@@ -141,7 +142,7 @@ const createButton = () =>
 
 it("creates a published event with deduplicated targets, their known maps and server scoring defaults", async () => {
   const requests = await renderEvents("/guild-1/events", [
-    "LOOTLOG_EVENTS_MANAGE",
+    Capability.LOOTLOG_EVENTS_MANAGE,
   ]);
 
   fireEvent.click(createButton());
@@ -177,7 +178,7 @@ it("creates a published event with deduplicated targets, their known maps and se
 
 it("creates a permanent guard without an end date or signups", async () => {
   const requests = await renderEvents("/guild-1/events", [
-    "LOOTLOG_EVENTS_MANAGE",
+    Capability.LOOTLOG_EVENTS_MANAGE,
   ]);
 
   fireEvent.change(screen.getByLabelText("events.createDialog.nameLabel"), {
@@ -207,8 +208,8 @@ it("creates a permanent guard without an end date or signups", async () => {
 
 it("saves a draft that reuses an earlier event without its schedule", async () => {
   const requests = await renderEvents("/guild-1/events", [
-    "LOOTLOG_EVENTS_MANAGE",
-    "LOOTLOG_EVENTS_MANAGE_SCORING",
+    Capability.LOOTLOG_EVENTS_MANAGE,
+    Capability.LOOTLOG_EVENTS_MANAGE_SCORING,
   ]);
 
   fireEvent.change(screen.getByLabelText("events.createDialog.nameLabel"), {
@@ -238,7 +239,7 @@ it("saves a draft that reuses an earlier event without its schedule", async () =
 
 it("saves an existing event as an unpublished template", async () => {
   const requests = await renderEvents("/guild-1/events/event-1", [
-    "LOOTLOG_EVENTS_MANAGE",
+    Capability.LOOTLOG_EVENTS_MANAGE,
   ]);
 
   fireEvent.click(

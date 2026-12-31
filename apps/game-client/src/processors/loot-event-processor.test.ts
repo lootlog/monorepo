@@ -1,3 +1,4 @@
+import { createCatchingConfig } from "@/test/lootlog-config-fixtures";
 import { decodeGameEvent } from "@/lib/margonem-runtime/decode-game-event";
 import { createRealtimeTest } from "@/test/realtime-test";
 import { RuntimeStateProjection } from "@/lib/margonem-runtime/runtime-state-projection";
@@ -85,7 +86,11 @@ const seedCatchingGuildIds = (
   catchingGuildIds: string[],
   options: { updatedAt?: number } = {},
 ) =>
-  queryClient.setQueryData(configKey, { "101": { catchingGuildIds } }, options);
+  queryClient.setQueryData(
+    configKey,
+    createCatchingConfig({ "101": catchingGuildIds }),
+    options,
+  );
 
 const createFixture = (responseGate?: Promise<void>) => {
   const processor = new LootEventProcessor();
@@ -473,9 +478,10 @@ it.each([
     else if (whitelist.startsWith("no Organization for longer"))
       seedCatchingGuildIds([], { updatedAt: NOW - 10 * 60_000 });
     else
-      queryClient.setQueryData(configKey, {
-        "999": { catchingGuildIds: ["guild-1"] },
-      });
+      queryClient.setQueryData(
+        configKey,
+        createCatchingConfig({ "999": ["guild-1"] }),
+      );
     fixture.processor.handleLootFromBattle(createBattleLootEvent());
     setDialogNpcContext(501, createRuntimeNpc());
     fixture.processor.handleDialogLoot(createLootEvent("dialog"));

@@ -76,7 +76,7 @@
     "@lootlog/typescript-config": "workspace:*",
     "@types/bun": "catalog:",
     "@types/node": "catalog:",
-    "orval": "8.52.0",
+    "orval": "8.57.0",
     "tsdown": "^0.23.13",
     "typescript": "catalog:",
     "yaml": "catalog:"

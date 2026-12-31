@@ -1,3 +1,4 @@
+import { createCharacterConfig } from "@/test/lootlog-config-fixtures";
 import { MEMBER_GUILD, MEMBER_SESSION } from "@/test/member-session-fixtures";
 import {
   act,
@@ -24,16 +25,6 @@ import {
 } from "@/test/test-runtime-window";
 import { useSettingsSaveStatusStore } from "@/lib/settings-persistence/settings-save-status.store";
 import { CatchingSettings } from "./catching-settings";
-
-const characterConfig = (characterId: string, catchingGuildIds: string[]) => ({
-  id: Number(characterId),
-  userId: "discord-1",
-  accountId: "202",
-  characterId,
-  catchingGuildIds,
-  createdAt: "2026-01-01T00:00:00.000Z",
-  updatedAt: "2026-01-01T00:00:00.000Z",
-});
 
 const restores: Array<() => void> = [];
 
@@ -71,8 +62,8 @@ const serve = (read?: () => Promise<Response>, failedCharacterId?: string) => {
         return (
           read?.() ??
           Response.json({
-            "101": characterConfig("101", []),
-            "102": characterConfig("102", []),
+            "101": createCharacterConfig("101", []),
+            "102": createCharacterConfig("102", []),
           })
         );
 
@@ -89,7 +80,7 @@ const serve = (read?: () => Promise<Response>, failedCharacterId?: string) => {
         return new Response(null, { status: 500 });
 
       return Response.json(
-        characterConfig(body.characterId, body.catchingGuildIds),
+        createCharacterConfig(body.characterId, body.catchingGuildIds),
       );
     }
 
@@ -176,8 +167,8 @@ describe("CatchingSettings", () => {
   it("locks all pickers during apply-to-all, preserves partial saves on refresh failure and retries only rejected targets", async () => {
     const messages = captureRuntimeMessages();
     queryClient.setQueryData(queryKey, {
-      "101": characterConfig("101", [MEMBER_GUILD.id]),
-      "102": characterConfig("102", []),
+      "101": createCharacterConfig("101", [MEMBER_GUILD.id]),
+      "102": createCharacterConfig("102", []),
     });
 
     const { pendingWrites, targets, release } = serve(
@@ -205,8 +196,8 @@ describe("CatchingSettings", () => {
       "Zaktualizowano 1/2 postaci. Część zmian się nie udała.",
     ]);
     expect(queryClient.getQueryData(queryKey)).toEqual({
-      "101": characterConfig("101", []),
-      "102": characterConfig("102", []),
+      "101": createCharacterConfig("101", []),
+      "102": createCharacterConfig("102", []),
     });
     expect(getFreshCharacterCatchingGuildIds("202", "101")).toBeUndefined();
     expect(applyButton()).toBeDisabled();

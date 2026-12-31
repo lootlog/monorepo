@@ -1,4 +1,7 @@
-import type { EventOverviewResponseDto } from "@lootlog/client/main";
+import type {
+  EventMapsResponseDto,
+  EventOverviewResponseDto,
+} from "@lootlog/client/main";
 
 export const createEventOverview = (
   overrides: Partial<EventOverviewResponseDto> = {},
@@ -17,3 +20,7 @@ export const createEventOverview = (
   heroNpcs: [],
   ...overrides,
 });
+
+export const createEventMaps = (
+  overrides: Partial<EventMapsResponseDto> = {},
+): EventMapsResponseDto => ({ id: "event-1", heroNpcs: [], ...overrides });

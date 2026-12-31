@@ -1,3 +1,4 @@
+import { createCatchingConfig } from "@/test/lootlog-config-fixtures";
 import { afterEach, beforeEach, expect, it, onTestFinished, vi } from "vitest";
 import { waitFor } from "@testing-library/react";
 import { configureApiClients } from "@lootlog/client/transport";
@@ -71,7 +72,10 @@ const createFixture = (
       },
     }),
   );
-  queryClient.setQueryData(configKey, { "101": { catchingGuildIds } });
+  queryClient.setQueryData(
+    configKey,
+    createCatchingConfig({ "101": catchingGuildIds }),
+  );
   const processor = new HeroDetectorProcessor();
 
   return {
@@ -160,9 +164,10 @@ it("sends nothing for a character whose catching list is known to be empty", asy
   const fixture = createFixture([]);
 
   fixture.handle(systemChat(answer(505)));
-  queryClient.setQueryData(configKey, {
-    "101": { catchingGuildIds: ["guild-1"] },
-  });
+  queryClient.setQueryData(
+    configKey,
+    createCatchingConfig({ "101": ["guild-1"] }),
+  );
   fixture.handle(systemChat(answer(508)));
 
   await waitFor(() => expect(fixture.requests).not.toHaveLength(0));

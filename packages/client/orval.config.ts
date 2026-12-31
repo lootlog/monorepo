@@ -8,7 +8,7 @@ import {
 } from "./scripts/generation";
 
 const sharedQueryOverride = {
-  shouldExportQueryKey: true,
+  shouldExportKeys: true,
   useGetQueryData: true,
   useInvalidate: true,
   usePrefetch: true,

@@ -1,3 +1,4 @@
+import { createBattleWarrior } from "@lootlog/battle-ui/lib/battle-warrior-fixture";
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import { expect, it, onTestFinished, vi } from "vitest";
 import { getGetBattleQueryKey } from "@lootlog/client/battlelog";
@@ -18,11 +19,26 @@ it("pauses the remaining close time on hover and keeps expanded summaries until 
   useBattlePanelStore.setState({ isBattleCollectionEnabled: true });
   const battleId = "hero-duel";
   queryClient.setQueryData(getGetBattleQueryKey({ battleId }), {
+    id: battleId,
+    createdAt: "2026-01-01T00:00:00.000Z",
+    public: false,
     characterId: "1",
+    world: "fobos",
+    duration: 0,
+    type: "1v1",
+    winner: "Warrior",
     winningTeam: 1,
+    hasFlee: false,
+    unfinished: false,
+    matchmaking: false,
     warriors: [
-      { originalId: "1", team: 1, turns: 1, damageDealt: 100 },
-      { originalId: "2", team: 2, name: "Rival", turns: 0, damageDealt: 0 },
+      createBattleWarrior({
+        originalId: "1",
+        team: 1,
+        turns: 1,
+        damageDealt: 100,
+      }),
+      createBattleWarrior({ originalId: "2", team: 2, name: "Rival" }),
     ],
   });
 
