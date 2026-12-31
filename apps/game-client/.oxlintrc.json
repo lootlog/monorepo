@@ -207,7 +207,7 @@
           "error",
           {
             "allowInTypeGuards": true,
-            "boundaryFunctions": ["install", "parseIntent", "createEnvelope"]
+            "boundaryFunctions": ["parseIntent", "createEnvelope"]
           }
         ]
       }

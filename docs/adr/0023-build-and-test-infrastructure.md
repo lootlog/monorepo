@@ -39,6 +39,7 @@ never touch a developer's real databases.
 - **`escapeUnicodeNoncharacters`** (`apps/game-client/wxt.config.ts`): Unicode noncharacters in strings, templates, regexes and comments are escaped after minification, because Chrome refuses content scripts containing one (a bundled dependency can ship one, as Lexical did with U+FFFF) and terser writes escapes back as literals. Escaping only these avoids making terser escape all non-ASCII.
 - **`checkBuild`** (`apps/game-client/extension/check-build.ts`): the build check rejects Unicode noncharacters in bundled sources, because Chromium's `IsStringUTF8` rejects them in extension scripts even though `TextDecoder` accepts them.
 - **Extension CSP** (`apps/game-client/wxt.config.ts`): non-production builds override the MV3 extension-pages `content_security_policy`, because Firefox's default policy upgrades local `ws://` to an unavailable `wss://`.
+- **Userscript loader** (`apps/game-client/src/templates/entrypoint.js`) preloads the client at low priority from document start to overlap the download with game startup. Execution waits for the document so the client can mount into the body and find game scripts without blocking the parser.
 - **Bridge content script** (`apps/game-client/extension/entrypoints/bridge.content.ts`): the transferred `MessagePort` is accepted only after checking the window source and origin, so pages cannot reach extension capabilities through forged messages.
 
 ### Repository tooling

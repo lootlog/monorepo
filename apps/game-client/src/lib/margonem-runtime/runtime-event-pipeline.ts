@@ -66,8 +66,7 @@ export class RuntimeEventPipeline {
   }
 
   install(): void {
-    this.unsubscribeApplied?.();
-    this.unsubscribeApplied = this.bridge.subscribeApplied(this.enqueue);
+    this.unsubscribeApplied ??= this.bridge.subscribeApplied(this.enqueue);
   }
 
   setReady(ready = true): void {
@@ -103,20 +102,24 @@ export class RuntimeEventPipeline {
     while (this.ready && this.getPendingEventCount() > 0) this.processNext();
   }
 
-  cleanup(): void {
-    resetPacketDiagnostics();
+  disconnect(): void {
     this.unsubscribeApplied?.();
     this.unsubscribeApplied = null;
 
     if (this.scheduledWork !== null) this.cancel(this.scheduledWork);
     this.scheduledWork = null;
+    this.ready = false;
+    this.activeProcessor = null;
+    this.projectedHandlers.clear();
+  }
+
+  cleanup(): void {
+    this.disconnect();
+    resetPacketDiagnostics();
     this.queue.length = 0;
     this.queueHead = 0;
     this.pendingFacts = 0;
     this.overflowed = false;
-    this.ready = false;
-    this.activeProcessor = null;
-    this.projectedHandlers.clear();
   }
 
   private readonly enqueue = (envelope: RuntimePacketEnvelope): void => {
@@ -246,3 +249,17 @@ export const runtimeEventPipeline = new RuntimeEventPipeline({
     console.warn("[RuntimeEventPipeline] Failed to process event:", error);
   },
 });
+
+export function startRuntimeCapture() {
+  runtimeEventPipeline.install();
+  margonemRuntimeBridge.setGameInitCallback(() =>
+    runtimeStateProjection.captureStartupState(),
+  );
+  margonemRuntimeBridge.install("startup");
+}
+
+export function stopRuntimeCapture() {
+  runtimeEventPipeline.cleanup();
+  runtimeStateProjection.discardStartupState();
+  margonemRuntimeBridge.cleanup();
+}

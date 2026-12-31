@@ -1,0 +1,180 @@
+import { act, waitFor } from "@testing-library/react";
+import { afterEach, expect, it, vi } from "vitest";
+import type { GameEvent } from "@lootlog/margonem/game-events";
+import { RealtimeClient } from "@lootlog/client/realtime";
+import { createNativeRuntime } from "@/test/native-runtime";
+import { RealtimeWire } from "@/test/realtime-wire";
+import { MEMBER_SESSION } from "@/test/member-session-fixtures";
+import { createDebugLegendaryLootEvent } from "@/features/settings/components/debug/debug-legendary-loot-event";
+import { createRuntimeAdapter } from "@/lib/margonem-runtime/runtime-adapter";
+import { bootstrapGameClient, type GameClientRuntime } from "@/bootstrap";
+import { useLogsStore } from "@/store/logs.store";
+import { authClient } from "@/lib/auth-client";
+import { runtimeEventPipeline } from "@/lib/margonem-runtime/runtime-event-pipeline";
+
+let runtime: GameClientRuntime | undefined;
+
+afterEach(() => {
+  act(() => runtime?.dispose());
+  runtime = undefined;
+  useLogsStore.getState().clearActions();
+  vi.unstubAllGlobals();
+  vi.restoreAllMocks();
+});
+
+function startClient(installation: "extension" | "userscript") {
+  const engine = createNativeRuntime();
+  const extension = installation === "extension";
+  vi.stubGlobal("location", new URL("https://luvia.margonem.pl/"));
+
+  if (extension) vi.stubGlobal("Engine", engine);
+  else {
+    vi.stubGlobal("g", { init: 5, worldConfig: engine.worldConfig });
+    vi.stubGlobal("hero", engine.hero.d);
+    vi.stubGlobal("map", engine.map.d);
+    vi.stubGlobal("successData", engine.communication.parseJSON);
+    vi.stubGlobal("WebSocket", RealtimeWire);
+  }
+
+  const session = Promise.withResolvers<Response>();
+  let response = session.promise;
+  const checking = Promise.withResolvers<void>();
+  const calls: Request[] = [];
+  const original = engine.communication.parseJSON;
+  const legacy: Window & { successData?: (packet: string) => void } = window;
+
+  const { f, ...drop } = createDebugLegendaryLootEvent(
+    createRuntimeAdapter().getGameSnapshot(),
+  );
+
+  const send = (packet: GameEvent) =>
+    extension
+      ? engine.communication.parseJSON(packet)
+      : legacy.successData?.(JSON.stringify(packet));
+
+  const http: typeof fetch = async (input, init) => {
+    const request = new Request(input, init);
+    const path = new URL(request.url).pathname;
+
+    if (path.endsWith("/get-session")) {
+      checking.resolve();
+
+      return (await response).clone();
+    }
+
+    if (path.endsWith("/kills") || path.endsWith("/loots")) {
+      calls.push(request);
+
+      return Response.json(
+        path.endsWith("/kills")
+          ? { updated: 1 }
+          : { id: 1, submittedGuilds: [], rejectedGuilds: [] },
+      );
+    }
+
+    return Response.json(null);
+  };
+
+  if (!extension) vi.spyOn(globalThis, "fetch").mockImplementation(http);
+  const atom = authClient.$store.atoms.session!;
+  atom.set({ ...atom.get(), data: null, isPending: true, error: null });
+
+  const platform = {
+    fetch: http,
+    createRealtime: () =>
+      new RealtimeClient({
+        url: "https://gateway.example.test",
+        webSocketFactory: () => new RealtimeWire(),
+      }),
+  };
+
+  act(() => {
+    runtime = bootstrapGameClient(extension ? platform : undefined);
+    send({ f: { init: "1", w: f?.w } });
+
+    if (!extension) send({ ...drop, f: { endBattle: 1 } });
+    authClient.$store.notify("$sessionSignal");
+  });
+
+  return {
+    calls,
+    session,
+    checking,
+    finish: () => send({ ...drop, f: { endBattle: 1 } }),
+    login: () => {
+      response = Promise.resolve(Response.json(MEMBER_SESSION));
+      authClient.$store.notify("$sessionSignal");
+    },
+    original,
+    currentParser: () =>
+      extension ? engine.communication.parseJSON : legacy.successData,
+    engine,
+  };
+}
+
+it.each(["extension", "userscript"] as const)(
+  "captures the first fight on %s before the overlay appears",
+  async (installation) => {
+    const {
+      calls,
+      session,
+      checking,
+      finish,
+      engine,
+      original,
+      currentParser,
+    } = startClient(installation);
+
+    await act(async () => checking.promise);
+
+    if (installation === "extension") {
+      finish();
+      engine.map.d = { id: 55, name: "Torneg", visibility: 30 };
+      engine.others.check = () => ({
+        454: { d: { id: 454, account: 876, nick: "Bystander" } },
+      });
+      engine.communication.parseJSON({ town: engine.map.d });
+    }
+
+    await act(async () => session.resolve(Response.json(MEMBER_SESSION)));
+    await waitFor(() => expect(calls).toHaveLength(2));
+    expect(
+      calls.map((r) => new URL(r.url).pathname.split("/").at(-1)).sort(),
+    ).toEqual(["kills", "loots"]);
+    expect(
+      await calls.find((r) => r.url.endsWith("/loots"))?.json(),
+    ).toMatchObject({
+      location: "Ithan",
+      mapPlayersSnapshot: [{ characterId: 101 }],
+      characterId: "101",
+      accountId: "202",
+      loots: [{ stat: expect.stringContaining("rarity=legendary") }],
+    });
+    expect(
+      useLogsStore
+        .getState()
+        .actions.map((a) => a.actionType)
+        .sort(),
+    ).toEqual(["create_kill", "create_loot"]);
+    act(() => runtime?.dispose());
+    expect(currentParser()).toBe(original);
+  },
+);
+
+it("discards a pending fight when the extension finds no signed-in user", async () => {
+  const { calls, session, checking, finish, login, engine, original } =
+    startClient("extension");
+
+  await act(async () => checking.promise);
+  finish();
+  expect(calls).toHaveLength(0);
+  await act(async () => session.resolve(Response.json(null)));
+  await waitFor(() => expect(engine.communication.parseJSON).toBe(original));
+  act(login);
+  await waitFor(() =>
+    expect(engine.communication.parseJSON).not.toBe(original),
+  );
+  act(() => runtimeEventPipeline.flush());
+  expect(calls).toHaveLength(0);
+  expect(useLogsStore.getState().actions).toHaveLength(0);
+});

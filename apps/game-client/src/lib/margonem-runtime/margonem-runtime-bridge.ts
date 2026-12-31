@@ -16,10 +16,11 @@ import type {
   RuntimePacketHandler,
   RuntimeIntent,
   RuntimeIntentHandler,
+  RuntimeInterface,
   RuntimeObserverFailure,
 } from "./runtime.types";
 
-type RuntimeInterface = "ni" | "si";
+type CapturePhase = "startup" | "active";
 
 export type RuntimeFunction = (this: unknown, ...args: unknown[]) => unknown;
 
@@ -108,20 +109,25 @@ export class MargonemRuntimeBridge {
     this.runtimeInterface = options.interface;
   }
 
-  install(): boolean {
-    this.detachInbound();
+  install(phase: CapturePhase = "active"): boolean {
+    if (this.inboundSeam) return true;
+    this.clearInstallRetry();
+
+    return this.tryInstall(phase);
+  }
+
+  private tryInstall(phase: CapturePhase): boolean {
     this.detachOutgoing();
     this.installOutgoing();
 
     const runtimeInterface =
-      this.runtimeInterface ??
-      (typeof getRuntimeWindow().Engine === "object" ? "ni" : "si");
+      this.runtimeInterface ?? createRuntimeAdapter().interface;
 
     const inbound = this.resolveInbound(runtimeInterface);
 
     if (!inbound) {
       this.failureReason = "missing-inbound-seam";
-      this.scheduleInstallRetry();
+      this.scheduleInstallRetry(phase);
 
       return false;
     }
@@ -400,10 +406,11 @@ export class MargonemRuntimeBridge {
     }
   }
 
-  private scheduleInstallRetry(): void {
+  private scheduleInstallRetry(phase: CapturePhase): void {
     if (this.installRetryTimeout) return;
 
     if (this.installRetryCount >= MAX_INSTALL_RETRIES) {
+      if (phase === "startup") return;
       this.failureReason = "fatal:missing-inbound-seam";
       this.onFatalPipelineError?.();
 
@@ -413,7 +420,7 @@ export class MargonemRuntimeBridge {
     this.installRetryCount += 1;
     this.installRetryTimeout = setTimeout(() => {
       this.installRetryTimeout = null;
-      this.install();
+      this.tryInstall(phase);
     }, INSTALL_RETRY_DELAY_MS);
   }
 

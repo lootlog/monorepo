@@ -18,6 +18,10 @@ import {
 import { resetExtensionLoginWindow } from "@/store/windows.store";
 import { markBootMilestone } from "@/lib/boot-timing";
 import { monitorLongFrames } from "@/lib/long-frame-monitor";
+import {
+  startRuntimeCapture,
+  stopRuntimeCapture,
+} from "@/lib/margonem-runtime/runtime-event-pipeline";
 
 const ROOT_Z_INDEX_BY_INTERFACE = {
   ni: 11,
@@ -124,6 +128,7 @@ export function bootstrapGameClient(
 
     const steps = [
       () => root?.unmount(),
+      stopRuntimeCapture,
       () => teardownPublicApi?.(),
       () => stopLongFrameMonitor?.(),
       disposeSoundPlayback,
@@ -164,6 +169,7 @@ export function bootstrapGameClient(
       dispose,
     };
     runtimeWindow.__lootlogGameClientRuntime = runtime;
+    startRuntimeCapture();
     teardownPublicApi = bootstrapPublicApi(queryClient);
 
     if (import.meta.env.DEV) stopLongFrameMonitor = monitorLongFrames();

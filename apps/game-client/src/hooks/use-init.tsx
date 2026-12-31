@@ -19,9 +19,7 @@ export const useInit = () => {
   // oxlint-disable-next-line lootlog/no-unreasoned-state-sync -- installs the Margonem runtime bridges and initializes the game state once the runtime is ready
   useEffect(() => {
     const checkAndInitialize = () => {
-      if (initialized.current) {
-        return false;
-      }
+      if (initialized.current) return true;
 
       const isGameLoaded = isMargonemRuntimeReady();
 
@@ -58,7 +56,7 @@ export const useInit = () => {
       cleanupWeaponKillsTooltips.current?.();
       cleanupWeaponKillsTooltips.current = null;
       runtimeInteractionCoordinator.cleanup();
-      runtimeEventPipeline.cleanup();
+      runtimeEventPipeline.disconnect();
       runtimeStateProjection.cleanup();
       margonemRuntimeBridge.cleanup();
     };

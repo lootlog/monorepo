@@ -172,6 +172,24 @@ describe("LogsSettingsTab", () => {
     expect(screen.queryByText("Dodanie łupu")).not.toBeInTheDocument();
   });
 
+  it("finds a skipped loot by its explanation and reveals the diagnostic code", async () => {
+    const user = userEvent.setup();
+    useLogsStore.getState().appendAction({
+      actionType: "create_loot",
+      status: "skipped",
+      details: { reason: "missing-battle-warriors" },
+      payload: { source: "FIGHT" },
+    });
+    render(<LogsSettingsTab />);
+    await user.type(
+      screen.getByPlaceholderText("Szukaj w logach"),
+      "uczestnik",
+    );
+    await user.click(screen.getByText("Dodanie łupu"));
+    expect(screen.getByText(/uczestnik/i)).toBeVisible();
+    expect(screen.getByText(/missing-battle-warriors/)).toBeVisible();
+  });
+
   it("shows requests only after clicking an action row", async () => {
     const user = userEvent.setup();
 

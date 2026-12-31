@@ -17,6 +17,7 @@ import {
   formatLogDateTime,
   formatLogTimestamp,
   getActionLabel,
+  getSkipExplanation,
   getStatusLabel,
   stringifyLogValue,
 } from "@/features/settings/components/logs/logs.helpers";
@@ -39,6 +40,7 @@ export const LogsActionRow: FC<LogsActionRowProps> = ({
   onCopyRequest,
 }) => {
   const [isOpen, setIsOpen] = useState(false);
+  const explanation = isOpen && getSkipExplanation(action);
 
   const toggleOpen = () => {
     setIsOpen((currentIsOpen) => !currentIsOpen);
@@ -87,6 +89,11 @@ export const LogsActionRow: FC<LogsActionRowProps> = ({
         <TableRow data-state="expanded-detail">
           <TableCell className="ll:whitespace-normal ll:p-2" colSpan={4}>
             <div className="ll:flex ll:flex-col ll:gap-2">
+              {explanation && (
+                <p className="ll:m-0 ll:text-xs ll:text-foreground">
+                  {explanation}
+                </p>
+              )}
               <div className="ll:grid ll:gap-2 ll:@min-[448px]/settings:grid-cols-2">
                 <div className="ll:flex ll:min-w-0 ll:flex-col ll:gap-1">
                   <span className="ll:text-xs ll:font-semibold ll:text-muted-foreground">

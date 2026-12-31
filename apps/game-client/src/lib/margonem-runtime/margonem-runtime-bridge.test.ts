@@ -27,6 +27,38 @@ describe("MargonemRuntimeBridge", () => {
     testRuntimeWindow.Engine = originalEngine;
   });
 
+  it("keeps a slow session check from exhausting the game connection retries", async ({
+    onTestFinished,
+  }) => {
+    vi.useFakeTimers();
+    runtimeWindow.successData = undefined;
+    const failure = vi.fn<() => void>();
+
+    const bridge = new MargonemRuntimeBridge({
+      interface: "si",
+      onFatalPipelineError: failure,
+    });
+
+    onTestFinished(() => {
+      bridge.cleanup();
+      vi.useRealTimers();
+    });
+    const applied = vi.fn<RuntimePacketHandler>();
+    bridge.subscribeApplied(applied);
+    bridge.install("startup");
+    await vi.runAllTimersAsync();
+    expect(failure).not.toHaveBeenCalled();
+
+    bridge.install();
+    const parser = vi.fn<RuntimeFunction>();
+    runtimeWindow.successData = parser;
+    await vi.runAllTimersAsync();
+    runtimeWindow.successData({ h: {} });
+    expect(parser).toHaveBeenCalledOnce();
+    expect(applied).toHaveBeenCalledOnce();
+    expect(failure).not.toHaveBeenCalled();
+  });
+
   it("replaces the torn-down overlay with a reload notice when Margonem's packet handler never appears", async () => {
     vi.useFakeTimers();
 

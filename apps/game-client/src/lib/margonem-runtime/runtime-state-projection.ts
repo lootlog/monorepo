@@ -9,6 +9,7 @@ import { usePartyStore } from "@/store/party.store";
 import type { GameEvent, OtherCreate } from "@lootlog/margonem/game-events";
 import {
   createRuntimeAdapter,
+  isMargonemRuntimeReady,
   normalizeNpcTemplateId,
   type MargonemRuntimeAdapter,
 } from "./runtime-adapter";
@@ -211,19 +212,49 @@ function mergeMapFields(first: MapFields, second: MapFields): MapFields {
   };
 }
 
+function readInitialState(adapter: MargonemRuntimeAdapter) {
+  return {
+    snapshot: adapter.getStateSnapshot(),
+    otherHandles: adapter.getAllOtherHandles(),
+  };
+}
+
 export class RuntimeStateProjection {
-  private readonly adapter: MargonemRuntimeAdapter;
+  private startupState?: ReturnType<typeof readInitialState>;
+  private nativeAdapter?: MargonemRuntimeAdapter;
   private readonly icons = new Map<number, string>();
   private readonly npcTemplates = new Map<number, NpcTemplate>();
 
-  constructor(dependencies?: Partial<Dependencies>) {
-    this.adapter = dependencies?.adapter ?? createRuntimeAdapter();
+  constructor(private readonly dependencies?: Partial<Dependencies>) {}
+
+  private get adapter() {
+    return (
+      this.dependencies?.adapter ??
+      (this.nativeAdapter ??= createRuntimeAdapter())
+    );
+  }
+
+  captureStartupState(): boolean {
+    if (!isMargonemRuntimeReady()) return false;
+
+    try {
+      this.startupState = readInitialState(this.adapter);
+
+      return true;
+    } catch {
+      return false;
+    }
+  }
+
+  discardStartupState(): void {
+    this.startupState = undefined;
   }
 
   bootstrap(): boolean {
     try {
-      const snapshot = this.adapter.getStateSnapshot();
-      const otherHandles = this.adapter.getAllOtherHandles();
+      const { snapshot, otherHandles } =
+        this.startupState ?? readInitialState(this.adapter);
+
       useGameStore.getState().replaceGame(snapshot.game);
       useNpcsStore.getState().replaceNpcs(snapshot.npcs);
       runtimeOtherHandles.replace(otherHandles);
@@ -240,6 +271,7 @@ export class RuntimeStateProjection {
   }
 
   captureIngress(envelope: RuntimeEventEnvelope): RuntimeEventEnvelope {
+    this.startupState = undefined;
     const event = envelope.raw;
 
     const facts = this.recoverMapFacts(event, envelope.facts);
@@ -317,6 +349,7 @@ export class RuntimeStateProjection {
   }
 
   cleanup(): void {
+    this.nativeAdapter = undefined;
     this.icons.clear();
     this.npcTemplates.clear();
     this.clearStores();

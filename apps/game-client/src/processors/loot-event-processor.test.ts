@@ -13,6 +13,7 @@ import { useDialogStore } from "@/store/game-store/dialog.store";
 import { useLootStore } from "@/store/game-store/loot.store";
 import { useSubmissionFeedbackStore } from "@/store/game-store/submission-feedback.store";
 import { useGameStore } from "@/store/game.store";
+import { useLogsStore } from "@/store/logs.store";
 import { useOthersStore } from "@/store/others.store";
 import { useNpcsStore } from "@/store/npcs.store";
 import { useSettingsStore } from "@/store/settings.store";
@@ -138,6 +139,7 @@ const createFixture = (responseGate?: Promise<void>) => {
 beforeEach(() => {
   vi.spyOn(Date, "now").mockReturnValue(NOW);
   queryClient.clear();
+  useLogsStore.getState().clearActions();
   useBattleStore.setState({
     battleWarriors: {
       "101": {
@@ -278,8 +280,37 @@ it("ignores absent items and the wrong source", () => {
   expect(useLootStore.getState().lastLootId).toBe(44);
 });
 
+it("reports an unmatched drop without console logging or carrying over the previous loot share", () => {
+  const fixture = createFixture();
+  useBattleStore.setState({ battleWarriors: {} });
+  fixture.processor.handleLootFromBattle(createBattleLootEvent());
+
+  expect(useLogsStore.getState().actions).toMatchObject([
+    {
+      actionType: "create_loot",
+      status: "skipped",
+      details: { reason: "missing-battle-warriors" },
+      requests: [],
+    },
+  ]);
+  expect(useLogsStore.getState().actions[0]?.payload).toEqual({
+    source: "FIGHT",
+    loots: [{ name: "Legendarny miecz", rarity: "legendary" }],
+  });
+  expect(useLootStore.getState().lastLootId).toBeNull();
+  expect(fixture.requests).toHaveLength(0);
+});
+
+it("keeps ordinary common loot out of diagnostics even without a battle", () => {
+  const fixture = createFixture();
+  useBattleStore.setState({ battleWarriors: {} });
+  fixture.processor.handleLootFromBattle(createLootEvent("fight", "common"));
+  expect(useLogsStore.getState().actions).toHaveLength(0);
+});
+
 it.each([
   "missing-battle-warriors",
+  "missing-battle-npcs",
   "missing-fight-data",
   "empty-parsed-loots",
   "npc-wt-too-low",
@@ -293,6 +324,11 @@ it.each([
 
   if (reason === "missing-battle-warriors")
     useBattleStore.setState({ battleWarriors: {} });
+
+  if (reason === "missing-battle-npcs")
+    useBattleStore.setState({
+      battleWarriors: { "101": createBattleWarrior(101) },
+    });
 
   if (reason === "missing-fight-data") delete event.f;
 
@@ -317,9 +353,10 @@ it.each([
     LOOT_CREATE_DEBUG_PREFIX,
     expect.objectContaining({ source: "fight", stage: "skipped", reason }),
   );
-  expect(useLootStore.getState().lastLootId).toBe(
-    reason === "missing-battle-warriors" ? 44 : null,
-  );
+  expect(
+    useLogsStore.getState().actions.map((action) => action.details),
+  ).toEqual(reason === "empty-parsed-loots" ? [] : [{ reason }]);
+  expect(useLootStore.getState().lastLootId).toBeNull();
 });
 
 it.each([
@@ -350,6 +387,11 @@ it.each([
       }),
     );
     expect(fixture.requests).toHaveLength(labelsFirstLoot ? 1 : 0);
+    expect(useLogsStore.getState().actions.at(-1)).toMatchObject({
+      actionType: "create_loot",
+      status: "skipped",
+      details: { reason: "no-unclaimed-ended-battle" },
+    });
   },
 );
 
@@ -477,6 +519,11 @@ it.each([
         "999": { catchingGuildIds: ["guild-1"] },
       });
     fixture.processor.handleLootFromBattle(createBattleLootEvent());
+    expect(useLogsStore.getState().actions.at(-1)).toMatchObject({
+      actionType: "create_loot",
+      status: "skipped",
+      details: { reason: "no-catching-organization" },
+    });
     setDialogNpcContext(501, createRuntimeNpc());
     fixture.processor.handleDialogLoot(createLootEvent("dialog"));
     expect(fixture.requests).toHaveLength(0);
