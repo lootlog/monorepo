@@ -86,11 +86,16 @@ export interface PixelBounds {
   bottom: number;
 }
 
-class BoundsBuilder {
-  private left = Infinity;
-  private top = Infinity;
-  private right = -1;
-  private bottom = -1;
+export class BoundsBuilder {
+  left = Infinity;
+  top = Infinity;
+  right = -Infinity;
+  bottom = -Infinity;
+
+  reset(): void {
+    this.left = this.top = Infinity;
+    this.right = this.bottom = -Infinity;
+  }
 
   include(x: number, y: number): void {
     if (x < this.left) this.left = x;
@@ -99,36 +104,15 @@ class BoundsBuilder {
 
     if (y < this.top) this.top = y;
 
-    this.bottom = y;
+    if (y > this.bottom) this.bottom = y;
   }
 
   result(): PixelBounds | null {
-    return this.right < 0
-      ? null
-      : {
-          left: this.left,
-          top: this.top,
-          right: this.right,
-          bottom: this.bottom,
-        };
+    if (this.left > this.right) return null;
+    const { left, top, right, bottom } = this;
+
+    return { left, top, right, bottom };
   }
-}
-
-export function alphaBounds(
-  data: Uint8ClampedArray,
-  width: number,
-  height: number,
-): PixelBounds | null {
-  const words = new Uint32Array(data.buffer, data.byteOffset, width * height);
-  const bounds = new BoundsBuilder();
-
-  for (let y = 0, p = 0; y < height; y++) {
-    for (let x = 0; x < width; x++, p++) {
-      if (words[p] !== 0 && data[p * 4 + 3]) bounds.include(x, y);
-    }
-  }
-
-  return bounds.result();
 }
 
 const SQRT2 = Math.SQRT2;
@@ -185,6 +169,8 @@ export function distanceField(
   return d;
 }
 
+export const OUTLINE_RADIUS = 7.2;
+
 export function bandOf(d: number, x: number, y: number): number {
   if (d <= 0) return -1;
 
@@ -194,7 +180,7 @@ export function bandOf(d: number, x: number, y: number): number {
 
   if (d <= 4.3) return (x + y) & 1 ? -1 : 2;
 
-  if (d <= 7.2)
+  if (d <= OUTLINE_RADIUS)
     return (BAYER4[(y & 3) * 4 + (x & 3)] ?? 0) <
       4 - Math.floor((d - 4.3) / 1.5)
       ? 3

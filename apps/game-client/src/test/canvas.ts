@@ -23,6 +23,7 @@ const hasArrayBufferData = <TImageData extends { data: Uint8ClampedArray }>(
   types.isArrayBuffer(imageData.data.buffer);
 
 export const installTestCanvas = () => {
+  let readbacks = 0;
   const contexts = new WeakMap<HTMLCanvasElement, CanvasRenderingContext2D>();
   const loadedImages = new WeakMap<HTMLImageElement, Canvas>();
   const canvases = new WeakMap<HTMLCanvasElement, Canvas>();
@@ -109,8 +110,11 @@ export const installTestCanvas = () => {
             ? createImageData(width, height ?? width)
             : createImageData(width.width, width.height),
         ),
-      getImageData: (x: number, y: number, width: number, height: number) =>
-        toBrowserImageData(getImageData(x, y, width, height)),
+      getImageData: (x: number, y: number, width: number, height: number) => {
+        readbacks++;
+
+        return toBrowserImageData(getImageData(x, y, width, height));
+      },
       drawFocusIfNeeded: () => {
         throw new Error("Browser focus painting is unavailable in Skia tests");
       },
@@ -175,6 +179,9 @@ export const installTestCanvas = () => {
 
   return {
     create,
+    get readbacks() {
+      return readbacks;
+    },
     registerLoadedImage: (image: HTMLImageElement, canvas: HTMLCanvasElement) =>
       loadedImages.set(image, getCanvas(canvas)),
   };

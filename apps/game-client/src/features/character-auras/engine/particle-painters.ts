@@ -9,6 +9,7 @@ import {
   pixelEllipse,
   pixelGlint,
   pixelLine,
+  pixelRect,
   pixelPlus,
   plot,
 } from "./paint";
@@ -324,7 +325,7 @@ function drawRockParticle(
 ): void {
   const a = envelope(age, 0.1, 0.2);
   dim.fillStyle = rgba([24, 10, 34], a);
-  dim.fillRect(x, y, 2, 2);
+  pixelRect(dim, x, y, 2, 2);
   plot(lit, x + (p.vx > 0 ? 0 : 1), y, palette[0] ?? color, a * 0.8);
 }
 
