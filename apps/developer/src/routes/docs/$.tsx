@@ -11,7 +11,7 @@ import {
   DocsPage,
   DocsTitle,
   EditOnGitHub,
-} from "fumadocs-ui/page";
+} from "fumadocs-ui/layouts/docs/page";
 import { use } from "react";
 import { PageMarkdownActions } from "@lootlog/ui/components/page-markdown-actions";
 import { useScrollToTop } from "@lootlog/ui/hooks/use-scroll-to-top";
