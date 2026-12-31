@@ -1,5 +1,7 @@
 import { clamp } from "es-toolkit";
 import { hslToRgb, rgba, TAU, type Rgb, type Rng } from "./math";
+import type { Box } from "./layers";
+import { BoundsBuilder, type PixelBounds } from "./pixel";
 import { context2d, createCanvas } from "./silhouette";
 
 export const ORTHO = [
@@ -47,15 +49,15 @@ export class LightPixels {
   private oy = 0;
   private width = 0;
   private height = 0;
-  private left = 0;
-  private top = 0;
-  private right = -1;
-  private bottom = -1;
+  private readonly bounds = new BoundsBuilder();
+  private image: ImageData | null = null;
 
   reset(ox: number, oy: number, width: number, height: number): void {
     this.clear();
     this.ox = ox;
     this.oy = oy;
+
+    if (this.width !== width || this.height !== height) this.image = null;
     this.width = width;
     this.height = height;
 
@@ -76,33 +78,55 @@ export class LightPixels {
     data[i + 2] = (data[i + 2] ?? 0) + color[2] * a;
     data[i + 3] = (data[i + 3] ?? 0) + 255 * a;
 
-    if (this.empty) {
-      this.left = this.right = px;
-      this.top = this.bottom = py;
-
-      return;
-    }
-
-    this.left = Math.min(this.left, px);
-    this.right = Math.max(this.right, px);
-    this.top = Math.min(this.top, py);
-    this.bottom = Math.max(this.bottom, py);
+    this.bounds.include(px, py);
   }
 
   get empty(): boolean {
-    return this.left > this.right;
+    return this.bounds.left > this.bounds.right;
+  }
+
+  paint(ctx: CanvasRenderingContext2D): PixelBounds | null {
+    const bounds = this.bounds.result();
+
+    if (!bounds) return null;
+    const { left, top, right, bottom } = bounds;
+    this.image ??= new ImageData(
+      this.data.subarray(0, this.width * this.height * 4),
+      this.width,
+      this.height,
+    );
+    this.blend();
+    ctx.putImageData(
+      this.image,
+      0,
+      0,
+      left,
+      top,
+      right - left + 1,
+      bottom - top + 1,
+    );
+    this.clear();
+
+    return bounds;
   }
 
   addInto(target: Uint8ClampedArray): void {
-    const { data, width } = this;
+    this.blend(target);
+    this.clear();
+  }
 
-    for (let y = this.top; y <= this.bottom; y++) {
-      for (let x = this.left; x <= this.right; x++) {
+  private blend(background?: Uint8ClampedArray): void {
+    const { data, width } = this;
+    const target = background ?? data;
+    const { left, top, right, bottom } = this.bounds;
+
+    for (let y = top; y <= bottom; y++) {
+      for (let x = left; x <= right; x++) {
         const i = (y * width + x) * 4;
         const sa = data[i + 3] ?? 0;
 
         if (sa === 0) continue;
-        const da = target[i + 3] ?? 0;
+        const da = background?.[i + 3] ?? 0;
         const alpha = Math.min(255, sa + da);
 
         for (let c = 0; c < 3; c++) {
@@ -117,32 +141,66 @@ export class LightPixels {
         target[i + 3] = alpha;
       }
     }
-
-    this.clear();
   }
 
   private clear(): void {
     if (this.empty) return;
+    const { left, top, right, bottom } = this.bounds;
 
-    for (let y = this.top; y <= this.bottom; y++)
+    for (let y = top; y <= bottom; y++)
       this.data.fill(
         0,
-        (y * this.width + this.left) * 4,
-        (y * this.width + this.right + 1) * 4,
+        (y * this.width + left) * 4,
+        (y * this.width + right + 1) * 4,
       );
-    this.left = this.top = 0;
-    this.right = this.bottom = -1;
+    this.bounds.reset();
   }
 }
 
 const lightPixels = new WeakMap<CanvasRenderingContext2D, LightPixels>();
 
-export function bindLightPixels(
-  ctx: CanvasRenderingContext2D,
-  pixels: LightPixels | null,
+export class PixelCoverage extends BoundsBuilder {
+  private box!: Box;
+
+  begin(box: Box): void {
+    this.box = box;
+    this.reset();
+  }
+
+  includeRect(x: number, y: number, w: number, h: number): void {
+    const box = this.box;
+    const left = Math.max(0, x - box.ox);
+    const top = Math.max(0, y - box.oy);
+    const right = Math.min(box.w - 1, x - box.ox + w - 1);
+    const bottom = Math.min(box.h - 1, y - box.oy + h - 1);
+
+    if (left > right || top > bottom) return;
+    this.include(left, top);
+    this.include(right, bottom);
+  }
+}
+
+const dimBounds = new WeakMap<CanvasRenderingContext2D, PixelCoverage>();
+
+export function bindPixels(
+  lit: CanvasRenderingContext2D,
+  dim: CanvasRenderingContext2D,
+  light: LightPixels,
+  bounds: PixelCoverage,
 ): void {
-  if (pixels) lightPixels.set(ctx, pixels);
-  else lightPixels.delete(ctx);
+  lightPixels.set(lit, light);
+  dimBounds.set(dim, bounds);
+}
+
+export function pixelRect(
+  ctx: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  width: number,
+  height: number,
+): void {
+  dimBounds.get(ctx)?.includeRect(x, y, width, height);
+  ctx.fillRect(x, y, width, height);
 }
 
 export function sprite(
@@ -203,7 +261,7 @@ export function plot(
   }
 
   ctx.fillStyle = rgba(color, alpha);
-  ctx.fillRect(Math.round(x), Math.round(y), 1, 1);
+  pixelRect(ctx, Math.round(x), Math.round(y), 1, 1);
 }
 
 export function hot(color: Rgb): Rgb {
@@ -336,7 +394,7 @@ export function pixelDisc(
 ): void {
   for (let dy = -r; dy <= r; dy++) {
     const half = Math.round(Math.sqrt(Math.max(0, r * r - dy * dy)));
-    ctx.fillRect(cx - half, cy + dy, half * 2 + 1, 1);
+    pixelRect(ctx, cx - half, cy + dy, half * 2 + 1, 1);
   }
 }
 

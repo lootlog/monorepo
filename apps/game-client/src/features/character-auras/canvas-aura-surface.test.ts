@@ -283,3 +283,32 @@ it("spreads new silhouettes over frames and keeps a walker's aura shown while it
 
   expect(game.drawnOrders().toSorted()).toEqual([1, 2, 3]);
 });
+
+it("keeps pixel auras on walking characters without reading canvas layers back every tick", () => {
+  let now = 0;
+  vi.spyOn(performance, "now").mockImplementation(() => now);
+  const game = setGame({ "1": 300 });
+  const { context } = game.canvas.create(440, 240);
+  canvasAuraRenderer.setTargets(
+    new Map([
+      ["hero", "wings"],
+      ["1", "dragon"],
+    ]),
+  );
+  game.playFrame(context);
+  const initialReads = game.canvas.readbacks;
+  game.walk();
+
+  for (let tick = 0; tick < 30; tick++) {
+    now += 100;
+    context.clearRect(0, 0, 440, 240);
+    game.playFrame(context);
+  }
+
+  expect(game.canvas.readbacks).toBe(initialReads);
+
+  for (const x of [100, 300]) {
+    const { data } = context.getImageData(x - 48, 48, 128, 144);
+    expect(data.some((value, i) => i % 4 === 3 && value > 0)).toBe(true);
+  }
+});

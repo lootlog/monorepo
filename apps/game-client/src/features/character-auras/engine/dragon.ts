@@ -2,7 +2,7 @@ import { clamp } from "es-toolkit";
 import type { Brush, TipFrame } from "./decor";
 import { rgba, type Rgb } from "./math";
 import type { EmitterSpec } from "./particles";
-import { pixelDisc, pixelLine, plot, softEllipse } from "./paint";
+import { pixelDisc, pixelLine, pixelRect, plot, softEllipse } from "./paint";
 
 export interface Point3 {
   x: number;
@@ -207,9 +207,9 @@ function drawHead(
   const y = Math.round(hy);
   const left = facing > 0 ? x - 2 : x - 3;
   dim.fillStyle = rgba(scales.hideDark, a);
-  dim.fillRect(left, y - 2, 6, 4);
+  pixelRect(dim, left, y - 2, 6, 4);
   dim.fillStyle = rgba(scales.hide, a);
-  dim.fillRect(left, y - 2, 6, 2);
+  pixelRect(dim, left, y - 2, 6, 2);
   plot(dim, x + facing * 3, y, scales.belly, a);
   plot(dim, x + facing * 3, y + 1, scales.belly, a);
   pixelLine(

@@ -18,9 +18,10 @@ import {
 } from "./particles";
 import { Spring, TrailingSprings } from "./physics";
 import {
-  bindLightPixels,
+  bindPixels,
   jagged,
   LightPixels,
+  PixelCoverage,
   pixelEllipse,
   pixelGlint,
   pixelLine,
@@ -37,7 +38,7 @@ import {
   pushOutOfBox,
   type Point3,
 } from "./dragon";
-import { alphaBounds, posterizeAlpha } from "./pixel";
+import { posterizeAlpha } from "./pixel";
 import {
   drawCloud,
   drawCurtain,
@@ -212,6 +213,7 @@ export class Aura {
   private readonly outline = createComposite();
   private readonly inner = createComposite();
   private readonly lightPixels = new LightPixels();
+  private readonly dimBounds = new PixelCoverage();
   private litCtx!: CanvasRenderingContext2D;
   private dim!: CanvasRenderingContext2D;
   private dimLayer!: Layer;
@@ -850,7 +852,8 @@ export class Aura {
     }
 
     this.lightPixels.reset(box.ox, box.oy, box.w, box.h);
-    bindLightPixels(lit.ctx, this.lightPixels);
+    this.dimBounds.begin(box);
+    bindPixels(lit.ctx, dim.ctx, this.lightPixels, this.dimBounds);
 
     this.litCtx = lit.ctx;
     this.dim = dim.ctx;
@@ -859,7 +862,6 @@ export class Aura {
   }
 
   private finish(lit: Layer, dim: Layer, box: Box): void {
-    bindLightPixels(lit.ctx, null);
     const light = this.lightPixels;
     const plotted = !light.empty;
 
@@ -869,18 +871,16 @@ export class Aura {
       layer.bounds = null;
 
       if (!layer.used) continue;
-      const image = layer.ctx.getImageData(0, 0, box.w, box.h);
-      const addsLight = layer === lit && plotted;
-
-      if (addsLight) light.addInto(image.data);
 
       if (!layer.soft) {
-        layer.bounds = alphaBounds(image.data, box.w, box.h);
-
-        if (addsLight) layer.ctx.putImageData(image, 0, 0);
+        layer.bounds =
+          layer === lit ? light.paint(layer.ctx) : this.dimBounds.result();
         continue;
       }
 
+      const image = layer.ctx.getImageData(0, 0, box.w, box.h);
+
+      if (layer === lit && plotted) light.addInto(image.data);
       layer.bounds = posterizeAlpha(
         image.data,
         box.w,
@@ -2284,7 +2284,6 @@ export class Aura {
 
     for (const p of this.field.particles) {
       if (p.front !== front) continue;
-      this.litLayer.used = true;
       const x = Math.round(p.x - place.viewX);
       const y = Math.round(p.y - place.viewY);
       const age = p.age / p.life;

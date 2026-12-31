@@ -1,5 +1,6 @@
 import { clamp } from "es-toolkit";
 import type { Rgb } from "./math";
+import { OUTLINE_RADIUS } from "./pixel";
 import type { AuraPlacement } from "./placement";
 import { context2d, createCanvas, type AuraSilhouette } from "./silhouette";
 
@@ -63,9 +64,23 @@ export function blitComposite(
   place: AuraPlacement,
   canvas: HTMLCanvasElement,
 ): void {
-  const pad = place.silhouette.pad;
+  const { pad, pixels } = place.silhouette;
+  const margin = pixels ? Math.ceil(OUTLINE_RADIUS) : pad;
+  const crop = pad - margin;
+  const w = canvas.width - 2 * crop;
+  const h = canvas.height - 2 * crop;
   ctx.globalAlpha = 1;
-  ctx.drawImage(canvas, Math.round(place.x) - pad, Math.round(place.y) - pad);
+  ctx.drawImage(
+    canvas,
+    crop,
+    crop,
+    w,
+    h,
+    Math.round(place.x) - margin,
+    Math.round(place.y) - margin,
+    w,
+    h,
+  );
 }
 
 export const WHITE: Rgb = [255, 255, 255];
