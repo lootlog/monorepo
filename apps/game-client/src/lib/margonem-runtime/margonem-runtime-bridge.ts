@@ -1,8 +1,9 @@
 import {
-  attachRuntimeHook,
+  syncRuntimeHook,
   inboundTarget,
   outgoingTarget,
   type RuntimeHook,
+  type RuntimeListener,
 } from "./adapters/communication-runtime-adapter";
 import type { EarlyBatch } from "./early-capture";
 import { isGamePacket } from "./decode-game-event";
@@ -55,11 +56,9 @@ export type RuntimeBridgeHealth = Readonly<
     reason: string | null;
     seam: string | null;
     sequence: number;
-    status: "installing" | "ready" | "detached" | "fatal";
+    status: "installing" | "ready" | "unconfirmed" | "detached" | "fatal";
   }
 >;
-
-const HEALTH_CHECK_MS = 1_000;
 
 const emptyHistory = (): CaptureHistory => ({
   attachedAt: null,
@@ -91,9 +90,9 @@ export class MargonemRuntimeBridge {
   private readonly onFatalPipelineError?: () => void;
   private readonly onObserverError?: (failure: RuntimeObserverFailure) => void;
   private readonly runtimeInterface?: RuntimeInterface;
+  private runtimeOwnsHooks = false;
   private inbound: RuntimeHook | null = null;
   private readonly outgoing = new Map<string, RuntimeHook>();
-  private healthTimer: ReturnType<typeof setInterval> | null = null;
   private history = emptyHistory();
   private recovering = false;
   private sequence = 0;
@@ -115,19 +114,15 @@ export class MargonemRuntimeBridge {
   }
 
   install(phase: CapturePhase = "active"): boolean {
+    if (phase === "startup") this.runtimeOwnsHooks = true;
     this.clearInstallRetry();
-
-    if (this.healthTimer !== null) {
-      this.reconcile();
-
-      return this.inbound !== null;
-    }
 
     return this.tryInstall(phase);
   }
 
   private tryInstall(phase: CapturePhase): boolean {
-    this.reconcile();
+    this.syncOutgoing();
+    this.syncInbound();
 
     if (!this.inbound) {
       this.scheduleInstallRetry(phase);
@@ -136,53 +131,59 @@ export class MargonemRuntimeBridge {
     }
 
     this.clearInstallRetry();
-    this.healthTimer = setInterval(() => this.reconcile(true), HEALTH_CHECK_MS);
+    window.addEventListener("pageshow", this.onResume);
     window.addEventListener("focus", this.onResume);
     document.addEventListener("visibilitychange", this.onResume);
 
     return true;
   }
 
-  private readonly onResume = () => this.reconcile();
+  private readonly onResume = () => {
+    this.tryInstall("startup");
+  };
 
-  private reconcile(sample = false): void {
-    this.syncOutgoing(sample);
+  private readonly receiver: RuntimeListener = {
+    before: () => {
+      this.initializeGameSafely();
+
+      return this.activeIntent;
+    },
+    failed: () => {
+      this.activeIntent = null;
+    },
+    applied: (payload, intent) => {
+      this.initializeGameSafely();
+      const envelope = this.createEnvelopeSafely(payload, intent);
+      this.activeIntent = null;
+
+      if (envelope) this.emitApplied(envelope);
+    },
+  };
+
+  private syncInbound(): void {
     const target = inboundTarget(this.runtimeInterface);
+    const previous = this.inbound;
+    this.inbound = syncRuntimeHook(previous, target, this.receiver);
 
-    if (this.inbound?.matches(target, sample)) return;
+    const blocked =
+      previous === this.inbound &&
+      previous?.repaired &&
+      previous.status(target) === "detached";
 
-    if (this.inbound) {
-      this.inbound.detach();
-      this.history.lastDetachedAt = Date.now();
+    if (previous === this.inbound && this.inboundSeam && !blocked) return;
+
+    if (previous && (previous !== this.inbound || blocked)) {
+      if (!this.recovering) this.history.lastDetachedAt = Date.now();
       this.recovering = true;
       this.inboundSeam = null;
       this.activeIntent = null;
       this.resolvedAdapter = null;
-      this.inbound = null;
     }
 
-    if (target) {
-      this.inbound = attachRuntimeHook(target, {
-        before: () => {
-          this.initializeGameSafely();
-
-          return this.activeIntent;
-        },
-        failed: () => {
-          this.activeIntent = null;
-        },
-        applied: (payload, intent) => {
-          this.initializeGameSafely();
-          const envelope = this.createEnvelopeSafely(payload, intent);
-          this.activeIntent = null;
-
-          if (envelope) this.emitApplied(envelope);
-        },
-      });
-    }
-
-    if (!target || !this.inbound) {
-      this.failureReason = "missing-inbound-seam";
+    if (!target || !this.inbound || blocked) {
+      this.failureReason = blocked
+        ? "repeated-inbound-replacement"
+        : "missing-inbound-seam";
 
       return;
     }
@@ -203,6 +204,11 @@ export class MargonemRuntimeBridge {
   }
 
   replayEarly(batch: EarlyBatch): void {
+    if (batch.hook) {
+      this.inbound = batch.hook;
+      this.inbound.listen(this.receiver);
+    }
+
     this.history.attachedAt = batch.attachedAt;
     this.history.earlyDropped = batch.dropped;
 
@@ -252,8 +258,8 @@ export class MargonemRuntimeBridge {
     let status: RuntimeBridgeHealth["status"] = "installing";
 
     if (this.failureReason?.startsWith("fatal:")) status = "fatal";
-    else if (this.inbound?.matches(inboundTarget(this.runtimeInterface)))
-      status = "ready";
+    else if (this.inbound)
+      status = this.inbound.status(inboundTarget(this.runtimeInterface));
     else if (this.history.attachedAt !== null) status = "detached";
 
     return Object.freeze({
@@ -268,15 +274,18 @@ export class MargonemRuntimeBridge {
   }
 
   disconnect(): void {
-    if (this.healthTimer !== null) clearInterval(this.healthTimer);
-    this.healthTimer = null;
+    window.removeEventListener("pageshow", this.onResume);
     window.removeEventListener("focus", this.onResume);
     document.removeEventListener("visibilitychange", this.onResume);
-    this.inbound?.detach();
-    this.inbound = null;
 
-    for (const hook of this.outgoing.values()) hook.detach();
-    this.outgoing.clear();
+    if (!this.runtimeOwnsHooks) {
+      this.inbound?.detach();
+      this.inbound = null;
+
+      for (const hook of this.outgoing.values()) hook.detach();
+      this.outgoing.clear();
+    }
+
     this.appliedHandlers.clear();
     this.intentHandlers.clear();
     this.commandHandlers.clear();
@@ -291,6 +300,7 @@ export class MargonemRuntimeBridge {
   }
 
   cleanup(): void {
+    this.runtimeOwnsHooks = false;
     this.disconnect();
     this.attachedInterface = undefined;
     this.sequence = 0;
@@ -298,23 +308,27 @@ export class MargonemRuntimeBridge {
     this.history = emptyHistory();
   }
 
-  private syncOutgoing(sample: boolean): void {
+  private readonly sender: RuntimeListener = {
+    before: (command) => {
+      this.syncInbound();
+      this.observeIntent(command);
+    },
+  };
+
+  private syncOutgoing(): void {
     for (const property of ["_g", "send", "send2"] as const) {
-      const target = outgoingTarget(property);
       const current = this.outgoing.get(property);
 
-      if (current?.matches(target, sample)) continue;
+      const next = syncRuntimeHook(
+        current,
+        outgoingTarget(property),
+        this.sender,
+      );
 
-      current?.detach();
-      this.outgoing.delete(property);
-
-      if (!target) continue;
-
-      const next = attachRuntimeHook(target, {
-        before: (command) => this.observeIntent(command),
-      });
+      if (next === current) continue;
 
       if (next) this.outgoing.set(property, next);
+      else this.outgoing.delete(property);
     }
   }
 

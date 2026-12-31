@@ -408,8 +408,11 @@ zerwane, bo dane mogą być wtedy nieaktualne.
 - Jeśli brakuje wpisu o walce, przed odświeżeniem gry wybierz **Informacje →
   Kopiuj informacje diagnostyczne** i dołącz raport do zgłoszenia. Zobaczysz
   w nim, kiedy Lootlog zaczął odbierać dane z gry, kiedy odebrał ostatni pakiet
-  oraz czy utracił i odzyskał połączenie z grą. Gdy gra lub inny dodatek
-  zmieni sposób odbierania danych, Lootlog sam spróbuje się ponownie podłączyć.
+  oraz czy utracił i odzyskał połączenie z grą. Przy powrocie do karty
+  i wysyłaniu poleceń do gry Lootlog sprawdza, czy nadal odbiera dane.
+  Jeśli inny dodatek przekazuje je dalej, oba mogą działać razem. Jeśli
+  ponownie odetnie dostęp po próbie naprawy, Lootlog ustąpi. W raporcie
+  zobaczysz wtedy `repeated-inbound-replacement`.
 - Raport pokazuje, ile pakietów dodatek odebrał lub pominął przy uruchomieniu,
   ile czeka na przetworzenie i ile czekało w szczytowym momencie. Widać też
   przepełnienie kolejki, liczbę błędów przetwarzania oraz liczbę odrzuconych

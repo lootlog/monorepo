@@ -8,7 +8,7 @@ import {
   startRuntimeCapture,
   stopRuntimeCapture,
 } from "@/lib/margonem-runtime/runtime-event-pipeline";
-import { act, waitFor } from "@testing-library/react";
+import { act, screen, waitFor } from "@testing-library/react";
 import { afterEach, expect, it, vi } from "vitest";
 import type { GameEvent } from "@lootlog/margonem/game-events";
 import { RealtimeClient } from "@lootlog/client/realtime";
@@ -32,7 +32,10 @@ afterEach(() => {
 });
 
 function startClient(
-  installation: "extension" | "userscript" | "slow interface",
+  installation:
+    | "extension"
+    | "userscript"
+    | "extension with delayed interface readiness",
 ) {
   const engine = createNativeRuntime();
   const extension = installation !== "userscript";
@@ -100,14 +103,14 @@ function startClient(
   };
 
   act(() => {
-    if (installation === "slow interface")
+    if (installation === "extension with delayed interface readiness")
       engine.interface.alreadyInitialised = false;
     startEarlyCapture();
     send({ f: { init: "1", w: f?.w } });
 
     if (installation !== "extension") send({ ...drop, f: { endBattle: 1 } });
 
-    if (installation === "slow interface") {
+    if (installation === "extension with delayed interface readiness") {
       engine.map.d = { id: 55, name: "Torneg", visibility: 30 };
       engine.interface.alreadyInitialised = true;
       send({ town: engine.map.d });
@@ -133,7 +136,11 @@ function startClient(
   };
 }
 
-it.each(["extension", "userscript", "slow interface"] as const)(
+it.each([
+  "extension",
+  "userscript",
+  "extension with delayed interface readiness",
+] as const)(
   "captures the first fight on %s before the client bundle starts",
   async (installation) => {
     const {
@@ -184,6 +191,72 @@ it.each(["extension", "userscript", "slow interface"] as const)(
     expect(currentParser()).toBe(original);
   },
 );
+
+it("preserves an addon around the userscript when session resolution remounts the overlay", async () => {
+  const { checking, session, currentParser, original } =
+    startClient("userscript");
+
+  await act(async () => checking.promise);
+  const receiver = currentParser()!;
+  const addon = vi.fn((packet: string) => receiver(packet));
+  vi.stubGlobal("successData", addon);
+  addon("{}");
+  await act(async () => session.resolve(Response.json(null)));
+  await screen.findByRole("region", { name: "Logowanie do Lootloga" });
+  expect(currentParser()).toBe(addon);
+  const before = margonemRuntimeBridge.getHealth().sequence;
+  act(() => addon("{}"));
+  expect(margonemRuntimeBridge.getHealth().sequence).toBe(before + 1);
+  expect(original).toHaveBeenCalledTimes(4);
+});
+
+it("keeps a guarded addon in place across startup, idle time and resume", ({
+  onTestFinished,
+}) => {
+  vi.useFakeTimers();
+  vi.stubGlobal("location", new URL("https://luvia.margonem.pl/"));
+  const engine = createNativeRuntime();
+  const { communication } = engine;
+  const native = communication.parseJSON;
+  vi.stubGlobal("Engine", engine);
+  onTestFinished(() => {
+    stopRuntimeCapture();
+    vi.useRealTimers();
+  });
+  startEarlyCapture();
+  const beforeAddon = communication.parseJSON;
+  const addon = vi.fn<typeof beforeAddon>(beforeAddon);
+  communication.parseJSON = addon;
+  let repairs = 0;
+
+  const guard = setInterval(() => {
+    if (communication.parseJSON === addon) return;
+    repairs++;
+    communication.parseJSON = addon;
+  }, 250);
+
+  vi.advanceTimersByTime(3_000);
+  communication.parseJSON({ f: { init: "1" } });
+  startRuntimeCapture();
+  vi.advanceTimersByTime(60_000);
+  window.dispatchEvent(new Event("focus"));
+  vi.advanceTimersByTime(250);
+  clearInterval(guard);
+  communication.parseJSON({ f: { endBattle: 1 } });
+  expect(repairs).toBe(0);
+  expect(vi.getTimerCount()).toBe(0);
+  expect(margonemRuntimeBridge.getHealth()).toMatchObject({
+    sequence: 2,
+    earlyPackets: 1,
+    reattachments: 0,
+    status: "ready",
+  });
+  stopRuntimeCapture();
+  expect(communication.parseJSON).toBe(addon);
+  communication.parseJSON({ h: {} });
+  expect(native).toHaveBeenCalledTimes(3);
+  expect(addon).toHaveBeenCalledTimes(3);
+});
 
 it("hands buffered packets to the userscript if the extension never starts", ({
   onTestFinished,

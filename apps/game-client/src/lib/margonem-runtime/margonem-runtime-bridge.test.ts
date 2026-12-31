@@ -48,7 +48,7 @@ describe("MargonemRuntimeBridge", () => {
     initial.parseJSON({ h: {} });
 
     testRuntimeWindow.Engine.communication = undefined;
-    vi.advanceTimersByTime(2_000);
+    window.dispatchEvent(new Event("focus"));
     expect(bridge.getHealth().status).toBe("detached");
 
     const current = {
@@ -57,7 +57,8 @@ describe("MargonemRuntimeBridge", () => {
     };
 
     testRuntimeWindow.Engine.communication = current;
-    vi.advanceTimersByTime(2_000);
+    window.dispatchEvent(new Event("pageshow"));
+    expect(vi.getTimerCount()).toBe(0);
     stale({ h: {} });
     current.send("talk&id=501");
     expect(current.parseJSON({ h: {} })).toBe("ok");
@@ -74,6 +75,57 @@ describe("MargonemRuntimeBridge", () => {
     });
   });
 
+  it("recovers before the next request but yields to a guard that keeps replacing the receiver", ({
+    onTestFinished,
+  }) => {
+    const bridge = new MargonemRuntimeBridge({ interface: "ni" });
+    onTestFinished(() => bridge.cleanup());
+    const native = vi.fn<RuntimeFunction>();
+    const communication = { parseJSON: native };
+    const engine = { communication, ev: 0 };
+    testRuntimeWindow.Engine = engine;
+    const send = vi.fn<RuntimeFunction>();
+    testRuntimeWindow._g = send;
+    bridge.install();
+    const applied = vi.fn<RuntimePacketHandler>();
+    bridge.subscribeApplied(applied);
+
+    const replace = () => {
+      const addon = vi.fn<RuntimeFunction>((packet) => {
+        engine.ev++;
+
+        return native(packet);
+      });
+
+      communication.parseJSON = addon;
+
+      return addon;
+    };
+
+    replace();
+    communication.parseJSON({ h: {} });
+    testRuntimeWindow._g("fight&a=attack&id=50");
+    communication.parseJSON({ f: { init: "1" } });
+    expect(applied).toHaveBeenCalledOnce();
+
+    for (let index = 0; index < 10; index++) {
+      const guard = replace();
+      communication.parseJSON({ h: {} });
+      window.dispatchEvent(new Event("focus"));
+      testRuntimeWindow._g("_");
+      expect(communication.parseJSON).toBe(guard);
+    }
+
+    expect(bridge.getHealth()).toMatchObject({
+      status: "detached",
+      reason: "repeated-inbound-replacement",
+      reattachments: 1,
+    });
+    expect(native).toHaveBeenCalledTimes(12);
+    expect(send).toHaveBeenCalledTimes(11);
+    expect(applied).toHaveBeenCalledOnce();
+  });
+
   it("preserves forwarding addon calls and releases its captured hook on teardown", ({
     onTestFinished,
   }) => {
@@ -84,6 +136,11 @@ describe("MargonemRuntimeBridge", () => {
       vi.useRealTimers();
     });
     const original = vi.fn<RuntimeFunction>(() => "native");
+    const game = { ev: 1 };
+    vi.stubGlobal("g", game);
+    onTestFinished(() => {
+      vi.unstubAllGlobals();
+    });
     runtimeWindow.successData = original;
     const applied = vi.fn<RuntimePacketHandler>();
     bridge.subscribeApplied(applied);
@@ -102,6 +159,7 @@ describe("MargonemRuntimeBridge", () => {
     runtimeWindow.successData = replacement;
     saved("{}");
     const observed = applied.mock.calls.length;
+    game.ev++;
     window.dispatchEvent(new Event("focus"));
     expect(runtimeWindow.successData("{}")).toBe("replacement");
     expect(applied).toHaveBeenCalledTimes(observed + 1);

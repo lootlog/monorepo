@@ -9,7 +9,11 @@ type Container = {
   send2?: unknown;
 };
 
-type Page = Window & Container & { Engine?: { communication?: Container } };
+type Page = Window &
+  Container & {
+    Engine?: { communication?: Container; ev?: unknown };
+    g?: { ev?: unknown };
+  };
 
 interface Target {
   container: Container;
@@ -21,14 +25,17 @@ type BeforeCall = (payload: unknown) => RuntimeIntent | void | null;
 
 type AfterCall = (payload: unknown, intent: RuntimeIntent | null) => void;
 
-type Listener = {
+export type RuntimeListener = {
   before?: BeforeCall;
   applied?: AfterCall;
   failed?: () => void;
 };
 
 export interface RuntimeHook {
-  matches: (target: Target | null, sample?: boolean) => boolean;
+  sameSlot: (target: Target | null) => boolean;
+  status: (target: Target | null) => "ready" | "unconfirmed" | "detached";
+  repaired: boolean;
+  listen: (next: RuntimeListener) => void;
   detach: () => void;
 }
 
@@ -76,12 +83,38 @@ export function outgoingTarget(property: "_g" | "send" | "send2") {
   }
 }
 
-export function attachRuntimeHook(
-  { container, property, original }: Target,
-  listener: Listener | null,
+function gameProgress(container: Container) {
+  const page: Page = window;
+
+  try {
+    return (container === window ? page.g?.ev : page.Engine?.ev) ?? null;
+  } catch {
+    return undefined;
+  }
+}
+
+export function syncRuntimeHook(
+  current: RuntimeHook | null | undefined,
+  target: Target | null,
+  nextListener: RuntimeListener,
 ): RuntimeHook | null {
+  const repaired = current?.sameSlot(target) ?? false;
+
+  if (
+    current &&
+    repaired &&
+    (current.repaired || current.status(target) !== "detached")
+  )
+    return current;
+
+  current?.detach();
+
+  if (!target) return null;
+
+  const { container, property, original } = target;
+  let listener: RuntimeListener | null = nextListener;
   let forwardedBy: unknown;
-  let confirmed: RuntimeFunction | null = null;
+  let progress = listener.applied && gameProgress(container);
 
   const wrapper: RuntimeFunction = function (...args) {
     const active = listener;
@@ -92,7 +125,11 @@ export function attachRuntimeHook(
 
     try {
       intent = active.before?.(args[0]) ?? null;
-      forwardedBy ??= container[property];
+
+      if (active.applied) {
+        progress = undefined;
+        forwardedBy = container[property];
+      }
     } catch {}
 
     let result: unknown;
@@ -105,11 +142,13 @@ export function attachRuntimeHook(
       } catch {}
 
       throw error;
+    } finally {
+      if (active.applied) progress = gameProgress(container);
     }
 
-    if (listener === active) {
+    if (listener === active && active.applied) {
       try {
-        active.applied?.(args[0], intent);
+        active.applied(args[0], intent);
       } catch {}
     }
 
@@ -136,22 +175,33 @@ export function attachRuntimeHook(
     return null;
   }
 
-  return {
-    matches: (target, sample) => {
-      if (target?.container !== container || target.property !== property)
-        return false;
+  const sameSlot = (candidate: Target | null) =>
+    candidate?.container === container && candidate.property === property;
 
-      if (sample) {
-        confirmed = target.original === forwardedBy ? target.original : null;
-        forwardedBy = undefined;
+  return {
+    sameSlot,
+    repaired,
+    listen: (next) => {
+      listener = next;
+    },
+    status: (candidate) => {
+      if (!candidate || !sameSlot(candidate)) return "detached";
+
+      if (candidate.original === wrapper) return "ready";
+
+      if (candidate.original === original) return "detached";
+
+      if (progress !== undefined) {
+        const latest = gameProgress(container);
+
+        if (latest && latest !== progress) return "detached";
       }
 
-      return target.original === wrapper || target.original === confirmed;
+      return candidate.original === forwardedBy ? "ready" : "unconfirmed";
     },
     detach: () => {
       listener = null;
       forwardedBy = undefined;
-      confirmed = null;
 
       try {
         const current = Object.getOwnPropertyDescriptor(container, property);

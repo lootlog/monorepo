@@ -1,7 +1,8 @@
 import {
-  attachRuntimeHook,
+  syncRuntimeHook,
   inboundTarget,
   type RuntimeHook,
+  type RuntimeListener,
 } from "./adapters/communication-runtime-adapter";
 import { createRuntimeAdapter, readInitialState } from "./runtime-adapter";
 
@@ -17,6 +18,7 @@ type EarlyPacket = { payload: unknown; observedAt: number };
 
 export type EarlyBatch = {
   attachedAt: number | null;
+  hook?: RuntimeHook;
   packets: EarlyPacket[];
   dropped: number;
   initial?: ReturnType<typeof readInitialState>;
@@ -24,7 +26,7 @@ export type EarlyBatch = {
 
 type Capture = {
   extension: boolean;
-  take: () => EarlyBatch;
+  take: (adoptHook?: boolean) => EarlyBatch;
   fallback?: () => void;
 };
 
@@ -78,79 +80,74 @@ export function startEarlyCapture(
     batch.initial ??= captureInitialState();
   };
 
+  const listener: RuntimeListener = {
+    before: seed,
+    applied: (payload) => {
+      if (batch.packets.length >= MAX_PACKETS) {
+        batch.dropped = batch.packets.length + 1;
+        batch.packets.length = 0;
+        batch.initial = undefined;
+        hook?.detach();
+        hook = null;
+
+        return;
+      }
+
+      batch.packets.push({ payload, observedAt: Date.now() });
+      seed();
+    },
+  };
+
   const listen = () => {
     clearTimeout(retry);
 
     if (batch.dropped) return;
-    const target = inboundTarget();
+    hook = syncRuntimeHook(hook, inboundTarget(), listener);
 
-    if (hook && !hook.matches(target, true)) {
-      hook.detach();
-      hook = null;
-    }
-
-    if (target && !hook) {
-      hook = attachRuntimeHook(target, {
-        before: seed,
-        applied: (payload) => {
-          if (batch.packets.length >= MAX_PACKETS) {
-            batch.dropped = batch.packets.length + 1;
-            batch.packets.length = 0;
-            batch.initial = undefined;
-            hook?.detach();
-            clearTimeout(retry);
-
-            return;
-          }
-
-          batch.packets.push({ payload, observedAt: Date.now() });
-          seed();
-        },
-      });
-
-      if (hook) batch.attachedAt ??= Date.now();
-    }
-
-    retry = setTimeout(listen, hook ? 500 : 50);
+    if (hook) batch.attachedAt ??= Date.now();
+    else retry = setTimeout(listen, 50);
   };
 
-  const take = () => {
+  const take = (adoptHook = false) => {
     clearTimeout(retry);
     clearTimeout(expire);
-    hook?.detach();
+
+    if (hook && adoptHook) batch.hook = hook;
+    else hook?.detach();
     document.removeEventListener(CANCEL, cancel);
     document.removeEventListener("readystatechange", listen);
-    window.removeEventListener("pagehide", take);
+    window.removeEventListener("pagehide", discard);
     delete page[HANDOFF];
 
     return batch;
   };
 
+  const discard = () => take();
   const capture: Capture = { take, extension };
 
   const cancel = () => {
-    if (!capture.extension) take();
+    if (!capture.extension) discard();
   };
 
   const expire = setTimeout(() => {
     try {
       capture.fallback?.();
     } finally {
-      if (page[HANDOFF] === capture) take();
+      if (page[HANDOFF] === capture) discard();
     }
   }, STARTUP_TIMEOUT_MS);
 
   page[HANDOFF] = capture;
   document.addEventListener(CANCEL, cancel);
   document.addEventListener("readystatechange", listen);
-  window.addEventListener("pagehide", take);
+  window.addEventListener("pagehide", discard);
   listen();
 }
 
 export function takeEarlyCapture() {
   const page: Page = window;
 
-  return page[HANDOFF]?.take();
+  return page[HANDOFF]?.take(true);
 }
 
 export function startUserscript(launch: () => void) {
