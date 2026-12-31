@@ -1,3 +1,4 @@
+import { getTimerPathParams } from "@lootlog/client/timers";
 import { useRestoreTimer } from "../hooks/use-restore-timer";
 import { ContextMenuItem } from "@/components/ui/context-menu";
 import {
@@ -35,10 +36,7 @@ export const TimerHistoryPopover: FC<TimerHistoryPopoverProps> = ({
     isFetching,
     refetch,
   } = useGetTimerHistory(
-    {
-      guildId: timer.guildId,
-      timerIdentifier: timer.timerKey,
-    },
+    getTimerPathParams(timer.guildId, timer.timerKey),
     {
       world: timer.world,
       limit: 5,

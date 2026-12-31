@@ -1,7 +1,18 @@
 // @vitest-environment happy-dom
 import { act, cleanup, renderHook, waitFor } from "@testing-library/react";
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { getGetTimersQueryKey, useGetTimers } from "@lootlog/client/main";
+import {
+  QueryClient,
+  QueryClientProvider,
+  QueryObserver,
+  type QueryKey,
+} from "@tanstack/react-query";
+import {
+  getGetHeroTimersQueryKey,
+  getGetRecentTimerHistoryQueryKey,
+  getGetTimerHistoryQueryKey,
+  getGetTimersQueryKey,
+  useGetTimers,
+} from "@lootlog/client/main";
 import type { TimerUpdated } from "@lootlog/protocol/realtime/organization-events";
 import { createAccessPolicySnapshot } from "@lootlog/protocol/realtime/access-policy";
 import { Capability } from "@lootlog/schema/permissions";
@@ -47,6 +58,29 @@ const guilds = [
 
 const key = getGetTimersQueryKey({ guildId: "alias" }, { world: "tempest" });
 
+const recentHistory = (guildId: string, world = timer.world) =>
+  getGetRecentTimerHistoryQueryKey({ guildId, world, limit: 20 });
+
+const timerHistory = (guildId: string, timerIdentifier = timer.timerKey) =>
+  getGetTimerHistoryQueryKey(
+    { guildId, timerIdentifier: encodeURIComponent(timerIdentifier) },
+    { world: timer.world, limit: 20 },
+  );
+
+const beforeDelete = [{ action: "CREATE", canRestore: false }];
+
+const afterDelete = [{ action: "DELETE", canRestore: true }, ...beforeDelete];
+
+const openHistory = (
+  client: QueryClient,
+  queryKey: QueryKey,
+  queryFn: () => Promise<typeof beforeDelete> = async () => afterDelete,
+) => {
+  client.setQueryData(queryKey, beforeDelete);
+  const observer = new QueryObserver(client, { queryKey, queryFn });
+  onTestFinished(observer.subscribe(() => {}));
+};
+
 afterEach(() => {
   cleanup();
   vi.restoreAllMocks();
@@ -82,7 +116,7 @@ const mount = (fetchTimers = vi.fn(async () => Response.json([timer]))) => {
   return { ...hook, gateway, client, fetchTimers };
 };
 
-it("patches matching create, reset and delete without HTTP, ignoring other scopes", async () => {
+it("patches timers without refetching the list and refreshes only matching histories", async () => {
   const { result, gateway, fetchTimers, client } = mount();
   await waitFor(() => expect(result.current.data).toEqual([timer]));
 
@@ -102,6 +136,8 @@ it("patches matching create, reset and delete without HTTP, ignoring other scope
 
   const reset = { ...timer, wasReset: true };
   const added = { ...timer, timerKey: "npc:2", npcId: 2 };
+  const closed = timerHistory("one", added.timerKey);
+  client.setQueryData(closed, []);
   act(() => {
     deliver({ ...timer, world: "other" });
     deliver({ ...timer, guildId: "two" });
@@ -110,6 +146,18 @@ it("patches matching create, reset and delete without HTTP, ignoring other scope
   });
   await waitFor(() => expect(result.current.data).toEqual([reset, added]));
   expect(client.getQueryData(inactive)).toEqual([reset, added]);
+
+  const matching = [recentHistory("alias"), timerHistory("alias")];
+
+  const unrelated = [
+    recentHistory("second"),
+    recentHistory("alias", "other"),
+    timerHistory("alias", added.timerKey),
+  ];
+
+  for (const history of [...matching, ...unrelated])
+    openHistory(client, history);
+
   act(() =>
     gateway.deliver({
       v: 1,
@@ -128,6 +176,13 @@ it("patches matching create, reset and delete without HTTP, ignoring other scope
   );
   await waitFor(() => expect(result.current.data).toEqual([added]));
   expect(client.getQueryData(inactive)).toEqual([added]);
+
+  for (const history of matching)
+    expect(client.getQueryData(history)).toEqual(afterDelete);
+
+  for (const history of unrelated)
+    expect(client.getQueryData(history)).toEqual(beforeDelete);
+  expect(client.getQueryState(closed)?.isInvalidated).toBe(true);
   expect(fetchTimers).toHaveBeenCalledOnce();
 });
 
@@ -177,6 +232,7 @@ it.each([
 
     const { result, gateway, client } = mount(fetchTimers);
     await waitFor(() => expect(result.current.data).toEqual([timer]));
+    openHistory(client, recentHistory("alias"));
     const joined = vi.fn();
     gateway.socket.on("join", joined);
     gateway.socket.connect();
@@ -210,6 +266,9 @@ it.each([
     });
     await waitFor(() => expect(joined).toHaveBeenCalledTimes(joins));
     await waitFor(() => expect(result.current.data).toEqual(data));
+    expect(client.getQueryData(recentHistory("alias"))).toEqual(
+      joins === 1 ? beforeDelete : afterDelete,
+    );
     expect(client.isFetching()).toBe(0);
     expect(fetchTimers).toHaveBeenCalledTimes(requests);
   },
@@ -243,6 +302,16 @@ it("clears restricted cached worlds and aliases and rejects an old in-flight res
 
   client.setQueryData(otherWorld, [timer]);
   client.setQueryData(canonical, [timer]);
+  const history = timerHistory("alias");
+  openHistory(
+    client,
+    history,
+    vi
+      .fn()
+      .mockReturnValueOnce(old.then(() => afterDelete))
+      .mockResolvedValue([]),
+  );
+  void client.invalidateQueries({ queryKey: history });
   void client.invalidateQueries({ queryKey: key });
   await waitFor(() => expect(fetchTimers).toHaveBeenCalledTimes(2));
   act(() =>
@@ -260,6 +329,7 @@ it("clears restricted cached worlds and aliases and rejects an old in-flight res
       },
     }),
   );
+  expect(client.getQueryData(history) ?? []).toEqual([]);
   await waitFor(() => expect(result.current.data).toEqual([]));
   expect(client.getQueryData(otherWorld)).toBeUndefined();
   expect(client.getQueryData(canonical)).toBeUndefined();
@@ -267,6 +337,7 @@ it("clears restricted cached worlds and aliases and rejects an old in-flight res
     resolveOld(Response.json([timer]));
   });
   expect(result.current.data).toEqual([]);
+  expect(client.getQueryData(history)).toEqual([]);
 });
 
 it("refetches malformed view data instead of caching an invalid timestamp", async () => {
@@ -328,6 +399,19 @@ it("clears a restricted inactive organization's alias without disturbing the ope
 
   client.setQueryData(secondKey, [{ ...timer, guildId: "two" }]);
 
+  const heroes = getGetHeroTimersQueryKey(
+    { guildId: "second" },
+    { world: timer.world },
+  );
+
+  client.setQueryData(heroes, [
+    { ...timer, guildId: "two", npc: { ...timer.npc, type: "HERO" } },
+  ]);
+  const restricted = [recentHistory("second"), timerHistory("two")];
+
+  for (const history of restricted) client.setQueryData(history, beforeDelete);
+  openHistory(client, recentHistory("alias"));
+
   act(() =>
     gateway.deliver({
       v: 1,
@@ -341,6 +425,30 @@ it("clears a restricted inactive organization's alias without disturbing the ope
     }),
   );
   expect(client.getQueryData(secondKey)).toBeUndefined();
+  expect(client.getQueryData(heroes)).toBeUndefined();
+
+  for (const history of restricted)
+    expect(client.getQueryData(history)).toBeUndefined();
+  expect(client.getQueryData(recentHistory("alias"))).toEqual(beforeDelete);
   expect(result.current.data).toEqual([timer]);
   expect(fetchTimers).toHaveBeenCalledTimes(2);
+
+  client.setQueryData(secondKey, []);
+  const hidden = { ...timer, guildId: "two" };
+
+  const visible = {
+    ...hidden,
+    timerKey: "npc:2",
+    npc: { ...timer.npc, lvl: 30 },
+  };
+
+  act(() => {
+    for (const payload of [hidden, visible])
+      gateway.deliver({
+        v: 1,
+        type: "timer.created",
+        data: { organizationId: "two", payload },
+      });
+  });
+  expect(client.getQueryData(secondKey)).toEqual([visible]);
 });

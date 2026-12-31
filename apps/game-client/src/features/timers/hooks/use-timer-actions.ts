@@ -3,8 +3,10 @@ import {
   deleteTimer as deleteTimerRequest,
   resetTimer,
 } from "@lootlog/client/main";
+import { getTimerPathParams } from "@lootlog/client/timers";
 import { getApiErrorStringField } from "@lootlog/client/transport";
-import { useMutation, useQueryClient } from "@tanstack/react-query";
+import type { TimerIdentity } from "@lootlog/domain/timers";
+import { useMutation } from "@tanstack/react-query";
 import { useRef } from "react";
 import { buildCurrentTimerActorCharacterPayload } from "@/lib/api/generated-helpers";
 import type { TimerWithTimeLeft } from "../utils/timers-utils";
@@ -12,7 +14,8 @@ import { useTimersStore } from "@/store/timers.store";
 import { getFixedT } from "@/i18n/translation";
 import { useShallow } from "zustand/react/shallow";
 import { getTimerResetScopes } from "../utils/get-timer-reset-scopes";
-import { invalidateTimerHistory } from "@lootlog/client/timer-history";
+import { normalizeTimerResponse } from "@/api/timers.api";
+import { useTimersCache } from "./use-timers-cache";
 
 export const useTimerActions = (
   timer: TimerWithTimeLeft,
@@ -22,7 +25,7 @@ export const useTimerActions = (
 ) => {
   const world = timer.world;
   const t = getFixedT("timers");
-  const queryClient = useQueryClient();
+  const { captureRevision, upsertTimer, removeTimer } = useTimersCache();
   const actionInFlight = useRef(false);
 
   const failedResetScopes = useRef<{
@@ -151,20 +154,19 @@ export const useTimerActions = (
             ? failedResetScopes.current.scopes
             : originalScopes;
 
+        const before = captureRevision(resetWorld);
+
         const results = await Promise.allSettled(
           scopes.map(async (scope) => {
-            const result = await resetTimer(scope, {
-              world: resetWorld,
-              actorCharacter,
-            });
+            const result = await resetTimer(
+              getTimerPathParams(scope.guildId, scope.timerIdentifier),
+              {
+                world: resetWorld,
+                actorCharacter,
+              },
+            );
 
-            void invalidateTimerHistory(queryClient, {
-              guildId: scope.guildId,
-              world: resetWorld,
-              timerKey: scope.timerIdentifier,
-            });
-
-            return result;
+            upsertTimer(normalizeTimerResponse(result), before);
           }),
         );
 
@@ -204,25 +206,16 @@ export const useTimerActions = (
     });
 
   const { mutateAsync: deleteTimer, isPending: isDeletingTimer } = useMutation({
-    mutationFn: ({
-      guildId,
-      timerKey,
-      deleteWorld,
-    }: {
-      guildId: string;
-      timerKey: string;
-      deleteWorld: string;
-    }) =>
-      deleteTimerRequest(
-        { guildId, timerIdentifier: timerKey },
-        { world: deleteWorld },
-      ),
-    onSuccess: (_result, { guildId, timerKey, deleteWorld }) => {
-      void invalidateTimerHistory(queryClient, {
-        guildId,
-        timerKey,
-        world: deleteWorld,
-      });
+    mutationFn: async (target: TimerIdentity) => {
+      const before = captureRevision(target.world);
+      await deleteTimerRequest(
+        getTimerPathParams(target.guildId, target.timerKey),
+        { world: target.world },
+      );
+
+      removeTimer(target, before);
+    },
+    onSuccess: () => {
       showRuntimeMessage(t("messages.deleteSuccess", { name: timer.npc.name }));
     },
     onError: (error) => {
@@ -250,7 +243,7 @@ export const useTimerActions = (
     if (!world || actionInFlight.current) return Promise.resolve(false);
     actionInFlight.current = true;
 
-    return deleteTimer({ guildId, timerKey, deleteWorld: world })
+    return deleteTimer({ guildId, timerKey, world })
       .then(() => true)
       .catch(() => false)
       .finally(() => {

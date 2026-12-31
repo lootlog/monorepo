@@ -3,46 +3,35 @@ import {
   getGetTimersQueryKey,
   type TimerResponseDto,
 } from "@lootlog/client/main";
-import { invalidateTimerHistory } from "@lootlog/client/timer-history";
 import {
-  removeTimerFromCollection,
-  upsertTimerInCollection,
-  type TimerIdentity,
-} from "@lootlog/domain/timers";
+  captureTimerRevision,
+  patchTimerList,
+  invalidateTimerHistory,
+  type TimerChange,
+  type TimerRevision,
+} from "@lootlog/client/timers";
 
-const updateTimers = (
+export const captureTimerList = (
   queryClient: QueryClient,
   guildId: string,
-  timer: TimerIdentity,
-  update: (
-    timers: TimerResponseDto[] | undefined,
-  ) => TimerResponseDto[] | undefined,
+  world: string,
+) =>
+  captureTimerRevision(
+    queryClient,
+    getGetTimersQueryKey({ guildId }, { world }),
+  );
+
+export const applyTimerMutation = (
+  queryClient: QueryClient,
+  guildId: string,
+  change: TimerChange<TimerResponseDto>,
+  before: TimerRevision | undefined,
 ) => {
-  queryClient.setQueryData<TimerResponseDto[]>(
-    getGetTimersQueryKey({ guildId }, { world: timer.world }),
-    update,
+  patchTimerList(
+    queryClient,
+    getGetTimersQueryKey({ guildId }, { world: change.timer.world }),
+    change,
+    before,
   );
-  void invalidateTimerHistory(queryClient, {
-    guildId,
-    world: timer.world,
-    timerKey: timer.timerKey,
-  });
+  void invalidateTimerHistory(queryClient, { ...change.timer, guildId });
 };
-
-export const writeTimerToCache = (
-  queryClient: QueryClient,
-  guildId: string,
-  timer: TimerResponseDto,
-) =>
-  updateTimers(queryClient, guildId, timer, (timers) =>
-    upsertTimerInCollection(timers, timer),
-  );
-
-export const removeTimerFromCache = (
-  queryClient: QueryClient,
-  guildId: string,
-  timer: TimerIdentity,
-) =>
-  updateTimers(queryClient, guildId, timer, (timers) =>
-    removeTimerFromCollection(timers, timer),
-  );

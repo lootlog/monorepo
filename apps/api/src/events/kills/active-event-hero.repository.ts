@@ -1,5 +1,5 @@
-import { activeEventCondition } from "#src/events/event-scope-query";
-import { and, eq, isNull } from "drizzle-orm";
+import { activeEventHeroCondition } from "#src/events/event-scope-query";
+import { eq } from "drizzle-orm";
 import type { ApiDatabaseValue } from "#src/database/drizzle/database";
 import {
   eventHeroNpcTable,
@@ -12,14 +12,7 @@ export const makeActiveEventHeroStore = (database: ApiDatabaseValue) => ({
       .select({ eventHero: eventHeroNpcTable, event: eventTable })
       .from(eventHeroNpcTable)
       .innerJoin(eventTable, eq(eventTable.id, eventHeroNpcTable.eventId))
-      .where(
-        and(
-          eq(eventTable.guildId, guildId),
-          eq(eventTable.world, world),
-          isNull(eventHeroNpcTable.retiredAt),
-          activeEventCondition(referenceTime),
-        ),
-      );
+      .where(activeEventHeroCondition(guildId, world, referenceTime));
   },
 });
 
