@@ -169,11 +169,8 @@ function TooltipTrigger<Payload = undefined>({
   const triggerProps = {
     "data-slot": "tooltip-trigger",
     ...props,
-    ref: (element: HTMLElement | null) => {
-      if (element) activeHandle?.anchorTo(element);
-
-      return applyRefs<HTMLElement>(element, ref, elementRef);
-    },
+    ref: (element: HTMLElement | null) =>
+      applyRefs<HTMLElement>(element, activeHandle?.anchorTo, ref, elementRef),
     onMouseEnter: (event: React.MouseEvent<HTMLElement>) => {
       const trigger = event.currentTarget;
       const nativeEvent = event.nativeEvent;

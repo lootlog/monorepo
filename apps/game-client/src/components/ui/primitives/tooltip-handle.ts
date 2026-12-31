@@ -48,10 +48,27 @@ export const createTooltipHandle = <Payload = undefined>() => {
     control: (next: TooltipController) => {
       controller = next;
     },
-    anchorTo: (trigger: HTMLElement) => {
+    anchorTo: (trigger: HTMLElement | null) => {
+      if (!trigger) return undefined;
+
       if (!state.open && state.trigger !== trigger) {
         state = { ...state, trigger };
       }
+
+      return () => {
+        if (!state.open || state.trigger !== trigger) return;
+
+        queueMicrotask(() => {
+          if (state.trigger !== trigger || trigger.isConnected) return;
+
+          setState({
+            ...state,
+            open: false,
+            trigger: null,
+            payload: undefined,
+          });
+        });
+      };
     },
     show: (
       trigger: HTMLElement,
@@ -59,7 +76,7 @@ export const createTooltipHandle = <Payload = undefined>() => {
       reason: OpenChangeReason,
       event: Event,
     ) => {
-      if (!controller || controller.disabled) return;
+      if (!controller || controller.disabled || !trigger.isConnected) return;
 
       if (state.open && state.trigger === trigger) return;
 
