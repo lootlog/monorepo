@@ -1,5 +1,4 @@
-import { clamp } from "es-toolkit";
-import { hslToRgb, noise1, ramp, TAU, type Rgb } from "./math";
+import { hslToRgb, TAU, type Rgb } from "./math";
 import {
   DIAG,
   ORTHO,
@@ -13,14 +12,11 @@ import {
 import { drawTipKyubi } from "./kits/kyubi";
 import { drawTipBlades } from "./kits/bladecourt";
 import { drawTipLeviathan } from "./kits/leviathan";
-import { drawTipClock, drawTipGear } from "./chrono";
 import { drawTipPlanet, drawTipStars } from "./cosmos";
 import { drawTipKoi, drawWaves } from "./koi";
 import { drawTipNightbloom } from "./nightbloom";
 import { drawTipCat } from "./shadowcat";
 import { drawTipClouds } from "./dragon";
-import { drawTipBrackets, drawTipRain } from "./glitch";
-import { drawTipSnow } from "./winter";
 import type { TipDeco } from "./presets/preset";
 
 export interface Brush {
@@ -80,44 +76,6 @@ export function drawCloud(
     { "#": lit ? [255, 255, 255] : [120, 130, 160] },
     0.95 * b.intensity,
   );
-}
-
-export function drawCurtain(
-  b: Brush,
-  cx: number,
-  top: number,
-  half: number,
-  height: number,
-  boost: number,
-): void {
-  const colors = b.palette.slice(1, 4);
-
-  for (let x = Math.round(cx - half); x <= cx + half; x++) {
-    const u = (x - (cx - half)) / (half * 2);
-    const edge = 1 - Math.abs(u * 2 - 1);
-
-    const wave =
-      Math.sin(x * 0.16 + b.time * 1.6) * 4 +
-      noise1(x * 0.05 + b.time * 0.4, 31) * 3;
-
-    const length =
-      height * (0.7 + 0.3 * Math.sin(x * 0.09 - b.time)) * (1 + boost * 0.5);
-
-    const color = ramp(colors, clamp(u + Math.sin(b.time * 0.3) * 0.2, 0, 1));
-    const start = Math.round(top + wave - boost * 6);
-
-    for (let j = 0; j < length; j += 2) {
-      const fall = 1 - j / length;
-      const sway = b.lag.x * 1.2 * (j / length);
-      plot(
-        b.lit(),
-        x + sway,
-        start + j,
-        color,
-        fall * fall * edge * 0.75 * b.intensity * (1 + boost),
-      );
-    }
-  }
 }
 
 export function drawSkulls(b: Brush, box: Box, front: boolean): void {
@@ -244,7 +202,6 @@ export interface TipFrame {
   mid: Rgb;
   dark: Rgb;
   a: number;
-  boost: number;
 }
 
 function drawGemCorners({ b, corners, light, mid, a }: TipFrame): void {
@@ -570,22 +527,6 @@ function drawTipCrown({ b, L, T, W, light, mid, dark, a }: TipFrame): void {
     pixelGlint(b.lit(), x + glint * 4, y, 1, [255, 255, 255], light, a);
 }
 
-function drawTipWings({ b, L, T, R, light, mid, a }: TipFrame): void {
-  const lift = b.tick % 12 < 6 ? 0 : 2;
-
-  for (const [x, side] of [
-    [L - 1, -1],
-    [R + 1, 1],
-  ] as const) {
-    for (let f = 0; f < 3; f++) {
-      const tipX = x + side * (9 - f * 2);
-      const tipY = T + 2 - lift + f * 3;
-      pixelLine(b.dim(), x, T + 6, tipX, tipY, [16, 22, 26], a, a * 0.8);
-      plot(b.lit(), tipX, tipY, f === 0 ? light : mid, a);
-    }
-  }
-}
-
 function drawTipHearts({ b, corners, light, mid, a }: TipFrame): void {
   for (const [i, [x, y, sx, sy]] of corners.entries()) {
     const big = (b.tick + i * 3) % 12 < 2;
@@ -608,10 +549,6 @@ function drawTipHearts({ b, corners, light, mid, a }: TipFrame): void {
       plot(b.lit(), cx + 2, cy + 1, mid, a * 0.6);
     }
   }
-}
-
-function drawTipCurtain({ b, L, T, W, boost }: TipFrame): void {
-  drawCurtain(b, L + W / 2, T - 24, W / 2 + 6, 26, boost);
 }
 
 type TipPainter = (frame: TipFrame) => void;
@@ -641,25 +578,12 @@ const TIP_DECO_PAINTERS: Record<
   shadowcat: { front: [drawTipCat] },
   waves: { front: [drawWaves] },
   sigils: { front: [drawSigils] },
-  curtain: { back: [drawTipCurtain] },
   cracks: { front: [drawCracks] },
   clouds: { front: [drawTipClouds] },
   halo: { front: [drawTipHalo] },
   crown: { front: [drawTipCrown] },
-  wings: { front: [drawTipWings] },
   hearts: { front: [drawTipHearts] },
-  regal: { front: [drawTipCrown, drawGemCorners] },
-  seraph: { front: [drawTipHalo, drawGemCorners] },
-  eclipse: { back: [drawTendrils], front: [drawCracks] },
-  "thunder-crown": { front: [drawTipCrown, drawBoltCorners] },
-  phoenix: { front: [drawGemCorners] },
-  emperor: { back: [drawTendrils], front: [drawTipCrown, drawCracks] },
-  quake: { front: [drawCracks, drawGemCorners] },
   cosmos: { back: [drawTipStars], front: [drawTipPlanet] },
-  chrono: { back: [drawTipGear], front: [drawTipClock, drawGemCorners] },
-  winter: { front: [drawIcicles, drawTipSnow] },
-  power: { front: [drawBoltCorners, drawGemCorners] },
-  terminal: { back: [drawTipRain], front: [drawTipBrackets] },
 };
 
 export function drawTipDeco(
@@ -667,7 +591,6 @@ export function drawTipDeco(
   deco: TipDeco,
   box: Box,
   front: boolean,
-  boost: number,
 ): void {
   const painters = TIP_DECO_PAINTERS[deco][front ? "front" : "back"];
 
@@ -696,7 +619,6 @@ export function drawTipDeco(
     mid,
     dark,
     a: b.intensity,
-    boost,
   };
 
   for (const paint of painters) paint(frame);

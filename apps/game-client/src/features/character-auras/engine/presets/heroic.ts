@@ -5,7 +5,6 @@ import { breathe, type AuraPreset } from "./preset";
 export const HEROIC_AURAS = {
   frost: {
     id: "frost",
-    tier: "heroic",
     particles: ["#ffffff", "#c9f2ff", "#7fd8ff", "#3aa6ff"],
     rim: "#bdf0ff",
     haze: "#3ab0ff",
@@ -63,7 +62,6 @@ export const HEROIC_AURAS = {
   },
   venom: {
     id: "venom",
-    tier: "heroic",
     particles: ["#e8ff7a", "#9dff3a", "#3ddc5a", "#1f8f4a", "#4dff9a"],
     rim: "#a8ff4a",
     haze: "#2fcf4a",
@@ -151,7 +149,6 @@ export const HEROIC_AURAS = {
   },
   spirit: {
     id: "spirit",
-    tier: "heroic",
     particles: [
       "#f4ff9a",
       "#b8ff5a",
@@ -215,7 +212,6 @@ export const HEROIC_AURAS = {
   },
   sakura: {
     id: "sakura",
-    tier: "heroic",
     particles: ["#ffd6e8", "#ff9cc6", "#ff6fa8", "#ffffff", "#c2477a"],
     rim: "#ffc4dd",
     haze: "#ff6fa8",
@@ -269,7 +265,6 @@ export const HEROIC_AURAS = {
   },
   sandstorm: {
     id: "sandstorm",
-    tier: "heroic",
     particles: ["#ffe2a0", "#e8b860", "#c48a3a", "#8a5a28", "#fff2cc"],
     rim: "#ffd88a",
     haze: "#c48a3a",
@@ -357,7 +352,6 @@ export const HEROIC_AURAS = {
   },
   tide: {
     id: "tide",
-    tier: "heroic",
     particles: ["#e8fbff", "#8fe6ff", "#3ab4ff", "#1a5fd0", "#ffffff"],
     rim: "#a8eeff",
     haze: "#1a7fe0",
@@ -424,7 +418,6 @@ export const HEROIC_AURAS = {
   },
   dragon: {
     id: "dragon",
-    tier: "heroic",
     particles: ["#fff3b0", "#ffb22e", "#ff5a14", "#c4160e"],
     rim: "#ff8a3a",
     haze: "#c4160e",
@@ -482,7 +475,6 @@ export const HEROIC_AURAS = {
   },
   crown: {
     id: "crown",
-    tier: "heroic",
     particles: ["#fff6c8", "#ffd34a", "#c8a0ff", "#8a4aff"],
     rim: "#e8c86a",
     haze: "#8a4aff",
@@ -522,56 +514,8 @@ export const HEROIC_AURAS = {
     tones: ["#fff2b0", "#e8b830", "#6a3aa8"],
     lite: true,
   },
-  wings: {
-    id: "wings",
-    tier: "heroic",
-    particles: ["#e0fff8", "#5affd8", "#2a8a7a", "#1a2226"],
-    rim: "#5affd8",
-    haze: "#0e3a34",
-    near: 0.75,
-    far: 0.5,
-    inner: 0,
-    pulse: breathe(3, 0.08),
-    ground: { style: "halo", color: "#3ad8b8", alpha: 0.45 },
-    emitters: [
-      {
-        kind: "feather",
-        rate: 0.5,
-        from: "edge-high",
-        life: [3, 4.5],
-        speed: [2, 6],
-        dir: Math.PI / 2,
-        spread: 0.8,
-        size: [1, 1],
-        colors: 1,
-        colorFrom: 3,
-        front: 0.4,
-        land: "settle",
-        wind: 0.5,
-      },
-      {
-        kind: "mote",
-        rate: 2.5,
-        from: "edge",
-        life: [1, 1.6],
-        speed: [4, 10],
-        spread: 0.6,
-        size: [0.7, 1.2],
-        colors: 2,
-        colorFrom: 1,
-        front: 0.5,
-      },
-    ],
-    fx: ["wings"],
-    burst: "whirl",
-    tip: "wings",
-    nick: ["#c8fff0", "#3ad8b8", "#0e3a34"],
-    tones: ["#c8fff0", "#3ad8b8", "#0e3a34"],
-    lite: true,
-  },
   nightbloom: {
     id: "nightbloom",
-    tier: "heroic",
     particles: ["#fffacb", "#ffc045", "#66ebd0"],
     rim: "#ffab9d",
     haze: "#bc527f",
@@ -589,7 +533,6 @@ export const HEROIC_AURAS = {
   },
   koi: {
     id: "koi",
-    tier: "heroic",
     particles: ["#fff9da", "#33f6ca", "#ff5520"],
     rim: "#95ffeb",
     haze: "#147e91",
@@ -607,7 +550,6 @@ export const HEROIC_AURAS = {
   },
   hearts: {
     id: "hearts",
-    tier: "heroic",
     particles: ["#ff7aa8", "#ff3a6a", "#ffc0d8", "#ffffff"],
     rim: "#ff9cc0",
     haze: "#ff3a6a",

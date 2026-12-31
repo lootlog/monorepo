@@ -17,7 +17,6 @@ import {
   CharacterAuraIdSchema,
   isAdminCharacterAuraId,
   isPersonalCharacterAuraId,
-  PERSONAL_AURA_CATALOG_V2,
   PERSONAL_CHARACTER_AURA_IDS,
   type CharacterAurasChanged,
 } from "@lootlog/schema/character-aura";
@@ -44,10 +43,6 @@ import {
 
 const isCharacterAuraId = Schema.is(CharacterAuraIdSchema);
 
-const sharedAuras: ReadonlySet<PersonalCharacterAuraId> = new Set(
-  PERSONAL_AURA_CATALOG_V2,
-);
-
 const canWear = (
   auraId: CharacterAuraId,
   { admin, granted, personalAuraIds }: CharacterAuraGrants,
@@ -56,11 +51,9 @@ const canWear = (
 
   if (isAdminCharacterAuraId(auraId)) return false;
 
-  if (!isPersonalCharacterAuraId(auraId)) return granted;
-
-  if (sharedAuras.has(auraId)) return granted || personalAuraIds.length > 0;
-
-  return personalAuraIds.includes(auraId);
+  return (
+    granted || (isPersonalCharacterAuraId(auraId) && personalAuraIds.length > 0)
+  );
 };
 
 const directAuras = (grants: readonly { auraId: string }[]) => {
@@ -136,6 +129,11 @@ export const makeCharacterAurasData = (
       (millis) => new Date(millis),
     );
 
+    const isOfferedPersonalAura = inArray(
+      userPersonalCharacterAuraGrantTable.auraId,
+      PERSONAL_CHARACTER_AURA_IDS,
+    );
+
     const personalByUser = database
       .select({
         userId: userPersonalCharacterAuraGrantTable.userId,
@@ -144,12 +142,7 @@ export const makeCharacterAurasData = (
         >`array_agg(${userPersonalCharacterAuraGrantTable.auraId})`.as("ids"),
       })
       .from(userPersonalCharacterAuraGrantTable)
-      .where(
-        inArray(
-          userPersonalCharacterAuraGrantTable.auraId,
-          PERSONAL_CHARACTER_AURA_IDS,
-        ),
-      )
+      .where(isOfferedPersonalAura)
       .groupBy(userPersonalCharacterAuraGrantTable.userId)
       .as("personalByUser");
 
@@ -272,7 +265,8 @@ export const makeCharacterAurasData = (
           userId: userPersonalCharacterAuraGrantTable.userId,
           auraId: userPersonalCharacterAuraGrantTable.auraId,
         })
-        .from(userPersonalCharacterAuraGrantTable),
+        .from(userPersonalCharacterAuraGrantTable)
+        .where(isOfferedPersonalAura),
     };
 
     const holders = cache.holders(

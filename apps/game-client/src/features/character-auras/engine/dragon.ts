@@ -103,23 +103,14 @@ export class Dragon {
   }
 }
 
-export interface DragonScales {
-  hide: Rgb;
-  hideDark: Rgb;
-  scale: Rgb;
-  scaleDark: Rgb;
-  belly: Rgb;
-  eye: Rgb;
-}
-
-const JADE_DRAGON: DragonScales = {
+const JADE_DRAGON = {
   hide: [44, 176, 116],
   hideDark: [16, 86, 58],
   scale: [255, 206, 84],
   scaleDark: [176, 110, 30],
   belly: [240, 226, 160],
   eye: [255, 60, 40],
-};
+} satisfies Record<string, Rgb>;
 
 const GOLD = JADE_DRAGON.scale;
 
@@ -141,7 +132,6 @@ export function drawDragon(
   front: boolean,
   all = false,
   roaring = false,
-  scales: DragonScales = JADE_DRAGON,
 ): void {
   const segments = dragon.segments;
   const n = segments.length;
@@ -152,14 +142,14 @@ export function drawDragon(
 
     if (seg && (all || seg.z > 0 === front)) {
       const [x, y] = project(seg, viewX, viewY);
-      drawSegment(b, Math.round(x), Math.round(y), i, n, shimmer, scales);
+      drawSegment(b, Math.round(x), Math.round(y), i, n, shimmer);
     }
   }
 
   const head = dragon.head;
 
   if (all || head.z > 0 === front)
-    drawHead(b, dragon, segments[5] ?? head, viewX, viewY, scales);
+    drawHead(b, dragon, segments[5] ?? head, viewX, viewY);
 }
 
 function drawSegment(
@@ -169,25 +159,24 @@ function drawSegment(
   i: number,
   n: number,
   shimmer: number,
-  scales: DragonScales,
 ): void {
   const a = b.intensity;
   const dim = b.dim();
   const r = Math.max(0, Math.round(3.2 * (1 - (i / n) * 0.85)));
   const scale = i % 3 === 0;
-  dim.fillStyle = rgba(scale ? scales.scaleDark : scales.hideDark, a);
+  dim.fillStyle = rgba(scale ? JADE_DRAGON.scaleDark : JADE_DRAGON.hideDark, a);
   pixelDisc(dim, x, y, r);
-  dim.fillStyle = rgba(scale ? scales.scale : scales.hide, a);
+  dim.fillStyle = rgba(scale ? JADE_DRAGON.scale : JADE_DRAGON.hide, a);
 
   if (r > 0) pixelDisc(dim, x, y - 1, r - 1);
 
-  if (i % 2 === 0 && r > 1) plot(dim, x, y + r - 1, scales.belly, a);
+  if (i % 2 === 0 && r > 1) plot(dim, x, y + r - 1, JADE_DRAGON.belly, a);
 
-  if (i % 4 === 1 && i < n - 3) plot(dim, x, y - r - 1, scales.scale, a);
+  if (i % 4 === 1 && i < n - 3) plot(dim, x, y - r - 1, JADE_DRAGON.scale, a);
 
-  if (i === n - 1) plot(b.lit(), x, y, scales.scale, a);
+  if (i === n - 1) plot(b.lit(), x, y, JADE_DRAGON.scale, a);
 
-  if (shimmer < 0) plot(b.lit(), x, y - r, scales.scale, 0.8 * a);
+  if (shimmer < 0) plot(b.lit(), x, y - r, JADE_DRAGON.scale, 0.8 * a);
   else if (Math.abs(shimmer - i) < 2) plot(b.lit(), x, y - 1, WHITE, 0.9 * a);
 }
 
@@ -197,7 +186,6 @@ function drawHead(
   back: Point3,
   viewX: number,
   viewY: number,
-  scales: DragonScales,
 ): void {
   const a = b.intensity;
   const dim = b.dim();
@@ -206,19 +194,19 @@ function drawHead(
   const x = Math.round(hx);
   const y = Math.round(hy);
   const left = facing > 0 ? x - 2 : x - 3;
-  dim.fillStyle = rgba(scales.hideDark, a);
+  dim.fillStyle = rgba(JADE_DRAGON.hideDark, a);
   pixelRect(dim, left, y - 2, 6, 4);
-  dim.fillStyle = rgba(scales.hide, a);
+  dim.fillStyle = rgba(JADE_DRAGON.hide, a);
   pixelRect(dim, left, y - 2, 6, 2);
-  plot(dim, x + facing * 3, y, scales.belly, a);
-  plot(dim, x + facing * 3, y + 1, scales.belly, a);
+  plot(dim, x + facing * 3, y, JADE_DRAGON.belly, a);
+  plot(dim, x + facing * 3, y + 1, JADE_DRAGON.belly, a);
   pixelLine(
     dim,
     x - facing * 2,
     y - 2,
     x - facing * 5,
     y - 5,
-    scales.scale,
+    JADE_DRAGON.scale,
     a,
     a,
   );
@@ -228,12 +216,12 @@ function drawHead(
     y - 2,
     x - facing * 3,
     y - 5,
-    scales.scaleDark,
+    JADE_DRAGON.scaleDark,
     a,
     a,
   );
   const lit = b.lit();
-  plot(lit, x + facing, y - 1, scales.eye, a);
+  plot(lit, x + facing, y - 1, JADE_DRAGON.eye, a);
   const [bx, by] = project(back, viewX, viewY);
   pixelLine(
     lit,
@@ -241,11 +229,20 @@ function drawHead(
     y + 1,
     bx,
     by + 3,
-    scales.scale,
+    JADE_DRAGON.scale,
     0.8 * a,
     0.1 * a,
   );
-  pixelLine(lit, x + facing * 3, y, bx, by - 3, scales.scale, 0.6 * a, 0.1 * a);
+  pixelLine(
+    lit,
+    x + facing * 3,
+    y,
+    bx,
+    by - 3,
+    JADE_DRAGON.scale,
+    0.6 * a,
+    0.1 * a,
+  );
 }
 
 export function drawPearl(b: Brush, x: number, y: number): void {

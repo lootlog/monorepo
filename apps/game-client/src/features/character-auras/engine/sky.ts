@@ -5,18 +5,19 @@ export interface MapScene {
   ctx: CanvasRenderingContext2D;
   width: number;
   height: number;
-  time: number;
   now: number;
   view: readonly [number, number];
   x: number;
   y: number;
-  feetY: number;
-  top: number;
-  half: number;
   burst: number;
   light: Rgb;
   mid: Rgb;
-  dark: Rgb;
+}
+
+export interface MapEffect {
+  gloom: number;
+  veil: Rgb;
+  draw: (scene: MapScene) => void;
 }
 
 export function wrap(value: number, size: number): number {
@@ -107,13 +108,12 @@ export function washAround(
   alpha: number,
   inner: number,
   outer: number,
-  mode: GlobalCompositeOperation = "source-over",
 ): void {
   if (alpha <= 0.01) return;
   const left = Math.round(x) - outer;
   const top = Math.round(y) - outer;
   const size = outer * 2;
-  ctx.globalCompositeOperation = mode;
+  ctx.globalCompositeOperation = "source-over";
   ctx.globalAlpha = Math.min(1, alpha);
   ctx.fillStyle = rgba(color, 1);
   ctx.fillRect(0, 0, width, top);

@@ -76,16 +76,6 @@ export const planExtensionText: Record<PlanPeriod, string> = {
 };
 
 export const personalAuraText: Record<PersonalCharacterAuraId, string> = {
-  skyborne: "Podniebie",
-  joker: "Joker",
-  nightowl: "Nocna sowa",
-  sunder: "Rozdzielenie",
-  fortyfour: "Czterdzieści i cztery",
-  thirteenth: "Trzynasta godzina",
-  ninepins: "Dziewięć szpilek",
-  threefaces: "Trzy twarze",
-  twineyes: "Dwoje oczu",
-  tulipwind: "Tulipanowy wiatr",
   kyubi: "Kyubi",
   bladecourt: "Sąd ostrzy",
   leviathan: "Lewiatan",

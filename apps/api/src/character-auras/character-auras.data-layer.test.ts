@@ -158,14 +158,14 @@ describe("character auras", () => {
       Effect.flatMap(makeCharacterAurasData(holders, events), (data) =>
         Effect.gen(function* () {
           admins[0] = "admin";
-          yield* data.updateOwnAura("admin", character("101"), "sovereign");
+          yield* data.updateOwnAura("admin", character("101"), "cosmos");
 
           return yield* data.getAuras;
         }),
       ),
     );
 
-    expect(listed).toEqual({ auras: [shown("101", "sovereign")] });
+    expect(listed).toEqual({ auras: [shown("101", "cosmos")] });
   });
 
   it("shows an aura only on the character it was chosen for, and only while its User has access", async () => {
@@ -209,17 +209,17 @@ describe("character auras", () => {
     );
 
     const refused = await admin.run((data) =>
-      Effect.flip(data.updateOwnAura("player", character("101"), "sovereign")),
+      Effect.flip(data.updateOwnAura("player", character("101"), "cosmos")),
     );
 
     expect(refused._tag).toBe("CharacterAuraAccessDenied");
 
     await admin.run((data) =>
-      data.updateOwnAura("admin", character("202"), "sovereign"),
+      data.updateOwnAura("admin", character("202"), "cosmos"),
     );
 
     expect(await admin.run((data) => data.getAuras)).toEqual({
-      auras: [shown("202", "sovereign")],
+      auras: [shown("202", "cosmos")],
     });
 
     const dropped = await admin.boundary.run(
@@ -305,18 +305,18 @@ describe("character auras", () => {
     await run((data) =>
       Effect.all([
         data.grantAuras("admin", "player"),
-        data.grantPersonalAura("admin", "player", "joker"),
+        data.grantPersonalAura("admin", "player", "kyubi"),
       ]),
     );
 
     expect(await playerGrants()).toEqual({
       admin: false,
       granted: true,
-      personalAuraIds: ["joker"],
+      personalAuraIds: ["kyubi"],
     });
     expect(await run((data) => data.listGrantHolders)).toEqual({
       holders: [
-        { userId: "player", granted: true, personalAuraIds: ["joker"] },
+        { userId: "player", granted: true, personalAuraIds: ["kyubi"] },
       ],
     });
     await run((data) =>
@@ -378,62 +378,28 @@ describe("character auras", () => {
     );
   });
 
-  it("unlocks the shared trio alongside a direct grant without unlocking other choices", async () => {
+  it("unlocks only the shared trio with a direct grant and shows the choice again on regranting", async () => {
     const { announced, run } = await setup(["admin"]);
 
-    await run((data) =>
-      Effect.all([
-        data.grantAuras("admin", "granted"),
-        data.grantPersonalAura("admin", "holder", "skyborne"),
-      ]),
-    );
+    await run((data) => data.grantPersonalAura("admin", "holder", "kyubi"));
 
     const refused = await run((data) =>
-      Effect.all([
-        Effect.flip(
-          data.updateOwnAura("granted", character("101"), "skyborne"),
-        ),
-        Effect.flip(data.updateOwnAura("holder", character("202"), "joker")),
-        Effect.flip(data.updateOwnAura("holder", character("202"), "frost")),
-      ]),
+      Effect.flip(data.updateOwnAura("holder", character("202"), "frost")),
     );
 
-    expect(refused.map((error) => error._tag)).toEqual([
-      "CharacterAuraAccessDenied",
-      "CharacterAuraAccessDenied",
-      "CharacterAuraAccessDenied",
-    ]);
-
-    const chosen = await run((data) =>
-      data.updateOwnAura("holder", character("202"), "skyborne"),
-    );
-
-    expect(chosen).toEqual({
-      auras: [shown("202", "skyborne")],
-      canChange: false,
-      personalAuraIds: ["skyborne", ...SHARED_AURAS],
-      canGrant: false,
-    });
-    expect(await run((data) => data.getAuras)).toEqual({
-      auras: [shown("202", "skyborne")],
-    });
+    expect(refused._tag).toBe("CharacterAuraAccessDenied");
 
     await run((data) =>
-      data.updateOwnAura("holder", character("202", 2), "bladecourt"),
+      data.updateOwnAura("holder", character("202"), "bladecourt"),
     );
     await run((data) => data.revokeAuras("holder"));
 
     expect(await run((data) => data.getAuras)).toEqual({ auras: [] });
-    expect(
-      (await run((data) => data.getOwnAura("holder"))).personalAuraIds,
-    ).toEqual([]);
 
     announced.length = 0;
-    await run((data) => data.grantPersonalAura("admin", "holder", "skyborne"));
+    await run((data) => data.grantPersonalAura("admin", "holder", "kyubi"));
 
-    expect(announced).toEqual([
-      { auras: [shown("202", "skyborne"), shown("202", "bladecourt", 2)] },
-    ]);
+    expect(announced).toEqual([{ auras: [shown("202", "bladecourt")] }]);
   });
 
   it("shares the trio once while keeping the operator's grants explicit", async () => {
@@ -503,6 +469,7 @@ describe("character auras", () => {
     expect(own.personalAuraIds).toEqual([]);
     expect(own.auras).toEqual([]);
     expect(await run((data) => data.getAuras)).toEqual({ auras: [] });
+    expect(await run((data) => data.listGrantHolders)).toEqual({ holders: [] });
 
     const refused = await run((data) =>
       Effect.flip(data.updateOwnAura("holder", character("101"), "leviathan")),
