@@ -94,6 +94,7 @@ export class CharacterAuraRenderer<C extends RuntimeAuraCharacter> {
     this.unsubscribe?.();
     this.unsubscribe = null;
     this.dropAll();
+    this.surface.presentArrival(null);
     this.silhouettes.clear();
   }
 
