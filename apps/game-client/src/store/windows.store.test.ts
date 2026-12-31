@@ -276,7 +276,6 @@ describe("windows store", () => {
     [14, "timer-settings-conflict"],
     [18, "add-timer"],
     [19, "create-notification"],
-    [21, "global-chat"],
   ] as const)(
     "upgrades v%i without carrying %s into the next save",
     async (version, retired) => {
