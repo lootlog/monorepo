@@ -1,4 +1,4 @@
-import { screen } from "@testing-library/react";
+import { screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { act } from "react";
 import { expect, it } from "vitest";
@@ -8,6 +8,14 @@ import { Capability } from "@lootlog/schema/permissions";
 import { chatInputFixture, render } from "./chat-input.fixtures";
 import { ChatComposeArea } from "./chat-compose-area";
 import { ChatWindowActions } from "./chat-window-actions";
+
+it("keeps keyboard focus in the game while chat loads on entry", async () => {
+  render(<ChatComposeArea guildId="" ownGathering={null} />);
+
+  await act(() => new Promise<number>(requestAnimationFrame));
+
+  expect(screen.getByRole("textbox")).not.toHaveFocus();
+});
 
 it("hides the compose field from the window header until the player replies", async () => {
   const user = userEvent.setup();
@@ -36,7 +44,7 @@ it("hides the compose field from the window header until the player replies", as
     }),
   );
 
-  expect(await screen.findByRole("textbox")).toBeInTheDocument();
+  await waitFor(() => expect(screen.getByRole("textbox")).toHaveFocus());
 });
 
 it("offers no compose field to a member who can only read the chat", () => {
