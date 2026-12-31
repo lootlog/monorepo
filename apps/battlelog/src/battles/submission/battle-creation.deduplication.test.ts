@@ -130,10 +130,10 @@ describe("battle creation deduplication", () => {
 
     const redis = createRedisBoundary();
     const renewalFailed = Promise.withResolvers<void>();
-    redis.eval.mockImplementation(() => {
+    redis.eval.mockImplementation(async () => {
       renewalFailed.resolve();
 
-      return Promise.resolve(0);
+      return 0;
     });
 
     const testApplication = createTestApplication({

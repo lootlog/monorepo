@@ -1,6 +1,6 @@
 # syntax=docker/dockerfile:1.27.0
 
-FROM oven/bun:1.4.5-alpine@sha256:da816670775f4c2b4e990b6b1847cf5540dcdc721a42033dd331ce7a88ba6a3b AS build-base
+FROM oven/bun:1.5.0-alpine@sha256:7e147893b5d516a55e86dddb9e2613c9ff255533f43d88ae870f5fc86e897645 AS build-base
 
 ENV HUSKY=0
 ENV TURBO_TELEMETRY_DISABLED=1
@@ -52,7 +52,7 @@ RUN --mount=type=bind,source=docker/prune-production-dependencies.sh,target=/usr
     mkdir /dependencies && \
     mv node_modules /dependencies/node_modules
 
-FROM oven/bun:1.4.5-alpine@sha256:da816670775f4c2b4e990b6b1847cf5540dcdc721a42033dd331ce7a88ba6a3b AS runtime
+FROM oven/bun:1.5.0-alpine@sha256:7e147893b5d516a55e86dddb9e2613c9ff255533f43d88ae870f5fc86e897645 AS runtime
 
 WORKDIR /usr/src/app
 
