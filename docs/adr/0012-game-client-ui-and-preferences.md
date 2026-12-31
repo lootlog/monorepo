@@ -89,6 +89,8 @@ concurrent writers must not overwrite each other.
 
 ### Startup and bootstrap
 
+- **`detectUserscriptUpdate`** (`apps/game-client/src/lib/userscript-update.ts`) reads the executing script while the browser still exposes it. Only a legacy loader of the configured HTTPS bundle needs the update link. The destination comes from the build configuration. Dismissing the reminder is local to the browser and world, since installation is independent of the signed-in User.
+
 - **`boot-start.ts`** (`apps/game-client/src/boot-start.ts`): stays the first import of every entry point, so it records `script-start` before the bundle evaluates.
 - **`getGameClientBootstrap`** (`apps/api/src/http-api/handlers/users/game-client-bootstrap.operations.ts`): every part runs the operation of the endpoint it replaces, so it applies that endpoint's access policy; `orUnavailable` returns a failed part as null and `guildPermissions` omits a failed guild, so the client reads it from its own endpoint.
 - **`useGameClientBootstrap`** (`apps/game-client/src/hooks/use-game-client-bootstrap.ts`): is called before the startup query hooks, so its request leaves first and they wait for it.

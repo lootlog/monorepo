@@ -1,7 +1,9 @@
 // ==UserScript==
 // @name       @lootlog/game-client
 // @namespace  npm/vite-plugin-monkey
-// @version    1.0.3
+// @version    1.0.4
+// @updateURL  $GAME_CLIENT_ENTRYPOINT_URL$
+// @downloadURL $GAME_CLIENT_ENTRYPOINT_URL$
 // @author     Wildstylez & friends
 // @icon       https://vitejs.dev/logo.svg
 // @match      https://*.margonem.pl
@@ -85,6 +87,7 @@
 
   const script = document.createElement("script");
   script.src = "$GAME_CLIENT_URL$?v=$GAME_CLIENT_VERSION$";
+  script.dataset.lootlogPreload = "true";
   script.onerror = showLoadFailure;
 
   const load = () => document.head.appendChild(script);

@@ -266,6 +266,8 @@ function resetPipelineState(): void {
   useBattleStore.getState().clearEvents();
   useBattleStore.setState({
     battleState: "idle",
+    battleMap: null,
+    unclaimedLootBattle: null,
     battleWarriors: {},
     events: [],
   });
@@ -654,6 +656,116 @@ describe("game event pipeline golden replay", () => {
 
       firstDispatcher.cleanup();
       secondDispatcher.cleanup();
+    },
+  );
+
+  it.for([
+    "during combat",
+    "in the loot packet",
+    "after combat",
+    "before a repeated end packet",
+  ] as const)(
+    "keeps the fight map and excludes respawn bystanders when the hero revives %s",
+    async (timing, { onTestFinished }) => {
+      resetPipelineState();
+      const dispatcher = createDispatcher();
+      pipelineWindow.successData = vi.fn<() => string>(() => "game-result");
+      margonemRuntimeBridge.install();
+      dispatcher.register();
+      onTestFinished(() => dispatcher.cleanup());
+
+      const boss = finalFightEvent.f.w["-100"];
+      const ally = combinedEvent.f.w["111"];
+
+      const npc = {
+        id: 100,
+        tpl: 700,
+        nick: boss.name,
+        icon: boss.icon,
+        lvl: boss.lvl,
+        prof: boss.prof,
+        type: boss.type,
+        wt: boss.wt,
+        x: 14,
+        y: 9,
+      };
+
+      dispatchRuntimeEvents([
+        { npcs: [npc] },
+        {
+          f: {
+            init: "1",
+            w: {
+              "12345": { ...ally, id: 12345, originalId: 12345, name: "Hero" },
+              "111": ally,
+              "-100": { ...boss, hpp: 100 },
+              "-101": {
+                ...boss,
+                id: -101,
+                originalId: 101,
+                name: "Guard",
+                hpp: 100,
+                wt: 2,
+              },
+            },
+          },
+        },
+        { f: { w: { "12345": { hpp: 0 } } } },
+      ]);
+
+      const respawn = {
+        town: { id: 55, name: "Torneg" },
+        npcs: [{ ...npc, id: 101, nick: "Other NPC", tpl: 888, x: 33, y: 27 }],
+      };
+
+      const end = {
+        f: { endBattle: 1, w: { "-100": { hpp: 0 }, "-101": { hpp: 0 } } },
+      };
+
+      const loot = {
+        ...fightLootEvent,
+        item: {
+          "loot-1": {
+            ...fightLootEvent.item["loot-1"],
+            stat: "rarity=legendary",
+          },
+        },
+      };
+
+      const packets = {
+        "during combat": [respawn, end, loot],
+        "in the loot packet": [{ ...respawn, ...loot, ...end }],
+        "after combat": [end, respawn, loot],
+        "before a repeated end packet": [
+          end,
+          respawn,
+          end,
+          { ...loot, ...end },
+        ],
+      };
+
+      dispatchRuntimeEvents(packets[timing]);
+
+      await vi.waitFor(() => expect(requestsFor("/loots")).toHaveLength(1));
+      const body = requestsFor("/loots")[0]?.body;
+      expect(body).toMatchObject({
+        location: "Nithal",
+        npcs: [
+          { runtimeId: 100, location: "Nithal", mapId: 13, x: 14, y: 9 },
+          {
+            runtimeId: 101,
+            location: "Nithal",
+            name: "Guard",
+            templateId: null,
+          },
+        ],
+        players: expect.arrayContaining([
+          expect.objectContaining({ id: 12345, hpp: 0 }),
+        ]),
+      });
+      expect(body).not.toHaveProperty("mapPlayersSnapshot");
+      expect(body).not.toHaveProperty("npcs.1.x");
+      expect(useGameStore.getState().game?.map.name).toBe("Torneg");
     },
   );
 

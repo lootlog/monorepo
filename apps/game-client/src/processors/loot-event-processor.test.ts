@@ -55,7 +55,9 @@ const createBattleLootEvent = () => createLootEvent("fight");
 const NOW = Date.UTC(2026, 11, 15, 12);
 
 const endBattle = (endedAt = NOW) =>
-  useBattleStore.setState({ unclaimedLootBattleEndedAt: endedAt });
+  useBattleStore.setState(({ battleMap, battleWarriors }) => ({
+    unclaimedLootBattle: { endedAt, battleMap, battleWarriors },
+  }));
 
 const createRuntimeNpc = (id = 501, name = "Kliknięty NPC") => ({
   id,
@@ -241,6 +243,7 @@ it.each([
       "-502": createBattleWarrior(-502, { wt }),
     },
   });
+  endBattle();
   fixture.processor.handleLootFromBattle(createLootEvent("fight", rarity));
   expect(await fixture.payload()).not.toHaveProperty("mapPlayersSnapshot");
 });
@@ -282,7 +285,7 @@ it("ignores absent items and the wrong source", () => {
 
 it("reports an unmatched drop without console logging or carrying over the previous loot share", () => {
   const fixture = createFixture();
-  useBattleStore.setState({ battleWarriors: {} });
+  useBattleStore.setState({ battleWarriors: {}, unclaimedLootBattle: null });
   fixture.processor.handleLootFromBattle(createBattleLootEvent());
 
   expect(useLogsStore.getState().actions).toMatchObject([
@@ -303,7 +306,7 @@ it("reports an unmatched drop without console logging or carrying over the previ
 
 it("keeps ordinary common loot out of diagnostics even without a battle", () => {
   const fixture = createFixture();
-  useBattleStore.setState({ battleWarriors: {} });
+  useBattleStore.setState({ battleWarriors: {}, unclaimedLootBattle: null });
   fixture.processor.handleLootFromBattle(createLootEvent("fight", "common"));
   expect(useLogsStore.getState().actions).toHaveLength(0);
 });
@@ -347,6 +350,7 @@ it.each([
       },
     });
 
+  endBattle();
   fixture.processor.handleLootFromBattle(event);
   expect(fixture.requests).toHaveLength(0);
   expect(log).toHaveBeenCalledWith(
@@ -479,6 +483,7 @@ it("sends the map and tile of every NPC of a group fight for the wiki", async ()
       "-502": createBattleWarrior(-502, { originalId: 502, name: "Sługa" }),
     },
   }));
+  endBattle();
   fixture.processor.handleLootFromBattle(createBattleLootEvent());
   expect((await fixture.payload()).npcs).toMatchObject([
     { runtimeId: 501, location: "Ithan", mapId: 1, x: 14, y: 9 },

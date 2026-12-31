@@ -1,8 +1,12 @@
 import type { RuntimeIngressSnapshot } from "@/lib/margonem-runtime/runtime.types";
 import { useGameStore } from "@/store/game.store";
-import { useNpcsStore } from "@/store/npcs.store";
+import { getBattleMapNpc } from "@/utils/game/get-battle-participants";
 import { useOthersStore } from "@/store/others.store";
-import type { BattleWarriorsWithAccountId } from "@/store/game-store/battle.store";
+import type {
+  BattleMap,
+  BattleState,
+  BattleWarriorsWithAccountId,
+} from "@/store/game-store/battle.store";
 import {
   type GameEvent,
   type W,
@@ -97,6 +101,7 @@ export const mergeBattleWarriorPatches = (
   currentWarriors: BattleWarriorsWithAccountId,
   ingress: RuntimeIngressSnapshot | undefined,
   continuesBattle: boolean,
+  battleMap: BattleMap | null = null,
 ) => {
   const mergedWarriors: BattleWarriorsWithAccountId = {
     ...currentWarriors,
@@ -135,8 +140,7 @@ export const mergeBattleWarriorPatches = (
 
       mergedWarrior.mapNpc =
         (continuesBattle ? currentWarrior?.mapNpc : undefined) ??
-        ingress?.npcsById[runtimeId] ??
-        useNpcsStore.getState().getMapNpc(runtimeId) ??
+        getBattleMapNpc(runtimeId, battleMap, ingress) ??
         null;
     }
   }
@@ -161,6 +165,50 @@ function resolveAccountId(
 }
 
 export type BattleData = NonNullable<GameEvent["f"]>;
+
+export function resolveBattleContext(
+  event: GameEvent,
+  state: BattleState,
+  ingress?: RuntimeIngressSnapshot,
+) {
+  const { game: currentGame, mapEpoch } = useGameStore.getState();
+  const game = ingress?.game ?? currentGame;
+  const startsBattle = event.f?.init === "1";
+  const battleState = startsBattle ? "in-battle" : state.battleState;
+
+  const pending = startsBattle ? null : state.unclaimedLootBattle;
+  const lootBattle = event.loot?.source === "fight" ? pending : null;
+  const previous = lootBattle ?? state;
+
+  const battleMap = startsBattle
+    ? game && { id: game.map.id, name: game.map.name, epoch: mapEpoch }
+    : previous.battleMap;
+
+  const warriors = startsBattle ? {} : previous.battleWarriors;
+
+  const battleWarriors = event.f?.w
+    ? mergeBattleWarriorPatches(
+        event.f.w,
+        warriors,
+        ingress,
+        !startsBattle &&
+          (state.battleState === "in-battle" || lootBattle !== null),
+        battleMap,
+      )
+    : warriors;
+
+  const unclaimedLootBattle =
+    lootBattle && event.f?.w ? { ...lootBattle, battleWarriors } : pending;
+
+  return {
+    game,
+    startsBattle,
+    battleState,
+    battleMap,
+    battleWarriors,
+    unclaimedLootBattle,
+  };
+}
 
 export const getBattleEnding = (
   battleData: BattleData,

@@ -10,6 +10,7 @@ interface ImportMetaEnv {
   readonly VITE_GATEWAY_SOCKET_PATH: string;
   readonly VITE_BUILD_TIMESTAMP: string;
   readonly VITE_COMMIT_SHA: string;
+  readonly VITE_GAME_CLIENT_URL?: string;
   readonly VITE_GAME_CLIENT_PACKAGE_VERSION: string;
   readonly VITE_GAME_CLIENT_VERSION: string;
 }

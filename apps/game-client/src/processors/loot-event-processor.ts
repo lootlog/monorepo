@@ -82,12 +82,13 @@ export class LootEventProcessor {
 
     const debugContext = createLootDebugContext("fight");
     const battleStore = useBattleStore.getState();
+    const { battleWarriors } = battleStore.unclaimedLootBattle ?? battleStore;
     const lootStore = useLootStore.getState();
     const game = useGameStore.getState().game ?? ingress?.game;
 
     logLootCreateDebug("event-detected", {
       ...debugContext,
-      battleWarriors: battleStore.battleWarriors,
+      battleWarriors,
       event,
     });
 
@@ -99,7 +100,7 @@ export class LootEventProcessor {
     lootStore.setLastLootId(null);
     const claimed = battleStore.claimBattleLoot(observedAt ?? Date.now());
 
-    if (Object.keys(battleStore.battleWarriors).length === 0)
+    if (Object.keys(battleWarriors).length === 0)
       return skip("missing-battle-warriors");
 
     if (!claimed) return skip("no-unclaimed-ended-battle");
@@ -110,8 +111,8 @@ export class LootEventProcessor {
 
     if (!loots.length) return skip("empty-parsed-loots");
 
-    const { npcs, party } = getBattleParticipants(
-      battleStore.battleWarriors,
+    const { npcs, party, map, onBattleMap } = getBattleParticipants(
+      claimed,
       game,
     );
 
@@ -121,7 +122,7 @@ export class LootEventProcessor {
 
     if (acceptance.rejected) return;
 
-    const { hero, map, gameVersion } = game;
+    const { hero, gameVersion } = game;
 
     if (gameVersion === null) return skip("unknown-game-version");
 
@@ -133,7 +134,8 @@ export class LootEventProcessor {
       npcs,
       loots,
       players: party,
-      ...this.captureMapPlayers(CreateLootDtoSource.FIGHT, loots, game),
+      ...(onBattleMap &&
+        this.captureMapPlayers(CreateLootDtoSource.FIGHT, loots, game)),
       accountId: hero.accountId,
       characterId: hero.characterId,
     };

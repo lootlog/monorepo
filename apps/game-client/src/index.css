@@ -38,7 +38,7 @@
 :where(.ll-theme-boundary) *::after {
   box-sizing: border-box;
   border: 0 solid;
-  font-family: Arimo, Calibri, Segoe;
+  font-family: Arimo, Calibri, Segoe, sans-serif;
 }
 
 :where(#lootlog-root) button,

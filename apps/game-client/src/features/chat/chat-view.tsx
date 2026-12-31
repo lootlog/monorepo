@@ -1,6 +1,7 @@
 import { ChatFilterSwitcher } from "./components/chat-filter-switcher";
 import { getFixedT } from "@/i18n/translation";
 import { DraggableWindow } from "@/components/draggable-window/draggable-window";
+import { UserscriptUpdateNotice } from "@/components/userscript-update-notice";
 import { ChatViewHeader } from "./components/chat-view-header";
 import { ChatComposeArea } from "./components/chat-compose-area";
 import { ChatMessageList } from "./components/chat-message-list";
@@ -327,6 +328,7 @@ export const ChatView = ({
                 unread={unread}
               />
             )}
+            <UserscriptUpdateNotice dismissible />
             <OrganizationAnnouncementsBanner
               selectedGuildId={effectiveSelectedGuildId}
             />

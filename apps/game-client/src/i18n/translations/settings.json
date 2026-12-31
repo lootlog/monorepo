@@ -275,6 +275,10 @@
   },
   "information": {
     "title": "Informacje o kliencie",
+    "userscriptUpdateTitle": "Ważna aktualizacja Lootloga",
+    "userscriptUpdateHint": "Naprawia błąd zapisu łupów tuż po wejściu do gry lub zmianie postaci.",
+    "updateUserscript": "Zaktualizuj skrypt w Tampermonkey",
+    "userscriptUpdateReload": "i odśwież grę.",
     "buildDetailsTitle": "Szczegóły kompilacji",
     "versionLabel": "Wersja klienta",
     "commitShaLabel": "Commit SHA",

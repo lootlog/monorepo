@@ -492,8 +492,10 @@ it("finishes a common fight without a submission and accepts its loot only once"
   const battle = useBattleStore.getState();
   expect(battle.battleState).toBe("idle");
   expect(battle.battleWarriors["-1"]).toMatchObject({ prof: "w", hpp: 0 });
-  expect(battle.claimBattleLoot(Date.now())).toBe(true);
-  expect(battle.claimBattleLoot(Date.now())).toBe(false);
+  expect(battle.claimBattleLoot(Date.now())?.battleWarriors).toEqual(
+    battle.battleWarriors,
+  );
+  expect(battle.claimBattleLoot(Date.now())).toBeNull();
   expect(fixture.requests).toHaveLength(0);
 });
 

@@ -13,6 +13,11 @@ export default defineConfig(({ mode }) => {
 
   return {
     ...shared,
+    define: {
+      ...shared.define,
+      "import.meta.env.VITE_GAME_CLIENT_URL":
+        JSON.stringify(env.GAME_CLIENT_URL) ?? "undefined",
+    },
     server: {
       host: "localhost",
       hmr: {

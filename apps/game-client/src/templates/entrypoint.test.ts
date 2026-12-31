@@ -61,7 +61,9 @@ describe("userscript loader", () => {
       ]);
 
       document.dispatchEvent(new Event("DOMContentLoaded"));
-      expect(scripts).toMatchObject([{ src: preloads[0]!.href }]);
+      expect(scripts).toMatchObject([
+        { src: preloads[0]!.href, dataset: { lootlogPreload: "true" } },
+      ]);
     },
   );
 
