@@ -48,7 +48,7 @@
       "@tanstack/react-query": "^5.109.0",
       "@tanstack/react-query-devtools": "^5.109.0",
       "@tanstack/react-router": "^1.172.1",
-      "@types/bun": "1.4.5",
+      "@types/bun": "1.5.0",
       "@types/node": "^26.6.12",
       "@types/react": "^19.3.4",
       "@types/react-dom": "^19.3.0",
@@ -169,14 +169,14 @@
   "devEngines": {
     "packageManager": {
       "name": "bun",
-      "version": "1.4.5",
+      "version": "1.5.0",
       "onFail": "ignore"
     }
   },
   "engines": {
-    "bun": "1.4.5"
+    "bun": "1.5.0"
   },
-  "packageManager": "bun@1.4.5",
+  "packageManager": "bun@1.5.0",
   "patchedDependencies": {
     "@effect/platform-bun@4.2.2": "patches/@effect%2Fplatform-bun@4.2.2.patch",
     "happy-dom@21.0.4": "patches/happy-dom@21.0.4.patch"

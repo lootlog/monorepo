@@ -153,7 +153,7 @@ docs/
 Requirements:
 
 - Node.js 26.8.2
-- Bun 1.4.5
+- Bun 1.5.0
 - Docker with Docker Compose
 
 ```bash
