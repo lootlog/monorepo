@@ -134,6 +134,7 @@ export const HeroSightingsWindow = ({ isOpen }: HeroSightingsWindowProps) => {
         </div>
         {addOpen ? (
           <AddHeroSightingPanel
+            key={world}
             world={world}
             onClose={() => setAddOpen(false)}
             className="ll:rounded-b-md"

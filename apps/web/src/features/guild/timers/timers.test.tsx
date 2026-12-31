@@ -190,19 +190,25 @@ async function mount(
   };
 }
 
+function pendingResponse() {
+  let resolve: (response: Response) => void = () => undefined;
+
+  const promise = new Promise<Response>((done) => {
+    resolve = done;
+  });
+
+  return { promise, resolve };
+}
+
 it.each(["world", "organization"])(
   "does not show previous %s timers while the new scope loads",
   async (scope) => {
-    let resolvePending: (response: Response) => void = () => undefined;
-
-    const pending = new Promise<Response>((resolve) => {
-      resolvePending = resolve;
-    });
+    const pending = pendingResponse();
 
     const fetchTimers = vi
       .fn<() => Promise<Response>>()
       .mockResolvedValueOnce(Response.json([timer]))
-      .mockReturnValueOnce(pending);
+      .mockReturnValueOnce(pending.promise);
 
     const { router, changeWorld } = await mount(fetchTimers);
     await screen.findByText("Original NPC");
@@ -221,7 +227,7 @@ it.each(["world", "organization"])(
     expect(screen.queryByText("Original NPC")).toBeNull();
 
     await act(async () => {
-      resolvePending(
+      pending.resolve(
         Response.json([{ ...timer, npc: { ...timer.npc, name: "New NPC" } }]),
       );
     });
@@ -512,17 +518,71 @@ const deliverTimerThenDeletion = (
   });
 };
 
+const manualTimer = {
+  ...timer,
+  npcId: 1000000002,
+  timerKey: "1000000002:ręczny boss",
+  npc: { ...timer.npc, id: 1000000002, name: "Ręczny boss", type: "NPC" },
+} satisfies TimerUpdated;
+
+async function submitManualTimer() {
+  fireEvent.click(await screen.findByRole("button", { name: "Dodaj timer" }));
+  const dialog = await screen.findByRole("dialog");
+
+  fireEvent.change(within(dialog).getByRole("combobox", { name: "Potwór" }), {
+    target: { value: "Ręczny boss" },
+  });
+  fireEvent.change(within(dialog).getByLabelText("Minimalny czas"), {
+    target: { value: "1h" },
+  });
+  fireEvent.change(within(dialog).getByLabelText("Maksymalny czas"), {
+    target: { value: "1h 30m" },
+  });
+  fireEvent.click(within(dialog).getByRole("button", { name: "Dodaj timer" }));
+}
+
+it("starts a fresh timer draft on a world change and keeps it open when the old request finishes", async () => {
+  const pending = pendingResponse();
+
+  const { changeWorld, client } = await mount(
+    (url) =>
+      Promise.resolve(
+        Response.json(
+          url.searchParams.get("world") === timer.world ? [timer] : [],
+        ),
+      ),
+    "tempest",
+    {},
+    undefined,
+    {
+      capabilities: [Capability.LOOTLOG_TIMERS_WRITE],
+      handle: (url) =>
+        url.pathname.endsWith("/timers/manual") ? pending.promise : undefined,
+    },
+  );
+
+  await submitManualTimer();
+  await waitFor(() => expect(client.isMutating()).toBe(1));
+  await act(async () => changeWorld("pandora"));
+
+  const npcName = () =>
+    within(screen.getByRole("dialog")).getByRole("combobox", {
+      name: "Potwór",
+    });
+
+  expect(npcName()).toHaveProperty("value", "");
+  fireEvent.change(npcName(), { target: { value: "Nowy boss" } });
+  await act(async () => {
+    pending.resolve(Response.json(manualTimer, { status: 201 }));
+  });
+  await waitFor(() => expect(client.isMutating()).toBe(0));
+  expect(npcName()).toHaveProperty("value", "Nowy boss");
+});
+
 it.each([false, true])(
   "adds a manual timer without undoing a later deletion (deleted: %s)",
   async (deleted) => {
     let payload: unknown;
-
-    const created = {
-      ...timer,
-      npcId: 1000000002,
-      timerKey: "1000000002:ręczny boss",
-      npc: { ...timer.npc, id: 1000000002, name: "Ręczny boss", type: "NPC" },
-    } satisfies TimerUpdated;
 
     const { gateway, client } = await mount(
       () => Promise.resolve(Response.json([timer])),
@@ -536,28 +596,14 @@ it.each([false, true])(
           if (!url.pathname.endsWith("/timers/manual")) return undefined;
           payload = JSON.parse(String(init?.body));
 
-          if (deleted) deliverTimerThenDeletion(gateway, created);
+          if (deleted) deliverTimerThenDeletion(gateway, manualTimer);
 
-          return Response.json(created, { status: 201 });
+          return Response.json(manualTimer, { status: 201 });
         },
       },
     );
 
-    fireEvent.click(await screen.findByRole("button", { name: "Dodaj timer" }));
-    const dialog = await screen.findByRole("dialog");
-
-    fireEvent.change(within(dialog).getByRole("combobox", { name: "Potwór" }), {
-      target: { value: "Ręczny boss" },
-    });
-    fireEvent.change(within(dialog).getByLabelText("Minimalny czas"), {
-      target: { value: "1h" },
-    });
-    fireEvent.change(within(dialog).getByLabelText("Maksymalny czas"), {
-      target: { value: "1h 30m" },
-    });
-    fireEvent.click(
-      within(dialog).getByRole("button", { name: "Dodaj timer" }),
-    );
+    await submitManualTimer();
 
     await waitFor(() => {
       expect(payload).toBeDefined();
@@ -566,7 +612,7 @@ it.each([false, true])(
     });
 
     expect(client.getQueryData(timersKey)).toEqual(
-      deleted ? [timer] : [timer, created],
+      deleted ? [timer] : [timer, manualTimer],
     );
 
     if (!deleted) await screen.findByText("Ręczny boss");

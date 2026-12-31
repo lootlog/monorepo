@@ -111,7 +111,7 @@ export const useTimerAddForm = (onClose: () => void) => {
     setPickedNpc(null);
   };
 
-  const { mutate, isPending } = useCreateManualTimer(close);
+  const { mutate, isPending } = useCreateManualTimer();
 
   const pickNpc = (npc: SearchTimersNpcResponseDto) => {
     setPickedNpc(npc);
@@ -144,16 +144,19 @@ export const useTimerAddForm = (onClose: () => void) => {
   const submit = (values: TimerAddFormValues) => {
     if (!guildId) return;
 
-    mutate({
-      pathParams: { guildId },
-      data: {
-        ...buildManualTimerRequest(values, {
-          useDates: values.useDates,
-          prof: pickedNpc?.name === values.name ? pickedNpc.prof : undefined,
-        }),
-        world: world ?? values.world,
+    mutate(
+      {
+        pathParams: { guildId },
+        data: {
+          ...buildManualTimerRequest(values, {
+            useDates: values.useDates,
+            prof: pickedNpc?.name === values.name ? pickedNpc.prof : undefined,
+          }),
+          world: world ?? values.world,
+        },
       },
-    });
+      { onSuccess: close },
+    );
   };
 
   return {

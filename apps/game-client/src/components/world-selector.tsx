@@ -11,7 +11,7 @@ import { type FC, useEffect } from "react";
 import { useLocalStorage } from "@lootlog/ui/hooks/use-local-storage";
 import { storageKey } from "@/lib/storage-key";
 import { getFixedT } from "@/i18n/translation";
-import { useShallow } from "zustand/react/shallow";
+import { useSelectedLootlogGuildId } from "@/hooks/use-selected-lootlog-guild";
 import { useDelayedVisibility } from "@/hooks/ui/use-delayed-visibility";
 import { useLootlogGuilds } from "@/hooks/use-lootlog-guilds";
 
@@ -42,25 +42,19 @@ export const WorldSelector: FC<WorldSelectorProps> = ({
   );
 
   const accountId = useGameStore((state) => state.game?.hero.accountId ?? "");
-  const defaultWorld = useGameStore((state) => state.game?.world ?? "unknown");
+  const gameWorld = useGameStore((state) => state.game?.world);
+  const guildId = useSelectedLootlogGuildId();
 
-  const { guildId, world, setWorld } = useSettingsStore(
-    useShallow((state) => {
-      const currentGuildId = state.guildIdByCharId[characterId];
-
-      return {
-        guildId: currentGuildId,
-        world: currentGuildId
-          ? state.worldByGuildId[currentGuildId]
-          : undefined,
-        setWorld: state.setWorld,
-      };
-    }),
+  const world = useSettingsStore((state) =>
+    guildId ? state.worldByGuildId[guildId] : undefined,
   );
+
+  const setWorld = useSettingsStore((state) => state.setWorld);
 
   const {
     data: worlds,
-    isFetched,
+    isFetching,
+    isSuccess,
     isLoading,
   } = useGetWorldsByGuildId(
     { guildId: guildId ?? "" },
@@ -79,20 +73,28 @@ export const WorldSelector: FC<WorldSelectorProps> = ({
 
   const showLoading = useDelayedVisibility(isLoading);
 
-  // oxlint-disable-next-line lootlog/no-unreasoned-state-sync -- picks a valid world in the persisted world store once the guild worlds load
+  // oxlint-disable-next-line lootlog/no-unreasoned-state-sync -- clear an unavailable override from persisted preferences after the guild worlds load
   useEffect(() => {
-    if (!isFetched || !guildId || !worlds) return;
-
-    if (!world || !worlds.includes(world)) {
-      if (defaultWorld && worlds.includes(defaultWorld)) {
-        setWorld(guildId, defaultWorld);
-      } else if (worlds[0] !== undefined) {
-        setWorld(guildId, worlds[0]);
-      }
+    if (
+      isSuccess &&
+      !isFetching &&
+      guildId &&
+      world &&
+      world !== gameWorld &&
+      !worlds.includes(world)
+    ) {
+      setWorld(guildId, undefined);
     }
-  }, [guildId, isFetched, worlds, world, defaultWorld, setWorld]);
+  }, [guildId, isFetching, isSuccess, worlds, world, gameWorld, setWorld]);
 
-  const worldGroups = getRecentWorldGroups(worlds ?? [], recentWorlds, {
+  const options = worlds ?? [];
+
+  const availableWorlds =
+    gameWorld && !options.includes(gameWorld)
+      ? [gameWorld, ...options]
+      : options;
+
+  const worldGroups = getRecentWorldGroups(availableWorlds, recentWorlds, {
     recent: t("worldSelector.recent"),
     rest: t("worldSelector.allWorlds"),
   });
@@ -101,7 +103,7 @@ export const WorldSelector: FC<WorldSelectorProps> = ({
     if (!guildId) return;
 
     setRecentWorlds(addRecentWorld(recentWorlds, newWorld));
-    setWorld(guildId, newWorld);
+    setWorld(guildId, newWorld === gameWorld ? undefined : newWorld);
   };
 
   if (
@@ -119,7 +121,7 @@ export const WorldSelector: FC<WorldSelectorProps> = ({
   return (
     <WorldCombobox
       groups={worldGroups}
-      value={world}
+      value={world || gameWorld}
       onValueChange={handleWorldChange}
       placeholder={placeholder}
       disabled={disabled || isLoading}
