@@ -42,6 +42,22 @@ export async function checkBuild(
   const background =
     manifest.background.service_worker ?? manifest.background.scripts?.[0];
 
+  for (const [file, runAt] of [
+    ["content-scripts/early-capture.js", "document_start"],
+    ["content-scripts/game.js", "document_end"],
+  ] as const) {
+    const scripts = manifest.content_scripts.filter(
+      (script: { js?: string[] }) => script.js?.includes(file),
+    );
+
+    if (
+      scripts.length !== 1 ||
+      scripts[0].world !== "MAIN" ||
+      scripts[0].run_at !== runAt
+    )
+      throw new Error(`${file} must run once in MAIN at ${runAt}`);
+  }
+
   await Promise.all(
     [background, "content-scripts/game.js"].map(async (file) => {
       const source = await readFile(path.join(directory, file), "utf8");

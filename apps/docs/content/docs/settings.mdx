@@ -405,12 +405,19 @@ zerwane, bo dane mogą być wtedy nieaktualne.
 - Przed odświeżeniem gry lub zmianą postaci wybierz **Eksportuj JSON**,
   bo przeładowanie strony usuwa logi. Plik może zawierać nazwy i identyfikatory
   graczy, więc nie publikuj go na otwartym kanale.
-- **Informacje** pokazuje wersję dodatku. **Kopiuj informacje
-  diagnostyczne** kopiuje tekst do zgłoszenia problemu: wersję, sposób
-  instalacji, przeglądarkę, stan logowania i połączenia oraz ostatnie nieudane
-  żądania, bez tokenów i plików cookie. Raport pokazuje też, ile razy dodatek
-  odrzucił lub dostosował dane danego typu, np. listę potworów. Liczniki są
-  lokalne i zerują się po przeładowaniu gry. Nie zawierają treści pakietów.
+- Jeśli brakuje wpisu o walce, przed odświeżeniem gry wybierz **Informacje →
+  Kopiuj informacje diagnostyczne** i dołącz raport do zgłoszenia. Zobaczysz
+  w nim, kiedy Lootlog zaczął odbierać dane z gry, kiedy odebrał ostatni pakiet
+  oraz czy utracił i odzyskał połączenie z grą. Gdy gra lub inny dodatek
+  zmieni sposób odbierania danych, Lootlog sam spróbuje się ponownie podłączyć.
+- Raport pokazuje, ile pakietów dodatek odebrał lub pominął przy uruchomieniu,
+  ile czeka na przetworzenie i ile czekało w szczytowym momencie. Widać też
+  przepełnienie kolejki, liczbę błędów przetwarzania oraz liczbę odrzuconych
+  lub dostosowanych danych danego typu, np. list potworów. Liczniki są lokalne
+  i zerują się po przeładowaniu gry.
+- Raport zawiera też wersję dodatku, sposób instalacji, przeglądarkę, stan
+  logowania i połączeń oraz ostatnie nieudane żądania. Nie zawiera treści
+  pakietów, tokenów ani plików cookie.
 
 ## Aura postaci
 

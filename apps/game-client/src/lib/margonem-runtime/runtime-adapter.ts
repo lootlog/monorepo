@@ -5,7 +5,7 @@ import type { GameMap } from "@lootlog/margonem/map";
 import type { GameNpc } from "@lootlog/margonem/npcs";
 import type { OtherHandle } from "@lootlog/margonem/others";
 import { normalizeNpcIcon } from "@lootlog/domain/npc-icon";
-import { GameVersion } from "@lootlog/schema/game-version";
+import type { GameVersion } from "@lootlog/schema/game-version";
 import type {
   RuntimeGameSnapshot,
   RuntimeInterface,
@@ -61,13 +61,13 @@ export interface MargonemRuntimeAdapter {
   getNpc(id: number): RuntimeNpc | undefined;
   getOtherHandle(id: string): OtherHandle | undefined;
   getParty(): readonly RuntimePartyMember[];
-  getStateSnapshot(): RuntimeStateSnapshot;
+  getStateSnapshot(game?: RuntimeGameSnapshot): RuntimeStateSnapshot;
   isReady(): boolean;
 }
 
 const GAME_VERSION_DOMAINS: ReadonlyArray<readonly [string, GameVersion]> = [
-  ["margonem.pl", GameVersion.PL],
-  ["margonem.com", GameVersion.EN],
+  ["margonem.pl", "pl"],
+  ["margonem.com", "en"],
 ];
 
 export function resolveGameVersion(hostname: string): GameVersion | null {
@@ -225,9 +225,9 @@ abstract class BaseRuntimeAdapter implements MargonemRuntimeAdapter {
     return Object.freeze([...this.getRawParty()]);
   }
 
-  getStateSnapshot(): RuntimeStateSnapshot {
+  getStateSnapshot(game = this.getGameSnapshot()): RuntimeStateSnapshot {
     return Object.freeze({
-      game: this.getGameSnapshot(),
+      game,
       npcs: this.getAllNpcs(),
       others: this.getAllOthers(),
       party: this.getParty(),
@@ -354,4 +354,14 @@ export function isMargonemRuntimeReady(): boolean {
   } catch {
     return false;
   }
+}
+
+export function readInitialState(
+  adapter: MargonemRuntimeAdapter,
+  game?: RuntimeGameSnapshot,
+) {
+  return {
+    snapshot: adapter.getStateSnapshot(game),
+    otherHandles: adapter.getAllOtherHandles(),
+  };
 }

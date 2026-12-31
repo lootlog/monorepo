@@ -10,6 +10,7 @@ import type { GameEvent, OtherCreate } from "@lootlog/margonem/game-events";
 import {
   createRuntimeAdapter,
   isMargonemRuntimeReady,
+  readInitialState,
   normalizeNpcTemplateId,
   type MargonemRuntimeAdapter,
 } from "./runtime-adapter";
@@ -212,13 +213,6 @@ function mergeMapFields(first: MapFields, second: MapFields): MapFields {
   };
 }
 
-function readInitialState(adapter: MargonemRuntimeAdapter) {
-  return {
-    snapshot: adapter.getStateSnapshot(),
-    otherHandles: adapter.getAllOtherHandles(),
-  };
-}
-
 export class RuntimeStateProjection {
   private startupState?: ReturnType<typeof readInitialState>;
   private nativeAdapter?: MargonemRuntimeAdapter;
@@ -234,7 +228,15 @@ export class RuntimeStateProjection {
     );
   }
 
-  captureStartupState(): boolean {
+  captureStartupState(initial?: ReturnType<typeof readInitialState>): boolean {
+    if (this.startupState) return true;
+
+    if (initial) {
+      this.startupState = initial;
+
+      return true;
+    }
+
     if (!isMargonemRuntimeReady()) return false;
 
     try {

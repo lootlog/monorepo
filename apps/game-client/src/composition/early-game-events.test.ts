@@ -1,3 +1,13 @@
+import {
+  startEarlyCapture,
+  startUserscript,
+} from "@/lib/margonem-runtime/early-capture";
+import { margonemRuntimeBridge } from "@/lib/margonem-runtime/margonem-runtime-bridge";
+import {
+  runtimeEventPipeline,
+  startRuntimeCapture,
+  stopRuntimeCapture,
+} from "@/lib/margonem-runtime/runtime-event-pipeline";
 import { act, waitFor } from "@testing-library/react";
 import { afterEach, expect, it, vi } from "vitest";
 import type { GameEvent } from "@lootlog/margonem/game-events";
@@ -10,7 +20,6 @@ import { createRuntimeAdapter } from "@/lib/margonem-runtime/runtime-adapter";
 import { bootstrapGameClient, type GameClientRuntime } from "@/bootstrap";
 import { useLogsStore } from "@/store/logs.store";
 import { authClient } from "@/lib/auth-client";
-import { runtimeEventPipeline } from "@/lib/margonem-runtime/runtime-event-pipeline";
 
 let runtime: GameClientRuntime | undefined;
 
@@ -22,9 +31,11 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
-function startClient(installation: "extension" | "userscript") {
+function startClient(
+  installation: "extension" | "userscript" | "slow interface",
+) {
   const engine = createNativeRuntime();
-  const extension = installation === "extension";
+  const extension = installation !== "userscript";
   vi.stubGlobal("location", new URL("https://luvia.margonem.pl/"));
 
   if (extension) vi.stubGlobal("Engine", engine);
@@ -89,10 +100,20 @@ function startClient(installation: "extension" | "userscript") {
   };
 
   act(() => {
-    runtime = bootstrapGameClient(extension ? platform : undefined);
+    if (installation === "slow interface")
+      engine.interface.alreadyInitialised = false;
+    startEarlyCapture();
     send({ f: { init: "1", w: f?.w } });
 
-    if (!extension) send({ ...drop, f: { endBattle: 1 } });
+    if (installation !== "extension") send({ ...drop, f: { endBattle: 1 } });
+
+    if (installation === "slow interface") {
+      engine.map.d = { id: 55, name: "Torneg", visibility: 30 };
+      engine.interface.alreadyInitialised = true;
+      send({ town: engine.map.d });
+    }
+
+    runtime = bootstrapGameClient(extension ? platform : undefined);
     authClient.$store.notify("$sessionSignal");
   });
 
@@ -112,8 +133,8 @@ function startClient(installation: "extension" | "userscript") {
   };
 }
 
-it.each(["extension", "userscript"] as const)(
-  "captures the first fight on %s before the overlay appears",
+it.each(["extension", "userscript", "slow interface"] as const)(
+  "captures the first fight on %s before the client bundle starts",
   async (installation) => {
     const {
       calls,
@@ -141,6 +162,9 @@ it.each(["extension", "userscript"] as const)(
     expect(
       calls.map((r) => new URL(r.url).pathname.split("/").at(-1)).sort(),
     ).toEqual(["kills", "loots"]);
+    expect(original).toHaveBeenCalledTimes(
+      installation === "userscript" ? 2 : 3,
+    );
     expect(
       await calls.find((r) => r.url.endsWith("/loots"))?.json(),
     ).toMatchObject({
@@ -160,6 +184,31 @@ it.each(["extension", "userscript"] as const)(
     expect(currentParser()).toBe(original);
   },
 );
+
+it("hands buffered packets to the userscript if the extension never starts", ({
+  onTestFinished,
+}) => {
+  vi.useFakeTimers();
+  vi.stubGlobal("location", new URL("https://luvia.margonem.pl/"));
+  onTestFinished(() => {
+    stopRuntimeCapture();
+    vi.useRealTimers();
+  });
+  startEarlyCapture("extension");
+  const engine = createNativeRuntime();
+  const native = engine.communication.parseJSON;
+  vi.stubGlobal("Engine", engine);
+  document.dispatchEvent(new Event("readystatechange"));
+  engine.communication.parseJSON({ f: { init: "1" } });
+  startUserscript(startRuntimeCapture);
+  vi.advanceTimersByTime(15_000);
+  engine.communication.parseJSON({ f: { endBattle: 1 } });
+  expect(margonemRuntimeBridge.getHealth()).toMatchObject({
+    sequence: 2,
+    earlyPackets: 1,
+  });
+  expect(native).toHaveBeenCalledTimes(2);
+});
 
 it("discards a pending fight when the extension finds no signed-in user", async () => {
   const { calls, session, checking, finish, login, engine, original } =

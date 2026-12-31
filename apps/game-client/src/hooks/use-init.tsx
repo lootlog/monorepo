@@ -58,7 +58,7 @@ export const useInit = () => {
       runtimeInteractionCoordinator.cleanup();
       runtimeEventPipeline.disconnect();
       runtimeStateProjection.cleanup();
-      margonemRuntimeBridge.cleanup();
+      margonemRuntimeBridge.disconnect();
     };
   }, [setGameState]);
 };

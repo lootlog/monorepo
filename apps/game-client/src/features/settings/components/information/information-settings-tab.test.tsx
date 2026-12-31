@@ -1,6 +1,7 @@
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { createNativeRuntime } from "@/test/native-runtime";
 import "./information-settings-tab";
 
 const commitSha = "1234567890abcdef1234567890abcdef12345678";
@@ -184,6 +185,64 @@ describe("InformationSettingsTab", () => {
     expect(report).not.toContain("secret-token");
     expect(report).not.toContain("private-payload");
     expect(report).not.toContain("private-response");
+  });
+
+  it("copies the current backlog and keeps its peak after startup without exposing packets", async ({
+    onTestFinished,
+  }) => {
+    const user = userEvent.setup();
+
+    const { InformationSettingsTab } =
+      await import("./information-settings-tab");
+
+    const { startEarlyCapture } =
+      await import("@/lib/margonem-runtime/early-capture");
+
+    const { runtimeEventPipeline, startRuntimeCapture, stopRuntimeCapture } =
+      await import("@/lib/margonem-runtime/runtime-event-pipeline");
+
+    const engine = createNativeRuntime();
+    vi.stubGlobal("location", new URL("https://luvia.margonem.pl/"));
+    vi.stubGlobal("Engine", engine);
+    onTestFinished(() => {
+      stopRuntimeCapture();
+      vi.unstubAllGlobals();
+    });
+
+    const now = vi
+      .spyOn(Date, "now")
+      .mockReturnValue(Date.parse("2026-09-10T12:00:00Z"));
+
+    startEarlyCapture();
+    now.mockReturnValue(Date.parse("2026-09-10T12:00:02Z"));
+    engine.communication.parseJSON({
+      f: { m: ["private-fight"] },
+      h: { stasis: 1 },
+    });
+    now.mockReturnValue(Date.parse("2026-09-10T12:00:04Z"));
+    startRuntimeCapture();
+    render(<InformationSettingsTab />);
+
+    const copy = screen.getByRole("button", {
+      name: "Kopiuj informacje diagnostyczne",
+    });
+
+    await user.click(copy);
+
+    const queued = await navigator.clipboard.readText();
+    expect(queued).toContain("earlyPackets=1");
+    expect(queued).toContain("attachedAt=2026-09-10T12:00:00.000Z");
+    expect(queued).toContain("lastPacketAt=2026-09-10T12:00:02.000Z");
+    expect(queued).toContain("ready=false pendingPackets=1 pendingFacts=2");
+    expect(queued).not.toContain("private-fight");
+
+    runtimeEventPipeline.setReady();
+    runtimeEventPipeline.flush();
+    await user.click(copy);
+    const drained = await navigator.clipboard.readText();
+    expect(drained).toContain("ready=true pendingPackets=0 pendingFacts=0");
+    expect(drained).toContain("peakPackets=1 peakFacts=2");
+    expect(drained).not.toContain("private-fight");
   });
 
   it("copies the commit sha to the clipboard", async () => {

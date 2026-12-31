@@ -27,6 +27,7 @@ const bundleUrl = "$GAME_CLIENT_LOCAL_BUNDLE_URL$";
   "use strict";
 
   const reportFailure = (message) => {
+    document.dispatchEvent(new Event("lootlog:cancel-early-capture"));
     console.warn(`[Lootlog local] ${message}`);
   };
 

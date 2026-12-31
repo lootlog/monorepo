@@ -1,3 +1,10 @@
+import {
+  attachRuntimeHook,
+  inboundTarget,
+  outgoingTarget,
+  type RuntimeHook,
+} from "./adapters/communication-runtime-adapter";
+import type { EarlyBatch } from "./early-capture";
 import { isGamePacket } from "./decode-game-event";
 import { isString } from "es-toolkit";
 import { createDiagnosticsReport } from "@/lib/diagnostics-report";
@@ -24,26 +31,6 @@ type CapturePhase = "startup" | "active";
 
 export type RuntimeFunction = (this: unknown, ...args: unknown[]) => unknown;
 
-type RuntimeFunctionContainer = {
-  parseJSON?: unknown;
-  successData?: unknown;
-  send?: unknown;
-  send2?: unknown;
-};
-
-type RuntimeFunctionProperty = keyof RuntimeFunctionContainer;
-
-type RuntimeWindow = Window & {
-  Engine?: { communication?: RuntimeFunctionContainer };
-  _g?: unknown;
-  successData?: unknown;
-};
-
-const getRuntimeWindow = (): RuntimeWindow => window;
-
-export const isRuntimeFunction = (value: unknown): value is RuntimeFunction =>
-  typeof value === "function";
-
 type BridgeOptions = {
   adapter?: MargonemRuntimeAdapter;
   interface?: RuntimeInterface;
@@ -51,14 +38,38 @@ type BridgeOptions = {
   onObserverError?: (failure: RuntimeObserverFailure) => void;
 };
 
-export type RuntimeBridgeHealth = Readonly<{
-  adapter: RuntimeInterface | "unknown";
-  observerFailures: number;
-  reason: string | null;
-  seam: string | null;
-  sequence: number;
-  status: "installing" | "ready" | "fatal";
-}>;
+type CaptureHistory = {
+  attachedAt: number | null;
+  lastPacketAt: number | null;
+  lastDetachedAt: number | null;
+  lastReattachedAt: number | null;
+  reattachments: number;
+  earlyPackets: number;
+  earlyDropped: number;
+};
+
+export type RuntimeBridgeHealth = Readonly<
+  CaptureHistory & {
+    adapter: RuntimeInterface | "unknown";
+    observerFailures: number;
+    reason: string | null;
+    seam: string | null;
+    sequence: number;
+    status: "installing" | "ready" | "detached" | "fatal";
+  }
+>;
+
+const HEALTH_CHECK_MS = 1_000;
+
+const emptyHistory = (): CaptureHistory => ({
+  attachedAt: null,
+  lastDetachedAt: null,
+  lastReattachedAt: null,
+  lastPacketAt: null,
+  reattachments: 0,
+  earlyPackets: 0,
+  earlyDropped: 0,
+});
 
 const INSTALL_RETRY_DELAY_MS = 100;
 
@@ -80,24 +91,18 @@ export class MargonemRuntimeBridge {
   private readonly onFatalPipelineError?: () => void;
   private readonly onObserverError?: (failure: RuntimeObserverFailure) => void;
   private readonly runtimeInterface?: RuntimeInterface;
-  private inboundContainer: RuntimeFunctionContainer | null = null;
-  private inboundProperty: RuntimeFunctionProperty | null = null;
-  private originalInbound: RuntimeFunction | null = null;
-  private originalOutgoing: RuntimeFunction | null = null;
-  private wrappedInbound: RuntimeFunction | null = null;
-  private wrappedOutgoing: RuntimeFunction | null = null;
-  private fallbackOutgoingWrappers: Array<{
-    container: RuntimeFunctionContainer;
-    original: RuntimeFunction;
-    property: RuntimeFunctionProperty;
-    wrapper: RuntimeFunction;
-  }> = [];
+  private inbound: RuntimeHook | null = null;
+  private readonly outgoing = new Map<string, RuntimeHook>();
+  private healthTimer: ReturnType<typeof setInterval> | null = null;
+  private history = emptyHistory();
+  private recovering = false;
   private sequence = 0;
   private observerFailures = 0;
   private installRetryCount = 0;
   private installRetryTimeout: ReturnType<typeof setTimeout> | null = null;
   private failureReason: string | null = null;
   private inboundSeam: string | null = null;
+  private attachedInterface?: RuntimeInterface;
   private activeIntent: RuntimeIntent | null = null;
   private gameInitCallback: (() => boolean) | null = null;
   private gameInitCallbackExecuted = false;
@@ -110,72 +115,104 @@ export class MargonemRuntimeBridge {
   }
 
   install(phase: CapturePhase = "active"): boolean {
-    if (this.inboundSeam) return true;
     this.clearInstallRetry();
+
+    if (this.healthTimer !== null) {
+      this.reconcile();
+
+      return this.inbound !== null;
+    }
 
     return this.tryInstall(phase);
   }
 
   private tryInstall(phase: CapturePhase): boolean {
-    this.detachOutgoing();
-    this.installOutgoing();
+    this.reconcile();
 
-    const runtimeInterface =
-      this.runtimeInterface ?? createRuntimeAdapter().interface;
-
-    const inbound = this.resolveInbound(runtimeInterface);
-
-    if (!inbound) {
-      this.failureReason = "missing-inbound-seam";
+    if (!this.inbound) {
       this.scheduleInstallRetry(phase);
 
       return false;
     }
 
     this.clearInstallRetry();
-    this.failureReason = null;
-    this.inboundSeam = `${runtimeInterface}:${inbound.property}`;
+    this.healthTimer = setInterval(() => this.reconcile(true), HEALTH_CHECK_MS);
+    window.addEventListener("focus", this.onResume);
+    document.addEventListener("visibilitychange", this.onResume);
 
-    const { container, property, original: originalInbound } = inbound;
-    const initializeGame = this.initializeGameSafely.bind(this);
-    const createEnvelope = this.createEnvelopeSafely.bind(this);
-    const captureIntent = () => this.activeIntent;
+    return true;
+  }
 
-    const clearIntent = () => {
+  private readonly onResume = () => this.reconcile();
+
+  private reconcile(sample = false): void {
+    this.syncOutgoing(sample);
+    const target = inboundTarget(this.runtimeInterface);
+
+    if (this.inbound?.matches(target, sample)) return;
+
+    if (this.inbound) {
+      this.inbound.detach();
+      this.history.lastDetachedAt = Date.now();
+      this.recovering = true;
+      this.inboundSeam = null;
       this.activeIntent = null;
-    };
+      this.resolvedAdapter = null;
+      this.inbound = null;
+    }
 
-    const emitApplied = (envelope: RuntimePacketEnvelope) =>
+    if (target) {
+      this.inbound = attachRuntimeHook(target, {
+        before: () => {
+          this.initializeGameSafely();
+
+          return this.activeIntent;
+        },
+        failed: () => {
+          this.activeIntent = null;
+        },
+        applied: (payload, intent) => {
+          this.initializeGameSafely();
+          const envelope = this.createEnvelopeSafely(payload, intent);
+          this.activeIntent = null;
+
+          if (envelope) this.emitApplied(envelope);
+        },
+      });
+    }
+
+    if (!target || !this.inbound) {
+      this.failureReason = "missing-inbound-seam";
+
+      return;
+    }
+
+    const runtimeInterface =
+      this.runtimeInterface ?? (target.container === window ? "si" : "ni");
+
+    this.attachedInterface = runtimeInterface;
+    this.inboundSeam = `${runtimeInterface}:${target.property}`;
+    this.failureReason = null;
+    this.history.attachedAt ??= Date.now();
+
+    if (this.recovering) {
+      this.recovering = false;
+      this.history.lastReattachedAt = Date.now();
+      this.history.reattachments++;
+    }
+  }
+
+  replayEarly(batch: EarlyBatch): void {
+    this.history.attachedAt = batch.attachedAt;
+    this.history.earlyDropped = batch.dropped;
+
+    for (const { payload, observedAt } of batch.packets) {
+      const envelope = this.createEnvelopeSafely(payload, null, observedAt);
+
+      if (!envelope) continue;
+      this.history.earlyPackets++;
       this.emitApplied(envelope);
-
-    const wrappedInbound: RuntimeFunction = function (...args) {
-      initializeGame();
-      const intent = captureIntent();
-      let result: unknown;
-
-      try {
-        result = Reflect.apply(originalInbound, this, args);
-      } catch (error) {
-        clearIntent();
-        throw error;
-      }
-
-      initializeGame();
-      const envelope = createEnvelope(args[0], intent);
-      clearIntent();
-
-      if (envelope) emitApplied(envelope);
-
-      return result;
-    };
-
-    this.originalInbound = originalInbound;
-    this.wrappedInbound = wrappedInbound;
-    this.inboundContainer = container;
-    this.inboundProperty = property;
-    container[property] = wrappedInbound;
-
-    return container[property] === wrappedInbound;
+    }
   }
 
   setGameInitCallback(callback: () => boolean): void {
@@ -215,11 +252,13 @@ export class MargonemRuntimeBridge {
     let status: RuntimeBridgeHealth["status"] = "installing";
 
     if (this.failureReason?.startsWith("fatal:")) status = "fatal";
-    else if (this.inboundSeam) status = "ready";
+    else if (this.inbound?.matches(inboundTarget(this.runtimeInterface)))
+      status = "ready";
+    else if (this.history.attachedAt !== null) status = "detached";
 
     return Object.freeze({
-      adapter:
-        this.runtimeInterface ?? this.resolvedAdapter?.interface ?? "unknown",
+      ...this.history,
+      adapter: this.attachedInterface ?? this.runtimeInterface ?? "unknown",
       observerFailures: this.observerFailures,
       reason: this.failureReason,
       seam: this.inboundSeam,
@@ -228,65 +267,54 @@ export class MargonemRuntimeBridge {
     });
   }
 
-  cleanup(): void {
-    this.detachInbound();
-    this.detachOutgoing();
+  disconnect(): void {
+    if (this.healthTimer !== null) clearInterval(this.healthTimer);
+    this.healthTimer = null;
+    window.removeEventListener("focus", this.onResume);
+    document.removeEventListener("visibilitychange", this.onResume);
+    this.inbound?.detach();
+    this.inbound = null;
+
+    for (const hook of this.outgoing.values()) hook.detach();
+    this.outgoing.clear();
     this.appliedHandlers.clear();
     this.intentHandlers.clear();
     this.commandHandlers.clear();
-    this.sequence = 0;
-    this.observerFailures = 0;
     this.clearInstallRetry();
     this.activeIntent = null;
     this.gameInitCallback = null;
     this.gameInitCallbackExecuted = false;
     this.resolvedAdapter = null;
     this.failureReason = null;
+    this.recovering = false;
     this.inboundSeam = null;
   }
 
-  private installOutgoing(): void {
-    const runtimeWindow = getRuntimeWindow();
+  cleanup(): void {
+    this.disconnect();
+    this.attachedInterface = undefined;
+    this.sequence = 0;
+    this.observerFailures = 0;
+    this.history = emptyHistory();
+  }
 
-    if (isRuntimeFunction(runtimeWindow._g)) {
-      const originalOutgoing = runtimeWindow._g;
-      const observeIntent = this.observeIntent.bind(this);
+  private syncOutgoing(sample: boolean): void {
+    for (const property of ["_g", "send", "send2"] as const) {
+      const target = outgoingTarget(property);
+      const current = this.outgoing.get(property);
 
-      const wrappedOutgoing: RuntimeFunction = function (...args) {
-        observeIntent(args[0]);
+      if (current?.matches(target, sample)) continue;
 
-        return Reflect.apply(originalOutgoing, this, args);
-      };
+      current?.detach();
+      this.outgoing.delete(property);
 
-      this.originalOutgoing = originalOutgoing;
-      this.wrappedOutgoing = wrappedOutgoing;
-      runtimeWindow._g = wrappedOutgoing;
-    }
+      if (!target) continue;
 
-    const communication = runtimeWindow.Engine?.communication;
+      const next = attachRuntimeHook(target, {
+        before: (command) => this.observeIntent(command),
+      });
 
-    if (communication) {
-      for (const property of ["send", "send2"] as const) {
-        const original = communication[property];
-
-        if (!isRuntimeFunction(original)) continue;
-        const observeIntent = this.observeIntent.bind(this);
-        const originalFunction = original;
-
-        const wrapper: RuntimeFunction = function (...args) {
-          observeIntent(args[0]);
-
-          return Reflect.apply(originalFunction, this, args);
-        };
-
-        communication[property] = wrapper;
-        this.fallbackOutgoingWrappers.push({
-          container: communication,
-          original: originalFunction,
-          property,
-          wrapper,
-        });
-      }
+      if (next) this.outgoing.set(property, next);
     }
   }
 
@@ -349,6 +377,7 @@ export class MargonemRuntimeBridge {
   private createEnvelope(
     payload: unknown,
     intent: RuntimeIntent | null,
+    observedAt = Date.now(),
   ): RuntimePacketEnvelope | null {
     let packet: unknown = payload;
 
@@ -363,13 +392,14 @@ export class MargonemRuntimeBridge {
     if (!isGamePacket(packet)) return null;
 
     this.sequence += 1;
+    this.history.lastPacketAt = observedAt;
 
     return Object.freeze({
       factCount: countRuntimeFacts(packet),
       ingress: intent
         ? Object.freeze({ ...EMPTY_INGRESS, intent })
         : EMPTY_INGRESS,
-      observedAt: Date.now(),
+      observedAt,
       raw: packet,
       sequence: this.sequence,
     });
@@ -378,9 +408,10 @@ export class MargonemRuntimeBridge {
   private createEnvelopeSafely(
     payload: unknown,
     intent: RuntimeIntent | null,
+    observedAt = Date.now(),
   ): RuntimePacketEnvelope | null {
     try {
-      return this.createEnvelope(payload, intent);
+      return this.createEnvelope(payload, intent, observedAt);
     } catch (error) {
       this.reportObserverFailure({
         error,
@@ -442,42 +473,6 @@ export class MargonemRuntimeBridge {
     }
   }
 
-  private resolveInbound(runtimeInterface: RuntimeInterface): {
-    container: RuntimeFunctionContainer;
-    original: RuntimeFunction;
-    property: RuntimeFunctionProperty;
-  } | null {
-    const runtimeWindow = getRuntimeWindow();
-
-    if (runtimeInterface === "ni") {
-      const communication = runtimeWindow.Engine?.communication;
-
-      if (communication && isRuntimeFunction(communication.parseJSON)) {
-        return {
-          container: communication,
-          original: communication.parseJSON,
-          property: "parseJSON",
-        };
-      }
-
-      if (communication && isRuntimeFunction(communication.successData)) {
-        return {
-          container: communication,
-          original: communication.successData,
-          property: "successData",
-        };
-      }
-    }
-
-    if (!isRuntimeFunction(runtimeWindow.successData)) return null;
-
-    return {
-      container: runtimeWindow,
-      original: runtimeWindow.successData,
-      property: "successData",
-    };
-  }
-
   private emitApplied(envelope: RuntimePacketEnvelope): void {
     for (const handler of this.appliedHandlers) {
       try {
@@ -498,42 +493,6 @@ export class MargonemRuntimeBridge {
     try {
       this.onObserverError?.(failure);
     } catch {}
-  }
-
-  private detachInbound(): void {
-    if (
-      this.wrappedInbound &&
-      this.inboundContainer &&
-      this.inboundProperty &&
-      this.inboundContainer[this.inboundProperty] === this.wrappedInbound
-    ) {
-      this.inboundContainer[this.inboundProperty] = this.originalInbound;
-    }
-
-    this.originalInbound = null;
-    this.wrappedInbound = null;
-    this.inboundContainer = null;
-    this.inboundProperty = null;
-    this.inboundSeam = null;
-  }
-
-  private detachOutgoing(): void {
-    const runtimeWindow = getRuntimeWindow();
-
-    if (this.wrappedOutgoing && runtimeWindow._g === this.wrappedOutgoing) {
-      runtimeWindow._g = this.originalOutgoing ?? undefined;
-    }
-
-    this.originalOutgoing = null;
-    this.wrappedOutgoing = null;
-
-    for (const fallback of this.fallbackOutgoingWrappers) {
-      if (fallback.container[fallback.property] === fallback.wrapper) {
-        fallback.container[fallback.property] = fallback.original;
-      }
-    }
-
-    this.fallbackOutgoingWrappers = [];
   }
 }
 

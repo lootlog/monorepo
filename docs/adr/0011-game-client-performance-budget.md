@@ -119,7 +119,7 @@ exceptions, or invariants that the compiler's memoization depends on.
 
 ### Diagnostics report privacy
 
-- **`createDiagnosticsReport`** (`apps/game-client/src/lib/diagnostics-report.ts`): the report players paste into public bug reports includes build, installation and connection state plus local counts of rejected and adjusted packet sections. Only known section names can enter those counters. The decoder records no values and formats counts only when the report is requested. `describeEndpoint` and `redactPath` reduce endpoints to host and route template, replacing every segment with a digit by `:id`, and identities, tokens, cookies, query strings and bodies are left out.
+- **`createDiagnosticsReport`** (`apps/game-client/src/lib/diagnostics-report.ts`): the report players paste into public bug reports includes build, installation and connection state plus local counts of rejected and adjusted packet sections. The report reads capture, recovery and last-packet times, early packet counts, queue depth, peaks and error counts on demand. The queue retains only counters for these metrics. Only known section names can enter the decoder counters. The decoder records no values and formats counts only when the report is requested. `describeEndpoint` and `redactPath` reduce endpoints to host and route template, replacing every segment with a digit by `:id`, and identities, tokens, cookies, query strings and bodies are left out.
 
 ### Event maps and hero runs
 

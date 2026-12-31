@@ -1,6 +1,7 @@
 import { readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { embedEarlyCapture } from "./embed-early-capture.mjs";
 
 const __filename = fileURLToPath(import.meta.url);
 
@@ -27,6 +28,6 @@ const updatedFile = file
   .replace("$GAME_CLIENT_URL$", url ?? "sample-url")
   .replace("$GAME_CLIENT_VERSION$", version);
 
-writeFileSync(dest, updatedFile, "utf8");
+writeFileSync(dest, await embedEarlyCapture(updatedFile), "utf8");
 
 process.stdout.write(`Copied ${src} to ${dest}\n`);

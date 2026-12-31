@@ -4,6 +4,9 @@ import ReactDOM from "react-dom/client";
 import { startGameEntrypoint as start } from "./game-entrypoint";
 import { bootstrapGameClient, type GameClientRuntime } from "@/bootstrap";
 import { encodeMessage, type ExtensionClosedReason } from "./protocol";
+import { startEarlyCapture } from "@/lib/margonem-runtime/early-capture";
+import { margonemRuntimeBridge } from "@/lib/margonem-runtime/margonem-runtime-bridge";
+import { createNativeRuntime } from "@/test/native-runtime";
 
 const runtimeWindow: Window & {
   __lootlogGameClientRuntime?: GameClientRuntime;
@@ -62,6 +65,24 @@ afterEach(() => {
 });
 
 describe("extension game entrypoint cleanup", () => {
+  it("keeps the first packet for the extension even if a userscript starts or fails first", async () => {
+    const engine = createNativeRuntime();
+    vi.stubGlobal("Engine", engine);
+    const native = engine.communication.parseJSON;
+    startEarlyCapture();
+    startEarlyCapture("extension");
+    engine.communication.parseJSON({ f: { init: "1" } });
+    document.dispatchEvent(new Event("lootlog:cancel-early-capture"));
+    await import("@/main");
+    expect(runtimeWindow.__lootlogGameClientRuntime).toBeUndefined();
+    start();
+    expect(runtimeWindow.__lootlogGameClientRuntime?.installation).toBe(
+      "extension",
+    );
+    expect(margonemRuntimeBridge.getHealth().earlyPackets).toBe(1);
+    expect(native).toHaveBeenCalledOnce();
+  });
+
   it("releases its transport and preserves a root creation failure", () => {
     const failure = new Error("startup failed");
     vi.spyOn(ReactDOM, "createRoot").mockImplementationOnce(() => {

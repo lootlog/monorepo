@@ -2,6 +2,7 @@ import { parseArgs } from "node:util";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { embedEarlyCapture } from "./embed-early-capture.mjs";
 
 const scriptDirectory = dirname(fileURLToPath(import.meta.url));
 
@@ -46,7 +47,7 @@ const generateLocalEntrypoint = async ({ bundleUrl, outputPath }) => {
     .replace("$GAME_CLIENT_VERSION$", version);
 
   await mkdir(dirname(outputPath), { recursive: true });
-  await writeFile(outputPath, userscript, "utf8");
+  await writeFile(outputPath, await embedEarlyCapture(userscript), "utf8");
   process.stdout.write(`Generated local userscript at ${outputPath}\n`);
 };
 

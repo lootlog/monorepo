@@ -26,6 +26,7 @@
   "use strict";
 
   const showLoadFailure = () => {
+    document.dispatchEvent(new Event("lootlog:cancel-early-capture"));
     const noticeId = "lootlog-loader-notice";
 
     if (document.getElementById(noticeId)) return;

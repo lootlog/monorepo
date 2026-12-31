@@ -193,22 +193,27 @@
             "boundaryFunctions": ["RuntimeFunction"]
           }
         ],
-        "anti-slop/no-reflect-apply": [
-          "error",
-          {
-            "boundaryFunctions": [
-              "wrappedInbound",
-              "wrappedOutgoing",
-              "wrapper"
-            ]
-          }
-        ],
         "anti-slop/no-runtime-typeof": [
           "error",
           {
             "allowInTypeGuards": true,
             "boundaryFunctions": ["parseIntent", "createEnvelope"]
           }
+        ]
+      }
+    },
+    {
+      "files": [
+        "src/lib/margonem-runtime/adapters/communication-runtime-adapter.ts"
+      ],
+      "rules": {
+        "anti-slop/no-reflect-apply": [
+          "error",
+          { "boundaryFunctions": ["wrapper"] }
+        ],
+        "anti-slop/no-unknown-parameters": [
+          "error",
+          { "boundaryFunctions": ["BeforeCall", "AfterCall"] }
         ]
       }
     },

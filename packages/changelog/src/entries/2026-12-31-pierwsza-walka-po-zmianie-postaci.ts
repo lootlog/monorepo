@@ -6,6 +6,6 @@ export default {
   surfaces: ["game-client"],
   title: "Pierwsza walka po zmianie postaci",
   summary:
-    "Lootlog wcześniej zaczyna śledzić walki, żeby nie zgubić zabicia i łupu tuż po zmianie postaci. Jeśli pominie łup, który rozpoznał, w zakładce Logi znajdziesz nazwę przedmiotu i powód. Jeśli masz starszy skrypt Tampermonkey, na czacie Lootloga i w Informacjach zobaczysz link do aktualizacji.",
+    "Lootlog może zapamiętać pierwszą walkę, gdy dodatek jeszcze się ładuje. Po przerwie w odbiorze danych sam próbuje ponownie połączyć się z grą. W Informacjach skopiujesz raport o połączeniu, a w Logach sprawdzisz powód pominięcia rozpoznanego łupu. Link do aktualizacji starszego skryptu Tampermonkey znajdziesz na czacie i w Informacjach.",
   docs: "settings",
 } satisfies ChangelogEntry;

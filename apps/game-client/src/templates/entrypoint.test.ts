@@ -83,10 +83,15 @@ describe("userscript loader", () => {
   it("explains a blocked bundle instead of failing silently", () => {
     vi.spyOn(document, "readyState", "get").mockReturnValue("complete");
     const { scripts, preloads } = observeLoads();
+    const release = vi.fn();
+    document.addEventListener("lootlog:cancel-early-capture", release, {
+      once: true,
+    });
     new Function(loaderSource)();
     expect(preloads).toHaveLength(0);
     expect(scripts).toHaveLength(1);
     scripts[0]!.dispatchEvent(new Event("error"));
+    expect(release).toHaveBeenCalledOnce();
 
     const notice = screen.getByRole("alert");
     expect(
