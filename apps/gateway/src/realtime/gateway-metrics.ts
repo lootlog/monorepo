@@ -214,8 +214,6 @@ export class GatewayMetrics {
           connections: sockets.length,
           sessions,
           players: [...players],
-          globalChatListeners: {},
-          worldPlayers: {},
         }),
       ),
     );

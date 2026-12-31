@@ -226,16 +226,3 @@ refused immediately.
 The Better Auth admin plugin still enforces bans at sign-in, but its HTTP
 endpoints (`/idp/admin/*`) answer 404: holding the `admin` role must not allow
 impersonating Users.
-
-## Global chat retirement
-
-1. Ship the updated Game client, including the extension. Older clients
-   lose access to `/global-chat/*` and their chat subscriptions when the
-   corresponding services roll out. Organization chat remains available.
-2. Replace all API replicas before removing the gateway consumers. Allow
-   pending messages and retries to drain. Retire the obsolete
-   `gateway-global-chat-send-message` and `gateway-global-chat-channel-update`
-   queues only after checking their retry and dead-letter queues.
-3. Deploy auth and the admin panel together after the old API stops querying
-   chat roles. Auth ignores stored `global-chat-admin` assignments and keeps
-   other roles. Leave the mute table and stored chat history intact.

@@ -1,0 +1,59 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "4e3321b1-5061-46d7-a77a-95aaa18ff2f9",
+  "prevIds": ["a1d1d776-a3cd-42b2-b8de-cb9a7f7be4c0"],
+  "footprints": [
+    {
+      "statementType": "drop_table",
+      "statementTarget": ["table", "public", "GlobalChatMute"],
+      "writes": [
+        "s|tbl|public.GlobalChatMute",
+        "n|tbl|public.GlobalChatMute",
+        "e|tbl|public.GlobalChatMute",
+        "n|rel|public.GlobalChatMute",
+        "n|type|public.GlobalChatMute"
+      ],
+      "reads": ["n|sch|public"]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "drop",
+      "key": "tables\u0000[\"public\",\"GlobalChatMute\"]"
+    },
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"GlobalChatMute\",\"id\"]"
+    },
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"GlobalChatMute\",\"userId\"]"
+    },
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"GlobalChatMute\",\"displayName\"]"
+    },
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"GlobalChatMute\",\"mutedUntil\"]"
+    },
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"GlobalChatMute\",\"mutedByUserId\"]"
+    },
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"GlobalChatMute\",\"createdAt\"]"
+    },
+    {
+      "op": "drop",
+      "key": "indexes\u0000[\"public\",\"GlobalChatMute_userId_key\"]"
+    },
+    {
+      "op": "drop",
+      "key": "pks\u0000[\"public\",\"GlobalChatMute\",\"GlobalChatMute_pkey\"]"
+    }
+  ]
+}

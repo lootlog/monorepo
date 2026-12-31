@@ -312,8 +312,6 @@ const migrateWindowsState = (
 
   migrateEventWindow(state, version);
 
-  if (version < 22) delete state["global-chat"];
-
   for (const [since, migrate] of SETTINGS_PATH_MIGRATIONS) {
     if (version < since) migrate(state);
   }

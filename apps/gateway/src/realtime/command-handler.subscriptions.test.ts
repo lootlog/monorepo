@@ -126,36 +126,6 @@ describe("CommandHandler session lifecycle", () => {
       { requestId: "request-air-tags", status: "success" },
     ]);
   });
-
-  test("rejects retired chat subscriptions without disconnecting older game clients", async () => {
-    const { handler, hub } = makeCommandHandler();
-
-    const { socket, closes } = makeTestSocket(
-      makeSession({ platform: "game", guilds: [guild()] }),
-    );
-
-    for (const [type, data] of [
-      ["subscription.subscribe", { topic: "global.chat" }],
-      [
-        "subscription.unsubscribe",
-        { topic: "global.chat.world", world: "gordion" },
-      ],
-    ] as const) {
-      await Effect.runPromise(
-        handler.handle(
-          socket,
-          JSON.stringify({ v: 1, type, requestId: type, data }),
-        ),
-      );
-      expect(hub.responses.at(-1)).toMatchObject({
-        requestId: type,
-        status: "error",
-        error: { code: "COMMAND_REJECTED", retryable: false },
-      });
-    }
-
-    expect(closes).toEqual([]);
-  });
 });
 
 test("client NPC policy decisions match gateway source filtering across roles and tiers", () => {

@@ -325,9 +325,7 @@ describe("AdminService against PostgreSQL and Better Auth", () => {
   });
 
   it("lists a role's holders, admins among them", async () => {
-    const tester = await createUser("Tester", "global-chat-admin,tester");
-    const { user } = await admin((service) => service.getUser(tester.id));
-    expect(user.roles).toEqual(["tester"]);
+    const tester = await createUser("Tester", "tester");
     const superAdmin = await createUser("Super admin", "wiki-moderator,admin");
     await createUser("Wiki only", "wiki-moderator");
 
