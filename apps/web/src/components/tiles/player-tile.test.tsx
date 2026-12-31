@@ -86,33 +86,29 @@ describe("PlayerTile", () => {
 
   const filter = { name: "loots.list.playerActions.showLoots" };
 
-  it("pins details on primary click and filters only from the context menu", async () => {
-    const { trigger, onShowLoots } = renderLootPlayer();
-    fireEvent.pointerDown(trigger, { pointerType: "mouse" });
-    fireEvent.mouseDown(trigger, { button: 0 });
-    fireEvent.mouseUp(trigger, { button: 0 });
-    fireEvent.click(trigger);
-    const menu = await screen.findByRole("menu");
-    expect(menu.textContent).toContain(player.name);
-    expect(screen.queryByRole("menuitem", filter)).toBeNull();
-    fireEvent.keyDown(menu, { key: "Escape" });
-    await waitFor(() => expect(screen.queryByRole("menu")).toBeNull());
-    fireEvent.contextMenu(trigger);
-    fireEvent.click(await screen.findByRole("menuitem", filter));
-    expect(onShowLoots).toHaveBeenCalledOnce();
-    await waitFor(() => expect(screen.queryByRole("menu")).toBeNull());
-  });
+  it.each(["mouse", "touch"])(
+    "offers details and actions together on one %s press",
+    async (pointerType) => {
+      const { trigger, onShowLoots } = renderLootPlayer();
+      fireEvent.pointerDown(trigger, { pointerType });
+      fireEvent.pointerUp(trigger, { pointerType });
+      fireEvent.mouseDown(trigger, { button: 0 });
+      fireEvent.mouseUp(trigger, { button: 0 });
+      fireEvent.click(trigger);
+      expect((await screen.findByRole("menu")).textContent).toContain(
+        player.name,
+      );
+      fireEvent.click(await screen.findByRole("menuitem", filter));
+      expect(onShowLoots).toHaveBeenCalledOnce();
+      await waitFor(() => expect(screen.queryByRole("menu")).toBeNull());
+    },
+  );
 
-  it("offers details and actions together on one tap", async () => {
+  it("opens only the actions from the context menu", async () => {
     const { trigger, onShowLoots } = renderLootPlayer();
-    fireEvent.pointerDown(trigger, { pointerType: "touch" });
-    fireEvent.pointerUp(trigger, { pointerType: "touch" });
-    fireEvent.mouseDown(trigger, { button: 0 });
-    fireEvent.mouseUp(trigger, { button: 0 });
-    fireEvent.click(trigger);
-    expect((await screen.findByRole("menu")).textContent).toContain(
-      player.name,
-    );
+    fireEvent.contextMenu(trigger);
+    const menu = await screen.findByRole("menu");
+    expect(menu.textContent).not.toContain(player.name);
     fireEvent.click(await screen.findByRole("menuitem", filter));
     expect(onShowLoots).toHaveBeenCalledOnce();
   });

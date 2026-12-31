@@ -1,7 +1,6 @@
 import {
   DropdownMenu,
   DropdownMenuContent,
-  DropdownMenuItem,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@lootlog/ui/components/dropdown-menu";
@@ -12,11 +11,9 @@ import {
   TooltipTrigger,
 } from "@lootlog/ui/components/tooltip";
 import { cn } from "cn";
-import { Ellipsis } from "lucide-react";
 import { useId, useRef, useState, type ReactNode } from "react";
-import { useTranslation } from "react-i18next";
 
-type TileView = "details" | "actions" | "touch";
+type TileView = "full" | "actions" | "touch";
 
 type LootTileMenuProps = {
   label: string;
@@ -35,10 +32,9 @@ export const LootTileMenu = ({
   className,
   detailClassName,
 }: LootTileMenuProps) => {
-  const { t } = useTranslation();
   const id = useId();
   const sharedTooltip = useSharedTooltip();
-  const [view, setView] = useState<TileView>("details");
+  const [view, setView] = useState<TileView>("full");
   const [isOpen, setIsOpen] = useState(false);
   const [hovered, setHovered] = useState(false);
   const touch = useRef(false);
@@ -66,7 +62,7 @@ export const LootTileMenu = ({
       onContextMenu={(event) => {
         event.preventDefault();
         event.stopPropagation();
-        open(actions ? "actions" : "details");
+        open(actions ? "actions" : "full");
       }}
       onKeyDown={(event) => {
         touch.current = false;
@@ -77,7 +73,7 @@ export const LootTileMenu = ({
         ) {
           event.preventDefault();
           event.stopPropagation();
-          open(actions ? "actions" : "details");
+          open(actions ? "actions" : "full");
         }
       }}
       onMouseEnter={(event) => {
@@ -103,7 +99,7 @@ export const LootTileMenu = ({
       modal={false}
       open={isOpen}
       onOpenChange={(next) => {
-        if (next) open(touch.current ? "touch" : "details");
+        if (next) open(touch.current ? "touch" : "full");
         else setIsOpen(false);
       }}
     >
@@ -127,18 +123,7 @@ export const LootTileMenu = ({
       >
         {view !== "actions" && details}
         {actions && view !== "actions" && <DropdownMenuSeparator />}
-        {actions &&
-          (view === "details" ? (
-            <DropdownMenuItem
-              closeOnClick={false}
-              onClick={() => open("actions")}
-            >
-              <Ellipsis />
-              {t("loots.list.tileActions")}
-            </DropdownMenuItem>
-          ) : (
-            actions
-          ))}
+        {actions}
       </DropdownMenuContent>
     </DropdownMenu>
   );

@@ -226,7 +226,6 @@
     "likedByOthers_many": "Polubili: {{names}} i {{count}} innych osób",
     "likedByOthers_other": "Polubili: {{names}} i {{count}} innej osoby",
     "likeError": "Nie udało się zapisać polubienia. Spróbuj ponownie.",
-    "tileActions": "Pokaż akcje",
     "playerActions": {
       "label": "Akcje gracza {{name}}",
       "showLoots": "Pokaż łupy tego gracza",
