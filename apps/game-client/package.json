@@ -80,7 +80,7 @@
     "tw-animate-css": "^1.5.0",
     "typescript": "catalog:",
     "vite": "catalog:",
-    "vite-plugin-monkey": "^8.1.1",
+    "vite-plugin-monkey": "^9.0.0",
     "vitest": "catalog:",
     "wxt": "^0.21.5"
   }

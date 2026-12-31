@@ -15,6 +15,7 @@ export default defineConfig(({ mode }) => {
     ...shared,
     server: {
       host: "localhost",
+      open: true,
       hmr: {
         port: 3001,
         protocol: "ws",
@@ -24,6 +25,7 @@ export default defineConfig(({ mode }) => {
       ...(shared.plugins ?? []),
       monkey({
         entry: "src/main.tsx",
+        scriptFile: "@lootlog/game-client.user.js",
         userscript: {
           icon: "https://lootlog.pl/brand/lootlog-icon-192.png",
           namespace: "npm/vite-plugin-monkey",
