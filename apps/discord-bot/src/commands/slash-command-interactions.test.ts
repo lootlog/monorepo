@@ -840,6 +840,40 @@ describe("slash commands", () => {
     },
   );
 
+  it("books the next slot without requiring a reminder that is already due", async () => {
+    setSystemTime(new Date(at(4)));
+    rpcOverrides = {
+      getMemberIdentity: linkedMember,
+      createGuildReservation: ({ spotId, startsAt, endsAt }) =>
+        Effect.succeed({
+          id: 33,
+          spotId,
+          spotName: "Titan A",
+          startsAt,
+          endsAt,
+          canCancel: true,
+          author: { displayName: "Aria" },
+          sourceOrganization: { name: "One", isCurrent: true },
+        }),
+    };
+
+    await invoke("rezerwacje", {
+      subcommand: "zarezerwuj",
+      strings: { miejsce: "titan-a" },
+    });
+
+    const reservation = rpcCalls.find(
+      ({ method }) => method === "api.createGuildReservation",
+    )?.payload;
+
+    expect(reservation).toMatchObject({
+      spotId: "titan-a",
+      startsAt: at(15),
+      endsAt: at(75),
+    });
+    expect(reservation).not.toHaveProperty("reminderMinutesBefore");
+  });
+
   it("does not replay a timer reset after an ambiguous RPC failure", async () => {
     rpcOverrides = {
       getMemberIdentity: linkedMember,
