@@ -1,29 +1,20 @@
-import { useShallow } from "zustand/react/shallow";
+import { useSelectedLootlogGuildId } from "@/hooks/use-selected-lootlog-guild";
 import { useGameStore } from "@/store/game.store";
 import { useSettingsStore } from "@/store/settings.store";
+import { useTimersStore } from "@/store/timers.store";
 
 export const useTimersWorld = () => {
-  const characterId = useGameStore(
-    (state) => state.game?.hero.characterId ?? "",
+  const guildId = useSelectedLootlogGuildId();
+  const gameWorld = useGameStore((state) => state.game?.world ?? "unknown");
+  const grouped = useTimersStore((state) => state.generalConfig.timersGrouping);
+
+  const allowWorldSelection = useSettingsStore(
+    (state) => !grouped && !!state.allowWorldSelection,
   );
 
-  const defaultWorld = useGameStore((state) => state.game?.world ?? "unknown");
+  const selectedWorld = useSettingsStore((state) =>
+    allowWorldSelection && guildId ? state.worldByGuildId[guildId] : undefined,
+  );
 
-  const { worldByGuildId, allowWorldSelection, guildIdByCharId } =
-    useSettingsStore(
-      useShallow((state) => ({
-        worldByGuildId: state.worldByGuildId,
-        allowWorldSelection: state.allowWorldSelection,
-        guildIdByCharId: state.guildIdByCharId,
-      })),
-    );
-
-  const guildId = guildIdByCharId[characterId];
-  const selectedWorld = guildId ? worldByGuildId[guildId] : undefined;
-
-  return {
-    allowWorldSelection,
-    guildId,
-    world: selectedWorld && allowWorldSelection ? selectedWorld : defaultWorld,
-  };
+  return { allowWorldSelection, guildId, world: selectedWorld || gameWorld };
 };

@@ -130,6 +130,7 @@ export const TimersView = ({ isOpen, isUnderBag }: TimersViewProps) => {
 
   const addTimerOverlay = addTimerShown ? (
     <AddTimerPanel
+      key={JSON.stringify([guildId, desiredWorld])}
       guildId={guildId}
       world={desiredWorld}
       onClose={() => setAddTimerOpen(false)}
@@ -177,7 +178,7 @@ export const TimersView = ({ isOpen, isUnderBag }: TimersViewProps) => {
       hiddenTimers={hiddenTimersForSettings}
       areFiltersActive={areFiltersActive}
       isGrouping={generalConfig.timersGrouping}
-      allowWorldSelection={allowWorldSelection ?? false}
+      allowWorldSelection={allowWorldSelection}
       timerFiltersEnabled={timerFiltersEnabled}
       isUnderBag={isUnderBag}
       minColumnWidth={displayConfig.minColumnWidth}

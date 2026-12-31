@@ -1,4 +1,4 @@
-import { clamp, isPlainObject, pick, pickBy } from "es-toolkit";
+import { clamp, isPlainObject, omit, pick, pickBy } from "es-toolkit";
 import { create } from "zustand";
 import { createJSONStorage, persist } from "zustand/middleware";
 import type { MapAuraMode } from "@lootlog/schema/character-aura";
@@ -43,7 +43,7 @@ interface SettingsState extends StoredSettings {
   setMapAuras: (mode: MapAuraMode) => void;
   setMobileUiMode: (mode: MobileUiMode) => void;
   setMasterVolume: (volume: number) => void;
-  setWorld: (guildId: string, world: string) => void;
+  setWorld: (guildId: string, world: string | undefined) => void;
   toggleAnimationEffects: () => void;
   setAllowWorldSelection: (enabled: boolean) => void;
   toggleAllowWorldSelection: () => void;
@@ -144,12 +144,11 @@ export const useSettingsStore = create<SettingsState>()(
           ),
         });
       },
-      setWorld: (guildId: string, world: string) => {
+      setWorld: (guildId, world) => {
         set((state) => ({
-          worldByGuildId: {
-            ...state.worldByGuildId,
-            [guildId]: world,
-          },
+          worldByGuildId: world
+            ? { ...state.worldByGuildId, [guildId]: world }
+            : omit(state.worldByGuildId, [guildId]),
         }));
       },
       toggleAnimationEffects: () => {

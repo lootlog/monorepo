@@ -377,7 +377,11 @@ export const Timers = () => {
         onClose={() => setHistoryTarget(null)}
       />
       {canWrite && (
-        <TimerAddDialog open={isAdding} onOpenChange={setIsAdding} />
+        <TimerAddDialog
+          key={world}
+          open={isAdding}
+          onOpenChange={setIsAdding}
+        />
       )}
     </div>
   );

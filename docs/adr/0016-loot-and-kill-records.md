@@ -95,6 +95,7 @@ must keep consistent.
 
 ### Timers
 
+- **`useTimersWorld`** (`apps/game-client/src/features/timers/hooks/use-timers-world.ts`) uses the character's world when grouping hides the selector. For a single Organization, the selector offers the character's world even when the Organization has no timers there. The worlds endpoint lists distinct worlds from existing timers, so the first result cannot supply a default. Older clients stored automatic and explicit choices in the same field, so the selector keeps saved worlds that remain available. In both clients a manual timer draft belongs to the displayed Organization and world.
 - **`writeGuildTimer`** (`apps/api/src/timers/timer-auto-guild-write.ts`): concurrent and retried reports of one kill share one stored timer, and the dedup entry is written only after publication succeeds, so a retry republishes.
 - **`readTimerState`** (`apps/api/src/timers/timer-auto.repository.ts`) checks for a recent CREATE even after an event removes the timer row. A transaction can commit before Redis records the result. Only the matching active timer may be republished, with its original author and character. A later reset or deletion takes precedence. `insertEventHeroCheck` commits the event hero check in the timer's transaction.
 - **`activeEventHeroCondition`** (`apps/api/src/events/event-scope-query.ts`) limits both kill processing and timer protection to active targets in the same Organization and world. Retiring a target releases its timer even while the rest of the event continues.

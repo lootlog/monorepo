@@ -7,7 +7,7 @@ import {
   waitFor,
 } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { QueryClientProvider } from "@tanstack/react-query";
+import { type QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { afterEach, expect, it, onTestFinished, vi } from "vitest";
 import { configureApiClients } from "@lootlog/client/transport";
 import {
@@ -38,6 +38,12 @@ const createVisibleTimer = () =>
     minSpawnTime: "2099-04-22T10:00:00.000Z",
     maxSpawnTime: "2099-04-22T10:05:00.000Z",
   });
+
+const seedWorlds = (queryClient: QueryClient, worlds: string[]) => {
+  const key = getGetWorldsByGuildIdQueryKey({ guildId: "guild-1" });
+  queryClient.setQueryDefaults(key, { staleTime: Infinity });
+  queryClient.setQueryData(key, worlds);
+};
 
 afterEach(() => {
   vi.restoreAllMocks();
@@ -88,28 +94,63 @@ it("deduplicates timers and shows the same visible state in the regular and unde
 });
 
 it.each([
-  { underBag: false, selectWorld: false },
-  { underBag: false, selectWorld: true },
-  { underBag: true, selectWorld: false },
-  { underBag: true, selectWorld: true },
+  { scenario: "selection disabled", selectWorld: false, expected: "luvia" },
+  { scenario: "saved selection", expected: "gefion" },
+  {
+    scenario: "selection disabled under the bag",
+    underBag: true,
+    selectWorld: false,
+    expected: "luvia",
+  },
+  {
+    scenario: "saved selection under the bag",
+    underBag: true,
+    expected: "gefion",
+  },
+  {
+    scenario: "grouped timers with a saved selection",
+    underBag: true,
+    grouped: true,
+    expected: "luvia",
+  },
+  {
+    scenario: "first timer on the game world",
+    worlds: ["gefion"],
+    saved: null,
+    expected: "luvia",
+  },
+  {
+    scenario: "unavailable saved selection",
+    worlds: ["gefion"],
+    saved: "tempest",
+    expected: "luvia",
+  },
 ])(
-  "adds a manual timer to the displayed world (underBag=$underBag, selectWorld=$selectWorld)",
-  async ({ underBag, selectWorld }) => {
+  "adds a manual timer to $expected ($scenario)",
+  async ({
+    underBag = false,
+    selectWorld = true,
+    grouped = false,
+    worlds = ["luvia", "gefion"],
+    saved = "gefion",
+    expected,
+  }) => {
     const user = userEvent.setup();
 
     const fixture = mountTimers((value) => {
       setTestRuntimeGame({ hero: { characterId: "101" }, world: "luvia" });
-      useSettingsStore.setState({ allowWorldSelection: selectWorld });
-
-      const worldsKey = getGetWorldsByGuildIdQueryKey({
-        guildId: "guild-1",
+      useSettingsStore.setState({
+        allowWorldSelection: selectWorld,
+        worldByGuildId: saved ? { "guild-1": saved } : {},
       });
 
-      value.queryClient.setQueryDefaults(worldsKey, { staleTime: Infinity });
-      value.queryClient.setQueryData(worldsKey, ["luvia", "gefion"]);
-      value.queryClient.setQueryData(queryKeys.timers("luvia"), []);
+      seedWorlds(value.queryClient, worlds);
       useTimersStore.setState((state) => ({
-        generalConfig: { ...state.generalConfig, timersUnderBag: underBag },
+        generalConfig: {
+          ...state.generalConfig,
+          timersUnderBag: underBag,
+          timersGrouping: grouped,
+        },
       }));
     });
 
@@ -140,9 +181,9 @@ it.each([
     await waitFor(() => expect(posts()).toHaveLength(1));
     expect(posts()[0]?.url).toContain("/guilds/guild-1/timers/manual");
     const payload = await posts()[0]!.json();
-    expect(payload.world).toBe(selectWorld ? "gefion" : "luvia");
+    expect(payload.world).toBe(expected);
     expect(payload.actorCharacter?.characterId).toBe(
-      selectWorld ? undefined : "101",
+      expected === "luvia" ? "101" : undefined,
     );
     await waitFor(() =>
       expect(
@@ -151,6 +192,52 @@ it.each([
     );
   },
 );
+
+it("keeps a manual choice across grouping and lets players return to their world before its first timer", async () => {
+  const user = userEvent.setup();
+  mountTimers(({ queryClient }) => {
+    setTestRuntimeGame({ world: "luvia" });
+    useSettingsStore.setState({
+      allowWorldSelection: true,
+      worldByGuildId: {},
+    });
+    seedWorlds(queryClient, ["gefion"]);
+  });
+
+  const setGrouping = (timersGrouping: boolean) =>
+    act(() =>
+      useTimersStore.setState((state) => ({
+        generalConfig: { ...state.generalConfig, timersGrouping },
+      })),
+    );
+
+  await user.click(screen.getByRole("combobox"));
+  await user.click(screen.getByRole("option", { name: "Gefion" }));
+  expect(screen.getByText(/\[H\] Tanroth/)).toBeVisible();
+
+  setGrouping(true);
+  expect(screen.queryByText(/\[H\] Tanroth/)).not.toBeInTheDocument();
+  setGrouping(false);
+  expect(screen.getByText(/\[H\] Tanroth/)).toBeVisible();
+
+  await user.click(screen.getByRole("combobox"));
+  await user.click(screen.getByRole("option", { name: "Luvia" }));
+  expect(screen.queryByText(/\[H\] Tanroth/)).not.toBeInTheDocument();
+});
+
+it("does not transfer a timer draft when the shared world selection changes", async () => {
+  const user = userEvent.setup();
+  mountTimers(({ queryClient }) => {
+    useSettingsStore.setState({ allowWorldSelection: true });
+    seedWorlds(queryClient, ["gefion", "luvia"]);
+  });
+  await user.click(screen.getByRole("button", { name: "Dodaj timer" }));
+  await user.type(screen.getByLabelText("Nazwa"), "Tanroth");
+  act(() => useSettingsStore.getState().setWorld("guild-1", "luvia"));
+  const panel = screen.getByRole("dialog", { name: /Dodaj timer/ });
+  expect(within(panel).getByLabelText("Nazwa")).toHaveValue("");
+  expect(panel).toHaveAccessibleName(/Luvia/);
+});
 
 it("closes the add timer overlay with Escape and keeps the window open", async () => {
   const user = userEvent.setup();

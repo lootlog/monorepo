@@ -180,7 +180,7 @@ export const useRestoreTimer = () => {
   };
 };
 
-export const useCreateManualTimer = (onCreated: () => void) => {
+export const useCreateManualTimer = () => {
   const { t } = useTranslation();
   const queryClient = useQueryClient();
   const { socket } = useGateway();
@@ -190,17 +190,15 @@ export const useCreateManualTimer = (onCreated: () => void) => {
       onMutate: ({ pathParams, data }) =>
         captureTimerList(queryClient, pathParams.guildId, data.world),
       onSuccess: (timer, { pathParams }, before) => {
-        if (socket.canReadTimer(timer)) {
-          applyTimerMutation(
-            queryClient,
-            pathParams.guildId,
-            { kind: "upsert", timer },
-            before,
-          );
-          toast.success(t("timers.add.success", { name: timerName(timer) }));
-        }
+        if (!socket.canReadTimer(timer)) return;
 
-        onCreated();
+        applyTimerMutation(
+          queryClient,
+          pathParams.guildId,
+          { kind: "upsert", timer },
+          before,
+        );
+        toast.success(t("timers.add.success", { name: timerName(timer) }));
       },
       onError: (_cause, { data }) =>
         toast.error(t("timers.add.error", { name: data.name })),
