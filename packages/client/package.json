@@ -36,17 +36,17 @@
     "@lootlog/domain": "workspace:*",
     "@lootlog/protocol": "workspace:*",
     "@lootlog/schema": "workspace:*",
-    "better-auth": "1.7.30"
+    "better-auth": "1.7.32"
   },
   "devDependencies": {
-    "@effect/tsgo": "0.76.0",
+    "@effect/tsgo": "0.80.0",
     "@lootlog/typescript-config": "workspace:*",
     "@tanstack/react-query": "catalog:",
     "@types/bun": "catalog:",
     "@types/node": "catalog:",
     "@types/react": "catalog:",
     "effect": "catalog:",
-    "orval": "^8.52.0",
+    "orval": "8.52.0",
     "react": "catalog:",
     "typescript": "catalog:"
   },

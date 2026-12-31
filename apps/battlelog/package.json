@@ -39,7 +39,7 @@
     "@lootlog/protocol": "workspace:*",
     "@lootlog/rpc": "workspace:*",
     "@lootlog/schema": "workspace:*",
-    "bullmq": "^6.7.13",
+    "bullmq": "^6.9.3",
     "drizzle-orm": "catalog:",
     "effect": "catalog:",
     "es-toolkit": "catalog:",
@@ -47,15 +47,15 @@
   },
   "devDependencies": {
     "@effect/sql-pglite": "catalog:",
-    "@effect/tsgo": "0.76.0",
+    "@effect/tsgo": "0.80.0",
     "@electric-sql/pglite": "^0.5.17",
     "@lootlog/typescript-config": "workspace:*",
-    "@testcontainers/postgresql": "^12.2.2",
+    "@testcontainers/postgresql": "^12.2.4",
     "@types/bun": "catalog:",
     "@types/node": "catalog:",
     "@types/pg": "^8.23.1",
     "drizzle-kit": "catalog:",
-    "testcontainers": "^12.2.2",
+    "testcontainers": "^12.2.4",
     "typescript": "catalog:"
   }
 }

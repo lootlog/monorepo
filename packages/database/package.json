@@ -31,19 +31,19 @@
     "@effect/sql-pglite": "catalog:",
     "@lootlog/domain": "workspace:*",
     "@lootlog/schema": "workspace:*",
-    "bullmq": "^6.7.13",
+    "bullmq": "^6.9.3",
     "drizzle-orm": "catalog:",
     "effect": "catalog:",
     "pg": "^8.23.1"
   },
   "devDependencies": {
-    "@effect/tsgo": "0.76.0",
+    "@effect/tsgo": "0.80.0",
     "@lootlog/typescript-config": "workspace:*",
-    "@testcontainers/postgresql": "^12.2.2",
+    "@testcontainers/postgresql": "^12.2.4",
     "@types/bun": "catalog:",
     "@types/node": "catalog:",
     "@types/pg": "^8.23.1",
-    "testcontainers": "^12.2.2",
+    "testcontainers": "^12.2.4",
     "typescript": "catalog:"
   }
 }

@@ -26,7 +26,7 @@
     "db:studio": "bunx drizzle-kit studio"
   },
   "dependencies": {
-    "@better-auth/api-key": "1.7.30",
+    "@better-auth/api-key": "1.7.32",
     "@effect/sql-pg": "catalog:",
     "@lootlog/database": "workspace:*",
     "@lootlog/domain": "workspace:*",
@@ -34,21 +34,21 @@
     "@lootlog/protocol": "workspace:*",
     "@lootlog/rpc": "workspace:*",
     "@lootlog/schema": "workspace:*",
-    "better-auth": "1.7.30",
+    "better-auth": "1.7.32",
     "drizzle-orm": "catalog:",
     "effect": "catalog:",
-    "jose": "^6.3.0",
+    "jose": "^6.3.1",
     "pg": "^8.23.1"
   },
   "devDependencies": {
-    "@effect/tsgo": "0.76.0",
+    "@effect/tsgo": "0.80.0",
     "@lootlog/typescript-config": "workspace:*",
-    "@testcontainers/postgresql": "^12.2.2",
+    "@testcontainers/postgresql": "^12.2.4",
     "@types/bun": "catalog:",
     "@types/node": "catalog:",
     "@types/pg": "^8.23.1",
     "drizzle-kit": "catalog:",
-    "testcontainers": "^12.2.2",
+    "testcontainers": "^12.2.4",
     "typescript": "catalog:"
   }
 }

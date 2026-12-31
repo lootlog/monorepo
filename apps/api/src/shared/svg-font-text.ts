@@ -47,7 +47,7 @@ const ELLIPSIS = "…";
 const UNBREAKABLE_SPACES = /[  ]/g;
 
 const isFont = (opened: ReturnType<typeof create>): opened is Font =>
-  "layout" in opened;
+  opened !== null && "layout" in opened;
 
 const readFace = async (specifier: string) => {
   const path = Bun.resolveSync(specifier, import.meta.dir);

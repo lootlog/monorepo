@@ -45,7 +45,7 @@ writeFileSync(
     type: "module",
     dependencies: {
       ...archives,
-      typescript: "7.0.2",
+      typescript: "7.1.2",
       "@types/node": "^26.4.0",
     },
   }),
