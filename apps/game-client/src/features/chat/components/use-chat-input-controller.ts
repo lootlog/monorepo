@@ -248,7 +248,7 @@ export function useChatInputController({
 
   // oxlint-disable-next-line lootlog/no-unreasoned-state-sync -- moves editor focus on the next animation frame when a focus request targets this chat
   useEffect(() => {
-    if (focusRequest?.guildId !== selectedGuildId) return;
+    if (!focusRequest || focusRequest.guildId !== selectedGuildId) return;
 
     const frame = requestAnimationFrame(() =>
       editorRef.current?.focus(
