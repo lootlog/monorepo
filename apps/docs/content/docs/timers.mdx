@@ -178,8 +178,17 @@ usunięcie wymagają potwierdzenia, a okienko pokazuje nazwę potwora i
 Lootlog, którego dotyczy zmiana. Przy grupowaniu usunięcie dotyczy wybranego
 Lootloga, a reset wszystkich Lootlogów, które timer reprezentuje.
 
-Po wybraniu innego świata w oknie timerów zmiany dotyczą wyświetlanego
-świata, a nie tego, na którym grasz.
+Domyślnie dodajesz timer na świecie swojej postaci, nawet jeśli to pierwszy
+timer tego Lootloga na tym świecie. W nagłówku formularza sprawdzisz świat
+i nazwę Lootloga. Jeśli w trakcie wpisywania danych zmienisz Lootlog
+lub wybierzesz w dodatku inny świat, otworzy się pusty formularz.
+
+Żeby dodać timer na innym świecie, włącz **Ustawienia → Ogólne → Pozwalaj
+na wybór świata** i wybierz świat w oknie timerów. Dodatek pamięta wybór
+dla danego Lootloga. Reset i usunięcie dotyczą wyświetlanego świata.
+Żeby wrócić do świata postaci, wybierz go z listy.
+Przy włączonym grupowaniu timerów zawsze widzisz i dodajesz timery na
+świecie postaci. Po wyłączeniu grupowania wraca zapisany wybór.
 
 Jeśli potwór jest celem trwającego eventu, jego oknem respu zarządzasz
 w evencie. Gdy organizator wycofa ten cel, możesz znowu zmieniać jego
@@ -243,7 +252,9 @@ Timery zmienisz też na stronie, bez wchodzenia do gry:
 - **Dodaj timer** na pasku filtrów otwiera ręczne dodawanie. Wpisz nazwę
   potwora i wybierz go z podpowiedzi, a poziom, typ i czas odrodzenia
   uzupełnią się same. Zamiast czasu możesz podać **Własne daty odrodzenia**.
-  Przy **Wszystkie światy** wybierasz świat w formularzu.
+  Przy **Wszystkie światy** wybierasz świat w formularzu. Jeśli w drugiej
+  karcie zmienisz świat tego samego Lootloga na górnym pasku, formularz
+  otworzy się od nowa, żeby nie wysłać wpisanych danych na inny świat.
 - Przycisk **⋯** na kafelku timera ma **Zresetuj timer**, **Historię** i
   **Usuń timer**. Reset i usunięcie wymagają potwierdzenia.
 - **Historia** na pasku filtrów pokazuje 20 ostatnich dostępnych dla Ciebie

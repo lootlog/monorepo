@@ -23,9 +23,9 @@
     "@tanstack/react-router": "catalog:",
     "@tanstack/react-start": "^1.170.3",
     "effect": "catalog:",
-    "fumadocs-core": "^16.20.6",
+    "fumadocs-core": "^17.0.7",
     "fumadocs-mdx": "^16.1.7",
-    "fumadocs-ui": "^16.20.6",
+    "fumadocs-ui": "^17.0.7",
     "lucide-react": "^1.96.0",
     "react": "catalog:",
     "react-dom": "catalog:"

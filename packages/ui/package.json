@@ -70,6 +70,8 @@
     "@testing-library/user-event": "^14.6.15",
     "@types/react": "catalog:",
     "@types/react-dom": "catalog:",
+    "fumadocs-core": "^17.0.7",
+    "fumadocs-ui": "^17.0.7",
     "happy-dom": "^21.0.4",
     "react": "catalog:",
     "react-dom": "catalog:",
@@ -78,7 +80,13 @@
     "vitest": "catalog:"
   },
   "peerDependencies": {
+    "fumadocs-ui": "^17.0.7",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
+  },
+  "peerDependenciesMeta": {
+    "fumadocs-ui": {
+      "optional": true
+    }
   }
 }

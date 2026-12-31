@@ -11,7 +11,7 @@ import { useHeroSightingMemberColors } from "@/features/hero-sightings/hooks/use
 import { useHeroSightingRows } from "@/features/hero-sightings/hooks/use-hero-sighting-rows";
 import { useGuildsAllowing } from "@/hooks/api/use-guilds-allowing";
 import { Capability } from "@lootlog/schema/permissions";
-import { useSelectedLootlogWorld } from "@/hooks/use-selected-lootlog-guild";
+import { useTimersWorld } from "@/features/timers/hooks/use-timers-world";
 import { useSession } from "@/hooks/auth/use-session";
 import { useNoticePresence } from "@/hooks/ui/use-notice-presence";
 import { useHeroSightingsStore } from "@/store/hero-sightings.store";
@@ -48,7 +48,7 @@ export const HeroSightingsWindow = ({ isOpen }: HeroSightingsWindowProps) => {
   const { query, sightings, rows, now, hasOlderOnly } =
     useHeroSightingRows(showOlder);
 
-  const { world } = useSelectedLootlogWorld();
+  const { world } = useTimersWorld();
   const [addOpen, setAddOpen] = useState(false);
 
   const relevantGuildIds = [
@@ -134,6 +134,7 @@ export const HeroSightingsWindow = ({ isOpen }: HeroSightingsWindowProps) => {
         </div>
         {addOpen ? (
           <AddHeroSightingPanel
+            key={world}
             world={world}
             onClose={() => setAddOpen(false)}
             className="ll:rounded-b-md"

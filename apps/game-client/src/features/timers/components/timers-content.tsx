@@ -79,7 +79,7 @@ export const TimersContent: FC<TimersContentProps> = ({
             <GuildSwitcher />
           </div>
         )}
-        {!compactView && allowWorldSelection && !isGrouping && (
+        {!compactView && allowWorldSelection && (
           <WorldSelector
             className={toolbarStripBleedClassName}
             variant="strip"

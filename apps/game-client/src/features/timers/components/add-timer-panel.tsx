@@ -1,4 +1,5 @@
 import type { FC } from "react";
+import { upperFirst } from "es-toolkit";
 import { getFixedT } from "@/i18n/translation";
 import { WindowOverlayPanel } from "@/components/draggable-window/window-overlay-panel";
 import { useLootlogGuilds } from "@/hooks/use-lootlog-guilds";
@@ -25,7 +26,7 @@ export const AddTimerPanel: FC<AddTimerPanelProps> = ({
   return (
     <WindowOverlayPanel
       title={t("window.addTitle")}
-      subtitle={guildName}
+      subtitle={[upperFirst(world), guildName].filter(Boolean).join(" · ")}
       onClose={onClose}
       className={className}
     >

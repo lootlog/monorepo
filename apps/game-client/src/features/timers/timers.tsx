@@ -1,7 +1,7 @@
 import { TimersView } from "@/features/timers/timers-view";
 import { useWindowPresence } from "@/hooks/ui/use-window-presence";
 import { useTimersSocket } from "@/features/timers/hooks/use-timers-socket";
-import { useSelectedLootlogWorld } from "@/hooks/use-selected-lootlog-guild";
+import { useTimersWorld } from "@/features/timers/hooks/use-timers-world";
 import { useTimerSounds } from "@/features/timers/hooks/use-timer-sounds";
 import { useTimers } from "@/hooks/api/use-timers";
 import { useMobileMode } from "@/hooks/ui/use-mobile-mode";
@@ -12,7 +12,7 @@ import { useTimersStore } from "@/store/timers.store";
 export const Timers = () => {
   useTimersSocket();
 
-  const { world, guildId } = useSelectedLootlogWorld();
+  const { world, guildId } = useTimersWorld();
   const { data: timers } = useTimers({ world });
   useTimerSounds(timers, guildId);
 

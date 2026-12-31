@@ -30,19 +30,19 @@ export function useSelectedLootlogGuildId(): string | undefined {
   );
 }
 
-export function useSelectedLootlogWorld() {
+export function useSelectedLootlogWorld(allowOverride = true) {
   const guildId = useSelectedLootlogGuildId();
   const currentWorld = useGameStore((state) => state.game?.world ?? "unknown");
 
   const allowWorldSelection = useSettingsStore(
-    (state) => state.allowWorldSelection,
+    (state) => allowOverride && !!state.allowWorldSelection,
   );
 
   const selectedWorld = useSettingsStore((state) =>
     guildId && allowWorldSelection ? state.worldByGuildId[guildId] : undefined,
   );
 
-  return { allowWorldSelection, guildId, world: selectedWorld ?? currentWorld };
+  return { allowWorldSelection, guildId, world: selectedWorld || currentWorld };
 }
 
 export function useSelectedLootlogGuildInitialization(): void {
