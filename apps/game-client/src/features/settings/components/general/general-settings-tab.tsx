@@ -14,6 +14,7 @@ import { AddonStatusSection } from "@/features/settings/components/general/addon
 import { LocalDataSection } from "@/features/settings/components/general/local-data-section";
 import { WindowLayoutSection } from "@/features/settings/components/general/window-layout-section";
 import { useAccountEnabledFlag } from "@/lib/settings-persistence/use-account-enabled-flag";
+import { useAnimationEffects } from "@/hooks/use-animation-effects";
 import { useSettingsStore } from "@/store/settings.store";
 import {
   ItemRarityEnum,
@@ -58,6 +59,7 @@ export const GeneralSettingsTab: FC = () => {
   );
 
   const mapAuras = useSettingsStore((state) => state.mapAuras);
+  const animationsActive = useAnimationEffects();
   const setMapAuras = useSettingsStore((state) => state.setMapAuras);
   const mobileUiMode = useSettingsStore((state) => state.mobileUiMode);
   const setMobileUiMode = useSettingsStore((state) => state.setMobileUiMode);
@@ -112,7 +114,11 @@ export const GeneralSettingsTab: FC = () => {
         <SettingsRow
           controlId="map-auras"
           label={t("settings.general.mapAurasLabel")}
-          description={t("settings.general.mapAurasDescription")}
+          description={t(
+            animationsActive
+              ? "settings.general.mapAurasDescription"
+              : "settings.general.mapAurasPaused",
+          )}
           control="wide"
         >
           <Select

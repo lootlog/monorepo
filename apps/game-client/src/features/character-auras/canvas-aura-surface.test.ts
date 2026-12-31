@@ -1,6 +1,9 @@
 import { ImageData as SkiaImageData } from "@napi-rs/canvas";
-import { renderHook } from "@testing-library/react";
+import type { ApiEventCallback } from "@lootlog/margonem/api";
+import { act, renderHook } from "@testing-library/react";
 import { queryKeys } from "@/lib/query-keys";
+import { useOthersStore } from "@/store/others.store";
+import { useSettingsStore } from "@/store/settings.store";
 import { installTestCanvas } from "@/test/canvas";
 import { createGuildPreferencesTest } from "@/test/guild-preferences-test";
 import {
@@ -11,7 +14,9 @@ import type { RuntimeDrawable } from "@/lib/margonem-runtime/adapters/renderer-r
 import { canvasAuraRenderer } from "./canvas-aura-surface";
 import { useCharacterAuras } from "./hooks/use-character-auras";
 
-const DRAW_EVENT = "call-draw-add-to-renderer";
+const DRAW_EVENT = "call_draw_add_to_renderer";
+
+const TIP_EVENT = "afterCharacterTipUpdate";
 
 const ABOVE_EVERYTHING = 11;
 
@@ -65,28 +70,40 @@ function setGame(othersX: Record<string, number> = {}, ownSprites = false) {
     },
   });
 
-  let onDraw: (() => void) | null = null;
+  const callbacks = new Map<string, ApiEventCallback>();
+  const tips = new Map<string, string>();
 
   testRuntimeWindow.API = {
-    addCallbackToEvent: (_event: string, callback: () => void) => {
-      onDraw = callback;
+    addCallbackToEvent: (event: string, callback: ApiEventCallback) => {
+      callbacks.set(event, callback);
     },
-    removeCallbackFromEvent: () => {
-      onDraw = null;
+    removeCallbackFromEvent: (event: string) => {
+      callbacks.delete(event);
     },
   };
   testRuntimeWindow.Engine = {
-    apiData: { CALL_DRAW_ADD_TO_RENDERER: DRAW_EVENT },
+    apiData: {
+      CALL_DRAW_ADD_TO_RENDERER: DRAW_EVENT,
+      AFTER_CHARACTER_TIP_UPDATE: TIP_EVENT,
+    },
     renderer: { add: (drawable: RuntimeDrawable) => drawables.push(drawable) },
     map: { d: { id: 1 }, getOffset },
     hero: { ...character(100, 0), d: { id: 0 } },
     others: {
-      getById: (id: string) => character(othersX[id] ?? 100, Number(id)),
+      getById: (id: string) => ({
+        ...character(othersX[id] ?? 100, Number(id)),
+        tipUpdate() {
+          const update = { object: { d: { id, account: 7 } }, text: "Player" };
+          callbacks.get(TIP_EVENT)?.(update);
+          tips.set(id, update.text);
+        },
+      }),
     },
   };
 
   return {
     canvas,
+    tips,
     sampled,
     getOffset,
     walk() {
@@ -97,7 +114,7 @@ function setGame(othersX: Record<string, number> = {}, ownSprites = false) {
     },
     playFrame(context: CanvasRenderingContext2D) {
       drawables.length = 0;
-      onDraw?.();
+      callbacks.get(DRAW_EVENT)?.(undefined);
 
       for (const drawable of drawables) drawable.draw(context);
 
@@ -122,6 +139,61 @@ afterEach(() => {
   delete testRuntimeWindow.API;
   delete testRuntimeWindow.Engine;
 });
+
+it.each(["map auras", "animations"])(
+  "stops another player's aura and clears their cached tip when %s are disabled, then restores both",
+  (control) => {
+    const game = setGame();
+    const { context } = game.canvas.create(800, 600);
+    const { wrapper, queryClient } = createGuildPreferencesTest();
+    setTestRuntimeGame();
+    onTestFinished(() => {
+      useOthersStore.getState().clearOthers();
+      useSettingsStore.setState(useSettingsStore.getInitialState(), true);
+    });
+    useOthersStore.getState().replaceOthers({
+      "42": {
+        accountId: "7",
+        characterId: "42",
+        icon: "",
+        level: 1,
+        name: "Player",
+        profession: "w",
+      },
+    });
+    queryClient.setQueryData(queryKeys.ownAura(), { auras: [] });
+    queryClient.setQueryData(queryKeys.auras(), {
+      auras: [
+        {
+          gameVersion: "pl",
+          gameAccountId: "7",
+          characterId: "42",
+          auraId: "wings",
+        },
+      ],
+    });
+    const { setMapAuras, toggleAnimationEffects } = useSettingsStore.getState();
+    setMapAuras("all");
+    renderHook(useCharacterAuras, { wrapper });
+    game.playFrame(context);
+    expect(game.drawnOrders()).toEqual([42]);
+    expect(game.tips.get("42")).toContain("wings");
+
+    act(() =>
+      control === "map auras" ? setMapAuras("off") : toggleAnimationEffects(),
+    );
+    game.walk();
+    expect(game.playFrame(context)).toBe(0);
+    expect(game.tips.get("42")).toBe("Player");
+
+    act(() =>
+      control === "map auras" ? setMapAuras("all") : toggleAnimationEffects(),
+    );
+    game.playFrame(context);
+    expect(game.drawnOrders()).toEqual([42]);
+    expect(game.tips.get("42")).toContain("wings");
+  },
+);
 
 it("draws the hero's personal Leviathan without general aura access or a map layer", () => {
   const game = setGame();

@@ -88,13 +88,17 @@ it("paints an SI player's aura under and over them until they leave the map", ()
   expect(map.base.querySelector("canvas")).toBeNull();
 });
 
-it("stops its frame loop once no character wears an aura", () => {
-  legacyAuraRenderer.setTargets(new Map([["42", "storm"]]));
+it("stops the frame loop and removes the map-wide veil with the last aura", () => {
+  const original = Array.from(map.base.children);
+  legacyAuraRenderer.setTargets(new Map([["42", "thunderlord"]]));
   playFrame();
+  expect(map.base.querySelectorAll("div").length).toBeGreaterThan(
+    original.length,
+  );
   legacyAuraRenderer.setTargets(new Map());
 
   expect(pendingFrame).toBeNull();
-  expect(map.base.querySelector("canvas")).toBeNull();
+  expect(Array.from(map.base.children)).toEqual(original);
 });
 
 it("repaints an SI aura between its ticks only once the player moves", () => {

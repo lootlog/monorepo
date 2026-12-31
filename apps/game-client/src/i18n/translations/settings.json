@@ -137,7 +137,7 @@
   },
   "characterAura": {
     "title": "Aura postaci",
-    "description": "Pikselowa aura wokół tej postaci i jej dymka. Każda postać ma własną aurę, więc Twoje pozostałe postacie i konta jej nie pokazują. Widzą ją wszyscy gracze z Lootlogiem.",
+    "description": "Wybierasz aurę tylko dla tej postaci. Wybierz „Brak”, żeby zdjąć ją dla wszystkich graczy. Jeśli chcesz ukryć wszystkie aury tylko u siebie, wybierz Ogólne → Aury na mapie → Wyłączone.",
     "none": "Brak",
     "auras": {
       "divine": "Boski blask",
@@ -204,11 +204,12 @@
     "allowWorldSelectionLabel": "Pozwalaj na wybór świata",
     "allowWorldSelectionDescription": "Pozwala wybrać świat przy dodawaniu timera; nie działa na zgrupowanych timerach.",
     "animationEffectsLabel": "Efekty animacji",
-    "animationEffectsDescription": "Wyłącz, jeśli gra traci płynność.",
+    "animationEffectsDescription": "Wyłącz, jeśli gra traci płynność. Ukryjesz też wszystkie aury postaci.",
     "wrappedTitlesLabel": "Tytuły graczy",
     "wrappedTitlesDescription": "Pokazuje tytuł roku w dymku graczy, którzy włączyli go w swoim Wrapped.",
     "mapAurasLabel": "Aury na mapie",
-    "mapAurasDescription": "Które aury postaci rysować na mapie. Na komputerze bez akceleracji grafiki tryb automatyczny pokazuje tylko twoją aurę i dwie najbliższe.",
+    "mapAurasDescription": "Wybierz „Wyłączone”, żeby ukryć aury także w dymkach. Bez akceleracji grafiki tryb automatyczny ogranicza liczbę aur.",
+    "mapAurasPaused": "Aury są ukryte. Wybrany tryb zadziała, gdy animacje będą włączone w Lootlogu i w systemie.",
     "mapAurasModes": {
       "auto": "Automatycznie",
       "all": "Wszystkie",
