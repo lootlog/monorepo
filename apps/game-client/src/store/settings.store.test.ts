@@ -4,6 +4,12 @@ import { useSettingsStore } from "./settings.store";
 
 const SETTINGS_STORAGE_KEY = storageKey("ll:settings:state");
 
+const loadSettingsStore = async () => {
+  vi.resetModules();
+
+  return (await import("./settings.store")).useSettingsStore;
+};
+
 describe("useSettingsStore", () => {
   afterEach(() => {
     vi.restoreAllMocks();
@@ -53,6 +59,39 @@ describe("useSettingsStore", () => {
       mapAuras: "auto",
       masterVolume: 0.5,
       soundsMuted: false,
+    });
+  });
+
+  it("keeps auras and animations disabled after another tab changes volume", async () => {
+    useSettingsStore.getState().setMapAuras("all");
+    const otherTab = await loadSettingsStore();
+
+    useSettingsStore.getState().setMapAuras("off");
+    useSettingsStore.getState().toggleAnimationEffects();
+    otherTab.getState().setMasterVolume(0.4);
+    otherTab.getState().setMasterVolume(0.3);
+
+    const reloaded = await loadSettingsStore();
+    expect(reloaded.getState()).toMatchObject({
+      mapAuras: "off",
+      animationEffectsEnabled: false,
+      masterVolume: 0.3,
+    });
+  });
+
+  it("keeps the latest explicit aura choice when an older tab saves again", async () => {
+    const otherTab = await loadSettingsStore();
+
+    useSettingsStore.getState().setMapAuras("off");
+    useSettingsStore.getState().setMasterVolume(0.7);
+    otherTab.getState().setMapAuras("all");
+    useSettingsStore.getState().toggleSoundsMuted();
+
+    const reloaded = await loadSettingsStore();
+    expect(reloaded.getState()).toMatchObject({
+      mapAuras: "all",
+      masterVolume: 0.7,
+      soundsMuted: true,
     });
   });
 

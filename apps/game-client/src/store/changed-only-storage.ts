@@ -3,13 +3,14 @@ import { shallow } from "zustand/vanilla/shallow";
 
 export function createChangedOnlyStorage<State>(
   storage: PersistStorage<State> | undefined,
+  mergeWrite?: (state: State, previous: State | undefined) => State,
 ): PersistStorage<State> | undefined {
   if (!storage) return storage;
 
-  let lastWritten: StorageValue<State> | null = null;
+  let localSnapshot: StorageValue<State> | null = null;
 
   const remember = (value: StorageValue<State> | null) => {
-    lastWritten = value;
+    localSnapshot = value;
 
     return value;
   };
@@ -23,21 +24,22 @@ export function createChangedOnlyStorage<State>(
         : remember(stored);
     },
     setItem: (name, value) => {
-      if (
-        lastWritten !== null &&
-        lastWritten.version === value.version &&
-        shallow(lastWritten.state, value.state)
-      ) {
-        return;
-      }
+      const previous =
+        localSnapshot?.version === value.version ? localSnapshot : null;
 
-      const result = storage.setItem(name, value);
-      lastWritten = value;
+      if (previous && shallow(previous.state, value.state)) return;
+
+      const next = mergeWrite
+        ? { ...value, state: mergeWrite(value.state, previous?.state) }
+        : value;
+
+      const result = storage.setItem(name, next);
+      localSnapshot = value;
 
       return result;
     },
     removeItem: (name) => {
-      lastWritten = null;
+      localSnapshot = null;
 
       return storage.removeItem(name);
     },

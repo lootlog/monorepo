@@ -1,4 +1,4 @@
-import { clamp } from "es-toolkit";
+import { clamp, isPlainObject, pick, pickBy } from "es-toolkit";
 import { create } from "zustand";
 import { createJSONStorage, persist } from "zustand/middleware";
 import type { MapAuraMode } from "@lootlog/schema/character-aura";
@@ -12,6 +12,8 @@ import { enqueueSettingsPatch } from "@/lib/settings-persistence/settings-patch-
 
 const STORAGE_KEY = storageKey("ll:settings:state");
 
+const STORAGE_VERSION = 6;
+
 const {
   animationEffectsEnabled: animationEffectsSetting,
   mapAuras: mapAurasSetting,
@@ -21,7 +23,7 @@ const {
   wrappedTitlesShown: wrappedTitlesShownSetting,
 } = DEVICE_SETTINGS_CATALOG;
 
-interface SettingsState {
+interface StoredSettings {
   animationEffectsEnabled: boolean;
   mapAuras: MapAuraMode;
   mobileUiMode: MobileUiMode;
@@ -32,6 +34,9 @@ interface SettingsState {
   allowWorldSelection?: boolean;
   worldByGuildId: Record<string, string>;
   guildIdByCharId: Record<string, string>;
+}
+
+interface SettingsState extends StoredSettings {
   ensureGuildId: (charId: string, orderedGuildIds: string[]) => void;
   setGuildId: (charId: string, guildId: string) => void;
   setLootDebugLoggingEnabled: (enabled: boolean) => void;
@@ -45,6 +50,40 @@ interface SettingsState {
   toggleSoundsMuted: () => void;
   toggleWrappedTitlesShown: () => void;
 }
+
+const mergeDeviceSettings = (
+  state: StoredSettings,
+  previous?: StoredSettings,
+) => {
+  let stored: unknown;
+
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    stored = raw && JSON.parse(raw);
+  } catch {
+    return state;
+  }
+
+  if (
+    !isPlainObject(stored) ||
+    stored.version !== STORAGE_VERSION ||
+    !isPlainObject(stored.state)
+  ) {
+    return state;
+  }
+
+  const latest = stored.state;
+
+  const unchanged = pickBy(
+    DEVICE_SETTINGS_CATALOG,
+    (setting, key) =>
+      state[key] !== latest[key] &&
+      state[key] === (previous?.[key] ?? setting.defaultValue) &&
+      setting.isValid(latest[key]),
+  );
+
+  return { ...state, ...pick(latest, Object.keys(unchanged)) };
+};
 
 export const useSettingsStore = create<SettingsState>()(
   persist(
@@ -151,8 +190,11 @@ export const useSettingsStore = create<SettingsState>()(
         worldByGuildId: state.worldByGuildId,
         guildIdByCharId: state.guildIdByCharId,
       }),
-      storage: createChangedOnlyStorage(createJSONStorage(() => localStorage)),
-      version: 6,
+      storage: createChangedOnlyStorage(
+        createJSONStorage<StoredSettings>(() => localStorage),
+        mergeDeviceSettings,
+      ),
+      version: STORAGE_VERSION,
     },
   ),
 );
