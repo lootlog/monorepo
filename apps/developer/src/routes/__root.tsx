@@ -1,6 +1,6 @@
 import { HeadContent, Scripts, createRootRoute } from "@tanstack/react-router";
 import { RootProvider } from "fumadocs-ui/provider/tanstack";
-import { useEffect, type ReactNode } from "react";
+import { lazy, useEffect, type ReactNode } from "react";
 import { Toaster } from "@lootlog/ui/components/sonner";
 import { preventIosFocusZoom } from "@lootlog/ui/lib/ios-focus-zoom";
 import { portalText } from "@/lib/translations";
@@ -14,6 +14,12 @@ import {
 import appCss from "@/styles/app.css?url";
 import favicon from "@/assets/favicon.svg?no-inline";
 import appleTouchIcon from "@/assets/lootlog-apple-touch.png?no-inline";
+
+const DeveloperSearchDialog = lazy(() =>
+  import("@/components/developer-search-dialog").then((module) => ({
+    default: module.DeveloperSearchDialog,
+  })),
+);
 
 const structuredData = JSON.stringify({
   "@context": "https://schema.org",
@@ -64,7 +70,7 @@ function RootComponent({ children }: { children: ReactNode }) {
       <body className="flex min-h-screen flex-col bg-background text-foreground antialiased">
         <RootProvider
           theme={{ enabled: false }}
-          search={{ options: { api: `${import.meta.env.BASE_URL}api/search` } }}
+          search={{ SearchDialog: DeveloperSearchDialog }}
         >
           <PortalNav />
           <div

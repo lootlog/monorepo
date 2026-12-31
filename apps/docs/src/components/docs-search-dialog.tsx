@@ -1,30 +1,9 @@
 import { useStaticSearch } from "fumadocs-core/search/client";
-import {
-  SearchDialog,
-  SearchDialogClose,
-  SearchDialogContent,
-  SearchDialogHeader,
-  SearchDialogIcon,
-  SearchDialogInput,
-  SearchDialogList,
-  SearchDialogOverlay,
-  type SharedProps,
-} from "fumadocs-ui/components/dialog/search";
+import type { SharedProps } from "fumadocs-ui/components/dialog/search";
+import { PortalSearchDialog } from "@lootlog/ui/components/portal-search-dialog";
 
 export function DocsSearchDialog(props: SharedProps) {
   const search = useStaticSearch();
 
-  return (
-    <SearchDialog {...search} {...props}>
-      <SearchDialogOverlay />
-      <SearchDialogContent>
-        <SearchDialogHeader>
-          <SearchDialogIcon />
-          <SearchDialogInput autoFocus />
-          <SearchDialogClose />
-        </SearchDialogHeader>
-        <SearchDialogList />
-      </SearchDialogContent>
-    </SearchDialog>
-  );
+  return <PortalSearchDialog {...search} {...props} />;
 }
