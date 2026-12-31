@@ -1,46 +1,13 @@
 import { Schema } from "effect";
 import { GameVersionSchema } from "./game-version.js";
 
-export const PERSONAL_AURA_CATALOG_V2 = [
+export const PERSONAL_CHARACTER_AURA_IDS = [
   "kyubi",
   "bladecourt",
   "leviathan",
 ] as const;
 
-export const PERSONAL_CHARACTER_AURA_IDS = [
-  "skyborne",
-  "joker",
-  "nightowl",
-  "sunder",
-  "fortyfour",
-  "thirteenth",
-  "ninepins",
-  "threefaces",
-  "twineyes",
-  "tulipwind",
-  ...PERSONAL_AURA_CATALOG_V2,
-] as const;
-
-const ADMIN_CHARACTER_AURA_IDS = [
-  "sovereign",
-  "seraph",
-  "eclipse",
-  "thunderlord",
-  "phoenix",
-  "emperor",
-  "quake",
-  "starlight",
-  "seal",
-  "cosmos",
-  "timelord",
-  "winterlord",
-  "architect",
-  "absolute",
-  "ascendant",
-  "ascendant2",
-  "ascendant3",
-  "ascendant4",
-] as const;
+const ADMIN_CHARACTER_AURA_IDS = ["cosmos"] as const;
 
 export const CHARACTER_AURA_IDS = [
   "divine",
@@ -58,13 +25,11 @@ export const CHARACTER_AURA_IDS = [
   "necro",
   "tide",
   "arcane",
-  "aurora",
   "conqueror",
   "heavenly",
   "halo",
   "dragon",
   "crown",
-  "wings",
   "hearts",
   "koi",
   "shadowcat",

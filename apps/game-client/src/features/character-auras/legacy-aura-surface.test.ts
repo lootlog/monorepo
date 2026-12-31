@@ -90,7 +90,7 @@ it("paints an SI player's aura under and over them until they leave the map", ()
 
 it("stops the frame loop and removes the map-wide veil with the last aura", () => {
   const original = Array.from(map.base.children);
-  legacyAuraRenderer.setTargets(new Map([["42", "thunderlord"]]));
+  legacyAuraRenderer.setTargets(new Map([["42", "cosmos"]]));
   playFrame();
   expect(map.base.querySelectorAll("div").length).toBeGreaterThan(
     original.length,

@@ -9,7 +9,7 @@ import type {
   CharacterAurasResponse,
   OwnCharacterAuraResponse,
 } from "#src/contracts/character-auras/schemas";
-import { PERSONAL_AURA_CATALOG_V2 } from "@lootlog/schema/character-aura";
+import { PERSONAL_CHARACTER_AURA_IDS } from "@lootlog/schema/character-aura";
 import { Context, Effect } from "effect";
 import { GameVersion } from "@lootlog/schema/game-version";
 import { HttpApiBuilder } from "effect/http-api";
@@ -35,7 +35,7 @@ const withUser = <A, E>(
     return yield* operation(data, userId);
   });
 
-const addedAuras: ReadonlySet<string> = new Set(PERSONAL_AURA_CATALOG_V2);
+const addedAuras: ReadonlySet<string> = new Set(PERSONAL_CHARACTER_AURA_IDS);
 
 const forCatalog =
   ({ auraCatalog }: CharacterAuraQuery) =>

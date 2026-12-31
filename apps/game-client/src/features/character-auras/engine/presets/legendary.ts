@@ -5,7 +5,6 @@ import { breathe, type AuraPreset } from "./preset";
 export const LEGENDARY_AURAS = {
   shadowcat: {
     id: "shadowcat",
-    tier: "legendary",
     particles: ["#eee1ff", "#ae76ff", "#42256b"],
     rim: "#9464db",
     haze: "#341451",
@@ -24,7 +23,6 @@ export const LEGENDARY_AURAS = {
   },
   divine: {
     id: "divine",
-    tier: "legendary",
     particles: ["#fff6c8", "#ffd86b", "#ffb52e", "#ffffff"],
     rim: "#ffe9a3",
     haze: "#ffb84a",
@@ -92,7 +90,6 @@ export const LEGENDARY_AURAS = {
   },
   hellfire: {
     id: "hellfire",
-    tier: "legendary",
     particles: ["#fff3b0", "#ffb22e", "#ff5a14", "#c4160e", "#3a2622"],
     rim: "#ff8a2a",
     haze: "#ff3d10",
@@ -178,7 +175,6 @@ export const LEGENDARY_AURAS = {
   },
   void: {
     id: "void",
-    tier: "legendary",
     particles: ["#c77dff", "#8a3dff", "#ff4fd8", "#120818"],
     rim: "#b45cff",
     haze: "#0c0412",
@@ -242,7 +238,6 @@ export const LEGENDARY_AURAS = {
   },
   storm: {
     id: "storm",
-    tier: "legendary",
     particles: ["#ffffff", "#bfe9ff", "#5ab8ff", "#8b6bff"],
     rim: "#8fd3ff",
     haze: "#3a6bff",
@@ -302,7 +297,6 @@ export const LEGENDARY_AURAS = {
   },
   bloodmoon: {
     id: "bloodmoon",
-    tier: "legendary",
     particles: ["#ff4a4a", "#c3121e", "#ff8a7a", "#5a0008"],
     rim: "#ff2a3a",
     haze: "#8a0010",
@@ -371,7 +365,6 @@ export const LEGENDARY_AURAS = {
   },
   astral: {
     id: "astral",
-    tier: "legendary",
     particles: ["#ffffff", "#bcd2ff", "#9a8cff", "#ff9ce6"],
     rim: "#a9b8ff",
     haze: "#4b3cff",
@@ -426,7 +419,6 @@ export const LEGENDARY_AURAS = {
   },
   prism: {
     id: "prism",
-    tier: "legendary",
     particles: [
       "#ff5a5a",
       "#ffb84a",
@@ -492,7 +484,6 @@ export const LEGENDARY_AURAS = {
   },
   necro: {
     id: "necro",
-    tier: "legendary",
     particles: ["#c8ffb0", "#6cff6c", "#2fbf4a", "#0f2a14", "#e8e6d8"],
     rim: "#8aff8a",
     haze: "#0a1a0c",
@@ -535,7 +526,6 @@ export const LEGENDARY_AURAS = {
   },
   arcane: {
     id: "arcane",
-    tier: "legendary",
     particles: ["#ffffff", "#ff8cff", "#c45cff", "#5ce8ff", "#7a3aff"],
     rim: "#ffa8ff",
     haze: "#8a3aff",
@@ -573,65 +563,8 @@ export const LEGENDARY_AURAS = {
     nick: ["#ffffff", "#ff8cff", "#5ce8ff"],
     tones: ["#ffd8ff", "#d070ff", "#4a1a9a"],
   },
-  aurora: {
-    id: "aurora",
-    tier: "legendary",
-    particles: ["#c8ffe8", "#5affc0", "#3ad8ff", "#b47aff", "#ffffff"],
-    rim: "#a8ffe0",
-    haze: "#2ad8a0",
-    near: 0.8,
-    far: 0.5,
-    inner: 0.07,
-    pulse: breathe(5, 0.1),
-    ground: { style: "mist", color: "#3ad8b0", alpha: 0.35 },
-    emitters: [
-      {
-        kind: "dust",
-        rate: 4,
-        from: "above",
-        life: [2.5, 4],
-        speed: [4, 8],
-        dir: Math.PI / 2,
-        gravity: 20,
-        size: [1, 1],
-        colors: 4,
-        front: 0.5,
-        land: "settle",
-        wind: 0.4,
-      },
-      {
-        kind: "mote",
-        rate: 5,
-        from: "above",
-        life: [1.4, 2.2],
-        speed: [4, 10],
-        dir: Math.PI / 2,
-        spread: 0.6,
-        sway: 6,
-        size: [0.6, 1.1],
-        colors: 4,
-        front: 0.5,
-      },
-      {
-        kind: "glint",
-        rate: 1.2,
-        from: "edge",
-        life: [0.5, 0.8],
-        speed: [0, 1],
-        size: [3, 5],
-        colorFrom: 4,
-        front: 1,
-      },
-    ],
-    fx: ["curtain"],
-    burst: "aurora-flare",
-    tip: "curtain",
-    nick: ["#c8ffe8", "#3ad8ff", "#b47aff"],
-    tones: ["#d8fff0", "#3ad8b0", "#3a3aa0"],
-  },
   conqueror: {
     id: "conqueror",
-    tier: "legendary",
     particles: ["#ff6a6a", "#e01828", "#7a0010", "#2a2226", "#5a4e52"],
     rim: "#ff3040",
     haze: "#0a0004",
@@ -691,7 +624,6 @@ export const LEGENDARY_AURAS = {
   },
   heavenly: {
     id: "heavenly",
-    tier: "legendary",
     particles: [
       "#fff3b0",
       "#ffc94a",

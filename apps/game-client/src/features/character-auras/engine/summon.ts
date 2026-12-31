@@ -25,7 +25,7 @@ export type Summon = {
 
 const tinted = new WeakMap<AuraSilhouette, Map<string, HTMLCanvasElement>>();
 
-export function tintedSilhouette(
+function tintedSilhouette(
   silhouette: AuraSilhouette,
   color: Rgb,
 ): HTMLCanvasElement | null {

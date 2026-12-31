@@ -5,7 +5,14 @@ import { pixelDisc, pixelEllipse, pixelGlint, pixelLine, plot } from "./paint";
 import type { Brush, TipFrame } from "./decor";
 import { groundRadius, type AuraPlacement } from "./placement";
 import { context2d, createCanvas } from "./silhouette";
-import { scatter, wash, washAround, wrap, type MapScene } from "./sky";
+import {
+  scatter,
+  wash,
+  washAround,
+  wrap,
+  type MapEffect,
+  type MapScene,
+} from "./sky";
 
 export const SUPERNOVA_BLAST = 0.4;
 
@@ -280,7 +287,7 @@ export function drawSupernova(
   pixelGlint(lit, cx, cy, 3, WHITE, light, fade);
 }
 
-export const COSMOS_GLOOM = 0.62;
+const COSMOS_GLOOM = 0.62;
 
 const NIGHT: Rgb = [5, 6, 26];
 
@@ -352,7 +359,7 @@ function gatherStars(
   );
 }
 
-export function drawCosmosSky(scene: MapScene): void {
+function drawCosmosSky(scene: MapScene): void {
   const { ctx, width, height, now, view, burst } = scene;
 
   const blast =
@@ -398,6 +405,12 @@ export function drawCosmosSky(scene: MapScene): void {
   if (blast < 0) return;
   wash(scene, scene.light, 0.3 * (1 - blast) ** 4, "lighter");
 }
+
+export const COSMOS_SKY: MapEffect = {
+  gloom: COSMOS_GLOOM,
+  veil: [4, 2, 10],
+  draw: drawCosmosSky,
+};
 
 function drawMeteors(scene: MapScene, blast: number): void {
   const { now } = scene;

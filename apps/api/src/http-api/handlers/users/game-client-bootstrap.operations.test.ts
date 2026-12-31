@@ -68,7 +68,7 @@ const original = {
   gameVersion: "pl",
   gameAccountId: "202",
   characterId: "7",
-  auraId: "skyborne",
+  auraId: "frost",
 } as const;
 
 const kyubi = { ...original, characterId: "8", auraId: "kyubi" } as const;
@@ -189,7 +189,7 @@ const run = ({
               Effect.succeed({
                 auras: [original, kyubi],
                 canChange: false,
-                personalAuraIds: ["skyborne", "kyubi"],
+                personalAuraIds: ["kyubi"],
                 canGrant: false,
               }),
             updateOwnAura: notReadAtStartup,
@@ -212,12 +212,12 @@ describe("getGameClientBootstrap", () => {
     expect(legacy.characterAuras?.auras).toEqual([original]);
     expect(legacy.characterAura).toMatchObject({
       auras: [original],
-      personalAuraIds: ["skyborne"],
+      personalAuraIds: [],
     });
     expect(current.characterAuras?.auras).toEqual([original, kyubi]);
     expect(current.characterAura).toMatchObject({
       auras: [original, kyubi],
-      personalAuraIds: ["skyborne", "kyubi"],
+      personalAuraIds: ["kyubi"],
     });
   });
 

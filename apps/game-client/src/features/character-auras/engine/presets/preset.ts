@@ -3,10 +3,7 @@ import type {
   PersonalCharacterAuraId,
 } from "@lootlog/schema/character-aura";
 import type { EmitterSpec } from "../particles";
-import type { PowerFire } from "../ascend";
-import type { DragonScales } from "../dragon";
-
-type AuraTier = "unique" | "heroic" | "legendary" | "mythic";
+import type { MapEffect } from "../sky";
 
 type AuraFx =
   | "rays"
@@ -20,7 +17,6 @@ type AuraFx =
   | "dust-swirl"
   | "skulls"
   | "glyph-orbit"
-  | "curtain"
   | "footprints"
   | "raincloud"
   | "haki"
@@ -31,22 +27,7 @@ type AuraFx =
   | "koi"
   | "fire-dragon"
   | "crown"
-  | "wings"
-  | "eclipse"
-  | "quake"
-  | "galaxy"
-  | "clockwork"
-  | "winter"
-  | "glitch"
-  | "power-flame";
-
-export type MapEffectKind =
-  | "storm"
-  | "cosmos"
-  | "blizzard"
-  | "timestop"
-  | "wireframe"
-  | "power";
+  | "galaxy";
 
 export type BurstKind =
   | "descend"
@@ -64,18 +45,9 @@ export type BurstKind =
   | "souls"
   | "splash"
   | "ascend"
-  | "aurora-flare"
   | "conqueror"
   | "roar"
-  | "coronation"
-  | "judgement"
-  | "rebirth"
-  | "quake"
   | "supernova"
-  | "timestop"
-  | "glaciate"
-  | "reload"
-  | "powerup"
   | "kit";
 
 type GroundStyle =
@@ -114,29 +86,15 @@ export type TipDeco =
   | "bladecourt"
   | "leviathan"
   | "sigils"
-  | "curtain"
   | "cracks"
   | "clouds"
   | "halo"
   | "crown"
-  | "wings"
   | "hearts"
-  | "regal"
-  | "seraph"
-  | "eclipse"
-  | "thunder-crown"
-  | "phoenix"
-  | "emperor"
-  | "quake"
-  | "cosmos"
-  | "chrono"
-  | "winter"
-  | "terminal"
-  | "power";
+  | "cosmos";
 
 export interface AuraPreset {
   id: CharacterAuraId;
-  tier: AuraTier;
   particles: readonly string[];
   rim: string;
   haze: string;
@@ -158,11 +116,8 @@ export interface AuraPreset {
   lite?: boolean;
   bare?: boolean;
   herald?: boolean;
-  sky?: MapEffectKind;
-  realms?: readonly CharacterAuraId[];
+  sky?: MapEffect;
   kit?: PersonalCharacterAuraId;
-  fire?: PowerFire;
-  dragonScales?: DragonScales;
 }
 
 export const breathe = (period: number, depth: number) => (t: number) =>
