@@ -168,7 +168,7 @@ it.each(["map auras", "animations"])(
           gameVersion: "pl",
           gameAccountId: "7",
           characterId: "42",
-          auraId: "wings",
+          auraId: "crown",
         },
       ],
     });
@@ -177,7 +177,7 @@ it.each(["map auras", "animations"])(
     renderHook(useCharacterAuras, { wrapper });
     game.playFrame(context);
     expect(game.drawnOrders()).toEqual([42]);
-    expect(game.tips.get("42")).toContain("wings");
+    expect(game.tips.get("42")).toContain("crown");
 
     act(() =>
       control === "map auras" ? setMapAuras("off") : toggleAnimationEffects(),
@@ -191,7 +191,7 @@ it.each(["map auras", "animations"])(
     );
     game.playFrame(context);
     expect(game.drawnOrders()).toEqual([42]);
-    expect(game.tips.get("42")).toContain("wings");
+    expect(game.tips.get("42")).toContain("crown");
   },
 );
 
@@ -280,7 +280,7 @@ it("draws only the auras nearest the hero while others are limited, and all agai
       ["1", "storm"],
       ["2", "frost"],
       ["3", "divine"],
-      ["4", "sovereign"],
+      ["4", "cosmos"],
     ]),
   );
 
@@ -300,12 +300,12 @@ it("draws only the auras nearest the hero while others are limited, and all agai
   expect(game.characterOrders()).toEqual([1, 2, 3, 4]);
 });
 
-it("keeps the map lit when an admin arrives and darkens it only under the storm", () => {
+it("darkens the map only while an administrator wears Cosmos on it", () => {
   let now = 0;
   vi.spyOn(performance, "now").mockImplementation(() => now);
   const game = setGame({ "7": 400 });
   const { context } = game.canvas.create(800, 600);
-  canvasAuraRenderer.setTargets(new Map([["7", "eclipse"]]));
+  canvasAuraRenderer.setTargets(new Map([["7", "storm"]]));
 
   const playFor = (seconds: number) => {
     for (let t = 0; t < seconds; t += 0.1) {
@@ -319,12 +319,7 @@ it("keeps the map lit when an admin arrives and darkens it only under the storm"
   expect(game.drawnOrders()).not.toContain(ABOVE_EVERYTHING);
   expect(game.characterOrders()).toEqual([7]);
 
-  canvasAuraRenderer.setTargets(new Map([["7", "thunderlord"]]));
-  playFor(1);
-
-  expect(game.drawnOrders()).toContain(ABOVE_EVERYTHING);
-
-  canvasAuraRenderer.setTargets(new Map([["7", "timelord"]]));
+  canvasAuraRenderer.setTargets(new Map([["7", "cosmos"]]));
   playFor(1);
 
   expect(game.drawnOrders()).toContain(ABOVE_EVERYTHING);
@@ -363,7 +358,7 @@ it("keeps pixel auras on walking characters without reading canvas layers back e
   const { context } = game.canvas.create(440, 240);
   canvasAuraRenderer.setTargets(
     new Map([
-      ["hero", "wings"],
+      ["hero", "crown"],
       ["1", "dragon"],
     ]),
   );

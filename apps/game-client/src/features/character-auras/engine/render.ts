@@ -41,7 +41,6 @@ import {
 import { posterizeAlpha } from "./pixel";
 import {
   drawCloud,
-  drawCurtain,
   drawDustSwirl,
   drawGlyphOrbit,
   drawSkulls,
@@ -76,48 +75,17 @@ import { drawGround } from "./ground";
 import { ARRIVAL_BURST, arrivalEvent, pulseStarted } from "./arrival";
 import { drawSummonBack, drawSummonFront, type Summon } from "./summon";
 import {
-  drawClockFace,
-  drawGears,
-  drawTimeEchoes,
-  stillness,
-  STOP_FROM,
-  STOP_TO,
-  TRAIL_STEPS,
-  type TrailStep,
-} from "./chrono";
-import {
   drawGalaxy,
   drawPlanets,
   drawSupernova,
   SUPERNOVA_BLAST,
 } from "./cosmos";
-import {
-  drawCodeRain,
-  drawGhosts,
-  drawSelection,
-  drawTornRows,
-  drawWireGround,
-  glitchLevel,
-  RELOAD_GLITCH,
-} from "./glitch";
-import { drawDominion } from "./absolute";
-import { drawPowerFire, drawPowerStreaks, POWER_RELEASE } from "./ascend";
 import { drawNightbloom } from "./nightbloom";
 import { drawShadowCat } from "./shadowcat";
 import { drawKoi } from "./koi";
 import { KITS } from "./kits/registry";
-import { MAP_EFFECTS } from "./map-effects";
-import type { MapScene } from "./sky";
+import type { MapEffect } from "./sky";
 import {
-  drawIceCrown,
-  drawIceRing,
-  drawRime,
-  drawSnowOrbit,
-  SPIKES_SHATTER,
-} from "./winter";
-import {
-  drawAirCracks,
-  drawEclipse,
   drawMoon,
   drawOrbits,
   drawRays,
@@ -125,7 +93,6 @@ import {
   drawFireDragon,
   drawHalo,
   drawShards,
-  drawWings,
   drawTongues,
   orbitHeads,
 } from "./signatures";
@@ -164,10 +131,6 @@ interface Bolt {
   haki?: boolean;
 }
 
-const DOMINION_ONLY = { gloom: 0, veil: [4, 2, 10] } as const;
-
-const FIRST_REALM = 4;
-
 interface Point {
   x: number;
   y: number;
@@ -193,12 +156,6 @@ export class Aura {
   private burstFacing: AuraPlacement["facing"];
   private nextBurst = 2.5;
   private age = 0;
-  private quakeSeed = 1;
-  private trail: TrailStep[] = [];
-  private frozenAt: number | null = null;
-  private host: AuraPreset;
-  private realm = 0;
-  private shifted = Infinity;
   private spring: Spring | null = null;
   private kitSprings?: TrailingSprings;
   private lastCenter: { x: number; y: number } | null = null;
@@ -227,21 +184,14 @@ export class Aura {
     this.carry = clamp(phase, 0, 1) * TICK;
     this.rng = mulberry32(seed);
     this.field = new ParticleField(this.rng);
-    this.host = AURAS[id];
-    this.preset = this.worn();
+    this.preset = AURAS[id];
     this.rgb = colorsOf(this.preset);
 
     if (this.preset.herald) this.nextBurst = ARRIVAL_BURST;
   }
 
-  mapEffect(): { gloom: number; veil: Rgb } | null {
-    if (this.preset.sky) return MAP_EFFECTS[this.preset.sky];
-
-    const kit = this.preset.kit && KITS[this.preset.kit];
-
-    if (kit?.sky) return kit;
-
-    return this.host.realms ? DOMINION_ONLY : null;
+  mapEffect(): MapEffect | null {
+    return this.preset.sky ?? null;
   }
 
   drawMapEffects(
@@ -250,45 +200,29 @@ export class Aura {
     width: number,
     height: number,
   ): void {
-    const p = this.preset;
+    const { sky, burst } = this.preset;
 
-    const sky = p.kit && KITS[p.kit].sky;
-
-    if (!place.ground || !(p.sky || sky || this.host.realms)) return;
-    const [light, mid, dark] = this.rgb.tones;
+    if (!place.ground || !sky) return;
+    const [light, mid] = this.rgb.tones;
     const { bounds } = place.silhouette;
     ctx.save();
 
     try {
-      const scene: MapScene = {
+      sky.draw({
         ctx,
         width,
         height,
-        time: this.time,
         now: this.age,
         view: [place.viewX, place.viewY],
         x: place.x + bounds.x + bounds.w / 2,
         y: place.y + bounds.y + bounds.h * 0.45,
-        feetY: place.feetY - 2,
-        top: place.y + bounds.y,
-        half: bounds.w / 2,
         burst:
-          this.burst < 0 || !this.preset.burst
+          this.burst < 0 || !burst
             ? -1
-            : Math.min(
-                1,
-                this.burst + this.carry / this.burstLength(this.preset.burst),
-              ),
+            : Math.min(1, this.burst + this.carry / this.burstLength(burst)),
         light,
         mid,
-        dark,
-      };
-
-      if (p.sky) MAP_EFFECTS[p.sky].draw(scene);
-
-      sky?.(scene);
-
-      if (this.host.realms) drawDominion(scene, this.shifted);
+      });
     } finally {
       ctx.restore();
     }
@@ -309,30 +243,15 @@ export class Aura {
   }
 
   setPreset(id: CharacterAuraId): void {
-    if (id === this.host.id) return;
-    this.host = AURAS[id];
-    this.realm = 0;
+    if (id === this.preset.id) return;
+    this.preset = AURAS[id];
     this.field.clear();
-    this.wear();
-  }
-
-  private worn(): AuraPreset {
-    const { realms } = this.host;
-    const id = realms?.[this.realm % realms.length];
-
-    return id ? AURAS[id] : this.host;
-  }
-
-  private wear(): void {
-    this.preset = this.worn();
     this.revision++;
     this.rgb = colorsOf(this.preset);
     this.bolts = [];
     this.dragon = null;
     this.kitSprings = undefined;
     this.burst = -1;
-    this.trail = [];
-    this.frozenAt = null;
     this.back.key = "";
     this.front.key = "";
     this.back.bodyKey = "";
@@ -344,7 +263,6 @@ export class Aura {
   update(dt: number, place: AuraPlacement | null, intensity: number): void {
     const before = this.age;
     this.age += Math.max(0, dt);
-    this.shifted += Math.max(0, dt);
 
     if (this.preset.herald && pulseStarted(before, this.age))
       this.nextBurst = Math.min(this.nextBurst, ARRIVAL_BURST);
@@ -375,28 +293,11 @@ export class Aura {
         ? [...this.preset.emitters, ...this.preset.tipEmitters]
         : this.preset.emitters;
 
-    if (this.frozenAt === null) {
-      this.field.update(
-        TICK,
-        emitters,
-        frame,
-        this.host.realms ? intensity * 1.5 : intensity,
-        this.time,
-      );
-      this.field.bubbleUp(TICK);
-    }
+    this.field.update(TICK, emitters, frame, intensity, this.time);
+    this.field.bubbleUp(TICK);
 
     if (!place || !frame) return;
     const fx = this.preset.fx;
-
-    if (fx.includes("clockwork") && place.ground) {
-      this.trail.unshift({
-        x: place.x + place.viewX,
-        y: place.y + place.viewY,
-        silhouette: place.silhouette,
-      });
-      this.trail.length = Math.min(this.trail.length, TRAIL_STEPS);
-    }
 
     if (fx.includes("footprints") && place.ground) this.stepPrints(frame);
 
@@ -588,8 +489,6 @@ export class Aura {
 
       if (p.fx.includes("moon")) drawMoon(b, place, p.pulse(this.time));
 
-      if (p.fx.includes("eclipse")) drawEclipse(b, place, p.pulse(this.time));
-
       if (p.fx.includes("flicker-tongues"))
         drawTongues(b, place, this.burstSwell("eruption"));
 
@@ -608,7 +507,6 @@ export class Aura {
 
       if (summon) drawSummonBack(ctx, place, summon);
 
-      if (place.ground) this.drawDoubles(ctx, place, false, intensity);
       blitSnapshot(ctx, this.back, place, "dim");
 
       if (!(p.bare && place.ground))
@@ -641,13 +539,6 @@ export class Aura {
 
       if (p.fx.includes("lightning")) this.drawBolts(place, intensity);
 
-      if (p.fx.includes("quake") && place.ground)
-        drawAirCracks(
-          b,
-          place,
-          this.quakeSeed,
-          0.3 + 0.7 * this.burstSwell("quake"),
-        );
       this.drawDecor(b, place, true);
       this.drawBurst(b, place, true);
     });
@@ -660,7 +551,6 @@ export class Aura {
       blitSnapshot(ctx, this.front, place, "dim");
       blitSnapshot(ctx, this.front, place, "lit");
 
-      if (place.ground) this.drawDoubles(ctx, place, true, intensity);
       const summon = this.summon(place, intensity);
 
       if (summon) drawSummonFront(ctx, place, summon);
@@ -748,8 +638,6 @@ export class Aura {
     if (fx.includes("fire-dragon")) drawFireDragon(b, place, front, step);
 
     if (fx.includes("crown") && front) drawCrown(b, place, raised, step);
-
-    if (fx.includes("wings") && !front) drawWings(b, place, step);
   }
 
   private drawShowcase(b: Brush, place: AuraPlacement, front: boolean): void {
@@ -762,8 +650,6 @@ export class Aura {
       drawSupernova(b, place, front, burst);
     }
 
-    if (fx.includes("power-flame") && front) drawPowerStreaks(b, place, burst);
-
     if (this.preset.kit)
       KITS[this.preset.kit].pieces(
         b,
@@ -773,62 +659,6 @@ export class Aura {
         this.kitSprings?.offsets,
         this.burstFacing,
       );
-
-    if (fx.includes("clockwork") && !front) {
-      const clock = this.frozenAt ?? this.time;
-      drawClockFace(b, place, clock, burst);
-      drawGears(b, place, clock);
-    }
-
-    if (fx.includes("winter")) {
-      if (!front) drawRime(b, place, burst);
-      drawIceRing(b, place, front, burst);
-      drawSnowOrbit(b, place, front);
-
-      if (front) drawIceCrown(b, place, Math.floor(this.tick / 8) % 2 === 1);
-    }
-
-    if (fx.includes("glitch")) {
-      if (front) drawSelection(b, place, burst);
-      else {
-        drawWireGround(b, place);
-        drawCodeRain(b, place);
-      }
-    }
-  }
-
-  private drawDoubles(
-    ctx: CanvasRenderingContext2D,
-    place: AuraPlacement,
-    front: boolean,
-    intensity: number,
-  ): void {
-    const fx = this.preset.fx;
-    const [light, mid] = this.rgb.tones;
-
-    const { fire, kit } = this.preset;
-
-    if (kit)
-      KITS[kit].doubles?.(ctx, place, front, this.tick, this.burst, intensity);
-
-    if (fire && !front)
-      drawPowerFire(ctx, place, this.tick, this.burst, intensity, fire);
-
-    if (fx.includes("clockwork") && !front)
-      drawTimeEchoes(
-        ctx,
-        place,
-        this.trail,
-        mid,
-        intensity,
-        stillness(this.burst),
-      );
-
-    if (!fx.includes("glitch")) return;
-    const level = glitchLevel(this.tick, this.burst);
-
-    if (front) drawTornRows(ctx, place, level, this.tick, light, intensity);
-    else drawGhosts(ctx, place, level, this.tick);
   }
 
   private prepare(lit: Layer, dim: Layer, box: Box): void {
@@ -1119,13 +949,7 @@ export class Aura {
     };
 
     if (!place.ground) {
-      drawTipDeco(
-        b,
-        this.preset.tip,
-        box,
-        front,
-        this.burstSwell("aurora-flare"),
-      );
+      drawTipDeco(b, this.preset.tip, box, front);
 
       return;
     }
@@ -1137,16 +961,6 @@ export class Aura {
     if (front && fx.includes("shadowcat")) drawShadowCat(b, place);
 
     if (fx.includes("koi")) drawKoi(b, place, front);
-
-    if (fx.includes("curtain") && !front)
-      drawCurtain(
-        b,
-        box.x + box.w / 2,
-        box.y - 26,
-        box.w / 2 + 24,
-        34,
-        this.burstSwell("aurora-flare"),
-      );
 
     if (fx.includes("raincloud") && !front)
       drawCloud(b, this.cloudAt(place), this.flash);
@@ -1197,7 +1011,7 @@ export class Aura {
     const k = clamp(intensity, 0.5, 1.5);
 
     if (this.burst >= 0) {
-      this.advanceBurst(kind, place, frame, k);
+      this.advanceBurst(kind, frame, k);
 
       return;
     }
@@ -1211,12 +1025,7 @@ export class Aura {
     this.startBurst(kind, place, frame, k);
   }
 
-  private advanceBurst(
-    kind: BurstKind,
-    place: AuraPlacement,
-    frame: SpawnFrame,
-    k: number,
-  ): void {
+  private advanceBurst(kind: BurstKind, frame: SpawnFrame, k: number): void {
     const before = this.burst;
     this.burst += TICK / this.burstLength(kind);
     const crossed = (at: number) => before < at && this.burst >= at;
@@ -1299,34 +1108,18 @@ export class Aura {
       );
     }
 
-    if ((kind === "coronation" || kind === "rebirth") && crossed(0.85)) {
-      this.flash = 1;
-      this.field.emit(GOLD_RAIN, frame, Math.round(16 * k));
-      this.burstRing(place, frame, frame.feet.rx * 2.4, 1);
-      this.burstRing(place, frame, frame.feet.rx * 1.5, 0);
-    }
-
     if (kind === "roar" && crossed(0.85)) {
       this.flash = 1;
       this.field.emit(GOLD_RAIN, frame, Math.round(14 * k));
     }
 
-    this.advanceShowcaseBurst(kind, place, frame, k, crossed);
+    this.advanceShowcaseBurst(kind, frame, k, crossed);
 
-    if (this.burst <= 1) return;
-    this.burst = -1;
-
-    if (!this.host.realms || this.age < FIRST_REALM) return;
-    this.realm++;
-    this.wear();
-    this.shifted = 0;
-    this.flash = 1;
-    this.nextBurst = 3 + this.rng() * 2;
+    if (this.burst > 1) this.burst = -1;
   }
 
   private advanceShowcaseBurst(
     kind: BurstKind,
-    place: AuraPlacement,
     frame: SpawnFrame,
     k: number,
     crossed: (at: number) => boolean,
@@ -1365,93 +1158,12 @@ export class Aura {
       );
     }
 
-    if (kind === "timestop") {
-      if (crossed(STOP_FROM)) {
-        this.frozenAt = this.time;
-        this.flash = 0.8;
-      }
-
-      if (crossed(STOP_TO)) {
-        this.frozenAt = null;
-        this.flash = 1;
-      }
-    }
-
     if (
       kind === "kit" &&
       this.preset.kit &&
       crossed(KITS[this.preset.kit].burst.release)
-    ) {
+    )
       this.flash = 1;
-
-      if (!KITS[this.preset.kit].sky) return;
-      this.field.emit(
-        {
-          kind: "spark",
-          rate: 0,
-          from: "body",
-          life: [0.4, 0.9],
-          speed: [50, 110],
-          spread: TAU,
-          drag: 1.5,
-          size: [0.8, 1.4],
-          colors: 3,
-          front: 0.6,
-        },
-        frame,
-        Math.round(24 * k),
-      );
-    }
-
-    if (kind === "powerup" && crossed(POWER_RELEASE)) {
-      this.flash = 1;
-      this.startConqueror(place, frame, k, false);
-    }
-
-    if (kind === "glaciate" && crossed(SPIKES_SHATTER)) {
-      this.flash = 0.7;
-      this.field.emit(
-        {
-          kind: "shard",
-          rate: 0,
-          from: "feet-rim",
-          life: [1.2, 1.8],
-          speed: [50, 100],
-          dir: -Math.PI / 2,
-          spread: 1.8,
-          gravity: 220,
-          size: [1.6, 3],
-          colors: 4,
-          front: 0.5,
-          spin: [-6, 6],
-          land: "shatter",
-          groundOnly: true,
-        },
-        frame,
-        Math.round(22 * k),
-      );
-    }
-
-    if (kind === "reload" && crossed(RELOAD_GLITCH)) {
-      this.flash = 1;
-      this.field.emit(
-        {
-          kind: "mote",
-          rate: 0,
-          from: "feet-rim",
-          life: [0.7, 1.3],
-          speed: [30, 60],
-          dir: -Math.PI / 2,
-          spread: 0.2,
-          size: [1, 2],
-          colors: 3,
-          colorFrom: 1,
-          front: 0.5,
-        },
-        frame,
-        Math.round(20 * k),
-      );
-    }
   }
 
   private burstRing(
@@ -1460,8 +1172,7 @@ export class Aura {
     size: number,
     color: number,
   ): void {
-    if (!place.ground || this.preset.tier === "mythic" || this.preset.kit)
-      return;
+    if (!place.ground) return;
     this.field.emit(
       {
         kind: "ring",
@@ -1485,8 +1196,6 @@ export class Aura {
     frame: SpawnFrame,
     k: number,
   ): void {
-    if (this.startMythicBurst(kind, place, frame, k)) return;
-
     switch (kind) {
       case "eruption":
         this.flash = 0.6;
@@ -1618,7 +1327,6 @@ export class Aura {
         );
         break;
       case "ascend":
-      case "aurora-flare":
       case "souls":
         this.flash = 0.5;
         this.field.emit(
@@ -1660,154 +1368,11 @@ export class Aura {
       case "sweep":
         this.flash = Math.max(this.flash, 0.3);
         break;
-    }
-  }
-
-  private startMythicBurst(
-    kind: BurstKind,
-    place: AuraPlacement,
-    frame: SpawnFrame,
-    k: number,
-  ): boolean {
-    switch (kind) {
-      case "coronation":
-        this.flash = 0.6;
-        this.field.emit(
-          {
-            kind: "glint",
-            rate: 0,
-            from: "edge-high",
-            life: [0.5, 0.9],
-            speed: [0, 3],
-            size: [4, 7],
-            colors: 2,
-            front: 0.7,
-          },
-          frame,
-          Math.round(6 * k),
-        );
-
-        return true;
-      case "rebirth":
-        this.flash = 1;
-        this.field.emit(
-          {
-            kind: "ember",
-            rate: 0,
-            from: "edge",
-            life: [0.6, 1.1],
-            speed: [55, 100],
-            spread: 1,
-            drag: 0.8,
-            size: [2, 3.4],
-            colors: 4,
-            front: 0.5,
-          },
-          frame,
-          Math.round(26 * k),
-        );
-        this.burstRing(place, frame, frame.feet.rx * 1.8, 1);
-
-        return true;
-      case "quake":
-        this.quakeSeed = Math.floor(this.rng() * 1e9);
-        this.flash = 1;
-        this.startConqueror(place, frame, k, false);
-        this.burstRing(place, frame, frame.feet.rx * 3, 0);
-
-        return true;
-      case "judgement":
-        this.startJudgement(place, frame, k);
-
-        return true;
       case "supernova":
-      case "timestop":
-      case "powerup":
       case "kit":
         this.flash = 0.5;
-
-        return true;
-      case "glaciate":
-        this.flash = 0.9;
-        this.field.emit(
-          {
-            kind: "flake",
-            rate: 0,
-            from: "feet-rim",
-            life: [0.9, 1.5],
-            speed: [20, 45],
-            spread: TAU,
-            drag: 1.2,
-            size: [2.4, 3.4],
-            colors: 3,
-            front: 0.6,
-          },
-          frame,
-          Math.round(14 * k),
-        );
-
-        return true;
-      case "reload":
-        this.flash = 0.6;
-        this.field.emit(
-          {
-            kind: "spark",
-            rate: 0,
-            from: "edge",
-            life: [0.2, 0.4],
-            speed: [60, 120],
-            spread: TAU,
-            outward: 0.8,
-            size: [0.8, 1.2],
-            colors: 2,
-            colorFrom: 3,
-            front: 0.7,
-          },
-          frame,
-          Math.round(18 * k),
-        );
-
-        return true;
-      default:
-        return false;
+        break;
     }
-  }
-
-  private startJudgement(
-    place: AuraPlacement,
-    frame: SpawnFrame,
-    k: number,
-  ): void {
-    this.flash = 1;
-    const { silhouette } = place;
-    const offsets = place.ground ? [-16, 0, 16] : [0];
-
-    for (const dx of offsets) {
-      const ax = silhouette.head.x + dx * 1.6 + (this.rng() - 0.5) * 6;
-      const ay = silhouette.head.y - 48;
-
-      const bx =
-        (place.ground ? place.feetX - place.x : silhouette.head.x) + dx;
-
-      const by = place.ground
-        ? place.feetY - place.y - 2 + Math.abs(dx) * 0.2
-        : silhouette.head.y;
-
-      this.bolts.push({
-        points: jagged(ax, ay, bx, by, this.rng),
-        ax,
-        ay,
-        bx,
-        by,
-        age: 0,
-        life: TICK * 5,
-        heavy: true,
-      });
-    }
-
-    this.field.emit(GOLD_RAIN, frame, Math.round(18 * k));
-    this.burstRing(place, frame, frame.feet.rx * 2.6, 1);
-    this.burstRing(place, frame, frame.feet.rx * 1.6, 0);
   }
 
   private startStrike(
@@ -1863,9 +1428,8 @@ export class Aura {
     place: AuraPlacement,
     frame: SpawnFrame,
     k: number,
-    bolts = true,
   ): void {
-    if (bolts) this.hakiBolts(place, 7, true);
+    this.hakiBolts(place, 7, true);
     this.field.emit(
       {
         kind: "grain",
@@ -1963,12 +1527,6 @@ export class Aura {
       return;
     }
 
-    if (
-      this.preset.tier === "mythic" &&
-      (this.preset.burst === "conqueror" || this.preset.burst === "quake")
-    )
-      return;
-
     drawBurstScene(this.preset.burst, b, {
       place,
       intensity,
@@ -2029,7 +1587,6 @@ export class Aura {
         front,
         !place.ground,
         this.roaring,
-        this.preset.dragonScales,
       );
 
     if (place.ground ? this.pearl.z > 0 !== front : !front) return;
@@ -2212,7 +1769,7 @@ export class Aura {
 
   private drawBolts(place: AuraPlacement, intensity: number): void {
     const ctx = this.lit;
-    const mid = this.preset.fire?.bolt ?? this.rgb.tones[1];
+    const mid = this.rgb.tones[1];
 
     for (const bolt of this.bolts) {
       const fade = bolt.age < TICK ? 1 : 0.6;

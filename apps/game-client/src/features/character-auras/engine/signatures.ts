@@ -1,5 +1,5 @@
 import { clamp } from "es-toolkit";
-import { TAU, mulberry32, noise1, rgba, type Rgb } from "./math";
+import { TAU, noise1, rgba, type Rgb } from "./math";
 import {
   pixelArc,
   pixelDisc,
@@ -107,61 +107,6 @@ export function drawMoon(b: Brush, place: AuraPlacement, beat: number): void {
     0.9 * intensity * clamp(beat, 0.6, 1.2),
     0,
     1,
-  );
-}
-
-export function drawEclipse(
-  b: Brush,
-  place: AuraPlacement,
-  beat: number,
-): void {
-  const intensity = b.intensity;
-  const { head, bounds } = place.silhouette;
-  const [light, mid] = b.tones;
-  const r = Math.round(clamp(bounds.w * 0.5, 9, 14) * (place.ground ? 1 : 0.9));
-  const lag = place.ground ? b.lag : { x: 0, y: 0 };
-  const x = Math.round(place.x + head.x + lag.x * 1.3);
-
-  const y = Math.round(
-    place.y + head.y - (place.ground ? r * 0.55 : 0) + lag.y,
-  );
-
-  softEllipse(b.lit(), x, y, r * 2.4, r * 2.4, mid, 0.3 * intensity * beat);
-
-  const lit = b.lit();
-  const count = 20;
-  const turn = b.time * 0.12;
-
-  for (let i = 0; i < count; i++) {
-    const angle = turn + (i / count) * TAU;
-    const flicker = 0.6 + 0.4 * noise1(b.time * 1.4 + i * 2.7, 31);
-    const to = r + 2 + (i % 2 === 0 ? 7 : 4) * flicker;
-    pixelLine(
-      lit,
-      x + Math.cos(angle) * (r + 1),
-      y + Math.sin(angle) * (r + 1),
-      x + Math.cos(angle) * to,
-      y + Math.sin(angle) * to,
-      i % 2 === 0 ? light : mid,
-      0.75 * intensity * flicker * beat,
-      0.05,
-    );
-  }
-
-  const dim = b.dim();
-  dim.fillStyle = rgba([6, 4, 8], 0.98 * intensity);
-  pixelDisc(dim, x, y, r);
-  pixelEllipse(lit, x, y, r, r, light, 0.95 * intensity, 0, 1);
-
-  const ring = b.time * 0.7;
-  pixelGlint(
-    lit,
-    Math.round(x + Math.cos(ring) * r),
-    Math.round(y + Math.sin(ring) * r),
-    2,
-    [255, 255, 255],
-    light,
-    intensity,
   );
 }
 
@@ -419,38 +364,6 @@ export function drawCrown(
     pixelGlint(lit, x + glint * 4, y, 1, [255, 255, 255], light, a * 0.9);
 }
 
-export function drawWings(b: Brush, place: AuraPlacement, step: number): void {
-  const { bounds } = place.silhouette;
-  const [light, mid] = b.tones;
-  const a = b.intensity;
-  const dim = b.dim();
-  const lit = b.lit();
-  const cx = place.x + bounds.x + bounds.w / 2;
-  const sy = place.y + bounds.y + Math.round(bounds.h * 0.28);
-  const span = Math.round(clamp(bounds.w * 0.8 + 8, 16, 28));
-  const lift = [-4, 0, 4, 0][Math.floor(step / 3) % 4] ?? 0;
-  const shadow: Rgb = [16, 22, 26];
-
-  for (const side of [-1, 1]) {
-    const rootX = cx + side * 3;
-    const tipX = cx + side * span;
-    const tipY = sy - 10 + lift;
-
-    for (let f = 1; f <= 4; f++) {
-      const k = f / 4;
-      const px = rootX + (tipX - rootX) * k;
-      const py = sy + (tipY - sy) * k;
-      const endX = px + side * f * 0.7;
-      const endY = py + 4 + f * 2.5;
-      pixelLine(dim, px, py, endX, endY, shadow, a * 0.9, a * 0.9);
-      plot(lit, endX, endY, f > 2 ? mid : light, a * 0.7);
-    }
-
-    pixelLine(lit, rootX, sy, tipX, tipY, mid, a, a * 0.8);
-    plot(lit, tipX, tipY, light, a);
-  }
-}
-
 export function drawShards(
   b: Brush,
   place: AuraPlacement,
@@ -500,48 +413,4 @@ export function drawShards(
         intensity,
       );
   }
-}
-
-export function drawAirCracks(
-  b: Brush,
-  place: AuraPlacement,
-  seed: number,
-  strength: number,
-): void {
-  if (strength <= 0.02) return;
-  const rng = mulberry32(seed);
-  const { bounds } = place.silhouette;
-  const side = rng() < 0.5 ? -1 : 1;
-  const cx = place.x + bounds.x + bounds.w / 2 + side * (bounds.w / 2 + 6);
-  const cy = place.y + bounds.y + bounds.h * 0.4;
-  const [light, mid] = b.tones;
-  const lit = b.lit();
-  const a = b.intensity * strength;
-  const spokes = 7;
-  const ends: [number, number][] = [];
-
-  for (let i = 0; i < spokes; i++) {
-    const angle = (i / spokes) * TAU + rng() * 0.6;
-    const length = 9 + rng() * 9;
-    let x = cx;
-    let y = cy;
-
-    for (let step = 1; step <= 3; step++) {
-      const bend = angle + (rng() - 0.5) * 0.7;
-      const nx = cx + Math.cos(bend) * length * (step / 3);
-      const ny = cy + Math.sin(bend) * length * (step / 3);
-      pixelLine(lit, x, y, nx, ny, step === 1 ? light : mid, a, a * 0.8);
-
-      if (step === 2) ends.push([nx, ny]);
-      x = nx;
-      y = ny;
-    }
-  }
-
-  for (const [i, [x0, y0]] of ends.entries()) {
-    const [x1, y1] = ends[(i + 1) % ends.length] ?? [x0, y0];
-    pixelLine(lit, x0, y0, x1, y1, mid, a * 0.7, a * 0.7);
-  }
-
-  pixelGlint(lit, cx, cy, 2, [255, 255, 255], light, a);
 }

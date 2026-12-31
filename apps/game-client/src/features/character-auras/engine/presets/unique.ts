@@ -4,7 +4,6 @@ import type { AuraPreset } from "./preset";
 export const UNIQUE_AURAS = {
   halo: {
     id: "halo",
-    tier: "unique",
     particles: ["#ffffff", "#e4ecff", "#b8c8ff", "#8a9cff"],
     rim: "#e4ecff",
     haze: "#8a9cff",

@@ -4,7 +4,7 @@ export const NEARBY_AURA_LIMIT = 2;
 
 let accelerated: boolean | null = null;
 
-export function hasGraphicsAcceleration(): boolean {
+function hasGraphicsAcceleration(): boolean {
   if (accelerated !== null) return accelerated;
 
   const context = document

@@ -1,16 +1,7 @@
 import { TAU, envelope, hslToRgb, type Rgb } from "./math";
-import {
-  DIAG,
-  ORTHO,
-  pixelArc,
-  pixelEllipse,
-  pixelGlint,
-  pixelLine,
-  plot,
-} from "./paint";
+import { DIAG, ORTHO, pixelArc, pixelEllipse, pixelGlint, plot } from "./paint";
 import { drawMagicCircle, drawSouls, type Brush } from "./decor";
 import { groundRadius, type AuraPlacement } from "./placement";
-import { TIMESTOP_LENGTH } from "./chrono";
 import type { BurstKind } from "./presets/preset";
 import type { AuraSilhouette } from "./silhouette";
 
@@ -30,19 +21,10 @@ export const BURST_DURATION: Record<BurstKind, number> = {
   souls: 1.6,
   splash: 1,
   ascend: 1.2,
-  "aurora-flare": 1.2,
   conqueror: 0.9,
   roar: 1.6,
-  coronation: 1.4,
-  judgement: 0.6,
-  rebirth: 1.2,
-  quake: 0.9,
   supernova: 1.6,
-  timestop: TIMESTOP_LENGTH,
-  glaciate: 1.5,
-  powerup: 2,
   kit: 2,
-  reload: 1.2,
 };
 
 export interface BurstScene {
@@ -58,30 +40,11 @@ export interface BurstScene {
   fade: number;
 }
 
-const PILLAR_BURSTS: ReadonlySet<BurstKind> = new Set([
-  "coronation",
-  "rebirth",
-]);
-
-const WAVE_BURSTS: ReadonlySet<BurstKind> = new Set(["conqueror", "quake"]);
-
 export function drawBurstScene(
   kind: BurstKind,
   b: Brush,
   scene: BurstScene,
 ): void {
-  if (PILLAR_BURSTS.has(kind)) {
-    drawPillarBurst(b, scene);
-
-    return;
-  }
-
-  if (WAVE_BURSTS.has(kind)) {
-    drawConquerorBurst(b, scene);
-
-    return;
-  }
-
   switch (kind) {
     case "descend":
       drawDescendBurst(b, scene);
@@ -113,12 +76,14 @@ export function drawBurstScene(
     case "ascend":
       drawAscendBurst(b, scene);
       break;
+    case "conqueror":
+      drawConquerorBurst(b, scene);
+      break;
     case "eruption":
     case "freeze":
     case "strike":
     case "spores":
     case "bloodrain":
-    case "aurora-flare":
     case "roar":
       break;
   }
@@ -407,32 +372,4 @@ function drawConquerorBurst(
     0,
     2,
   );
-}
-
-function drawPillarBurst(b: Brush, scene: BurstScene): void {
-  const { place, front, t, bounds, light, mid, cx, fade } = scene;
-
-  if (!front && place.ground) {
-    const half = Math.round(bounds.w * 0.45 + 3);
-    const top = place.y + bounds.y - 60;
-    const bottom = place.feetY - 2;
-    const swell = Math.sin(Math.PI * Math.min(1, t * 1.15));
-
-    for (let dx = -half; dx <= half; dx++) {
-      const core = 1 - Math.abs(dx) / (half + 1);
-      const a = fade * swell * core * 0.7;
-      pixelLine(
-        b.lit(),
-        cx + dx,
-        top,
-        cx + dx,
-        bottom,
-        core > 0.6 ? light : mid,
-        a * 0.35,
-        a,
-      );
-    }
-  }
-
-  drawDescendBurst(b, scene);
 }
