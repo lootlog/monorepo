@@ -32,7 +32,7 @@ const documents = (
   },
 });
 
-it("keeps a queued change visible when an earlier save responds first", async () => {
+async function queueFilterAndPause() {
   const responses: Array<(response: Response) => void> = [];
 
   onTestFinished(
@@ -50,6 +50,8 @@ it("keeps a queued change visible when an earlier save responds first", async ()
   const queryClient = new QueryClient({
     defaultOptions: { queries: { staleTime: Infinity } },
   });
+
+  onTestFinished(() => queryClient.clear());
 
   queryClient.setQueryData(
     getGetUserPreferencesQueryKey(),
@@ -72,6 +74,12 @@ it("keeps a queued change visible when an earlier save responds first", async ()
   act(() => result.current.update({ paused: true }));
   await waitFor(() => expect(result.current.settings.paused).toBe(true));
   await waitFor(() => expect(responses).toHaveLength(1));
+
+  return { result, responses };
+}
+
+it("keeps a queued change visible when an earlier save responds first", async () => {
+  const { result, responses } = await queueFilterAndPause();
 
   await act(async () => {
     responses[0]?.(
@@ -101,4 +109,21 @@ it("keeps a queued change visible when an earlier save responds first", async ()
     withLootOnly: true,
     paused: true,
   });
+});
+
+it("restores the saved filters and pause state after both queued changes fail", async () => {
+  const { result, responses } = await queueFilterAndPause();
+
+  await act(async () => {
+    responses[0]?.(new Response(null, { status: 503 }));
+  });
+
+  await waitFor(() => expect(responses).toHaveLength(2));
+  expect(result.current.settings.paused).toBe(true);
+  await act(async () => {
+    responses[1]?.(new Response(null, { status: 503 }));
+  });
+
+  await waitFor(() => expect(result.current.settings.paused).toBe(false));
+  expect(result.current.settings.withLootOnly).toBe(false);
 });
