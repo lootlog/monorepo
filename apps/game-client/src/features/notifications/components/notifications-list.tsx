@@ -42,15 +42,18 @@ const EMPTY_NOTIFICATION_SETTINGS: Partial<NotificationsSettings> = {};
 
 const INITIAL_BULK_RENDER_COUNT = 2;
 
-function animateMovedNotifications(
+const EMPTY_ROW_TOPS: ReadonlyMap<string, number> = new Map();
+
+type NotificationMovement = { row: HTMLElement; offset: number };
+
+function measureNotifications(
   listContent: HTMLElement,
-  viewport: HTMLElement,
+  viewportTop: number,
+  viewportBottom: number,
   previousRowTops: ReadonlyMap<string, number>,
 ) {
   const nextRowTops = new Map<string, number>();
-  const movements: { row: HTMLElement; offset: number }[] = [];
-  const viewportTop = viewport.scrollTop;
-  const viewportBottom = viewportTop + viewport.clientHeight;
+  const movements: NotificationMovement[] = [];
 
   for (const row of listContent.children) {
     if (!(row instanceof HTMLElement)) continue;
@@ -73,6 +76,10 @@ function animateMovedNotifications(
     movements.push({ row, offset: previousTop - top });
   }
 
+  return { nextRowTops, movements };
+}
+
+function animateMovedNotifications(movements: NotificationMovement[]) {
   for (const { row, offset } of movements) {
     row.animate(
       [
@@ -85,8 +92,6 @@ function animateMovedNotifications(
       },
     );
   }
-
-  return nextRowTops;
 }
 
 export const NotificationsList: FC<NotificationsListProps> = ({
@@ -119,7 +124,6 @@ export const NotificationsList: FC<NotificationsListProps> = ({
   const setOpen = useWindowsStore((state) => state.setOpen);
   const scrollViewportRef = useRef<HTMLDivElement | null>(null);
   const listContentRef = useRef<HTMLDivElement | null>(null);
-  const previousRowTopsRef = useRef(new Map<string, number>());
 
   const {
     clearNotifications,
@@ -152,40 +156,73 @@ export const NotificationsList: FC<NotificationsListProps> = ({
     ? notifications.slice(0, INITIAL_BULK_RENDER_COUNT)
     : notifications;
 
-  const renderedListKeys = motionEnabled
-    ? renderedNotifications
-        .map((notification) => notification.listKey)
-        .join("\n")
-    : "";
+  const hasRows = renderedNotifications.length > 0;
 
-  // oxlint-disable-next-line lootlog/no-unreasoned-state-sync -- animates rows in the DOM from their previous positions after layout
+  const renderedListKeys =
+    motionEnabled && hasRows
+      ? renderedNotifications
+          .map((notification) => notification.listKey)
+          .join("\n")
+      : null;
+
+  const layoutRef = useRef<{
+    cycle: number;
+    keys: string | null;
+    tops: ReadonlyMap<string, number>;
+  }>({
+    cycle: latestNotificationAnimationCycle,
+    keys: null,
+    tops: EMPTY_ROW_TOPS,
+  });
+
+  // oxlint-disable-next-line lootlog/no-unreasoned-state-sync -- measures and moves rows after the browser lays out the new list, before paint
   useLayoutEffect(() => {
-    if (!motionEnabled) {
-      previousRowTopsRef.current.clear();
+    const layout = layoutRef.current;
 
-      return;
+    if (renderedListKeys === null) {
+      layout.keys = null;
+      layout.tops = EMPTY_ROW_TOPS;
     }
 
+    const scrollToTop =
+      latestNotificationAnimationCycle !== 0 &&
+      latestNotificationAnimationCycle !== layout.cycle;
+
+    const measure = renderedListKeys !== layout.keys;
+
+    if (!hasRows || (!measure && !scrollToTop)) return;
     const listContent = listContentRef.current;
     const viewport = scrollViewportRef.current;
 
     if (!listContent || !viewport) return;
 
-    previousRowTopsRef.current = animateMovedNotifications(
-      listContent,
-      viewport,
-      previousRowTopsRef.current,
-    );
-  }, [motionEnabled, renderedListKeys]);
+    const observer = new ResizeObserver(() => {
+      observer.disconnect();
+      const top = viewport.scrollTop;
 
-  // oxlint-disable-next-line lootlog/no-unreasoned-state-sync -- scrolls the list to the top when a new notification animates in
-  useEffect(() => {
-    if (latestNotificationAnimationCycle === 0) return;
-    scrollViewportRef.current?.scrollTo({
-      top: 0,
-      behavior: "auto",
+      const measured = measure
+        ? measureNotifications(
+            listContent,
+            top,
+            top + viewport.clientHeight,
+            layout.tops,
+          )
+        : null;
+
+      if (scrollToTop && top !== 0)
+        viewport.scrollTo({ top: 0, behavior: "auto" });
+      layout.cycle = latestNotificationAnimationCycle;
+
+      if (!measured) return;
+      layout.keys = renderedListKeys;
+      layout.tops = measured.nextRowTops;
+      animateMovedNotifications(measured.movements);
     });
-  }, [latestNotificationAnimationCycle]);
+
+    observer.observe(listContent);
+
+    return () => observer.disconnect();
+  }, [hasRows, latestNotificationAnimationCycle, renderedListKeys]);
 
   // oxlint-disable-next-line lootlog/no-unreasoned-state-sync -- animation frame and timer that stage a bulk render after the first paint
   useEffect(() => {

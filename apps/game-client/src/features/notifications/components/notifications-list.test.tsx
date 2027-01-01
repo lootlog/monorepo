@@ -1,3 +1,4 @@
+import { controlLayout } from "@/test/control-layout";
 import { readReadyRoomCache } from "@/features/party-finder/hooks/use-ready-rooms";
 import { MOTION_DURATION_MS } from "@/lib/motion";
 import {
@@ -167,6 +168,7 @@ describe("NotificationsList", () => {
   });
 
   it("slides visible rows when notifications arrive only while motion is enabled", () => {
+    const layout = controlLayout();
     useSettingsStore.setState({ animationEffectsEnabled: true });
     const rowHeight = 44;
 
@@ -176,6 +178,8 @@ describe("NotificationsList", () => {
     vi.spyOn(HTMLElement.prototype, "offsetHeight", "get").mockReturnValue(
       rowHeight,
     );
+
+    const readScroll = vi.spyOn(HTMLElement.prototype, "scrollTop", "get");
     vi.spyOn(HTMLElement.prototype, "offsetTop", "get").mockImplementation(
       function (this: HTMLElement) {
         const siblings = this.parentElement?.children;
@@ -210,11 +214,14 @@ describe("NotificationsList", () => {
       },
     );
 
+    expect(readScroll).not.toHaveBeenCalled();
+    layout();
     animate.mockClear();
     view.rerender(
       <NotificationsList notifications={[third!, first!, second!]} />,
     );
 
+    layout();
     expect(animate).toHaveBeenCalledTimes(1);
     expect(animate).toHaveBeenCalledWith(
       [
@@ -229,15 +236,58 @@ describe("NotificationsList", () => {
     view.rerender(
       <NotificationsList notifications={[fourth!, third!, first!, second!]} />,
     );
+    layout();
     expect(animate).not.toHaveBeenCalled();
 
     act(() => useSettingsStore.setState({ animationEffectsEnabled: true }));
+    layout();
     expect(animate).not.toHaveBeenCalled();
     view.rerender(
       <NotificationsList notifications={[third!, first!, second!]} />,
     );
+    layout();
     expect(animate).toHaveBeenCalledTimes(2);
+
+    readScroll.mockClear();
+    view.rerender(<NotificationsList notifications={[]} />);
+    layout();
+    expect(readScroll).not.toHaveBeenCalled();
   });
+
+  it.each([true, false])(
+    "resets a scrolled list for a new presentation with unchanged keys and motion %s",
+    (animationEffectsEnabled) => {
+      const layout = controlLayout();
+      useSettingsStore.setState({ animationEffectsEnabled });
+
+      const view = render(
+        <NotificationsList notifications={createNotifications(8)} />,
+        {
+          wrapper: test.wrapper,
+        },
+      );
+
+      layout();
+
+      const viewport = view.container.querySelector<HTMLElement>(
+        "[data-ll-scroll-area-viewport]",
+      );
+
+      if (!viewport) throw new Error("Missing notifications viewport");
+      const scroll = vi.spyOn(viewport, "scrollTo");
+      act(() =>
+        useNotificationsStore.setState({ latestNotificationAnimationCycle: 1 }),
+      );
+      layout();
+      expect(scroll).not.toHaveBeenCalled();
+      viewport.scrollTop = 90;
+      act(() =>
+        useNotificationsStore.setState({ latestNotificationAnimationCycle: 2 }),
+      );
+      layout();
+      expect(viewport.scrollTop).toBe(0);
+    },
+  );
 
   it("stages a presentation that atomically started from an empty store", () => {
     useNotificationsStore.setState({

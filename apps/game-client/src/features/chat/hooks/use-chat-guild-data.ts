@@ -1,3 +1,5 @@
+import { isEqual } from "es-toolkit";
+import { useShallow } from "zustand/react/shallow";
 import {
   replaceEqualDeep,
   useQueries,
@@ -29,6 +31,7 @@ import {
 import {
   areChatMentionContextsEqual,
   buildChatMentionContext,
+  getChatCharacterNames,
   hasChatMentionToken,
   type ChatMentionContext,
 } from "@/features/chat/chat-mentions.helpers";
@@ -47,7 +50,7 @@ type MentionContextInput = {
   currentCharacterNick: string;
   currentMember?: NullableMemberResponseDto | null;
   members?: GuildMember[];
-  messages?: ChatMessageType[];
+  characterNames: string[];
   roles?: RoleResponseDto[];
 };
 
@@ -68,7 +71,7 @@ const getStableChatMentionContext = (
     cached.currentCharacterNick === input.currentCharacterNick &&
     cached.currentMember === input.currentMember &&
     cached.members === input.members &&
-    cached.messages === input.messages &&
+    isEqual(cached.characterNames, input.characterNames) &&
     cached.roles === input.roles
   ) {
     return cached.context;
@@ -139,7 +142,6 @@ const combineData = <Data>(results: UseQueryResult<Data>[]) =>
 const summarizeMessageQueries = (
   results: UseQueryResult<ChatMessageType[]>[],
 ) => ({
-  data: results.map((result) => result.data),
   failed: results.map((result) => result.isError),
   firstError: results.find((result) => result.isError)?.error ?? null,
   pending: results.some((result) => result.isPending || result.isFetching),
@@ -156,46 +158,52 @@ export const useChatGuildData = ({
   const guildIds = getGuildIds(guilds);
   const guildIdsToLoad = getGuildIdsToLoad(guildIds, selectedGuildId);
 
-  const messageQueries = summarizeMessageQueries(
-    useQueries({
-      queries: guildIdsToLoad.map((guildId) => {
-        const queryKey = getGetChatMessagesQueryKey({ guildId });
+  const results = useQueries({
+    queries: guildIdsToLoad.map((guildId) => {
+      const queryKey = getGetChatMessagesQueryKey({ guildId });
 
-        return {
-          queryKey,
-          queryFn: async ({ signal }) => {
-            const cachedMessagesBeforeRequest =
-              queryClient.getQueryData<ChatMessageType[]>(queryKey);
+      return {
+        queryKey,
+        queryFn: async ({ signal }) => {
+          const cachedMessagesBeforeRequest =
+            queryClient.getQueryData<ChatMessageType[]>(queryKey);
 
-            const serverMessages = await getChatMessages(
-              {
-                guildId,
-              },
-              { signal },
-            );
+          const serverMessages = await getChatMessages(
+            {
+              guildId,
+            },
+            { signal },
+          );
 
-            const cachedMessagesAfterRequest =
-              queryClient.getQueryData<ChatMessageType[]>(queryKey);
+          const cachedMessagesAfterRequest =
+            queryClient.getQueryData<ChatMessageType[]>(queryKey);
 
-            return applyCurrentChatAccess(
-              queryClient,
-              reconcileChatMessageRefetch({
-                cachedMessagesAfterRequest,
-                cachedMessagesBeforeRequest,
-                serverMessages,
-              }),
-            );
-          },
-          enabled: Boolean(guildId) && snapshotReady,
-          gcTime: CHAT_QUERY_GC_TIME_MS,
-          staleTime: 5 * 60 * 1000,
-          structuralSharing: (previous, next) =>
-            Array.isArray(previous) && Array.isArray(next)
-              ? shareById(previous, next)
-              : replaceEqualDeep(previous, next),
-        };
-      }),
+          return applyCurrentChatAccess(
+            queryClient,
+            reconcileChatMessageRefetch({
+              cachedMessagesAfterRequest,
+              cachedMessagesBeforeRequest,
+              serverMessages,
+            }),
+          );
+        },
+        enabled: Boolean(guildId) && snapshotReady,
+        gcTime: CHAT_QUERY_GC_TIME_MS,
+        staleTime: 5 * 60 * 1000,
+        structuralSharing: (previous, next) =>
+          Array.isArray(previous) && Array.isArray(next)
+            ? shareById(previous, next)
+            : replaceEqualDeep(previous, next),
+      };
     }),
+  });
+
+  const messageQueries = summarizeMessageQueries(results);
+  const selectHistories = useShallow(combineData<ChatMessageType[]>);
+  const histories = selectHistories(results);
+
+  const characterNames = histories.map((history) =>
+    getChatCharacterNames(history ?? EMPTY_MESSAGES),
   );
 
   const members = useQueries({
@@ -205,7 +213,7 @@ export const useChatGuildData = ({
     combine: combineData,
   });
 
-  const hasMentionCandidates = messageQueries.data.map(
+  const hasMentionCandidates = histories.map(
     (messages) =>
       messages?.some((message) => hasChatMentionToken(message.message)) ??
       false,
@@ -233,7 +241,7 @@ export const useChatGuildData = ({
     combine: combineData,
   });
 
-  const hasMessagesResponse = messageQueries.data.some(
+  const hasMessagesResponse = histories.some(
     (messages) => messages !== undefined,
   );
 
@@ -260,20 +268,28 @@ export const useChatGuildData = ({
     retry: retryFailed,
   };
 
-  const messagesByGuildId: Record<string, ChatMessageType[]> = {};
-  const membersByGuildId: Record<string, Record<string, GuildMember>> = {};
+  const messagesByGuildId = Object.fromEntries(
+    guildIdsToLoad.map((guildId, index) => [
+      guildId,
+      histories[index] ?? EMPTY_MESSAGES,
+    ]),
+  );
+
+  const membersByGuildId = Object.fromEntries(
+    guildIdsToLoad.map((guildId, index) => [
+      guildId,
+      mapGuildMembersByUserId(members[index]),
+    ]),
+  );
+
   const mentionContextsByGuildId: Record<string, ChatMentionContext> = {};
 
   for (const [index, guildId] of guildIdsToLoad.entries()) {
-    const messages = messageQueries.data[index] ?? EMPTY_MESSAGES;
-
-    messagesByGuildId[guildId] = messages;
-    membersByGuildId[guildId] = mapGuildMembersByUserId(members[index]);
     mentionContextsByGuildId[guildId] = getStableChatMentionContext(guildId, {
       currentCharacterNick,
       currentMember: currentMembers[index],
       members: members[index],
-      messages,
+      characterNames: characterNames[index] ?? [],
       roles: roles[index],
     });
   }

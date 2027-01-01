@@ -46,7 +46,7 @@ import {
   markChatMessagesRead,
   type ChatReadState,
 } from "./chat-read-state";
-import type { ChatScrollPosition } from "./components/chat-transcript";
+import type { ChatScrollPosition } from "./hooks/use-transcript-follow";
 
 const t = getFixedT("chat");
 

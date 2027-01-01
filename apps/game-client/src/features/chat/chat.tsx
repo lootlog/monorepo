@@ -8,7 +8,7 @@ import { ChatView } from "./chat-view";
 import { receiveChatMessage, type ChatReadState } from "./chat-read-state";
 import { isHiddenNpcChatMessage } from "./chat.helpers";
 import { useHiddenNpcTypes } from "@/features/chat/hooks/use-hidden-npc-types";
-import type { ChatScrollPosition } from "./components/chat-transcript";
+import type { ChatScrollPosition } from "./hooks/use-transcript-follow";
 
 export const Chat = () => {
   const open = useWindowOpen("chat");

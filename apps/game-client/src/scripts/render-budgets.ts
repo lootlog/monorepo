@@ -25,9 +25,9 @@ const budgets = {
     components: { ChatTranscriptRow: 1 },
   },
   "notifications-present": {
-    commits: 2,
-    renders: 58,
-    components: { SingleNotification: 1 },
+    commits: 1,
+    renders: 48,
+    components: { SingleNotification: 1, Tooltip: 3 },
   },
   "online-players-accounts-delta": {
     commits: 1,

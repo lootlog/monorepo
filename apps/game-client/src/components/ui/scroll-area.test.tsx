@@ -1,3 +1,4 @@
+import { controlLayout } from "@/test/control-layout";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { createRef, type PointerEventHandler } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -9,6 +10,7 @@ afterEach(() => {
 
 describe("ScrollArea", () => {
   it("renders overlay scrollbars and overflow for the selected orientation", async () => {
+    const layout = controlLayout();
     vi.spyOn(HTMLElement.prototype, "clientHeight", "get").mockReturnValue(100);
     vi.spyOn(HTMLElement.prototype, "clientWidth", "get").mockReturnValue(100);
     vi.spyOn(HTMLElement.prototype, "scrollHeight", "get").mockReturnValue(300);
@@ -19,6 +21,8 @@ describe("ScrollArea", () => {
         <div className="ll:w-[500px]">Content</div>
       </ScrollArea>,
     );
+
+    layout();
 
     const root = screen.getByTestId("root");
     const viewport = container.querySelector("[data-ll-scroll-area-viewport]");
@@ -42,6 +46,8 @@ describe("ScrollArea", () => {
         Content
       </ScrollArea>,
     );
+
+    layout();
 
     await waitFor(() => {
       const elements = Array.from(root.children).filter((element) =>
@@ -87,6 +93,7 @@ describe("ScrollArea", () => {
   });
 
   it("does not start a parent drag from the overlay scrollbar", async () => {
+    const layout = controlLayout();
     vi.spyOn(HTMLElement.prototype, "clientHeight", "get").mockReturnValue(100);
     vi.spyOn(HTMLElement.prototype, "clientWidth", "get").mockReturnValue(100);
     vi.spyOn(HTMLElement.prototype, "scrollHeight", "get").mockReturnValue(300);
@@ -98,6 +105,8 @@ describe("ScrollArea", () => {
         <ScrollArea data-testid="root">Content</ScrollArea>
       </div>,
     );
+
+    layout();
 
     const root = screen.getByTestId("root");
 

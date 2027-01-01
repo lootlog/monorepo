@@ -46,7 +46,6 @@
     "@lootlog/protocol": "workspace:*",
     "@lootlog/schema": "workspace:*",
     "@lootlog/ui": "workspace:*",
-    "@shadcn/react": "^0.3.1",
     "@tanstack/react-query": "catalog:",
     "class-variance-authority": "^0.7.1",
     "cn": "catalog:",

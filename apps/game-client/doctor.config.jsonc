@@ -41,11 +41,6 @@
         ],
       },
       {
-        // The transcript owns virtualized DOM scroll geometry, persisted after row/layout changes.
-        "files": ["src/features/chat/components/chat-transcript.tsx"],
-        "rules": ["react-doctor/no-pass-data-to-parent"],
-      },
-      {
         // This clock subscription expires external detector-store cooldowns and animation cycles.
         "files": ["src/features/npc-detector/hooks/use-npc-list-lifecycle.ts"],
         "rules": [

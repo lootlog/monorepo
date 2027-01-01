@@ -13,34 +13,6 @@ const CHAT_NPC_GROUP_WINDOW_MS = 60_000;
 
 export const CHAT_VISIBLE_MESSAGE_LIMIT = 500;
 
-const getChatMessageDayKey = (timestamp: string) =>
-  format(new Date(timestamp), "yyyy-MM-dd");
-
-type ChatMessageRow = Exclude<ChatRenderableMessage, ChatDateDividerRow>;
-
-const withChatDateDividers = (items: ChatMessageRow[]) => {
-  const rows: ChatRenderableMessage[] = [];
-  let previousDayKey: string | null = null;
-
-  for (const item of items) {
-    const timestamp = item.message.timestamp;
-    const dayKey = getChatMessageDayKey(timestamp);
-
-    if (dayKey !== previousDayKey) {
-      rows.push({
-        kind: "date-divider",
-        key: `date-divider:${dayKey}`,
-        timestamp,
-      });
-      previousDayKey = dayKey;
-    }
-
-    rows.push(item);
-  }
-
-  return rows;
-};
-
 const getChatMessageDedupeKey = (message: ChatMessageType) => {
   return `${message.message?.trim() ?? ""}_${message.senderId}_${message.npc?.id ?? ""}`;
 };
@@ -230,7 +202,7 @@ export const filterChatMessages = (
     return message.type === MessageType.NPC;
   });
 
-const getChatNpcGroupKey = (message: ChatMessageType) => {
+const getChatNpcGroupKey = (message: ChatMessageType, dayKey: string) => {
   const npc = message.npc;
 
   if (!npc) {
@@ -238,7 +210,7 @@ const getChatNpcGroupKey = (message: ChatMessageType) => {
   }
 
   return [
-    getChatMessageDayKey(message.timestamp),
+    dayKey,
     message.guildId,
     npc.id,
     npc.name,
@@ -259,7 +231,8 @@ type ChatNpcGroupRow = Extract<ChatRenderableMessage, { kind: "npc-group" }>;
 export const getChatRenderableMessages = (
   messages: ChatMessageType[],
 ): ChatRenderableMessage[] => {
-  const rows: ChatMessageRow[] = [];
+  const rows: ChatRenderableMessage[] = [];
+  let previousDayKey: string | null = null;
 
   const activeNpcGroups = new Map<
     string,
@@ -267,34 +240,51 @@ export const getChatRenderableMessages = (
   >();
 
   for (const message of messages) {
-    if (message.type !== MessageType.NPC || !message.npc) {
-      rows.push({ kind: "message", key: message.id, message });
-      continue;
+    const date = new Date(message.timestamp);
+    const dayKey = format(date, "yyyy-MM-dd");
+
+    let row: Exclude<ChatRenderableMessage, ChatDateDividerRow>;
+
+    if (message.type === MessageType.NPC && message.npc) {
+      const timestamp = date.getTime();
+      const groupKey = getChatNpcGroupKey(message, dayKey);
+      const group = activeNpcGroups.get(groupKey);
+
+      if (
+        group &&
+        timestamp - group.firstTimestamp <= CHAT_NPC_GROUP_WINDOW_MS
+      ) {
+        group.row.count += 1;
+        group.row.messageIds.push(message.id);
+        continue;
+      }
+
+      row = {
+        kind: "npc-group",
+        key: `npc-group:${message.id}`,
+        count: 1,
+        messageIds: [message.id],
+        message,
+      };
+
+      activeNpcGroups.set(groupKey, { firstTimestamp: timestamp, row });
+    } else {
+      row = { kind: "message", key: message.id, message };
     }
 
-    const timestamp = Date.parse(message.timestamp);
-    const groupKey = getChatNpcGroupKey(message);
-    const group = activeNpcGroups.get(groupKey);
-
-    if (group && timestamp - group.firstTimestamp <= CHAT_NPC_GROUP_WINDOW_MS) {
-      group.row.count += 1;
-      group.row.messageIds.push(message.id);
-      continue;
+    if (dayKey !== previousDayKey) {
+      rows.push({
+        kind: "date-divider",
+        key: `date-divider:${dayKey}`,
+        timestamp: message.timestamp,
+      });
+      previousDayKey = dayKey;
     }
 
-    const row: ChatNpcGroupRow = {
-      kind: "npc-group",
-      key: `npc-group:${message.id}`,
-      count: 1,
-      messageIds: [message.id],
-      message,
-    };
-
-    activeNpcGroups.set(groupKey, { firstTimestamp: timestamp, row });
     rows.push(row);
   }
 
-  return withChatDateDividers(rows);
+  return rows;
 };
 
 export const getCurrentChatMessages = (

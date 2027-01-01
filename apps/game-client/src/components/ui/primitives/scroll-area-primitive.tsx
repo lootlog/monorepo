@@ -6,11 +6,10 @@ import {
   useState,
   type ComponentProps,
   type PointerEvent as ReactPointerEvent,
-  type ReactElement,
   type RefObject,
 } from "react";
 import { cn } from "cn";
-import { applyRefs, Slot, type SlotProps } from "./slot";
+import { applyRefs } from "./slot";
 
 type Orientation = "vertical" | "horizontal";
 
@@ -99,16 +98,11 @@ const placeThumb = (
   }
 };
 
-type RenderableProps<Tag extends "div"> = ComponentProps<Tag> & {
-  render?: ReactElement<SlotProps>;
-};
-
 export function ScrollAreaRoot({
-  render,
   onPointerEnter,
   onPointerLeave,
   ...props
-}: RenderableProps<"div">) {
+}: ComponentProps<"div">) {
   const viewportRef = useRef<HTMLElement>(null);
   const contentRef = useRef<HTMLElement>(null);
   const scrollbarsRef = useRef(new Map<Orientation, Scrollbar>());
@@ -186,7 +180,6 @@ export function ScrollAreaRoot({
 
     if (contentRef.current) resizeObserver.observe(contentRef.current);
 
-    measureOverflow();
     viewport.addEventListener("scroll", handleScroll, { passive: true });
 
     return () => {
@@ -233,20 +226,12 @@ export function ScrollAreaRoot({
         },
       }}
     >
-      {render ? (
-        <Slot element={render} {...rootProps} />
-      ) : (
-        <div {...rootProps} />
-      )}
+      <div {...rootProps} />
     </ScrollAreaContext.Provider>
   );
 }
 
-export function ScrollAreaViewport({
-  render,
-  ref,
-  ...props
-}: RenderableProps<"div">) {
+export function ScrollAreaViewport({ ref, ...props }: ComponentProps<"div">) {
   const { viewportRef } = useScrollArea();
 
   const viewportProps = {
@@ -256,19 +241,14 @@ export function ScrollAreaViewport({
       applyRefs<HTMLElement>(element, viewportRef, ref),
   };
 
-  return render ? (
-    <Slot element={render} {...viewportProps} />
-  ) : (
-    <div {...viewportProps} />
-  );
+  return <div {...viewportProps} />;
 }
 
 export function ScrollAreaContent({
-  render,
   ref,
   style,
   ...props
-}: RenderableProps<"div">) {
+}: ComponentProps<"div">) {
   const { contentRef } = useScrollArea();
 
   const contentProps = {
@@ -278,11 +258,7 @@ export function ScrollAreaContent({
       applyRefs<HTMLElement>(element, contentRef, ref),
   };
 
-  return render ? (
-    <Slot element={render} {...contentProps} />
-  ) : (
-    <div {...contentProps} />
-  );
+  return <div {...contentProps} />;
 }
 
 type ScrollAreaScrollbarProps = {

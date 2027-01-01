@@ -426,18 +426,16 @@ export const useWindowsStore = create<WindowsState>()(
       setOpen: (key, open, windowState) => {
         const state = get();
 
-        if (isMobileModeActive()) {
-          if (isMobilePanelWindowId(key)) {
-            const patch = syncMobilePanelOpen(state, key, open, windowState);
+        if (isMobilePanelWindowId(key) && isMobileModeActive()) {
+          const patch = syncMobilePanelOpen(state, key, open, windowState);
 
-            if (patch) set(patch);
+          if (patch) set(patch);
 
-            return;
-          }
+          return;
+        }
 
-          if (key === "command" && open) {
-            useMobileUiStore.getState().closePanel();
-          }
+        if (key === "command" && open && isMobileModeActive()) {
+          useMobileUiStore.getState().closePanel();
         }
 
         const currentWindow = state[key];
@@ -597,7 +595,7 @@ export const useWindowsStore = create<WindowsState>()(
           },
         })),
       toggleOpen: (key: WindowId) => {
-        if (isMobileModeActive() && isMobilePanelWindowId(key)) {
+        if (isMobilePanelWindowId(key) && isMobileModeActive()) {
           if (useMobileUiStore.getState().activePanel === key) {
             get().setOpen(key, false);
           } else {

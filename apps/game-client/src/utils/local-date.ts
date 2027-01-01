@@ -12,6 +12,9 @@ type LocalDatePattern =
 const pad = (value: number) => String(value).padStart(2, "0");
 
 export const format = (date: Date, pattern: LocalDatePattern): string => {
+  if (pattern === "yyyy-MM-dd")
+    return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
+
   const dayMonth = `${pad(date.getDate())}.${pad(date.getMonth() + 1)}`;
   const dateWithYear = `${dayMonth}.${date.getFullYear()}`;
   const hoursMinutes = `${pad(date.getHours())}:${pad(date.getMinutes())}`;
@@ -34,8 +37,6 @@ export const format = (date: Date, pattern: LocalDatePattern): string => {
       return `${dateWithYear} ${timeWithSeconds}`;
     case "dd.MM.yyyy - HH:mm:ss":
       return `${dateWithYear} - ${timeWithSeconds}`;
-    case "yyyy-MM-dd":
-      return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
   }
 };
 

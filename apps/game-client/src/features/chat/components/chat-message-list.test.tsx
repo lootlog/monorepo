@@ -1,3 +1,4 @@
+import { controlLayout } from "@/test/control-layout";
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import { createChatTestWrapper } from "../chat-test-wrapper";
@@ -29,6 +30,46 @@ const props = {
 };
 
 describe("chat transcript rendering", () => {
+  it("finds the visible unread range without measuring the entire history on scroll", () => {
+    const onMessagesSeen = vi.fn();
+
+    const view = render(
+      <ChatMessageList
+        {...props}
+        position={{ atEnd: false, messageId: "m0", offset: 0 }}
+        renderables={rows(history)}
+        unreadIds={new Set(history)}
+        onMessagesSeen={onMessagesSeen}
+      />,
+      { wrapper: createChatTestWrapper().wrapper },
+    );
+
+    const viewport = queryViewport(view.container);
+    Object.defineProperties(viewport, {
+      clientHeight: { value: 80 },
+      scrollHeight: { value: 2400 },
+      scrollTop: { value: 1610, writable: true },
+    });
+    viewport.getBoundingClientRect = () => new DOMRect(0, 0, 300, 80);
+    let measurements = 0;
+
+    for (const [index, item] of screen.getAllByRole("listitem").entries()) {
+      item.getBoundingClientRect = () => {
+        measurements++;
+
+        return new DOMRect(0, index * 20 - viewport.scrollTop, 300, 20);
+      };
+    }
+
+    fireEvent.scroll(viewport);
+
+    expect(measurements).toBeLessThan(24);
+    expect(onMessagesSeen).toHaveBeenLastCalledWith(
+      history.slice(80, 85),
+      false,
+    );
+  });
+
   it("renders the empty state without announcing an empty live transcript", () => {
     render(<ChatMessageList {...props} renderables={[]} />, {
       wrapper: createChatTestWrapper().wrapper,
@@ -54,39 +95,48 @@ describe("chat transcript rendering", () => {
     ]);
     expect(screen.getByRole("list")).toHaveAttribute("aria-live", "off");
   });
-  it("keeps a manually scrolled-up viewport in place when a message is appended", () => {
-    const view = render(
-      <ChatMessageList
-        {...props}
-        renderables={rows(["one", "two"])}
-        position={{ atEnd: true, offset: 0 }}
-      />,
-      { wrapper: createChatTestWrapper().wrapper },
+  it("follows a jump clamped at the bottom, but preserves a manual scroll when new messages arrive", () => {
+    const layout = controlLayout();
+    const messages = ["one", "two"];
+
+    const list = () => (
+      <ChatMessageList {...props} renderables={rows(messages)} />
     );
 
-    const viewport = view.container.querySelector<HTMLElement>(
-      "[data-chat-viewport]",
-    )!;
-
-    const scrollTo = vi.fn();
-    Object.defineProperty(viewport, "scrollTop", {
-      value: 120,
-      writable: true,
+    const view = render(list(), { wrapper: createChatTestWrapper().wrapper });
+    const viewport = queryViewport(view.container);
+    let top = 0;
+    Object.defineProperties(viewport, {
+      clientHeight: { value: 100 },
+      scrollHeight: { get: () => messages.length * 100 },
+      scrollTop: {
+        get: () => top,
+        set: (next: number) => {
+          top = Math.min(
+            viewport.scrollHeight - viewport.clientHeight,
+            Math.max(0, next),
+          );
+        },
+      },
     });
-    Object.defineProperty(viewport, "scrollTo", { value: scrollTo });
-    fireEvent.wheel(viewport, { deltaY: -100 });
+    screen.getAllByRole("listitem")[1]!.getBoundingClientRect = () =>
+      new DOMRect(0, 100 - top, 300, 100);
 
-    view.rerender(
-      <ChatMessageList
-        {...props}
-        renderables={rows(["one", "two", "three"])}
-        position={{ atEnd: false, messageId: "one", offset: 0 }}
-      />,
-    );
+    layout();
+    expect(viewport.scrollTop).toBe(100);
+    act(() => dispatchChatScrollToMessage("two"));
+    messages.push("three");
+    view.rerender(list());
+    layout();
+    expect(viewport.scrollTop).toBe(200);
 
-    expect(scrollTo).not.toHaveBeenCalledWith(
-      expect.objectContaining({ top: 0 }),
-    );
+    fireEvent.wheel(viewport, { deltaY: -80 });
+    viewport.scrollTop = 120;
+    fireEvent.scroll(viewport);
+    messages.push("four");
+    view.rerender(list());
+    layout();
+    expect(viewport.scrollTop).toBe(120);
   });
 
   it("mounts only the newest page of a long history and reveals older rows near the top", () => {

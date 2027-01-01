@@ -66,12 +66,13 @@ function Tooltip<Payload = undefined>({
   const { isMobile, coarsePointer } = useMobileMode();
   const isDisabled = Boolean(disabled || isMobile || coarsePointer);
 
-  const state = React.useSyncExternalStore(
-    activeHandle.subscribe,
-    activeHandle.getState,
-  );
+  const state = React.useSyncExternalStore(activeHandle.subscribe, () => {
+    const snapshot = activeHandle.getState();
 
-  const isOpen = !isDisabled && (open ?? state.open);
+    return open || snapshot.open ? snapshot : null;
+  });
+
+  const isOpen = !isDisabled && (open ?? state?.open ?? false);
 
   // oxlint-disable-next-line lootlog/no-unreasoned-state-sync -- hands the latest disabled flag and open listener to the handle that detached triggers call
   React.useLayoutEffect(() => {
@@ -80,7 +81,7 @@ function Tooltip<Payload = undefined>({
 
   // oxlint-disable-next-line lootlog/no-unreasoned-state-sync -- document listeners that close the open tooltip on an outside press or Escape
   React.useEffect(() => {
-    if (!state.open) return undefined;
+    if (!state?.open) return undefined;
 
     const handlePointerDown = (event: PointerEvent) => {
       if (
@@ -102,7 +103,7 @@ function Tooltip<Payload = undefined>({
       document.removeEventListener("pointerdown", handlePointerDown, true);
       document.removeEventListener("keydown", handleKeyDown);
     };
-  }, [activeHandle, state.open, state.trigger]);
+  }, [activeHandle, state?.open, state?.trigger]);
 
   return (
     <TooltipContext.Provider
@@ -111,12 +112,12 @@ function Tooltip<Payload = undefined>({
         // SAFETY: only a trigger declared with this tooltip's payload type reads the handle back.
         handle: activeHandle as TooltipHandle<unknown>,
         open: isOpen,
-        trigger: state.trigger,
-        followsCursor: state.reason === "trigger-hover",
+        trigger: state?.trigger ?? null,
+        followsCursor: state?.reason === "trigger-hover",
       }}
     >
       {children instanceof Function
-        ? children({ payload: state.payload })
+        ? children({ payload: state?.payload })
         : children}
     </TooltipContext.Provider>
   );

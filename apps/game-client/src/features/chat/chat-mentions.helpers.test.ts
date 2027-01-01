@@ -7,6 +7,7 @@ import {
 import { describe, expect, it } from "vitest";
 import {
   buildChatMentionContext,
+  getChatCharacterNames,
   getChatMentionSegments,
   getCurrentUserMentionNames,
   getCurrentUserMentionRoleNames,
@@ -139,11 +140,11 @@ describe("chat mentions helpers", () => {
             color: 0x12ab34,
           },
         ],
-        messages: [
+        characterNames: getChatCharacterNames([
           createChatMessage({
             characterData: createChatCharacter({ nick: "Scout" }),
           }),
-        ],
+        ]),
         roles: [
           {
             id: "role-1",

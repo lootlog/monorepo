@@ -61,9 +61,8 @@ on phones.
 ### Organization chat
 
 - **`endPartyGatheringMessages`** (`apps/api/src/chat/chat.data-layer.ts`): rewrites gathering messages by value, never by list index, because a concurrent send trims the Redis list and shifts indexes.
-- **`ChatMessageList`** (`apps/game-client/src/features/chat/components/chat-message-list.tsx`): freezes the scroller's default position for the mount, because the scroller re-applies it whenever that prop changes; the parent remounts per transcript.
-- **Pending jump** (`apps/game-client/src/features/chat/components/chat-transcript.tsx`): a jump to a row finishes on the next animation frame, because preserve-position-on-prepend would undo a scroll made in the same commit.
-- **`useTranscriptFollow`** (`apps/game-client/src/features/chat/hooks/use-transcript-follow.ts`): resumes following whenever the reader is back at the bottom, because MessageScroller stops following on every wheel, touch or key scroll; a held pointer pins rows so text selection is not moved.
+- **`ChatMessageList`** (`apps/game-client/src/features/chat/components/chat-message-list.tsx`) captures the saved position once per transcript. A jump to an older row completes on the next animation frame after the row mounts.
+- **`useTranscriptFollow`** (`apps/game-client/src/features/chat/hooks/use-transcript-follow.ts`) follows the bottom after layout unless the reader scrolls away or selects text. When older rows mount, it preserves the first visible message and its offset in unscaled scroll coordinates. A jump that lands at the bottom resumes following even if the browser clamps the scroll and emits no event.
 - **`useTranscriptWindow`** (`apps/game-client/src/features/chat/hooks/use-transcript-window.ts`): anchors its window to the keys of its first rows rather than an index, so appended messages never unmount rows being read; only a fully replaced list reopens at the newest page.
 
 ### Organization documents

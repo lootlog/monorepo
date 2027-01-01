@@ -308,25 +308,16 @@ export const hasCurrentUserMention = (
   });
 };
 
-const getChatMentionMemberNames = ({
-  members,
-  messages,
-}: {
-  members?: MemberSummaryResponseDto[];
-  messages?: ChatMessageResponseDto[];
-}) => {
+export const getChatCharacterNames = (messages: ChatMessageResponseDto[]) => {
   const characterNames = new Set<string>();
 
-  for (const message of messages ?? []) {
+  for (const message of messages) {
     const nick = message.characterData?.nick;
 
     if (nick) characterNames.add(nick);
   }
 
-  return getUniqueChatMentionNames([
-    ...(members?.map((member) => member.name) ?? []),
-    ...characterNames,
-  ]);
+  return [...characterNames];
 };
 
 const getChatMentionRoleNames = (roles?: RoleResponseDto[]) => {
@@ -358,20 +349,23 @@ export const buildChatMentionContext = ({
   currentCharacterNick,
   currentMember,
   members,
-  messages,
+  characterNames = [],
   roles,
 }: {
   currentCharacterNick: string;
   currentMember?: NullableMemberResponseDto | null;
   members?: MemberSummaryResponseDto[];
-  messages?: ChatMessageResponseDto[];
+  characterNames?: string[];
   roles?: RoleResponseDto[];
 }): ChatMentionContext => {
   const memberColorsByName = getNormalizedMentionColorsByName(members);
   const roleColorsByName = getNormalizedMentionColorsByName(roles);
 
   return {
-    memberNames: getChatMentionMemberNames({ members, messages }),
+    memberNames: getUniqueChatMentionNames([
+      ...(members?.map((member) => member.name) ?? []),
+      ...characterNames,
+    ]),
     roleNames: getChatMentionRoleNames(roles),
     currentUserNames: getCurrentUserMentionNames({
       currentCharacterNick,

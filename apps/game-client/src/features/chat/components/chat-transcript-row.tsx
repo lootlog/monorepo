@@ -9,7 +9,7 @@ import {
   areChatRenderablesEqual,
   type ChatRenderableMessage,
 } from "../chat.helpers";
-import type { ChatTranscriptProps } from "./chat-transcript";
+import type { ChatTranscriptProps } from "./chat-message-list";
 import { ChatDateDivider } from "./chat-date-divider";
 import { ChatMessage } from "./chat-message";
 import { ChatNpcMessage } from "./chat-npc-message";

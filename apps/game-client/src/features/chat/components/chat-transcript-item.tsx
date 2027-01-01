@@ -1,4 +1,3 @@
-import { MessageScroller } from "@shadcn/react/message-scroller";
 import type { ReactNode } from "react";
 
 type ChatTranscriptItemProps = {
@@ -16,8 +15,8 @@ export const ChatTranscriptItem = ({
   highlighted = false,
   children,
 }: ChatTranscriptItemProps) => (
-  <MessageScroller.Item
-    messageId={messageId}
+  <div
+    data-message-id={messageId}
     role="listitem"
     style={{
       backgroundColor: highlighted ? "rgba(255, 255, 255, 0.18)" : undefined,
@@ -27,5 +26,5 @@ export const ChatTranscriptItem = ({
     className={`ll:min-w-0 ll:shrink-0 ll:pl-1.5 ll:pr-0.5 ll:odd:bg-white/5 ll:even:bg-black/25 ${messageId === undefined ? "" : "ll:odd:hover:bg-white/10 ll:even:hover:bg-white/10"}`}
   >
     {children}
-  </MessageScroller.Item>
+  </div>
 );
