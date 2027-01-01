@@ -1,6 +1,7 @@
 import { cn } from "cn";
 import { useLootlogGuilds } from "@/hooks/use-lootlog-guilds";
 import { createAccessPolicy } from "@lootlog/domain/access-policy";
+import type { Capability } from "@lootlog/schema/permissions";
 import { useState, type FC } from "react";
 import { SingleTimer } from "./single-timer";
 import { getGuildIds, getGuildNamesById } from "@/lib/api/generated-helpers";
@@ -18,6 +19,9 @@ const getTimerTileKey = (timer: TimerWithTimeLeft) =>
     : `${timer.world}-${timer.guildId}-${timer.timerKey}`;
 
 const MAX_ANIMATED_ARRIVALS = 5;
+
+const selectAccessPolicy = (capabilities: Capability[]) =>
+  createAccessPolicy({ capabilities });
 
 const resolveArrivedKeys = (
   previousKeys: ReadonlySet<string>,
@@ -60,17 +64,16 @@ export const TimersGrid: FC<TimersGridProps> = ({
   const timerGuildIds = [...new Set(timers.map((timer) => timer.guildId))];
 
   const guildPermissionQueries = useQueries({
-    queries: timerGuildIds.map((guildId) =>
-      getGuildPermissionsQueryOptions(guildId, { refetchOnMount: false }),
-    ),
+    queries: timerGuildIds.map((guildId) => ({
+      ...getGuildPermissionsQueryOptions(guildId, { refetchOnMount: false }),
+      select: selectAccessPolicy,
+    })),
   });
 
   const accessPoliciesByGuildId = Object.fromEntries(
     timerGuildIds.map((guildId, index) => [
       guildId,
-      createAccessPolicy({
-        capabilities: guildPermissionQueries[index]?.data ?? [],
-      }),
+      guildPermissionQueries[index]?.data,
     ]),
   );
 

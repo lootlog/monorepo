@@ -9,7 +9,11 @@ export const useHeroRunSpots = (
   mapId: number | undefined,
 ): readonly SpawnSpot[] | undefined => {
   const heroName = run?.hero.name;
-  const observed = useObservedWorldMap((state) => state.map);
+
+  const observed = useObservedWorldMap((state) =>
+    heroName ? state.map : null,
+  );
+
   const catalog = useHeroCatalog(heroName);
   const area = catalog.data?.find((item) => item.mapId === mapId);
 

@@ -1,6 +1,7 @@
 import { isPlainObject } from "es-toolkit";
 import { Schema } from "effect";
 import { API_URL, AUTH_API_URL, BATTLELOG_API_URL } from "@/config/api";
+import { getUtf8ByteLength } from "@/lib/utf8-byte-length";
 import type { ExtensionHttpResponse } from "./protocol";
 
 const requestSchema = Schema.Struct({
@@ -21,7 +22,12 @@ const decodeRequest = Schema.decodeUnknownSync(requestSchema, {
 
 export const MAX_EXTENSION_HTTP_BYTES = 16 * 1024 * 1024;
 
-const encoder = new TextEncoder();
+const MAX_UTF8_BYTES_PER_CODE_UNIT = 3;
+
+const requestBodyTooLarge = (body: string) =>
+  body.length > MAX_EXTENSION_HTTP_BYTES ||
+  (body.length * MAX_UTF8_BYTES_PER_CODE_UNIT > MAX_EXTENSION_HTTP_BYTES &&
+    getUtf8ByteLength(body) > MAX_EXTENSION_HTTP_BYTES);
 
 const mainRoutes: ReadonlyArray<readonly [string, RegExp]> = [
   ["GET", /^\/guilds\/[^/]+\/events\/[^/]+\/heroes\/[^/]+\/kills\/[^/]+$/],
@@ -178,8 +184,7 @@ export async function executeExtensionHttp(
 
   if (
     request.body !== undefined &&
-    (request.method === "GET" ||
-      encoder.encode(request.body).byteLength > MAX_EXTENSION_HTTP_BYTES)
+    (request.method === "GET" || requestBodyTooLarge(request.body))
   )
     throw new Error("Extension HTTP request body is invalid or too large");
   signal.throwIfAborted();

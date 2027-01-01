@@ -146,7 +146,13 @@ export const useNpcDetectorStore = create<NpcDetectorState>()((set) => ({
         activeDetectionAnimations,
       };
     }),
-  clearNpcs: () => set({ npcs: [], activeDetectionAnimations: {} }),
+  clearNpcs: () =>
+    set((state) =>
+      state.npcs.length === 0 &&
+      Object.keys(state.activeDetectionAnimations).length === 0
+        ? state
+        : { npcs: [], activeDetectionAnimations: {} },
+    ),
   setNpcStates: (updates) =>
     set((state) => {
       if (updates.length === 0) return state;

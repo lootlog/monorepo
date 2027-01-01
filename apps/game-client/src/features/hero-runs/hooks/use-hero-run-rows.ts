@@ -13,7 +13,7 @@ export const useHeroRunRows = (
 ) => {
   const heroes = useHeroRunsStore((state) => state.heroes);
   const userId = useSession().data?.user.id;
-  const timers = useLoadedTimers(world) ?? [];
+  const timers = useLoadedTimers(world, heroes.length > 0) ?? [];
   const sightings = useLoadedHeroSightings([world]);
   const now = useNow(15_000, heroes.length > 0);
 

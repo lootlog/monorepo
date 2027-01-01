@@ -1,3 +1,4 @@
+import { useShallow } from "zustand/react/shallow";
 import { useQueryClient } from "@tanstack/react-query";
 import { GameVersion } from "@lootlog/schema/game-version";
 import { useEffect, useRef } from "react";
@@ -12,6 +13,7 @@ import { useSocket } from "@/contexts/socket-context";
 import { useAnimationEffects } from "@/hooks/use-animation-effects";
 import { readGameClientBootstrap } from "@/lib/game-client-bootstrap";
 import { AURA_CATALOG, queryKeys } from "@/lib/query-keys";
+import { changedCharacterTipIds } from "@/lib/margonem-tooltips/changed-character-tip-ids";
 import { auraRuntimeAdapter } from "@/lib/margonem-runtime/adapters/aura-runtime-adapter";
 import { legacyAuraRuntimeAdapter } from "@/lib/margonem-runtime/adapters/legacy-aura-runtime-adapter";
 import { subscribeCharacterTipUpdates } from "@/lib/margonem-runtime/adapters/tooltip-runtime-adapter";
@@ -24,7 +26,7 @@ import { HERO_AURA_KEY } from "../character-aura-renderer";
 import {
   characterAuraKey,
   ownAuraOf,
-  resolveCharacterAuraTargets,
+  indexCharacterAuras,
   type CharacterAuraTargets,
 } from "../character-aura-targets";
 import { auraMark, CharacterAuraTooltip } from "../engine/tooltip";
@@ -53,10 +55,6 @@ export const useCharacterAuras = () => {
   const mapAuras = useAnimationEffects() ? resolveMapAuraMode(mode) : "off";
   const enabled = available && mapAuras !== "off";
   const { hero, heroAura } = useOwnCharacterAura();
-
-  const othersById = useOthersStore((state) =>
-    enabled ? state.othersById : null,
-  );
 
   const { socket } = useSocket();
   const queryClient = useQueryClient();
@@ -118,14 +116,17 @@ export const useCharacterAuras = () => {
     };
   }, [available, socket, queryClient]);
 
-  const targets = othersById
-    ? resolveCharacterAuraTargets({
-        listed: list?.auras ?? [],
-        hero,
-        heroAura,
-        othersById,
-      })
-    : NO_AURAS;
+  const index = enabled
+    ? indexCharacterAuras(list?.auras ?? [], hero, heroAura)
+    : null;
+
+  const byCharacter = useOthersStore(
+    useShallow(({ othersById }) =>
+      index?.byKey.size ? index.byCharacter(othersById) : NO_AURAS.byCharacter,
+    ),
+  );
+
+  const byKey = index?.byKey ?? NO_AURAS.byKey;
 
   const drawn = useRef(NO_AURAS);
   const heroMark = useRef<string | null>(null);
@@ -135,7 +136,7 @@ export const useCharacterAuras = () => {
       ? `${characterAuraKey(hero)}:${heroAura}`
       : null;
 
-  const hasAuras = targets.byCharacter.size > 0;
+  const hasAuras = byCharacter.size > 0;
 
   // oxlint-disable-next-line lootlog/no-unreasoned-state-sync -- sets the nearby limit on the aura renderer
   useEffect(() => {
@@ -164,32 +165,21 @@ export const useCharacterAuras = () => {
   // oxlint-disable-next-line lootlog/no-unreasoned-state-sync -- pushes the aura targets into the aura renderer
   useEffect(() => {
     if (!renderer) return;
-    renderer.setTargets(targets.byCharacter);
+    renderer.setTargets(byCharacter);
 
     if (!canvas) return;
 
     const previous = drawn.current.byCharacter;
-    drawn.current = targets;
-    const changed = new Set<string>();
-
-    for (const key of new Set([
-      ...previous.keys(),
-      ...targets.byCharacter.keys(),
-    ])) {
-      if (
-        key !== HERO_AURA_KEY &&
-        previous.get(key) !== targets.byCharacter.get(key)
-      ) {
-        changed.add(key);
-      }
-    }
+    drawn.current = { byKey, byCharacter };
+    const changed = changedCharacterTipIds(previous, byCharacter);
+    changed.delete(HERO_AURA_KEY);
 
     const heroChanged = heroMark.current !== nextHeroMark;
 
     heroMark.current = nextHeroMark;
 
     auraRuntimeAdapter.refreshTips(changed, heroChanged);
-  }, [renderer, canvas, targets, nextHeroMark]);
+  }, [renderer, canvas, byKey, byCharacter, nextHeroMark]);
 
   // oxlint-disable-next-line lootlog/no-unreasoned-state-sync -- clears the aura renderer targets on unmount
   useEffect(() => {

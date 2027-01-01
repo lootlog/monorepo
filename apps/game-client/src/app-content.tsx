@@ -29,8 +29,7 @@ import { Settings } from "@/features/settings/settings";
 import { Timers } from "@/features/timers/timers";
 import { useGameEventHandlers } from "@/hooks/game-events/use-game-event-handlers";
 import { gameEventObservers } from "@/composition/feature-observers";
-import { useCharacterAuras } from "@/features/character-auras/hooks/use-character-auras";
-import { useWrappedTitles } from "@/features/wrapped-titles/use-wrapped-titles";
+import { CharacterEffects } from "@/composition/character-effects";
 import { useGlobalStore } from "@/store/global.store";
 import { useHotkeys } from "@/features/hotkeys/use-hotkeys";
 import { useInit } from "@/hooks/use-init";
@@ -44,7 +43,7 @@ import { usePartyReadyRoomExpiry } from "@/features/party-finder/hooks/use-party
 import { usePartyReadyRoomObserver } from "@/features/party-finder/hooks/use-party-ready-room-observer";
 import { usePartyReadyRoomSocket } from "@/features/party-finder/hooks/use-party-ready-room-socket";
 import { usePartyReadyRoomSync } from "@/features/party-finder/hooks/use-party-ready-room-sync";
-import { useNpcPresenceReporter } from "@/features/npc-presence/use-npc-presence-reporter";
+import { NpcPresenceSync } from "@/features/npc-presence/npc-presence-sync";
 import { usePresencePublicationScope } from "@/hooks/use-presence-publication-scope";
 import { useNotificationGoingSocket } from "@/features/notifications/hooks/use-notification-going-socket";
 import { ReadyRoomCharacterSwitch } from "@/features/party-finder/components/ready-room-character-switch";
@@ -53,8 +52,6 @@ import { useSelectedLootlogGuildInitialization } from "@/hooks/use-selected-loot
 
 export const AppContent = () => {
   useGameClientBootstrap();
-  useCharacterAuras();
-  useWrappedTitles();
   useGameEventHandlers(gameEventObservers);
   useInit();
   useSelectedLootlogGuildInitialization();
@@ -64,9 +61,8 @@ export const AppContent = () => {
   const pingHotkeyHandlers = usePings();
   useAirTags();
   useAirTagMinimap();
-  useNpcPresenceReporter();
   useLootSplitSync();
-  usePresencePublicationScope();
+  const organizationIds = usePresencePublicationScope();
   const { sendHelp, sendPosition } = useChatQuickActions();
   useHotkeys({
     ...pingHotkeyHandlers,
@@ -87,7 +83,7 @@ export const AppContent = () => {
 
   const overlayVisible = useDeferredValue(gameInitialized);
 
-  return overlayVisible ? (
+  const overlay = overlayVisible ? (
     <MobileUiShell>
       <OverlayBootMarks />
       <AnimationEffectsRootClass />
@@ -115,4 +111,12 @@ export const AppContent = () => {
       <WhoIsHereAirTags />
     </MobileUiShell>
   ) : null;
+
+  return (
+    <>
+      <CharacterEffects />
+      <NpcPresenceSync organizationIds={organizationIds} />
+      {overlay}
+    </>
+  );
 };

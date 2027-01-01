@@ -61,6 +61,25 @@ describe("log actions retry", () => {
     ]);
   });
 
+  it("does not invalidate the log view again after recording the successful request", async () => {
+    const action = startLoggedAction({
+      actionType: "create_loot",
+      payload: { item: "legendary" },
+    });
+
+    await runLoggedRequest({
+      action,
+      endpoint: "/loots",
+      method: "POST",
+      payload: { item: "legendary" },
+      request: () => Promise.resolve({ id: 15 }),
+    });
+
+    const recorded = useLogsStore.getState().actions;
+    action.complete({ status: "success" });
+    expect(useLogsStore.getState().actions).toBe(recorded);
+  });
+
   it("logs a partially failed multi-request action", async () => {
     const action = startLoggedAction({
       actionType: "send_chat_message",

@@ -3,9 +3,7 @@ import type { OtherHandle } from "@lootlog/margonem/others";
 type ResolveHandle = (id: string) => OtherHandle | undefined;
 
 class RuntimeOtherHandleRegistry {
-  private handlesById: Readonly<Record<string, OtherHandle>> = Object.freeze(
-    {},
-  );
+  private handlesById: Record<string, OtherHandle> = {};
 
   private readonly pendingIds = new Set<string>();
   private resolveHandle: ResolveHandle | null = null;
@@ -14,8 +12,9 @@ class RuntimeOtherHandleRegistry {
     handlesById: Readonly<Record<string, OtherHandle>>,
     pending?: { ids: readonly string[]; resolve: ResolveHandle },
   ): void {
-    this.handlesById = Object.freeze({ ...handlesById });
+    this.handlesById = { ...handlesById };
     this.pendingIds.clear();
+    this.resolveHandle = null;
     this.addPending(pending);
   }
 
@@ -24,52 +23,46 @@ class RuntimeOtherHandleRegistry {
     upserts?: Readonly<Record<string, OtherHandle>>;
     pending?: { ids: readonly string[]; resolve: ResolveHandle };
   }): void {
-    let writableHandlesById: Record<string, OtherHandle> | null = null;
-
-    const getWritableHandlesById = () => {
-      writableHandlesById ??= { ...this.handlesById };
-
-      return writableHandlesById;
-    };
-
     for (const id of batch.removeIds ?? []) {
       this.pendingIds.delete(id);
 
       if (!(id in this.handlesById)) continue;
-      delete getWritableHandlesById()[id];
+      delete this.writableHandles()[id];
     }
 
     for (const [id, handle] of Object.entries(batch.upserts ?? {})) {
       this.pendingIds.delete(id);
-      const currentHandle = (writableHandlesById ?? this.handlesById)[id];
 
-      if (currentHandle === handle) continue;
-      getWritableHandlesById()[id] = handle;
-    }
-
-    if (writableHandlesById) {
-      this.handlesById = Object.freeze(writableHandlesById);
+      if (this.handlesById[id] === handle) continue;
+      this.writableHandles()[id] = handle;
     }
 
     this.addPending(batch.pending);
   }
 
   get(id: string): OtherHandle | undefined {
-    if (this.pendingIds.has(id)) this.resolvePending([id]);
+    if (this.pendingIds.has(id)) this.resolvePending(id);
 
     return this.handlesById[id];
   }
 
   getAll(): Readonly<Record<string, OtherHandle>> {
-    if (this.pendingIds.size > 0) this.resolvePending(this.pendingIds);
+    for (const id of this.pendingIds) this.resolvePending(id);
 
-    return this.handlesById;
+    return Object.freeze(this.handlesById);
   }
 
   clear(): void {
-    this.handlesById = Object.freeze({});
+    this.handlesById = {};
     this.pendingIds.clear();
     this.resolveHandle = null;
+  }
+
+  private writableHandles() {
+    if (Object.isFrozen(this.handlesById))
+      this.handlesById = { ...this.handlesById };
+
+    return this.handlesById;
   }
 
   private addPending(
@@ -84,21 +77,18 @@ class RuntimeOtherHandleRegistry {
     }
   }
 
-  private resolvePending(ids: Iterable<string>): void {
+  private resolvePending(id: string): void {
     const resolve = this.resolveHandle;
 
     if (!resolve) return;
-    const upserts: Record<string, OtherHandle> = {};
 
-    for (const id of ids) {
-      try {
-        const handle = resolve(id);
+    try {
+      const handle = resolve(id);
 
-        if (handle) upserts[id] = handle;
-      } catch {}
-    }
-
-    if (Object.keys(upserts).length > 0) this.applyBatch({ upserts });
+      if (!handle) return;
+      this.writableHandles()[id] = handle;
+      this.pendingIds.delete(id);
+    } catch {}
   }
 }
 

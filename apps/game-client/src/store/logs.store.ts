@@ -1,4 +1,5 @@
 import { storageKey } from "@/lib/storage-key";
+import { getUtf8ByteLength } from "@/lib/utf8-byte-length";
 import { create } from "zustand";
 
 export const LOGS_STORAGE_KEY = storageKey("ll:logs:state");
@@ -86,15 +87,13 @@ const createLogId = (): string => {
   return `${Date.now()}-${nextLogSequence}`;
 };
 
-const textEncoder = new TextEncoder();
-
 const serializedByteLengthCache = new WeakMap<LoggedAction, number>();
 
 const getSerializedByteLength = (value: LoggedAction) => {
   const cachedByteLength = serializedByteLengthCache.get(value);
 
   if (cachedByteLength !== undefined) return cachedByteLength;
-  const byteLength = textEncoder.encode(JSON.stringify(value)).byteLength;
+  const byteLength = getUtf8ByteLength(JSON.stringify(value));
   serializedByteLengthCache.set(value, byteLength);
 
   return byteLength;
@@ -139,12 +138,12 @@ const trimActionRequestsToFit = (
 };
 
 const withRetentionLimits = (actions: LoggedAction[]): LoggedAction[] => {
-  const countCappedActions = actions.slice(-LOGS_CAP);
   const retainedActions: LoggedAction[] = [];
   let retainedBytes = 2;
+  const first = Math.max(0, actions.length - LOGS_CAP);
 
-  for (let index = countCappedActions.length - 1; index >= 0; index -= 1) {
-    const sourceAction = countCappedActions[index];
+  for (let index = actions.length - 1; index >= first; index -= 1) {
+    const sourceAction = actions[index];
 
     if (!sourceAction) {
       continue;
@@ -168,87 +167,94 @@ const withRetentionLimits = (actions: LoggedAction[]): LoggedAction[] => {
       break;
     }
 
-    retainedActions.unshift(action);
+    retainedActions.push(action);
     retainedBytes += separatorBytes + actionBytes;
   }
 
-  return retainedActions;
+  return retainedActions.reverse();
 };
 
-export const useLogsStore = create<LogsState>()((set) => ({
-  actions: [],
-  appendAction: ({ actionType, payload, details, status = "success" }) => {
-    const actionId = createLogId();
+export const useLogsStore = create<LogsState>()((set) => {
+  const changeAction = (
+    actionId: string,
+    change: (action: LoggedAction) => LoggedAction,
+  ) =>
+    set((state) => {
+      const index = state.actions.findLastIndex(
+        (action) => action.id === actionId,
+      );
 
-    const action: LoggedAction = {
-      id: actionId,
-      createdAt: new Date().toISOString(),
-      actionType,
-      status,
-      payload,
-      details,
-      requests: [],
-    };
+      const action = state.actions[index];
 
-    set((state) => ({
-      actions: withRetentionLimits([...state.actions, action]),
-    }));
+      if (!action) return state;
+      const next = change(action);
 
-    return actionId;
-  },
-  updateAction: ({ actionId, status, details }) => {
-    set((state) => ({
-      actions: withRetentionLimits(
-        state.actions.map((action) => {
-          if (action.id !== actionId) {
-            return action;
-          }
+      if (next === action) return state;
 
-          return {
-            ...action,
-            status,
-            details: details ?? action.details,
-          };
-        }),
-      ),
-    }));
-  },
-  appendRequest: ({
-    actionId,
-    method,
-    endpoint,
-    payload,
-    response,
-    statusCode,
-    status,
-  }) => {
-    const request: LoggedApiRequest = {
-      id: createLogId(),
-      createdAt: new Date().toISOString(),
+      const actions = state.actions.slice();
+      actions[index] = next;
+
+      return { actions: withRetentionLimits(actions) };
+    });
+
+  return {
+    actions: [],
+    appendAction: ({ actionType, payload, details, status = "success" }) => {
+      const actionId = createLogId();
+
+      const action: LoggedAction = {
+        id: actionId,
+        createdAt: new Date().toISOString(),
+        actionType,
+        status,
+        payload,
+        details,
+        requests: [],
+      };
+
+      set((state) => ({
+        actions: withRetentionLimits([...state.actions, action]),
+      }));
+
+      return actionId;
+    },
+    updateAction: ({ actionId, status, details }) => {
+      changeAction(actionId, (action) => {
+        const nextDetails = details ?? action.details;
+
+        if (action.status === status && action.details === nextDetails)
+          return action;
+
+        return { ...action, status, details: nextDetails };
+      });
+    },
+    appendRequest: ({
+      actionId,
       method,
       endpoint,
       payload,
       response,
       statusCode,
       status,
-    };
+    }) => {
+      const request: LoggedApiRequest = {
+        id: createLogId(),
+        createdAt: new Date().toISOString(),
+        method,
+        endpoint,
+        payload,
+        response,
+        statusCode,
+        status,
+      };
 
-    set((state) => ({
-      actions: withRetentionLimits(
-        state.actions.map((action) => {
-          if (action.id !== actionId) {
-            return action;
-          }
-
-          return {
-            ...action,
-            requests: [...action.requests, request],
-          };
-        }),
-      ),
-    }));
-  },
-  clearActions: () => {
-    set({ actions: [] });
-  },
-}));
+      changeAction(actionId, (action) => ({
+        ...action,
+        requests: [...action.requests, request],
+      }));
+    },
+    clearActions: () => {
+      set({ actions: [] });
+    },
+  };
+});

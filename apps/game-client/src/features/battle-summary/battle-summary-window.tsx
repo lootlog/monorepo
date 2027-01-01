@@ -9,7 +9,11 @@ import { BattleSummaryCard } from "./battle-summary-card";
 
 export function BattleSummaryWindow() {
   const open = useWindowsStore((state) => state["battle-summary"].open);
-  const fighting = useBattleStore((state) => state.battleState === "in-battle");
+
+  const fighting = useBattleStore(
+    (state) => open && state.battleState === "in-battle",
+  );
+
   const { history, preview, selectedId, select } = useBattleSummaryStore();
   const { pvp, isBattleCollectionEnabled } = useBattlePanelStore();
 

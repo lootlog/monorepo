@@ -6,24 +6,30 @@ import { useRealtimeSnapshotReady } from "@/contexts/socket-context";
 
 type UseTimersOptions = {
   world?: string;
+  select?: (timers: Timer[]) => Timer[];
 };
 
-export const useTimers = ({ world }: UseTimersOptions) => {
+export const useTimers = ({ world, select }: UseTimersOptions) => {
   const queryClient = useQueryClient();
   const snapshotReady = useRealtimeSnapshotReady();
 
-  const query = useQuery({
+  return useQuery({
     queryKey: queryKeys.timers(world),
+    select,
     enabled: !!world && snapshotReady,
     staleTime: 30_000,
     refetchOnWindowFocus: false,
     queryFn: async ({ signal }) =>
       applyGameTimerAccess(queryClient, await fetchTimers(world, signal)),
   });
-
-  return query;
 };
 
-export const useLoadedTimers = (world: string): Timer[] | undefined =>
-  useQuery<Timer[]>({ queryKey: queryKeys.timers(world), queryFn: skipToken })
-    .data;
+export const useLoadedTimers = (
+  world: string,
+  subscribed = true,
+): Timer[] | undefined =>
+  useQuery<Timer[]>({
+    queryKey: queryKeys.timers(world),
+    queryFn: skipToken,
+    subscribed,
+  }).data;

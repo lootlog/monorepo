@@ -171,8 +171,7 @@ export class Aura {
   private readonly inner = createComposite();
   private readonly lightPixels = new LightPixels();
   private readonly dimBounds = new PixelCoverage();
-  private litCtx!: CanvasRenderingContext2D;
-  private dim!: CanvasRenderingContext2D;
+  private layerBox!: Box;
   private dimLayer!: Layer;
   private litLayer!: Layer;
 
@@ -580,22 +579,14 @@ export class Aura {
       snap.bodyBox = box;
       snap.x = Math.round(place.x);
       snap.y = Math.round(place.y);
-      this.prepare(snap.bodyLit, snap.bodyDim, box);
-
-      if (this.preset.lite) {
-        snap.bodyLit.soft = false;
-        snap.bodyDim.soft = false;
-      }
-
+      this.prepare(snap.bodyLit, snap.bodyDim, box, !this.preset.lite);
       body();
       this.finish(snap.bodyLit, snap.bodyDim, box);
     }
 
     snap.viewX = Math.round(place.viewX);
     snap.viewY = Math.round(place.viewY);
-    this.prepare(snap.worldLit, snap.worldDim, box);
-    snap.worldLit.soft = false;
-    snap.worldDim.soft = false;
+    this.prepare(snap.worldLit, snap.worldDim, box, false);
     this.drawParticles(place, front);
     this.drawDragonWorld(place, front, intensity);
     this.finish(snap.worldLit, snap.worldDim, box);
@@ -661,41 +652,38 @@ export class Aura {
       );
   }
 
-  private prepare(lit: Layer, dim: Layer, box: Box): void {
-    for (const layer of [lit, dim]) {
-      const { canvas, ctx } = layer;
-
-      if (canvas.width < box.w || canvas.height < box.h) {
-        canvas.width = Math.max(canvas.width, box.w);
-        canvas.height = Math.max(canvas.height, box.h);
-      }
-
-      ctx.setTransform(1, 0, 0, 1, 0, 0);
-      ctx.globalAlpha = 1;
-      ctx.globalCompositeOperation = "source-over";
-      ctx.clearRect(0, 0, box.w, box.h);
-      ctx.setTransform(1, 0, 0, 1, -box.ox, -box.oy);
-
-      if (layer === lit) ctx.globalCompositeOperation = "lighter";
-      layer.used = false;
-      layer.soft = true;
-    }
-
+  private prepare(lit: Layer, dim: Layer, box: Box, soft: boolean): void {
+    lit.used = dim.used = false;
+    lit.soft = dim.soft = soft;
     this.lightPixels.reset(box.ox, box.oy, box.w, box.h);
     this.dimBounds.begin(box);
     bindPixels(lit.ctx, dim.ctx, this.lightPixels, this.dimBounds);
-
-    this.litCtx = lit.ctx;
-    this.dim = dim.ctx;
+    this.layerBox = box;
     this.litLayer = lit;
     this.dimLayer = dim;
   }
 
+  private layerContext(layer: Layer): CanvasRenderingContext2D {
+    if (layer.used) return layer.ctx;
+    const box = this.layerBox;
+    const { canvas, ctx } = layer;
+
+    if (canvas.width < box.w) canvas.width = box.w;
+
+    if (canvas.height < box.h) canvas.height = box.h;
+
+    ctx.setTransform(1, 0, 0, 1, -box.ox, -box.oy);
+    ctx.globalAlpha = 1;
+    ctx.globalCompositeOperation =
+      layer === this.litLayer ? "lighter" : "source-over";
+    ctx.clearRect(box.ox, box.oy, box.w, box.h);
+    layer.used = true;
+
+    return ctx;
+  }
+
   private finish(lit: Layer, dim: Layer, box: Box): void {
     const light = this.lightPixels;
-    const plotted = !light.empty;
-
-    if (plotted) lit.used = true;
 
     for (const layer of [lit, dim]) {
       layer.bounds = null;
@@ -710,7 +698,7 @@ export class Aura {
 
       const image = layer.ctx.getImageData(0, 0, box.w, box.h);
 
-      if (layer === lit && plotted) light.addInto(image.data);
+      if (layer === lit && !light.empty) light.addInto(image.data);
       layer.bounds = posterizeAlpha(
         image.data,
         box.w,
@@ -726,15 +714,11 @@ export class Aura {
   }
 
   private get lit(): CanvasRenderingContext2D {
-    this.litLayer.used = true;
-
-    return this.litCtx;
+    return this.layerContext(this.litLayer);
   }
 
-  private useDim(): CanvasRenderingContext2D {
-    this.dimLayer.used = true;
-
-    return this.dim;
+  private get dim(): CanvasRenderingContext2D {
+    return this.layerContext(this.dimLayer);
   }
 
   private drawOutline(
@@ -748,26 +732,27 @@ export class Aura {
 
     if (silhouette.pixels) {
       const { outline, band } = silhouette.pixels;
-      const prism = p.fx.includes("prism");
-
-      const bandAlpha = BAND_ALPHAS.map((alpha, index) => {
-        const a =
-          index === 3
-            ? smoothstep(0.75, 1.05, glow) * alpha
-            : clamp(alpha * glow, 0, 1);
-
-        return a > 0.02 ? a : 0;
-      });
-
-      const bandColors = BAND_TONES.map((tone, index) =>
-        prism ? this.rainbowStops(index) : [this.rgb.tones[tone]],
-      );
-
-      const flash = this.flash > 0.05 ? this.flash * 0.7 : 0;
-      const flashColors = prism ? (bandColors[0] ?? []) : [WHITE];
 
       const composite = compositeCanvas(this.outline, silhouette, key, (octx) =>
         paintPixels(octx, this.outline, (data, width, height) => {
+          const prism = p.fx.includes("prism");
+
+          const bandAlpha = BAND_ALPHAS.map((alpha, index) => {
+            const a =
+              index === 3
+                ? smoothstep(0.75, 1.05, glow) * alpha
+                : clamp(alpha * glow, 0, 1);
+
+            return a > 0.02 ? a : 0;
+          });
+
+          const bandColors = BAND_TONES.map((tone, index) =>
+            prism ? this.rainbowStops(index) : [this.rgb.tones[tone]],
+          );
+
+          const flash = this.flash > 0.05 ? this.flash * 0.7 : 0;
+          const flashColors = prism ? (bandColors[0] ?? []) : [WHITE];
+
           for (let n = 0; n < outline.length; n++) {
             const b = band[n] ?? 0;
             const a = bandAlpha[b] ?? 0;
@@ -825,10 +810,6 @@ export class Aura {
 
     const { pixels } = place.silhouette;
 
-    const colors = this.preset.fx.includes("prism")
-      ? this.rainbowStops(0)
-      : [this.rgb.tones[0]];
-
     const composite = compositeCanvas(
       this.inner,
       place.silhouette,
@@ -841,6 +822,10 @@ export class Aura {
 
           return;
         }
+
+        const colors = this.preset.fx.includes("prism")
+          ? this.rainbowStops(0)
+          : [this.rgb.tones[0]];
 
         const { body, bodyAlpha } = pixels;
         paintPixels(octx, this.inner, (data, width, height) => {
@@ -928,7 +913,7 @@ export class Aura {
   private brush(intensity: number): Brush {
     return {
       lit: () => this.lit,
-      dim: () => this.useDim(),
+      dim: () => this.dim,
       time: this.time + this.phase * (this.preset.cycle ?? 0),
       tick: this.tick,
       tones: this.rgb.tones,
@@ -1719,7 +1704,7 @@ export class Aura {
   }
 
   private drawHakiBolt(place: AuraPlacement, bolt: Bolt, alpha: number): void {
-    const dim = this.useDim();
+    const dim = this.dim;
     const [light, mid] = this.rgb.tones;
     const points = bolt.points;
 
@@ -1855,7 +1840,7 @@ export class Aura {
 
       PARTICLE_PAINTERS[p.kind](
         this.lit,
-        covering ? this.useDim() : this.dim,
+        covering ? this.dim : this.dimLayer.ctx,
         p,
         x,
         y,

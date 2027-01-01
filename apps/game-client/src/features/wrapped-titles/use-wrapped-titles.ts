@@ -4,9 +4,11 @@ import {
 } from "@lootlog/client/main";
 import type { WrappedTitle } from "@lootlog/domain/wrapped";
 import { GameVersion } from "@lootlog/schema/game-version";
+import { useShallow } from "zustand/react/shallow";
 import type { RuntimeOther } from "@/lib/margonem-runtime/runtime.types";
 import { useEffect, useRef } from "react";
 import { getFixedT } from "@/i18n/translation";
+import { changedCharacterTipIds } from "@/lib/margonem-tooltips/changed-character-tip-ids";
 import { auraRuntimeAdapter } from "@/lib/margonem-runtime/adapters/aura-runtime-adapter";
 import { rendererRuntimeAdapter } from "@/lib/margonem-runtime/adapters/renderer-runtime-adapter";
 import { subscribeCharacterTipUpdates } from "@/lib/margonem-runtime/adapters/tooltip-runtime-adapter";
@@ -26,52 +28,53 @@ const TITLES_REFRESH_INTERVAL_MS = 5 * 60_000;
 
 const NO_TITLES_REFRESH_INTERVAL_MS = 60 * 60_000;
 
-type TitleByAccountId = ReadonlyMap<string, WrappedTitle>;
+type TitleByAccountId = ReadonlyMap<string, string>;
 
 const NO_ACCOUNT_TITLES: TitleByAccountId = new Map();
 
 const titleByAccountIdOf = (
   { titles }: WrappedTitlesResponseDto,
   gameVersion: GameVersion,
-): TitleByAccountId =>
-  new Map(
-    titles.flatMap((entry) =>
-      entry.gameVersion === gameVersion
-        ? [[entry.gameAccountId, entry.title]]
-        : [],
-    ),
-  );
+): TitleByAccountId => {
+  const byAccount = new Map<string, string>();
+  const labels = new Map<WrappedTitle, string>();
+
+  for (const entry of titles) {
+    if (entry.gameVersion !== gameVersion) continue;
+    const label = labels.get(entry.title) ?? t(`wrappedTitles:${entry.title}`);
+    labels.set(entry.title, label);
+    byAccount.set(entry.gameAccountId, label);
+  }
+
+  return byAccount;
+};
 
 const refreshIntervalOf = (response: WrappedTitlesResponseDto | undefined) =>
   response?.titles.length === 0
     ? NO_TITLES_REFRESH_INTERVAL_MS
     : TITLES_REFRESH_INTERVAL_MS;
 
-function resolveWrappedTitleTargets(
+function otherTitles(
   titleByAccountId: TitleByAccountId,
   othersById: Readonly<Record<string, RuntimeOther>>,
-  heroAccountId: string | undefined,
-  nameOf: (title: WrappedTitle) => string,
-): TitleTargets {
-  if (titleByAccountId.size === 0) return NO_TITLE_TARGETS;
+): TitleTargets["others"] {
+  if (titleByAccountId.size === 0) return NO_TITLE_TARGETS.others;
 
-  const heroTitle = heroAccountId && titleByAccountId.get(heroAccountId);
   const others = new Map<string, string>();
 
   for (const other of Object.values(othersById)) {
     const title = titleByAccountId.get(other.accountId);
 
-    if (title) others.set(other.characterId, nameOf(title));
+    if (title) others.set(other.characterId, title);
   }
 
-  return { hero: heroTitle ? nameOf(heroTitle) : null, others };
+  return others;
 }
 
 export const useWrappedTitles = () => {
   const canvas = rendererRuntimeAdapter.isAvailable();
   const legacyTips = canvas ? null : legacyTitleTipsOf();
   const shown = useSettingsStore((state) => state.wrappedTitlesShown);
-  const othersById = useOthersStore((state) => state.othersById);
   const heroAccountId = useGameStore((state) => state.game?.hero.accountId);
 
   const heroCharacterId = useGameStore((state) => state.game?.hero.characterId);
@@ -89,16 +92,15 @@ export const useWrappedTitles = () => {
     },
   });
 
-  const targets = resolveWrappedTitleTargets(
-    shown ? titleByAccountId : NO_ACCOUNT_TITLES,
-    othersById,
-    heroAccountId,
-    (title) => t(`wrappedTitles:${title}`),
+  const titles = shown ? titleByAccountId : NO_ACCOUNT_TITLES;
+  const hero = heroAccountId ? (titles.get(heroAccountId) ?? null) : null;
+
+  const others = useOthersStore(
+    useShallow(({ othersById }) => otherTitles(titles, othersById)),
   );
 
-  const hasTitles = targets.hero !== null || targets.others.size > 0;
+  const hasTitles = hero !== null || others.size > 0;
   const tipTargets = useRef(NO_TITLE_TARGETS);
-  const drawn = useRef(NO_TITLE_TARGETS);
 
   // oxlint-disable-next-line lootlog/no-unreasoned-state-sync -- adds the title line to Margonem's player tooltips while titles are on the map
   useEffect(() => {
@@ -122,25 +124,16 @@ export const useWrappedTitles = () => {
 
   // oxlint-disable-next-line lootlog/no-unreasoned-state-sync -- keeps the title line of Margonem's player tooltips in step with the titled players on the map
   useEffect(() => {
+    const previous = tipTargets.current;
+    const targets = { hero, others };
     tipTargets.current = targets;
     legacyTips?.setTargets(targets);
 
     if (!canvas) return;
 
-    const previous = drawn.current;
-    const changed = new Set<string>();
-
-    for (const [characterId, title] of targets.others) {
-      if (previous.others.get(characterId) !== title) changed.add(characterId);
-    }
-
-    for (const characterId of previous.others.keys()) {
-      if (!targets.others.has(characterId)) changed.add(characterId);
-    }
-
-    drawn.current = targets;
+    const changed = changedCharacterTipIds(previous.others, others);
     auraRuntimeAdapter.refreshTips(changed, previous.hero !== targets.hero);
-  }, [legacyTips, canvas, targets]);
+  }, [legacyTips, canvas, hero, others]);
 
   // oxlint-disable-next-line lootlog/no-unreasoned-state-sync -- removes the title lines from Margonem's tooltips when the add-on unmounts
   useEffect(() => {

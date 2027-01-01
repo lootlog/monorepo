@@ -4,7 +4,7 @@ import {
   type TimerCountdownMode,
 } from "@lootlog/domain/timers";
 import type { Timer } from "@/api/timers.api";
-import { useNowSelector } from "@/hooks/ui/use-now";
+import { subscribeClock } from "@/hooks/ui/use-now";
 import { getTimerTimeLeft } from "../utils/timers-utils";
 
 type TimerCountdownLabelProps = {
@@ -15,9 +15,20 @@ type TimerCountdownLabelProps = {
 export const TimerCountdownLabel = ({
   countdownMode,
   timer,
-}: TimerCountdownLabelProps) =>
-  useNowSelector(1_000, (epoch) =>
-    parseMsToTime(
-      getTimerCountdownMs(getTimerTimeLeft(timer, epoch), countdownMode),
-    ),
-  );
+}: TimerCountdownLabelProps) => (
+  <span
+    ref={(element) => {
+      if (!element) return;
+      const text = document.createTextNode("");
+      element.replaceChildren(text);
+
+      return subscribeClock(1_000, (epoch) => {
+        const label = parseMsToTime(
+          getTimerCountdownMs(getTimerTimeLeft(timer, epoch), countdownMode),
+        );
+
+        if (text.data !== label) text.data = label;
+      });
+    }}
+  />
+);

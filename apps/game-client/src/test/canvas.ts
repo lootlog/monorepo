@@ -186,3 +186,12 @@ export const installTestCanvas = () => {
       loadedImages.set(image, getCanvas(canvas)),
   };
 };
+
+export function isCanvasPainted(layer: HTMLCanvasElement): boolean {
+  const context = layer.getContext("2d");
+
+  if (!context || layer.width === 0) return false;
+  const { data } = context.getImageData(0, 0, layer.width, layer.height);
+
+  return data.some((value, index) => index % 4 === 3 && value > 0);
+}

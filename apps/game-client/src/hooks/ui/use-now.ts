@@ -100,10 +100,16 @@ const getTickSubscription = (periodMs: number): TickSubscription => {
   return tickSubscription;
 };
 
+const clockEpoch = (periodMs: number) =>
+  clocks.get(periodMs)?.epoch ?? Date.now();
+
+export const subscribeClock = (periodMs: number, listener: ClockListener) =>
+  subscribe(periodMs, () => listener(clockEpoch(periodMs)));
+
 export const useNowSelector = <Selected extends string | number | boolean>(
   periodMs: number,
   select: (epoch: number) => Selected,
 ): Selected =>
   useSyncExternalStore(getTickSubscription(periodMs), () =>
-    select(clocks.get(periodMs)?.epoch ?? Date.now()),
+    select(clockEpoch(periodMs)),
   );

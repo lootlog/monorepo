@@ -3,11 +3,7 @@ import { useDelayedVisibility } from "@/hooks/ui/use-delayed-visibility";
 import { TIMER_TOOLTIP_EXPAND_DELAY_MS } from "../constants/timer-tooltip";
 import { useTimerNpcPresence } from "../hooks/use-timer-npc-presence";
 import type { TimerWithTimeLeft } from "../utils/timers-utils";
-import {
-  useTimerHeroSighting,
-  useTimerMapPresence,
-  useTimerMapThreat,
-} from "./timer-map-presence-provider";
+import { useTimerMapStatus } from "./timer-map-presence-provider";
 import { TimerTooltip } from "./timer-tooltip";
 
 type TimerSharedTooltipProps = {
@@ -19,9 +15,7 @@ export const TimerSharedTooltip: FC<TimerSharedTooltipProps> = ({
   guildNamesById,
   timer,
 }) => {
-  const occupancy = useTimerMapPresence(timer);
-  const threat = useTimerMapThreat(timer);
-  const heroSighting = useTimerHeroSighting(timer);
+  const mapStatus = useTimerMapStatus(timer);
   const standing = useTimerNpcPresence(timer);
   const expanded = useDelayedVisibility(true, TIMER_TOOLTIP_EXPAND_DELAY_MS);
 
@@ -29,9 +23,7 @@ export const TimerSharedTooltip: FC<TimerSharedTooltipProps> = ({
     <TimerTooltip
       timer={timer}
       guildNamesById={guildNamesById}
-      occupancy={occupancy}
-      threat={threat}
-      heroSighting={heroSighting}
+      {...mapStatus}
       standing={standing}
       expanded={expanded}
     />

@@ -68,7 +68,7 @@ const createProjectionInput = (
 });
 
 describe("projectTimerList", () => {
-  it("returns render-ready ungrouped Timer state through one interface", () => {
+  it("keeps the last duplicate's spawn window and authors for an ungrouped timer", () => {
     const member = createTimerMemberFixture({ id: 77, name: "Alderaan" });
 
     const actorCharacter: NonNullable<Timer["actorCharacter"]> = {
@@ -91,9 +91,11 @@ describe("projectTimerList", () => {
         timers: [
           createTimer(),
           createTimer({
-            actorCharacter: actorCharacter,
+            actorCharacter,
             actorCharactersByMemberId: { "77": actorCharacter },
-            member: member,
+            member,
+            minSpawnTime: "2099-04-22T11:00:00.000Z",
+            maxSpawnTime: "2099-04-22T11:05:00.000Z",
             updatedAt: "2099-04-22T09:59:01.000Z",
           }),
         ],
@@ -105,9 +107,9 @@ describe("projectTimerList", () => {
       timers: [
         expect.objectContaining({
           actorCharactersByMemberId: { "77": actorCharacter },
-          maxTimeLeft: 3_900_000,
+          maxSpawnTime: "2099-04-22T11:05:00.000Z",
           members: [member],
-          minTimeLeft: 3_600_000,
+          minSpawnTime: "2099-04-22T11:00:00.000Z",
           updatedAt: "2099-04-22T09:59:01.000Z",
         }),
       ],

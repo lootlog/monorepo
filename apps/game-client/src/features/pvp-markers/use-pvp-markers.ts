@@ -1,4 +1,5 @@
 import { useEffect } from "react";
+import { changedCharacterTipIds } from "@/lib/margonem-tooltips/changed-character-tip-ids";
 import { auraRuntimeAdapter } from "@/lib/margonem-runtime/adapters/aura-runtime-adapter";
 import {
   rendererRuntimeAdapter,
@@ -130,12 +131,7 @@ function installPvpMarkers() {
   });
 
   function updateTips(next: Map<string, PvpRecord>, legacy: boolean) {
-    const changed = new Set<string>();
-
-    for (const [id, record] of next)
-      if (displayed.get(id) !== record) changed.add(id);
-
-    for (const id of displayed.keys()) if (!next.has(id)) changed.add(id);
+    const changed = changedCharacterTipIds(displayed, next);
     displayed = next;
 
     if (changed.size) {

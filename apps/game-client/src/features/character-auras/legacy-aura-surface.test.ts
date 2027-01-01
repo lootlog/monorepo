@@ -1,5 +1,5 @@
 import { ImageData as SkiaImageData } from "@napi-rs/canvas";
-import { installTestCanvas } from "@/test/canvas";
+import { installTestCanvas, isCanvasPainted } from "@/test/canvas";
 import { installLegacyMap, installLegacySprites } from "@/test/legacy-map";
 import { legacyAuraRenderer } from "./legacy-aura-surface";
 
@@ -20,15 +20,6 @@ function playFrame(elapsed = AURA_TICK_MS): void {
   const frame = pendingFrame;
   pendingFrame = null;
   frame?.(now);
-}
-
-function painted(layer: HTMLCanvasElement): boolean {
-  const context = layer.getContext("2d");
-
-  if (!context || layer.width === 0) return false;
-  const { data } = context.getImageData(0, 0, layer.width, layer.height);
-
-  return data.some((value, index) => index % 4 === 3 && value > 0);
 }
 
 beforeEach(() => {
@@ -80,7 +71,7 @@ it("paints an SI player's aura under and over them until they leave the map", ()
     throw new Error("The aura layers are not beside the player");
   }
 
-  expect(painted(back)).toBe(true);
+  expect(isCanvasPainted(back)).toBe(true);
 
   map.removeOther("42");
   playFrame();
@@ -130,5 +121,5 @@ it("repaints an SI aura between its ticks only once the player moves", () => {
   playFrame(FRAME_MS);
 
   expect(cornerMarkSurvives()).toBe(false);
-  expect(painted(back)).toBe(true);
+  expect(isCanvasPainted(back)).toBe(true);
 });

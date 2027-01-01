@@ -693,6 +693,7 @@ describe("RuntimeStateProjection", () => {
           other: {
             11: create("Enemy"),
             12: { ...create("Gone"), rights: "unused" },
+            14: create("Other"),
           },
         }),
       ),
@@ -702,13 +703,28 @@ describe("RuntimeStateProjection", () => {
       createEnvelope(decodeGameEvent({ other: { 12: { del: 1 }, 13: null } })),
     );
     expect(useOthersStore.getState().getOther("12")).toBeUndefined();
+    const beforeTick = runtimeOtherHandles.getAll();
 
     const handle = { ...create("Enemy"), id: "11" };
-    adapter.getOtherHandle.mockImplementation((id) =>
-      id === "11" ? handle : undefined,
-    );
+    const other = { ...create("Other"), id: "14" };
 
-    expect(runtimeOtherHandles.getAll()).toEqual({ 11: handle });
+    const available = new Map([
+      ["11", handle],
+      ["14", other],
+    ]);
+
+    adapter.getOtherHandle
+      .mockClear()
+      .mockImplementation((id) => available.get(id));
+
+    expect(runtimeOtherHandles.get("11")).toBe(handle);
+    expect(adapter.getOtherHandle).toHaveBeenCalledOnce();
+    const afterTick = runtimeOtherHandles.getAll();
+    expect(beforeTick).toEqual({});
+
+    projection.apply(createEnvelope({ other: { 11: { del: 1 } } }));
+    expect(runtimeOtherHandles.getAll()).toEqual({ 14: other });
+    expect(afterTick).toEqual({ 11: handle, 14: other });
   });
 
   it("replaces membership on map changes, applies deletions and rebuilds after cleanup", () => {
