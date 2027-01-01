@@ -1,10 +1,10 @@
 import { afterAll, beforeAll, expect, it } from "bun:test";
 import { Effect } from "effect";
 import { ApiDatabase } from "../src/database/drizzle/database.js";
-import { guildTable } from "../src/database/drizzle/organization.schema.js";
+import { guildTable } from "../src/database/drizzle/guild.schema.js";
 import { MapTemplatesData } from "../src/map-templates/map-templates-data.js";
 import { createDatabaseBoundary } from "./database-fixtures.js";
-import { createGuildFixture } from "./organization-fixtures.js";
+import { createGuildFixture } from "./guild-fixtures.js";
 
 const boundary = await createDatabaseBoundary();
 
@@ -29,7 +29,7 @@ beforeAll(async () => {
 
 afterAll(() => boundary.dispose());
 
-it("reports a template name the Organization already uses as taken", async () => {
+it("reports a template name the Guild already uses as taken", async () => {
   const [route, other] = await withData((data) =>
     Effect.all([
       data.create("guild-a", { name: "Trasa", maps }),

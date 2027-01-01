@@ -2,7 +2,7 @@ import { describe, expect, it } from "bun:test";
 import { sortGuildsByPreference } from "./guild-order.js";
 
 describe("guild preference ordering", () => {
-  it("keeps newly available organizations after saved ones and ignores stale preferences", () => {
+  it("keeps newly available guilds after saved ones and ignores stale preferences", () => {
     const guilds = [
       { id: "new-b" },
       { id: "first" },
@@ -27,7 +27,7 @@ describe("guild preference ordering", () => {
     expect(guilds).toEqual(original);
   });
 
-  it("does not duplicate organizations when a saved preference repeats an ID", () => {
+  it("does not duplicate guilds when a saved preference repeats an ID", () => {
     const guilds = [{ id: "first" }, { id: "second" }];
 
     expect(

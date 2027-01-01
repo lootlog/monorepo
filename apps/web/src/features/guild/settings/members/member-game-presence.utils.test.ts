@@ -39,7 +39,7 @@ describe("member game presence utils", () => {
     const session = {
       userId: "user-1",
       discordId: "discord-1",
-      organizationIds: ["guild-1"],
+      guildIds: ["guild-1"],
       sessionId: "session-1",
       platform: "game",
       status: "online",

@@ -31,7 +31,7 @@ import { Toaster } from "@lootlog/ui/components/sonner";
 import { toast } from "@lootlog/ui/lib/toast";
 import { Schema } from "effect";
 import { createUserPreferences } from "@/lib/testing/preferences";
-import { createOrganizationTestWrapper } from "@/lib/testing/router";
+import { createGuildTestWrapper } from "@/lib/testing/router";
 import { createTestGateway } from "@/lib/testing/gateway";
 import { GlobalContextProvider } from "@/contexts/global-provider";
 import { ThemeContext } from "@/contexts/theme-context";
@@ -148,7 +148,7 @@ afterEach(async () => {
 
 async function renderSelector() {
   client.setQueryData(preferencesKey, preferences);
-  const RouterWrapper = await createOrganizationTestWrapper("/@me");
+  const RouterWrapper = await createGuildTestWrapper("/@me");
   const GatewayWrapper = createTestGateway().wrapper;
 
   return render(
@@ -170,7 +170,7 @@ async function renderSelector() {
 function guildLink(id: string) {
   const link = document.querySelector<HTMLAnchorElement>(`a[href="/${id}"]`);
 
-  if (!link) throw new Error(`Missing organization ${id}`);
+  if (!link) throw new Error(`Missing guild ${id}`);
 
   return link;
 }
@@ -335,7 +335,7 @@ describe("GuildsSelector", () => {
       guildsOrder: [],
     });
   });
-  it("restores both Organizations if two queued hides and the refresh fail", async () => {
+  it("restores both Guilds if two queued hides and the refresh fail", async () => {
     let resolveFirst: ((response: Response) => void) | undefined;
     writeResponse = () =>
       new Promise<Response>((resolve) => {

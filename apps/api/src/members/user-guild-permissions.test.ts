@@ -7,13 +7,13 @@ import { createDatabaseBoundary } from "../../test/database-fixtures.js";
 import {
   createGuildFixture,
   createMemberFixture,
-} from "../../test/organization-fixtures.js";
+} from "../../test/guild-fixtures.js";
 import {
   guildTable,
   memberTable,
   memberToRoleTable,
   roleTable,
-} from "#src/database/drizzle/organization.schema";
+} from "#src/database/drizzle/guild.schema";
 import type { ForwardAuthIdentityValue } from "@lootlog/schema/api-key-policy";
 import { ForwardAuthIdentity } from "#src/runtime/auth/forward-auth-identity";
 import { InternalGuildsData } from "#src/guilds/internal-guilds-data";
@@ -28,12 +28,12 @@ const identity = { userId: "user-a", discordId: "discord-a" };
 
 const scopedIdentity = (
   keyId: string,
-  organizationIds: string[],
+  guildIds: string[],
 ): ForwardAuthIdentityValue => ({
   ...identity,
   apiKey: {
     keyId,
-    organizationIds,
+    guildIds,
     personalData: false,
     mode: "read",
     expiresAt: null,
@@ -243,7 +243,7 @@ describe("aggregate permission revocation", () => {
       await fixture.run(
         lifecycle.createGuild({
           guildId: "3",
-          name: "New Organization",
+          name: "New Guild",
           icon: null,
           ownerId: owner.discordId,
           roles: [],
@@ -255,7 +255,7 @@ describe("aggregate permission revocation", () => {
       await fixture.run(
         lifecycle.updateGuild({
           guildId: "3",
-          name: "New Organization",
+          name: "New Guild",
           icon: null,
           ownerId: identity.discordId,
         }),

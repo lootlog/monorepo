@@ -3,7 +3,7 @@ import { isApiKeyActive } from "@/lib/key-client";
 import {
   apiKeysQueryOptions,
   keyLimitsQueryOptions,
-  keyOrganizationsQueryOptions,
+  keyGuildsQueryOptions,
 } from "@/lib/key-queries";
 
 export type KeyRefreshState = "ready" | "loading" | "error";
@@ -21,10 +21,10 @@ export function useKeyManagerData(userId: string) {
   const queryClient = useQueryClient();
   const keysQueryOptions = apiKeysQueryOptions(userId);
   const keysQuery = useQuery(keysQueryOptions);
-  const organizationsQuery = useQuery(keyOrganizationsQueryOptions(userId));
+  const guildsQuery = useQuery(keyGuildsQueryOptions(userId));
   const limitsQuery = useQuery(keyLimitsQueryOptions(userId));
 
-  const queries = [keysQuery, organizationsQuery, limitsQuery];
+  const queries = [keysQuery, guildsQuery, limitsQuery];
   const isLoaded = queries.every((query) => query.data !== undefined);
 
   const hasLoadFailed =
@@ -47,7 +47,7 @@ export function useKeyManagerData(userId: string) {
     refreshState: getRefreshState(keysQuery),
     keys,
     observedAt,
-    organizations: organizationsQuery.data ?? [],
+    guilds: guildsQuery.data ?? [],
     keyLimitReached:
       activeKeyLimit !== undefined && activeKeys >= activeKeyLimit,
     refresh: () =>

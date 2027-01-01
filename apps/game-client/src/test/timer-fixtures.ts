@@ -7,7 +7,7 @@ import type { Timer } from "@/api/timers.api";
 import type {
   TimerDeleted,
   TimerUpdated,
-} from "@lootlog/protocol/realtime/organization-events";
+} from "@lootlog/protocol/realtime/guild-events";
 import type { GuildMember } from "@/types/guild-member";
 
 export const createTimerFixture = (overrides: Partial<Timer> = {}): Timer => ({

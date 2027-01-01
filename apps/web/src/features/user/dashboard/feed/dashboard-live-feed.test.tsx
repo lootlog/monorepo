@@ -102,8 +102,8 @@ let gateway: ReturnType<typeof createTestGateway>;
 
 const deliverLifecycleEvent = (
   event: GatewayClientEvent,
-  organizationIds = [feedKill.guild.id],
-) => deliverGatewayLifecycleEvent(gateway, event, organizationIds);
+  guildIds = [feedKill.guild.id],
+) => deliverGatewayLifecycleEvent(gateway, event, guildIds);
 
 async function renderFeed() {
   const root = createRootRoute({ component: DashboardLiveFeed });
@@ -209,7 +209,7 @@ it("keeps focused visible rows until the reader applies a grouped update and sto
   expect(screen.getByRole("button", { name: "Wstrzymaj" })).toBeTruthy();
 });
 
-it("adds organization copies to one row and preserves that row during an HTTP refresh", async () => {
+it("adds guild copies to one row and preserves that row during an HTTP refresh", async () => {
   const response = feedResponse();
   response.items = response.items.map((item) => ({
     ...item,
@@ -238,12 +238,12 @@ it("adds organization copies to one row and preserves that row during an HTTP re
       data: {
         ...item,
         id: "copy",
-        guild: { id: "second", name: "Druga organizacja", vanityUrl: null },
+        guild: { id: "second", name: "Drugi Lootlog", vanityUrl: null },
       },
     }),
   );
   expect(screen.getAllByRole("link", { name: "Bicie: Heros" })).toHaveLength(1);
-  expect(screen.getByRole("link", { name: "Druga organizacja" })).toBeTruthy();
+  expect(screen.getByRole("link", { name: "Drugi Lootlog" })).toBeTruthy();
   expect(screen.getByRole("link", { name: "Bicie: Heros" }).closest("li")).toBe(
     row,
   );
@@ -271,7 +271,7 @@ it("adds organization copies to one row and preserves that row during an HTTP re
   expect(screen.getByRole("link", { name: "Bicie: Heros" }).closest("li")).toBe(
     row,
   );
-  expect(screen.queryByRole("link", { name: "Druga organizacja" })).toBeNull();
+  expect(screen.queryByRole("link", { name: "Drugi Lootlog" })).toBeNull();
 });
 
 it("keeps the same focused row throughout debounced permission revalidation", async () => {
@@ -300,18 +300,18 @@ it("keeps the same focused row throughout debounced permission revalidation", as
         ...source,
         id: "revoked-copy",
         groupKey: source.id,
-        guild: { id: "revoked", name: "Odebrana organizacja", vanityUrl: null },
+        guild: { id: "revoked", name: "Niedostępny Lootlog", vanityUrl: null },
       },
     }),
   );
   expect(
-    screen.getByRole("link", { name: "Odebrana organizacja" }),
+    screen.getByRole("link", { name: "Niedostępny Lootlog" }),
   ).toBeTruthy();
 
   for (let index = 0; index < 3; index += 1) {
     act(() => deliverLifecycleEvent("access.updated"));
     expect(
-      screen.queryByRole("link", { name: "Odebrana organizacja" }),
+      screen.queryByRole("link", { name: "Niedostępny Lootlog" }),
     ).toBeNull();
     expect(screen.queryByRole("status", { name: "Ładowanie..." })).toBeNull();
     await act(() => vi.advanceTimersByTimeAsync(1000));

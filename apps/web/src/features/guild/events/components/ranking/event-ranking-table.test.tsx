@@ -1,4 +1,4 @@
-import { createOrganizationTestWrapper } from "@/lib/testing/router";
+import { createGuildTestWrapper } from "@/lib/testing/router";
 // @vitest-environment happy-dom
 
 import { initializeTestTranslations } from "@/lib/testing/i18n";
@@ -33,7 +33,7 @@ const isMemberReferencesRequest = (input: RequestInfo | URL) =>
 
 await initializeTestTranslations();
 
-const wrapper = await createOrganizationTestWrapper();
+const wrapper = await createGuildTestWrapper();
 
 const render = (element: ReactElement) => renderElement(element, { wrapper });
 

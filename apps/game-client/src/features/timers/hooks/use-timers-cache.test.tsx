@@ -168,7 +168,7 @@ describe("useTimersCache", () => {
   });
 
   it.each(["upsert", "remove"] as const)(
-    "refreshes both histories only in the %s timer's organization and world, regardless of page limit",
+    "refreshes both histories only in the %s timer's guild and world, regardless of page limit",
     async (operation) => {
       const timer = createTimer();
 
@@ -249,25 +249,25 @@ describe("useTimersCache", () => {
     },
   );
 
-  it("does not update or remove another Organization's timer with the same key", () => {
+  it("does not update or remove another Guild's timer with the same key", () => {
     const timer = createTimer();
-    const otherOrganizationTimer = createTimer({ guildId: "guild-2" });
+    const otherGuildTimer = createTimer({ guildId: "guild-2" });
     const key = queryKeys.timers(timer.world);
-    queryClient.setQueryData(key, [timer, otherOrganizationTimer]);
+    queryClient.setQueryData(key, [timer, otherGuildTimer]);
 
     const { result } = renderHook(() => useTimersCache(), { wrapper });
     const updated = { ...timer, updatedAt: "2026-04-22T10:01:00.000Z" };
     result.current.upsertTimer(updated);
     expect(queryClient.getQueryData(key)).toEqual([
       { ...updated, isPending: false },
-      otherOrganizationTimer,
+      otherGuildTimer,
     ]);
 
     result.current.removeTimer(timer);
-    expect(queryClient.getQueryData(key)).toEqual([otherOrganizationTimer]);
+    expect(queryClient.getQueryData(key)).toEqual([otherGuildTimer]);
   });
 
-  it("keeps a late timer update out of the list after losing its Organization", () => {
+  it("keeps a late timer update out of the list after losing its Guild", () => {
     const timer = createTimer();
     const other = createTimer({ guildId: "guild-2" });
     const key = queryKeys.timers(timer.world);

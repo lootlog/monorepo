@@ -13,7 +13,7 @@ import { makeRedisService, type RedisService } from "#src/redis/redis.service";
 import { makeChatRedis } from "#src/runtime/features/chat";
 import type { ChatRedis } from "../src/chat/chat.data-layer.js";
 
-describe("Organization chat store Dragonfly integration", () => {
+describe("Guild chat store Dragonfly integration", () => {
   let redis: RedisService;
   let chat: ChatRedis;
   let redisRuntime: ManagedRuntime.ManagedRuntime<Redis.Redis, never>;
@@ -41,7 +41,7 @@ describe("Organization chat store Dragonfly integration", () => {
   });
 
   it("replaces a message by value after a send trims the list, leaving the shifted neighbours intact", async () => {
-    const key = "guild:organization:messages";
+    const key = "guild:guild-1:messages";
 
     await Effect.runPromise(
       Effect.forEach(

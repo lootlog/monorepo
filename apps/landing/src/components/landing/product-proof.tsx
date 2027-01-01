@@ -125,7 +125,7 @@ export function ProductProof() {
           description={t("landing.proof.description")}
         >
           <TextLink
-            href={links.organizationGuide}
+            href={links.guildGuide}
             className="mt-3 inline-flex min-h-11 items-center gap-2 text-sm"
           >
             {t("landing.proof.guide")}

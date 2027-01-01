@@ -69,12 +69,12 @@ describe("AirTagService batches with nothing to merge", () => {
     const socket = makeGamePingSocket();
     socket.data.airTagScopes = [
       {
-        guildId: "organization-1",
+        guildId: "guild-1",
         world: "classic",
         mapId: 7,
         subscription: {
           topic: "map.air-tags",
-          organizationId: "organization-1",
+          guildId: "guild-1",
           world: "classic",
           mapId: 7,
         },
@@ -183,12 +183,12 @@ describe("AirTagService map threats", () => {
     const socket = makeGamePingSocket();
     socket.data.airTagScopes = [
       {
-        guildId: "organization-1",
+        guildId: "guild-1",
         world: "classic",
         mapId: 7,
         subscription: {
           topic: "map.air-tags",
-          organizationId: "organization-1",
+          guildId: "guild-1",
           world: "classic",
           mapId: 7,
         },

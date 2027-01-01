@@ -233,11 +233,11 @@ const makeClient = Effect.gen(function* () {
           ),
       },
       gateway: {
-        getOrganizationPresence: retryable(() =>
-          gatewayRpc.getOrganizationPresence({
+        getGuildPresence: retryable(() =>
+          gatewayRpc.getGuildPresence({
             userId,
             discordId,
-            organizationId: guildId,
+            guildId,
           }),
         ),
       },

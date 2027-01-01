@@ -40,7 +40,7 @@ describe("guild configuration cache", () => {
     );
   });
 
-  it("never lets an Organization whose vanity URL equals another Organization's id occupy or answer for that id", async () => {
+  it("never lets a Guild whose vanity URL equals another Guild's id occupy or answer for that id", async () => {
     const cache = memoryCache();
     const victimId = "123456789012345678";
 
@@ -66,7 +66,7 @@ describe("guild configuration cache", () => {
     expect(cache.deleted).toEqual([getGuildCacheKey(victimId)]);
   });
 
-  it("evicts a cached Organization that was suspended or left by the bot instead of serving it as current", async () => {
+  it("evicts a cached Guild that was suspended or left by the bot instead of serving it as current", async () => {
     await Promise.all(
       [
         { active: true, suspendedAt: "2026-11-23T12:00:00.000Z" },
@@ -77,7 +77,7 @@ describe("guild configuration cache", () => {
 
         cache.values.set(
           getGuildCacheKey(guildId),
-          JSON.stringify({ id: guildId, name: "Organization", ...state }),
+          JSON.stringify({ id: guildId, name: "Guild", ...state }),
         );
 
         expect(

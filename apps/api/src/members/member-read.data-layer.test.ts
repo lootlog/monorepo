@@ -5,13 +5,13 @@ import { createDatabaseBoundary } from "../../test/database-fixtures.js";
 import {
   createGuildFixture,
   createMemberFixture,
-} from "../../test/organization-fixtures.js";
+} from "../../test/guild-fixtures.js";
 import {
   guildTable,
   memberTable,
   memberToRoleTable,
   roleTable,
-} from "#src/database/drizzle/organization.schema";
+} from "#src/database/drizzle/guild.schema";
 import { userCharactersLootlogSettingsTable } from "#src/database/drizzle/user.schema";
 import { makeMemberReadDataLayer } from "./member-read.data-layer.js";
 import { MemberReadData } from "./members-data.js";

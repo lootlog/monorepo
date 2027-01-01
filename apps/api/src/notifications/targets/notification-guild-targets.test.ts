@@ -9,13 +9,13 @@ import {
   type NotificationPendingJobs,
 } from "#src/notifications/targets/notification-guild-targets";
 import { makeNotificationUserTargets } from "#src/notifications/targets/notification-user-targets";
-import { guildTable } from "#src/database/drizzle/organization.schema";
+import { guildTable } from "#src/database/drizzle/guild.schema";
 import {
   notificationRuleTable,
   notificationRuleTargetTable,
   notificationTargetTable,
 } from "#src/database/drizzle/notification.schema";
-import { createGuildFixture } from "../../../test/organization-fixtures.js";
+import { createGuildFixture } from "../../../test/guild-fixtures.js";
 import {
   createNotificationRuleFixture,
   createNotificationTargetFixture,
@@ -51,7 +51,7 @@ describe("notification guild targets Effect module", () => {
 });
 
 describe.each(["USER", "GUILD"] as const)("%s target removal", (ownerType) => {
-  it("deletes only rules losing their last target and preserves another organization", async () => {
+  it("deletes only rules losing their last target and preserves another guild", async () => {
     const boundary = await createDatabaseBoundary();
 
     try {

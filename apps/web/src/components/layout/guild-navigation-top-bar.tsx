@@ -184,7 +184,7 @@ export const GuildNavigationTopBar: FC<GuildNavigationTopBarProps> = ({
 
     return resolveAppNavigation({
       matches,
-      organizationName: guild?.name,
+      guildName: guild?.name,
       currentEntityLabel:
         settingsMemberName ??
         settingsNpcName ??

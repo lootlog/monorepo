@@ -2,7 +2,7 @@ import { afterEach, beforeEach, expect, setSystemTime, test } from "bun:test";
 import { Effect, Schema } from "effect";
 import { eq } from "drizzle-orm";
 import { createDatabaseBoundary } from "../../../test/database-fixtures.js";
-import { createGuildFixture } from "../../../test/organization-fixtures.js";
+import { createGuildFixture } from "../../../test/guild-fixtures.js";
 import {
   createNotificationJobFixture,
   createNotificationRuleFixture,
@@ -10,7 +10,7 @@ import {
   createNotificationTargetFixture,
 } from "../../../test/notification-fixtures.js";
 import { UpdateNotificationRuleRequest } from "#src/contracts/notifications/schemas";
-import { guildTable } from "#src/database/drizzle/organization.schema";
+import { guildTable } from "#src/database/drizzle/guild.schema";
 import {
   notificationJobTable,
   notificationRuleTable,

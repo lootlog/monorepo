@@ -321,7 +321,7 @@ describe("CommandHandler session lifecycle", () => {
     const game = makeTestSocket(makeSession({ platform: "game" })).socket;
 
     const integration = makeTestSocket(
-      withApiKey(makeSession({ joined: false }), ["organization-1"]),
+      withApiKey(makeSession({ joined: false }), ["guild-1"]),
     ).socket;
 
     await send(game, { type: "connection.ping", data: {} }, "game-ping");
@@ -405,9 +405,9 @@ describe("CommandHandler session lifecycle", () => {
     expect(presence.reconciled).toEqual([]);
   });
 
-  test("revoking one air-tag scope preserves authorized scopes in other organizations", async () => {
+  test("revoking one air-tag scope preserves authorized scopes in other guilds", async () => {
     const { handler, guilds, hub } = makeCommandHandler();
-    const two = guild(undefined, "organization-2");
+    const two = guild(undefined, "guild-2");
     const target = makeTestSocket(makeSession({ guilds: [guild(), two] }));
 
     const scope = (guildId: string) => ({
@@ -416,14 +416,14 @@ describe("CommandHandler session lifecycle", () => {
       mapId: 1,
       subscription: {
         topic: "map.air-tags" as const,
-        organizationId: guildId,
+        guildId,
         world: "fobos",
         mapId: 1,
       },
     });
 
-    const retained = scope("organization-2");
-    target.socket.data.airTagScopes = [scope("organization-1"), retained];
+    const retained = scope("guild-2");
+    target.socket.data.airTagScopes = [scope("guild-1"), retained];
     target.socket.data.subscriptions = new Map(
       target.socket.data.airTagScopes.map((entry) => [
         entry.guildId,
@@ -484,23 +484,23 @@ describe("CommandHandler session lifecycle", () => {
         target.socket.data.joined = true;
         target.socket.data.guilds = [guild()];
         target.socket.data.subscriptions.set("old-scope", {
-          topic: "organization.presence",
-          organizationId: "organization-1",
+          topic: "guild.presence",
+          guildId: "guild-1",
         });
         target.socket.data.airTagScopes = [
           {
-            guildId: "organization-1",
+            guildId: "guild-1",
             world: "fobos",
             mapId: 1,
             subscription: {
               topic: "map.air-tags",
-              organizationId: "organization-1",
+              guildId: "guild-1",
               world: "fobos",
               mapId: 1,
             },
           },
         ];
-        target.socket.data.presence = onlinePresence(["organization-1"]);
+        target.socket.data.presence = onlinePresence(["guild-1"]);
       }
 
       guilds.guilds = [];
@@ -516,9 +516,9 @@ describe("CommandHandler session lifecycle", () => {
       expect(event).toMatchObject({
         type: "permissions.updated",
         data: {
-          organizationIds: [],
+          guildIds: [],
           subscriptionScopes: [],
-          accessPolicy: { organizations: [] },
+          accessPolicy: { guilds: [] },
         },
       });
 
@@ -532,8 +532,8 @@ describe("CommandHandler session lifecycle", () => {
           status: "error",
           error: {
             code: "COMMAND_REJECTED",
-            reason: "no-authorized-organizations",
-            message: "no authorized organizations",
+            reason: "no-authorized-guilds",
+            message: "no authorized guilds",
             retryable: false,
           },
         },
@@ -546,7 +546,7 @@ describe("CommandHandler session lifecycle", () => {
       expect(presence.reconciled).toEqual([target.socket]);
       expect(activity.calls).toEqual(
         previouslyJoined
-          ? [{ type: "DISCONNECT_EVENT", ids: ["organization-1"] }]
+          ? [{ type: "DISCONNECT_EVENT", ids: ["guild-1"] }]
           : [],
       );
     },

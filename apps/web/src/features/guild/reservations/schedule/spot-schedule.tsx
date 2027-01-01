@@ -87,8 +87,8 @@ export function SpotSchedule({
 
   const guildQuery = useGetGuildById({ guildId });
   const settings = resolveReservationSettings(guildQuery.data);
-  const organizationId = guildQuery.data?.id;
-  const searchStorageKey = useReservationSearchStorageKey(organizationId);
+  const resolvedGuildId = guildQuery.data?.id;
+  const searchStorageKey = useReservationSearchStorageKey(resolvedGuildId);
 
   const reservationsQuery = useListSpotReservations(
     { guildId, spotId },
@@ -140,17 +140,17 @@ export function SpotSchedule({
 
   // oxlint-disable-next-line lootlog/no-unreasoned-state-sync -- gateway socket listeners that refresh reservation queries
   useEffect(() => {
-    if (!organizationId || !guildId) return;
+    if (!resolvedGuildId || !guildId) return;
 
     const refresh = (payload: ReservationChangedPayload) => {
-      if (!payload.audienceGuildIds.includes(organizationId)) return;
+      if (!payload.audienceGuildIds.includes(resolvedGuildId)) return;
 
       if (payload.spotId && payload.spotId !== spotId) return;
       void invalidateReservationQueries(queryClient, guildId, spotId);
     };
 
     const rejoin = (payload: GatewayJoin) => {
-      if (payload.recover && payload.guildIds.includes(organizationId))
+      if (payload.recover && payload.guildIds.includes(resolvedGuildId))
         void invalidateReservationQueries(queryClient, guildId, spotId);
     };
 
@@ -161,7 +161,7 @@ export function SpotSchedule({
       socket.off("join", rejoin);
       socket.off("reservation.changed", refresh);
     };
-  }, [organizationId, guildId, queryClient, socket, spotId]);
+  }, [resolvedGuildId, guildId, queryClient, socket, spotId]);
 
   const openSelectedRange = (range: ReservationRange) => {
     if (!canReserve) {

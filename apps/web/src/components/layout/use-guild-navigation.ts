@@ -22,11 +22,11 @@ export function useGuildNavigation() {
   });
 
   const eventsNavigationItem = navigation.sidebarItems.find(
-    ({ id }) => id === "organization-events",
+    ({ id }) => id === "guild-events",
   );
 
   const bingoNavigationItem = navigation.sidebarItems.find(
-    ({ id }) => id === "organization-bingo",
+    ({ id }) => id === "guild-bingo",
   );
 
   const activeEventsGuildId = eventsNavigationItem?.visible
@@ -41,8 +41,8 @@ export function useGuildNavigation() {
   const activeBingoCount = useActiveBingoCount(activeBingoGuildId);
 
   const activeCountByItemId: Partial<Record<AppNavigationItemId, number>> = {
-    "organization-events": activeEventCount,
-    "organization-bingo": activeBingoCount,
+    "guild-events": activeEventCount,
+    "guild-bingo": activeBingoCount,
   };
 
   return {

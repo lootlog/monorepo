@@ -90,7 +90,7 @@ Save screenshots outside the repository. Report for each flow:
 - the expected and the observed result;
 - what could not be checked, and why.
 
-Do not include player names, tokens, or Organization identifiers in a commit or
+Do not include player names, tokens, or Guild identifiers in a commit or
 a pull request.
 
 ## Cleanup

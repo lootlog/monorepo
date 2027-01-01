@@ -28,7 +28,7 @@ const renderSettings = (initialPath: string) => {
     component: () => (
       <PageTabsLayout
         ariaLabel="Ustawienia"
-        basePath="/organization"
+        basePath="/guild"
         tabs={[
           { id: "general", label: "Ogólne", href: "/settings" },
           { id: "roles", label: "Role", href: "/settings/roles" },
@@ -56,7 +56,7 @@ const renderSettings = (initialPath: string) => {
 };
 
 it("keeps the same tabs while switching tabs and leaves them out of a page outside the tabs", async () => {
-  const router = renderSettings("/organization/settings");
+  const router = renderSettings("/guild/settings");
   const tabs = await screen.findByRole("navigation", { name: "Ustawienia" });
   expect(
     screen.getByRole("link", { name: "Ogólne" }).getAttribute("aria-current"),
@@ -68,13 +68,13 @@ it("keeps the same tabs while switching tabs and leaves them out of a page outsi
       screen.getByRole("link", { name: "Role" }).getAttribute("aria-current"),
     ).toBe("page"),
   );
-  expect(router.state.location.pathname).toBe("/organization/settings/roles");
+  expect(router.state.location.pathname).toBe("/guild/settings/roles");
   expect(screen.getByRole("navigation", { name: "Ustawienia" })).toBe(tabs);
   expect(
     screen.getByRole("link", { name: "Ogólne" }).getAttribute("aria-current"),
   ).toBeNull();
 
-  await act(async () => router.history.push("/organization/settings/roles/7"));
+  await act(async () => router.history.push("/guild/settings/roles/7"));
   expect(screen.getByText("Strona")).toBeTruthy();
   expect(screen.queryByRole("navigation", { name: "Ustawienia" })).toBeNull();
 });
@@ -83,12 +83,12 @@ it("opens another tab at its top but keeps the position restored on the way back
   const scroll = vi.spyOn(HTMLElement.prototype, "scrollTo");
   const pageScroll = expect.objectContaining({ top: expect.anything() });
 
-  const router = renderSettings("/organization/settings/roles");
+  const router = renderSettings("/guild/settings/roles");
   await screen.findByRole("navigation", { name: "Ustawienia" });
   expect(scroll).not.toHaveBeenCalledWith(pageScroll);
 
-  await act(async () => router.history.push("/organization/settings/roles/7"));
-  await act(async () => router.history.push("/organization/settings/roles"));
+  await act(async () => router.history.push("/guild/settings/roles/7"));
+  await act(async () => router.history.push("/guild/settings/roles"));
   await screen.findByRole("navigation", { name: "Ustawienia" });
   expect(scroll).not.toHaveBeenCalledWith(pageScroll);
 

@@ -5,7 +5,7 @@ import type {
   guildTable,
   memberTable,
   roleTable,
-} from "#src/database/drizzle/organization.schema";
+} from "#src/database/drizzle/guild.schema";
 import {
   getEffectiveCapabilities,
   AccessRequirement,

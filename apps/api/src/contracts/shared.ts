@@ -18,7 +18,7 @@ export const StatusOk = Schema.Struct({
   status: Schema.Literal("OK"),
 }).annotate({ identifier: "StatusOkResponseDto" });
 
-export const organizationSummaryFields = {
+export const guildSummaryFields = {
   id: Schema.String,
   name: Schema.String,
   icon: Schema.optionalKey(Schema.NullOr(Schema.String)),
@@ -27,8 +27,8 @@ export const organizationSummaryFields = {
   publicStatsCardEnabled: Schema.Boolean,
 };
 
-export const OrganizationSummary = Schema.Struct({
-  ...organizationSummaryFields,
+export const GuildSummary = Schema.Struct({
+  ...guildSummaryFields,
   banner: Schema.optionalKey(Schema.NullOr(Schema.String)),
   reservationMaxDurationMinutes: FiniteNumber,
   reservationMinDurationMinutes: FiniteNumber,

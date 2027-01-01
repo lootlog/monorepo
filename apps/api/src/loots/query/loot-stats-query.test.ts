@@ -4,19 +4,19 @@ import { buildLootNpcVisibilityCondition } from "#src/loots/loot-visibility";
 import { describe, expect, it } from "bun:test";
 import { sql } from "drizzle-orm";
 import { Effect } from "effect";
-import { organizationLootRecordTable } from "#src/database/drizzle/loot.schema";
+import { guildLootRecordTable } from "#src/database/drizzle/loot.schema";
 import { createDatabaseBoundary } from "../../../test/database-fixtures.js";
 import {
   buildLootStatsQueries,
   buildUserLootStatsQueries,
 } from "#src/loots/query/loot-stats-query";
 import { buildMemberLootSummaryQueries } from "#src/loots/query/member-loot-summary-query";
-import { organizationLootRecordFactsOf } from "#src/loots/loot-record-facts";
+import { guildLootRecordFactsOf } from "#src/loots/loot-record-facts";
 
-const facts = organizationLootRecordFactsOf(sql`"Loot".id`);
+const facts = guildLootRecordFactsOf(sql`"Loot".id`);
 
 describe("loot statistics at the PostgreSQL boundary", () => {
-  it("keeps Organization visibility and distinct counts with enum NPC filters and multi-item joins", async () => {
+  it("keeps Guild visibility and distinct counts with enum NPC filters and multi-item joins", async () => {
     const boundary = await createDatabaseBoundary();
 
     try {
@@ -45,10 +45,10 @@ describe("loot statistics at the PostgreSQL boundary", () => {
             sql`insert into "LootItem" ("lootId", "itemSnapshotId", hid) values (1,1,'legendary-b'), (1,1,'legendary-a'), (1,2,'heroic'), (2,1,'hidden'), (3,1,'archived')`,
           );
           yield* db.execute(
-            sql`insert into "OrganizationLootRecord" (id, "lootId", "guildId", "archivedAt", "updatedAt", "lootWorld", "lootCreatedAt", "lootRarityMask", "npcTypeMask", "npcVisibility") select v.id, v."lootId", v."guildId", v."archivedAt", now(), "Loot".world, "Loot"."createdAt", ${facts.lootRarityMask}, ${facts.npcTypeMask}, ${facts.npcVisibility} from (values (1, 1, 'stats-a', null::timestamp), (2, 1, 'stats-b', null), (3, 2, 'stats-a', null), (4, 3, 'stats-a', now()::timestamp)) as v(id, "lootId", "guildId", "archivedAt") join "Loot" on "Loot".id = v."lootId"`,
+            sql`insert into "GuildLootRecord" (id, "lootId", "guildId", "archivedAt", "updatedAt", "lootWorld", "lootCreatedAt", "lootRarityMask", "npcTypeMask", "npcVisibility") select v.id, v."lootId", v."guildId", v."archivedAt", now(), "Loot".world, "Loot"."createdAt", ${facts.lootRarityMask}, ${facts.npcTypeMask}, ${facts.npcVisibility} from (values (1, 1, 'stats-a', null::timestamp), (2, 1, 'stats-b', null), (3, 2, 'stats-a', null), (4, 3, 'stats-a', now()::timestamp)) as v(id, "lootId", "guildId", "archivedAt") join "Loot" on "Loot".id = v."lootId"`,
           );
           yield* db.execute(
-            sql`insert into "LootSubmission" ("organizationLootRecordId", "memberId", "updatedAt") values (1,1,now()), (2,2,now()), (3,1,now()), (4,1,now())`,
+            sql`insert into "LootSubmission" ("guildLootRecordId", "memberId", "updatedAt") values (1,1,now()), (2,2,now()), (3,1,now()), (4,1,now())`,
           );
         }),
       );
@@ -59,7 +59,7 @@ describe("loot statistics at the PostgreSQL boundary", () => {
       ];
 
       const visibility = buildLootNpcVisibilityCondition(
-        organizationLootRecordTable.npcVisibility,
+        guildLootRecordTable.npcVisibility,
         permissions,
         [{ permissions, lvlRangeFrom: 1, lvlRangeTo: 500 }],
       );
@@ -194,7 +194,7 @@ describe("loot statistics at the PostgreSQL boundary", () => {
             sql`insert into "LootItem" ("lootId", "itemSnapshotId", hid) values (1,1,'legendary')`,
           );
           yield* db.execute(
-            sql`insert into "OrganizationLootRecord" (id, "lootId", "guildId", "updatedAt", "lootWorld", "lootCreatedAt", "lootRarityMask", "npcTypeMask", "npcVisibility") select 1, 1, 'stats-day', now(), world, "createdAt", ${facts.lootRarityMask}, ${facts.npcTypeMask}, ${facts.npcVisibility} from "Loot" where id = 1`,
+            sql`insert into "GuildLootRecord" (id, "lootId", "guildId", "updatedAt", "lootWorld", "lootCreatedAt", "lootRarityMask", "npcTypeMask", "npcVisibility") select 1, 1, 'stats-day', now(), world, "createdAt", ${facts.lootRarityMask}, ${facts.npcTypeMask}, ${facts.npcVisibility} from "Loot" where id = 1`,
           );
         }),
       );

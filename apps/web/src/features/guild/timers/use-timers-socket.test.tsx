@@ -15,7 +15,7 @@ import {
   type TimerResponseDto,
   useGetTimers,
 } from "@lootlog/client/main";
-import type { TimerUpdated } from "@lootlog/protocol/realtime/organization-events";
+import type { TimerUpdated } from "@lootlog/protocol/realtime/guild-events";
 import { createAccessPolicySnapshot } from "@lootlog/protocol/realtime/access-policy";
 import { Capability } from "@lootlog/schema/permissions";
 import { configureApiClients } from "@lootlog/client/transport";
@@ -161,7 +161,7 @@ it("patches timers without refetching the list and refreshes only matching histo
     gateway.deliver({
       v: 1,
       type: "timer.created",
-      data: { organizationId: payload.guildId, payload },
+      data: { guildId: payload.guildId, payload },
     });
 
   const reset = { ...timer, wasReset: true };
@@ -193,7 +193,7 @@ it("patches timers without refetching the list and refreshes only matching histo
       v: 1,
       type: "timer.deleted",
       data: {
-        organizationId: "one",
+        guildId: "one",
         payload: {
           guildId: "one",
           world: "tempest",
@@ -236,7 +236,7 @@ it("reconciles an event racing the initial snapshot and rejects its late respons
     gateway.deliver({
       v: 1,
       type: "timer.created",
-      data: { organizationId: "one", payload: updated },
+      data: { guildId: "one", payload: updated },
     }),
   );
   await waitFor(() => expect(result.current.data).toEqual([updated]));
@@ -288,7 +288,7 @@ it.each([
           type: "session.joined",
           data: {
             connectionId: `connection-${join}`,
-            organizationIds: guilds.map((guild) => guild.id),
+            guildIds: guilds.map((guild) => guild.id),
             subscriptionScopes: [],
             accessPolicy,
           },
@@ -350,7 +350,7 @@ it("clears restricted cached worlds and aliases and rejects an old in-flight res
       type: "permissions.updated",
       data: {
         changes: [],
-        organizationIds: ["one"],
+        guildIds: ["one"],
         subscriptionScopes: [],
         accessPolicy: createTestAccessPolicy(
           ["one"],
@@ -379,7 +379,7 @@ it("refetches malformed view data instead of caching an invalid timestamp", asyn
       v: 1,
       type: "timer.created",
       data: {
-        organizationId: "one",
+        guildId: "one",
         payload: { ...timer, maxSpawnTime: "invalid" },
       },
     }),
@@ -388,7 +388,7 @@ it("refetches malformed view data instead of caching an invalid timestamp", asyn
   expect(result.current.data).toEqual([timer]);
 });
 
-it("clears a restricted inactive organization's alias without disturbing the open organization", async () => {
+it("clears a restricted inactive guild's alias without disturbing the open guild", async () => {
   const { result, gateway, fetchTimers, client } = mount();
   await waitFor(() => expect(result.current.data).toEqual([timer]));
 
@@ -413,7 +413,7 @@ it("clears a restricted inactive organization's alias without disturbing the ope
       type: "session.joined",
       data: {
         connectionId: "joined",
-        organizationIds: ["one", "two"],
+        guildIds: ["one", "two"],
         subscriptionScopes: [],
         accessPolicy: policy(300),
       },
@@ -448,7 +448,7 @@ it("clears a restricted inactive organization's alias without disturbing the ope
       type: "permissions.updated",
       data: {
         changes: [],
-        organizationIds: ["one", "two"],
+        guildIds: ["one", "two"],
         subscriptionScopes: [],
         accessPolicy: policy(50),
       },
@@ -477,7 +477,7 @@ it("clears a restricted inactive organization's alias without disturbing the ope
       gateway.deliver({
         v: 1,
         type: "timer.created",
-        data: { organizationId: "two", payload },
+        data: { guildId: "two", payload },
       });
   });
   expect(client.getQueryData(secondKey)).toEqual([visible]);

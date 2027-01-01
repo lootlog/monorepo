@@ -130,7 +130,7 @@ describe("User year in review against migrated PostgreSQL", () => {
     const {
       rarestLegends: _rarestLegends,
       legendRank: _legendRank,
-      organizationLegendRank: _organizationLegendRank,
+      guildLegendRank: _guildLegendRank,
       ...lootsBefore
     } = payloadWith({ pvp, online }).loots;
 
@@ -162,7 +162,7 @@ describe("User year in review against migrated PostgreSQL", () => {
     expect(shared.payload.pvp).toEqual(pvp);
     expect(shared.payload.loots.rarestLegends).toEqual([]);
     expect(shared.payload.loots.legendRank).toBeNull();
-    expect(shared.payload.loots.organizationLegendRank).toBeNull();
+    expect(shared.payload.loots.guildLegendRank).toBeNull();
     expect(shared.payload.roster.characters).toEqual([]);
   });
 

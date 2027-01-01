@@ -8,7 +8,7 @@ test("accepts queued feed previews from before item statistics and grouping were
     version: 1,
     occurredAt: "2026-09-06T12:00:00.000Z",
     world: "tempest",
-    guild: { id: "organization", name: "Organization", vanityUrl: null },
+    guild: { id: "guild", name: "Guild", vanityUrl: null },
     npc: null,
     type: "loot",
     lootId: 1,
@@ -62,11 +62,11 @@ test("accepts queued feed previews from before item statistics and grouping were
 
 test("keeps old kill messages valid while carrying optional NPC profession", () => {
   const event = {
-    id: "kill:organization:tempest:1:202609061200",
+    id: "kill:guild:tempest:1:202609061200",
     version: 1,
     occurredAt: "2026-09-06T12:00:00.000Z",
     world: "tempest",
-    guild: { id: "organization", name: "Organization", vanityUrl: null },
+    guild: { id: "guild", name: "Guild", vanityUrl: null },
     type: "kill",
     count: 1,
     npc: { id: 1, name: "NPC", type: "HERO", lvl: 100, icon: null },

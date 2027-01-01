@@ -7,31 +7,28 @@ import { Link, createFileRoute } from "@tanstack/react-router";
 import { ScrollText } from "lucide-react";
 import { Option, Schema } from "effect";
 import { AuditTable } from "@/components/audit-table";
-import { OrganizationAuditTable } from "@/components/organization-audit-table";
+import { GuildAuditTable } from "@/components/guild-audit-table";
 import { Pagination } from "@/components/pagination";
 import { text } from "@/lib/messages";
 import { readPage } from "@/lib/search-params";
-import {
-  ORGANIZATION_AUDIT_PAGE_SIZE,
-  listOrganizationAudit,
-} from "@/server/organizations";
+import { GUILD_AUDIT_PAGE_SIZE, listGuildAudit } from "@/server/guilds";
 import { AUDIT_PAGE_SIZE, listAudit } from "@/server/queries";
 
-type AuditScope = "users" | "organizations";
+type AuditScope = "users" | "guilds";
 
 type AuditSearch = {
-  scope?: "organizations" | undefined;
+  scope?: "guilds" | undefined;
   page?: number | undefined;
 };
 
-const readScope = Schema.decodeUnknownOption(Schema.Literal("organizations"));
+const readScope = Schema.decodeUnknownOption(Schema.Literal("guilds"));
 
 const scopeTabs: ReadonlyArray<{
   readonly scope: AuditScope;
   readonly label: string;
 }> = [
   { scope: "users", label: text.auditScopeUsers },
-  { scope: "organizations", label: text.auditScopeOrganizations },
+  { scope: "guilds", label: text.auditScopeGuilds },
 ];
 
 export const Route = createFileRoute("/audit")({
@@ -44,10 +41,10 @@ export const Route = createFileRoute("/audit")({
   }),
   loaderDeps: ({ search }) => search,
   loader: async ({ deps }) =>
-    deps.scope === "organizations"
+    deps.scope === "guilds"
       ? {
-          scope: "organizations" as const,
-          ...(await listOrganizationAudit({ data: deps.page ?? 1 })),
+          scope: "guilds" as const,
+          ...(await listGuildAudit({ data: deps.page ?? 1 })),
         }
       : {
           scope: "users" as const,
@@ -83,10 +80,7 @@ function AuditPage() {
                   <Link
                     to="/audit"
                     search={{
-                      scope:
-                        item.scope === "organizations"
-                          ? "organizations"
-                          : undefined,
+                      scope: item.scope === "guilds" ? "guilds" : undefined,
                     }}
                     activeOptions={{ explicitUndefined: true }}
                   />
@@ -97,21 +91,15 @@ function AuditPage() {
             </li>
           ))}
         </HorizontalMenu>
-        {audit.scope === "organizations" ? (
-          <OrganizationAuditTable
-            entries={audit.entries}
-            showOrganization
-            empty={empty}
-          />
+        {audit.scope === "guilds" ? (
+          <GuildAuditTable entries={audit.entries} showGuild empty={empty} />
         ) : (
           <AuditTable entries={audit.entries} showTarget empty={empty} />
         )}
         <Pagination
           page={page}
           pageSize={
-            audit.scope === "organizations"
-              ? ORGANIZATION_AUDIT_PAGE_SIZE
-              : AUDIT_PAGE_SIZE
+            audit.scope === "guilds" ? GUILD_AUDIT_PAGE_SIZE : AUDIT_PAGE_SIZE
           }
           total={audit.total}
           renderLink={(target, className, label) => (

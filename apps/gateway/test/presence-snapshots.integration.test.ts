@@ -30,11 +30,11 @@ describe("realtime Dragonfly integration: presence snapshots", () => {
     const location = { mapId: 7, map: "Ithan", x: 1, y: 2 };
 
     const snapshot = () =>
-      Effect.runPromise(presence.snapshot(viewer, "organization-1"));
+      Effect.runPromise(presence.snapshot(viewer, "guild-1"));
 
     await Effect.runPromise(
       presence.publish(source, {
-        organizationIds: ["organization-1"],
+        guildIds: ["guild-1"],
         location,
       }),
     );
@@ -44,7 +44,7 @@ describe("realtime Dragonfly integration: presence snapshots", () => {
     expect(published.presences).toEqual([
       expect.objectContaining({
         sessionId: source.data.connectionId,
-        organizationIds: ["organization-1"],
+        guildIds: ["guild-1"],
         location,
       }),
     ]);
@@ -53,7 +53,7 @@ describe("realtime Dragonfly integration: presence snapshots", () => {
 
     await Effect.runPromise(
       presence.publish(source, {
-        organizationIds: ["organization-1"],
+        guildIds: ["guild-1"],
         location: moved,
       }),
     );
@@ -73,10 +73,10 @@ describe("realtime Dragonfly integration: presence snapshots", () => {
     expect(disconnected.presences).toEqual([]);
     expect(disconnected.revision).toBeGreaterThan(updated.revision);
     expect(
-      await redis.store.command.smembers("presence:index:organization-1"),
+      await redis.store.command.smembers("presence:index:guild-1"),
     ).toEqual([]);
     expect(
-      await redis.store.command.get("presence:organization-1:snapshot-source"),
+      await redis.store.command.get("presence:guild-1:snapshot-source"),
     ).toBeNull();
   });
 });

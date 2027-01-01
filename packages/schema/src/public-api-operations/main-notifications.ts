@@ -7,7 +7,7 @@ export const MAIN_NOTIFICATION_OPERATIONS = [
     path: "/guilds/{guildId}/notifications/targets",
     operationId: "getGuildTargets",
     access: "read",
-    data: "organization",
+    data: "guild",
   },
   {
     service: "main",
@@ -15,7 +15,7 @@ export const MAIN_NOTIFICATION_OPERATIONS = [
     path: "/guilds/{guildId}/notifications/targets",
     operationId: "createGuildTarget",
     access: "write",
-    data: "organization",
+    data: "guild",
   },
   {
     service: "main",
@@ -23,7 +23,7 @@ export const MAIN_NOTIFICATION_OPERATIONS = [
     path: "/guilds/{guildId}/notifications/targets/available",
     operationId: "getAvailableGuildTargets",
     access: "read",
-    data: "organization",
+    data: "guild",
   },
   {
     service: "main",
@@ -31,7 +31,7 @@ export const MAIN_NOTIFICATION_OPERATIONS = [
     path: "/guilds/{guildId}/notifications/targets/{targetId}",
     operationId: "deleteGuildTarget",
     access: "write",
-    data: "organization",
+    data: "guild",
   },
   {
     service: "main",
@@ -39,7 +39,7 @@ export const MAIN_NOTIFICATION_OPERATIONS = [
     path: "/guilds/{guildId}/notifications/targets/{targetId}",
     operationId: "updateGuildTarget",
     access: "write",
-    data: "organization",
+    data: "guild",
   },
   {
     service: "main",
@@ -47,7 +47,7 @@ export const MAIN_NOTIFICATION_OPERATIONS = [
     path: "/guilds/{guildId}/notifications/rules",
     operationId: "getGuildRules",
     access: "read",
-    data: "organization",
+    data: "guild",
   },
   {
     service: "main",
@@ -55,7 +55,7 @@ export const MAIN_NOTIFICATION_OPERATIONS = [
     path: "/guilds/{guildId}/notifications/rules",
     operationId: "createGuildRule",
     access: "write",
-    data: "organization",
+    data: "guild",
   },
   {
     service: "main",
@@ -63,7 +63,7 @@ export const MAIN_NOTIFICATION_OPERATIONS = [
     path: "/guilds/{guildId}/notifications/rules/{ruleId}",
     operationId: "deleteGuildRule",
     access: "write",
-    data: "organization",
+    data: "guild",
   },
   {
     service: "main",
@@ -71,7 +71,7 @@ export const MAIN_NOTIFICATION_OPERATIONS = [
     path: "/guilds/{guildId}/notifications/rules/{ruleId}",
     operationId: "updateGuildRule",
     access: "write",
-    data: "organization",
+    data: "guild",
   },
   {
     service: "main",
@@ -79,7 +79,7 @@ export const MAIN_NOTIFICATION_OPERATIONS = [
     path: "/guilds/{guildId}/notifications/rules/{ruleId}/rebuild-jobs",
     operationId: "rebuildGuildRuleJobs",
     access: "write",
-    data: "organization",
+    data: "guild",
   },
   {
     service: "main",
@@ -87,7 +87,7 @@ export const MAIN_NOTIFICATION_OPERATIONS = [
     path: "/guilds/{guildId}/notifications/rules/{ruleId}/test",
     operationId: "triggerGuildRuleTest",
     access: "write",
-    data: "organization",
+    data: "guild",
   },
   {
     service: "main",
@@ -95,7 +95,7 @@ export const MAIN_NOTIFICATION_OPERATIONS = [
     path: "/guilds/{guildId}/notifications/jobs",
     operationId: "getGuildJobs",
     access: "read",
-    data: "organization",
+    data: "guild",
   },
   {
     service: "main",
@@ -103,7 +103,7 @@ export const MAIN_NOTIFICATION_OPERATIONS = [
     path: "/guilds/{guildId}/notifications/jobs/{jobId}",
     operationId: "cancelGuildJob",
     access: "write",
-    data: "organization",
+    data: "guild",
   },
   {
     service: "main",

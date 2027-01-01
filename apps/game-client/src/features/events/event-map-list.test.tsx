@@ -178,7 +178,7 @@ it("shows a live visitor instead of a stale visit without assigning the free map
     v: 1,
     type: "presence.delta",
     data: {
-      organizationId: props.targetRef.guildId,
+      guildId: props.targetRef.guildId,
       revision: 2,
       changes: [
         {

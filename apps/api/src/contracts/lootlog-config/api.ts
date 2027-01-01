@@ -6,7 +6,7 @@ import {
 import { HttpApiEndpoint, OpenApi } from "effect/http-api";
 import {
   LootlogConfigResponse,
-  LootlogConfigOrganizationPath,
+  LootlogConfigGuildPath,
   NpcLootlogConfigResponse,
   NpcLootlogConfigPath,
   UpdateNpcLootlogConfigRequest,
@@ -15,7 +15,7 @@ import {
 export class LootlogConfigGroup extends apiGroup("lootlog-config")
   .add(
     HttpApiEndpoint.get("getLootlogConfig", "/guilds/:guildId/lootlog-config", {
-      params: LootlogConfigOrganizationPath,
+      params: LootlogConfigGuildPath,
       success: LootlogConfigResponse,
       error: httpErrors(401, 403, 404),
     }).annotate(OpenApi.Summary, "Get lootlog configuration"),

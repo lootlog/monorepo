@@ -308,10 +308,10 @@ const gatewayWeb = HttpRouter.toWebHandler(
       callerTokens: { "discord-bot": TEST_RPC_TOKEN },
       spanPrefix: "test.rpc",
       handlers: GatewayRpcGroup.toLayer({
-        getOrganizationPresence: record(
-          "gateway.getOrganizationPresence",
+        getGuildPresence: record(
+          "gateway.getGuildPresence",
           () => Effect.fail(new RpcUnavailableError()),
-          () => rpcOverrides.getOrganizationPresence,
+          () => rpcOverrides.getGuildPresence,
         ),
       }),
     }),
@@ -457,7 +457,7 @@ beforeEach(() => {
 });
 
 describe("slash commands", () => {
-  it("reads the invoking Member's own Organization with that Member's identity", async () => {
+  it("reads the invoking Member's own Guild with that Member's identity", async () => {
     rpcOverrides = {
       getMemberIdentity: linkedMember,
       getGuildKillStats: () =>
@@ -868,7 +868,7 @@ describe("slash commands", () => {
             endsAt,
             canCancel: true,
             author: { displayName: "Aria" },
-            sourceOrganization: { name: "One", isCurrent: true },
+            sourceGuild: { name: "One", isCurrent: true },
           }),
       };
 
@@ -1072,7 +1072,7 @@ describe("slash commands", () => {
 
     rpcOverrides = {
       getMemberIdentity: linkedMember,
-      getOrganizationPresence: () =>
+      getGuildPresence: () =>
         Effect.succeed({
           presences: [
             presence("game", { name: "Aria", world: "Aldous" }),
@@ -1094,17 +1094,16 @@ describe("slash commands", () => {
       COMMAND_TEXT.online.world("Aldous", 1, 0),
     ]);
     expect(
-      rpcCalls.find(
-        ({ method }) => method === "gateway.getOrganizationPresence",
-      )?.payload,
+      rpcCalls.find(({ method }) => method === "gateway.getGuildPresence")
+        ?.payload,
     ).toEqual({
       userId: "user-1",
       discordId,
-      organizationId: guildId,
+      guildId,
     });
   });
 
-  it("attaches the Organization stats card that the API renders over RPC", async () => {
+  it("attaches the Guild stats card that the API renders over RPC", async () => {
     const png = new Uint8Array([137, 80, 78, 71]);
 
     rpcOverrides = { getGuildStatsCard: () => Effect.succeed(png) };
@@ -1533,7 +1532,7 @@ describe("slash commands", () => {
     expect(nextDay.embeds?.[0]?.data.title).toContain("02.12.2026");
   });
 
-  it("displays an organization document via /dokument", async () => {
+  it("displays a guild document via /dokument", async () => {
     rpcOverrides = {
       getMemberIdentity: () =>
         Effect.succeed({ userId: "user-1", memberId: 42 }),
@@ -1835,7 +1834,7 @@ describe("Discord live boards", () => {
     await client.destroy();
   });
 
-  it("refuses to edit a direct message with Organization data", async () => {
+  it("refuses to edit a direct message with Guild data", async () => {
     spyOn(client.rest, "get").mockResolvedValue({
       id: board.channelId,
       type: ChannelType.DM,

@@ -24,18 +24,18 @@ describe("RealtimeHub federation", () => {
         platform: "game",
       });
 
-      for (const organizationId of ["organization-1", "organization-2"])
+      for (const guildId of ["guild-1", "guild-2"])
         target.socket.data.guilds.push({
-          guild: { id: organizationId, ownerId: target.socket.data.discordId },
+          guild: { id: guildId, ownerId: target.socket.data.discordId },
           roles: [],
         });
 
       hub.register(target.socket);
 
-      for (const organizationId of ["organization-1", "organization-2"])
+      for (const guildId of ["guild-1", "guild-2"])
         hub.subscribe(target.socket, {
-          topic: "organization.loots",
-          organizationId,
+          topic: "guild.loots",
+          guildId,
         });
 
       return target;
@@ -48,7 +48,7 @@ describe("RealtimeHub federation", () => {
     const deliver = (
       instance: number,
       messageId?: string,
-      guildId = "organization-1",
+      guildId = "guild-1",
     ) => {
       const harness = harnesses[instance];
 
@@ -66,7 +66,7 @@ describe("RealtimeHub federation", () => {
         target.sent.map((bytes) => decodeRealtimeFrame(bytes)),
       );
 
-    const event = (guildId = "organization-1") =>
+    const event = (guildId = "guild-1") =>
       ({
         v: 1,
         type: "loot.created",
@@ -94,14 +94,14 @@ describe("RealtimeHub federation", () => {
           expect(frames()).toEqual([[event()], [event()]]);
 
           yield* deliver(0, "loot-publication:2");
-          yield* deliver(1, "loot-publication:1", "organization-2");
+          yield* deliver(1, "loot-publication:1", "guild-2");
           yield* deliver(0);
           yield* deliver(1);
 
           const expected = [
             event(),
             event(),
-            event("organization-2"),
+            event("guild-2"),
             event(),
             event(),
           ];
@@ -131,7 +131,7 @@ describe("RealtimeHub federation", () => {
     expect(received).toEqual(["discord-1:user-1"]);
   });
 
-  test("delivers a ready-room removal to a recipient who lost its Organization", async () => {
+  test("delivers a ready-room removal to a recipient who lost its Guild", async () => {
     const [first, second] = await startPair();
 
     const target = makeTestSocket(makeAdminSession("former-member"));
@@ -139,7 +139,7 @@ describe("RealtimeHub federation", () => {
     second.register(target.socket);
 
     for (const payload of [
-      { type: "UPSERT", projection: { guildIds: ["organization-3"] } },
+      { type: "UPSERT", projection: { guildIds: ["guild-3"] } },
       {
         schemaVersion: 3,
         type: "REMOVE",
@@ -150,7 +150,7 @@ describe("RealtimeHub federation", () => {
       await first.publishToDiscord(target.socket.data.discordId, {
         v: 1,
         type: "party-ready-room.updated",
-        data: { organizationId: "organization-3", payload },
+        data: { guildId: "guild-3", payload },
       });
     }
 
@@ -221,8 +221,8 @@ describe("RealtimeHub federation", () => {
     if (!hub) throw new Error("Missing hub");
 
     const scope = {
-      topic: "organization.chat",
-      organizationId: "organization-1",
+      topic: "guild.chat",
+      guildId: "guild-1",
     } as const;
 
     const target = makeTestSocket(makeAdminSession("slow"), 10);
@@ -239,7 +239,7 @@ describe("RealtimeHub federation", () => {
     const event = {
       v: 1,
       type: "chat.cleared",
-      data: { organizationId: "organization-1", payload: {} },
+      data: { guildId: "guild-1", payload: {} },
     } as const;
 
     await hub.publishToScope(scope, event);
@@ -265,14 +265,14 @@ describe("RealtimeHub federation", () => {
     hub.register(target.socket);
 
     const scope = {
-      topic: "organization.chat",
-      organizationId: "organization-1",
+      topic: "guild.chat",
+      guildId: "guild-1",
     } as const;
 
     const event = {
       v: 1,
       type: "chat.cleared",
-      data: { organizationId: scope.organizationId, payload: {} },
+      data: { guildId: scope.guildId, payload: {} },
     } as const;
 
     const message = {
@@ -319,7 +319,7 @@ describe("RealtimeHub federation", () => {
     const event = {
       v: 1,
       type: "chat.created",
-      data: { organizationId: "organization-1", payload: { id: "message-1" } },
+      data: { guildId: "guild-1", payload: { id: "message-1" } },
     } as const;
 
     expect(hub.sendEvent(target.socket, event)).toBe(true);

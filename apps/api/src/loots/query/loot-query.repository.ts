@@ -33,14 +33,14 @@ import {
   lootItemTable,
   lootTable,
   npcSnapshotTable,
-  organizationLootRecordTable,
+  guildLootRecordTable,
   playerSnapshotTable,
 } from "#src/database/drizzle/loot.schema";
 import {
   buildLootQueryConditions,
   eventLootTargets,
   lootQuerySource,
-  organizationLootRecordQuerySource,
+  guildLootRecordQuerySource,
   LOOT_SEARCH_SNAPSHOT_LIMIT,
   lootSearchMatchesNothing,
   type LootQueryFilters,
@@ -148,17 +148,17 @@ export const makeLootQueryPersistence = (
     },
   );
 
-  const activeOrganizationRecord = (guildId: string) =>
+  const activeGuildRecord = (guildId: string) =>
     and(
-      eq(organizationLootRecordTable.lootId, lootTable.id),
-      eq(organizationLootRecordTable.guildId, guildId),
-      isNull(organizationLootRecordTable.archivedAt),
+      eq(guildLootRecordTable.lootId, lootTable.id),
+      eq(guildLootRecordTable.guildId, guildId),
+      isNull(guildLootRecordTable.archivedAt),
     );
 
-  const activeRecordsOfOrganization = (guildId: string) =>
+  const activeRecordsOfGuild = (guildId: string) =>
     and(
-      eq(organizationLootRecordTable.guildId, guildId),
-      isNull(organizationLootRecordTable.archivedAt),
+      eq(guildLootRecordTable.guildId, guildId),
+      isNull(guildLootRecordTable.archivedAt),
     );
 
   const findIds = (options: {
@@ -175,20 +175,20 @@ export const makeLootQueryPersistence = (
           : protect(
               "loots.query.ids",
               database
-                .select({ id: organizationLootRecordTable.lootId })
-                .from(organizationLootRecordTable)
+                .select({ id: guildLootRecordTable.lootId })
+                .from(guildLootRecordTable)
                 .where(
                   and(
-                    activeRecordsOfOrganization(options.guildId),
+                    activeRecordsOfGuild(options.guildId),
                     ...buildLootQueryConditions(
-                      organizationLootRecordQuerySource,
+                      guildLootRecordQuerySource,
                       filters,
                       options.permissions,
                       options.roles,
                     ),
                   ),
                 )
-                .orderBy(desc(organizationLootRecordTable.lootId))
+                .orderBy(desc(guildLootRecordTable.lootId))
                 .limit(options.limit)
                 .pipe(
                   planPerExecution,
@@ -237,10 +237,7 @@ export const makeLootQueryPersistence = (
             lootCount: sql<number>`count(*) over ()`.as("loot_count"),
           })
           .from(lootTable)
-          .innerJoin(
-            organizationLootRecordTable,
-            activeOrganizationRecord(options.guildId),
-          )
+          .innerJoin(guildLootRecordTable, activeGuildRecord(options.guildId))
           .leftJoin(lootItemTable, eq(lootItemTable.lootId, lootTable.id))
           .leftJoin(
             itemSnapshotTable,

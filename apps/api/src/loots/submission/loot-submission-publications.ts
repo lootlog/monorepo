@@ -51,21 +51,19 @@ export function mapNpcEvents(npcs: AcceptedNpcSnapshot[]): GuildLootEventNpc[] {
     .map(({ lvl, prof, type, wt }) => ({ lvl, prof, type, wt }));
 }
 
-function getUniqueOrganizationIds(
-  submissions: Array<{ guildId: string }>,
-): string[] {
+function getUniqueGuildIds(submissions: Array<{ guildId: string }>): string[] {
   return [...new Set(submissions.map(({ guildId }) => guildId))];
 }
 
 export function createdPublications(
   lootId: number,
-  organizationIds: string[],
+  guildIds: string[],
   npcs: GuildLootEventNpc[],
 ): LootPublication[] {
-  return organizationIds.flatMap((guildId): LootPublication[] => [
-    { organizationIds: [guildId], payload: { kind: "cache" } },
+  return guildIds.flatMap((guildId): LootPublication[] => [
+    { guildIds: [guildId], payload: { kind: "cache" } },
     {
-      organizationIds: [guildId],
+      guildIds: [guildId],
       payload: {
         kind: "rabbit",
         routingKey: RabbitRoutingKey.GUILDS_LOOTS_CREATE,
@@ -88,13 +86,11 @@ export function newLootPublications(options: {
   submission: CreateLootRequest;
   players: ReadonlyArray<AcceptedPlayer>;
 }): LootPublication[] {
-  const organizationIds = getUniqueOrganizationIds(
-    options.outcome.submissionData,
-  );
+  const guildIds = getUniqueGuildIds(options.outcome.submissionData);
 
   const intents = createdPublications(
     options.lootId,
-    organizationIds,
+    guildIds,
     mapNpcEvents(options.npcs),
   );
 
@@ -108,7 +104,7 @@ export function newLootPublications(options: {
     data: CanonicalRabbitEvent<Key>,
   ) => {
     intents.push({
-      organizationIds,
+      guildIds,
       payload: Schema.decodeUnknownSync(LootPublicationPayload)({
         kind: "rabbit",
         routingKey,
@@ -195,7 +191,7 @@ export function newLootPublications(options: {
     version: 2,
     lootId: options.lootId,
     world: options.submission.world,
-    guildIds: organizationIds,
+    guildIds,
     itemIds: items.map((item) => item.id),
     itemNames: items.map((item) => item.name),
     itemRarities: items.map((item) => item.rarity ?? null),

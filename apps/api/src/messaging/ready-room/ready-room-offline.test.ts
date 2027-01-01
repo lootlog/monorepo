@@ -36,7 +36,7 @@ it("expires only the disconnected character's existing gathering or application,
     notificationId: "owned",
     organizerDiscordId: "owner",
     organizerCharacter: character,
-    guildIds: ["organization"],
+    guildIds: ["guild"],
     world: "experimental",
     status: "ACTIVE",
     revision: 1,
@@ -58,7 +58,7 @@ it("expires only the disconnected character's existing gathering or application,
   const rooms: ReadyRoomAggregate[] = [
     base,
     { ...base, notificationId: "wrong-world", world: "other" },
-    { ...base, notificationId: "wrong-organization", guildIds: ["other"] },
+    { ...base, notificationId: "wrong-guild", guildIds: ["other"] },
     {
       ...base,
       notificationId: "wrong-character",
@@ -170,7 +170,7 @@ it("expires only the disconnected character's existing gathering or application,
           discordId: "owner",
           world: "experimental",
           characterId: "character",
-          organizationIds: ["organization"],
+          guildIds: ["guild"],
           disconnectedAt,
         }),
       ),
@@ -181,7 +181,7 @@ it("expires only the disconnected character's existing gathering or application,
     await Effect.runPromise(offline);
     expect(rooms[0]).toMatchObject({ status: "CANCELLED", revision: 2 });
     expect(cancellations).toEqual([
-      { notificationId: "owned", guildId: "organization" },
+      { notificationId: "owned", guildId: "guild" },
     ]);
     expect(updates).toContainEqual(
       expect.objectContaining({

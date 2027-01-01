@@ -56,7 +56,7 @@ const describeRealtime = (): string => {
   if (!connected) return "disconnected";
 
   return joined
-    ? `joined (${joinedGuilds.length} organizations)`
+    ? `joined (${joinedGuilds.length} guilds)`
     : "connected, not joined";
 };
 

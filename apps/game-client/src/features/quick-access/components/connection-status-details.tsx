@@ -53,7 +53,7 @@ export const ConnectionStatusDetails: FC<ConnectionStatusDetailsProps> = ({
       {online && joinedGuilds.length > 0 ? (
         <div className="ll:flex ll:flex-col ll:gap-0.5">
           <div className="ll:text-muted-foreground">
-            {t("connection.organizations")}
+            {t("connection.guilds")}
           </div>
           <ul className="ll:m-0 ll:flex ll:list-none ll:flex-col ll:gap-0.5 ll:p-0">
             {joinedGuilds.map((guildId) => (

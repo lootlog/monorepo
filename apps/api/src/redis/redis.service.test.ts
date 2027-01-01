@@ -161,7 +161,7 @@ describe("RedisService", () => {
     expect(client.scan).toHaveBeenCalledTimes(1);
   });
 
-  it.each(["member-read:organization", "user-lootlog-config:user"])(
+  it.each(["member-read:guild", "user-lootlog-config:user"])(
     "invalidates %s with bounded work and no keyspace scan",
     async (scope) => {
       const client = createRedisClient();

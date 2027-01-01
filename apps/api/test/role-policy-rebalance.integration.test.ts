@@ -9,7 +9,7 @@ import {
   roleTable,
   memberTable,
   memberToRoleTable,
-} from "#src/database/drizzle/organization.schema";
+} from "#src/database/drizzle/guild.schema";
 import { RolesData } from "../src/guilds/roles-data.js";
 
 const runtime = ManagedRuntime.make(ApiDatabaseLive);

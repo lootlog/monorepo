@@ -50,7 +50,7 @@ describe("buildGuildWrappedScreens", () => {
     expect(screensOf(emptyYear)).toEqual([]);
   });
 
-  it("leaves out the chapters an Organization has no data for", () => {
+  it("leaves out the chapters a Guild has no data for", () => {
     const stats: GuildWrappedStats = {
       ...emptyYear,
       loots: {
@@ -58,7 +58,7 @@ describe("buildGuildWrappedScreens", () => {
         total: 40,
         bestDay: { date: "2026-03-14", legends: 0, heroic: 0 },
       },
-      standing: { percentile: 7, organizations: 812 },
+      standing: { percentile: 7, guilds: 812 },
     };
 
     expect(screensOf(stats).map(({ id }) => id)).toEqual([

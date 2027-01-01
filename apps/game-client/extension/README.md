@@ -50,7 +50,7 @@ Prepare the listing separately for each store:
 
 - Use the packaged Lootlog icon and screenshots from the current release.
 - Describe the gameplay features and explain the exact Lootlog host permissions.
-- Link the current privacy policy and declare the data actually transmitted by the client. The Firefox manifest declares authentication, personal communications, website content, and website activity for sessions, Organization chat, and gameplay records; review these categories whenever collection changes.
+- Link the current privacy policy and declare the data actually transmitted by the client. The Firefox manifest declares authentication, personal communications, website content, and website activity for sessions, Guild chat, and gameplay records; review these categories whenever collection changes.
 - Give reviewers a reproducible Margonem and Lootlog access procedure through the store's private review fields. Do not commit credentials or private account data.
 - Explain how to observe the overlay, record a supported gameplay event, and verify the corresponding Lootlog record.
 - Keep the submitted source archive, build commands, dependency lockfile, and deployed backend revision together for review and rollback.

@@ -5,7 +5,7 @@ import type { ApiDatabaseValue } from "#src/database/drizzle/database";
 import {
   memberTable,
   memberToRoleTable,
-} from "#src/database/drizzle/organization.schema";
+} from "#src/database/drizzle/guild.schema";
 import type { MemberDelivery } from "./member-delivery.operations.js";
 import { queueMemberDeliveries } from "./member.repository.js";
 import type { DeactivateMembersMissingFromDiscordGuildsOptions } from "./member.types.js";

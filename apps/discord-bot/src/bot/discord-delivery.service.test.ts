@@ -270,7 +270,7 @@ describe("Discord delivery", () => {
       expect.objectContaining({
         success: false,
         retryable: false,
-        errorMessage: "Discord channel is not sendable for this organization",
+        errorMessage: "Discord channel is not sendable for this guild",
       }),
     );
   });

@@ -5,9 +5,9 @@ import type { ApiDatabase } from "#src/database/drizzle/database";
 import {
   lootCommentTable,
   lootLikeTable,
-  organizationLootRecordTable,
+  guildLootRecordTable,
 } from "#src/database/drizzle/loot.schema";
-import { memberTable } from "#src/database/drizzle/organization.schema";
+import { memberTable } from "#src/database/drizzle/guild.schema";
 import { PermissionDeniedError } from "@lootlog/protocol/http/errors";
 import type {
   CreateLootCommentRequest,
@@ -108,14 +108,14 @@ export const makeLootPersistence = (
             if (!actor) return false;
 
             const archived = yield* transaction
-              .update(organizationLootRecordTable)
+              .update(guildLootRecordTable)
               .set({
                 archivedAt: options.archivedAt,
                 archivedByMemberId: actor.id,
                 updatedAt: options.archivedAt,
               })
               .where(activeLootRecordCondition(options.guildId, options.lootId))
-              .returning({ id: organizationLootRecordTable.id });
+              .returning({ id: guildLootRecordTable.id });
 
             return archived.length > 0;
           }),
@@ -130,11 +130,8 @@ export const makeLootPersistence = (
             .select({ comment: lootCommentTable, member: memberTable })
             .from(lootCommentTable)
             .innerJoin(
-              organizationLootRecordTable,
-              eq(
-                organizationLootRecordTable.id,
-                lootCommentTable.organizationLootRecordId,
-              ),
+              guildLootRecordTable,
+              eq(guildLootRecordTable.id, lootCommentTable.guildLootRecordId),
             )
             .innerJoin(
               memberTable,
@@ -164,8 +161,8 @@ export const makeLootPersistence = (
           const created = yield* database.transaction((transaction) =>
             Effect.gen(function* () {
               const records = yield* transaction
-                .select({ id: organizationLootRecordTable.id })
-                .from(organizationLootRecordTable)
+                .select({ id: guildLootRecordTable.id })
+                .from(guildLootRecordTable)
                 .where(
                   activeLootRecordCondition(options.guildId, options.lootId),
                 )
@@ -195,7 +192,7 @@ export const makeLootPersistence = (
               const comments = yield* transaction
                 .insert(lootCommentTable)
                 .values({
-                  organizationLootRecordId: record.id,
+                  guildLootRecordId: record.id,
                   memberId: member.id,
                   content: options.body.content,
                   updatedAt: new Date(yield* Clock.currentTimeMillis),
@@ -243,8 +240,8 @@ export const makeLootPersistence = (
         database.transaction((transaction) =>
           Effect.gen(function* () {
             const records = yield* transaction
-              .select({ id: organizationLootRecordTable.id })
-              .from(organizationLootRecordTable)
+              .select({ id: guildLootRecordTable.id })
+              .from(guildLootRecordTable)
               .where(activeLootRecordCondition(options.guildId, options.lootId))
               .limit(1);
 
@@ -269,7 +266,7 @@ export const makeLootPersistence = (
               yield* transaction
                 .insert(lootLikeTable)
                 .values({
-                  organizationLootRecordId: record.id,
+                  guildLootRecordId: record.id,
                   memberId: member.id,
                 })
                 .onConflictDoNothing();
@@ -278,7 +275,7 @@ export const makeLootPersistence = (
                 .delete(lootLikeTable)
                 .where(
                   and(
-                    eq(lootLikeTable.organizationLootRecordId, record.id),
+                    eq(lootLikeTable.guildLootRecordId, record.id),
                     eq(lootLikeTable.memberId, member.id),
                   ),
                 );
@@ -296,7 +293,7 @@ export const makeLootPersistence = (
                 memberTable,
                 eq(memberTable.id, lootLikeTable.memberId),
               )
-              .where(eq(lootLikeTable.organizationLootRecordId, record.id))
+              .where(eq(lootLikeTable.guildLootRecordId, record.id))
               .orderBy(
                 asc(lootLikeTable.createdAt),
                 asc(lootLikeTable.memberId),

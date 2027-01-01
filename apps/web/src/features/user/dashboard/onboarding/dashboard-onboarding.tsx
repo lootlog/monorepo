@@ -73,13 +73,13 @@ export const DashboardOnboarding = () => {
         {t("statistics.onboarding.steps.installAddon.action")}
       </Button>
     ),
-    joinOrganization: (status) => (
+    joinGuild: (status) => (
       <Button
         variant={buttonVariant(status)}
         onClick={() => createGuildModal.dispatch({ type: "OPEN" })}
       >
         <PlusCircle aria-hidden="true" />
-        {t("statistics.onboarding.steps.joinOrganization.action")}
+        {t("statistics.onboarding.steps.joinGuild.action")}
       </Button>
     ),
     catchingScope: (status) => (

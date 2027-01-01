@@ -1149,7 +1149,7 @@ it("updates the observed party count for an observer without refetching", async 
     v: 1,
     type: "party-gathering.state-updated",
     data: {
-      organizationId: "guild-1",
+      guildId: "guild-1",
       payload: {
         type: "UPSERT",
         gathering: {
@@ -1172,7 +1172,7 @@ it("updates the observed party count for an observer without refetching", async 
     v: 1,
     type: "party-gathering.state-updated",
     data: {
-      organizationId: "guild-1",
+      guildId: "guild-1",
       payload: {
         type: "UPSERT",
         gathering: {
@@ -1193,7 +1193,7 @@ it("updates the observed party count for an observer without refetching", async 
   expect(harness.discovery).toHaveBeenCalledTimes(requests);
 });
 
-it("shows the newer organization party state while the participant projection is still behind", async () => {
+it("shows the newer guild party state while the participant projection is still behind", async () => {
   const room = createChatReadyRoom({ world: "luvia", revision: 5 });
   const participant = room.participants["participant-1"];
 
@@ -1234,7 +1234,7 @@ it("shows the newer organization party state while the participant projection is
     v: 1,
     type: "party-gathering.state-updated",
     data: {
-      organizationId: "guild-1",
+      guildId: "guild-1",
       payload: {
         type: "UPSERT",
         gathering: {

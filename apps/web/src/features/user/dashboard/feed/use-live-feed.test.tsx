@@ -27,8 +27,8 @@ let gateway: ReturnType<typeof createTestGateway>;
 
 const deliverLifecycleEvent = (
   event: GatewayClientEvent,
-  organizationIds = [feedKill.guild.id],
-) => deliverGatewayLifecycleEvent(gateway, event, organizationIds);
+  guildIds = [feedKill.guild.id],
+) => deliverGatewayLifecycleEvent(gateway, event, guildIds);
 
 beforeEach(() => {
   vi.useFakeTimers();
@@ -59,7 +59,7 @@ afterEach(() => {
 });
 
 function renderFeed(
-  organizationIds = [feedKill.guild.id],
+  guildIds = [feedKill.guild.id],
   initial: { paused?: boolean; filters?: FeedFilters } = {},
 ) {
   const queryClient = new QueryClient({
@@ -68,7 +68,7 @@ function renderFeed(
 
   queryClient.setQueryData(
     getGetCurrentUserAccessibleGuildsQueryKey(),
-    organizationIds.map((id) => createCurrentGuild({ id })),
+    guildIds.map((id) => createCurrentGuild({ id })),
   );
   onTestFinished(() => queryClient.clear());
   const GatewayWrapper = gateway.wrapper;
@@ -657,7 +657,7 @@ it("does not replay buffered live entries when permission revalidation fails", a
   expect(result.current.state.isError).toBe(true);
 });
 
-it("prunes revoked organizations immediately while retaining allowed rows during a stalled refresh", async () => {
+it("prunes revoked guilds immediately while retaining allowed rows during a stalled refresh", async () => {
   const allowed = feedKill;
 
   const revoked = {
@@ -698,7 +698,7 @@ it("prunes revoked organizations immediately while retaining allowed rows during
   expect(mocks.request).toHaveBeenCalledTimes(2);
 });
 
-it("clears all visible data immediately when no organizations are authorized", async () => {
+it("clears all visible data immediately when no guilds are authorized", async () => {
   const late = deferredResponse();
   mocks.request
     .mockResolvedValueOnce(feedResponse())
@@ -735,7 +735,7 @@ it("loads history without a gateway connection and only catches up after a succe
   expect(result.current.state.items).toEqual(feedResponse().items);
 });
 
-it("shows an empty feed without waiting for a join when no Organizations are accessible", async () => {
+it("shows an empty feed without waiting for a join when no Guilds are accessible", async () => {
   gateway = createTestGateway({ joined: false });
   const { result } = renderFeed([]);
   await act(() => vi.advanceTimersByTimeAsync(0));
@@ -743,7 +743,7 @@ it("shows an empty feed without waiting for a join when no Organizations are acc
   expect(mocks.request).not.toHaveBeenCalled();
 });
 
-it("keeps an empty feed healthy on resume during an outage and loads history when an Organization becomes accessible", async () => {
+it("keeps an empty feed healthy on resume during an outage and loads history when a Guild becomes accessible", async () => {
   mocks.request.mockRejectedValue(new Error("offline"));
   const { result, queryClient, setPaused } = renderFeed([]);
   await act(() => vi.advanceTimersByTimeAsync(0));
@@ -766,7 +766,7 @@ it("keeps an empty feed healthy on resume during an outage and loads history whe
   expect(mocks.request).toHaveBeenCalledTimes(1);
 });
 
-it("clears a scrolled feed when the last accessible Organization is removed", async () => {
+it("clears a scrolled feed when the last accessible Guild is removed", async () => {
   mocks.request.mockResolvedValue(feedResponse());
   const { result, queryClient } = renderFeed();
   await act(() => vi.advanceTimersByTimeAsync(0));

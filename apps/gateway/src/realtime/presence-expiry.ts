@@ -71,7 +71,7 @@ const decodeExpiryMember = Schema.decodeUnknownEffect(
 );
 
 type ExpiryCandidate = {
-  readonly organizationId: string;
+  readonly guildId: string;
   readonly sessionId: string;
   readonly value: string | null;
   readonly metadataValue: string | null;
@@ -86,11 +86,11 @@ export class PresenceExpiry {
       "prepareExpiryDeparture"
     >,
     private readonly onRemoved: (
-      organizationId: string,
+      guildId: string,
       change: PresenceChange,
     ) => void,
     private readonly onExpired?: (
-      organizationId: string,
+      guildId: string,
       presence: Precise,
     ) => Effect.Effect<void, unknown>,
   ) {}
@@ -161,15 +161,15 @@ export class PresenceExpiry {
   ): Effect.Effect<ExpiryCandidate[], unknown> {
     return storeCall("presence.read-expiry-candidates", () =>
       this.redis.command.mget(
-        coordinates.flatMap(([organizationId, sessionId]) => [
-          presenceKey(organizationId, sessionId),
-          metadataKey(organizationId, sessionId),
+        coordinates.flatMap(([guildId, sessionId]) => [
+          presenceKey(guildId, sessionId),
+          metadataKey(guildId, sessionId),
         ]),
       ),
     ).pipe(
       Effect.map((values) =>
-        coordinates.map(([organizationId, sessionId], index) => ({
-          organizationId,
+        coordinates.map(([guildId, sessionId], index) => ({
+          guildId,
           sessionId,
           value: values[index * 2] ?? null,
           metadataValue: values[index * 2 + 1] ?? null,
@@ -199,14 +199,14 @@ export class PresenceExpiry {
       metadata?.presence,
     );
 
-    const { organizationId, sessionId } = candidate;
-    const member = JSON.stringify([organizationId, sessionId]);
+    const { guildId, sessionId } = candidate;
+    const member = JSON.stringify([guildId, sessionId]);
 
     const keys = [
       EXPIRY_SWEEP_LOCK,
-      presenceKey(organizationId, sessionId),
-      metadataKey(organizationId, sessionId),
-      indexKey(organizationId),
+      presenceKey(guildId, sessionId),
+      metadataKey(guildId, sessionId),
+      indexKey(guildId),
       EXPIRY_DUE_INDEX,
       ...departure.keys,
     ];
@@ -222,13 +222,13 @@ export class PresenceExpiry {
           candidate.metadataValue ?? "",
           member,
           this.now(),
-          presenceKey(organizationId, sessionId),
+          presenceKey(guildId, sessionId),
           EXPIRY_LEASE_MS,
           ...departure.args,
         )
         .then((removed) => {
           if (removed && metadata)
-            this.onRemoved(organizationId, {
+            this.onRemoved(guildId, {
               action: "remove",
               userId: metadata.userId,
               discordId: metadata.discordId,
@@ -245,7 +245,7 @@ export class PresenceExpiry {
       metadata.coverageMap &&
       this.onExpired
     ) {
-      yield* this.onExpired(organizationId, {
+      yield* this.onExpired(guildId, {
         ...metadata.presence,
         location: metadata.coverageMap,
       });

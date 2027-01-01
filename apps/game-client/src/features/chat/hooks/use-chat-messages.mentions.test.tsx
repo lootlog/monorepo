@@ -49,7 +49,7 @@ describe("useChatMessagesListener mentions", () => {
     expect(notifications()).toEqual([]);
   });
 
-  it("restricts pending messages and asynchronous mentions only in the affected organization", async () => {
+  it("restricts pending messages and asynchronous mentions only in the affected guild", async () => {
     const response = Promise.withResolvers<Response>();
     fixture.harness.memberRequest.mockReturnValue(response.promise);
     mount();
@@ -73,7 +73,7 @@ describe("useChatMessagesListener mentions", () => {
       type: "permissions.updated",
       data: {
         changes: [],
-        organizationIds: ["guild-1", "guild-2"],
+        guildIds: ["guild-1", "guild-2"],
         subscriptionScopes: [],
         accessPolicy: policy,
       },
@@ -89,7 +89,7 @@ describe("useChatMessagesListener mentions", () => {
       type: "permissions.updated",
       data: {
         changes: [],
-        organizationIds: ["guild-1", "guild-2"],
+        guildIds: ["guild-1", "guild-2"],
         subscriptionScopes: [],
         accessPolicy: createAccessPolicySnapshot(
           [

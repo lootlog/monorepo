@@ -132,15 +132,26 @@ export const groupChangelogByWeek = (
 const getAnnouncedIds = (items: readonly ChangelogItem[]) =>
   items.flatMap((item) => (item.type === "fix" ? [] : [item.id]));
 
+const renamedEntryIds = new Map([
+  ["2026-12-11-organization-announcements", "2026-12-11-guild-announcements"],
+  ["2026-12-26-organization-settings", "2026-12-26-guild-settings"],
+  ["2026-12-28-organizacja-poszukiwan", "2026-12-28-guild-hero-search"],
+]);
+
+const currentSeenIds = (ids: readonly string[]) =>
+  new Set(ids.map((id) => renamedEntryIds.get(id) ?? id));
+
 export const getUnreadIds = (
   items: readonly ChangelogItem[],
   seenIds: readonly string[] | null,
-) =>
-  seenIds === null
-    ? []
-    : getAnnouncedIds(items).filter((id) => !seenIds.includes(id));
+) => {
+  if (seenIds === null) return [];
+  const seen = currentSeenIds(seenIds);
+
+  return getAnnouncedIds(items).filter((id) => !seen.has(id));
+};
 
 export const markSeen = (
   items: readonly ChangelogItem[],
   seenIds: readonly string[] | null,
-) => [...new Set([...(seenIds ?? []), ...getAnnouncedIds(items)])];
+) => [...currentSeenIds([...(seenIds ?? []), ...getAnnouncedIds(items)])];

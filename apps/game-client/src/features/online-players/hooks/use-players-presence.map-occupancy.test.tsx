@@ -49,7 +49,7 @@ describe("shared presence map projection with rows", () => {
       v: 1,
       type: "presence.delta",
       data: {
-        organizationId: "guild-1",
+        guildId: "guild-1",
         revision: 3,
         changes: [
           {
@@ -134,7 +134,7 @@ describe("shared presence map projection with rows", () => {
     rows.unmount();
   });
 
-  it.each(["disconnect", "location revocation", "organization removal"])(
+  it.each(["disconnect", "location revocation", "guild removal"])(
     "invalidates occupied maps during refresh after %s and ignores its delayed snapshot",
     async (invalidation) => {
       const harness = createOnlinePlayersTest();
@@ -157,7 +157,7 @@ describe("shared presence map projection with rows", () => {
           type: "permissions.updated",
           data: {
             changes: [],
-            organizationIds: ["guild-1"],
+            guildIds: ["guild-1"],
             subscriptionScopes: [],
             accessPolicy:
               invalidation === "location revocation"
@@ -201,7 +201,7 @@ describe("shared presence map projection with rows", () => {
       type: "permissions.updated",
       data: {
         changes: [],
-        organizationIds: ["guild-1"],
+        guildIds: ["guild-1"],
         subscriptionScopes: [],
         accessPolicy: createPresencePolicy([
           Capability.LOOTLOG_ONLINE_PLAYERS_READ,
@@ -240,7 +240,7 @@ describe("shared presence map projection with rows", () => {
       type: "permissions.updated",
       data: {
         changes: [],
-        organizationIds: ["guild-1"],
+        guildIds: ["guild-1"],
         subscriptionScopes: [],
         accessPolicy: createPresencePolicy([
           Capability.LOOTLOG_ONLINE_PLAYERS_READ,

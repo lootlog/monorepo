@@ -1,4 +1,4 @@
-import { createOrganizationTestWrapper } from "@/lib/testing/router";
+import { createGuildTestWrapper } from "@/lib/testing/router";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { configureApiClients } from "@lootlog/client/transport";
 import {
@@ -37,7 +37,7 @@ const reservation: MyReservationsResponseDtoItemsItem = {
   comment: "Pierwszy komentarz",
   createdAt: "2026-08-25T12:00:00.000Z",
   author: { userId: null, displayName: "Wild", avatarUrl: null },
-  sourceOrganization: {
+  sourceGuild: {
     name: "ZGARBIENI",
     iconUrl: null,
     isCurrent: true,
@@ -91,7 +91,7 @@ describe("EditMyReservationForm", () => {
         ]);
       },
     );
-    const RouterWrapper = await createOrganizationTestWrapper();
+    const RouterWrapper = await createGuildTestWrapper();
     const onSuccess = vi.fn();
     render(
       <RouterWrapper>

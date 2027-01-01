@@ -116,7 +116,7 @@ describe("useChatMessagesListener access and session lifecycle", () => {
       type: "permissions.updated",
       data: {
         changes: [],
-        organizationIds: ["guild-1"],
+        guildIds: ["guild-1"],
         subscriptionScopes: [],
         accessPolicy: policy(["guild-1"]),
       },

@@ -8,14 +8,14 @@ import { OperationError } from "@lootlog/instrumentation/operation";
 import type { LootQueryOperations } from "#src/loots/query/loot-query.operations";
 import type { LootQueryResult } from "#src/loots/query/loot-query-result";
 import { ResourceNotFoundError } from "@lootlog/protocol/http/errors";
-import { createGuildFixture } from "../../test/organization-fixtures.js";
+import { createGuildFixture } from "../../test/guild-fixtures.js";
 
 type Guild = Parameters<LootQueryOperations["fetchLootById"]>[0];
 
 type Role = Parameters<LootQueryOperations["fetchLootById"]>[2][number];
 
 const guild: Guild = createGuildFixture({
-  id: "organization-one",
+  id: "guild-one",
   name: "One",
   ownerId: "owner",
 });
@@ -68,7 +68,7 @@ const makeOperations = (
       fetchLootsByGuildId: () => Effect.die("Unexpected list read"),
       resolveLootItemByHid: () => Effect.die("Unexpected item read"),
       summarizeEventLoots: () => Effect.die("Unexpected summary read"),
-      fetchOrganizationLoot: () => Effect.die("Unexpected snapshot read"),
+      fetchGuildLoot: () => Effect.die("Unexpected snapshot read"),
     },
     persistence: {
       archive: () => Effect.succeed(true),
@@ -127,7 +127,7 @@ describe("loot detail concurrent reads", () => {
     expect(reads).toBe(2);
   });
 
-  it("separates organizations, loot IDs, capabilities, level ranges and role permissions", async () => {
+  it("separates guilds, loot IDs, capabilities, level ranges and role permissions", async () => {
     const finish = Promise.withResolvers<void>();
     let reads = 0;
 
@@ -142,7 +142,7 @@ describe("loot detail concurrent reads", () => {
 
     const inputs: Parameters<typeof operations.fetchLootById>[] = [
       [guild, policy, [role], 42],
-      [{ ...guild, id: "organization-two" }, policy, [role], 42],
+      [{ ...guild, id: "guild-two" }, policy, [role], 42],
       [guild, policy, [role], 43],
       [guild, createAccessPolicy({ capabilities: [] }), [role], 42],
       [guild, policy, [{ ...role, lvlRangeTo: 100 }], 42],
@@ -494,7 +494,7 @@ describe("loot list pages", () => {
         ),
       resolveLootItemByHid: () => Effect.die("Unexpected item read"),
       summarizeEventLoots: () => Effect.die("Unexpected summary read"),
-      fetchOrganizationLoot: () => Effect.die("Unexpected snapshot read"),
+      fetchGuildLoot: () => Effect.die("Unexpected snapshot read"),
     },
     persistence: {
       archive: () => Effect.die("Unexpected archive"),

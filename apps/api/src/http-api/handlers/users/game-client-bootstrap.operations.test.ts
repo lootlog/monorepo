@@ -3,10 +3,10 @@ import { describe, expect, it } from "bun:test";
 import { Effect, Layer } from "effect";
 import { Capability } from "@lootlog/schema/permissions";
 import {
-  AccountOrganizationData,
-  AccountOrganizationOperationError,
-} from "#src/guilds/account-organization-data";
-import { AccountOrganizationAuthorization } from "../../access/account-organization.access.js";
+  AccountGuildData,
+  AccountGuildOperationError,
+} from "#src/guilds/account-guild-data";
+import { AccountGuildAuthorization } from "../../access/account-guild.access.js";
 import { SettingsData } from "#src/settings-documents/settings-data";
 import { SettingsIdentity } from "../preferences/preferences.operations.js";
 import {
@@ -18,7 +18,7 @@ import type { CharacterAuraQuery } from "#src/contracts/character-auras/schemas"
 import { UserLootlogConfigIdentity } from "../user-lootlog-config/user-lootlog-config.handlers.js";
 import { CharacterAurasData } from "#src/character-auras/character-auras-data";
 import { CharacterAurasIdentity } from "../character-auras/character-auras.handlers.js";
-import { OrganizationAnnouncementData } from "#src/guilds/organization-announcement-data";
+import { GuildAnnouncementData } from "#src/guilds/guild-announcement-data";
 import { getGameClientBootstrap } from "./game-client-bootstrap.operations.js";
 
 const identity = { userId: "user-a", discordId: "discord-a" };
@@ -98,8 +98,8 @@ const run = ({
           discordId: "discord",
         }),
         Layer.succeed(
-          AccountOrganizationAuthorization,
-          AccountOrganizationAuthorization.of({
+          AccountGuildAuthorization,
+          AccountGuildAuthorization.of({
             identity: Effect.succeed(identity),
             requireGuild: ({ guildId }) =>
               Effect.succeed({
@@ -109,8 +109,8 @@ const run = ({
           }),
         ),
         Layer.succeed(
-          AccountOrganizationData,
-          AccountOrganizationData.of({
+          AccountGuildData,
+          AccountGuildData.of({
             deleteAccount: notReadAtStartup,
             getUserPreferences: () => Effect.succeed(userPreferences),
             getUserLimits: notReadAtStartup,
@@ -120,7 +120,7 @@ const run = ({
             getCurrentUserAccessibleGuilds: () =>
               Effect.mapError(
                 accessibleGuilds,
-                (cause) => new AccountOrganizationOperationError({ cause }),
+                (cause) => new AccountGuildOperationError({ cause }),
               ),
             getManageableUserGuilds: notReadAtStartup,
             getGuildDiscordSyncStatus: notReadAtStartup,
@@ -162,8 +162,8 @@ const run = ({
           }),
         ),
         Layer.succeed(
-          OrganizationAnnouncementData,
-          OrganizationAnnouncementData.of({
+          GuildAnnouncementData,
+          GuildAnnouncementData.of({
             get: notReadAtStartup,
             getMany: (guildIds) => {
               announcementQueries.push(guildIds);
@@ -247,7 +247,7 @@ describe("getGameClientBootstrap", () => {
     const response = await run({ announcementQueries });
 
     expect(announcementQueries).toEqual([["guild-a"]]);
-    expect(response.organizationAnnouncements).toEqual({
+    expect(response.guildAnnouncements).toEqual({
       "guild-a": announcement,
     });
   });
@@ -272,7 +272,7 @@ describe("getGameClientBootstrap", () => {
     expect(response.accessibleGuilds).toBeNull();
     expect(response.guildTimerDocuments).toBeNull();
     expect(response.guildPermissions).toBeNull();
-    expect(response.organizationAnnouncements).toBeNull();
+    expect(response.guildAnnouncements).toBeNull();
     expect(guildPreferenceQueries).toEqual([]);
   });
 });

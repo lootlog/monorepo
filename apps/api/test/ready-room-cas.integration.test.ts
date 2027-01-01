@@ -147,7 +147,7 @@ describe("Ready Room revision CAS integration", () => {
     expect(published).toHaveLength(1);
   });
 
-  it("retries every Organization after partial Rabbit delivery and an API restart", async () => {
+  it("retries every Guild after partial Rabbit delivery and an API restart", async () => {
     let now = fixedNow.getTime();
     const { repository, outbox } = makeHarness(() => now);
     const aggregate = createAggregate(now);
@@ -324,7 +324,7 @@ return 1`,
     const { repository, outbox } = makeHarness(() => now);
     const aggregate = createAggregate(now);
     aggregate.guildIds.push(`${aggregate.notificationId}-other`);
-    let secondOrganizationAvailable = false;
+    let secondGuildAvailable = false;
 
     const delivered: Array<{
       messageId: string | undefined;
@@ -340,7 +340,7 @@ return 1`,
 
           if (
             envelope.guildId === aggregate.guildIds[1] &&
-            !secondOrganizationAvailable
+            !secondGuildAvailable
           ) {
             return yield* new MessagingError({
               operation: "publish",
@@ -362,7 +362,7 @@ return 1`,
     now += 30_001;
     await Effect.runPromise(publications.dispatch);
 
-    secondOrganizationAvailable = true;
+    secondGuildAvailable = true;
     now += 30_001;
     await Effect.runPromise(publications.dispatch);
     expect(delivered.map(({ envelope }) => envelope.update.type)).toEqual([

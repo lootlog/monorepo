@@ -27,7 +27,7 @@ export interface AirTagScope {
 export interface NpcPresenceState {
   readonly world: string;
   readonly characterId: string;
-  readonly organizationIds: readonly string[];
+  readonly guildIds: readonly string[];
   readonly npcs: ReadonlyMap<number, NpcPresenceNpc>;
   readonly map: string | undefined;
 }
@@ -44,7 +44,7 @@ export interface SessionData extends AuthenticatedIdentity {
   airTagBatchesSentAt?: number[];
   airTagReported?: boolean;
   npcPresence?: NpcPresenceState;
-  activityOrganizationIds?: string[];
+  activityGuildIds?: string[];
   character?: typeof PresenceCharacter.Type;
   characterAuras?: boolean;
   killStats?: boolean;

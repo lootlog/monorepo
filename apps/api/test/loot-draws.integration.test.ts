@@ -8,10 +8,10 @@ import {
 import {
   guildTable,
   memberTable,
-} from "../src/database/drizzle/organization.schema.js";
+} from "../src/database/drizzle/guild.schema.js";
 import {
   lootTable,
-  organizationLootRecordTable,
+  guildLootRecordTable,
 } from "../src/database/drizzle/loot.schema.js";
 import { ErrorKey } from "../src/loots/error-key.js";
 import { makeLootPersistence } from "../src/loots/loot.repository.js";
@@ -21,11 +21,8 @@ import type { LootQueryResult } from "../src/loots/query/loot-query-result.js";
 import type { LootDrawResolvedNotificationEvent } from "@lootlog/schema/notifications";
 import { makeLootQueryOperations } from "../src/loots/query/loot-query.operations.js";
 import { makeLootQueryPersistence } from "../src/loots/query/loot-query.repository.js";
-import {
-  createGuildFixture,
-  createMemberFixture,
-} from "./organization-fixtures.js";
-import { createOrganizationLootRecordFixture } from "./loot-fixtures.js";
+import { createGuildFixture, createMemberFixture } from "./guild-fixtures.js";
+import { createGuildLootRecordFixture } from "./loot-fixtures.js";
 
 const fixedNow = new Date("2026-12-01T12:00:00.000Z");
 
@@ -85,8 +82,8 @@ const seedLoot = Effect.gen(function* () {
 
   if (!loot) throw new Error("Missing loot fixture");
 
-  yield* db.insert(organizationLootRecordTable).values(
-    createOrganizationLootRecordFixture({
+  yield* db.insert(guildLootRecordTable).values(
+    createGuildLootRecordFixture({
       guildId,
       lootId: loot.id,
       lootWorld: "luvia",
@@ -119,7 +116,7 @@ describe("loot draws against migrated PostgreSQL", () => {
         );
 
         const standingDraws = query
-          .fetchOrganizationLoot(guildId, lootId)
+          .fetchGuildLoot(guildId, lootId)
           .pipe(Effect.map((loot) => loot?.standingDraws));
 
         const draw = {
@@ -199,7 +196,7 @@ describe("loot draws against migrated PostgreSQL", () => {
     );
   });
 
-  it("keeps another Organization's draws out of reach", async () => {
+  it("keeps another Guild's draws out of reach", async () => {
     await runtime.runPromise(
       Effect.gen(function* () {
         const lootId = yield* seedLoot;
@@ -301,8 +298,7 @@ describe("loot draws against migrated PostgreSQL", () => {
           db,
           {
             loot: () => Effect.succeed(loot),
-            draws: (organization, id) =>
-              persistence.listDraws(organization, id),
+            draws: (guild, id) => persistence.listDraws(guild, id),
           },
           (event) =>
             brokerUp

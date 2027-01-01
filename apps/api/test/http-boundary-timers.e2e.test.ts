@@ -12,7 +12,7 @@ import type { ApiDatabaseValue } from "../src/database/drizzle/database.js";
 import { Schema } from "effect";
 import { eq } from "drizzle-orm";
 import { TimerResponse } from "#src/contracts/timers/schemas";
-import { memberTable } from "../src/database/drizzle/organization.schema.js";
+import { memberTable } from "../src/database/drizzle/guild.schema.js";
 import {
   timerTable,
   timerHistoryEntryTable,
@@ -175,7 +175,7 @@ describe("API HTTP boundary timers", () => {
     expect(await countTimers()).toBe(1);
   });
 
-  it("rejects a cross-Organization mutation and leaves persistence unchanged", async () => {
+  it("rejects a cross-Guild mutation and leaves persistence unchanged", async () => {
     const response = await request(
       `/guilds/${forbiddenGuildId}/timers/manual`,
       {
@@ -193,7 +193,7 @@ describe("API HTTP boundary timers", () => {
     expect(await countTimers()).toBe(0);
   });
 
-  it("searches timed NPCs by identity across the Organization's worlds", async () => {
+  it("searches timed NPCs by identity across the Guild's worlds", async () => {
     const [member] = await databaseRuntime.runPromise(
       database
         .select({ id: memberTable.id })

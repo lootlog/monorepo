@@ -56,7 +56,7 @@ export const getGameClientBootstrap = Effect.fn("getGameClientBootstrap")(
           accessibleGuilds,
           guildTimerDocuments: null,
           guildPermissions: null,
-          organizationAnnouncements: null,
+          guildAnnouncements: null,
         };
 
       const guildIds: ReadonlyArray<string> = accessibleGuilds.map(
@@ -89,15 +89,15 @@ export const getGameClientBootstrap = Effect.fn("getGameClientBootstrap")(
               guildIds: guildIds.join(","),
             }).pipe(orUnavailable("guildTimerDocuments"));
 
-      const organizationAnnouncements = yield* getGuildAnnouncements(
-        guildIds,
-      ).pipe(orUnavailable("organizationAnnouncements"));
+      const guildAnnouncements = yield* getGuildAnnouncements(guildIds).pipe(
+        orUnavailable("guildAnnouncements"),
+      );
 
       return {
         accessibleGuilds,
         guildTimerDocuments,
         guildPermissions,
-        organizationAnnouncements,
+        guildAnnouncements,
       };
     });
 
@@ -106,7 +106,7 @@ export const getGameClientBootstrap = Effect.fn("getGameClientBootstrap")(
         accessibleGuilds,
         guildTimerDocuments,
         guildPermissions,
-        organizationAnnouncements,
+        guildAnnouncements,
       },
       userPreferences,
       lootlogConfig,
@@ -134,7 +134,7 @@ export const getGameClientBootstrap = Effect.fn("getGameClientBootstrap")(
       settingsDocuments,
       guildTimerDocuments,
       guildPermissions,
-      organizationAnnouncements,
+      guildAnnouncements,
       characterAura,
       characterAuras,
     };

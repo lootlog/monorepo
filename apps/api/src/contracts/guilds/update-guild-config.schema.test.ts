@@ -1,11 +1,11 @@
 import { describe, expect, it } from "bun:test";
 import { ErrorKey } from "#src/guilds/error-key";
-import { UpdateOrganizationConfigRequest } from "./schemas.js";
+import { UpdateGuildConfigRequest } from "./schemas.js";
 import { Result, Schema } from "effect";
 
-describe("UpdateOrganizationConfigRequest", () => {
+describe("UpdateGuildConfigRequest", () => {
   it("returns a translation key instead of localized backend copy", () => {
-    const result = Schema.decodeResult(UpdateOrganizationConfigRequest)({
+    const result = Schema.decodeResult(UpdateGuildConfigRequest)({
       reservationTimeGranularityMinutes: 7,
     });
 

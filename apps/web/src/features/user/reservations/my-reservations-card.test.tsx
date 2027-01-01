@@ -13,7 +13,7 @@ import {
   getListMyReservationsQueryKey,
   getGetCurrentUserGuildsQueryKey,
 } from "@lootlog/client/main";
-import { createOrganizationTestWrapper } from "@/lib/testing/router";
+import { createGuildTestWrapper } from "@/lib/testing/router";
 import "@/i18n/config";
 import { MyReservationsCard } from "./my-reservations-card";
 
@@ -30,7 +30,7 @@ async function renderCard(client: QueryClient) {
     main: { baseUrl: "https://api.test" },
   });
   client.setQueryData(getGetCurrentUserGuildsQueryKey(), []);
-  const Wrapper = await createOrganizationTestWrapper("/@me");
+  const Wrapper = await createGuildTestWrapper("/@me");
 
   return render(
     <Wrapper>
@@ -94,11 +94,11 @@ it("keeps cached reservations visible and marks them stale after a refresh failu
           reservationTimeGranularityMinutes: 15,
           reservationMaxAdvanceDays: 7,
         },
-        sourceOrganization: {
-          name: "Organizacja",
+        sourceGuild: {
+          name: "Lootlog",
           iconUrl: null,
           isCurrent: true,
-          calendarPath: "/organizacja/reservations/zamek",
+          calendarPath: "/test-guild/reservations/zamek",
         },
       },
     ],

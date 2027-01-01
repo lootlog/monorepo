@@ -22,8 +22,8 @@ import { canSubscribe } from "./subscription-policy.js";
 
 test("gathering rosters reach authorized observers across gateways without exposing hidden sources or legacy clients", async () => {
   const [local, remote] = await startPair();
-  const sourceGuild = "organization-1";
-  const sharedGuild = "organization-2";
+  const sourceGuild = "guild-1";
+  const sharedGuild = "guild-2";
 
   const readPermissions = [
     Capability.LOOTLOG_CHAT_READ,
@@ -35,7 +35,7 @@ test("gathering rosters reach authorized observers across gateways without expos
     allowed: boolean;
     permissions?: Capability[];
     minimumLevel?: number;
-    organizations?: string[];
+    guilds?: string[];
     organizer?: boolean;
     owner?: boolean;
     apiKey?: boolean;
@@ -45,7 +45,7 @@ test("gathering rosters reach authorized observers across gateways without expos
     {
       name: "shared-observer",
       allowed: true,
-      organizations: [sourceGuild, sharedGuild],
+      guilds: [sourceGuild, sharedGuild],
     },
     {
       name: "organizer",
@@ -84,9 +84,9 @@ test("gathering rosters reach authorized observers across gateways without expos
     },
     { name: "hidden-level", allowed: false, minimumLevel: 200 },
     {
-      name: "other-organization",
+      name: "other-guild",
       allowed: false,
-      organizations: [sharedGuild],
+      guilds: [sharedGuild],
     },
     { name: "other-world-subscription", allowed: false, world: "classic" },
     { name: "api-key", allowed: false, apiKey: true },
@@ -100,12 +100,12 @@ test("gathering rosters reach authorized observers across gateways without expos
         ? "organizer"
         : `discord-${connectionId}`;
 
-      const organizations = scenario.organizations ?? [sourceGuild];
+      const guilds = scenario.guilds ?? [sourceGuild];
 
       const session = makeAdminSession(connectionId, {
         platform: "game",
         discordId,
-        guilds: organizations.map((id) =>
+        guilds: guilds.map((id) =>
           membership(id, scenario.permissions ?? readPermissions, {
             ownerId: scenario.owner ? discordId : "different-owner",
             roleId: "reader",
@@ -115,7 +115,7 @@ test("gathering rosters reach authorized observers across gateways without expos
       });
 
       if (scenario.apiKey)
-        withApiKey(session, organizations, {
+        withApiKey(session, guilds, {
           keyId: "key",
           personalData: true,
         });
@@ -123,10 +123,10 @@ test("gathering rosters reach authorized observers across gateways without expos
       const target = makeTestSocket(session);
       hub.register(target.socket);
 
-      for (const organizationId of organizations) {
+      for (const guildId of guilds) {
         const scope = {
-          topic: "organization.chat",
-          organizationId,
+          topic: "guild.chat",
+          guildId,
           world: scenario.world,
         } as const;
 
@@ -220,7 +220,7 @@ test("gathering rosters reach authorized observers across gateways without expos
             {
               type: "party-gathering.state-updated",
               data: {
-                organizationId: sourceGuild,
+                guildId: sourceGuild,
                 payload: {
                   type: "UPSERT",
                   gathering: {
@@ -251,7 +251,7 @@ test("gathering rosters reach authorized observers across gateways without expos
           expect(target.sent).toHaveLength(2);
           expect(decodeRealtimeFrame(target.sent[1] ?? "")).toMatchObject({
             data: {
-              organizationId: sharedGuild,
+              guildId: sharedGuild,
               payload: { gathering: { guildIds: [sharedGuild] } },
             },
           });
@@ -324,8 +324,7 @@ test("gathering rosters reach authorized observers across gateways without expos
 
         for (const target of targets.filter(
           (target) =>
-            !target.scenario.allowed &&
-            target.scenario.name !== "other-organization",
+            !target.scenario.allowed && target.scenario.name !== "other-guild",
         ))
           expect(target.sent).toHaveLength(0);
 
@@ -397,22 +396,22 @@ test("gathering rosters reach authorized observers across gateways without expos
 });
 
 const npcTopicPermissions = {
-  "organization.timers": {
+  "guild.timers": {
     read: Capability.LOOTLOG_TIMERS_READ,
     heroes: Capability.LOOTLOG_TIMERS_HEROES_READ,
     titans: Capability.LOOTLOG_TIMERS_TITANS_READ,
   },
-  "organization.chat": {
+  "guild.chat": {
     read: Capability.LOOTLOG_CHAT_READ,
     heroes: Capability.LOOTLOG_CHAT_HEROES_READ,
     titans: Capability.LOOTLOG_CHAT_TITANS_READ,
   },
-  "organization.notifications": {
+  "guild.notifications": {
     read: Capability.LOOTLOG_NOTIFICATIONS_READ,
     heroes: Capability.LOOTLOG_NOTIFICATIONS_HEROES_READ,
     titans: Capability.LOOTLOG_NOTIFICATIONS_TITANS_READ,
   },
-  "organization.loots": {
+  "guild.loots": {
     read: Capability.LOOTLOG_LOOTS_READ,
     heroes: Capability.LOOTLOG_LOOTS_HEROES_READ,
     titans: Capability.LOOTLOG_LOOTS_TITANS_READ,
@@ -432,31 +431,31 @@ const npcDeliveryCases = (
     [
       "timers update",
       RabbitRoutingKey.GUILDS_TIMERS_UPDATE,
-      "organization.timers",
+      "guild.timers",
       { npc: { lvl: npcLevel, type: npcType } },
     ],
     [
       "timers delete",
       RabbitRoutingKey.GUILDS_TIMERS_DELETE,
-      "organization.timers",
+      "guild.timers",
       { npcId: 105, routing: { tier, npcLevel } },
     ],
     [
       "NPC chat",
       RabbitRoutingKey.GUILDS_SEND_MESSAGE,
-      "organization.chat",
+      "guild.chat",
       { type: "NPC", npc: { lvl: npcLevel, type: npcType } },
     ],
     [
       "NPC party chat",
       RabbitRoutingKey.GUILDS_SEND_MESSAGE,
-      "organization.chat",
+      "guild.chat",
       { type: "PARTY_GATHERING", npc: { lvl: npcLevel, type: npcType } },
     ],
     [
       "system party chat update",
       RabbitRoutingKey.GUILDS_UPDATE_MESSAGE,
-      "organization.chat",
+      "guild.chat",
       {
         messageId: "message",
         message: "changed",
@@ -466,19 +465,19 @@ const npcDeliveryCases = (
     [
       "chat delete",
       RabbitRoutingKey.GUILDS_DELETE_MESSAGE,
-      "organization.chat",
+      "guild.chat",
       { messageId: "message", routing: { tier, npcLevel } },
     ],
     [
       "NPC notification",
       RabbitRoutingKey.GUILDS_NOTIFICATIONS_SEND,
-      "organization.notifications",
+      "guild.notifications",
       { npc: { lvl: npcLevel, type: npcType } },
     ],
     [
       "loot share",
       RabbitRoutingKey.GUILDS_LOOTS_SHARE_UPDATE,
-      "organization.loots",
+      "guild.loots",
       {
         version: 2,
         lootId: 1,
@@ -518,7 +517,7 @@ for (const scenario of [
   )) {
     test(`${name} requires ${scenario.name} on game and web across gateways`, async () => {
       const { hubs } = await startHubs();
-      const scope = { topic, organizationId: "organization-1" };
+      const scope = { topic, guildId: "guild-1" };
       const topicPermissions = npcTopicPermissions[topic];
       const tierPermission = topicPermissions[scenario.tier];
 
@@ -535,7 +534,7 @@ for (const scenario of [
               platform,
               guilds: [
                 {
-                  guild: { id: "organization-1", ownerId: "owner" },
+                  guild: { id: "guild-1", ownerId: "owner" },
                   roles: [
                     {
                       id: "permission",
@@ -576,7 +575,7 @@ for (const scenario of [
             yield* bridge.start();
             yield* deliver(
               routingKey,
-              { guildId: "organization-1", ...data },
+              { guildId: "guild-1", ...data },
               { messageId: "npc-delivery" },
             );
 

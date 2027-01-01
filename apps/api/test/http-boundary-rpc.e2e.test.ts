@@ -17,7 +17,7 @@ import { payloadWith } from "./wrapped-fixtures.js";
 import {
   guildTable,
   memberTable,
-} from "../src/database/drizzle/organization.schema.js";
+} from "../src/database/drizzle/guild.schema.js";
 import { USER_PLANS } from "../src/plans/plan-catalog.js";
 import { omit } from "es-toolkit";
 import {
@@ -309,7 +309,7 @@ describe("API RPC boundary", () => {
         await request(path, {
           headers: {
             "x-auth-api-key-access": JSON.stringify({
-              organizationIds: [],
+              guildIds: [],
               keyId: "key",
               mode: "read-write",
               personalData: true,
@@ -374,7 +374,7 @@ describe("API RPC boundary", () => {
     expect(await read()).toEqual({ ...target, interactiveTheme: inactive });
   });
 
-  it("resolves a member identity only for an active member of that Organization", async () => {
+  it("resolves a member identity only for an active member of that Guild", async () => {
     await databaseRuntime.runPromise(
       database
         .update(guildTable)

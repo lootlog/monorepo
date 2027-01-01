@@ -29,7 +29,8 @@ fails when the committed output differs.
   the generated client, and as type errors in every caller.
 - Changing a backend contract includes regenerating and committing the
   clients. The generated files are large.
-- OpenAPI component identifiers are part of the public contract and stay
-  stable for SDK consumers.
+- OpenAPI component identifiers are part of the public contract. Renaming
+  them requires a breaking SDK release and a documented migration, as in the
+  [Guild cutover](../operations.md#guild-contract-cutover).
 - The guarantee holds only for endpoints whose handlers are bound to the
   declared contract.

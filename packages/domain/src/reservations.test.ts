@@ -6,7 +6,7 @@ import {
 } from "./reservations.js";
 
 describe("Reservation time policy", () => {
-  it("resolves missing settings without replacing Organization values", () => {
+  it("resolves missing settings without replacing Guild values", () => {
     expect(
       resolveReservationSettings({
         reservationMinDurationMinutes: 15,
@@ -19,7 +19,7 @@ describe("Reservation time policy", () => {
     });
   });
 
-  it("accepts a range aligned to the Organization settings", () => {
+  it("accepts a range aligned to the Guild settings", () => {
     expect(
       validateReservationTime({
         startsAt: new Date("2026-08-26T12:15:00.000Z"),
@@ -53,7 +53,7 @@ describe("Reservation time policy", () => {
     ).toBeNull();
   });
 
-  it("returns details from the supplied Organization settings", () => {
+  it("returns details from the supplied Guild settings", () => {
     expect(
       validateReservationTime({
         startsAt: new Date("2026-08-26T12:15:00.000Z"),

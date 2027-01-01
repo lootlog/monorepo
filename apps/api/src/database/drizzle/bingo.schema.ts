@@ -27,7 +27,7 @@ import {
   text,
   uniqueIndex,
 } from "drizzle-orm/pg-core";
-import { guildTable, memberTable, npcTypeEnum } from "./organization.schema.js";
+import { guildTable, memberTable, npcTypeEnum } from "./guild.schema.js";
 
 export const bingoBoardModeEnum = pgEnum("BingoBoardMode", ["RACE", "LOCKOUT"]);
 

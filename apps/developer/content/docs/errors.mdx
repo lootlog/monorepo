@@ -9,7 +9,7 @@ description: Handle rejected requests, read paginated lists and stay within rate
 | ------ | ------------------------------------------------------------------------------------ |
 | `400`  | Fix the input so it matches the operation's schema                                   |
 | `401`  | Check the secret, its expiration and the environment; do not retry automatically     |
-| `403`  | Check the key's Organizations and permissions, and your current access               |
+| `403`  | Check the key's Guilds and permissions, and your current access                      |
 | `404`  | The resource does not exist or is hidden from you; do not take it as proof of either |
 | `429`  | Wait for `Retry-After` seconds, then retry                                           |
 | `5xx`  | The service is unavailable; show an error state and retry reads with backoff         |

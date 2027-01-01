@@ -1,4 +1,4 @@
-import type { NotificationSent } from "@lootlog/protocol/realtime/organization-events";
+import type { NotificationSent } from "@lootlog/protocol/realtime/guild-events";
 import type { PartyGatheringCharacterBase } from "@/types/party-gathering";
 import { getHeroTrackerGroupKeySuffix } from "@/utils/notifications-and-detector/hero-tracker-notification";
 import { getTimerNpcId } from "@lootlog/domain/npc-identity";

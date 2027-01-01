@@ -3,10 +3,10 @@ import { useCurrentCharacterCatchingGuildIds } from "@/hooks/api/use-lootlog-cha
 import { getSocket } from "@/lib/socket";
 
 export const usePresencePublicationScope = (): void => {
-  const organizationIds = useCurrentCharacterCatchingGuildIds();
+  const guildIds = useCurrentCharacterCatchingGuildIds();
 
-  // oxlint-disable-next-line lootlog/no-unreasoned-state-sync -- sets the organizations the socket publishes presence to
+  // oxlint-disable-next-line lootlog/no-unreasoned-state-sync -- sets the guilds the socket publishes presence to
   useEffect(() => {
-    getSocket().setPresenceOrganizations(organizationIds);
-  }, [organizationIds]);
+    getSocket().setPresenceGuilds(guildIds);
+  }, [guildIds]);
 };

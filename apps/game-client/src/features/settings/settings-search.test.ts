@@ -24,7 +24,7 @@ const searchItems: SettingsSearchItem[] = [
     subsectionLabel: "Wykrywacz NPC",
     controlId: "detector-routing",
     label: "Routing na serwery",
-    description: "Wysyłaj znalezione NPC do wybranych gildii.",
+    description: "Wysyłaj znalezione NPC do wybranych Lootlogów.",
     keywords: ["discord"],
     order: 1,
   },
@@ -52,7 +52,7 @@ describe("searchSettings", () => {
   });
 
   it("requires every word of a multi-word query to match, across fields", () => {
-    expect(searchSettings(searchItems, "routing gildii")).toEqual([
+    expect(searchSettings(searchItems, "routing lootlogów")).toEqual([
       searchItems[1],
     ]);
     expect(searchSettings(searchItems, "routing wiadomosci")).toEqual([]);

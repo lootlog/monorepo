@@ -22,8 +22,8 @@ export const useCancelNotificationJob = () => {
     mutation: getOptimisticGuildNotificationRemovalCallbacks(
       queryClient,
       guildId,
-      (organizationId, { jobId }: { jobId: string }) =>
-        removeGuildNotificationJobFromCache(queryClient, organizationId, jobId),
+      (guildId, { jobId }: { jobId: string }) =>
+        removeGuildNotificationJobFromCache(queryClient, guildId, jobId),
     ),
   });
 

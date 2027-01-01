@@ -2,7 +2,7 @@ import type { OperationError } from "@lootlog/instrumentation/operation";
 import type { MessagingError } from "@lootlog/messaging";
 import { Effect } from "effect";
 import type { RedisError } from "effect/persistence/Redis";
-import type { memberTable } from "#src/database/drizzle/organization.schema";
+import type { memberTable } from "#src/database/drizzle/guild.schema";
 import type { MemberStore } from "./member.repository.js";
 import type { MemberRemovalNotificationTarget } from "./member.types.js";
 

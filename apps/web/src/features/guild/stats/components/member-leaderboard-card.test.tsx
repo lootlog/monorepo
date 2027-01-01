@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 import { createTestSession } from "@/lib/testing/session";
 
-import { createOrganizationTestWrapper } from "@/lib/testing/router";
+import { createGuildTestWrapper } from "@/lib/testing/router";
 import { initializeTestTranslations } from "@/lib/testing/i18n";
 import { sessionQueryOptions } from "@/hooks/auth/use-session-query";
 import type { GuildKillStatsResponseDtoMemberRankingItem } from "@lootlog/client/main";
@@ -17,7 +17,7 @@ await initializeTestTranslations({
   "kills.memberRanking.tie": "tie",
 });
 
-const wrapper = await createOrganizationTestWrapper();
+const wrapper = await createGuildTestWrapper();
 
 const VIEWER_DISCORD_ID = "discord-viewer";
 

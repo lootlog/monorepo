@@ -21,7 +21,7 @@ const queryViewport = (container: HTMLElement) =>
 const props = {
   ariaLabel: "Chat messages",
   emptyStateTitle: "No messages",
-  guildNamesById: { "guild-1": "Synthetic organization" },
+  guildNamesById: { "guild-1": "Synthetic guild" },
   membersByGuildId: {},
   mentionContextsByGuildId: {},
   onReplyToMessage: () => {},

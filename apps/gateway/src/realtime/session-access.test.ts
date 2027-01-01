@@ -26,22 +26,17 @@ test.each([
 ])(
   "a session declaring features %p receives gated capabilities %p",
   (features, expected) => {
-    const [organization] = sessionAccessPolicy({
+    const [guild] = sessionAccessPolicy({
       discordId: "member",
       features,
       guilds: [
-        membership("organization-1", [
-          Capability.LOOTLOG_TIMERS_READ,
-          ...GATED,
-        ]),
+        membership("guild-1", [Capability.LOOTLOG_TIMERS_READ, ...GATED]),
       ],
-    }).organizations;
+    }).guilds;
 
     expect(
-      organization?.permissions.filter((permission) =>
-        GATED.includes(permission),
-      ),
+      guild?.permissions.filter((permission) => GATED.includes(permission)),
     ).toEqual(expected);
-    expect(organization?.permissions).toContain(Capability.LOOTLOG_TIMERS_READ);
+    expect(guild?.permissions).toContain(Capability.LOOTLOG_TIMERS_READ);
   },
 );

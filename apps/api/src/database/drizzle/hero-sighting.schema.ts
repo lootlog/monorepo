@@ -18,7 +18,7 @@ import {
   uniqueIndex,
 } from "drizzle-orm/pg-core";
 import { professionEnum, playerSnapshotTable } from "./loot.schema.js";
-import { guildTable, memberTable } from "./organization.schema.js";
+import { guildTable, memberTable } from "./guild.schema.js";
 
 export const heroSightingStateEnum = pgEnum("HeroSightingState", [
   "ROAMING",

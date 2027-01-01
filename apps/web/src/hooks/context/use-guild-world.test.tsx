@@ -33,7 +33,7 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-function OrganizationPages() {
+function GuildPages() {
   useGuildWorldFromUrl();
 
   return <Outlet />;
@@ -55,20 +55,20 @@ function WorldProbe() {
 async function mount(initialEntry: string) {
   const root = createRootRoute();
 
-  const organization = createRoute({
+  const guild = createRoute({
     getParentRoute: () => root,
     path: "$guildId",
-    component: OrganizationPages,
+    component: GuildPages,
   });
 
   const page = createRoute({
-    getParentRoute: () => organization,
+    getParentRoute: () => guild,
     path: "$page",
     component: WorldProbe,
   });
 
   const router = createRouter({
-    routeTree: root.addChildren([organization.addChildren([page])]),
+    routeTree: root.addChildren([guild.addChildren([page])]),
     history: createMemoryHistory({ initialEntries: [initialEntry] }),
   });
 
@@ -101,7 +101,7 @@ it("remembers a shared link's world and drops it from the URL", async () => {
   expect(screen.getByRole("status").textContent).toBe("pandora");
 });
 
-it("opens each Organization on its own remembered world without touching the URL", async () => {
+it("opens each Guild on its own remembered world without touching the URL", async () => {
   storeGuildWorld("one", "tempest");
   const { router, navigate } = await mount("/one/timers");
 

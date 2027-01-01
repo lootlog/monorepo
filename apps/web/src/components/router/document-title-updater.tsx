@@ -63,7 +63,7 @@ export function DocumentTitleUpdater({
   const title = resolveAppNavigation({
     matches,
     currentBattle: battle,
-    organizationName: guild?.name,
+    guildName: guild?.name,
     currentEntityLabel: getReservationSpotName(spots, reservationId),
   }).documentTitle;
 

@@ -318,7 +318,7 @@
       }
     },
     {
-      "files": ["src/runtime/auth/organization-context.ts"],
+      "files": ["src/runtime/auth/guild-context.ts"],
       "rules": {
         "anti-slop/no-unknown-parameters": [
           "error",

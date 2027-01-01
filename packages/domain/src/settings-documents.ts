@@ -332,7 +332,7 @@ export const SETTINGS_CATALOG = {
     },
   },
   chat: {
-    schemaVersion: 2,
+    schemaVersion: 3,
     migrations: [
       {
         fromVersion: 1,
@@ -349,10 +349,20 @@ export const SETTINGS_CATALOG = {
             : overrides;
         },
       },
+      {
+        fromVersion: 2,
+        migrate: ({ showOrganizationAnnouncements, ...overrides }) =>
+          isBoolean(showOrganizationAnnouncements)
+            ? {
+                showGuildAnnouncements: showOrganizationAnnouncements,
+                ...overrides,
+              }
+            : overrides,
+      },
     ],
     fields: {
       hiddenNpcTypes: field<NpcTypeEnum[]>([], userScopes, isNpcTypeArray),
-      showOrganizationAnnouncements: field(true, userScopes, isBoolean),
+      showGuildAnnouncements: field(true, userScopes, isBoolean),
     },
   },
   timers: {

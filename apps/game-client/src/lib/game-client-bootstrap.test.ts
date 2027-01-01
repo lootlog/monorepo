@@ -23,7 +23,7 @@ const bootstrap: GameClientBootstrapResponseDto = {
   lootlogConfig: null,
   settingsDocuments: null,
   guildTimerDocuments: null,
-  organizationAnnouncements: null,
+  guildAnnouncements: null,
   characterAura: null,
   characterAuras: null,
 };

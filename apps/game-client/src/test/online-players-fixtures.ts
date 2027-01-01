@@ -12,10 +12,10 @@ export const createPresencePolicy = (
     Capability.LOOTLOG_ONLINE_PLAYERS_READ,
     Capability.LOOTLOG_PRESENCE_LOCATION_READ,
   ],
-  organizationIds = ["guild-1"],
+  guildIds = ["guild-1"],
 ) =>
   createAccessPolicySnapshot(
-    organizationIds.map((id) => ({
+    guildIds.map((id) => ({
       guild: { id, ownerId: "owner" },
       roles: [{ permissions, lvlRangeFrom: 1, lvlRangeTo: 300 }],
     })),
@@ -28,7 +28,7 @@ export const createPresenceDelta = (
   v: 1,
   type: "presence.delta",
   data: {
-    organizationId: "guild-1",
+    guildId: "guild-1",
     revision: 2,
     changes: presences.map((presence) => ({ action: "upsert", presence })),
   },
@@ -45,7 +45,7 @@ export const createOnlinePresence = (
   userId: "user-1",
   discordId: "discord-1",
   sessionId: "session-1",
-  organizationIds: ["guild-1"],
+  guildIds: ["guild-1"],
   platform: "game",
   status: "online",
   confidence: "reported",
@@ -68,7 +68,7 @@ export const createOnlinePresence = (
 export const createPresenceSnapshot = (
   presences: PresenceSnapshotData["presences"] = [createOnlinePresence()],
 ): PresenceSnapshotData => ({
-  organizationId: "guild-1",
+  guildId: "guild-1",
   world: "alpha",
   revision: 1,
   presences,
@@ -78,9 +78,7 @@ export const createOnlinePlayersTest = () => {
   const realtime = createRealtimeTest();
 
   const fetchPresence = vi
-    .fn<
-      (organizationId: string, world?: string) => Promise<PresenceSnapshotData>
-    >()
+    .fn<(guildId: string, world?: string) => Promise<PresenceSnapshotData>>()
     .mockResolvedValue(createPresenceSnapshot());
 
   const send = realtime.wire.send.bind(realtime.wire);
@@ -96,7 +94,7 @@ export const createOnlinePlayersTest = () => {
     )
       return;
     const requestId = request.requestId;
-    void fetchPresence(request.data.organizationId, request.data.world).then(
+    void fetchPresence(request.data.guildId, request.data.world).then(
       (response) =>
         realtime.wire.receive({
           v: 1,
@@ -111,8 +109,8 @@ export const createOnlinePlayersTest = () => {
           status: "error",
           error: {
             code: "COMMAND_REJECTED",
-            reason: "organization-access-denied",
-            message: "organization access denied",
+            reason: "guild-access-denied",
+            message: "guild access denied",
             retryable: false,
           },
         }),

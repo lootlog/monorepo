@@ -1,4 +1,4 @@
-import { createGuildFixture } from "../../../test/organization-fixtures.js";
+import { createGuildFixture } from "../../../test/guild-fixtures.js";
 import { eq } from "drizzle-orm";
 import {
   eventTable,
@@ -7,10 +7,7 @@ import {
   eventMapCoverageGapTable,
   eventMapToMemberTable,
 } from "#src/database/drizzle/event.schema";
-import {
-  guildTable,
-  memberTable,
-} from "#src/database/drizzle/organization.schema";
+import { guildTable, memberTable } from "#src/database/drizzle/guild.schema";
 import { RabbitRoutingKey } from "@lootlog/protocol/rabbit/topology";
 import { createDatabaseBoundary } from "../../../test/database-fixtures.js";
 import {

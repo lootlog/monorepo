@@ -4,7 +4,7 @@ Status: accepted
 
 ## Context
 
-Party gatherings (Ready Rooms), loot splits, chats, Organization documents
+Party gatherings (Ready Rooms), loot splits, chats, Guild documents
 and the reservation schedule let several Members act on shared state at the
 same time. Updates arrive from list endpoints, gateway events and mutation
 responses in any order, the gateway connection can drop, and clients retry
@@ -57,9 +57,9 @@ on phones.
 - **`DROP_PUBLICATION_SCRIPT`** (`apps/api/src/messaging/ready-room/ready-room-publication-outbox.ts`): an undecodable pending publication is logged and dropped, since retrying cannot fix it, and only while it still holds that payload, so a valid publication committed meanwhile survives.
 - **Gathering cancellation** (`apps/api/src/messaging/ready-room/ready-room-lifecycle.ts`): after a committed cancellation, a chat cleanup failure neither skips publications nor fails the request, because retries cannot repeat the cancellation.
 - **`buildGoingRateLimitKey`** (`apps/api/src/messaging/messaging.data-layer.ts`): going answers have their own sliding-window rate limit because every answer pushes a new list to the Lootlogs. Hero Tracker entrance countdowns are converted to the server clock so recipients count down on server time.
-- **`useNotificationGoingSocket`** (`apps/game-client/src/features/notifications/hooks/use-notification-going-socket.ts`) updates the list immediately across the reporter's visible Organizations. Only a change in membership can trigger a message, so consecutive changes for the same report and User are opposites. They cancel each other within 1.5 seconds. The reporter can mute these messages per game account without affecting the list.
+- **`useNotificationGoingSocket`** (`apps/game-client/src/features/notifications/hooks/use-notification-going-socket.ts`) updates the list immediately across the reporter's visible Guilds. Only a change in membership can trigger a message, so consecutive changes for the same report and User are opposites. They cancel each other within 1.5 seconds. The reporter can mute these messages per game account without affecting the list.
 
-### Organization chat
+### Guild chat
 
 - **`endPartyGatheringMessages`** (`apps/api/src/chat/chat.data-layer.ts`): rewrites gathering messages by value, never by list index, because a concurrent send trims the Redis list and shifts indexes.
 - **`ChatMessageList`** (`apps/game-client/src/features/chat/components/chat-message-list.tsx`): freezes the scroller's default position for the mount, because the scroller re-applies it whenever that prop changes; the parent remounts per transcript.
@@ -67,7 +67,7 @@ on phones.
 - **`useTranscriptFollow`** (`apps/game-client/src/features/chat/hooks/use-transcript-follow.ts`): resumes following whenever the reader is back at the bottom, because MessageScroller stops following on every wheel, touch or key scroll; a held pointer pins rows so text selection is not moved.
 - **`useTranscriptWindow`** (`apps/game-client/src/features/chat/hooks/use-transcript-window.ts`): anchors its window to the keys of its first rows rather than an index, so appended messages never unmount rows being read; only a fully replaced list reopens at the newest page.
 
-### Organization documents
+### Guild documents
 
 - **`useGuildDocDraft`** (`apps/web/src/features/guild/docs/use-guild-doc-draft.ts`): replaces the draft with a newer version only when it has no unsaved edits; a kept draft keeps its old `baseVersion`, so the server refuses to let it overwrite another Member's change.
 - **`serializeGuildDocEditorState`** (`apps/web/src/features/guild/docs/editor/guild-doc-editor-content.ts`): round-trips Lexical state through JSON because Lexical emits explicit `undefined` fields, and the draft must equal the persisted JSON to compare with the saved revision.

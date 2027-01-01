@@ -5,7 +5,7 @@ export const NPC_PRESENCE_MIN_WT = 20;
 
 export const NPC_PRESENCE_MAX_NPCS = 50;
 
-const NPC_PRESENCE_MAX_ORGANIZATIONS = 20;
+const NPC_PRESENCE_MAX_GUILDS = 20;
 
 export const NPC_PRESENCE_TTL_MS = 60_000;
 
@@ -27,8 +27,8 @@ const NpcPresenceMapSchema = Schema.NonEmptyString.check(
 
 export const NpcPresenceReportSchema = Schema.Struct({
   world: Schema.NonEmptyString.check(Schema.isMaxLength(64)),
-  organizationIds: Schema.Array(Schema.NonEmptyString).check(
-    Schema.isMaxLength(NPC_PRESENCE_MAX_ORGANIZATIONS),
+  guildIds: Schema.Array(Schema.NonEmptyString).check(
+    Schema.isMaxLength(NPC_PRESENCE_MAX_GUILDS),
   ),
   npcs: Schema.Array(NpcPresenceNpcSchema).check(
     Schema.isMaxLength(NPC_PRESENCE_MAX_NPCS),
@@ -39,7 +39,7 @@ export const NpcPresenceReportSchema = Schema.Struct({
 export type NpcPresenceReport = typeof NpcPresenceReportSchema.Type;
 
 export const NpcPresenceEventSchema = Schema.Struct({
-  organizationId: Schema.NonEmptyString,
+  guildId: Schema.NonEmptyString,
   world: Schema.NonEmptyString,
   revision: NonNegativeInt,
   npc: NpcPresenceNpcSchema,

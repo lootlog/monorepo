@@ -14,11 +14,8 @@ import { createDatabaseBoundary } from "../../test/database-fixtures.js";
 import {
   createGuildFixture,
   createMemberFixture,
-} from "../../test/organization-fixtures.js";
-import {
-  guildTable,
-  memberTable,
-} from "#src/database/drizzle/organization.schema";
+} from "../../test/guild-fixtures.js";
+import { guildTable, memberTable } from "#src/database/drizzle/guild.schema";
 import { timerTable } from "#src/database/drizzle/timer.schema";
 import { TIMER_TYPES } from "@lootlog/domain/npc-identity";
 import type { Role } from "./timers.types.js";
@@ -31,7 +28,7 @@ beforeEach(() => setSystemTime(fixedNow));
 
 afterEach(() => setSystemTime());
 
-const guild = createGuildFixture({ id: "organization" });
+const guild = createGuildFixture({ id: "guild" });
 
 const role = (
   permissions: Capability[],
@@ -102,7 +99,7 @@ describe("timer NPC search", () => {
     await boundary.run(
       boundary.database
         .insert(guildTable)
-        .values([guild, createGuildFixture({ id: "other-organization" })]),
+        .values([guild, createGuildFixture({ id: "other-guild" })]),
     );
     await boundary.run(
       boundary.database
@@ -148,7 +145,7 @@ describe("timer NPC search", () => {
           { name: "Kic deleted", lvl: 50, type: "ELITE2", templateId: 901 },
           fixedNow,
         ),
-        timer("other-organization", "world-a", 500, {
+        timer("other-guild", "world-a", 500, {
           name: "Kic elite",
           lvl: 50,
           type: "ELITE2",
@@ -246,7 +243,7 @@ describe("timer NPC search", () => {
       boundary.database.insert(timerTable).values([
         timer(guild.id, "rewir", 701, titan, fixedNow),
         timer(guild.id, "other", 702, titan, fixedNow),
-        timer("other-organization", "rewir", 703, titan, fixedNow),
+        timer("other-guild", "rewir", 703, titan, fixedNow),
         timer(guild.id, "rewir", 704, {
           ...titan,
           margonemType: TIMER_TYPES.CUSTOM_MANUAL,
@@ -271,7 +268,7 @@ describe("timer NPC search", () => {
     ).toEqual([]);
   });
 
-  it("searches every Organization world by identity without manual, deleted or foreign timers", async () => {
+  it("searches every Guild world by identity without manual, deleted or foreign timers", async () => {
     const admin = [role([Capability.ADMIN])];
 
     const byTemplate = await search(admin, { templateIds: [901] });

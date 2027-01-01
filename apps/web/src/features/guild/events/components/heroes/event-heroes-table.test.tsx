@@ -1,5 +1,5 @@
 import { RouterProvider } from "@tanstack/react-router";
-import { createOrganizationTestRouter } from "@/lib/testing/router";
+import { createGuildTestRouter } from "@/lib/testing/router";
 import { initializeTestTranslations } from "@/lib/testing/i18n";
 // @vitest-environment happy-dom
 
@@ -19,7 +19,7 @@ import type { MyHeroScore } from "../../utils/my-hero-scores";
 await initializeTestTranslations();
 
 async function render(element: ReactNode) {
-  const router = createOrganizationTestRouter(element);
+  const router = createGuildTestRouter(element);
 
   await router.load();
 

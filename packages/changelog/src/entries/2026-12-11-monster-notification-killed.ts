@@ -6,6 +6,6 @@ export default {
   surfaces: ["game-client"],
   title: "Powiadomienie o potworze pokazuje, że został zbity",
   summary:
-    "Gdy ktoś z Organizacji zbije zgłoszonego potwora, jego powiadomienie mignie na czerwono, obrazek poszarzeje, a zamiast przycisku pojawi się napis „Zbity”.",
+    "Gdy ktoś z Lootloga zbije zgłoszonego potwora, jego powiadomienie mignie na czerwono, obrazek poszarzeje, a zamiast przycisku pojawi się napis „Zbity”.",
   docs: "heroes",
 } satisfies ChangelogEntry;

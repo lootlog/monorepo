@@ -68,7 +68,7 @@ describe("useChatGuildData with the realtime session", () => {
                     answer === "success"
                       ? {
                           connectionId: "connection-1",
-                          organizationIds: [],
+                          guildIds: [],
                           subscriptionScopes: [],
                           accessPolicy: ownerAccessPolicy([]),
                         }

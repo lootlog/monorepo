@@ -86,9 +86,9 @@ export const ChatMessageActionResponse = Schema.Struct({
   success: Schema.Boolean,
 }).annotate({ identifier: "ChatMessageActionResponseDto" });
 
-export type ChatOrganizationPath = typeof ChatOrganizationPath.Type;
+export type ChatGuildPath = typeof ChatGuildPath.Type;
 
-export const ChatOrganizationPath = Schema.Struct({
+export const ChatGuildPath = Schema.Struct({
   guildId: Schema.String,
 });
 

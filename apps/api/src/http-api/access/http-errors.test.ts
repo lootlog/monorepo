@@ -13,8 +13,8 @@ import { SettingsRequestError } from "#src/settings-documents/settings-documents
 import { RecordsDataError, toRecordsHttpResponse } from "./records.access.js";
 import { SettingsOperationError } from "#src/settings-documents/settings-data";
 import { toSettingsHttpResponse } from "../handlers/preferences/preferences.operations.js";
-import { AccountOrganizationOperationError } from "#src/guilds/account-organization-data";
-import { toAccountOrganizationHttpResponse } from "./account-organization.access.js";
+import { AccountGuildOperationError } from "#src/guilds/account-guild-data";
+import { toAccountGuildHttpResponse } from "./account-guild.access.js";
 
 describe("business failures survive HTTP mapping", () => {
   it.each([
@@ -67,7 +67,7 @@ describe("business failures survive HTTP mapping", () => {
     });
   });
 
-  it("preserves rejected Organization details for the game client", async () => {
+  it("preserves rejected Guild details for the game client", async () => {
     const body = {
       code: "NO_GUILDS_ON_THE_CHARACTER_WHITELIST",
       details: {
@@ -119,9 +119,9 @@ describe("business failures survive HTTP mapping", () => {
   it("preserves configuration validation reasons", async () => {
     const response = HttpServerResponse.toWeb(
       await Effect.runPromise(
-        toAccountOrganizationHttpResponse(
+        toAccountGuildHttpResponse(
           Effect.fail(
-            new AccountOrganizationOperationError({
+            new AccountGuildOperationError({
               cause: new InvalidRequestError({
                 code: "GUILDS_RESERVATION_DURATION_RANGE_INVALID",
               }),
@@ -153,8 +153,8 @@ describe("business failures survive HTTP mapping", () => {
 
     const response = HttpServerResponse.toWeb(
       await Effect.runPromise(
-        toAccountOrganizationHttpResponse(
-          Effect.fail(new AccountOrganizationOperationError({ cause })),
+        toAccountGuildHttpResponse(
+          Effect.fail(new AccountGuildOperationError({ cause })),
         ),
       ),
     );
@@ -180,8 +180,8 @@ describe("business failures survive HTTP mapping", () => {
     });
 
     const exit = await Effect.runPromiseExit(
-      toAccountOrganizationHttpResponse(
-        Effect.fail(new AccountOrganizationOperationError({ cause })),
+      toAccountGuildHttpResponse(
+        Effect.fail(new AccountGuildOperationError({ cause })),
       ),
     );
 

@@ -46,7 +46,7 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
-it("renders guild metadata and hidden timers and applies each organization's real permissions response", async () => {
+it("renders guild metadata and hidden timers and applies each guild's real permissions response", async () => {
   const user = userEvent.setup();
 
   const fixture = createTimerHttpFixture((request) =>

@@ -4,7 +4,7 @@ import { Capability } from "@lootlog/schema/permissions";
 import { stableJsonCacheKey } from "@lootlog/schema/stable-json";
 import type { Effect, Schema } from "effect";
 import type { GuildRole } from "#src/members/member-access-query";
-import type { roleTable } from "#src/database/drizzle/organization.schema";
+import type { roleTable } from "#src/database/drizzle/guild.schema";
 import type { StaleJson } from "#src/redis/stale-json-cache";
 
 export type KillQueryRole = typeof roleTable.$inferSelect;

@@ -454,7 +454,7 @@
   animation: ll-keybind-breathe 1.6s ease-in-out infinite;
 }
 
-/* A timer NPC an Organization member sees standing: its accent colour pulses
+/* A timer NPC a Guild member sees standing: its accent colour pulses
    over the tile, under the text. Only the overlay's opacity animates; with
    animations off the tile keeps a steady tint. Timers under the bag render
    in a host portal outside #lootlog-root. */

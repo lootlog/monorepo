@@ -43,13 +43,11 @@ function readFilters(key: string) {
   }
 }
 
-export function useReservationSearchStorageKey(
-  organizationId: string | undefined,
-) {
+export function useReservationSearchStorageKey(guildId: string | undefined) {
   const { data: session } = useSession();
 
-  return session && organizationId
-    ? `lootlog:user:${session.user.id}:guild:${organizationId}:reservation-search`
+  return session && guildId
+    ? `lootlog:user:${session.user.id}:guild:${guildId}:reservation-search`
     : undefined;
 }
 

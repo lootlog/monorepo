@@ -13,8 +13,8 @@ import { Drawer, DrawerContent } from "@lootlog/ui/components/drawer";
 import { useIsMobile } from "@lootlog/ui/hooks/use-mobile";
 import { IconDialogHeader } from "@/components/common/icon-dialog-header";
 import { MemberIdentity } from "@/components/common/member-identity";
-import { ReservationOrganizationBadge } from "@/components/reservation-organization-badge";
-import { useReservationOrganizationIcon } from "@/hooks/use-reservation-organization-icon";
+import { ReservationGuildBadge } from "@/components/reservation-guild-badge";
+import { useReservationGuildIcon } from "@/hooks/use-reservation-guild-icon";
 import { getReservationErrorMessage } from "../get-reservation-error-message";
 import type { NormalizedReservation } from "./normalize-reservation";
 import { timestampToDate } from "@/utils/date/parse-timestamp-to-date";
@@ -50,8 +50,8 @@ export function ReservationDetails({
 
   const displayedReservation = reservation ?? lastReservation;
 
-  const organizationIconUrl = useReservationOrganizationIcon(
-    displayedReservation?.sourceOrganization ?? {
+  const guildIconUrl = useReservationGuildIcon(
+    displayedReservation?.sourceGuild ?? {
       calendarPath: "",
       iconUrl: null,
     },
@@ -113,9 +113,9 @@ export function ReservationDetails({
               nameClassName="font-semibold"
             />
           </div>
-          <ReservationOrganizationBadge
-            name={displayedReservation.sourceOrganization.name}
-            iconUrl={organizationIconUrl}
+          <ReservationGuildBadge
+            name={displayedReservation.sourceGuild.name}
+            iconUrl={guildIconUrl}
             className="mt-1"
           />
         </div>

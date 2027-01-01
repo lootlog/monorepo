@@ -5,7 +5,7 @@ import {
   CreateMapTemplateSchema,
 } from "#src/map-templates/map-template.schema";
 import {
-  MapTemplateOrganizationPath,
+  MapTemplateGuildPath,
   MapTemplatePath,
   MapTemplatesResponse,
 } from "./schemas.js";
@@ -14,14 +14,14 @@ import { StatusOk } from "#src/contracts/shared";
 export class MapTemplatesGroup extends apiGroup("map-templates")
   .add(
     HttpApiEndpoint.get("getMapTemplates", "/guilds/:guildId/map-templates", {
-      params: MapTemplateOrganizationPath,
+      params: MapTemplateGuildPath,
       success: MapTemplatesResponse,
     }).annotate(OpenApi.Summary, "Get map templates"),
     HttpApiEndpoint.post(
       "createMapTemplate",
       "/guilds/:guildId/map-templates",
       {
-        params: MapTemplateOrganizationPath,
+        params: MapTemplateGuildPath,
         payload: CreateMapTemplateSchema,
         success: MapTemplateResponseSchema.pipe(HttpApiSchema.status(201)),
       },

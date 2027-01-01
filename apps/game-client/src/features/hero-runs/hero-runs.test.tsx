@@ -287,7 +287,7 @@ it("uses the atlas until the game reports the current map has no exits", async (
   expect(screen.getByText("Następna mapa: Torneg")).toBeVisible();
 });
 
-it("checks maps off in the selected Organization while a run in another one is still open", async () => {
+it("checks maps off in the selected Guild while a run in another one is still open", async () => {
   const other = createHeroRun({ id: 2, guildId: "guild-2" });
   const test = await openRuns(other, [createHeroRun()]);
   test.server.replies.push(checkedIthan(other));
@@ -303,7 +303,7 @@ it("checks maps off in the selected Organization while a run in another one is s
   await test.receive({
     v: 1,
     type: "hero-run.updated",
-    data: { organizationId: "guild-2", payload: other },
+    data: { guildId: "guild-2", payload: other },
   });
   expect(screen.getByText(/Mapy 1\/2/)).toBeVisible();
   fireEvent.click(screen.getByRole("button", { name: "guild-1" }));
@@ -627,7 +627,7 @@ function completedSearch(started: HeroRunResponseDto): HeroRunResponseDto {
   };
 }
 
-it("starts counting maps again after switching Organizations", async () => {
+it("starts counting maps again after switching Guilds", async () => {
   const test = await openRuns(null, [
     createHeroRun({
       id: 2,
@@ -674,13 +674,13 @@ it("recovers a missed map after reconnect and rejects a delayed earlier revision
   await test.receive({
     v: 1,
     type: "hero-run.updated",
-    data: { organizationId: "guild-1", payload: finished },
+    data: { guildId: "guild-1", payload: finished },
   });
   expect(await screen.findByText(/^Nie znaleziono/)).toBeVisible();
   await test.receive({
     v: 1,
     type: "hero-run.updated",
-    data: { organizationId: "guild-1", payload: initial },
+    data: { guildId: "guild-1", payload: initial },
   });
   expect(screen.getByText(/^Nie znaleziono/)).toBeVisible();
   expect(test.posted).toEqual([]);
@@ -946,7 +946,7 @@ it("shows and refreshes the last visitor of a spawn without starting a search", 
     type: "permissions.updated",
     data: {
       changes: [],
-      organizationIds: [],
+      guildIds: [],
       subscriptionScopes: [],
       accessPolicy: ownerAccessPolicy([]),
     },

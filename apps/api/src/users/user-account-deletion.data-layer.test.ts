@@ -1,8 +1,8 @@
 import { expect, it } from "bun:test";
 import { Effect } from "effect";
 import { createDatabaseBoundary } from "../../test/database-fixtures.js";
-import { createGuildFixture } from "../../test/organization-fixtures.js";
-import { guildTable } from "#src/database/drizzle/organization.schema";
+import { createGuildFixture } from "../../test/guild-fixtures.js";
+import { guildTable } from "#src/database/drizzle/guild.schema";
 import {
   notificationJobTable,
   notificationRuleTable,

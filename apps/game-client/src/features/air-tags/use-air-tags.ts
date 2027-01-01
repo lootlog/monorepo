@@ -30,9 +30,9 @@ export const useAirTags = (): void => {
     };
 
     const handlePresencePublished = (payload: {
-      organizationIds: readonly string[];
+      guildIds: readonly string[];
     }) => {
-      airTagRuntime.handlePresencePublished(payload.organizationIds);
+      airTagRuntime.handlePresencePublished(payload.guildIds);
     };
 
     socket.on("air-tag.scope-updated", handleScopeUpdate);

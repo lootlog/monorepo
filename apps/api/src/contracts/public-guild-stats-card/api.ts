@@ -1,7 +1,7 @@
 import { apiGroup, httpErrors } from "#src/contracts/api-shared";
 import { PngCard } from "#src/contracts/shared";
 import { HttpApiEndpoint, OpenApi } from "effect/http-api";
-import { PublicStatsCardOrganizationPath } from "./schemas.js";
+import { PublicStatsCardGuildPath } from "./schemas.js";
 
 export class PublicGuildStatsCardGroup extends apiGroup(
   "public-guild-stats-card",
@@ -10,7 +10,7 @@ export class PublicGuildStatsCardGroup extends apiGroup(
     "getPublicGuildStatsCard",
     "/public/guilds/:guildId/stats-card.png",
     {
-      params: PublicStatsCardOrganizationPath,
+      params: PublicStatsCardGuildPath,
       success: PngCard,
       error: httpErrors(404),
     },

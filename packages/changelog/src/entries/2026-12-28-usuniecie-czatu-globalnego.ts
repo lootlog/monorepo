@@ -6,6 +6,6 @@ export default {
   surfaces: ["game-client"],
   title: "Usunięcie czatu globalnego",
   summary:
-    "Z gry zniknęły okno Global, skrót na pasku i podgląd wiadomości ze wszystkich światów. Czat organizacji i Szybki czat działają jak wcześniej.",
+    "Z gry zniknęły okno Global, skrót na pasku i podgląd wiadomości ze wszystkich światów. Czat Lootloga i Szybki czat działają jak wcześniej.",
   docs: "chat",
 } satisfies ChangelogEntry;

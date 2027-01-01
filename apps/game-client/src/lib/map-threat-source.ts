@@ -115,9 +115,7 @@ export class MapThreatSource {
       canReadPresenceLocation(
         this.socket
           .getAccessPolicy()
-          ?.organizations.find(
-            (organization) => organization.organizationId === this.guildId,
-          ),
+          ?.guilds.find((guild) => guild.guildId === this.guildId),
       )
     );
   }

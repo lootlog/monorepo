@@ -12,7 +12,7 @@ import {
   eventMapTable,
   eventTable,
 } from "#src/database/drizzle/event.schema";
-import type { roleTable } from "#src/database/drizzle/organization.schema";
+import type { roleTable } from "#src/database/drizzle/guild.schema";
 import { ResourceNotFoundError } from "@lootlog/protocol/http/errors";
 import { canViewEventHero } from "@lootlog/domain/event-hero-visibility";
 

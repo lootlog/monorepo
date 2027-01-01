@@ -4,7 +4,7 @@ import type { ApiDatabaseValue } from "#src/database/drizzle/database";
 import {
   memberToRoleTable,
   roleTable,
-} from "#src/database/drizzle/organization.schema";
+} from "#src/database/drizzle/guild.schema";
 
 export const memberDisplayRolesQuery = (
   database: ApiDatabaseValue,

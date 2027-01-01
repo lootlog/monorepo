@@ -94,7 +94,7 @@ const mount = () => {
     gateway.deliver({
       v: 1,
       type: "hero-sighting.updated",
-      data: { organizationId: payload.guildId, payload },
+      data: { guildId: payload.guildId, payload },
     });
 
   return { ...hook, deliver, fetchSightings };

@@ -2,7 +2,7 @@ openapi: 3.1.0
 info:
   title: Activity Logger API
   version: "1.0"
-  description: Organization activity history and players' confirmed game online time.
+  description: Guild activity history and players' confirmed game online time.
 paths:
   /healthz:
     get:

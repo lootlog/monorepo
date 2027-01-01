@@ -65,7 +65,7 @@ describe("usePartyReadyRoomSocket", () => {
         v: 1,
         type: "party-ready-room.updated",
         data: {
-          organizationId: "guild-1",
+          guildId: "guild-1",
           payload: {
             schemaVersion: 3,
             type: "REMOVE",

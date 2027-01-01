@@ -8,7 +8,7 @@ import {
   CreateAutoTimerResponse,
   CreateAutoTimerRequest,
   TimerResponse,
-  TimerOrganizationPath,
+  TimerGuildPath,
   CreateManualTimerRequest,
   TimerPath,
   TimersQuery,
@@ -17,7 +17,7 @@ import {
   TimerHistoryListResponse,
   RecentTimerHistoryQuery,
   TimerHistoryQuery,
-  TimerListOrganizationPath,
+  TimerListGuildPath,
   ResetTimerRequest,
   TimerHistoryEntryPath,
   TimerNpcSearchResponse,
@@ -40,13 +40,13 @@ export class TimersGroup extends apiGroup("timers")
       .annotate(OpenApi.Summary, "Get recent timer action history")
       .annotate(OpenApi.Description, "Only entries the caller can see."),
     HttpApiEndpoint.get("getTimers", "/guilds/:guildId/timers", {
-      params: TimerListOrganizationPath,
+      params: TimerListGuildPath,
       query: TimersQuery,
       success: TimersResponse,
       error: httpErrors(403),
     }).annotate(OpenApi.Summary, "Get guild timers"),
     HttpApiEndpoint.get("getHeroTimers", "/guilds/:guildId/timers/heroes", {
-      params: TimerOrganizationPath,
+      params: TimerGuildPath,
       query: HeroTimersQuery,
       success: TimersResponse,
       error: httpErrors(403),
@@ -54,13 +54,13 @@ export class TimersGroup extends apiGroup("timers")
       .annotate(OpenApi.Summary, "Get the latest hero timers")
       .annotate(
         OpenApi.Description,
-        "Retrieve the latest timer of every hero and event hero on one Organization world, including timers whose spawn window has ended or that were deleted. Results omit timers the caller's roles cannot view.",
+        "Retrieve the latest timer of every hero and event hero on one Guild world, including timers whose spawn window has ended or that were deleted. Results omit timers the caller's roles cannot view.",
       ),
     HttpApiEndpoint.get(
       "searchNpcsWithTimerData",
       "/guilds/:guildId/timers/npcs/search",
       {
-        params: TimerOrganizationPath,
+        params: TimerGuildPath,
         query: TimerNpcSearchQuery,
         success: TimerNpcSearchResponse,
         error: httpErrors(403),
@@ -69,7 +69,7 @@ export class TimersGroup extends apiGroup("timers")
       .annotate(OpenApi.Summary, "Search NPCs with timer data")
       .annotate(
         OpenApi.Description,
-        "Search the Organization's timed NPCs by name, runtime NPC id or template id, returning their latest respawn configuration. Results omit timers the caller's roles cannot view and cover every Organization world when `world` is omitted.",
+        "Search the Guild's timed NPCs by name, runtime NPC id or template id, returning their latest respawn configuration. Results omit timers the caller's roles cannot view and cover every Guild world when `world` is omitted.",
       ),
     HttpApiEndpoint.post("createAutoTimer", "/timers/auto", {
       payload: CreateAutoTimerRequest,
@@ -129,7 +129,7 @@ export class TimersGroup extends apiGroup("timers")
       "createManualTimer",
       "/guilds/:guildId/timers/manual",
       {
-        params: TimerOrganizationPath,
+        params: TimerGuildPath,
         payload: CreateManualTimerRequest,
         success: TimerResponse.pipe(HttpApiSchema.status(201)),
         error: httpErrors(403, 400, 404),

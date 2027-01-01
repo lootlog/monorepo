@@ -231,7 +231,7 @@ export const reservationsCommand: SlashCommand = {
 
         const lines = shown.map(
           (reservation) =>
-            `**${escapeMarkdown(reservation.spotName)}** — ${discordTime(reservation.startsAt, "f")} – ${discordTime(reservation.endsAt, "t")}${reservation.sourceOrganization.isCurrent ? "" : ` · ${escapeMarkdown(reservation.sourceOrganization.name)}`}`,
+            `**${escapeMarkdown(reservation.spotName)}** — ${discordTime(reservation.startsAt, "f")} – ${discordTime(reservation.endsAt, "t")}${reservation.sourceGuild.isCurrent ? "" : ` · ${escapeMarkdown(reservation.sourceGuild.name)}`}`,
         );
 
         const cancellable = shown.filter(

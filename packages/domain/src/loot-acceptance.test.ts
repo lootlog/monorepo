@@ -20,9 +20,9 @@ const heroicElite2 = {
 } as const;
 
 describe("resolveLootAcceptance", () => {
-  it("names the first reason each Organization rejects the loot for", () => {
+  it("names the first reason each Guild rejects the loot for", () => {
     const acceptance = resolveLootAcceptance({
-      organizationIds: [
+      guildIds: [
         "not-catching",
         "missing-config",
         "legendary-only",
@@ -43,22 +43,22 @@ describe("resolveLootAcceptance", () => {
     });
 
     expect(acceptance).toEqual({
-      accepted: [{ organizationId: "accepting", member: { id: 7 } }],
+      accepted: [{ guildId: "accepting", member: { id: 7 } }],
       rejected: [
         {
-          organizationId: "not-catching",
+          guildId: "not-catching",
           reason: "NOT_ON_CHARACTER_WHITELIST",
         },
-        { organizationId: "missing-config", reason: "MISSING_LOOTLOG_CONFIG" },
+        { guildId: "missing-config", reason: "MISSING_LOOTLOG_CONFIG" },
         {
-          organizationId: "legendary-only",
+          guildId: "legendary-only",
           reason: "LOOT_NOT_ACCEPTED_BY_CONFIG",
         },
         {
-          organizationId: "titans-only",
+          guildId: "titans-only",
           reason: "LOOT_NOT_ACCEPTED_BY_CONFIG",
         },
-        { organizationId: "heroic", reason: "MISSING_MEMBER" },
+        { guildId: "heroic", reason: "MISSING_MEMBER" },
       ],
     });
   });
@@ -67,7 +67,7 @@ describe("resolveLootAcceptance", () => {
     expect(
       resolveLootAcceptance({ catchingGuildIds: ["legendary-only"] }),
     ).toEqual({
-      accepted: [{ organizationId: "legendary-only", member: undefined }],
+      accepted: [{ guildId: "legendary-only", member: undefined }],
       rejected: [],
     });
   });
@@ -82,7 +82,7 @@ describe("resolveLootAcceptance", () => {
     "decides the whitelist like the API for writable $writable and stored $stored",
     ({ writable, stored }) => {
       const api = resolveLootAcceptance({
-        organizationIds: writable,
+        guildIds: writable,
         catchingGuildIds: stored,
       });
 

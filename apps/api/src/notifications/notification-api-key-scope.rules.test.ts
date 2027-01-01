@@ -4,14 +4,14 @@ import { expect, test, mock } from "bun:test";
 import { Effect } from "effect";
 import { eq } from "drizzle-orm";
 import { createDatabaseBoundary } from "../../test/database-fixtures.js";
-import { createGuildFixture } from "../../test/organization-fixtures.js";
+import { createGuildFixture } from "../../test/guild-fixtures.js";
 import {
   createNotificationRuleFixture,
   notificationRuleDependencies,
   createNotificationTargetFixture,
   createNotificationJobFixture,
 } from "../../test/notification-fixtures.js";
-import { guildTable } from "#src/database/drizzle/organization.schema";
+import { guildTable } from "#src/database/drizzle/guild.schema";
 import {
   notificationRuleTable,
   notificationRuleTargetTable,
@@ -29,7 +29,7 @@ import { makeNotificationUserTargets } from "./targets/notification-user-targets
 import { makeNotificationWatchedItems } from "./rules/notification-watched-items.js";
 import { identity } from "./notification-api-key-scope.fixtures.js";
 
-test("keys cannot inspect or mutate multi-organization rules, watched items or shared targets outside their scope", async () => {
+test("keys cannot inspect or mutate multi-guild rules, watched items or shared targets outside their scope", async () => {
   const boundary = await createDatabaseBoundary();
 
   try {
@@ -161,7 +161,7 @@ test("keys cannot inspect or mutate multi-organization rules, watched items or s
   }
 });
 
-test("new user event rules keep the effective key organizations when their filters change", async () => {
+test("new user event rules keep the effective key guilds when their filters change", async () => {
   const boundary = await createDatabaseBoundary();
 
   try {
@@ -206,7 +206,7 @@ test("new user event rules keep the effective key organizations when their filte
   }
 });
 
-test("personal API keys cannot cancel Organization reservation reminders through rules or shared targets", async () => {
+test("personal API keys cannot cancel Guild reservation reminders through rules or shared targets", async () => {
   const boundary = await createDatabaseBoundary();
 
   try {
@@ -287,7 +287,7 @@ test("personal API keys cannot cancel Organization reservation reminders through
 
     const personalIdentity = {
       ...identity,
-      apiKey: { ...identity.apiKey, organizationIds: [] },
+      apiKey: { ...identity.apiKey, guildIds: [] },
     };
 
     const run = <A, E>(effect: Effect.Effect<A, E>) =>

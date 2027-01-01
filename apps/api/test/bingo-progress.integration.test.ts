@@ -23,10 +23,7 @@ import {
   ApiDatabaseLive,
   type ApiDatabaseValue,
 } from "#src/database/drizzle/database";
-import {
-  guildTable,
-  memberTable,
-} from "#src/database/drizzle/organization.schema";
+import { guildTable, memberTable } from "#src/database/drizzle/guild.schema";
 import { getBingoBoardDetail } from "#src/bingo/bingo-read";
 import { requireIsolatedTestDatabase } from "./isolated-test-database.js";
 
@@ -67,7 +64,7 @@ const createKillBoard = (options: {
 
     yield* database.insert(guildTable).values({
       id: guildId,
-      name: "Bingo organization",
+      name: "Bingo guild",
       ownerId: "owner",
       updatedAt: now,
     });

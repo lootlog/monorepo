@@ -8,7 +8,7 @@ import {
 import { Capability } from "@lootlog/schema/permissions";
 import { afterEach, expect, it, onTestFinished } from "vitest";
 import { sessionQueryOptions } from "@/hooks/auth/use-session-query";
-import { createOrganizationTestWrapper } from "@/lib/testing/router";
+import { createGuildTestWrapper } from "@/lib/testing/router";
 import { HeroSightingClaimButton } from "./hero-sighting-claim-button";
 import "@/i18n/config";
 
@@ -65,7 +65,7 @@ const mount = async (
     data: { user: { id: "user-2", discordId: "discord-2" } },
   } as never);
 
-  const Wrapper = await createOrganizationTestWrapper();
+  const Wrapper = await createGuildTestWrapper();
 
   render(
     <QueryClientProvider client={client}>

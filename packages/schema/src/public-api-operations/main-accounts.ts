@@ -20,7 +20,7 @@ export const MAIN_ACCOUNT_OPERATIONS = [
     path: "/users/@me",
     operationId: "deleteAccount",
     access: "session-only",
-    data: "organization",
+    data: "guild",
   },
   {
     service: "main",
@@ -84,7 +84,7 @@ export const MAIN_ACCOUNT_OPERATIONS = [
     path: "/guilds/{guildId}/members/@me",
     operationId: "getCurrentMember",
     access: "read",
-    data: "organization",
+    data: "guild",
   },
   {
     service: "main",
@@ -92,7 +92,7 @@ export const MAIN_ACCOUNT_OPERATIONS = [
     path: "/guilds/{guildId}/members/@me/refresh",
     operationId: "refreshCurrentMember",
     access: "session-only",
-    data: "organization",
+    data: "guild",
   },
   {
     service: "main",
@@ -100,7 +100,7 @@ export const MAIN_ACCOUNT_OPERATIONS = [
     path: "/guilds/{guildId}/members/{discordId}/refresh",
     operationId: "refreshMember",
     access: "session-only",
-    data: "organization",
+    data: "guild",
   },
   {
     service: "main",
@@ -108,7 +108,7 @@ export const MAIN_ACCOUNT_OPERATIONS = [
     path: "/guilds/{guildId}/members/{discordId}/deactivate",
     operationId: "deactivateMember",
     access: "session-only",
-    data: "organization",
+    data: "guild",
   },
   {
     service: "main",
@@ -116,7 +116,7 @@ export const MAIN_ACCOUNT_OPERATIONS = [
     path: "/guilds/{guildId}/members/{discordId}/lootlog-config-summary",
     operationId: "getMemberLootlogConfigSummary",
     access: "read",
-    data: "organization",
+    data: "guild",
   },
   {
     service: "main",
@@ -124,7 +124,7 @@ export const MAIN_ACCOUNT_OPERATIONS = [
     path: "/guilds/{guildId}/members",
     operationId: "getGuildMembers",
     access: "read",
-    data: "organization",
+    data: "guild",
   },
   {
     service: "main",
@@ -132,7 +132,7 @@ export const MAIN_ACCOUNT_OPERATIONS = [
     path: "/guilds/{guildId}/members/references",
     operationId: "getGuildMemberReferences",
     access: "read",
-    data: "organization",
+    data: "guild",
   },
   {
     service: "main",
@@ -140,7 +140,7 @@ export const MAIN_ACCOUNT_OPERATIONS = [
     path: "/guilds/{guildId}/members/summary",
     operationId: "getGuildMembersSummary",
     access: "read",
-    data: "organization",
+    data: "guild",
   },
   {
     service: "main",
@@ -148,7 +148,7 @@ export const MAIN_ACCOUNT_OPERATIONS = [
     path: "/guilds/{guildId}/members/refresh-all",
     operationId: "refreshAllMembers",
     access: "session-only",
-    data: "organization",
+    data: "guild",
   },
   {
     service: "main",
@@ -156,7 +156,7 @@ export const MAIN_ACCOUNT_OPERATIONS = [
     path: "/guilds/{guildId}/members/refresh-jobs/latest",
     operationId: "getLatestRefreshJob",
     access: "read",
-    data: "organization",
+    data: "guild",
   },
   {
     service: "main",
@@ -164,7 +164,7 @@ export const MAIN_ACCOUNT_OPERATIONS = [
     path: "/guilds/{guildId}/members/refresh-jobs/{jobId}",
     operationId: "getRefreshJobStatus",
     access: "read",
-    data: "organization",
+    data: "guild",
   },
   {
     service: "main",
@@ -180,7 +180,7 @@ export const MAIN_ACCOUNT_OPERATIONS = [
     path: "/guilds/{guildId}",
     operationId: "getGuildById",
     access: "read",
-    data: "organization",
+    data: "guild",
   },
   {
     service: "main",
@@ -188,7 +188,7 @@ export const MAIN_ACCOUNT_OPERATIONS = [
     path: "/guilds/{guildId}/config",
     operationId: "updateGuildConfig",
     access: "write",
-    data: "organization",
+    data: "guild",
   },
   {
     service: "main",
@@ -196,7 +196,7 @@ export const MAIN_ACCOUNT_OPERATIONS = [
     path: "/guilds/{guildId}/worlds",
     operationId: "getWorldsByGuildId",
     access: "read",
-    data: "organization",
+    data: "guild",
   },
   {
     service: "main",
@@ -204,7 +204,7 @@ export const MAIN_ACCOUNT_OPERATIONS = [
     path: "/guilds/{guildId}/permissions",
     operationId: "getGuildPermissions",
     access: "read",
-    data: "organization",
+    data: "guild",
   },
   {
     service: "main",
@@ -212,7 +212,7 @@ export const MAIN_ACCOUNT_OPERATIONS = [
     path: "/guilds/{guildId}/discord-sync",
     operationId: "getGuildDiscordSyncStatus",
     access: "session-only",
-    data: "organization",
+    data: "guild",
   },
   {
     service: "main",
@@ -220,7 +220,7 @@ export const MAIN_ACCOUNT_OPERATIONS = [
     path: "/guilds/{guildId}/discord-sync/refresh",
     operationId: "refreshGuildDiscordSync",
     access: "session-only",
-    data: "organization",
+    data: "guild",
   },
   {
     service: "main",
@@ -228,7 +228,7 @@ export const MAIN_ACCOUNT_OPERATIONS = [
     path: "/guilds/{guildId}/announcement",
     operationId: "getGuildAnnouncement",
     access: "read",
-    data: "organization",
+    data: "guild",
   },
   {
     service: "main",
@@ -236,7 +236,7 @@ export const MAIN_ACCOUNT_OPERATIONS = [
     path: "/guilds/{guildId}/announcement",
     operationId: "updateGuildAnnouncement",
     access: "write",
-    data: "organization",
+    data: "guild",
   },
   {
     service: "main",
@@ -244,7 +244,7 @@ export const MAIN_ACCOUNT_OPERATIONS = [
     path: "/guilds/{guildId}/roles",
     operationId: "getGuildRoles",
     access: "read",
-    data: "organization",
+    data: "guild",
   },
   {
     service: "main",
@@ -252,6 +252,6 @@ export const MAIN_ACCOUNT_OPERATIONS = [
     path: "/guilds/{guildId}/roles/{roleId}/permissions",
     operationId: "updateGuildRole",
     access: "write",
-    data: "organization",
+    data: "guild",
   },
 ] as const satisfies readonly PublicApiOperation[];

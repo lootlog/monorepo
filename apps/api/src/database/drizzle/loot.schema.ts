@@ -22,7 +22,7 @@ import {
   text,
   uniqueIndex,
 } from "drizzle-orm/pg-core";
-import { guildTable, memberTable, npcTypeEnum } from "./organization.schema.js";
+import { guildTable, memberTable, npcTypeEnum } from "./guild.schema.js";
 
 const int4multirange = customType<{ data: string }>({
   dataType: () => "int4multirange",
@@ -273,8 +273,8 @@ export const lootNpcTable = pgTable(
   ],
 );
 
-export const organizationLootRecordTable = pgTable(
-  "OrganizationLootRecord",
+export const guildLootRecordTable = pgTable(
+  "GuildLootRecord",
   {
     id: serial("id").notNull().primaryKey(),
     lootId: integer("lootId").notNull(),
@@ -289,12 +289,12 @@ export const organizationLootRecordTable = pgTable(
     ...auditTimestamps(),
   },
   (table) => [
-    uniqueIndex("OrganizationLootRecord_guildId_lootId_key").on(
+    uniqueIndex("GuildLootRecord_guildId_lootId_key").on(
       table.guildId,
       table.lootId,
     ),
-    index("OrganizationLootRecord_lootId_idx").on(table.lootId),
-    index("OrganizationLootRecord_guildId_world_lootId_page_active_idx")
+    index("GuildLootRecord_lootId_idx").on(table.lootId),
+    index("GuildLootRecord_guildId_world_lootId_page_active_idx")
       .on(
         table.guildId,
         table.lootWorld,
@@ -304,29 +304,29 @@ export const organizationLootRecordTable = pgTable(
         table.npcVisibility,
       )
       .where(sql`${table.archivedAt} IS NULL`),
-    index("OrganizationLootRecord_lootCreatedAt_brin_idx")
+    index("GuildLootRecord_lootCreatedAt_brin_idx")
       .using("brin", table.lootCreatedAt)
       .with({ pages_per_range: 16, autosummarize: "on" }),
-    index("OrganizationLootRecord_createdAt_brin_idx")
+    index("GuildLootRecord_createdAt_brin_idx")
       .using("brin", table.createdAt)
       .with({ pages_per_range: 16, autosummarize: "on" }),
-    index("OrganizationLootRecord_archivedByMemberId_notnull_idx")
+    index("GuildLootRecord_archivedByMemberId_notnull_idx")
       .on(table.archivedByMemberId)
       .where(sql`${table.archivedByMemberId} IS NOT NULL`),
     namedForeignKey(
-      "OrganizationLootRecord_lootId_fkey",
+      "GuildLootRecord_lootId_fkey",
       table.lootId,
       lootTable.id,
       "cascade",
     ),
     namedForeignKey(
-      "OrganizationLootRecord_guildId_fkey",
+      "GuildLootRecord_guildId_fkey",
       table.guildId,
       guildTable.id,
       "restrict",
     ),
     namedForeignKey(
-      "OrganizationLootRecord_archivedByMemberId_fkey",
+      "GuildLootRecord_archivedByMemberId_fkey",
       table.archivedByMemberId,
       memberTable.id,
       "set null",
@@ -337,20 +337,20 @@ export const organizationLootRecordTable = pgTable(
 export const lootMapPlayerTable = pgTable(
   "LootMapPlayer",
   {
-    organizationLootRecordId: integer("organizationLootRecordId").notNull(),
+    guildLootRecordId: integer("guildLootRecordId").notNull(),
     playerSnapshotId: integer("playerSnapshotId").notNull(),
     lvl: integer("lvl"),
   },
   (table) => [
     primaryKey({
-      columns: [table.organizationLootRecordId, table.playerSnapshotId],
+      columns: [table.guildLootRecordId, table.playerSnapshotId],
       name: "LootMapPlayer_pkey",
     }),
     index("LootMapPlayer_playerSnapshotId_idx").on(table.playerSnapshotId),
     namedForeignKey(
-      "LootMapPlayer_organizationLootRecordId_fkey",
-      table.organizationLootRecordId,
-      organizationLootRecordTable.id,
+      "LootMapPlayer_guildLootRecordId_fkey",
+      table.guildLootRecordId,
+      guildLootRecordTable.id,
       "restrict",
     ),
     namedForeignKey(
@@ -365,20 +365,20 @@ export const lootMapPlayerTable = pgTable(
 export const lootSubmissionTable = pgTable(
   "LootSubmission",
   {
-    organizationLootRecordId: integer("organizationLootRecordId").notNull(),
+    guildLootRecordId: integer("guildLootRecordId").notNull(),
     memberId: integer("memberId").notNull(),
     ...auditTimestamps(),
   },
   (table) => [
     primaryKey({
-      columns: [table.organizationLootRecordId, table.memberId],
+      columns: [table.guildLootRecordId, table.memberId],
       name: "LootSubmission_pkey",
     }),
     index("LootSubmission_memberId_idx").on(table.memberId),
     namedForeignKey(
-      "LootSubmission_organizationLootRecordId_fkey",
-      table.organizationLootRecordId,
-      organizationLootRecordTable.id,
+      "LootSubmission_guildLootRecordId_fkey",
+      table.guildLootRecordId,
+      guildLootRecordTable.id,
       "cascade",
     ),
     namedForeignKey(
@@ -394,21 +394,21 @@ export const lootCommentTable = pgTable(
   "LootComment",
   {
     id: serial("id").notNull().primaryKey(),
-    organizationLootRecordId: integer("organizationLootRecordId").notNull(),
+    guildLootRecordId: integer("guildLootRecordId").notNull(),
     memberId: integer("memberId").notNull(),
     content: text("content").notNull(),
     ...auditTimestamps(),
   },
   (table) => [
-    index("LootComment_organizationLootRecordId_createdAt_idx").on(
-      table.organizationLootRecordId,
+    index("LootComment_guildLootRecordId_createdAt_idx").on(
+      table.guildLootRecordId,
       table.createdAt,
     ),
     index("LootComment_memberId_idx").on(table.memberId),
     namedForeignKey(
-      "LootComment_organizationLootRecordId_fkey",
-      table.organizationLootRecordId,
-      organizationLootRecordTable.id,
+      "LootComment_guildLootRecordId_fkey",
+      table.guildLootRecordId,
+      guildLootRecordTable.id,
       "cascade",
     ),
     namedForeignKey(
@@ -423,20 +423,20 @@ export const lootCommentTable = pgTable(
 export const lootLikeTable = pgTable(
   "LootLike",
   {
-    organizationLootRecordId: integer("organizationLootRecordId").notNull(),
+    guildLootRecordId: integer("guildLootRecordId").notNull(),
     memberId: integer("memberId").notNull(),
     createdAt: createdAt(),
   },
   (table) => [
     primaryKey({
-      columns: [table.organizationLootRecordId, table.memberId],
+      columns: [table.guildLootRecordId, table.memberId],
       name: "LootLike_pkey",
     }),
     index("LootLike_memberId_idx").on(table.memberId),
     namedForeignKey(
-      "LootLike_organizationLootRecordId_fkey",
-      table.organizationLootRecordId,
-      organizationLootRecordTable.id,
+      "LootLike_guildLootRecordId_fkey",
+      table.guildLootRecordId,
+      guildLootRecordTable.id,
       "cascade",
     ),
     namedForeignKey(
@@ -463,7 +463,7 @@ export const lootDrawTable = pgTable(
   "LootDraw",
   {
     id: serial("id").notNull().primaryKey(),
-    organizationLootRecordId: integer("organizationLootRecordId").notNull(),
+    guildLootRecordId: integer("guildLootRecordId").notNull(),
     itemHid: text("itemHid").notNull(),
     entrants: jsonb("entrants").$type<LootDrawEntrantRecord[]>().notNull(),
     ticketOrder: jsonb("ticketOrder").$type<number[]>().notNull(),
@@ -476,21 +476,21 @@ export const lootDrawTable = pgTable(
     voidReason: text("voidReason"),
   },
   (table) => [
-    index("LootDraw_organizationLootRecordId_createdAt_idx").on(
-      table.organizationLootRecordId,
+    index("LootDraw_guildLootRecordId_createdAt_idx").on(
+      table.guildLootRecordId,
       table.createdAt,
     ),
-    uniqueIndex("LootDraw_organizationLootRecordId_itemHid_active_key")
-      .on(table.organizationLootRecordId, table.itemHid)
+    uniqueIndex("LootDraw_guildLootRecordId_itemHid_active_key")
+      .on(table.guildLootRecordId, table.itemHid)
       .where(sql`${table.voidedAt} IS NULL`),
     check(
       "LootDraw_void_complete",
       sql`(${table.voidedAt} IS NULL) = (${table.voidedByMemberId} IS NULL) AND (${table.voidedAt} IS NULL) = (${table.voidReason} IS NULL)`,
     ),
     namedForeignKey(
-      "LootDraw_organizationLootRecordId_fkey",
-      table.organizationLootRecordId,
-      organizationLootRecordTable.id,
+      "LootDraw_guildLootRecordId_fkey",
+      table.guildLootRecordId,
+      guildLootRecordTable.id,
       "cascade",
     ),
     namedForeignKey(

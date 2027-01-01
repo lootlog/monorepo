@@ -174,12 +174,8 @@ export const useNotificationRuleActions = ({
     mutation: getOptimisticGuildNotificationRemovalCallbacks(
       queryClient,
       guildId,
-      (organizationId, { ruleId }: { ruleId: number }) =>
-        removeGuildNotificationRuleFromCache(
-          queryClient,
-          organizationId,
-          ruleId,
-        ),
+      (guildId, { ruleId }: { ruleId: number }) =>
+        removeGuildNotificationRuleFromCache(queryClient, guildId, ruleId),
     ),
   });
 

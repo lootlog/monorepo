@@ -115,7 +115,7 @@ it("reloads a recently closed history after a deletion and stops offering restor
       v: 1,
       type: "timer.deleted",
       data: {
-        organizationId: history.guildId,
+        guildId: history.guildId,
         payload: {
           guildId: history.guildId,
           world: history.world,

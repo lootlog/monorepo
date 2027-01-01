@@ -3,7 +3,7 @@ import { RESULTS_TABLE_MEDIA_QUERY } from "@/components/common/page-sticky-table
 import { HeroDialogs } from "./hero-dialogs";
 import { QueryErrorNotice } from "@/components/common/query-error-notice";
 import { LIST_TILE_RULE_CLASS } from "@lootlog/ui/lib/list-tile";
-import { OrganizationPresenceStatus } from "@/components/common/organization-presence-status";
+import { GuildPresenceStatus } from "@/components/common/guild-presence-status";
 import { BandSection } from "@lootlog/ui/components/band-section";
 import { Button } from "@lootlog/ui/components/button";
 import { ScrollArea } from "@lootlog/ui/components/scroll-area";
@@ -248,7 +248,7 @@ export const HeroDetail = () => {
                   )
                 }
               >
-                <OrganizationPresenceStatus guildId={presenceGuildId} />
+                <GuildPresenceStatus guildId={presenceGuildId} />
                 <EventMapGrid
                   fillEmpty={wide}
                   accessPolicy={model.operationPolicy}

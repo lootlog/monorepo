@@ -6,7 +6,7 @@ import {
   session,
   socket,
   numberedSocket,
-  joinedOrganizations,
+  joinedGuilds,
   makeStore,
   publish,
   disconnect,
@@ -47,7 +47,7 @@ describe("PresenceStore", () => {
 
     const publication = Effect.runPromiseExit(
       store.publish(publisher, {
-        organizationIds: joinedOrganizations(publisher),
+        guildIds: joinedGuilds(publisher),
         isAfk: true,
       }),
       { signal: controller.signal },

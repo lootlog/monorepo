@@ -18,10 +18,18 @@ bun add @lootlog/sdk
 The package uses ES modules and includes TypeScript declarations. Use a runtime
 with built-in `fetch`, such as Node.js 22+ or Bun.
 
+## Upgrading to 0.6.0
+
+Upgrade with the Guild contract in your target environment. Recompile imports,
+update reservation fields and recreate subscriptions using `guildId` and topics
+such as `guild.timers`. Refresh HTTP state after reconnecting. See the
+[contract changelog](https://developer.lootlog.pl/docs/changelog) for the
+breaking changes and the [realtime example](https://developer.lootlog.pl/docs/realtime#bun-example).
+
 ## Set up your API key
 
 Create a key at [developer.lootlog.pl/keys](https://developer.lootlog.pl/keys).
-Select the Organizations you want to access and read-only permissions to follow
+Select the Guilds you want to access and read-only permissions to follow
 these examples. The key's owner must also have access to the requested data.
 
 Keep the key on your server. Never put it in frontend code or a distributed
@@ -35,9 +43,9 @@ from version control:
 LOOTLOG_API_KEY=replace-with-your-key
 ```
 
-## Find your organization
+## Find your Guild
 
-Save this complete example as `organizations.mjs`:
+Save this complete example as `guilds.mjs`:
 
 ```js
 import { configureLootlogApi } from "@lootlog/sdk";
@@ -48,16 +56,16 @@ if (!apiKey) throw new Error("Set LOOTLOG_API_KEY");
 
 configureLootlogApi({ apiKey, environment: "production" });
 
-const organizations = await getCurrentUserGuilds({
+const guilds = await getCurrentUserGuilds({
   signal: AbortSignal.timeout(10_000),
 });
 
 console.table(
-  organizations.map((organization) => ({
-    id: organization.id,
-    name: organization.name,
-    accessible: organization.hasLootlogAccess,
-    stale: organization.isAccessDataStale,
+  guilds.map((guild) => ({
+    id: guild.id,
+    name: guild.name,
+    accessible: guild.hasLootlogAccess,
+    stale: guild.isAccessDataStale,
   })),
 );
 ```
@@ -65,21 +73,21 @@ console.table(
 Run it with your `.env` file:
 
 ```sh
-node --env-file=.env organizations.mjs
+node --env-file=.env guilds.mjs
 # or: Bun loads .env automatically
-bun organizations.mjs
+bun guilds.mjs
 ```
 
-Copy an accessible Organization's `id` into `LOOTLOG_GUILD_ID` in your `.env`:
+Copy an accessible Guild's `id` into `LOOTLOG_GUILD_ID` in your `.env`:
 
 ```dotenv
-LOOTLOG_GUILD_ID=replace-with-the-organization-id
+LOOTLOG_GUILD_ID=replace-with-the-guild-id
 LOOTLOG_WORLD=fobos
 ```
 
-The API calls this identifier `guildId`: it is the Organization's Discord guild
-ID. Replace `fobos` with your Margonem world. If `stale` is true, the returned
-access information is outdated.
+Each Guild is a shared Lootlog linked to one Discord server. The API uses
+the server ID as `guildId`. Replace `fobos` with your Margonem world. If
+`stale` is true, the returned access information is outdated.
 
 For the development environment, create a key at
 [dev-developer.lootlog.pl/keys](https://dev-developer.lootlog.pl/keys) and use
@@ -88,7 +96,7 @@ For the development environment, create a key at
 ## Fetch timers and the latest loot
 
 Save this complete example as `lootlog.mjs`. It prints NPC spawn windows and the
-latest 20 loot records for your chosen Organization and world.
+latest 20 loot records for your chosen Guild and world.
 
 ```js
 import { configureLootlogApi } from "@lootlog/sdk";
@@ -207,7 +215,7 @@ in `package.json`, `module: "NodeNext"` and `moduleResolution: "NodeNext"` in
 | Import                           | Contents                                                                                  |
 | -------------------------------- | ----------------------------------------------------------------------------------------- |
 | `@lootlog/sdk`                   | Authentication and environment configuration                                              |
-| `@lootlog/sdk/main`              | Organizations, timers, loot and main API types                                            |
+| `@lootlog/sdk/main`              | Guilds, timers, loot and main API types                                                   |
 | `@lootlog/sdk/activity`          | Activity operations and types                                                             |
 | `@lootlog/sdk/battlelog`         | Battle records and statistics                                                             |
 | `@lootlog/sdk/search`            | Player search                                                                             |
@@ -240,7 +248,7 @@ try {
   if (status === 401) {
     console.error("Check the API key, expiration and environment");
   } else if (status === 403) {
-    console.error("Check the key's scope and your organization permissions");
+    console.error("Check the key's scope and your Guild permissions");
   } else if (status === 429) {
     console.error("Rate limit reached; wait before making another request");
   } else {

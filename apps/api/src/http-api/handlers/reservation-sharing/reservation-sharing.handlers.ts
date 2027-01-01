@@ -1,5 +1,5 @@
 import { ReservationSharingData } from "#src/reservations/reservations-data";
-import type { OrganizationWorkspaceOperationError } from "#src/guilds/organization-workspace-access";
+import type { GuildWorkspaceOperationError } from "#src/guilds/guild-workspace-access";
 import {
   AcceptedReservationShareBoundary,
   CreatedReservationShareInvitationBoundary,
@@ -13,15 +13,15 @@ import {
   identity,
   requireGuild,
   decode,
-  toOrganizationWorkspaceHttpResponse,
-} from "../../access/organization-workspace.access.js";
+  toGuildWorkspaceHttpResponse,
+} from "../../access/guild-workspace.access.js";
 import { HttpApiBuilder } from "effect/http-api";
 import { LootlogApi } from "../../lootlog-api.js";
 
 const sharingData = <A>(
   operation: (
     service: ReservationSharingData["Service"],
-  ) => Effect.Effect<A, OrganizationWorkspaceOperationError>,
+  ) => Effect.Effect<A, GuildWorkspaceOperationError>,
 ) => Effect.flatMap(ReservationSharingData, operation);
 
 const requireSharingAdmin = (guildId: string) =>
@@ -98,32 +98,30 @@ export const ReservationSharingHandlers = HttpApiBuilder.group(
   (handlers) =>
     handlers
       .handle("listReservationShares", ({ params }) =>
-        toOrganizationWorkspaceHttpResponse(
-          listReservationShares(params.guildId),
-        ),
+        toGuildWorkspaceHttpResponse(listReservationShares(params.guildId)),
       )
       .handle("createReservationShareInvitation", ({ params }) =>
-        toOrganizationWorkspaceHttpResponse(
+        toGuildWorkspaceHttpResponse(
           createReservationShareInvitation(params.guildId),
         ),
       )
       .handle("revokeReservationShareInvitation", ({ params }) =>
-        toOrganizationWorkspaceHttpResponse(
+        toGuildWorkspaceHttpResponse(
           revokeReservationShareInvitation(params.guildId, params.invitationId),
         ),
       )
       .handle("revokeReservationShare", ({ params }) =>
-        toOrganizationWorkspaceHttpResponse(
+        toGuildWorkspaceHttpResponse(
           revokeReservationShare(params.guildId, params.shareId),
         ),
       )
       .handle("previewReservationShareInvitation", ({ params }) =>
-        toOrganizationWorkspaceHttpResponse(
+        toGuildWorkspaceHttpResponse(
           previewReservationShareInvitation(params.token),
         ),
       )
       .handle("acceptReservationShareInvitation", ({ params, payload }) =>
-        toOrganizationWorkspaceHttpResponse(
+        toGuildWorkspaceHttpResponse(
           acceptReservationShareInvitation(params.token, payload),
         ),
       ),

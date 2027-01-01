@@ -133,7 +133,7 @@ export function useGuardPresence(
       !canReadPresenceLocation(
         socket
           ?.getAccessPolicy()
-          ?.organizations.find((org) => org.organizationId === guildId),
+          ?.guilds.find((org) => org.guildId === guildId),
       )
     )
       return undefined;

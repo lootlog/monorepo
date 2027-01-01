@@ -28,7 +28,7 @@ const notification = (
   v: 1 as const,
   type: "party-gathering.updated" as const,
   data: {
-    organizationId: "guild-1",
+    guildId: "guild-1",
     payload: {
       notificationId: `notification-${index}`,
       guildId: "guild-1",
@@ -163,7 +163,7 @@ describe("usePartyGatheringSocket", () => {
       v: 1,
       type: "party-gathering.cancelled",
       data: {
-        organizationId: "guild-1",
+        guildId: "guild-1",
         payload: { notificationId: "notification-1", guildId: "guild-1" },
       },
     });

@@ -21,20 +21,20 @@ describe("getKeyErrorMessage", () => {
     expect(
       getKeyErrorMessage(
         failure(503, {
-          code: "ORGANIZATION_SERVICE_UNAVAILABLE",
+          code: "GUILD_SERVICE_UNAVAILABLE",
           message: "Service unavailable",
         }),
       ),
-    ).toBe(t.organizationServiceUnavailable);
+    ).toBe(t.guildServiceUnavailable);
   });
 });
 
-it("sends a time-limited key for both selected organizations without personal data", async () => {
+it("sends a time-limited key for both selected guilds without personal data", async () => {
   const form = new FormData();
   form.set("name", "Dashboard");
   form.set("mode", "read-write");
-  form.append("organizationIds", "101");
-  form.append("organizationIds", "202");
+  form.append("guildIds", "101");
+  form.append("guildIds", "202");
   form.set("expiresIn", "30");
 
   const requests: unknown[] = [];
@@ -56,7 +56,7 @@ it("sends a time-limited key for both selected organizations without personal da
           name: "Dashboard",
           mode: "read-write",
           personalData: false,
-          organizationIds: ["101", "202"],
+          guildIds: ["101", "202"],
           start: null,
           createdAt: "2026-09-01T00:00:00.000Z",
           expiresAt: "2026-10-01T00:00:00.000Z",
@@ -74,7 +74,7 @@ it("sends a time-limited key for both selected organizations without personal da
         body: {
           name: "Dashboard",
           mode: "read-write",
-          organizationIds: ["101", "202"],
+          guildIds: ["101", "202"],
           personalData: false,
           expiresIn: 2592000,
         },

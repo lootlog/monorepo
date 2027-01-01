@@ -10,12 +10,9 @@ import {
   notificationRuleTable,
   watchedItemTable,
 } from "#src/database/drizzle/notification.schema";
-import { guildTable } from "#src/database/drizzle/organization.schema";
+import { guildTable } from "#src/database/drizzle/guild.schema";
 import { Error as NotificationError } from "#src/notifications/error";
-import {
-  readOrganizationLimits,
-  readUserEntitlements,
-} from "#src/plans/entitlements";
+import { readGuildLimits, readUserEntitlements } from "#src/plans/entitlements";
 import { RESERVATION_REMINDER_RULE_NAME } from "./reservation-reminder.js";
 
 export const notificationRuleLimits = (database: ApiDatabaseValue) => {
@@ -82,7 +79,7 @@ export const notificationRuleLimits = (database: ApiDatabaseValue) => {
       }
 
       const [ruleCount, limits] = yield* Effect.all(
-        [countGuildRules(guildId), readOrganizationLimits(database, guildId)],
+        [countGuildRules(guildId), readGuildLimits(database, guildId)],
         { concurrency: 2 },
       );
 

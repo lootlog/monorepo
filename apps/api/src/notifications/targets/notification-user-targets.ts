@@ -7,7 +7,7 @@ import {
   OperationError,
   withAdapterSpan,
 } from "@lootlog/instrumentation/operation";
-import { apiKeyAccessibleGuilds } from "#src/runtime/auth/organization-scope";
+import { apiKeyAccessibleGuilds } from "#src/runtime/auth/guild-scope";
 import { notificationRulesInApiKeyScope } from "../notification-api-key-scope.js";
 import { updateNotificationTarget } from "#src/notifications/targets/notification-target.repository";
 import {
@@ -97,10 +97,10 @@ export const makeNotificationUserTargets = (
 
   const requireTargetScope = (targetId: number) =>
     Effect.gen(function* () {
-      const organizations = yield* apiKeyAccessibleGuilds(database);
+      const guilds = yield* apiKeyAccessibleGuilds(database);
 
-      if (!organizations) return;
-      const organizationIds = organizations.map((guild) => guild.id);
+      if (!guilds) return;
+      const guildIds = guilds.map((guild) => guild.id);
 
       const rules = yield* database
         .select({ rule: notificationRuleTable })
@@ -114,12 +114,12 @@ export const makeNotificationUserTargets = (
       const allowed = yield* notificationRulesInApiKeyScope(
         database,
         rules.map(({ rule }) => rule),
-        organizationIds,
+        guildIds,
       );
 
       if (allowed.length !== rules.length) {
         return yield* new PermissionDeniedError(
-          "Notification target affects organizations outside the API key scope",
+          "Notification target affects guilds outside the API key scope",
         );
       }
     });
@@ -174,9 +174,9 @@ export const makeNotificationUserTargets = (
       });
     }
 
-    const organizations = yield* apiKeyAccessibleGuilds(database);
+    const guilds = yield* apiKeyAccessibleGuilds(database);
 
-    if (organizations) {
+    if (guilds) {
       const existing = yield* database
         .select({ id: notificationTargetTable.id })
         .from(notificationTargetTable)
@@ -245,7 +245,7 @@ export const makeNotificationUserTargets = (
           const allowed = yield* notificationRulesInApiKeyScope(
             transaction,
             watchedRules.map(({ rule }) => rule),
-            organizations?.map((guild) => guild.id),
+            guilds?.map((guild) => guild.id),
           );
 
           const ruleIds = allowed.map(({ id }) => id);

@@ -280,7 +280,7 @@ it("keeps the lower level and matching timers when replacing the upper level", a
   expect(screen.getByText(/\[H\] Tanroth/)).toBeVisible();
 });
 
-it("previews timers outside the saved range within the current search and Organization", async () => {
+it("previews timers outside the saved range within the current search and Guild", async () => {
   const user = userEvent.setup();
   mountTimers(({ queryClient }) => {
     const timer = createVisibleTimer();

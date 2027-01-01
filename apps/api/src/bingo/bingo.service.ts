@@ -24,7 +24,7 @@ import {
   bingoTileProgressTable,
   bingoTileTable,
 } from "#src/database/drizzle/bingo.schema";
-import { memberTable } from "#src/database/drizzle/organization.schema";
+import { memberTable } from "#src/database/drizzle/guild.schema";
 import { and, eq, gte, inArray, or } from "drizzle-orm";
 import { Clock, Effect } from "effect";
 import { isEqual } from "es-toolkit";

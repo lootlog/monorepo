@@ -3,13 +3,13 @@ import { ForwardAuthIdentity } from "#src/runtime/auth/forward-auth-identity";
 import {
   createGuildFixture,
   createMemberFixture,
-} from "../../test/organization-fixtures.js";
+} from "../../test/guild-fixtures.js";
 import {
   guildTable,
   memberTable,
   memberToRoleTable,
   roleTable,
-} from "#src/database/drizzle/organization.schema";
+} from "#src/database/drizzle/guild.schema";
 import { userCharactersLootlogSettingsTable } from "#src/database/drizzle/user.schema";
 import {
   userKillBucketTable,
@@ -90,7 +90,7 @@ for (const { name, failingTable, failedTotalTable } of [
           discordId: "discord-1",
           apiKey: {
             keyId: "key",
-            organizationIds: ["123"],
+            guildIds: ["123"],
             mode: "read-write",
             personalData,
             expiresAt: null,

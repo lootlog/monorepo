@@ -15,7 +15,7 @@ import { ClearFiltersButton } from "@/components/common/clear-filters-button";
 import { EventResultsSurface } from "./components/shared/event-results-surface";
 import { KillStatsSearch } from "@/components/common/kill-stats-search";
 import { RESULTS_TABLE_MEDIA_QUERY } from "@/components/common/page-sticky-table-header";
-import { OrganizationPresenceStatus } from "@/components/common/organization-presence-status";
+import { GuildPresenceStatus } from "@/components/common/guild-presence-status";
 import { QueryErrorNotice } from "@/components/common/query-error-notice";
 import { EventHeader } from "./components/header/event-header";
 import { EventSelect } from "./components/shared/event-select";
@@ -182,7 +182,7 @@ export function EventGuardPage() {
   return (
     <ScrollArea data-under-top-bar className="h-full">
       <EventHeader tab="guard" />
-      <OrganizationPresenceStatus guildId={event.guildId} />
+      <GuildPresenceStatus guildId={event.guildId} />
       <EventResultsSurface
         filtersLabel={t("common.filters.title")}
         search={

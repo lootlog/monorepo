@@ -59,7 +59,7 @@ describe("presentReservation", () => {
     expect(result.editingConstraints).toBeNull();
   });
 
-  it("keeps policy settings for a reservation in the current organization", () => {
+  it("keeps policy settings for a reservation in the current guild", () => {
     const result = presentReservation(reservation, {
       guildId: guild.id,
       userId: "viewer-user",

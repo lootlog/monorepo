@@ -13,7 +13,7 @@ const AREAS = [
   "reservations",
   "loots",
   "events",
-  "organization",
+  "guild",
 ] as const;
 
 const AccessPolicyArea = Schema.Literals(AREAS);
@@ -54,24 +54,24 @@ const KnownCapabilityGrants = Schema.Array(
   }),
 );
 
-export const OrganizationAccessPolicy = Schema.Struct({
-  organizationId: Schema.NonEmptyString,
+export const GuildAccessPolicy = Schema.Struct({
+  guildId: Schema.NonEmptyString,
   owner: Schema.Boolean,
   permissions: KnownCapabilities,
   grants: KnownCapabilityGrants,
 });
 
-export type OrganizationAccessPolicy = typeof OrganizationAccessPolicy.Type;
+export type GuildAccessPolicy = typeof GuildAccessPolicy.Type;
 
 export const AccessPolicySnapshot = Schema.Struct({
   version: Schema.NonEmptyString,
-  organizations: Schema.Array(OrganizationAccessPolicy),
+  guilds: Schema.Array(GuildAccessPolicy),
 });
 
 export type AccessPolicySnapshot = typeof AccessPolicySnapshot.Type;
 
 export const AccessPolicyChange = Schema.Struct({
-  organizationId: Schema.NonEmptyString,
+  guildId: Schema.NonEmptyString,
   areas: Schema.Array(AccessPolicyArea),
   restricted: Schema.Boolean,
   expanded: Schema.Boolean,
@@ -139,11 +139,11 @@ const mergeRanges = (ranges: Range[]): Range[] => {
 };
 
 export const createAccessPolicySnapshot = (
-  guilds: readonly GuildPolicy[],
+  memberships: readonly GuildPolicy[],
   discordId: string,
 ): AccessPolicySnapshot => {
-  const organizations = guilds
-    .map(({ guild, roles }): OrganizationAccessPolicy => {
+  const guilds = memberships
+    .map(({ guild, roles }): GuildAccessPolicy => {
       const owner = guild.ownerId === discordId;
       const explicit = new Set(roles.flatMap((role) => role.permissions));
       const administrator = owner || explicit.has(Capability.ADMIN);
@@ -177,11 +177,11 @@ export const createAccessPolicySnapshot = (
         return ranges.length > 0 ? [{ permission, ranges }] : [];
       }).sort((a, b) => a.permission.localeCompare(b.permission));
 
-      return { organizationId: guild.id, owner, permissions, grants };
+      return { guildId: guild.id, owner, permissions, grants };
     })
-    .sort((a, b) => a.organizationId.localeCompare(b.organizationId));
+    .sort((a, b) => a.guildId.localeCompare(b.guildId));
 
-  return { version: JSON.stringify(organizations), organizations };
+  return { version: JSON.stringify(guilds), guilds };
 };
 
 const permissionArea = (permission: Capability): AccessPolicyArea => {
@@ -207,12 +207,12 @@ const permissionArea = (permission: Capability): AccessPolicyArea => {
   )
     return "presence";
 
-  return "organization";
+  return "guild";
 };
 
 const includesArea = (
-  target: OrganizationAccessPolicy,
-  source: OrganizationAccessPolicy,
+  target: GuildAccessPolicy,
+  source: GuildAccessPolicy,
   area: AccessPolicyArea,
 ): boolean =>
   source.permissions
@@ -240,28 +240,20 @@ export const diffAccessPolicies = (
   if (previous.version === next.version) return [];
 
   const before = new Map(
-    previous.organizations.map((organization) => [
-      organization.organizationId,
-      organization,
-    ]),
+    previous.guilds.map((guild) => [guild.guildId, guild]),
   );
 
-  const after = new Map(
-    next.organizations.map((organization) => [
-      organization.organizationId,
-      organization,
-    ]),
-  );
+  const after = new Map(next.guilds.map((guild) => [guild.guildId, guild]));
 
   const changes: AccessPolicyChange[] = [];
 
-  for (const organizationId of new Set([...before.keys(), ...after.keys()])) {
-    const oldPolicy = before.get(organizationId);
-    const newPolicy = after.get(organizationId);
+  for (const guildId of new Set([...before.keys(), ...after.keys()])) {
+    const oldPolicy = before.get(guildId);
+    const newPolicy = after.get(guildId);
 
     if (!oldPolicy || !newPolicy) {
       changes.push({
-        organizationId,
+        guildId,
         areas: [...AREAS],
         restricted: !newPolicy,
         expanded: !oldPolicy,
@@ -274,7 +266,12 @@ export const diffAccessPolicies = (
       const expanded = !includesArea(oldPolicy, newPolicy, area);
 
       if (restricted || expanded)
-        changes.push({ organizationId, areas: [area], restricted, expanded });
+        changes.push({
+          guildId,
+          areas: [area],
+          restricted,
+          expanded,
+        });
     }
   }
 
@@ -282,16 +279,16 @@ export const diffAccessPolicies = (
 };
 
 const grantCoversLevel = (
-  organization: OrganizationAccessPolicy,
+  guild: GuildAccessPolicy,
   permission: Capability,
   lvl: number,
 ): boolean =>
-  organization.grants
+  guild.grants
     .find((grant) => grant.permission === permission)
     ?.ranges.some(({ from, to }) => from <= lvl && to >= lvl) ?? false;
 
 export const canReadPolicyNpc = (
-  organization: OrganizationAccessPolicy,
+  guild: GuildAccessPolicy,
   area: "timers" | "chat" | "notifications",
   npc: { readonly type: string; readonly lvl: number } | null,
 ): boolean => {
@@ -300,30 +297,25 @@ export const canReadPolicyNpc = (
   if (npc && (!Number.isFinite(npc.lvl) || npc.lvl < 0 || !isNpcType(npc.type)))
     return false;
 
-  if (organization.owner || organization.permissions.includes(Capability.ADMIN))
-    return true;
+  if (guild.owner || guild.permissions.includes(Capability.ADMIN)) return true;
   const [base, heroes, titans] = NPC_PERMISSIONS[area];
 
-  if (!organization.permissions.includes(base)) return false;
+  if (!guild.permissions.includes(base)) return false;
 
   if (npc === null) return true;
 
   if (!isNpcType(npc.type)) return false;
   const permission = { base, heroes, titans }[getNpcTypeRoutingTier(npc.type)];
 
-  return grantCoversLevel(organization, permission, npc.lvl);
+  return grantCoversLevel(guild, permission, npc.lvl);
 };
 
 export const canReadPolicyHeroSighting = (
-  organization: OrganizationAccessPolicy,
+  guild: GuildAccessPolicy,
   heroLvl: number,
 ): boolean =>
   Number.isFinite(heroLvl) &&
   heroLvl >= 0 &&
-  (organization.owner ||
-    organization.permissions.includes(Capability.ADMIN) ||
-    grantCoversLevel(
-      organization,
-      Capability.LOOTLOG_HERO_SIGHTINGS_READ,
-      heroLvl,
-    ));
+  (guild.owner ||
+    guild.permissions.includes(Capability.ADMIN) ||
+    grantCoversLevel(guild, Capability.LOOTLOG_HERO_SIGHTINGS_READ, heroLvl));

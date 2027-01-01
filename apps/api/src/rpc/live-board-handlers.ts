@@ -9,7 +9,7 @@ import { and, count, eq, gt, isNotNull, isNull, lte, sql } from "drizzle-orm";
 import { Effect } from "effect";
 import type { ApiDatabaseValue } from "#src/database/drizzle/database";
 import { discordLiveBoardTable as boards } from "#src/database/drizzle/notification.schema";
-import { guildTable } from "#src/database/drizzle/organization.schema";
+import { guildTable } from "#src/database/drizzle/guild.schema";
 
 type Claim = typeof RpcClaimLiveBoardInput.Type;
 

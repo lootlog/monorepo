@@ -18,11 +18,8 @@ import {
 import {
   createGuildFixture,
   createMemberFixture,
-} from "../../../test/organization-fixtures.js";
-import {
-  guildTable,
-  memberTable,
-} from "#src/database/drizzle/organization.schema";
+} from "../../../test/guild-fixtures.js";
+import { guildTable, memberTable } from "#src/database/drizzle/guild.schema";
 import {
   notificationJobTable,
   notificationRuleTable,
@@ -330,7 +327,7 @@ describe("notification job rebuild", () => {
     }
   });
 
-  it("schedules matching organization loot alerts with no personal watches", async () => {
+  it("schedules matching guild loot alerts with no personal watches", async () => {
     const fixture = await seedTimerNotifications({
       rules: ["LEGENDARY", "COMMON"].map((rarity, index) => ({
         ...timerRule(index + 1, []),

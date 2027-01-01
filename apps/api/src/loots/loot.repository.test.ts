@@ -1,13 +1,10 @@
 import { afterEach, describe, expect, it } from "bun:test";
 import { Capability } from "@lootlog/schema/permissions";
 import { Effect } from "effect";
-import {
-  guildTable,
-  memberTable,
-} from "#src/database/drizzle/organization.schema";
+import { guildTable, memberTable } from "#src/database/drizzle/guild.schema";
 import {
   lootTable,
-  organizationLootRecordTable,
+  guildLootRecordTable,
 } from "#src/database/drizzle/loot.schema";
 import { makeLootPersistence } from "#src/loots/loot.repository";
 import { makeLootQueryOperations } from "#src/loots/query/loot-query.operations";
@@ -16,8 +13,8 @@ import { createDatabaseBoundary } from "../../test/database-fixtures.js";
 import {
   createGuildFixture,
   createMemberFixture,
-} from "../../test/organization-fixtures.js";
-import { createOrganizationLootRecordFixture } from "../../test/loot-fixtures.js";
+} from "../../test/guild-fixtures.js";
+import { createGuildLootRecordFixture } from "../../test/loot-fixtures.js";
 
 const boundaries: Array<Awaited<ReturnType<typeof createDatabaseBoundary>>> =
   [];
@@ -43,7 +40,7 @@ const setup = async () => {
       .returning(),
   );
 
-  if (!first || !second) throw new Error("Expected Organizations");
+  if (!first || !second) throw new Error("Expected Guilds");
 
   await run(
     database.insert(lootTable).values(
@@ -59,21 +56,21 @@ const setup = async () => {
     ),
   );
   await run(
-    database.insert(organizationLootRecordTable).values([
-      createOrganizationLootRecordFixture({
+    database.insert(guildLootRecordTable).values([
+      createGuildLootRecordFixture({
         id: 101,
         lootId: 1,
         guildId: first.id,
         updatedAt: now,
       }),
-      createOrganizationLootRecordFixture({
+      createGuildLootRecordFixture({
         id: 102,
         lootId: 2,
         guildId: first.id,
         archivedAt: now,
         updatedAt: now,
       }),
-      createOrganizationLootRecordFixture({
+      createGuildLootRecordFixture({
         id: 201,
         lootId: 1,
         guildId: second.id,
@@ -133,7 +130,7 @@ const setup = async () => {
 };
 
 describe("loot likes", () => {
-  it("keeps one like per Member, isolates Organizations and ignores repeated requests", async () => {
+  it("keeps one like per Member, isolates Guilds and ignores repeated requests", async () => {
     const { first, second, setLike, likerIds } = await setup();
 
     await setLike("alice", first.id, 1, true);
@@ -160,7 +157,7 @@ describe("loot likes", () => {
     expect(await likerIds(second, 1)).toEqual([3]);
   });
 
-  it("rejects archived loots and Members who left the Organization", async () => {
+  it("rejects archived loots and Members who left the Guild", async () => {
     const { run, persistence, first, setLike, likerIds } = await setup();
 
     expect(await setLike("alice", first.id, 2, true)).toBeNull();

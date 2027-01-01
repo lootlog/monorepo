@@ -25,7 +25,7 @@ const reader = (
   connectionId: "connection",
   platform: "game",
   joined: true,
-  guilds: [{ guild: { id: "organization", ownerId: "owner" }, roles }],
+  guilds: [{ guild: { id: "guild", ownerId: "owner" }, roles }],
   subscriptions: new Map(),
   airTagScopes: [],
   confidence: "reported",
@@ -37,8 +37,8 @@ const timer = (
   v: 1,
   type: "timer.created",
   data: {
-    organizationId: "organization",
-    payload: { guildId: "organization", npc },
+    guildId: "guild",
+    payload: { guildId: "guild", npc },
   },
 });
 
@@ -48,8 +48,8 @@ const timerDeleted = (
   v: 1,
   type: "timer.deleted",
   data: {
-    organizationId: "organization",
-    payload: { guildId: "organization", routing },
+    guildId: "guild",
+    payload: { guildId: "guild", routing },
   },
 });
 
@@ -60,7 +60,7 @@ const timerRead = [
 ];
 
 describe("source visibility at delivery", () => {
-  test("only opted-in game writers receive their Organization's loot settings invalidations", () => {
+  test("only opted-in game writers receive their Guild's loot settings invalidations", () => {
     const writer = reader([
       role([Capability.LOOTLOG_ACCESS, Capability.LOOTLOG_LOOTS_WRITE]),
     ]);
@@ -70,7 +70,7 @@ describe("source visibility at delivery", () => {
     const event: ServerEvent = {
       v: 1,
       type: "loot-settings.changed",
-      data: { guildId: "organization" },
+      data: { guildId: "guild" },
     };
 
     expect(canReadSourceEvent({ ...writer, features }, event)).toBe(true);
@@ -106,12 +106,12 @@ describe("source visibility at delivery", () => {
 
       const event = (
         heroNpcLvl: number | string | null | undefined,
-        guildId = "organization",
+        guildId = "guild",
       ): ServerEvent => ({
         v: 1,
         type,
         data: {
-          organizationId: "organization",
+          guildId: "guild",
           payload: { guildId, heroNpcLvl },
         },
       });
@@ -121,9 +121,9 @@ describe("source visibility at delivery", () => {
 
       for (const level of [99, 201, undefined, "100", -1, Number.NaN])
         expect(canReadSourceEvent(session, event(level))).toBe(false);
-      expect(
-        canReadSourceEvent(session, event(100, "another-organization")),
-      ).toBe(false);
+      expect(canReadSourceEvent(session, event(100, "another-guild"))).toBe(
+        false,
+      );
       expect(canReadSourceEvent(reader([role([], 100, 200)]), event(100))).toBe(
         false,
       );
@@ -253,14 +253,14 @@ describe("source visibility at delivery", () => {
     session.guilds = reader([role([])]).guilds;
     expect(canReadSourceEvent(session, event)).toBe(false);
   });
-  test("rejects cross-organization sources and recipients", () => {
+  test("rejects cross-guild sources and recipients", () => {
     const session = reader([role(timerRead)]);
     expect(
       canReadSourceEvent(session, {
         v: 1,
         type: "timer.created",
         data: {
-          organizationId: "organization",
+          guildId: "guild",
           payload: { guildId: "other", npc: { type: "HERO", lvl: 250 } },
         },
       }),
@@ -281,8 +281,8 @@ describe("source visibility at delivery", () => {
       v: 1,
       type: "hero-run.updated",
       data: {
-        organizationId: "organization",
-        payload: { guildId: "organization", world: "jaruna", hero: { lvl } },
+        guildId: "guild",
+        payload: { guildId: "guild", world: "jaruna", hero: { lvl } },
       },
     });
 
@@ -297,12 +297,12 @@ describe("source visibility at delivery", () => {
   test("shows a hero sighting only to roles with the sighting capability for that hero", () => {
     const sighting = (
       hero: { readonly lvl: number } | undefined,
-      guildId = "organization",
+      guildId = "guild",
     ): ServerEvent => ({
       v: 1,
       type: "hero-sighting.updated",
       data: {
-        organizationId: "organization",
+        guildId: "guild",
         payload: { guildId, world: "jaruna", hero },
       },
     });
@@ -336,7 +336,7 @@ describe("source visibility at delivery", () => {
           v: 1,
           type,
           data: {
-            organizationId: "organization",
+            guildId: "guild",
             payload: { type: "NORMAL", message: "text" },
           },
         }),
@@ -348,7 +348,7 @@ describe("source visibility at delivery", () => {
           v: 1,
           type,
           data: {
-            organizationId: "organization",
+            guildId: "guild",
             payload: { routing: { tier: "base" } },
           },
         }),
@@ -356,15 +356,15 @@ describe("source visibility at delivery", () => {
   });
   test("restricts member refresh status and its subscription to administrators", () => {
     const scope = {
-      topic: "organization.members",
-      organizationId: "organization",
+      topic: "guild.members",
+      guildId: "guild",
     } as const;
 
     const event = {
       v: 1,
       type: "member-refresh.updated",
       data: {
-        organizationId: "organization",
+        guildId: "guild",
         payload: { failedIds: ["member-id"] },
       },
     } as const;
@@ -388,7 +388,7 @@ test("NPC gathering updates retain source tier and level restrictions after sign
     v: 1,
     type: "party-ready-room.updated",
     data: {
-      organizationId: "organization",
+      guildId: "guild",
       payload: { type: "UPSERT", projection: { npc: { type: "HERO", lvl } } },
     },
   });
@@ -415,12 +415,12 @@ test("NPC gathering updates retain source tier and level restrictions after sign
 test("gathering organizers retain their own NPC updates with sending permission", () => {
   const update = (
     organizerDiscordId = "member",
-    guildIds = ["organization"],
+    guildIds = ["guild"],
   ): ServerEvent => ({
     v: 1,
     type: "party-ready-room.updated",
     data: {
-      organizationId: "organization",
+      guildId: "guild",
       payload: {
         type: "UPSERT",
         projection: {
@@ -443,7 +443,7 @@ test("gathering organizers retain their own NPC updates with sending permission"
       false,
     );
     expect(
-      canReadSourceEvent(session, update("member", ["another-organization"])),
+      canReadSourceEvent(session, update("member", ["another-guild"])),
     ).toBe(false);
     session.guilds = [];
     expect(canReadSourceEvent(session, update())).toBe(false);

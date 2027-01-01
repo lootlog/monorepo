@@ -12,9 +12,9 @@ import {
   type guildTable,
   memberTable,
   type roleTable,
-} from "#src/database/drizzle/organization.schema";
-import { UserOrganizationPermissionsResponse } from "#src/contracts/guilds/schemas";
-import { apiKeyCacheSuffix } from "#src/runtime/auth/organization-scope";
+} from "#src/database/drizzle/guild.schema";
+import { UserGuildPermissionsResponse } from "#src/contracts/guilds/schemas";
+import { apiKeyCacheSuffix } from "#src/runtime/auth/guild-scope";
 import type { RedisService } from "#src/redis/redis.service";
 import { getUserGuildPermissionsCacheScope } from "#src/shared/cache";
 import {
@@ -140,7 +140,7 @@ export const makeUserGuildPermissionsProjection = (
       key: `user:${userId}:discord:${discordId}:guild-permissions${yield* apiKeyCacheSuffix}`,
       scopes: [getUserGuildPermissionsCacheScope(discordId)],
       ttlSeconds: 60,
-      codec: makeJsonCodec(UserOrganizationPermissionsResponse),
+      codec: makeJsonCodec(UserGuildPermissionsResponse),
       factory: load(discordId),
     });
   });

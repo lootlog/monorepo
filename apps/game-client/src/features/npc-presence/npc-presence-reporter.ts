@@ -21,7 +21,7 @@ type ReporterContext = {
   world: string | null;
   map?: string | null;
   characterId: string | null;
-  organizationIds: readonly string[] | undefined;
+  guildIds: readonly string[] | undefined;
   send: ReportSender;
 };
 
@@ -95,7 +95,7 @@ export class NpcPresenceReporter {
   private async flush(): Promise<void> {
     const context = this.context;
 
-    if (!context?.ready || !context.world || !context.organizationIds) return;
+    if (!context?.ready || !context.world || !context.guildIds) return;
 
     if (this.sending) {
       this.schedule(NPC_PRESENCE_REPORT_DELAY_MS);
@@ -105,7 +105,7 @@ export class NpcPresenceReporter {
 
     const reported = {
       world: context.world,
-      organizationIds: [...context.organizationIds].sort(),
+      guildIds: [...context.guildIds].sort(),
       npcs: toReportedNpcs(),
     };
 

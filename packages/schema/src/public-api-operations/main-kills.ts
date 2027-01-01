@@ -15,7 +15,7 @@ export const MAIN_KILL_OPERATIONS = [
     path: "/guilds/{guildId}/map-templates",
     operationId: "getMapTemplates",
     access: "read",
-    data: "organization",
+    data: "guild",
   },
   {
     service: "main",
@@ -23,7 +23,7 @@ export const MAIN_KILL_OPERATIONS = [
     path: "/guilds/{guildId}/map-templates",
     operationId: "createMapTemplate",
     access: "write",
-    data: "organization",
+    data: "guild",
   },
   {
     service: "main",
@@ -31,7 +31,7 @@ export const MAIN_KILL_OPERATIONS = [
     path: "/guilds/{guildId}/map-templates/{templateId}",
     operationId: "updateMapTemplate",
     access: "write",
-    data: "organization",
+    data: "guild",
   },
   {
     service: "main",
@@ -39,7 +39,7 @@ export const MAIN_KILL_OPERATIONS = [
     path: "/guilds/{guildId}/map-templates/{templateId}",
     operationId: "deleteMapTemplate",
     access: "write",
-    data: "organization",
+    data: "guild",
   },
   {
     service: "main",
@@ -55,7 +55,7 @@ export const MAIN_KILL_OPERATIONS = [
     path: "/guilds/{guildId}/stats/kills",
     operationId: "getGuildKillStats",
     access: "read",
-    data: "organization",
+    data: "guild",
   },
   {
     service: "main",
@@ -95,7 +95,7 @@ export const MAIN_KILL_OPERATIONS = [
     path: "/guilds/{guildId}/stats/kills/top-npcs",
     operationId: "getGuildTopNpcs",
     access: "read",
-    data: "organization",
+    data: "guild",
   },
   {
     service: "main",
@@ -103,7 +103,7 @@ export const MAIN_KILL_OPERATIONS = [
     path: "/guilds/{guildId}/stats/kills/npcs/{npcId}/killers",
     operationId: "getNpcKillers",
     access: "read",
-    data: "organization",
+    data: "guild",
   },
   {
     service: "main",
@@ -111,7 +111,7 @@ export const MAIN_KILL_OPERATIONS = [
     path: "/guilds/{guildId}/stats/kills/members/{memberId}",
     operationId: "getMemberKills",
     access: "read",
-    data: "organization",
+    data: "guild",
   },
   {
     service: "main",
@@ -119,7 +119,7 @@ export const MAIN_KILL_OPERATIONS = [
     path: "/guilds/{guildId}/stats-card/refresh",
     operationId: "refreshGuildStatsCard",
     access: "session-only",
-    data: "organization",
+    data: "guild",
   },
   {
     service: "main",

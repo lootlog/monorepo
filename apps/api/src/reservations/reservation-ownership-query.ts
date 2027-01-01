@@ -4,7 +4,7 @@ import { Capability } from "@lootlog/schema/permissions";
 import { and, eq, getColumns, inArray, type SQL } from "drizzle-orm";
 import { Effect } from "effect";
 import type { ApiDatabase } from "#src/database/drizzle/database";
-import { guildTable } from "#src/database/drizzle/organization.schema";
+import { guildTable } from "#src/database/drizzle/guild.schema";
 import { reservationTable } from "#src/database/drizzle/reservation.schema";
 
 export type Reservation = typeof reservationTable.$inferSelect;

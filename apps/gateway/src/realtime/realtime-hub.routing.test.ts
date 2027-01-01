@@ -20,8 +20,8 @@ describe("RealtimeHub federation", () => {
       const [local, remote, { store }] = await startPair();
 
       const scope = {
-        topic: "organization.chat",
-        organizationId: "organization-1",
+        topic: "guild.chat",
+        guildId: "guild-1",
       } as const;
 
       const targets = [local, remote].map((hub, index) => {
@@ -45,7 +45,7 @@ describe("RealtimeHub federation", () => {
         v: 1,
         type: "chat.cleared",
         data: {
-          organizationId: scope.organizationId,
+          guildId: scope.guildId,
           payload: { id: "message-1" },
         },
       } as const;
@@ -105,6 +105,18 @@ describe("RealtimeHub federation", () => {
         ]);
       }
 
+      if (publication === "presence") {
+        await store.publish(
+          {
+            id: "missing-precise-audience-guild",
+            sourceInstanceId: "external-instance",
+            scope,
+            presenceAudience: "precise",
+          },
+          { event: JSON.stringify(preciseCanonical) },
+        );
+      }
+
       for (const [index, event] of [
         JSON.stringify({ ...canonical, v: 2 }),
         JSON.stringify({ ...canonical, type: "unsupported.event" }),
@@ -135,8 +147,8 @@ describe("RealtimeHub federation", () => {
     const [local, remote, bus] = await startPair();
 
     const scope = {
-      topic: "organization.chat",
-      organizationId: "organization-1",
+      topic: "guild.chat",
+      guildId: "guild-1",
     } as const;
 
     const target = makeTestSocket(makeAdminSession("federated"));
@@ -149,7 +161,7 @@ describe("RealtimeHub federation", () => {
     const event = {
       v: 1,
       type: "chat.cleared",
-      data: { organizationId: scope.organizationId, payload: { id: "a" } },
+      data: { guildId: scope.guildId, payload: { id: "a" } },
     } as const;
 
     await local.publishToScope(scope, event);
@@ -191,8 +203,8 @@ describe("RealtimeHub federation", () => {
     const [local, remote] = await startPair();
 
     const scope = {
-      topic: "organization.chat",
-      organizationId: "organization-1",
+      topic: "guild.chat",
+      guildId: "guild-1",
     } as const;
 
     const targets = [local, remote].map((hub, index) => {
@@ -237,7 +249,7 @@ describe("RealtimeHub federation", () => {
       const event = {
         v: 1,
         type: "chat.cleared",
-        data: { organizationId: scope.organizationId, payload },
+        data: { guildId: scope.guildId, payload },
       } as const;
 
       await local.publishToScope(scope, event);
@@ -254,7 +266,7 @@ describe("RealtimeHub federation", () => {
     await local.publishToScope(scope, {
       v: 1,
       type: "chat.cleared",
-      data: { organizationId: scope.organizationId, payload: rejectedPayload },
+      data: { guildId: scope.guildId, payload: rejectedPayload },
     });
 
     for (const sent of targets) expect(sent).toHaveLength(7);
@@ -280,7 +292,7 @@ describe("RealtimeHub federation", () => {
     const event = {
       v: 1,
       type: "chat.cleared",
-      data: { organizationId: "organization-1", payload: {} },
+      data: { guildId: "guild-1", payload: {} },
     } as const;
 
     await hubs[0]?.publishToUser("user-shared", event);
@@ -309,8 +321,8 @@ describe("RealtimeHub federation", () => {
     const hubs = [local, remote];
 
     const scope = {
-      topic: "organization.loots",
-      organizationId: "organization-1",
+      topic: "guild.loots",
+      guildId: "guild-1",
     } as const;
 
     const role = (permissions: Capability[], from = 0, to = 500) => ({
@@ -351,10 +363,7 @@ describe("RealtimeHub federation", () => {
         session.guilds = [
           {
             guild: {
-              id:
-                variant.name === "other-guild"
-                  ? "organization-2"
-                  : "organization-1",
+              id: variant.name === "other-guild" ? "guild-2" : "guild-1",
               ownerId:
                 variant.name === "owner" ? session.discordId : "other-owner",
             },
@@ -372,12 +381,12 @@ describe("RealtimeHub federation", () => {
     const { bridge, deliver } = makeRabbitBridgeHarness(local);
 
     const feedEntry = {
-      id: "kill:organization-1:tempest:1:minute",
+      id: "kill:guild-1:tempest:1:minute",
       type: "kill" as const,
       version: 1,
       occurredAt: "2026-09-06T12:00:00.000Z",
       world: "tempest",
-      guild: { id: "organization-1", name: "Organization", vanityUrl: null },
+      guild: { id: "guild-1", name: "Guild", vanityUrl: null },
       npc: { id: 1, name: "Hero", type: "HERO", lvl: 100, icon: null },
       count: 1,
     };
@@ -385,7 +394,7 @@ describe("RealtimeHub federation", () => {
     const payload = {
       version: 1,
       feedEntry,
-      guildId: "organization-1",
+      guildId: "guild-1",
       world: "tempest",
       npc: { type: "HERO", lvl: 100 },
     };
@@ -426,7 +435,7 @@ describe("RealtimeHub federation", () => {
 
           const lootEntry = {
             ...baseEntry,
-            id: "loot:organization-1:1",
+            id: "loot:guild-1:1",
             type: "loot" as const,
             lootId: 1,
             items: [],
@@ -451,7 +460,7 @@ describe("RealtimeHub federation", () => {
 
           const lootPayload = {
             version: 2,
-            guildId: "organization-1",
+            guildId: "guild-1",
             lootId: 1,
             npcs: [{ type: "HERO", lvl: 100 }],
             feedEntry: lootEntry,
@@ -473,7 +482,7 @@ describe("RealtimeHub federation", () => {
               type: "loot.snapshot",
               data: {
                 version: 2,
-                guildId: "organization-1",
+                guildId: "guild-1",
                 lootId: 1,
                 npcs: [{ type: "HERO", lvl: 100 }],
                 loot,
@@ -484,7 +493,7 @@ describe("RealtimeHub federation", () => {
               type: "loot.created",
               data: {
                 version: 2,
-                guildId: "organization-1",
+                guildId: "guild-1",
                 lootId: 1,
                 npcs: [{ type: "HERO", lvl: 100 }],
               },
@@ -503,7 +512,7 @@ describe("RealtimeHub federation", () => {
               {
                 v: 1,
                 type: "kills.changed",
-                data: { guildId: "organization-1" },
+                data: { guildId: "guild-1" },
               },
               "after-revoke",
               {

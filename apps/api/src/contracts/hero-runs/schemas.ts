@@ -13,7 +13,7 @@ import {
 } from "@lootlog/schema/http-scalars";
 import {
   HeroSightingMember,
-  HeroSightingOrganizationPath,
+  HeroSightingGuildPath,
 } from "#src/contracts/hero-sightings/schemas";
 
 export type HeroRunResponse = typeof HeroRunResponse.Type;
@@ -129,10 +129,10 @@ export const FinishHeroRunRequest = Schema.Struct({
   }),
 }).annotate({ identifier: "FinishHeroRunDto" });
 
-export const HeroRunOrganizationPath = HeroSightingOrganizationPath;
+export const HeroRunGuildPath = HeroSightingGuildPath;
 
 export const HeroRunPath = Schema.Struct({
-  ...HeroSightingOrganizationPath.fields,
+  ...HeroSightingGuildPath.fields,
   runId: Schema.String.check(Schema.isPattern(/^[1-9]\d{0,8}$/)),
 });
 

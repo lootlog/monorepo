@@ -3,11 +3,8 @@ import { createDatabaseBoundary } from "../../../test/database-fixtures.js";
 import {
   createGuildFixture,
   createMemberFixture,
-} from "../../../test/organization-fixtures.js";
-import {
-  guildTable,
-  memberTable,
-} from "#src/database/drizzle/organization.schema";
+} from "../../../test/guild-fixtures.js";
+import { guildTable, memberTable } from "#src/database/drizzle/guild.schema";
 import { timerTable } from "#src/database/drizzle/timer.schema";
 import { makeEventTimerStore } from "./event-timer.repository.js";
 
@@ -16,7 +13,7 @@ describe("event timer name lookup", () => {
     { names: ["Anielska zabójczyni"] },
     { names: ["Anielska zabójczyni", "O'Connor, {hero}"] },
   ])(
-    "matches literal hero names and isolates Organization and world (%j)",
+    "matches literal hero names and isolates Guild and world (%j)",
     async ({ names }) => {
       const boundary = await createDatabaseBoundary();
 

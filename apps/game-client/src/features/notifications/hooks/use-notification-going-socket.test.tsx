@@ -40,7 +40,7 @@ const going = (
   v: 1 as const,
   type: "notification.going" as const,
   data: {
-    organizationId: guildId,
+    guildId,
     payload: {
       guildId,
       world: "luvia",
@@ -187,7 +187,7 @@ it("discards a pending answer if the reporter loses access to the report", async
     data: {
       accessPolicy: ownerAccessPolicy(["guild-2"]),
       changes: [],
-      organizationIds: ["guild-2"],
+      guildIds: ["guild-2"],
       subscriptionScopes: [],
     },
   });

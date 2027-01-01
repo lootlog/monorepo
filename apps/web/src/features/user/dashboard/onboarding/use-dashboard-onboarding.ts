@@ -16,7 +16,7 @@ export const useDashboardOnboarding = () => {
   });
 
   return getOnboardingSteps({
-    organizationCount: guilds.data?.length,
+    guildCount: guilds.data?.length,
     lifetimeKills: killStats.data?.totalKills,
     recentBattles: battles.data?.battles.length,
   });

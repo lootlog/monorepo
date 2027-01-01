@@ -83,7 +83,7 @@ const decodeRouting = Schema.decodeUnknownOption(RoutingSchema);
 
 type Routing = typeof RoutingSchema.Type;
 
-const isOrganizationAdministrator = (
+const isGuildAdministrator = (
   session: SessionData,
   guild: UserGuildData | undefined,
 ): boolean => {
@@ -133,13 +133,9 @@ const eventRouting = (event: NpcEvent): Routing | null => {
 
   if (!Predicate.isObject(payload)) return null;
 
-  const namedOrganizations = [payload.guildId, payload.organizationId];
+  const namedGuilds = [payload.guildId, payload.guildId];
 
-  if (
-    namedOrganizations.some(
-      (id) => id !== undefined && id !== event.data.organizationId,
-    )
-  )
+  if (namedGuilds.some((id) => id !== undefined && id !== event.data.guildId))
     return null;
 
   switch (event.type) {
@@ -211,15 +207,14 @@ const canReadFeatureEvent = (
 const canReadEventHeroSource = (
   session: SessionData,
   guild: UserGuildData | undefined,
-  organizationId: string,
+  guildId: string,
   source: ReturnType<typeof decodeEventHeroSource>,
 ): boolean => {
-  if (Option.isNone(source) || source.value.guildId !== organizationId)
-    return false;
+  if (Option.isNone(source) || source.value.guildId !== guildId) return false;
 
   return (
     !!guild &&
-    guild.guild.id === organizationId &&
+    guild.guild.id === guildId &&
     canReadEventTarget(session, guild, source.value.heroNpcLvl)
   );
 };
@@ -247,7 +242,7 @@ const prepareGatheringSourceEvent = (
   event: Extract<ServerEvent, { type: "party-gathering.state-updated" }>,
   gatheringSource?: PartyGatheringEventSource,
 ): ((session: SessionData, guild: UserGuildData | undefined) => boolean) => {
-  if (!gatheringSource || gatheringSource.guildId !== event.data.organizationId)
+  if (!gatheringSource || gatheringSource.guildId !== event.data.guildId)
     return () => false;
 
   const update = event.data.payload;
@@ -269,7 +264,7 @@ const prepareGatheringSourceEvent = (
     if (!guild || !validSource || !routing) return false;
 
     return (
-      isOrganizationAdministrator(session, guild) ||
+      isGuildAdministrator(session, guild) ||
       canManageOwnPartyGathering(
         guild.roles,
         gatheringSource.organizerDiscordId,
@@ -290,7 +285,7 @@ export const prepareNpcSourceEvent = (
     case "party-gathering.state-updated":
       return prepareGatheringSourceEvent(event, gatheringSource);
     case "member-refresh.updated":
-      return (session, guild) => isOrganizationAdministrator(session, guild);
+      return (session, guild) => isGuildAdministrator(session, guild);
     case "event.map-status-updated":
     case "event.hero-killed":
     case "event.respawn-window-opened":
@@ -298,12 +293,7 @@ export const prepareNpcSourceEvent = (
       const source = decodeEventHeroSource(event.data.payload);
 
       return (session, guild) =>
-        canReadEventHeroSource(
-          session,
-          guild,
-          event.data.organizationId,
-          source,
-        );
+        canReadEventHeroSource(session, guild, event.data.guildId, source);
     }
 
     case "npc-presence.updated": {
@@ -313,7 +303,7 @@ export const prepareNpcSourceEvent = (
         if (!guild || !routing) return false;
 
         return (
-          isOrganizationAdministrator(session, guild) ||
+          isGuildAdministrator(session, guild) ||
           canReadNpcFeatureSource(guild.roles, "timers", routing)
         );
       };
@@ -339,13 +329,11 @@ export const prepareNpcSourceEvent = (
       return (session, guild) => {
         if (!guild || !routing) return false;
 
-        if (isOrganizationAdministrator(session, guild)) return true;
+        if (isGuildAdministrator(session, guild)) return true;
 
         if (
           Option.isSome(organizer) &&
-          organizer.value.projection.guildIds.includes(
-            event.data.organizationId,
-          ) &&
+          organizer.value.projection.guildIds.includes(event.data.guildId) &&
           canManageOwnPartyGathering(
             guild.roles,
             organizer.value.projection.organizerDiscordId,

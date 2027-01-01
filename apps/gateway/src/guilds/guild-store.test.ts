@@ -27,7 +27,7 @@ const options = { discordId: "discord-1", userId: "user-1" };
 
 const guilds = [
   {
-    guild: { id: "organization-1", ownerId: "owner-1" },
+    guild: { id: "guild-1", ownerId: "owner-1" },
     roles: [],
   },
 ];

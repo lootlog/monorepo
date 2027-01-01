@@ -10,10 +10,10 @@ import {
 } from "@lootlog/protocol/realtime/access-policy";
 
 export const ownerAccessPolicy = (
-  organizationIds: readonly string[],
+  guildIds: readonly string[],
 ): AccessPolicySnapshot =>
   createAccessPolicySnapshot(
-    organizationIds.map((id) => ({
+    guildIds.map((id) => ({
       guild: { id, ownerId: "owner" },
       roles: [],
     })),
@@ -23,7 +23,7 @@ export const ownerAccessPolicy = (
 export const publishedPresence = (sessionId: string): BasicPresence => ({
   userId: "user-1",
   sessionId,
-  organizationIds: ["guild-1"],
+  guildIds: ["guild-1"],
   platform: "game",
   status: "online",
   confidence: "reported",

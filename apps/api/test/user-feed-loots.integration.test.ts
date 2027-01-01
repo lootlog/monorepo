@@ -3,13 +3,13 @@ import type { ApiDatabase } from "#src/database/drizzle/database";
 import { makeUserFeedFixture } from "./user-feed-fixtures.js";
 import { eq } from "drizzle-orm";
 import { Schema } from "effect";
-import { guildTable } from "#src/database/drizzle/organization.schema";
+import { guildTable } from "#src/database/drizzle/guild.schema";
 import {
   makeUserFeed,
   readPublishedFeedEntry,
 } from "../src/users/user-feed.js";
 import type { UserFeedQuery } from "#src/contracts/users/feed-schemas";
-import { refreshOrganizationLootRecordFactsSql } from "./loot-fixtures.js";
+import { refreshGuildLootRecordFactsSql } from "./loot-fixtures.js";
 import { hashNpcKey } from "@lootlog/domain/npc-identity";
 
 const fixture = makeUserFeedFixture();
@@ -18,7 +18,7 @@ const { client, recent, run, seed, kill, insertLoot } = fixture;
 
 let database: typeof ApiDatabase.Service;
 
-describe("personal Organization activity feed loots", () => {
+describe("personal Guild activity feed loots", () => {
   beforeAll(async () => {
     database = await fixture.connect();
   });
@@ -46,7 +46,7 @@ describe("personal Organization activity feed loots", () => {
 
     if (!loot) throw new Error("Missing loot");
     await client.query(
-      `INSERT INTO "OrganizationLootRecord" ("lootId","guildId","updatedAt","lootWorld","lootCreatedAt","lootRarityMask","npcTypeMask","npcVisibility")
+      `INSERT INTO "GuildLootRecord" ("lootId","guildId","updatedAt","lootWorld","lootCreatedAt","lootRarityMask","npcTypeMask","npcVisibility")
        SELECT "Loot".id,g,now(),"Loot".world,"Loot"."createdAt",0,0,'{[-1,0)}'
        FROM "Loot", unnest(ARRAY[$2,$3]) AS g WHERE "Loot".id = $1`,
       [loot.id, guild.id, other.guild.id],
@@ -77,7 +77,7 @@ describe("personal Organization activity feed loots", () => {
       [loot.id, crypto.randomUUID()],
     );
     await client.query(
-      `${refreshOrganizationLootRecordFactsSql} WHERE "guildId" = $1`,
+      `${refreshGuildLootRecordFactsSql} WHERE "guildId" = $1`,
       [guild.id],
     );
     await client.query(
@@ -140,12 +140,12 @@ describe("personal Organization activity feed loots", () => {
       npc.id,
     ]);
     await client.query(
-      `${refreshOrganizationLootRecordFactsSql} WHERE "guildId" = $1`,
+      `${refreshGuildLootRecordFactsSql} WHERE "guildId" = $1`,
       [guild.id],
     );
     expect((await run(makeUserFeed(database)(reader))).items).toEqual([]);
     await client.query(
-      `UPDATE "OrganizationLootRecord" SET "archivedAt"=now() WHERE "lootId"=$1`,
+      `UPDATE "GuildLootRecord" SET "archivedAt"=now() WHERE "lootId"=$1`,
       [loot.id],
     );
     expect((await run(makeUserFeed(database)(owner))).items).toEqual([]);
@@ -278,7 +278,7 @@ describe("personal Organization activity feed loots", () => {
           `WITH loot AS (INSERT INTO "Loot" ("uniqueId",world,"gameVersion",source,location,"updatedAt") VALUES ($1,'tempest','pl','FIGHT','map',now()) RETURNING id,world,"createdAt"),
           npc AS (INSERT INTO "NpcSnapshot" ("npcId",name,type,lvl,wt,prof,"gameVersion") VALUES (21,$1 || 'boss','ELITE2',50,25,'WARRIOR','pl'), (22,$1 || 'escort','ELITE',70,15,'WARRIOR','pl') RETURNING id),
           linked AS (INSERT INTO "LootNpc" ("lootId","npcSnapshotId") SELECT loot.id, npc.id FROM loot, npc)
-          INSERT INTO "OrganizationLootRecord" ("lootId","guildId","createdAt","updatedAt","lootWorld","lootCreatedAt","lootRarityMask","npcTypeMask","npcVisibility") SELECT id,$2,$3,now(),world,"createdAt",0,0,'{[-1,0)}' FROM loot RETURNING "lootId" AS id`,
+          INSERT INTO "GuildLootRecord" ("lootId","guildId","createdAt","updatedAt","lootWorld","lootCreatedAt","lootRarityMask","npcTypeMask","npcVisibility") SELECT id,$2,$3,now(),world,"createdAt",0,0,'{[-1,0)}' FROM loot RETURNING "lootId" AS id`,
           [crypto.randomUUID(), guild.id, new Date(recent.getTime() + 5000)],
         )
       ).rows,
@@ -286,7 +286,7 @@ describe("personal Organization activity feed loots", () => {
 
     if (!loot) throw new Error("Missing loot");
     await client.query(
-      `${refreshOrganizationLootRecordFactsSql} WHERE "guildId" = $1`,
+      `${refreshGuildLootRecordFactsSql} WHERE "guildId" = $1`,
       [guild.id],
     );
 

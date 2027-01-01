@@ -351,13 +351,11 @@ export const session = (permissions: Capability[]): SessionData =>
   makeSession({
     connectionId: "session-1",
     platform: "game",
-    guilds: [
-      membership("organization-1", permissions, { ownerId: "someone-else" }),
-    ],
+    guilds: [membership("guild-1", permissions, { ownerId: "someone-else" })],
   });
 
 export const secondGuild = (permissions: Capability[]) =>
-  membership("organization-2", permissions, {
+  membership("guild-2", permissions, {
     ownerId: "someone-else",
     roleId: "role-2",
   });
@@ -377,7 +375,7 @@ export const numberedSocket = (
     ...overrides,
   });
 
-export const joinedOrganizations = (target: GatewaySocket) =>
+export const joinedGuilds = (target: GatewaySocket) =>
   target.data.guilds.map(({ guild }) => guild.id);
 
 export const makeStore = ({
@@ -401,7 +399,7 @@ export const publish = (
 ) =>
   Effect.runPromise(
     store.publish(target, {
-      organizationIds: joinedOrganizations(target),
+      guildIds: joinedGuilds(target),
       ...data,
     }),
   );
@@ -412,9 +410,9 @@ export const disconnect = (store: PresenceStore, target: GatewaySocket) =>
 export const readSnapshot = (
   store: PresenceStore,
   viewer: SessionData = session([READ]),
-  organizationId = "organization-1",
+  guildId = "guild-1",
   world?: string,
-) => Effect.runPromise(store.snapshot(viewer, organizationId, world));
+) => Effect.runPromise(store.snapshot(viewer, guildId, world));
 
 export const flush = (store: PresenceStore) =>
   Effect.runPromise(store.flushDeltas);

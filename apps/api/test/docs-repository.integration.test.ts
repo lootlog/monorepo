@@ -16,8 +16,8 @@ import {
   guildDocumentHistoryTable,
   guildDocumentTable,
 } from "../src/database/drizzle/guild-document.schema.js";
-import { guildTable } from "../src/database/drizzle/organization.schema.js";
-import { organizationEntitlementTable } from "../src/database/drizzle/plan.schema.js";
+import { guildTable } from "../src/database/drizzle/guild.schema.js";
+import { guildEntitlementTable } from "../src/database/drizzle/plan.schema.js";
 import {
   DOCUMENT_HISTORY_RETAINED_ENTRIES,
   DocsPersistenceError,
@@ -112,7 +112,7 @@ describe("DocsRepository against migrated PostgreSQL", () => {
             updatedAt: SEEDED_AT,
           },
         ]);
-        yield* db.insert(organizationEntitlementTable).values({
+        yield* db.insert(guildEntitlementTable).values({
           guildId,
           documentLimit: 1,
           updatedAt: SEEDED_AT,
@@ -124,7 +124,7 @@ describe("DocsRepository against migrated PostgreSQL", () => {
     await runtime.dispose();
   });
 
-  it("persists initial history and rejects creation when the Organization quota is full", async () => {
+  it("persists initial history and rejects creation when the Guild quota is full", async () => {
     await create();
     const id = await documentId();
     expect(await documents()).toMatchObject([
@@ -272,7 +272,7 @@ describe("DocsRepository against migrated PostgreSQL", () => {
     });
   });
 
-  it("refuses to delete an Organization that still has documents", async () => {
+  it("refuses to delete a Guild that still has documents", async () => {
     await create();
 
     await expect(
@@ -286,7 +286,7 @@ describe("DocsRepository against migrated PostgreSQL", () => {
     expect(await history()).toHaveLength(1);
   });
 
-  it("isolates reads, history, edits, trash and purge by Organization", async () => {
+  it("isolates reads, history, edits, trash and purge by Guild", async () => {
     await create();
     const id = await documentId();
     const snapshot = (await history())[0];

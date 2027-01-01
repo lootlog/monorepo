@@ -17,11 +17,8 @@ import { uniqBy } from "es-toolkit";
 import { Clock, Context, Effect, Layer, Schema, Predicate } from "effect";
 import { ApiDatabase } from "../database/drizzle/database.js";
 import { getPostgresErrorCode } from "../database/drizzle/postgres-error-code.js";
-import {
-  guildTable,
-  memberTable,
-} from "../database/drizzle/organization.schema.js";
-import { operationalGuild } from "../guilds/organization-operational.js";
+import { guildTable, memberTable } from "../database/drizzle/guild.schema.js";
+import { operationalGuild } from "../guilds/guild-operational.js";
 import { userSettingDocumentTable } from "../database/drizzle/user.schema.js";
 import { applySettingsPatch } from "@lootlog/domain/settings-resolver";
 

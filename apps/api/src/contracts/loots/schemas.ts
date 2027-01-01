@@ -379,7 +379,7 @@ export const LootShareResponse = LootShare.annotate({
   identifier: "LootShareResponseDto",
 });
 
-export const LootOrganizationPath = Schema.Struct({
+export const LootGuildPath = Schema.Struct({
   guildId: Schema.String,
 });
 

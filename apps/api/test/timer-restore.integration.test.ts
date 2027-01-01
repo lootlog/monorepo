@@ -13,10 +13,7 @@ import { Effect, ManagedRuntime, Result } from "effect";
 import { createAccessPolicy } from "@lootlog/domain/access-policy";
 import { Capability } from "@lootlog/schema/permissions";
 import { ApiDatabase, ApiDatabaseLive } from "#src/database/drizzle/database";
-import {
-  guildTable,
-  memberTable,
-} from "#src/database/drizzle/organization.schema";
+import { guildTable, memberTable } from "#src/database/drizzle/guild.schema";
 import {
   timerHistoryEntryTable,
   timerTable,
@@ -26,7 +23,7 @@ import { makeRestoreTimer } from "../src/timers/timer-restore.data-layer.js";
 import { makeResetTimer } from "../src/timers/timer-reset.data-layer.js";
 import { makeTimersCleanup } from "#src/timers/timers-cleanup";
 import { requireIsolatedTestDatabase } from "./isolated-test-database.js";
-import { createGuildFixture } from "./organization-fixtures.js";
+import { createGuildFixture } from "./guild-fixtures.js";
 import { waitForLockWaiters } from "./lock-waiter-fixtures.js";
 
 const fixedNow = new Date("2026-12-01T12:00:00.000Z");

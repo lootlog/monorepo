@@ -908,9 +908,9 @@ export const PinnedEventResponse = Schema.Struct({
   event: EventSummary,
 }).annotate({ identifier: "PinnedEventResponseDto" });
 
-export type EventOrganizationPath = typeof EventOrganizationPath.Type;
+export type EventGuildPath = typeof EventGuildPath.Type;
 
-export const EventOrganizationPath = Schema.Struct({ guildId: Schema.String });
+export const EventGuildPath = Schema.Struct({ guildId: Schema.String });
 
 export type EventListQuery = typeof EventListQuery.Type;
 

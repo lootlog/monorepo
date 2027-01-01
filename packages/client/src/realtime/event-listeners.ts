@@ -6,10 +6,10 @@ import { notifyListeners } from "./notify-listeners.js";
 
 type Listener<Payload> = (payload: Payload) => void;
 
-export function unwrapOrganizationEvent<Event extends ServerEvent>(
+export function unwrapGuildEvent<Event extends ServerEvent>(
   event: Event,
 ): ServerEventPayload<Event["type"]>;
-export function unwrapOrganizationEvent(
+export function unwrapGuildEvent(
   event: ServerEvent,
 ): ServerEventPayload<ServerEvent["type"]> {
   return "payload" in event.data ? event.data.payload : event.data;

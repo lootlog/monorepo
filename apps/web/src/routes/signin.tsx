@@ -4,7 +4,7 @@ import { SignIn } from "@/features/signin/signin";
 import { signinRedirectPath } from "@/features/signin/signin-redirect-path";
 import { sessionQueryOptions } from "@/hooks/auth/use-session-query";
 import { SigninPageSkeleton } from "@/features/signin/signin-page-skeleton";
-import { restoreLastOrganization } from "@/lib/router/restore-last-organization";
+import { restoreLastGuild } from "@/lib/router/restore-last-guild";
 import { withRouteLoaderCancellation } from "@/lib/router/route-errors";
 
 import { Schema } from "effect";
@@ -57,7 +57,7 @@ export const Route = createFileRoute("/signin")({
 
       const guildId = preload
         ? null
-        : await restoreLastOrganization({
+        : await restoreLastGuild({
             queryClient: context.queryClient,
             userId: session.data.user.id,
             abortController,

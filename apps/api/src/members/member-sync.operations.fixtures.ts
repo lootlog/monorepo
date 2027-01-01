@@ -4,13 +4,13 @@ import { GuildMemberFlags, type APIGuildMember } from "discord-api-types/v10";
 import { Effect, Logger, References } from "effect";
 import { sql } from "drizzle-orm";
 import { createDatabaseBoundary } from "../../test/database-fixtures.js";
-import { createGuildFixture } from "../../test/organization-fixtures.js";
+import { createGuildFixture } from "../../test/guild-fixtures.js";
 import {
   guildTable,
   roleTable,
   memberSyncDeliveryTable,
   memberToRoleTable,
-} from "#src/database/drizzle/organization.schema";
+} from "#src/database/drizzle/guild.schema";
 import { makeMemberDelivery } from "#src/members/member-delivery.operations";
 import { makeMemberRemoval } from "#src/members/member-removal.operations";
 import { makeMemberStore } from "#src/members/member.repository";

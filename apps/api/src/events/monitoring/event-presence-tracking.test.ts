@@ -15,7 +15,7 @@ import { createDatabaseBoundary } from "../../../test/database-fixtures.js";
 import {
   createGuildFixture,
   createMemberFixture,
-} from "../../../test/organization-fixtures.js";
+} from "../../../test/guild-fixtures.js";
 import {
   eventHeroNpcTable,
   eventMapCoverageGapTable,
@@ -26,10 +26,7 @@ import {
   eventTable,
   eventWindowTable,
 } from "#src/database/drizzle/event.schema";
-import {
-  guildTable,
-  memberTable,
-} from "#src/database/drizzle/organization.schema";
+import { guildTable, memberTable } from "#src/database/drizzle/guild.schema";
 import { timerTable } from "#src/database/drizzle/timer.schema";
 import {
   eventReadCacheScope,
@@ -93,7 +90,7 @@ describe("event presence tracking", () => {
           updatedAt: now,
         },
         {
-          id: "other-organization",
+          id: "other-guild",
           guildId: "guild-2",
           name: "Other",
           world: "Aldous",
@@ -104,7 +101,7 @@ describe("event presence tracking", () => {
     );
     await boundary.run(
       database.insert(eventHeroNpcTable).values(
-        ["active", "ended", "other-organization"].map((eventId) => ({
+        ["active", "ended", "other-guild"].map((eventId) => ({
           id: `hero-${eventId}`,
           eventId,
           npcId: 1,
@@ -130,10 +127,10 @@ describe("event presence tracking", () => {
           updatedAt: now,
         },
         {
-          id: "map-other-organization",
-          heroNpcId: "hero-other-organization",
+          id: "map-other-guild",
+          heroNpcId: "hero-other-guild",
           mapId: 3,
-          mapName: "Other Organization map",
+          mapName: "Other Guild map",
           updatedAt: now,
         },
       ]),
@@ -541,8 +538,8 @@ describe("event presence tracking", () => {
     { name: "a map outside every event", mapName: "Ithan" },
     { name: "a map of an ended event", mapName: "Ended map" },
     {
-      name: "a map active only in another Organization",
-      mapName: "Other Organization map",
+      name: "a map active only in another Guild",
+      mapName: "Other Guild map",
     },
   ])("skips the lock and all writes for $name", async ({ mapName }) => {
     const { tracking, lockCalls, emitted, presenceLogs } = makeTracking();

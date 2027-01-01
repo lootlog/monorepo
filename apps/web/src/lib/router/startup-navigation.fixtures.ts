@@ -4,7 +4,7 @@ import { authFetch } from "./startup-navigation.fetch.fixtures";
 import type { RouterContext } from "@/App";
 import { createTestSession } from "@/lib/testing/session";
 import { handleWebApiError } from "@/lib/configure-api-clients";
-import { loadOrganizationRoute } from "@/lib/router/organization-loader";
+import { loadGuildRoute } from "@/lib/router/guild-loader";
 import { useAuthRecoveryStore } from "@/store/auth-recovery.store";
 import type { NullableMemberResponseDto } from "@lootlog/client/main";
 import { configureApiClients } from "@lootlog/client/transport";
@@ -17,8 +17,8 @@ import {
 } from "@tanstack/react-router";
 import { afterEach, beforeEach, onTestFinished, vi } from "vitest";
 import { Route as AuthenticatedRoute } from "../../routes/_authenticated";
-import { Route as OrganizationRoute } from "../../routes/_authenticated/$guildId";
-import { Route as OrganizationIndexRoute } from "../../routes/_authenticated/$guildId/index";
+import { Route as GuildRoute } from "../../routes/_authenticated/$guildId";
+import { Route as GuildIndexRoute } from "../../routes/_authenticated/$guildId/index";
 import { Route as PersonalPanelRoute } from "../../routes/_authenticated/@me";
 import { Route as SigninRoute } from "../../routes/signin";
 
@@ -34,7 +34,7 @@ afterEach(() => {
 });
 
 export const guildFor = (id: string) =>
-  createGuild({ id, name: `Organization ${id}` });
+  createGuild({ id, name: `Guild ${id}` });
 
 export const memberFor = (
   guildId: string,
@@ -54,16 +54,14 @@ export const createNavigation = ({
   initialEntry = "/signin",
   userId = "user-1",
   permissions = [Capability.LOOTLOG_LOOTS_READ],
-  organizationResponse,
+  guildResponse,
   personalPageLoader,
 }: {
   initialEntry?: string;
   userId?: string;
   permissions?: Capability[];
   personalPageLoader?: () => Promise<void>;
-  organizationResponse?: (
-    path: string,
-  ) => Response | Promise<Response> | undefined;
+  guildResponse?: (path: string) => Response | Promise<Response> | undefined;
 } = {}) => {
   const queryClient = new QueryClient({
     defaultOptions: {
@@ -80,7 +78,7 @@ export const createNavigation = ({
       return Response.json(createTestSession(userId));
     }
 
-    const customized = organizationResponse?.(path);
+    const customized = guildResponse?.(path);
 
     if (customized) return await customized;
 
@@ -169,44 +167,44 @@ export const createNavigation = ({
     loader: () => personalPageLoader?.(),
   });
 
-  const organization = createRoute({
+  const guild = createRoute({
     getParentRoute: () => authenticated,
     path: "$guildId",
     beforeLoad: (context) => {
-      const beforeLoad = OrganizationRoute.options.beforeLoad;
+      const beforeLoad = GuildRoute.options.beforeLoad;
 
-      if (!beforeLoad) throw new Error("Missing organization context callback");
+      if (!beforeLoad) throw new Error("Missing guild context callback");
 
-      // SAFETY: The callback consumes only the matched organization parameter.
+      // SAFETY: The callback consumes only the matched guild parameter.
       return beforeLoad({ params: context.params } as Parameters<
         typeof beforeLoad
       >[0]);
     },
-    loader: loadOrganizationRoute,
+    loader: loadGuildRoute,
     onEnter: (match) => {
-      const onEnter = OrganizationRoute.options.onEnter;
+      const onEnter = GuildRoute.options.onEnter;
 
-      if (!onEnter) throw new Error("Missing organization entry callback");
+      if (!onEnter) throw new Error("Missing guild entry callback");
       // SAFETY: The match has production loader data and authentication context.
       onEnter(match as Parameters<typeof onEnter>[0]);
     },
     onStay: (match) => {
-      const onStay = OrganizationRoute.options.onStay;
+      const onStay = GuildRoute.options.onStay;
 
-      if (!onStay) throw new Error("Missing organization stay callback");
+      if (!onStay) throw new Error("Missing guild stay callback");
       // SAFETY: The match has production loader data and authentication context.
       onStay(match as Parameters<typeof onStay>[0]);
     },
   });
 
   const index = createRoute({
-    getParentRoute: () => organization,
+    getParentRoute: () => guild,
     path: "/",
     loader: (context) => {
-      const loader = OrganizationIndexRoute.options.loader;
+      const loader = GuildIndexRoute.options.loader;
 
       if (!loader || "handler" in loader)
-        throw new Error("Missing organization landing loader");
+        throw new Error("Missing guild landing loader");
 
       // SAFETY: The test tree supplies the same authenticated context and guild params.
       return loader({
@@ -218,7 +216,7 @@ export const createNavigation = ({
   });
 
   const timers = createRoute({
-    getParentRoute: () => organization,
+    getParentRoute: () => guild,
     path: "timers",
   });
 
@@ -240,7 +238,7 @@ export const createNavigation = ({
     routeTree: root.addChildren([
       authenticated.addChildren([
         personalPanel.addChildren([dashboard, settings]),
-        organization.addChildren([index, timers]),
+        guild.addChildren([index, timers]),
       ]),
       signin,
       invite,

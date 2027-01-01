@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 
 import { initializeTestTranslations } from "@/lib/testing/i18n";
-import { createOrganizationTestWrapper } from "@/lib/testing/router";
+import { createGuildTestWrapper } from "@/lib/testing/router";
 import type { MapTemplateResponseDto } from "@lootlog/client/main";
 import { configureApiClients } from "@lootlog/client/transport";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
@@ -91,7 +91,7 @@ async function renderSettings(failFirstSave = false) {
   });
 
   onTestFinished(() => client.clear());
-  const Wrapper = await createOrganizationTestWrapper();
+  const Wrapper = await createGuildTestWrapper();
   render(
     <Wrapper>
       <QueryClientProvider client={client}>

@@ -58,7 +58,7 @@
   },
   "connection": {
     "heartbeatPing": "Opóźnienie połączenia: {{ping}} ms",
-    "organizations": "Połączone Lootlogi",
+    "guilds": "Połączone Lootlogi",
     "reconnect": "Połącz ponownie",
     "submission": {
       "loot": {

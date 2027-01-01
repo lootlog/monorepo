@@ -13,13 +13,13 @@ import { createDatabaseBoundary } from "../../test/database-fixtures.js";
 import {
   createGuildFixture,
   createMemberFixture,
-} from "../../test/organization-fixtures.js";
+} from "../../test/guild-fixtures.js";
 import {
   guildTable,
   memberTable,
   memberToRoleTable,
   roleTable,
-} from "#src/database/drizzle/organization.schema";
+} from "#src/database/drizzle/guild.schema";
 import { timerTable } from "#src/database/drizzle/timer.schema";
 import { userSettingDocumentTable } from "#src/database/drizzle/user.schema";
 import { createAccessPolicy } from "@lootlog/domain/access-policy";
@@ -35,7 +35,7 @@ beforeEach(() => setSystemTime(fixedNow));
 afterEach(() => setSystemTime());
 
 it.each([Capability.ADMIN, Capability.LOOTLOG_TIMERS_READ])(
-  "applies all-organization timer visibility for %s",
+  "applies all-guild timer visibility for %s",
   async (permission) => {
     const boundary = await createDatabaseBoundary();
 
@@ -44,9 +44,9 @@ it.each([Capability.ADMIN, Capability.LOOTLOG_TIMERS_READ])(
       const now = new Date(fixedNow);
       await boundary.run(
         database.insert(guildTable).values([
-          createGuildFixture({ id: "organization", ownerId: "other-user" }),
+          createGuildFixture({ id: "guild", ownerId: "other-user" }),
           createGuildFixture({
-            id: "hidden-organization",
+            id: "hidden-guild",
             ownerId: "other-user",
           }),
         ]),
@@ -54,7 +54,7 @@ it.each([Capability.ADMIN, Capability.LOOTLOG_TIMERS_READ])(
       await boundary.run(
         database.insert(memberTable).values(
           createMemberFixture({
-            guildId: "organization",
+            guildId: "guild",
             userId: "discord",
             globalUserId: "user",
           }),
@@ -63,7 +63,7 @@ it.each([Capability.ADMIN, Capability.LOOTLOG_TIMERS_READ])(
       await boundary.run(
         database.insert(roleTable).values({
           id: "role-1",
-          guildId: "organization",
+          guildId: "guild",
           name: "Role",
           permissions: [permission],
           lvlRangeFrom: 200,
@@ -76,7 +76,7 @@ it.each([Capability.ADMIN, Capability.LOOTLOG_TIMERS_READ])(
       );
       await boundary.run(
         database.insert(timerTable).values(
-          ["organization", "hidden-organization"].map((guildId) => ({
+          ["guild", "hidden-guild"].map((guildId) => ({
             guildId,
             createdById: 1,
             npcId: 105,
@@ -97,9 +97,7 @@ it.each([Capability.ADMIN, Capability.LOOTLOG_TIMERS_READ])(
       expect(timers.map((entry) => entry.npcId)).toEqual(
         permission === Capability.ADMIN ? [105] : [],
       );
-      expect(timers.every((entry) => entry.guildId === "organization")).toBe(
-        true,
-      );
+      expect(timers.every((entry) => entry.guildId === "guild")).toBe(true);
     } finally {
       await boundary.dispose();
     }
@@ -172,14 +170,14 @@ it("keeps owner access, API-key scope, worlds and selected expired timers fresh 
             deleted: false,
           },
           {
-            key: "other-organization",
+            key: "other-guild",
             guildId: "2",
             world: "world",
             expired: false,
             deleted: false,
           },
           {
-            key: "hidden-organization",
+            key: "hidden-guild",
             guildId: "3",
             world: "world",
             expired: false,
@@ -231,27 +229,23 @@ it("keeps owner access, API-key scope, worlds and selected expired timers fresh 
       "active",
       "deleted",
       "expired",
-      "other-organization",
+      "other-guild",
     ]);
-    expect(await keys()).toEqual([
-      "active",
-      "other-organization",
-      "other-world",
-    ]);
+    expect(await keys()).toEqual(["active", "other-guild", "other-world"]);
     expect(await keys("other-world")).toEqual(["other-world"]);
     expect(
       (await boundary.run(list({ ...identity, userId: "other-user" }, "world")))
         .map((timer) => timer.timerKey)
         .sort(),
-    ).toEqual(["active", "other-organization"]);
+    ).toEqual(["active", "other-guild"]);
 
-    const scoped = (organizationIds: string[]) =>
+    const scoped = (guildIds: string[]) =>
       list(identity, "world").pipe(
         Effect.provideService(ForwardAuthIdentity, {
           ...identity,
           apiKey: {
             keyId: "key",
-            organizationIds,
+            guildIds,
             mode: "read",
             personalData: false,
             expiresAt: null,
@@ -261,12 +255,12 @@ it("keeps owner access, API-key scope, worlds and selected expired timers fresh 
 
     expect(
       (await boundary.run(scoped(["2"]))).map((timer) => timer.timerKey),
-    ).toEqual(["other-organization"]);
+    ).toEqual(["other-guild"]);
     expect(await boundary.run(scoped([]).pipe(Effect.result))).toMatchObject({
       failure: { kind: "forbidden", body: { code: "FORBIDDEN" } },
     });
 
-    for (const organizationIds of [["2"], []]) {
+    for (const guildIds of [["2"], []]) {
       const allowed = await boundary.run(
         Effect.gen(function* () {
           const selection = yield* selectAccessibleGuilds(
@@ -293,7 +287,7 @@ it("keeps owner access, API-key scope, worlds and selected expired timers fresh 
             ...identity,
             apiKey: {
               keyId: "key",
-              organizationIds,
+              guildIds,
               mode: "read",
               personalData: false,
               expiresAt: null,
@@ -303,7 +297,7 @@ it("keeps owner access, API-key scope, worlds and selected expired timers fresh 
       );
 
       for (const guilds of allowed)
-        expect(guilds.map(({ guild }) => guild.id)).toEqual(organizationIds);
+        expect(guilds.map(({ guild }) => guild.id)).toEqual(guildIds);
     }
 
     expect(
@@ -332,7 +326,7 @@ it("keeps owner access, API-key scope, worlds and selected expired timers fresh 
           overrides: overrides === null ? sql`'null'::jsonb` : overrides,
         }),
       );
-      expect(await keys("world")).toEqual(["active", "other-organization"]);
+      expect(await keys("world")).toEqual(["active", "other-guild"]);
     }
 
     expect(
@@ -351,7 +345,7 @@ it("keeps owner access, API-key scope, worlds and selected expired timers fresh 
         .set({ active: false })
         .where(eq(guildTable.id, "1")),
     );
-    expect(await keys("world")).toEqual(["other-organization"]);
+    expect(await keys("world")).toEqual(["other-guild"]);
     await boundary.run(
       database.delete(timerTable).where(eq(timerTable.guildId, "2")),
     );
@@ -487,7 +481,7 @@ it("lists the latest hero timers of one world, ended ones included, within the r
   try {
     const { database } = boundary;
     const now = new Date(fixedNow);
-    const guild = createGuildFixture({ id: "organization", ownerId: "other" });
+    const guild = createGuildFixture({ id: "guild", ownerId: "other" });
     await boundary.run(
       database
         .insert(guildTable)
@@ -497,7 +491,7 @@ it("lists the latest hero timers of one world, ended ones included, within the r
     const [member] = await boundary.run(
       database
         .insert(memberTable)
-        .values(createMemberFixture({ guildId: "organization" }))
+        .values(createMemberFixture({ guildId: "guild" }))
         .returning(),
     );
 
@@ -506,7 +500,7 @@ it("lists the latest hero timers of one world, ended ones included, within the r
         .insert(roleTable)
         .values({
           id: "reader",
-          guildId: "organization",
+          guildId: "guild",
           name: "Reader",
           lvlRangeFrom: 1,
           lvlRangeTo: 300,
@@ -529,17 +523,10 @@ it("lists the latest hero timers of one world, ended ones included, within the r
           { key: "elite", type: "ELITE2", ended: "expired" },
           { key: "above-range", type: "HERO", lvl: 400 },
           { key: "other-world", type: "HERO", world: "other-world" },
-          { key: "other-organization", type: "HERO", guildId: "other" },
+          { key: "other-guild", type: "HERO", guildId: "other" },
         ].map(
           (
-            {
-              key,
-              type,
-              ended,
-              lvl = 200,
-              world = "world",
-              guildId = "organization",
-            },
+            { key, type, ended, lvl = 200, world = "world", guildId = "guild" },
             index,
           ) => ({
             guildId,

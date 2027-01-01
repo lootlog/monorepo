@@ -4,10 +4,7 @@ import {
   httpErrors,
 } from "#src/contracts/api-shared";
 import { HttpApiEndpoint, OpenApi } from "effect/http-api";
-import {
-  RefreshStatsCardResponse,
-  StatsCardOrganizationPath,
-} from "./schemas.js";
+import { RefreshStatsCardResponse, StatsCardGuildPath } from "./schemas.js";
 
 export class GuildStatsCardGroup extends apiGroup("guild-stats-card")
   .add(
@@ -15,7 +12,7 @@ export class GuildStatsCardGroup extends apiGroup("guild-stats-card")
       "refreshGuildStatsCard",
       "/guilds/:guildId/stats-card/refresh",
       {
-        params: StatsCardOrganizationPath,
+        params: StatsCardGuildPath,
         success: RefreshStatsCardResponse,
         error: httpErrors(404, 429),
       },

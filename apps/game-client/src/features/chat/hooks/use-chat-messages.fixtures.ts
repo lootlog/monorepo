@@ -29,16 +29,16 @@ export const message = (
 export const created = (message: ChatMessage): ServerEvent => ({
   v: 1,
   type: "chat.created",
-  data: { organizationId: message.guildId, payload: message },
+  data: { guildId: message.guildId, payload: message },
 });
 
-export const accessUpdate = (organizationIds: string[]): ServerEvent => ({
+export const accessUpdate = (guildIds: string[]): ServerEvent => ({
   v: 1,
   type: "permissions.updated",
   data: {
-    accessPolicy: ownerAccessPolicy(organizationIds),
+    accessPolicy: ownerAccessPolicy(guildIds),
     changes: [],
-    organizationIds,
+    guildIds,
     subscriptionScopes: [],
   },
 });

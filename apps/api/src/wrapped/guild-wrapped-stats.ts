@@ -6,7 +6,7 @@ import {
   type LegendRow,
 } from "./user-wrapped-stats.js";
 
-const MIN_RANKED_ORGANIZATIONS = 10;
+const MIN_RANKED_GUILDS = 10;
 
 const MIN_LEGENDS_FOR_BAD_LUCK = 10;
 
@@ -184,18 +184,18 @@ export const summarizeGuildKillDays = (
   };
 };
 
-export const rankOrganization = (
+export const rankGuild = (
   counts: readonly { readonly guildId: string; readonly loots: number }[],
   guildId: string,
 ): GuildWrappedPayload["standing"] => {
   const own = counts.find((entry) => entry.guildId === guildId);
 
-  if (!own || counts.length < MIN_RANKED_ORGANIZATIONS) return null;
+  if (!own || counts.length < MIN_RANKED_GUILDS) return null;
 
   const rank = counts.filter((entry) => entry.loots > own.loots).length + 1;
 
   return {
     percentile: Math.max(1, Math.ceil((rank / counts.length) * 100)),
-    organizations: counts.length,
+    guilds: counts.length,
   };
 };

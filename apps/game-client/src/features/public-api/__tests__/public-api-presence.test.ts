@@ -46,7 +46,7 @@ const permissionEvent = (
   type: "permissions.updated",
   data: {
     changes: [],
-    organizationIds: ["guild-1"],
+    guildIds: ["guild-1"],
     subscriptionScopes: [],
     accessPolicy,
   },
@@ -54,25 +54,22 @@ const permissionEvent = (
 
 const delta = (
   presences: PresenceWithLocation[],
-  organizationId = "guild-1",
+  guildId = "guild-1",
 ): ServerEvent => ({
   v: 1,
   type: "presence.delta",
   data: {
-    organizationId,
+    guildId,
     revision: 2,
     changes: presences.map((presence) => ({ action: "upsert", presence })),
   },
 });
 
-const remove = (
-  sessionId: string,
-  organizationId = "guild-1",
-): ServerEvent => ({
+const remove = (sessionId: string, guildId = "guild-1"): ServerEvent => ({
   v: 1,
   type: "presence.delta",
   data: {
-    organizationId,
+    guildId,
     revision: 2,
     changes: [
       { action: "remove", userId: "user-1", discordId: "discord-1", sessionId },
@@ -160,7 +157,7 @@ describe("Public API presence over the realtime transport", () => {
     });
     expect(harness.fetchPresence).toHaveBeenCalledWith("guild-1", "alpha");
   });
-  it("names the Organization member playing each character", async () => {
+  it("names the Guild member playing each character", async () => {
     harness.queryClient.setQueryData(membersKey, [
       { id: 1, userId: "discord-1", name: "Discord User" },
     ]);
@@ -169,7 +166,7 @@ describe("Public API presence over the realtime transport", () => {
     if (result.status !== "success") throw new Error("Expected success");
     expect(result.players[0]?.member).toStrictEqual({ name: "Discord User" });
   });
-  it("publishes member names once the Organization members load", async () => {
+  it("publishes member names once the Guild members load", async () => {
     const { received } = await prime();
     harness.queryClient.setQueryData(membersKey, [
       { id: 1, userId: "discord-1", name: "Discord User" },
@@ -181,7 +178,7 @@ describe("Public API presence over the realtime transport", () => {
       players: [expect.objectContaining({ member: { name: "Discord User" } })],
     });
   });
-  it("denies presence revoked while the Organization members load", async () => {
+  it("denies presence revoked while the Guild members load", async () => {
     await harness.receive(permissionEvent(policy(fullPermissions)));
     const members = Promise.withResolvers<[]>();
     void harness.queryClient.prefetchQuery({
@@ -358,7 +355,7 @@ describe("Public API presence over the realtime transport", () => {
       players: [],
     });
   });
-  it("removes only the matching organization session when an offline frame omits world", async () => {
+  it("removes only the matching guild session when an offline frame omits world", async () => {
     const first = createOnlinePresence();
 
     if (!first.character) throw new Error("Expected game character");

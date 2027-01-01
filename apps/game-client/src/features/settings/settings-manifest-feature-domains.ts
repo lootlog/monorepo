@@ -120,7 +120,7 @@ export const FEATURE_SETTINGS_DOMAINS = [
             id: "notification-servers",
             labelKey: "settings.notifications.serversTitle",
             descriptionKey: "settings.notifications.serversDescription",
-            aliases: ["serwery", "discord", "gildie"],
+            aliases: ["serwery", "discord", "lootlogi"],
             settingKeys: ["notifications.presentation"],
           },
         ],

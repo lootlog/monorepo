@@ -1,6 +1,6 @@
 import { apiKeyEndpointPolicyLayer } from "@lootlog/protocol/http/api-key-http";
 import {
-  apiKeyAllowsOrganization,
+  apiKeyAllowsGuild,
   readForwardAuthIdentity,
 } from "@lootlog/schema/api-key-policy";
 import { BearerSecurityPassthrough } from "@lootlog/protocol/http/bearer-security";
@@ -134,7 +134,7 @@ const authorize = Effect.fn("Activity.authorize")(function* (
 
   if (!guildId) return yield* insufficientPermissions;
 
-  if (!apiKeyAllowsOrganization(identity.apiKey, guildId))
+  if (!apiKeyAllowsGuild(identity.apiKey, guildId))
     return yield* insufficientPermissions;
 
   const capabilities = capabilitiesFor(guildId);

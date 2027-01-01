@@ -50,7 +50,7 @@ export class AirTagReceiveController {
   private currentRequestId: string | null = null;
   private currentWorld: string | null = null;
   private currentMapId: number | null = null;
-  private allowedOrganizations: ReadonlySet<string> | undefined;
+  private allowedGuilds: ReadonlySet<string> | undefined;
 
   constructor(private readonly now: () => number = () => Date.now()) {}
 
@@ -207,20 +207,20 @@ export class AirTagReceiveController {
     return [...targets.values()];
   }
 
-  retainOrganizations(organizationIds?: ReadonlySet<string>): void {
-    this.allowedOrganizations = organizationIds;
+  retainGuilds(guildIds?: ReadonlySet<string>): void {
+    this.allowedGuilds = guildIds;
 
-    if (!organizationIds) return;
+    if (!guildIds) return;
     let changed = false;
 
     for (const [key, scope] of this.scopes) {
-      if (organizationIds.has(scope.guildId)) continue;
+      if (guildIds.has(scope.guildId)) continue;
       this.scopes.delete(key);
       changed = true;
     }
 
     this.queuedUpdates = this.queuedUpdates.filter((update) =>
-      organizationIds.has(update.guildId),
+      guildIds.has(update.guildId),
     );
 
     if (changed) this.notifyChange();
@@ -340,8 +340,7 @@ export class AirTagReceiveController {
     guildId: string;
   }): boolean {
     return (
-      (!this.allowedOrganizations ||
-        this.allowedOrganizations.has(value.guildId)) &&
+      (!this.allowedGuilds || this.allowedGuilds.has(value.guildId)) &&
       value.world === this.currentWorld &&
       value.mapId === this.currentMapId
     );

@@ -19,7 +19,7 @@ import { GatewayProvider } from "@/contexts/gateway-provider";
 import translations from "@/i18n/translations/hero-runs.json";
 import { socket } from "@/lib/gateway-client";
 import { initializeTestTranslations } from "@/lib/testing/i18n";
-import { createOrganizationTestWrapper } from "@/lib/testing/router";
+import { createGuildTestWrapper } from "@/lib/testing/router";
 import { HeroesSocketSubscription } from "@/features/guild/hero-sightings/heroes-socket-subscription";
 import { HeroRunsNow } from "./hero-runs-now";
 
@@ -89,7 +89,7 @@ const openBoard = async (world: string) => {
     "heroRuns.left": translations.left,
     "heroRuns.groups.paused": translations.groups.paused,
   });
-  const Wrapper = await createOrganizationTestWrapper("/" + guildId);
+  const Wrapper = await createGuildTestWrapper("/" + guildId);
 
   const joined = new Promise<readonly string[]>((resolve, reject) => {
     socket.on("join", ({ guildIds }) => resolve(guildIds));

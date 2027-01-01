@@ -22,7 +22,7 @@
         "anti-slop/no-unknown-returns": [
           "error",
           {
-            "boundaryFunctions": ["unwrapOrganizationEvent"]
+            "boundaryFunctions": ["unwrapGuildEvent"]
           }
         ],
         "anti-slop/no-reflect-apply": [

@@ -1,6 +1,6 @@
 const ONBOARDING_STEP_IDS = [
   "installAddon",
-  "joinOrganization",
+  "joinGuild",
   "catchingScope",
 ] as const;
 
@@ -14,7 +14,7 @@ export type OnboardingStep = {
 };
 
 type OnboardingSignals = {
-  organizationCount: number | undefined;
+  guildCount: number | undefined;
   lifetimeKills: number | undefined;
   recentBattles: number | undefined;
 };
@@ -33,20 +33,20 @@ const getGameActivity = (
 };
 
 export const getOnboardingSteps = ({
-  organizationCount,
+  guildCount,
   lifetimeKills,
   recentBattles,
 }: OnboardingSignals): OnboardingStep[] | null => {
-  if (organizationCount === undefined) return null;
+  if (guildCount === undefined) return null;
 
-  const hasOrganization = organizationCount > 0;
+  const hasGuild = guildCount > 0;
   const hasGameActivity = getGameActivity(lifetimeKills, recentBattles);
 
-  if (hasOrganization && hasGameActivity !== false) return null;
+  if (hasGuild && hasGameActivity !== false) return null;
 
   const completed: Record<OnboardingStepId, boolean> = {
     installAddon: hasGameActivity === true,
-    joinOrganization: hasOrganization,
+    joinGuild: hasGuild,
     catchingScope: false,
   };
 

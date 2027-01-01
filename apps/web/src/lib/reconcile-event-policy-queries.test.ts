@@ -16,7 +16,7 @@ it("drops cached map visits but keeps the maps when only presence access is revo
 
   await reconcileEventPolicyQueries(queryClient, [
     {
-      organizationId: "guild-1",
+      guildId: "guild-1",
       areas: ["presence"],
       restricted: true,
       expanded: false,

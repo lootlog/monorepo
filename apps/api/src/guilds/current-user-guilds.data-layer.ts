@@ -14,7 +14,7 @@ import {
   memberTable,
   memberToRoleTable,
   roleTable,
-} from "#src/database/drizzle/organization.schema";
+} from "#src/database/drizzle/guild.schema";
 import { isDiscordAdministrator } from "#src/discord/is-discord-administrator";
 import { getMemberCacheSoftTtl } from "#src/members/member-cache";
 import { MEMBER_REFRESH_PRIORITY } from "#src/members/member-refresh-queue";
@@ -25,9 +25,9 @@ import {
 } from "@lootlog/protocol/http/errors";
 import {
   type AuthenticatedIdentity,
-  accountOrganizationOperation,
-} from "./account-organization-data.js";
-import { operationalGuild } from "#src/guilds/organization-operational";
+  accountGuildOperation,
+} from "./account-guild-data.js";
+import { operationalGuild } from "#src/guilds/guild-operational";
 
 type MemberRemovalError = Effect.Error<
   ReturnType<
@@ -264,5 +264,5 @@ export const makeCurrentUserGuilds = (
   });
 
   return (identity: AuthenticatedIdentity, refresh = false) =>
-    operation(identity, refresh).pipe(accountOrganizationOperation);
+    operation(identity, refresh).pipe(accountGuildOperation);
 };

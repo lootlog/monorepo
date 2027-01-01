@@ -41,7 +41,7 @@ import {
 import { EventsServices } from "#src/runtime/features/events";
 import { RecordsServices } from "#src/runtime/features/records";
 import { NotificationsServices } from "#src/runtime/features/notifications";
-import { GuildDiscordSync } from "#src/runtime/features/organizations";
+import { GuildDiscordSync } from "#src/runtime/features/guilds";
 import { MemberServices } from "#src/runtime/features/members";
 import { BingoEvaluator, BingoOutboxes } from "#src/bingo/bingo-data";
 

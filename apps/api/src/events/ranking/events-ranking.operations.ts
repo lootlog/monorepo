@@ -5,7 +5,7 @@ import {
   type AccessPolicy,
 } from "@lootlog/domain/access-policy";
 
-import type { roleTable } from "#src/database/drizzle/organization.schema";
+import type { roleTable } from "#src/database/drizzle/guild.schema";
 
 type Role = typeof roleTable.$inferSelect;
 

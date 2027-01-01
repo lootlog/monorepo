@@ -13,8 +13,8 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as AuditRouteImport } from './routes/audit'
 import { Route as FeaturesRouteImport } from './routes/features'
 import { Route as SignInRouteImport } from './routes/sign-in'
-import { Route as OrganizationsIndexRouteImport } from './routes/organizations/index'
-import { Route as OrganizationsGuildIdRouteImport } from './routes/organizations/$guildId'
+import { Route as GuildsIndexRouteImport } from './routes/guilds/index'
+import { Route as GuildsGuildIdRouteImport } from './routes/guilds/$guildId'
 import { Route as UsersUserIdRouteImport } from './routes/users/$userId'
 
 const IndexRoute = IndexRouteImport.update({
@@ -37,14 +37,14 @@ const SignInRoute = SignInRouteImport.update({
   path: '/sign-in',
   getParentRoute: () => rootRouteImport,
 } as any)
-const OrganizationsIndexRoute = OrganizationsIndexRouteImport.update({
-  id: '/organizations/',
-  path: '/organizations/',
+const GuildsIndexRoute = GuildsIndexRouteImport.update({
+  id: '/guilds/',
+  path: '/guilds/',
   getParentRoute: () => rootRouteImport,
 } as any)
-const OrganizationsGuildIdRoute = OrganizationsGuildIdRouteImport.update({
-  id: '/organizations/$guildId',
-  path: '/organizations/$guildId',
+const GuildsGuildIdRoute = GuildsGuildIdRouteImport.update({
+  id: '/guilds/$guildId',
+  path: '/guilds/$guildId',
   getParentRoute: () => rootRouteImport,
 } as any)
 const UsersUserIdRoute = UsersUserIdRouteImport.update({
@@ -58,18 +58,18 @@ export interface FileRoutesByFullPath {
   '/audit': typeof AuditRoute
   '/features': typeof FeaturesRoute
   '/sign-in': typeof SignInRoute
-  '/organizations/$guildId': typeof OrganizationsGuildIdRoute
+  '/guilds/$guildId': typeof GuildsGuildIdRoute
   '/users/$userId': typeof UsersUserIdRoute
-  '/organizations/': typeof OrganizationsIndexRoute
+  '/guilds/': typeof GuildsIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/audit': typeof AuditRoute
   '/features': typeof FeaturesRoute
   '/sign-in': typeof SignInRoute
-  '/organizations/$guildId': typeof OrganizationsGuildIdRoute
+  '/guilds/$guildId': typeof GuildsGuildIdRoute
   '/users/$userId': typeof UsersUserIdRoute
-  '/organizations': typeof OrganizationsIndexRoute
+  '/guilds': typeof GuildsIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -77,9 +77,9 @@ export interface FileRoutesById {
   '/audit': typeof AuditRoute
   '/features': typeof FeaturesRoute
   '/sign-in': typeof SignInRoute
-  '/organizations/$guildId': typeof OrganizationsGuildIdRoute
+  '/guilds/$guildId': typeof GuildsGuildIdRoute
   '/users/$userId': typeof UsersUserIdRoute
-  '/organizations/': typeof OrganizationsIndexRoute
+  '/guilds/': typeof GuildsIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -88,27 +88,27 @@ export interface FileRouteTypes {
     | '/audit'
     | '/features'
     | '/sign-in'
-    | '/organizations/$guildId'
+    | '/guilds/$guildId'
     | '/users/$userId'
-    | '/organizations/'
+    | '/guilds/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
     | '/audit'
     | '/features'
     | '/sign-in'
-    | '/organizations/$guildId'
+    | '/guilds/$guildId'
     | '/users/$userId'
-    | '/organizations'
+    | '/guilds'
   id:
     | '__root__'
     | '/'
     | '/audit'
     | '/features'
     | '/sign-in'
-    | '/organizations/$guildId'
+    | '/guilds/$guildId'
     | '/users/$userId'
-    | '/organizations/'
+    | '/guilds/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -116,9 +116,9 @@ export interface RootRouteChildren {
   AuditRoute: typeof AuditRoute
   FeaturesRoute: typeof FeaturesRoute
   SignInRoute: typeof SignInRoute
-  OrganizationsGuildIdRoute: typeof OrganizationsGuildIdRoute
+  GuildsGuildIdRoute: typeof GuildsGuildIdRoute
   UsersUserIdRoute: typeof UsersUserIdRoute
-  OrganizationsIndexRoute: typeof OrganizationsIndexRoute
+  GuildsIndexRoute: typeof GuildsIndexRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -151,18 +151,18 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SignInRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/organizations/': {
-      id: '/organizations/'
-      path: '/organizations'
-      fullPath: '/organizations/'
-      preLoaderRoute: typeof OrganizationsIndexRouteImport
+    '/guilds/': {
+      id: '/guilds/'
+      path: '/guilds'
+      fullPath: '/guilds/'
+      preLoaderRoute: typeof GuildsIndexRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/organizations/$guildId': {
-      id: '/organizations/$guildId'
-      path: '/organizations/$guildId'
-      fullPath: '/organizations/$guildId'
-      preLoaderRoute: typeof OrganizationsGuildIdRouteImport
+    '/guilds/$guildId': {
+      id: '/guilds/$guildId'
+      path: '/guilds/$guildId'
+      fullPath: '/guilds/$guildId'
+      preLoaderRoute: typeof GuildsGuildIdRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/users/$userId': {
@@ -180,9 +180,9 @@ const rootRouteChildren: RootRouteChildren = {
   AuditRoute: AuditRoute,
   FeaturesRoute: FeaturesRoute,
   SignInRoute: SignInRoute,
-  OrganizationsGuildIdRoute: OrganizationsGuildIdRoute,
+  GuildsGuildIdRoute,
   UsersUserIdRoute: UsersUserIdRoute,
-  OrganizationsIndexRoute: OrganizationsIndexRoute,
+  GuildsIndexRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

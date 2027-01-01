@@ -25,7 +25,7 @@ export function reconcileEventPolicyQueries(
       (change) =>
         change.restricted &&
         change.areas.some((area) =>
-          ["events", "organization", "loots"].includes(area),
+          ["events", "guild", "loots"].includes(area),
         ),
     );
 

@@ -5,7 +5,7 @@ import { Effect } from "effect";
 import {
   createGuildFixture,
   createMemberFixture,
-} from "../../test/organization-fixtures.js";
+} from "../../test/guild-fixtures.js";
 import {
   InternalGuildsData,
   makeInternalGuildsData,
@@ -65,7 +65,7 @@ describe("internal guild RPC procedures", () => {
     expect(dataCalled).toBe(false);
   });
 
-  it("projects owned and joined Organizations with the member's role capabilities", async () => {
+  it("projects owned and joined Guilds with the member's role capabilities", async () => {
     const memberships = await Effect.runPromise(
       getUserGuildPermissions({
         discordId: "discord-a",

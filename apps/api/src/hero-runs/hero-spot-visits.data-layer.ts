@@ -8,7 +8,7 @@ import type {
 } from "#src/contracts/hero-runs/schemas";
 import type { ApiDatabase } from "#src/database/drizzle/database";
 import { heroSpotVisitTable as visit } from "#src/database/drizzle/hero-run.schema";
-import { memberTable } from "#src/database/drizzle/organization.schema";
+import { memberTable } from "#src/database/drizzle/guild.schema";
 import { worldMapTable } from "#src/database/drizzle/world-map.schema";
 import { toHeroSightingsDataFailure } from "#src/hero-sightings/hero-sighting-errors";
 import { presentMember } from "#src/hero-sightings/hero-sighting-query";

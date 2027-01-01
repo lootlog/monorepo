@@ -23,7 +23,7 @@ export const MAIN_TIMER_OPERATIONS = [
     path: "/guilds/{guildId}/timers",
     operationId: "getTimers",
     access: "read",
-    data: "organization",
+    data: "guild",
   },
   {
     service: "main",
@@ -31,7 +31,7 @@ export const MAIN_TIMER_OPERATIONS = [
     path: "/guilds/{guildId}/timers/npcs/search",
     operationId: "searchNpcsWithTimerData",
     access: "read",
-    data: "organization",
+    data: "guild",
   },
   {
     service: "main",
@@ -47,7 +47,7 @@ export const MAIN_TIMER_OPERATIONS = [
     path: "/guilds/{guildId}/timers/{timerIdentifier}/reset",
     operationId: "resetTimer",
     access: "write",
-    data: "organization",
+    data: "guild",
   },
   {
     service: "main",
@@ -55,7 +55,7 @@ export const MAIN_TIMER_OPERATIONS = [
     path: "/guilds/{guildId}/timers/{timerIdentifier}",
     operationId: "deleteTimer",
     access: "write",
-    data: "organization",
+    data: "guild",
   },
   {
     service: "main",
@@ -63,7 +63,7 @@ export const MAIN_TIMER_OPERATIONS = [
     path: "/guilds/{guildId}/timers/{timerIdentifier}/history",
     operationId: "getTimerHistory",
     access: "read",
-    data: "organization",
+    data: "guild",
   },
   {
     service: "main",
@@ -71,7 +71,7 @@ export const MAIN_TIMER_OPERATIONS = [
     path: "/guilds/{guildId}/timers/history/{historyEntryId}/restore",
     operationId: "restoreTimerFromHistory",
     access: "write",
-    data: "organization",
+    data: "guild",
   },
   {
     service: "main",
@@ -79,7 +79,7 @@ export const MAIN_TIMER_OPERATIONS = [
     path: "/guilds/{guildId}/timers/manual",
     operationId: "createManualTimer",
     access: "write",
-    data: "organization",
+    data: "guild",
   },
   {
     service: "main",

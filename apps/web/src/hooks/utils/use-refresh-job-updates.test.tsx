@@ -9,7 +9,7 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
-it("delivers only updates for the current organization and stops after unmount", () => {
+it("delivers only updates for the current guild and stops after unmount", () => {
   const gateway = createTestGateway();
   const received: string[] = [];
 
@@ -29,7 +29,7 @@ it("delivers only updates for the current organization and stops after unmount",
         v: 1,
         type: "member-refresh.updated",
         data: {
-          organizationId: guildId,
+          guildId,
           payload: {
             guildId,
             jobId: 1,

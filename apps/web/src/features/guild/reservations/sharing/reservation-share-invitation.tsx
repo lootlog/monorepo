@@ -125,8 +125,7 @@ export function ReservationShareInvitation({
     );
   }
 
-  const { sourceOrganization, eligibleTargetOrganizations: organizations } =
-    previewQuery.data;
+  const { sourceGuild, eligibleTargetGuilds: guilds } = previewQuery.data;
 
   return (
     <>
@@ -135,54 +134,54 @@ export function ReservationShareInvitation({
         id={SECTION_ID}
         title={t("reservations.sharing.invitationTitle")}
         description={t("reservations.sharing.invitationDescription", {
-          organization: sourceOrganization.name,
+          guild: sourceGuild.name,
         })}
       >
         <div className="flex min-w-0 items-center gap-3">
           <Avatar className="size-10 shrink-0 rounded-lg border border-border bg-muted">
-            <AvatarImage src={sourceOrganization.iconUrl ?? undefined} alt="" />
+            <AvatarImage src={sourceGuild.iconUrl ?? undefined} alt="" />
             <AvatarFallback className="rounded-lg bg-primary/10 text-primary">
               <Link2 className="size-4" aria-hidden="true" />
             </AvatarFallback>
           </Avatar>
           <p className="min-w-0 truncate text-sm font-semibold">
-            {sourceOrganization.name}
+            {sourceGuild.name}
           </p>
         </div>
 
         <div className="grid gap-4 md:grid-cols-2">
           <div className="grid gap-2">
-            <Label htmlFor="target-organization">
-              {t("reservations.sharing.targetOrganizationLabel")}
+            <Label htmlFor="target-guild">
+              {t("reservations.sharing.targetGuildLabel")}
             </Label>
             <Select
               value={targetGuildId}
               onValueChange={setTargetGuildId}
-              items={organizations.map((organization) => ({
-                value: organization.id,
-                label: organization.name,
+              items={guilds.map((guild) => ({
+                value: guild.id,
+                label: guild.name,
               }))}
             >
-              <SelectTrigger id="target-organization" className="w-full">
+              <SelectTrigger id="target-guild" className="w-full">
                 <SelectValue
-                  placeholder={t("reservations.sharing.selectOrganization")}
+                  placeholder={t("reservations.sharing.selectGuild")}
                 />
               </SelectTrigger>
               <SelectContent>
-                {organizations.map((organization) => (
-                  <SelectItem key={organization.id} value={organization.id}>
-                    {organization.name}
+                {guilds.map((guild) => (
+                  <SelectItem key={guild.id} value={guild.id}>
+                    {guild.name}
                   </SelectItem>
                 ))}
               </SelectContent>
             </Select>
-            {organizations.length === 0 && (
+            {guilds.length === 0 && (
               <p className="flex items-start gap-2 text-sm text-muted-foreground">
                 <TriangleAlert
                   className="mt-0.5 size-4 shrink-0 text-signal-timer"
                   aria-hidden="true"
                 />
-                {t("reservations.sharing.noEligibleOrganizations")}
+                {t("reservations.sharing.noEligibleGuilds")}
               </p>
             )}
           </div>

@@ -5,13 +5,13 @@ import { createDatabaseBoundary } from "../../../test/database-fixtures.js";
 import {
   createGuildFixture,
   createMemberFixture,
-} from "../../../test/organization-fixtures.js";
+} from "../../../test/guild-fixtures.js";
 import {
   guildTable,
   memberTable,
   memberToRoleTable,
   roleTable,
-} from "#src/database/drizzle/organization.schema";
+} from "#src/database/drizzle/guild.schema";
 import type { ReadyRoomAggregate } from "./ready-room.types.js";
 import { readyRoomSourceVisibility } from "./ready-room-visibility.js";
 
@@ -25,7 +25,7 @@ let dispose = async () => {};
 
 afterEach(async () => dispose());
 
-it("filters Organization, NPC tier, and level boundaries before exposing a gathering", async () => {
+it("filters Guild, NPC tier, and level boundaries before exposing a gathering", async () => {
   const boundary = await createDatabaseBoundary();
   dispose = () => boundary.dispose();
   const database = boundary.database;

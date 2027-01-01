@@ -1,17 +1,14 @@
 // @vitest-environment happy-dom
 import { authFetch } from "./startup-navigation.fetch.fixtures";
-import {
-  getLastOrganization,
-  rememberOrganization,
-} from "@/lib/last-organization";
+import { getLastGuild, rememberGuild } from "@/lib/last-guild";
 import { expect, it, vi } from "vitest";
 import { createNavigation, guildFor } from "./startup-navigation.fixtures";
 
-it("remembers the last committed organization and restores it without fetching it twice", async () => {
+it("remembers the last committed guild and restores it without fetching it twice", async () => {
   const firstVisit = createNavigation({ initialEntry: "/42" });
   await firstVisit.router.load();
   await firstVisit.router.navigate({ href: "/43" });
-  expect(getLastOrganization("user-1")).toBe("43");
+  expect(getLastGuild("user-1")).toBe("43");
 
   const reopened = createNavigation();
   await reopened.router.load();
@@ -22,7 +19,7 @@ it("remembers the last committed organization and restores it without fetching i
   expect(reopened.requestCount("/guilds/43/permissions")).toBe(1);
 });
 
-it("keeps organization choices separate when another account uses the same browser", async () => {
+it("keeps guild choices separate when another account uses the same browser", async () => {
   const firstAccount = createNavigation({ initialEntry: "/42" });
   await firstAccount.router.load();
   const secondAccount = createNavigation({ userId: "user-2" });
@@ -33,11 +30,11 @@ it("keeps organization choices separate when another account uses the same brows
   const firstAccountReturns = createNavigation();
   await firstAccountReturns.router.load();
   expect(firstAccountReturns.router.state.location.pathname).toBe("/42");
-  expect(getLastOrganization("user-2")).toBe("43");
+  expect(getLastGuild("user-2")).toBe("43");
 });
 
-it("restores the saved organization when the initial session lookup succeeds on retry", async () => {
-  rememberOrganization("user-1", "42");
+it("restores the saved guild when the initial session lookup succeeds on retry", async () => {
+  rememberGuild("user-1", "42");
 
   const { router } = createNavigation();
   authFetch.mockRejectedValueOnce(new TypeError("Failed to fetch"));
@@ -52,26 +49,26 @@ it("restores the saved organization when the initial session lookup succeeds on 
   expect(router.state.location.pathname).toBe("/42");
 });
 
-it("persists the canonical organization ID when visiting a vanity URL", async () => {
+it("persists the canonical guild ID when visiting a vanity URL", async () => {
   const visit = createNavigation({ initialEntry: "/alias" });
   await visit.router.load();
-  expect(getLastOrganization("user-1")).toBe("42");
+  expect(getLastGuild("user-1")).toBe("42");
   const reopened = createNavigation();
   await reopened.router.load();
   expect(reopened.router.state.location.pathname).toBe("/42");
 });
 
-it("does not let link preloading change the remembered organization", async () => {
+it("does not let link preloading change the remembered guild", async () => {
   const { router } = createNavigation({ initialEntry: "/42" });
   await router.load();
   await router.preloadRoute({ to: "/$guildId", params: { guildId: "43" } });
   await router.preloadRoute({ to: "/@me" });
-  expect(getLastOrganization("user-1")).toBe("42");
+  expect(getLastGuild("user-1")).toBe("42");
   await router.navigate({ href: "/43" });
-  expect(getLastOrganization("user-1")).toBe("43");
+  expect(getLastGuild("user-1")).toBe("43");
 });
 
-it("keeps a canceled organization load from overwriting the last completed visit", async () => {
+it("keeps a canceled guild load from overwriting the last completed visit", async () => {
   let finishRequest: (response: Response) => void = () => {
     throw new Error("Pending request was not initialized");
   };
@@ -82,8 +79,7 @@ it("keeps a canceled organization load from overwriting the last completed visit
 
   const { router, requestCount } = createNavigation({
     initialEntry: "/42",
-    organizationResponse: (path) =>
-      path === "/guilds/43" ? pending : undefined,
+    guildResponse: (path) => (path === "/guilds/43" ? pending : undefined),
   });
 
   await router.load();
@@ -93,13 +89,13 @@ it("keeps a canceled organization load from overwriting the last completed visit
   finishRequest(Response.json(guildFor("43")));
   await canceledNavigation;
   expect(router.state.location.pathname).toBe("/42/timers");
-  expect(getLastOrganization("user-1")).toBe("42");
+  expect(getLastGuild("user-1")).toBe("42");
 });
 
-it("keeps the previous organization after a denied visit", async () => {
+it("keeps the previous guild after a denied visit", async () => {
   const { router } = createNavigation({
     initialEntry: "/42",
-    organizationResponse: (path) =>
+    guildResponse: (path) =>
       path === "/guilds/43"
         ? Response.json({ message: "Forbidden" }, { status: 403 })
         : undefined,
@@ -110,7 +106,7 @@ it("keeps the previous organization after a denied visit", async () => {
   expect(router.state.matches.some((match) => match.status === "error")).toBe(
     true,
   );
-  expect(getLastOrganization("user-1")).toBe("42");
+  expect(getLastGuild("user-1")).toBe("42");
 });
 
 it.each([
@@ -120,7 +116,7 @@ it.each([
   "/battles/public-battle",
   "/init",
 ])("opens or reloads the direct destination %s", async (initialEntry) => {
-  rememberOrganization("user-1", "42");
+  rememberGuild("user-1", "42");
   const { router, requestCount } = createNavigation({ initialEntry });
   await router.load();
   expect(router.state.location.pathname).toBe(initialEntry);
@@ -128,9 +124,9 @@ it.each([
 });
 
 it("remembers the personal panel as the last visited space", async () => {
-  const organizationVisit = createNavigation({ initialEntry: "/42" });
-  await organizationVisit.router.load();
-  await organizationVisit.router.navigate({ href: "/@me/settings/account" });
+  const guildVisit = createNavigation({ initialEntry: "/42" });
+  await guildVisit.router.load();
+  await guildVisit.router.navigate({ href: "/@me/settings/account" });
 
   const reopened = createNavigation();
   await reopened.router.load();
@@ -138,7 +134,7 @@ it("remembers the personal panel as the last visited space", async () => {
   expect(reopened.requestCount("/guilds/42")).toBe(0);
 });
 
-it("keeps the organization when a personal panel visit is superseded", async () => {
+it("keeps the guild when a personal panel visit is superseded", async () => {
   let finishLoad: () => void = () => {
     throw new Error("Pending load was not initialized");
   };
@@ -163,7 +159,7 @@ it("keeps the organization when a personal panel visit is superseded", async () 
   finishLoad();
   await supersededNavigation;
   expect(router.state.location.pathname).toBe("/battles/public-battle");
-  expect(getLastOrganization("user-1")).toBe("42");
+  expect(getLastGuild("user-1")).toBe("42");
 });
 
 it.each([
@@ -174,7 +170,7 @@ it.each([
 ])(
   "opens %s at its intended destination",
   async (initialEntry, expectedPath) => {
-    rememberOrganization("user-1", "42");
+    rememberGuild("user-1", "42");
     const { router } = createNavigation({ initialEntry });
     await router.load();
     expect(router.state.location.pathname).toBe(expectedPath);

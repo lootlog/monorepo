@@ -6,7 +6,7 @@ test("member responses reject impossible dates and unknown role capabilities", (
   const member = {
     id: 1,
     userId: "user",
-    guildId: "organization",
+    guildId: "guild",
     type: "USER",
     name: "Player",
     active: true,
@@ -25,7 +25,7 @@ test("member responses reject impossible dates and unknown role capabilities", (
       roles: [
         {
           id: "r",
-          guildId: "organization",
+          guildId: "guild",
           name: "Role",
           color: null,
           permissions: ["UNKNOWN"],

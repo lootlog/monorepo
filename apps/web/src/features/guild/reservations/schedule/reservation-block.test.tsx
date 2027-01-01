@@ -16,7 +16,7 @@ await initializeTestTranslations({
   "reservations.schedule.block.open":
     "reservations.schedule.block.open:{{name}}",
   "reservations.schedule.block.partner":
-    "reservations.schedule.block.partner:{{organization}}",
+    "reservations.schedule.block.partner:{{guild}}",
   "reservations.details.title": "reservations.details.title:",
   "reservations.details.cancel": "reservations.details.cancel:",
 });
@@ -55,8 +55,8 @@ const createSegment = (
       createdAt: startsAt,
       comment: "Komentarz",
       author: { userId: null, displayName, avatarUrl: null },
-      sourceOrganization: {
-        name: isCurrent ? "Zgarbieni" : "Gildia partnerska",
+      sourceGuild: {
+        name: isCurrent ? "Zgarbieni" : "Partnerski Lootlog",
         iconUrl: null,
         isCurrent,
         calendarPath: "/zgarbieni/reservations/potepione-zamczysko",

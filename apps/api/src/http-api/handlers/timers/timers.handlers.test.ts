@@ -27,7 +27,7 @@ import {
 } from "./timers.handlers.js";
 
 import { decodeDomainJson } from "../../domain-json.schema.js";
-import { createGuildFixture } from "../../../../test/organization-fixtures.js";
+import { createGuildFixture } from "../../../../test/guild-fixtures.js";
 import { TimersInfrastructureError } from "#src/timers/timer-errors";
 import { decodeTimerResponse } from "#src/timers/timer-response.schema";
 
@@ -143,7 +143,7 @@ const makeAuthorization = (
         : Effect.fail(
             new TimersAccessDenied({
               status: 403,
-              code: "ORGANIZATION_ACCESS_DENIED",
+              code: "GUILD_ACCESS_DENIED",
             }),
           ),
     ...overrides,
@@ -365,7 +365,7 @@ describe("Timers HttpApi handlers", () => {
     expect(dataCalled).toBe(false);
   });
 
-  it("rejects cross-Organization access before querying scoped data", async () => {
+  it("rejects cross-Guild access before querying scoped data", async () => {
     let dataCalled = false;
 
     const layer = provideServices(

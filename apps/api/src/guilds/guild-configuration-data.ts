@@ -1,8 +1,8 @@
 import { withAdapterSpan } from "@lootlog/instrumentation/operation";
 import {
-  accountOrganizationOperation,
-  type AccountOrganizationOperationError,
-} from "#src/guilds/account-organization-data";
+  accountGuildOperation,
+  type AccountGuildOperationError,
+} from "#src/guilds/account-guild-data";
 import {
   getGuildCacheKey,
   readGuildConfigurationCache,
@@ -13,7 +13,7 @@ import { Context, Effect, Layer } from "effect";
 import { eq } from "drizzle-orm";
 import { compact } from "es-toolkit";
 import { ApiDatabase } from "#src/database/drizzle/database";
-import { guildTable } from "#src/database/drizzle/organization.schema";
+import { guildTable } from "#src/database/drizzle/guild.schema";
 import { timerTable } from "#src/database/drizzle/timer.schema";
 import {
   InvalidRequestError,
@@ -22,18 +22,16 @@ import {
 import { findActiveGuild } from "./active-guild-lookup.js";
 import { parseVanityUrl } from "./vanity-url.js";
 import { ErrorKey } from "./error-key.js";
-import type { UpdateOrganizationConfigRequest } from "#src/contracts/guilds/schemas";
+import type { UpdateGuildConfigRequest } from "#src/contracts/guilds/schemas";
 
-type DataEffect<A> = Effect.Effect<A, AccountOrganizationOperationError>;
+type DataEffect<A> = Effect.Effect<A, AccountGuildOperationError>;
 
 const invalidReservationRange = () =>
   new InvalidRequestError({
     code: ErrorKey.GUILDS_RESERVATION_DURATION_RANGE_INVALID,
   });
 
-const validateGuildConfiguration = (
-  payload: UpdateOrganizationConfigRequest,
-) => {
+const validateGuildConfiguration = (payload: UpdateGuildConfigRequest) => {
   if (
     payload.reservationMinDurationMinutes !== undefined &&
     payload.reservationMaxDurationMinutes !== undefined &&
@@ -45,7 +43,7 @@ const validateGuildConfiguration = (
 };
 
 const validateGuildConfigurationAgainstStored = (
-  payload: UpdateOrganizationConfigRequest,
+  payload: UpdateGuildConfigRequest,
   stored: typeof guildTable.$inferSelect | undefined,
 ) => {
   if (!stored) return;
@@ -65,7 +63,7 @@ const validateGuildConfigurationAgainstStored = (
 };
 
 const buildGuildConfigurationUpdate = (
-  payload: UpdateOrganizationConfigRequest,
+  payload: UpdateGuildConfigRequest,
   vanityUrl: string | null,
 ) => {
   const update: Partial<typeof guildTable.$inferInsert> = {
@@ -117,7 +115,7 @@ export class GuildConfigurationData extends Context.Service<
     >;
     readonly updateGuildConfig: (
       guildId: string,
-      payload: UpdateOrganizationConfigRequest,
+      payload: UpdateGuildConfigRequest,
     ) => DataEffect<typeof guildTable.$inferSelect>;
     readonly getWorldsByGuildId: (
       guildId: string,
@@ -130,7 +128,7 @@ export class GuildConfigurationData extends Context.Service<
       Effect.map(ApiDatabase, (database) => {
         return GuildConfigurationData.of({
           getGuildById: (idOrVanityUrl) =>
-            accountOrganizationOperation(
+            accountGuildOperation(
               Effect.gen(function* () {
                 const cached = yield* readGuildConfigurationCache(
                   cache,
@@ -157,7 +155,7 @@ export class GuildConfigurationData extends Context.Service<
               }),
             ),
           updateGuildConfig: (guildId, payload) =>
-            accountOrganizationOperation(
+            accountGuildOperation(
               Effect.gen(function* () {
                 const validationError = validateGuildConfiguration(payload);
 
@@ -226,7 +224,7 @@ export class GuildConfigurationData extends Context.Service<
               ),
             ),
           getWorldsByGuildId: (guildId) =>
-            accountOrganizationOperation(
+            accountGuildOperation(
               database
                 .selectDistinct({ world: timerTable.world })
                 .from(timerTable)

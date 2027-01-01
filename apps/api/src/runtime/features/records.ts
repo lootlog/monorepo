@@ -81,9 +81,9 @@ export const recordsServicesLive = Layer.effect(
     const dispatchLootPublications = makeLootPublicationDispatcher(
       database,
       rabbit,
-      (organizationIds) =>
+      (guildIds) =>
         Effect.forEach(
-          organizationIds,
+          guildIds,
           (guildId) => redis.invalidateScopes(getLootListCacheScope(guildId)),
           { concurrency: "unbounded", discard: true },
         ),
@@ -134,7 +134,7 @@ export const recordsServicesLive = Layer.effect(
       makeLootDrawAnnouncementDispatcher(
         database,
         {
-          loot: lootQuery.fetchOrganizationLoot,
+          loot: lootQuery.fetchGuildLoot,
           draws: lootPersistence.listDraws,
         },
         (event, messageId) =>

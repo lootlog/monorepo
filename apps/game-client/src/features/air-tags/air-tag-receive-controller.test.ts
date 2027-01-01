@@ -289,7 +289,7 @@ it("prunes revoked scopes during an in-flight refresh without clearing unrelated
   });
   controller.beginSubscription("refresh", "aether", 42, true);
   expect(controller.getRenderableTargets(1100, 10000)).toHaveLength(2);
-  controller.retainOrganizations(new Set(["guild-2"]));
+  controller.retainGuilds(new Set(["guild-2"]));
   expect(controller.getRenderableTargets(1100, 10000)).toEqual([
     expect.objectContaining({ targetId: "target-2" }),
   ]);

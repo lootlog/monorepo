@@ -47,9 +47,9 @@ function Threat({ timer }: { timer: TimerWithTimeLeft }) {
   return threat ? <TimerMapThreatIndicator threat={threat} /> : null;
 }
 
-const policy = (organizations: string[]) =>
+const policy = (guilds: string[]) =>
   createAccessPolicySnapshot(
-    organizations.map((id) => ({
+    guilds.map((id) => ({
       guild: { id, ownerId: "owner" },
       roles: [
         {
@@ -113,7 +113,7 @@ it("shares presence with online rows without committing the timer subtree for sa
     v: 1,
     type: "presence.delta",
     data: {
-      organizationId: "guild-1",
+      guildId: "guild-1",
       revision: 2,
       changes: Array.from({ length: 1000 }, (_, index) => ({
         action: "upsert",
@@ -130,7 +130,7 @@ it("shares presence with online rows without committing the timer subtree for sa
     v: 1,
     type: "presence.delta",
     data: {
-      organizationId: "guild-1",
+      guildId: "guild-1",
       revision: 3,
       changes: [
         {
@@ -149,7 +149,7 @@ it("shares presence with online rows without committing the timer subtree for sa
   view.unmount();
 });
 
-it("includes own AFK presence, excludes heroes, and restricts grouped occupancy to represented organizations and world", async () => {
+it("includes own AFK presence, excludes heroes, and restricts grouped occupancy to represented guilds and world", async () => {
   const harness = createOnlinePlayersTest();
 
   const own = createOnlinePresence({
@@ -218,7 +218,7 @@ it("includes own AFK presence, excludes heroes, and restricts grouped occupancy 
   view.unmount();
 });
 
-it("counts an enemy seen through both organizations of a grouped timer once and ignores other worlds", async () => {
+it("counts an enemy seen through both guilds of a grouped timer once and ignores other worlds", async () => {
   const harness = createOnlinePlayersTest();
 
   const grouped = {
@@ -317,9 +317,9 @@ function heroSighting(
   });
 }
 
-const heroSightingPolicy = (organizations: string[]) =>
+const heroSightingPolicy = (guilds: string[]) =>
   createAccessPolicySnapshot(
-    organizations.map((id) => ({
+    guilds.map((id) => ({
       guild: { id, ownerId: "owner" },
       roles: [
         {
@@ -347,7 +347,7 @@ function npcTimer(
   return { ...base, npc: { ...base.npc, type, name, location: "Ithan" } };
 }
 
-it("places a hero timer on the map its current sighting names, in the timer's organizations only, and drops it when the sighting closes", async () => {
+it("places a hero timer on the map its current sighting names, in the timer's guilds only, and drops it when the sighting closes", async () => {
   const harness = createOnlinePlayersTest();
 
   const entries = [

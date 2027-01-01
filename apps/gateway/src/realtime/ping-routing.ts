@@ -62,7 +62,7 @@ export const getPingScopes = (
   socket.data.guilds.flatMap(({ guild }) => {
     const worldScope: SubscriptionScope = {
       topic: "map.pings",
-      organizationId: guild.id,
+      guildId: guild.id,
       world: location.world,
     };
 

@@ -252,15 +252,8 @@ const BotConsumer = Layer.effectDiscard(
         services.runInteraction,
       );
 
-    const refreshTimers = (
-      event: { guildId: string } | { organizationId: string },
-    ) =>
-      Effect.sync(() =>
-        refresh(
-          "guildId" in event ? event.guildId : event.organizationId,
-          "timers",
-        ),
-      );
+    const refreshTimers = ({ guildId }: { guildId: string }) =>
+      Effect.sync(() => refresh(guildId, "timers"));
 
     yield* consumeEvent(rabbit, liveBoardTimerUpdateRoute, refreshTimers);
     yield* consumeEvent(rabbit, liveBoardTimerDeleteRoute, refreshTimers);

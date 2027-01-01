@@ -4,19 +4,19 @@ import {
   accessibleGuildsQuery,
   activeGuildMemberJoin,
 } from "#src/members/member-access-query";
-import { apiKeyCacheSuffix } from "#src/runtime/auth/organization-scope";
+import { apiKeyCacheSuffix } from "#src/runtime/auth/guild-scope";
 import { Clock, Effect, Schema } from "effect";
 import type { RedisError } from "effect/persistence/Redis";
 import { Capability } from "@lootlog/schema/permissions";
 import type { RuntimeEnvironment } from "@lootlog/schema/runtime-environment";
 import type { ApiDatabase } from "#src/database/drizzle/database";
-import { memberTable } from "#src/database/drizzle/organization.schema";
+import { memberTable } from "#src/database/drizzle/guild.schema";
 import { getMemberCacheSoftTtl } from "#src/members/member-cache";
 import { MEMBER_REFRESH_PRIORITY } from "#src/members/member-refresh-queue";
 import {
   type AuthenticatedIdentity,
-  accountOrganizationOperation,
-} from "./account-organization-data.js";
+  accountGuildOperation,
+} from "./account-guild-data.js";
 
 const CACHE_TTL_SECONDS = 30;
 
@@ -180,5 +180,5 @@ export const makeAccessibleGuilds = (
   });
 
   return (identity: AuthenticatedIdentity) =>
-    operation(identity).pipe(accountOrganizationOperation);
+    operation(identity).pipe(accountGuildOperation);
 };

@@ -21,10 +21,7 @@ import {
   eventTable,
   eventHeroNpcTable,
 } from "#src/database/drizzle/event.schema";
-import {
-  guildTable,
-  memberTable,
-} from "#src/database/drizzle/organization.schema";
+import { guildTable, memberTable } from "#src/database/drizzle/guild.schema";
 import {
   InvalidRequestError,
   ResourceConflictError,

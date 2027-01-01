@@ -59,16 +59,14 @@ export class AccessRebalancer {
   rebalanceAcrossInstances(
     discordId: string,
     userId: string,
-    removedOrganizationId?: string,
+    removedGuildId?: string,
   ): Effect.Effect<void, unknown> {
     return Effect.gen({ self: this }, function* () {
       const cleanup =
-        removedOrganizationId === undefined
+        removedGuildId === undefined
           ? Effect.void
           : this.commitAccess(discordId, userId, (session) =>
-              session.guilds.filter(
-                ({ guild }) => guild.id !== removedOrganizationId,
-              ),
+              session.guilds.filter(({ guild }) => guild.id !== removedGuildId),
             );
 
       const federate = Effect.gen({ self: this }, function* () {
@@ -149,8 +147,8 @@ export class AccessRebalancer {
         if (changes.length === 0) continue;
         const updatedIds = new Set(allowedGuilds.map(({ guild }) => guild.id));
 
-        const removedIds = previousPolicy.organizations
-          .map(({ organizationId }) => organizationId)
+        const removedIds = previousPolicy.guilds
+          .map(({ guildId }) => guildId)
           .filter((id) => !updatedIds.has(id));
 
         const announced = announceAccess(hub, socket, accessPolicy, changes);
@@ -188,7 +186,7 @@ export class AccessRebalancer {
 
         if (allowedGuilds.length === 0) {
           if (socket.data.apiKeyAccess) socket.data.apiKeyLeaseExpiresAt = 0;
-          socket.close(1008, "organization access removed");
+          socket.close(1008, "guild access removed");
         }
       }
 

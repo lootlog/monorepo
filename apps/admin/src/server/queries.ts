@@ -17,7 +17,7 @@ import {
   listPremiumHolders,
 } from "./user-plans.js";
 import { adminConfig } from "./config.js";
-import { listUserOrganizations } from "./user-organizations.js";
+import { listUserGuilds } from "./user-guilds.js";
 import { asOperator } from "./rpc.js";
 import { runUserAction } from "./user-actions.js";
 
@@ -156,8 +156,8 @@ export const getUser = createServerFn({ method: "GET" })
         optionalDetails(getUserPremium(userId)),
       ]);
 
-      const organizations = await optionalDetails(
-        listUserOrganizations(details.user.discordId),
+      const guilds = await optionalDetails(
+        listUserGuilds(details.user.discordId),
       );
 
       return {
@@ -166,7 +166,7 @@ export const getUser = createServerFn({ method: "GET" })
         auras,
         plan,
         premium,
-        organizations,
+        guilds,
       };
     } catch (error) {
       if (error instanceof RpcNotFoundError) throw notFound();

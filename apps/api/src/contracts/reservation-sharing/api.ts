@@ -9,7 +9,7 @@ import {
   ReservationShareTokenPath,
   AcceptReservationShareInvitationRequest,
   CreatedReservationShareInvitationResponse,
-  ReservationSharingOrganizationPath,
+  ReservationSharingGuildPath,
   ReservationSharesResponse,
   ReservationShareInvitationPreviewResponse,
   ReservationShareInvitationPath,
@@ -22,7 +22,7 @@ export class ReservationSharingGroup extends apiGroup("reservation-sharing")
       "listReservationShares",
       "/guilds/:guildId/reservation-shares",
       {
-        params: ReservationSharingOrganizationPath,
+        params: ReservationSharingGuildPath,
         error: httpErrors(401, 403, 404),
         success: ReservationSharesResponse,
       },
@@ -34,7 +34,7 @@ export class ReservationSharingGroup extends apiGroup("reservation-sharing")
       "createReservationShareInvitation",
       "/guilds/:guildId/reservation-share-invitations",
       {
-        params: ReservationSharingOrganizationPath,
+        params: ReservationSharingGuildPath,
         error: httpErrors(401, 403, 404),
         success: CreatedReservationShareInvitationResponse.pipe(
           HttpApiSchema.status(201),

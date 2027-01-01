@@ -114,7 +114,7 @@ function prepareSpots() {
   return { test, key, stand, sent, catalog, mount };
 }
 
-it("shares only visible hero spots with the selected enabled organization even with no search and a closed window", async () => {
+it("shares only visible hero spots with the selected enabled guild even with no search and a closed window", async () => {
   const { test, key, stand, sent, mount } = prepareSpots();
   await mount();
   stand(45);

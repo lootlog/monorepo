@@ -177,7 +177,7 @@ describe("projectTimerList", () => {
     ).toHaveLength(2);
   });
 
-  it("applies Organization, visibility, search, NPC, level, and color filters", () => {
+  it("applies Guild, visibility, search, NPC, level, and color filters", () => {
     const timers = [
       createTimer(),
       createTimer({

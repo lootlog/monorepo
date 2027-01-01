@@ -196,7 +196,7 @@
         "description": "Dodatek zapisuje łupy, timery i walki podczas zwykłej gry. Instalujesz go jako rozszerzenie przeglądarki lub skrypt Tampermonkey.",
         "action": "Wybierz sposób instalacji"
       },
-      "joinOrganization": {
+      "joinGuild": {
         "title": "Dołącz do Lootloga lub go utwórz",
         "description": "Lootlog działa na serwerze Discord Twojej grupy. Bota Lootlog dodaje administrator serwera. Jeśli nie zarządzasz serwerem, poproś lidera o dodanie bota, a Lootlog pojawi się w panelu bocznym.",
         "action": "Dodaj bota do serwera"

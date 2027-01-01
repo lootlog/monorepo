@@ -56,7 +56,7 @@ it("stores the relative NPC icon when a sender reports its CDN URL", async () =>
   }
 });
 
-it("journals an event hero kill in the Organization activity feed", async () => {
+it("journals an event hero kill in the Guild activity feed", async () => {
   const boundary = await createDatabaseBoundary();
 
   try {

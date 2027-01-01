@@ -3,7 +3,7 @@ export const portalText = {
   developers: "Developers",
   overviewTitle: "Read Lootlog data from your own tools",
   overviewDescription:
-    "Read timers, loot, kills and battles of the Organizations you belong to, and react to changes in real time. An integration sees only what you can see in Lootlog.",
+    "Read timers, loot, kills and battles of the Guilds you belong to, and react to changes in real time. An integration sees only what you can see in Lootlog.",
   createKey: "Create an API key",
   readGuide: "Read the quick start",
   sampleRequest: "Request",
@@ -12,7 +12,7 @@ export const portalText = {
   quickStartDescription: "Three steps to connect a server application.",
   stepKey: "Create a scoped key",
   stepKeyDescription:
-    "Sign in with Discord and choose the Organizations and permissions your integration needs.",
+    "Sign in with Discord and choose the Guilds and permissions your integration needs.",
   stepRequest: "Make your first request",
   stepRequestDescription:
     "Pick an environment and send an authenticated request with curl or the SDK.",
@@ -27,15 +27,15 @@ export const portalText = {
   sdkDescription:
     "Typed clients for every service and a realtime client, generated from the services’ OpenAPI documents.",
   realtimeDescription:
-    "Subscribe to Organization events over WebSocket instead of polling.",
+    "Subscribe to Guild events over WebSocket instead of polling.",
   gameClientDescription:
     "Read timers and online players from a userscript, without a server or an API key.",
   servicesHeading: "Services",
   servicesDescription:
     "Each service has its own base URL and OpenAPI document. One API key works for all of them.",
-  mainDescription: "Organizations, Members, timers, loot, kills and events.",
+  mainDescription: "Guilds, Members, timers, loot, kills and events.",
   activityDescription:
-    "The Organization activity log, Member activity stats and your online time.",
+    "The Guild activity log, Member activity stats and your online time.",
   battlelogDescription: "Recorded Margonem battles and their analytics.",
   catalogDescription: "Margonem items and NPCs, and the item and NPC catalog.",
   searchDescription: "Player search by name.",
@@ -66,10 +66,10 @@ export const portalText = {
   active: "Active",
   expired: "Expired",
   keysDisabled: "API keys are disabled in this environment.",
-  organizationServiceUnavailable:
-    "Organization access cannot be checked right now. Try again later.",
-  organizationAccessRequired:
-    "You do not have access to one or more selected Organizations. Refresh the page and select your Organizations again.",
+  guildServiceUnavailable:
+    "Guild access cannot be checked right now. Try again later.",
+  guildAccessRequired:
+    "You do not have access to one or more selected Guilds. Refresh the page and select your Guilds again.",
   keySessionRequired:
     "Your session has expired. Sign in again to manage API keys.",
   keyCreationFailed: "The API key could not be created. Try again later.",
@@ -82,7 +82,7 @@ export const portalText = {
   docsDescription:
     "Guides for Lootlog integrations: API keys, HTTP requests, the TypeScript SDK, realtime events and the game client API.",
   keysDescriptionMeta:
-    "Create and manage personal Lootlog API keys scoped to your Organizations.",
+    "Create and manage personal Lootlog API keys scoped to your Guilds.",
   reference: "API Reference",
   referenceDescription:
     "Every Lootlog HTTP endpoint with its authentication, parameters and response schema.",
@@ -109,7 +109,7 @@ export const portalText = {
   removeShort: "Delete",
   scope: "Scope",
   guides: "Guides",
-  organizations: "Organizations",
+  guilds: "Guilds",
   personal: "Access to my data",
   mode: "Permissions",
   read: "Read only",
@@ -121,7 +121,7 @@ export const portalText = {
   never: "No expiration",
   empty: "You do not have any API keys yet.",
   keyIntro:
-    "Each key is limited to the selected Organizations and your current permissions. An account holds 10 active keys by default.",
+    "Each key is limited to the selected Guilds and your current permissions. An account holds 10 active keys by default.",
   secret:
     "Save this key now. You will not be able to view it again after closing this panel.",
   dismiss: "I saved the key",
@@ -138,8 +138,8 @@ export const portalText = {
     "Your change was saved, but the key list could not be refreshed. Refresh the list to continue.",
   refreshList: "Refresh list",
   retry: "Try again",
-  noOrganizations: "You do not belong to any Organizations.",
-  selectScope: "Select an Organization or access to your own data.",
+  noGuilds: "You do not belong to any Guilds.",
+  selectScope: "Select a Guild or access to your own data.",
   confirmRemove: "Delete this key? Integrations using it will lose access.",
   confirmRemoveTitle: (name: string) => `Delete “${name}”?`,
   cancel: "Cancel",

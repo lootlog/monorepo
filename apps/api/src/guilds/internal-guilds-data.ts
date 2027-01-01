@@ -15,13 +15,10 @@ import { resolveReservationSettings } from "@lootlog/domain/reservations";
 import { ApiDatabase } from "#src/database/drizzle/database";
 import { findActiveGuild } from "./active-guild-lookup.js";
 import { and, eq } from "drizzle-orm";
-import {
-  guildTable,
-  memberTable,
-} from "#src/database/drizzle/organization.schema";
+import { guildTable, memberTable } from "#src/database/drizzle/guild.schema";
 import { activeGuildMemberJoin } from "#src/members/member-access-query";
-import type { UserOrganizationPermissionsResponse } from "#src/contracts/guilds/schemas";
-import { operationalGuild } from "#src/guilds/organization-operational";
+import type { UserGuildPermissionsResponse } from "#src/contracts/guilds/schemas";
+import { operationalGuild } from "#src/guilds/guild-operational";
 
 export class InternalGuildsOperationError extends TaggedErrorClass<
   InternalGuildsOperationError,
@@ -95,7 +92,7 @@ export class InternalGuildsData extends Context.Service<
       userId: string,
       freshness?: "required",
     ) => Effect.Effect<
-      UserOrganizationPermissionsResponse,
+      UserGuildPermissionsResponse,
       InternalGuildsOperationError
     >;
     readonly getGuild: (

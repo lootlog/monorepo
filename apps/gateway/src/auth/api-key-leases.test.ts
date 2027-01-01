@@ -21,7 +21,7 @@ function socket(keyId: string, userId = "u", discordId = "d") {
     confidence: "reported",
     apiKeyAccess: {
       keyId,
-      organizationIds: ["123"],
+      guildIds: ["123"],
       mode: "read",
       personalData: false,
       expiresAt: null,

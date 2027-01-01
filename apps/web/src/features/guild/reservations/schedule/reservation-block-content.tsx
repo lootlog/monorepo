@@ -15,7 +15,7 @@ export function ReservationBlockContent({
   const showStackedTime = durationMinutes >= 45;
   const showInlineTime = durationMinutes < 45 && segment.laneCount === 1;
 
-  const isPartner = !reservation.sourceOrganization.isCurrent;
+  const isPartner = !reservation.sourceGuild.isCurrent;
 
   const OwnerIcon = isPartner
     ? Handshake
@@ -23,7 +23,7 @@ export function ReservationBlockContent({
       ? UserRoundCheck
       : null;
 
-  const showOrganization = isPartner && durationMinutes >= 65;
+  const showGuild = isPartner && durationMinutes >= 65;
 
   return (
     <div className="flex min-w-0 flex-1 items-center @min-[16rem]:px-1">
@@ -46,7 +46,7 @@ export function ReservationBlockContent({
             interactive={false}
             nameClassName={cn(
               "text-xs leading-tight font-semibold",
-              durationMinutes >= (showOrganization ? 90 : 65) &&
+              durationMinutes >= (showGuild ? 90 : 65) &&
                 "line-clamp-2 whitespace-normal wrap-anywhere",
             )}
           />
@@ -64,9 +64,9 @@ export function ReservationBlockContent({
             {time}
           </span>
         )}
-        {showOrganization && (
+        {showGuild && (
           <span className="mt-0.5 block truncate text-2xs leading-tight text-muted-foreground">
-            {reservation.sourceOrganization.name}
+            {reservation.sourceGuild.name}
           </span>
         )}
       </div>

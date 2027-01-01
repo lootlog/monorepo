@@ -25,7 +25,7 @@ const authorizedLoot: AuthorizedLoot = {
     { name: "Bob", characterId: 12, accountId: 7 },
   ],
   lootNpcs: [],
-  organizationLootRecords: [{ guildId: "guild-1" }],
+  guildLootRecords: [{ guildId: "guild-1" }],
 };
 
 const setup = (loot: AuthorizedLoot | null, visible = true) => {

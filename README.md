@@ -11,7 +11,7 @@ and coordination without copying anything by hand.
 [Developer portal](https://developer.lootlog.pl) ·
 [Contributor guide](CONTRIBUTING.md)
 
-![Organization timers in the Lootlog web app](apps/docs/public/screenshots/timers.jpg)
+![Shared timers in the Lootlog web app](apps/docs/public/screenshots/timers.jpg)
 
 Lootlog is released under MIT. It is an unofficial community project and does
 not automate character movement, combat, or player decisions.
@@ -20,8 +20,8 @@ not automate character movement, combat, or player decisions.
 
 - **Game client:** userscript and browser extension embedded in supported
   Margonem pages.
-- **Web:** authenticated personal and organization workspace.
-- **Discord bot:** organization installation, membership synchronization,
+- **Web:** personal dashboards and shared Lootlogs for signed-in users.
+- **Discord bot:** server setup, membership synchronization,
   notifications, and commands.
 - **Wiki:** public item, NPC, and player knowledge.
 - **Landing and Docs:** product introduction, legal pages, and the user guide.
@@ -84,7 +84,7 @@ contracts or RabbitMQ facts.
 The decisions that shape the system are recorded as
 [architecture decision records](docs/adr/README.md):
 
-- [The Organization is the security boundary](docs/adr/0001-organization-is-the-security-boundary.md)
+- [The Guild is the security boundary](docs/adr/0001-guild-is-the-security-boundary.md)
 - [One writer per data domain](docs/adr/0002-one-writer-per-data-domain.md)
 - [HTTP contracts are the source of generated clients](docs/adr/0003-http-contracts-generate-clients.md)
 - [Fail fast on broker loss and keep consumers idempotent](docs/adr/0004-fail-fast-messaging-and-idempotent-consumers.md)
@@ -93,7 +93,7 @@ The decisions that shape the system are recorded as
 
 Architectural trade-offs are resolved in a fixed order: do not interfere with
 the game or lose accepted data, then game-client performance, security and
-Organization isolation, real-time reliability, infrastructure cost,
+Guild isolation, real-time reliability, infrastructure cost,
 maintainability, and only then future flexibility.
 
 ## Repository layout
@@ -101,7 +101,7 @@ maintainability, and only then future flexibility.
 ```text
 apps/
 ├── activity/            Activity and audit service
-├── api/                 Organization, loot, timer, chat, and coordination API
+├── api/                 Guild, loot, timer, chat, and coordination API
 ├── auth/                Discord authentication and session service
 ├── battlelog/           Battle ingestion, storage, and statistics
 ├── catalog/             Margonem items and NPCs with a search projection

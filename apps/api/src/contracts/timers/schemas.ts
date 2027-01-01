@@ -250,11 +250,11 @@ export const RecentTimerHistoryQuery = Schema.Struct({
 
 export const TimerHistoryListResponse = Schema.Array(TimerHistoryResponse);
 
-export const TimerListOrganizationPath = Schema.Struct({
+export const TimerListGuildPath = Schema.Struct({
   guildId: Schema.String,
 });
 
-export const TimerOrganizationPath = Schema.Struct({
+export const TimerGuildPath = Schema.Struct({
   guildId: Schema.String.annotate({ examples: ["guild_123"] }),
 });
 
@@ -281,7 +281,7 @@ export const TimerNpcSearchQuery = Schema.Struct({
   world: Schema.optionalKey(
     WorldParam.annotate({
       description:
-        "World to search. When omitted, every world of the Organization is searched.",
+        "World to search. When omitted, every world of the Guild is searched.",
     }),
   ),
   npcIds: Schema.optionalKey(

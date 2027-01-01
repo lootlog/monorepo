@@ -10,11 +10,11 @@ export const portalSite = createDocsSite({
   llms: {
     title: "Lootlog Developers",
     summary:
-      "Build on Lootlog, an open-source Margonem companion: read timers, loot, kills and battles of the Organizations an API key may access over HTTP, subscribe to their events over WebSocket, or read the Lootlog game client from a Margonem userscript.",
+      "Build on Lootlog, an open-source Margonem companion: read timers, loot, kills and battles of the Guilds an API key may access over HTTP, subscribe to their events over WebSocket, or read the Lootlog game client from a Margonem userscript.",
     notes: `
 Every guide has a Markdown version at the same URL with a \`.md\` suffix, and ${PUBLIC_SITE_ORIGINS.developer}/llms-full.txt holds all guides in one file. The OpenAPI documents below are the source of truth for endpoints and schemas; the typed TypeScript client is the \`@lootlog/sdk\` npm package.
 
-Terms: an Organization is the top-level Lootlog group, anchored to exactly one Discord server (\`guild\` and \`guildId\` in API paths and fields). A Margonem clan is an in-game clan; one Organization can include several clans and players without a clan. A User is a person with a Lootlog account, a Member is a User in an Organization, and a Player is a Margonem character. An integration sees only what its key's owner can see in Lootlog.
+A Guild is a group's shared Lootlog, linked to one Discord server. Its \`guildId\` is the Discord server ID. A Margonem clan is an in-game clan; one Guild can include several clans and players without a clan. A User is a person with a Lootlog account, a Member is a User in a Guild, and a Player is a Margonem character. An integration sees only what its key's owner can see in Lootlog.
 
 The player guide (Polish) is at ${PUBLIC_SITE_ORIGINS.docs}/llms.txt.
 `,

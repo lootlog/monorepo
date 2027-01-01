@@ -1,5 +1,5 @@
 import type { PlayerPresence } from "@/lib/gateway-client";
-import { useOrganizationPresence } from "@/hooks/use-organization-presence";
+import { useGuildPresence } from "@/hooks/use-guild-presence";
 
 interface UseEventPresenceOptions {
   guildId?: string;
@@ -10,7 +10,7 @@ export const useEventPresence = ({
   guildId,
   world,
 }: UseEventPresenceOptions) => {
-  const { game } = useOrganizationPresence(world ? guildId : undefined);
+  const { game } = useGuildPresence(world ? guildId : undefined);
 
   let presenceData: Map<string, PlayerPresence[]> | undefined;
 

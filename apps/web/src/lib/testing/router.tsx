@@ -13,20 +13,20 @@ import {
 } from "react";
 import { parseSearch, stringifySearch } from "@/lib/router/search-string";
 
-export const createOrganizationTestRouter = (
+export const createGuildTestRouter = (
   content: ReactNode,
   initialEntry = "/guild-1",
 ) => {
   const root = createRootRoute();
 
-  const organization = createRoute({
+  const guild = createRoute({
     getParentRoute: () => root,
     path: "$guildId",
     component: () => content,
   });
 
   return createRouter({
-    routeTree: root.addChildren([organization]),
+    routeTree: root.addChildren([guild]),
     history: createMemoryHistory({ initialEntries: [initialEntry] }),
     parseSearch,
     stringifySearch,
@@ -34,19 +34,17 @@ export const createOrganizationTestRouter = (
   });
 };
 
-export const createOrganizationTestWrapper = async (
-  initialEntry = "/guild-1",
-) => {
+export const createGuildTestWrapper = async (initialEntry = "/guild-1") => {
   const TestContent = createContext<ReactNode>(null);
 
   function Content() {
     return useContext(TestContent);
   }
 
-  const router = createOrganizationTestRouter(<Content />, initialEntry);
+  const router = createGuildTestRouter(<Content />, initialEntry);
   await router.load();
 
-  return function OrganizationTestWrapper({ children }: PropsWithChildren) {
+  return function GuildTestWrapper({ children }: PropsWithChildren) {
     return (
       <TestContent.Provider value={children}>
         <RouterProvider router={router} />

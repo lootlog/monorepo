@@ -122,7 +122,7 @@ it("limits live entries to the newest twenty and rejects records older than 24 h
   expect(state.items?.[19]?.id).toBe("kill:5");
 });
 
-it("groups copies of one source event, keeps all its organizations within the twenty-entry limit and shows the largest kill count", () => {
+it("groups copies of one source event, keeps all its guilds within the twenty-entry limit and shows the largest kill count", () => {
   const entries = Array.from({ length: 25 }, (_, index) => ({
     ...feedKill,
     id: `copy:${index}`,
@@ -138,11 +138,11 @@ it("groups copies of one source event, keeps all its organizations within the tw
 
   const groups = groupFeedItems(state.items ?? []);
   expect(groups).toHaveLength(1);
-  expect(groups[0]?.organizations).toHaveLength(25);
+  expect(groups[0]?.guilds).toHaveLength(25);
   expect(groups[0]?.kill?.count).toBe(3);
 });
 
-it("does not group unrelated kills in the same minute and removes organizations on snapshot replacement", () => {
+it("does not group unrelated kills in the same minute and removes guilds on snapshot replacement", () => {
   const original = { ...feedKill, groupKey: "event-a" };
 
   const copy = {
@@ -160,7 +160,7 @@ it("does not group unrelated kills in the same minute and removes organizations 
 
   expect(groupFeedItems(state.items ?? [])).toHaveLength(2);
   state = liveFeedReducer(state, { type: "received", items: [original] });
-  expect(groupFeedItems(state.items ?? [])[0]?.organizations).toEqual([
+  expect(groupFeedItems(state.items ?? [])[0]?.guilds).toEqual([
     original.guild,
   ]);
 });

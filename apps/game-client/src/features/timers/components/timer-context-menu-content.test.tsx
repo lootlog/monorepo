@@ -158,7 +158,7 @@ describe("TimerContextMenuContent", () => {
     );
   });
 
-  it("offers grouped deletion per organization and can reverse persistent visibility", async () => {
+  it("offers grouped deletion per guild and can reverse persistent visibility", async () => {
     const user = userEvent.setup();
 
     const timer = {

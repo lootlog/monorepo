@@ -15,7 +15,7 @@ export const useNpcPresenceReporter = (): void => {
     (state) => state.game?.hero.characterId ?? null,
   );
 
-  const organizationIds = useCurrentCharacterCatchingGuildIds();
+  const guildIds = useCurrentCharacterCatchingGuildIds();
 
   // oxlint-disable-next-line lootlog/no-unreasoned-state-sync -- configures the NPC presence reporter with the socket, map and character
   useEffect(() => {
@@ -26,10 +26,10 @@ export const useNpcPresenceReporter = (): void => {
       world,
       map,
       characterId,
-      organizationIds,
+      guildIds,
       send: (report) => socket.reportNpcPresence(report),
     });
-  }, [characterId, connected, joined, map, organizationIds, world]);
+  }, [characterId, connected, joined, map, guildIds, world]);
 
   // oxlint-disable-next-line lootlog/no-unreasoned-state-sync -- shuts the NPC presence reporter down on unmount
   useEffect(() => () => npcPresenceReporter.shutdown(), []);

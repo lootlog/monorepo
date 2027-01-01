@@ -68,13 +68,13 @@ concurrent writers must not overwrite each other.
 
 ### Migrating stored preferences
 
-- **`settings-documents.ts`** (`packages/domain/src/settings-documents.ts`): the version 1 migration hides `EVENT_HERO` for players who hid `HERO`, and merges per-type notification lists into one `presentation.guildIds` union, so players keep every notification they received.
+- **`settings-documents.ts`** (`packages/domain/src/settings-documents.ts`): the version 1 migration hides `EVENT_HERO` for players who hid `HERO`, and merges per-type notification lists into one `presentation.guildIds` union, so players keep every notification they received. Chat version 3 moves the announcement toggle to `showGuildAnnouncements` on read and on the next settings write, preserving an explicit opt-out.
 - **`normalizeNotifications`** (`packages/domain/src/account-preferences.ts`): reads the version 2 document only, and unset `EVENT_HERO` notification and detector fields (and `HERO_TRACKER` detector fields) default to the `HERO` setting, because those NPCs used to behave as heroes.
 - **`withNewNpcTypes`** (`apps/game-client/src/store/timers.store.ts`): stored timer filters gain each NPC type once, in the version that introduced it; event heroes inherit the hero filter and Hero Tracker timers are shown.
 - **`settings-tabs.ts`** (`apps/game-client/src/constants/settings-tabs.ts`): retired tab ids stay in `LEGACY_SETTINGS_TAB_VALUES` and resolve to their old destination, and `SETTINGS_SUBSECTION_DOMAINS` resolves the domain from the subsection, because stored paths may name an earlier owner.
 - **`migrateSettingsTabToPath`** (`apps/game-client/src/store/windows.store.ts`): the stored `appearance` tab keeps pointing at chat appearance, which moved into the chat domain in version 14.
 - **`chat.store.ts`** (`apps/game-client/src/store/chat.store.ts`): migrates on read, mapping retired `npc` and `party` filters to `reports` and reading the old per-character selected Lootlog once through `readLegacySelectedGuild`.
-- **`getSelectedLootlogGuildId`** (`apps/game-client/src/lib/selected-lootlog-guild.ts`) reads the local Organization choice by game account and character. A legacy character-only entry transfers to the first matching account that saves the selection. The chosen world remains local per Organization.
+- **`getSelectedLootlogGuildId`** (`apps/game-client/src/lib/selected-lootlog-guild.ts`) reads the local Guild choice by game account and character. A legacy character-only entry transfers to the first matching account that saves the selection. The chosen world remains local per Guild.
 - **`planSettingsImport`** (`apps/game-client/src/lib/settings-persistence/settings-import.ts`): the one-time import of browser-only settings sends a value only when the server still has the catalog default and the local value differs; it waits for guild documents too, so a server guild list wins over a stale local copy.
 - **`useUpdateSoundSettings`** (`apps/game-client/src/lib/settings-persistence/use-sound-settings.ts`): master volume and mute stay on the device; every other sound setting is stored on the server.
 

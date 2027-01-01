@@ -1,9 +1,9 @@
 import { withAdapterSpan } from "@lootlog/instrumentation/operation";
 import {
-  type OrganizationWorkspaceIdentity,
+  type GuildWorkspaceIdentity,
   workspaceOperation,
-  type OrganizationWorkspaceOperationError,
-} from "#src/guilds/organization-workspace-access";
+  type GuildWorkspaceOperationError,
+} from "#src/guilds/guild-workspace-access";
 import { accessibleGuildsQuery } from "#src/members/member-access-query";
 import { Capability } from "@lootlog/schema/permissions";
 import { reservationColumns } from "./reservation-ownership-query.js";
@@ -21,7 +21,7 @@ import type {
   UpdateReservationRequest,
 } from "#src/contracts/reservations/schemas";
 
-type DataEffect<A> = Effect.Effect<A, OrganizationWorkspaceOperationError>;
+type DataEffect<A> = Effect.Effect<A, GuildWorkspaceOperationError>;
 
 type PresentedReservation = ReturnType<typeof presentReservation>;
 
@@ -35,14 +35,14 @@ type ReservationSpotSummary = ReservationSpot & {
   readonly nextReservation: PresentedReservation | null;
 };
 
-type PartnerOrganization = {
+type PartnerGuild = {
   readonly name: string;
   readonly iconUrl: string | null;
 };
 
 type ReservationShareSummary = {
   readonly id: string;
-  readonly partner: PartnerOrganization;
+  readonly partner: PartnerGuild;
   readonly createdAt: Date;
 };
 
@@ -52,8 +52,8 @@ type ReservationShareInvitationSummary = {
   readonly createdAt: Date;
 };
 
-export class OrganizationWorkspaceData extends Context.Service<
-  OrganizationWorkspaceData,
+export class GuildWorkspaceData extends Context.Service<
+  GuildWorkspaceData,
   {
     readonly create: (
       context: ReservationViewerContext,
@@ -65,22 +65,22 @@ export class OrganizationWorkspaceData extends Context.Service<
       reservationId: number,
     ) => DataEffect<void>;
     readonly deleteOwned: (
-      identity: OrganizationWorkspaceIdentity,
+      identity: GuildWorkspaceIdentity,
       reservationId: number,
     ) => DataEffect<void>;
     readonly updateOwned: (
-      identity: OrganizationWorkspaceIdentity,
+      identity: GuildWorkspaceIdentity,
       reservationId: number,
       payload: UpdateReservationRequest,
     ) => DataEffect<PresentedReservation>;
   }
->()("@lootlog/api/http-api/organization-workspace/data") {}
+>()("@lootlog/api/http-api/guild-workspace/data") {}
 
 export class MyReservationsData extends Context.Service<
   MyReservationsData,
   {
     readonly listMine: (
-      identity: OrganizationWorkspaceIdentity,
+      identity: GuildWorkspaceIdentity,
       query: MyReservationsQuery,
     ) => DataEffect<{
       readonly items: ReadonlyArray<PresentedReservation>;
@@ -207,16 +207,16 @@ export class ReservationSharingData extends Context.Service<
       token: string,
       discordId: string,
     ) => DataEffect<{
-      readonly sourceOrganization: PartnerOrganization;
+      readonly sourceGuild: PartnerGuild;
       readonly expiresAt: Date;
-      readonly eligibleTargetOrganizations: ReadonlyArray<
-        PartnerOrganization & { readonly id: string }
+      readonly eligibleTargetGuilds: ReadonlyArray<
+        PartnerGuild & { readonly id: string }
       >;
     }>;
     readonly acceptInvitation: (
       token: string,
       payload: AcceptReservationShareInvitationRequest,
-      identity: OrganizationWorkspaceIdentity,
+      identity: GuildWorkspaceIdentity,
     ) => DataEffect<ReservationShareSummary>;
   }
 >()("@lootlog/api/http-api/reservation-sharing/data") {}

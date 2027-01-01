@@ -8,16 +8,13 @@ import { createDatabaseBoundary } from "../../../test/database-fixtures.js";
 import {
   createGuildFixture,
   createMemberFixture,
-} from "../../../test/organization-fixtures.js";
+} from "../../../test/guild-fixtures.js";
 import {
   eventTable,
   eventWindowTable,
   eventHeroNpcTable,
 } from "#src/database/drizzle/event.schema";
-import {
-  guildTable,
-  memberTable,
-} from "#src/database/drizzle/organization.schema";
+import { guildTable, memberTable } from "#src/database/drizzle/guild.schema";
 import { timerTable } from "#src/database/drizzle/timer.schema";
 import { makeEventHeroSummary } from "#src/events/kills/event-hero-summary";
 import { makeEventTimersPort } from "#src/events/respawn/event-timers.port";

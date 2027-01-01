@@ -15,17 +15,14 @@ import { and, eq, inArray } from "drizzle-orm";
 import { Effect, ManagedRuntime, Schema } from "effect";
 import { ApiDatabase, ApiDatabaseLive } from "#src/database/drizzle/database";
 import { lootPublicationOutboxTable } from "#src/database/drizzle/loot-publication-outbox.schema";
-import {
-  guildTable,
-  memberTable,
-} from "#src/database/drizzle/organization.schema";
+import { guildTable, memberTable } from "#src/database/drizzle/guild.schema";
 import {
   lootlogConfigTable,
   lootlogConfigNpcTable,
   lootNpcTable,
   npcSnapshotTable,
   lootMapPlayerTable,
-  organizationLootRecordTable,
+  guildLootRecordTable,
 } from "#src/database/drizzle/loot.schema";
 import { userCharactersLootlogSettingsTable } from "#src/database/drizzle/user.schema";
 import { makeLootSubmissionAcceptancePersistence } from "#src/loots/submission/loot-submission-acceptance.repository";
@@ -185,21 +182,18 @@ export const makeLootAcceptanceFixture = () => {
     runtime.runPromise(
       database
         .select({
-          organizationLootRecordId: lootMapPlayerTable.organizationLootRecordId,
+          guildLootRecordId: lootMapPlayerTable.guildLootRecordId,
           playerSnapshotId: lootMapPlayerTable.playerSnapshotId,
         })
         .from(lootMapPlayerTable)
         .innerJoin(
-          organizationLootRecordTable,
-          eq(
-            organizationLootRecordTable.id,
-            lootMapPlayerTable.organizationLootRecordId,
-          ),
+          guildLootRecordTable,
+          eq(guildLootRecordTable.id, lootMapPlayerTable.guildLootRecordId),
         )
         .where(
           and(
-            eq(organizationLootRecordTable.guildId, guildId),
-            eq(organizationLootRecordTable.lootId, lootId),
+            eq(guildLootRecordTable.guildId, guildId),
+            eq(guildLootRecordTable.lootId, lootId),
           ),
         )
         .orderBy(lootMapPlayerTable.playerSnapshotId),
@@ -224,7 +218,7 @@ export const makeLootAcceptanceFixture = () => {
       database.select().from(guildTable).where(eq(guildTable.id, guildId)),
     );
 
-    if (!guild) throw new Error("Expected seeded Organization");
+    if (!guild) throw new Error("Expected seeded Guild");
 
     return guild;
   };

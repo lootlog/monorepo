@@ -23,7 +23,7 @@ const offlineRoom = (
       aggregate.status !== "ACTIVE" ||
       aggregate.world !== event.world ||
       Date.parse(aggregate.createdAt) > event.disconnectedAt ||
-      !aggregate.guildIds.some((id) => event.organizationIds.includes(id))
+      !aggregate.guildIds.some((id) => event.guildIds.includes(id))
     )
       return;
 

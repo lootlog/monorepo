@@ -24,7 +24,7 @@ describe("realtime JSON codec", () => {
       const basePresence = {
         userId: "user-1",
         sessionId: "session-1",
-        organizationIds: ["organization-1"],
+        guildIds: ["guild-1"],
         platform: "game" as const,
         status: "online" as const,
         confidence: "verified" as const,
@@ -44,7 +44,7 @@ describe("realtime JSON codec", () => {
           v: 1,
           type: "presence.snapshot",
           data: {
-            organizationId: "organization-1",
+            guildId: "guild-1",
             revision: 1,
             presences: [presence],
           },
@@ -53,7 +53,7 @@ describe("realtime JSON codec", () => {
           v: 1,
           type: "presence.delta",
           data: {
-            organizationId: "organization-1",
+            guildId: "guild-1",
             revision: 1,
             changes: [{ action: "upsert", presence }],
           },
@@ -72,13 +72,13 @@ describe("realtime JSON codec", () => {
       v: 1,
       type: "presence.snapshot",
       data: {
-        organizationId: "organization-1",
+        guildId: "guild-1",
         revision: 1,
         presences: [
           {
             userId: "user-1",
             sessionId: "session-1",
-            organizationIds: ["organization-1"],
+            guildIds: ["guild-1"],
             platform: "game",
             status: "online",
             confidence: "verified",
@@ -124,7 +124,7 @@ describe("realtime JSON codec", () => {
     const invalid = {
       v: 1,
       type: "chat.cleared",
-      data: { organizationId: "", payload: {} },
+      data: { guildId: "", payload: {} },
     } as const;
 
     expect(() => prepareRealtimeFrame(invalid)).toThrow(RealtimeCodecError);
@@ -139,7 +139,7 @@ describe("realtime JSON codec", () => {
     "round-trips presence fetch delivery %s",
     (delivery) => {
       let data: Extract<ClientCommand, { type: "presence.fetch" }>["data"] = {
-        organizationId: "organization-1",
+        guildId: "guild-1",
         world: "Aldous",
       };
 
@@ -168,7 +168,7 @@ describe("realtime JSON codec", () => {
         type: "presence.delta",
         sequence: 9,
         data: {
-          organizationId: "organization-1",
+          guildId: "guild-1",
           revision: 9,
           changes: [
             {
@@ -181,7 +181,7 @@ describe("realtime JSON codec", () => {
               presence: {
                 ...identity,
                 sessionId: "session-1",
-                organizationIds: ["organization-1"],
+                guildIds: ["guild-1"],
                 platform: "web-app",
                 status: "online",
                 confidence: "verified",
@@ -255,7 +255,7 @@ describe("realtime JSON codec", () => {
       v: 1,
       type: "chat.cleared",
       data: {
-        organizationId: "organization-1",
+        guildId: "guild-1",
         payload: JSON.parse('{"__proto__":{"hidden":true}}'),
       },
     });
@@ -290,9 +290,9 @@ describe("realtime JSON codec", () => {
 test("realtime policy snapshots round-trip through the v1 codec", () => {
   const accessPolicy = {
     version: "canonical-policy-version",
-    organizations: [
+    guilds: [
       {
-        organizationId: "organization-1",
+        guildId: "guild-1",
         owner: false,
         permissions: ["LOOTLOG_TIMERS_READ"],
         grants: [
@@ -306,10 +306,8 @@ test("realtime policy snapshots round-trip through the v1 codec", () => {
   } as const;
 
   const data = {
-    organizationIds: ["organization-1"],
-    subscriptionScopes: [
-      { topic: "organization.timers", organizationId: "organization-1" },
-    ],
+    guildIds: ["guild-1"],
+    subscriptionScopes: [{ topic: "guild.timers", guildId: "guild-1" }],
     accessPolicy,
   } as const;
 
@@ -326,7 +324,7 @@ test("realtime policy snapshots round-trip through the v1 codec", () => {
         ...data,
         changes: [
           {
-            organizationId: "organization-1",
+            guildId: "guild-1",
             areas: ["timers"],
             restricted: true,
             expanded: false,
@@ -365,7 +363,7 @@ test.each([
 describe("command success decoding", () => {
   test("decodes the gateway presence snapshot and rejects malformed ones", () => {
     const snapshot = {
-      organizationId: "organization-1",
+      guildId: "guild-1",
       revision: 4,
       presences: [],
     };
@@ -404,7 +402,7 @@ describe("command success decoding", () => {
       decodeCommandSuccess("air-tag.subscription", {
         status: "accepted",
         requestId: "request",
-        scopes: [{ guildId: "organization" }],
+        scopes: [{ guildId: "guild" }],
       }),
     ).toThrow(RealtimeCodecError);
     expect(() =>

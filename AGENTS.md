@@ -23,9 +23,9 @@ presenting it as current truth.
 Normal play must not feel slower with Lootlog enabled. Keep game-client work
 bounded; a client performance regression is a release blocker.
 
-### 3. Isolate Organizations
+### 3. Isolate Guilds
 
-The Organization is the top-level security boundary. Apply its access policy to
+The Guild is the top-level security boundary. Apply its access policy to
 base records, derived views, delivery paths, and metadata.
 
 ### 4. Complete the connected workflow
@@ -38,7 +38,7 @@ Resolve architectural trade-offs in this order:
 
 1. Do not interfere with Margonem or lose accepted durable data.
 2. Preserve Game client performance.
-3. Preserve security and Organization isolation.
+3. Preserve security and Guild isolation.
 4. Preserve real-time reliability.
 5. Control infrastructure cost.
 6. Preserve development speed and maintainability.
@@ -163,21 +163,29 @@ The main code areas are:
 
 Use these terms consistently:
 
-- **Organization** is the top-level Lootlog group, anchored to exactly one
-  Discord server and representing one player faction.
-- **Discord guild** is the Discord entity that anchors an Organization. In
-  code, `Guild` means this concept.
-- **Margonem clan** is an in-game clan. One Organization may include several
-  clans and players without a clan; never use `Guild` for a Margonem clan.
-- **User** is a person with a Lootlog account, **Member** is a User whose current
-  Discord membership places them in an Organization, and **Player** is a
+- **Lootlog** names both the product and a group's shared workspace. Each
+  Lootlog corresponds to exactly one Discord server. The group's members
+  usually play on the same side in Margonem.
+- **Guild** is the technical name for this workspace. Use `Guild` and
+  `guildId` in code. The Discord guild is the server that determines
+  membership and roles.
+- **Margonem clan** is an in-game clan. A Lootlog can include several clans
+  and players without a clan. Never use `Guild` for a Margonem clan.
+- **User** is a person with a Lootlog account, **Member** is a User whose
+  current Discord membership places them in a Guild, and **Player** is a
   Margonem character.
+
+In Polish player-facing text, capitalize **Lootlog** in every form
+(**Lootloga**, **Lootlogu**, **Lootlogi**, **Lootlogów**). Use **Lootlog grupy**
+when the product and workspace could be confused. Omit the noun when the
+context is clear. Use **serwer Discord** for the server itself. Avoid synonyms
+such as “organizacja” and “gildia” for the workspace.
 
 Preserve these boundaries:
 
 - Scope queries, aggregates, cache and idempotency keys, jobs, events, socket
   rooms, search projections, comments, history, notifications, exports, and
-  telemetry to the Organization where applicable.
+  telemetry to the Guild where applicable.
 - A mutation on an existing resource requires both source visibility and the
   relevant Capability. Derived views must not reveal metadata hidden by the
   source policy.

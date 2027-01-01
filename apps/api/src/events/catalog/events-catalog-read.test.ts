@@ -18,7 +18,7 @@ import {
   memberTable,
   memberToRoleTable,
   roleTable,
-} from "#src/database/drizzle/organization.schema";
+} from "#src/database/drizzle/guild.schema";
 
 import type { RedisGetOrSetJsonOptions } from "#src/redis/redis.service";
 

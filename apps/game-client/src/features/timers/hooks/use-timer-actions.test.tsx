@@ -128,7 +128,7 @@ describe("useTimerActions", () => {
     expect(result.current.isAlwaysVisibleExpiredTimer).toBe(false);
   });
 
-  it("pins and unpins across organizations and the global scope", () => {
+  it("pins and unpins across guilds and the global scope", () => {
     const { result } = mountActions();
     act(() => result.current.handlePinTimerForAll());
     expect(useTimersStore.getState().pinnedTimers).toMatchObject({

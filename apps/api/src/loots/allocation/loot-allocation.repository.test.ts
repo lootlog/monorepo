@@ -8,13 +8,13 @@ import { createDatabaseBoundary } from "../../../test/database-fixtures.js";
 import {
   createGuildFixture,
   createMemberFixture,
-} from "../../../test/organization-fixtures.js";
+} from "../../../test/guild-fixtures.js";
 import {
   guildTable,
   memberTable,
   memberToRoleTable,
   roleTable,
-} from "#src/database/drizzle/organization.schema";
+} from "#src/database/drizzle/guild.schema";
 import {
   itemSnapshotTable,
   lootItemTable,
@@ -23,13 +23,13 @@ import {
   lootTable,
   lootSubmissionTable,
   npcSnapshotTable,
-  organizationLootRecordTable,
+  guildLootRecordTable,
   playerSnapshotTable,
 } from "#src/database/drizzle/loot.schema";
 import { ForwardAuthIdentity } from "#src/runtime/auth/forward-auth-identity";
 import { makeLootAllocationPersistence } from "./loot-allocation.repository.js";
 import { makeLootAllocationOperations } from "./loot-allocation.operations.js";
-import { createOrganizationLootRecordFixture } from "../../../test/loot-fixtures.js";
+import { createGuildLootRecordFixture } from "../../../test/loot-fixtures.js";
 
 const fixedNow = new Date("2026-12-01T12:00:00.000Z");
 
@@ -37,7 +37,7 @@ beforeEach(() => setSystemTime(fixedNow));
 
 afterEach(() => setSystemTime());
 
-test("the submitting Organization's NPC visibility decides the allocation, not other Organizations recording the loot", async () => {
+test("the submitting Guild's NPC visibility decides the allocation, not other Guilds recording the loot", async () => {
   const boundary = await createDatabaseBoundary();
 
   try {
@@ -101,8 +101,8 @@ test("the submitting Organization's NPC visibility decides the allocation, not o
         database.insert(memberToRoleTable).values({ A: id, B: guildId }),
       );
       await run(
-        database.insert(organizationLootRecordTable).values(
-          createOrganizationLootRecordFixture({
+        database.insert(guildLootRecordTable).values(
+          createGuildLootRecordFixture({
             id,
             lootId: 1,
             guildId,
@@ -114,7 +114,7 @@ test("the submitting Organization's NPC visibility decides the allocation, not o
 
     await run(
       database.insert(lootSubmissionTable).values({
-        organizationLootRecordId: 1,
+        guildLootRecordId: 1,
         memberId: 1,
         updatedAt: now,
       }),
@@ -128,7 +128,7 @@ test("the submitting Organization's NPC visibility decides the allocation, not o
     };
 
     const keyedTo =
-      (organizationIds: string[]) =>
+      (guildIds: string[]) =>
       <A, E>(effect: Effect.Effect<A, E>) =>
         run(
           effect.pipe(
@@ -136,8 +136,8 @@ test("the submitting Organization's NPC visibility decides the allocation, not o
               userId: "user",
               discordId: "reader",
               apiKey: {
-                keyId: organizationIds.join(","),
-                organizationIds,
+                keyId: guildIds.join(","),
+                guildIds,
                 mode: "read-write",
                 personalData: true,
                 expiresAt: null,
@@ -229,8 +229,8 @@ test("allocation requires a recent actor submission at the atomic update", async
       }),
     );
     await run(
-      database.insert(organizationLootRecordTable).values(
-        createOrganizationLootRecordFixture({
+      database.insert(guildLootRecordTable).values(
+        createGuildLootRecordFixture({
           id: 1,
           lootId: 1,
           guildId: "1",
@@ -241,7 +241,7 @@ test("allocation requires a recent actor submission at the atomic update", async
     await run(
       database
         .insert(lootSubmissionTable)
-        .values({ organizationLootRecordId: 1, memberId: 1, updatedAt: now }),
+        .values({ guildLootRecordId: 1, memberId: 1, updatedAt: now }),
     );
     const persistence = makeLootAllocationPersistence(database);
 
@@ -259,7 +259,7 @@ test("allocation requires a recent actor submission at the atomic update", async
             discordId: "discord-1",
             apiKey: {
               keyId: "key",
-              organizationIds: ["1"],
+              guildIds: ["1"],
               mode: "read-write",
               personalData: true,
               expiresAt: null,
@@ -286,8 +286,8 @@ test("allocation requires a recent actor submission at the atomic update", async
       ),
     ).toBe(false);
     await run(
-      database.insert(organizationLootRecordTable).values(
-        createOrganizationLootRecordFixture({
+      database.insert(guildLootRecordTable).values(
+        createGuildLootRecordFixture({
           id: 2,
           lootId: 1,
           guildId: "2",
@@ -300,8 +300,8 @@ test("allocation requires a recent actor submission at the atomic update", async
     ).toEqual({ lootShare: {}, lootShareSource: "NONE" });
     await run(
       database
-        .delete(organizationLootRecordTable)
-        .where(eq(organizationLootRecordTable.id, 2)),
+        .delete(guildLootRecordTable)
+        .where(eq(guildLootRecordTable.id, 2)),
     );
     await run(
       database

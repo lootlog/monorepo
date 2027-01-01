@@ -55,7 +55,7 @@
 }
 
 :root[data-theme="sakura"] {
-  [data-slot="organization-title"] {
+  [data-slot="guild-title"] {
     animation: none;
   }
 }

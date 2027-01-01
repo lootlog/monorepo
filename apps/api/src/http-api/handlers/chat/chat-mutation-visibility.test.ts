@@ -2,13 +2,13 @@ import { describe, expect, it } from "bun:test";
 import { Effect } from "effect";
 import { ChatOperationError } from "#src/chat/chat-data";
 import { Capability } from "@lootlog/schema/permissions";
-import type { roleTable } from "#src/database/drizzle/organization.schema";
+import type { roleTable } from "#src/database/drizzle/guild.schema";
 import { PermissionDeniedError } from "@lootlog/protocol/http/errors";
 import { makeChatOperations, type ChatRedis } from "#src/chat/chat.data-layer";
 
 const message = {
   id: "message",
-  guildId: "organization",
+  guildId: "guild",
   senderId: "author",
   timestamp: new Date(0).toISOString(),
   message: "Original message",
@@ -37,7 +37,7 @@ const setup = (permissions: Capability[], levelFrom = 200) => {
   const roles: Array<typeof roleTable.$inferSelect> = [
     {
       id: "role",
-      guildId: "organization",
+      guildId: "guild",
       name: "Role",
       color: null,
       position: null,
@@ -106,7 +106,7 @@ describe("chat mutation source visibility", () => {
 
     const operation = fixture.operations.deleteMessage(
       fixture.viewer("author"),
-      "organization",
+      "guild",
       "message",
     );
 
@@ -126,7 +126,7 @@ describe("chat mutation source visibility", () => {
     await Effect.runPromise(
       fixture.operations.deleteMessage(
         fixture.viewer("author"),
-        "organization",
+        "guild",
         "message",
       ),
     );
@@ -146,14 +146,14 @@ describe("chat mutation source visibility", () => {
       },
     });
     await Effect.runPromise(
-      fixture.endPartyGatheringMessages("party", ["organization"]),
+      fixture.endPartyGatheringMessages("party", ["guild"]),
     );
     const stored = JSON.parse(fixture.records[0] ?? "null");
     expect(stored.message).toBe("Zbiórka Character zakończona");
     expect(stored.partyGathering).toBeUndefined();
     expect(fixture.published).toEqual([
       {
-        guildId: "organization",
+        guildId: "guild",
         messageId: "message",
         message: stored.message,
         routing: { tier: "base", npcLevel: message.npc.lvl },
@@ -166,7 +166,7 @@ describe("chat mutation source visibility", () => {
     await Effect.runPromise(
       fixture.operations.deleteMessage(
         fixture.viewer("administrator"),
-        "organization",
+        "guild",
         "message",
       ),
     );
@@ -183,7 +183,7 @@ describe("chat mutation source visibility", () => {
     await Effect.runPromise(
       fixture.operations.deleteMessage(
         fixture.viewer("moderator"),
-        "organization",
+        "guild",
         "message",
       ),
     );

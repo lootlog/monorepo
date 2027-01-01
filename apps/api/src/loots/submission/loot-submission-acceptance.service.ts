@@ -128,15 +128,15 @@ class LootSubmissionAcceptanceImplementation implements LootSubmissionAcceptance
       }
 
       const guildById = new Map(guilds.map((guild) => [guild.id, guild]));
-      const organizationIds = guilds.map((guild) => guild.id);
+      const guildIds = guilds.map((guild) => guild.id);
 
       const whitelisted = resolveLootAcceptance({
-        organizationIds,
+        guildIds,
         catchingGuildIds,
       });
 
       const filteredGuildIds = whitelisted.accepted.map(
-        ({ organizationId }) => organizationId,
+        ({ guildId }) => guildId,
       );
 
       if (filteredGuildIds.length === 0) {
@@ -190,7 +190,7 @@ class LootSubmissionAcceptanceImplementation implements LootSubmissionAcceptance
         guildById,
         lootlogConfigs,
         members,
-        organizationIds,
+        guildIds,
         primaryNpcType,
         submission: options.submission,
       });
@@ -279,8 +279,8 @@ class LootSubmissionAcceptanceImplementation implements LootSubmissionAcceptance
       yield* this.repository.appendSubmissions(
         lootId,
         newSubmissions,
-        (organizationIds, npcs) =>
-          createdPublications(lootId, organizationIds, mapNpcEvents(npcs)),
+        (guildIds, npcs) =>
+          createdPublications(lootId, guildIds, mapNpcEvents(npcs)),
         mapPlayersSnapshot === null
           ? undefined
           : {

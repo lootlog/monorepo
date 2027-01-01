@@ -10,7 +10,7 @@ import {
   eventMapTable,
   eventMapToMemberTable,
 } from "#src/database/drizzle/event.schema";
-import { memberTable } from "#src/database/drizzle/organization.schema";
+import { memberTable } from "#src/database/drizzle/guild.schema";
 
 type EventMapRow = typeof eventMapTable.$inferSelect;
 

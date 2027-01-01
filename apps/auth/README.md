@@ -63,7 +63,7 @@ on commit, and each adapter preserves transaction rollback and isolation.
 
 The local portal at `http://localhost/developer/keys` requires
 `API_KEYS_ENABLED=true` in `apps/auth/.env`. Set `API_URL=http://localhost:4003`
-so auth can check the selected Organizations against the local API. Reload the
+so auth can check the selected Guilds against the local API. Reload the
 running auth service after changing these values. The application default remains
 disabled; other environments must explicitly enable API keys during rollout.
 

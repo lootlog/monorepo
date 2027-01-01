@@ -79,7 +79,7 @@ it("removes only revoked sources of grouped notifications without replaying thei
   );
 });
 
-it("stops counting grouped npc reports that arrived through a revoked organization", () => {
+it("stops counting grouped npc reports that arrived through a revoked guild", () => {
   const report = (notificationId: string, guildId: string) => ({
     notification: {
       notificationId,

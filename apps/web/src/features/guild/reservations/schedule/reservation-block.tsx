@@ -50,7 +50,7 @@ export function ReservationBlock({
 
   // oxlint-disable-next-line lootlog/no-unreasoned-state-sync -- tells the schedule the block's context menu closed when the block unmounts
   useEffect(() => () => notifyContextMenuClosedOnUnmount(), []);
-  const isPartner = !reservation.sourceOrganization.isCurrent;
+  const isPartner = !reservation.sourceGuild.isCurrent;
   const time = `${timestampToDate(segment.segmentStart, "time")}–${timestampToDate(segment.segmentEnd, "time")}`;
 
   const block = (
@@ -63,7 +63,7 @@ export function ReservationBlock({
       aria-label={t("reservations.schedule.block.open", {
         name: reservation.author.displayName,
         time,
-        organization: reservation.sourceOrganization.name,
+        guild: reservation.sourceGuild.name,
       })}
       className={cn(
         "reservation-card @container group flex min-w-0 cursor-pointer overflow-hidden rounded-md border px-1.5 py-1 text-left focus-ring-inset transition-colors motion-reduce:transition-none",
@@ -79,7 +79,7 @@ export function ReservationBlock({
       {isPartner && (
         <span className="sr-only">
           {t("reservations.schedule.block.partner", {
-            organization: reservation.sourceOrganization.name,
+            guild: reservation.sourceGuild.name,
           })}
         </span>
       )}

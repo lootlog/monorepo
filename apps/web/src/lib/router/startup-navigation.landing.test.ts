@@ -2,10 +2,7 @@ import { Capability } from "@lootlog/schema/permissions";
 // @vitest-environment happy-dom
 import "./startup-navigation.fetch.fixtures";
 import { sessionQueryOptions } from "@/hooks/auth/use-session-query";
-import {
-  getLastOrganization,
-  rememberOrganization,
-} from "@/lib/last-organization";
+import { getLastGuild, rememberGuild } from "@/lib/last-guild";
 import { useAuthRecoveryStore } from "@/store/auth-recovery.store";
 import {
   getGetGuildByIdQueryKey,
@@ -15,8 +12,8 @@ import { onlineManager } from "@tanstack/react-query";
 import { expect, it, vi } from "vitest";
 import { createNavigation, memberFor } from "./startup-navigation.fixtures";
 
-it("uses the organization's permitted landing section after restoration", async () => {
-  rememberOrganization("user-1", "42");
+it("uses the guild's permitted landing section after restoration", async () => {
+  rememberGuild("user-1", "42");
 
   const { router } = createNavigation({
     permissions: [Capability.LOOTLOG_TIMERS_READ],
@@ -26,13 +23,25 @@ it("uses the organization's permitted landing section after restoration", async 
   expect(router.state.location.pathname).toBe("/42/timers");
 });
 
+it("moves the signed-in user's previous guild to the new storage key", async () => {
+  const legacyKey = "lootlog:user:user-1:last-organization";
+  localStorage.setItem(legacyKey, "42");
+
+  const { router } = createNavigation();
+  await router.load();
+
+  expect(router.state.location.pathname).toBe("/42");
+  expect(localStorage.getItem("lootlog:user:user-1:last-guild")).toBe("42");
+  expect(localStorage.getItem(legacyKey)).toBeNull();
+});
+
 it.each([403, 404])(
-  "forgets inaccessible organizations after HTTP %s without retrying",
+  "forgets inaccessible guilds after HTTP %s without retrying",
   async (status) => {
-    rememberOrganization("user-1", "42");
+    rememberGuild("user-1", "42");
 
     const { router, requestCount } = createNavigation({
-      organizationResponse: (path) =>
+      guildResponse: (path) =>
         path === "/guilds/42"
           ? Response.json({ message: "Unavailable" }, { status })
           : undefined,
@@ -40,18 +49,18 @@ it.each([403, 404])(
 
     await router.load();
     expect(router.state.location.pathname).toBe("/@me");
-    expect(getLastOrganization("user-1")).toBeNull();
+    expect(getLastGuild("user-1")).toBeNull();
     expect(requestCount("/guilds/42")).toBe(1);
   },
 );
 
-it("rechecks stale organization access before restoring a signed-in user", async () => {
-  rememberOrganization("user-1", "42");
+it("rechecks stale guild access before restoring a signed-in user", async () => {
+  rememberGuild("user-1", "42");
   let accessRevoked = false;
 
   const { router, queryClient, requestCount } = createNavigation({
     initialEntry: "/signin",
-    organizationResponse: (path) =>
+    guildResponse: (path) =>
       path === "/guilds/42" && accessRevoked
         ? Response.json({ message: "Forbidden" }, { status: 403 })
         : undefined,
@@ -64,32 +73,32 @@ it("rechecks stale organization access before restoring a signed-in user", async
   });
   await router.load();
   expect(router.state.location.pathname).toBe("/@me");
-  expect(getLastOrganization("user-1")).toBeNull();
+  expect(getLastGuild("user-1")).toBeNull();
   expect(requestCount("/guilds/42")).toBe(2);
 });
 
 it.each([null, { ...memberFor("42", "user-1"), active: false }])(
-  "forgets an organization when its former member no longer has access: %j",
+  "forgets a guild when its former member no longer has access: %j",
   async (member) => {
-    rememberOrganization("user-1", "42");
+    rememberGuild("user-1", "42");
 
     const { router } = createNavigation({
-      organizationResponse: (path) =>
+      guildResponse: (path) =>
         path === "/guilds/42/members/@me" ? Response.json(member) : undefined,
     });
 
     await router.load();
     expect(router.state.location.pathname).toBe("/@me");
-    expect(getLastOrganization("user-1")).toBeNull();
+    expect(getLastGuild("user-1")).toBeNull();
   },
 );
 
-it("restores an owner's organization even without an active membership record", async () => {
-  rememberOrganization("user-1", "42");
+it("restores an owner's guild even without an active membership record", async () => {
+  rememberGuild("user-1", "42");
 
   const { router } = createNavigation({
     permissions: [Capability.OWNER],
-    organizationResponse: (path) =>
+    guildResponse: (path) =>
       path === "/guilds/42/members/@me" ? Response.json(null) : undefined,
   });
 
@@ -98,12 +107,12 @@ it("restores an owner's organization even without an active membership record", 
 });
 
 it.each([401, 403])(
-  "preserves the remembered organization during HTTP %s session recovery",
+  "preserves the remembered guild during HTTP %s session recovery",
   async (status) => {
-    rememberOrganization("user-1", "42");
+    rememberGuild("user-1", "42");
 
     const { router } = createNavigation({
-      organizationResponse: (path) =>
+      guildResponse: (path) =>
         path === "/guilds/42"
           ? Response.json(
               { message: "Session expired", requiresReauth: status === 403 },
@@ -114,7 +123,7 @@ it.each([401, 403])(
 
     await router.load();
     expect(router.state.location.pathname).toBe("/@me");
-    expect(getLastOrganization("user-1")).toBe("42");
+    expect(getLastGuild("user-1")).toBe("42");
     expect(useAuthRecoveryStore.getState().failure).toMatchObject({ status });
   },
 );
@@ -122,10 +131,10 @@ it.each([401, 403])(
 it.each(["network", "server", "offline"])(
   "opens the dashboard without forgetting or retrying after a %s failure",
   async (failure) => {
-    rememberOrganization("user-1", "42");
+    rememberGuild("user-1", "42");
 
     const { router, queryClient, requestCount } = createNavigation({
-      organizationResponse: (path) => {
+      guildResponse: (path) => {
         if (path !== "/guilds/42") return undefined;
 
         if (failure === "server")
@@ -141,7 +150,7 @@ it.each(["network", "server", "offline"])(
 
     await router.load();
     expect(router.state.location.pathname).toBe("/@me");
-    expect(getLastOrganization("user-1")).toBe("42");
+    expect(getLastGuild("user-1")).toBe("42");
     expect(requestCount("/guilds/42")).toBe(1);
   },
 );
@@ -150,7 +159,7 @@ it.each([null, "not-an-id", "../../signin"])(
   "keeps the dashboard usable with a missing or invalid preference: %s",
   async (stored) => {
     if (stored !== null)
-      localStorage.setItem("lootlog:user:user-1:last-organization", stored);
+      localStorage.setItem("lootlog:user:user-1:last-guild", stored);
     const { router, requestCount } = createNavigation();
     await router.load();
     expect(router.state.location.pathname).toBe("/@me");
@@ -175,13 +184,13 @@ it("keeps navigation usable when browser storage is blocked", async () => {
 });
 
 it("returns to the dashboard even if the inaccessible preference cannot be removed", async () => {
-  rememberOrganization("user-1", "42");
+  rememberGuild("user-1", "42");
   vi.spyOn(Storage.prototype, "removeItem").mockImplementation(() => {
     throw new DOMException("Storage blocked", "SecurityError");
   });
 
   const { router } = createNavigation({
-    organizationResponse: (path) =>
+    guildResponse: (path) =>
       path === "/guilds/42"
         ? Response.json({ message: "Not found" }, { status: 404 })
         : undefined,
@@ -194,7 +203,7 @@ it("returns to the dashboard even if the inaccessible preference cannot be remov
   ).toBe(true);
 });
 
-it("opens an organization with its sidebar pins and loot list already loaded", async () => {
+it("opens a guild with its sidebar pins and loot list already loaded", async () => {
   let answerPinnedEvents: (response: Response) => void = () => undefined;
 
   const pinnedEvents = new Promise<Response>((resolve) => {
@@ -206,7 +215,7 @@ it("opens an organization with its sidebar pins and loot list already loaded", a
       Capability.LOOTLOG_LOOTS_READ,
       Capability.LOOTLOG_EVENTS_READ,
     ],
-    organizationResponse: (path) => {
+    guildResponse: (path) => {
       if (path === "/guilds/42/pinned-events") return pinnedEvents;
 
       if (path === "/guilds/42/events" || path === "/guilds/42/worlds")

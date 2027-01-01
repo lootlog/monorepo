@@ -10,7 +10,7 @@ import {
 } from "@/lib/testing/battle";
 import { routeTree } from "../routeTree.gen";
 import {
-  getOrganizationLandingItemId,
+  getGuildLandingItemId,
   resolveAppNavigation,
   resolveTabBarSections,
 } from "./app-navigation";
@@ -51,7 +51,7 @@ function matchPage(
     }));
 }
 
-const organization: PageState["loaderData"] = {
+const guild: PageState["loaderData"] = {
   "/_authenticated/$guildId": { guild: { name: "Nocna Straż" } },
 };
 
@@ -100,11 +100,11 @@ describe("resolveAppNavigation", () => {
     expect(navigation.documentTitle).toBe("Statystyki - Lootlog.pl");
   });
 
-  it("resolves one Organization hierarchy for heading, title, and sidebar", () => {
+  it("resolves one Guild hierarchy for heading, title, and sidebar", () => {
     const navigation = resolveAppNavigation({
       currentEntityLabel: "Alicja",
       matches: matchPage("/guild-1/settings/members/member-1", {
-        loaderData: organization,
+        loaderData: guild,
       }),
       accessPolicy: policy(Capability.ADMIN),
     });
@@ -115,34 +115,34 @@ describe("resolveAppNavigation", () => {
         { label: "Ustawienia", path: "/guild-1/settings" },
         { label: "Członkowie", path: "/guild-1/settings/members" },
       ],
-      section: "organization-settings",
+      section: "guild-settings",
     });
     expect(navigation.documentTitle).toBe("Alicja - Nocna Straż - Lootlog.pl");
     expect(
-      navigation.sidebarItems.find(({ id }) => id === "organization-settings"),
+      navigation.sidebarItems.find(({ id }) => id === "guild-settings"),
     ).toMatchObject({ active: true, visible: true });
   });
 
   it("titles a section's tab by the section, with no way back to a sibling", () => {
     const navigation = resolveAppNavigation({
-      matches: matchPage("/guild-1/stats/kills", { loaderData: organization }),
+      matches: matchPage("/guild-1/stats/kills", { loaderData: guild }),
       accessPolicy: policy(Capability.ADMIN),
     });
 
     expect(navigation.heading).toEqual({
       title: "Statystyki",
       trail: [],
-      section: "organization-stats",
+      section: "guild-stats",
     });
     expect(navigation.documentTitle).toBe(
       "Statystyki bić - Nocna Straż - Lootlog.pl",
     );
   });
 
-  it("keeps scoped navigation when an Organization child route is in error", () => {
+  it("keeps scoped navigation when a Guild child route is in error", () => {
     const navigation = resolveAppNavigation({
       matches: matchPage("/guild-1/settings", {
-        loaderData: organization,
+        loaderData: guild,
         status: { "/_authenticated/$guildId/settings/": "error" },
       }),
       accessPolicy: policy(Capability.ADMIN),
@@ -151,7 +151,7 @@ describe("resolveAppNavigation", () => {
     expect(navigation.heading).toEqual({
       title: "Ustawienia",
       trail: [],
-      section: "organization-settings",
+      section: "guild-settings",
     });
     expect(navigation.documentTitle).toBe("Wystąpił błąd - Lootlog.pl");
   });
@@ -159,7 +159,7 @@ describe("resolveAppNavigation", () => {
   it("uses a translated dynamic fallback immediately", () => {
     const navigation = resolveAppNavigation({
       matches: matchPage("/guild-1/settings/roles/role-7", {
-        loaderData: organization,
+        loaderData: guild,
       }),
       accessPolicy: policy(Capability.ADMIN),
     });
@@ -203,16 +203,16 @@ describe("resolveAppNavigation", () => {
       title: "Edycja reguły - Nocna Straż - Lootlog.pl",
     },
   ])(
-    "resolves the Organization notification hierarchy for $href",
+    "resolves the Guild notification hierarchy for $href",
     ({ href, heading, title }) => {
       const navigation = resolveAppNavigation({
-        matches: matchPage(href, { loaderData: organization }),
+        matches: matchPage(href, { loaderData: guild }),
         accessPolicy: policy(Capability.ADMIN),
       });
 
       expect(navigation.heading).toEqual({
         ...heading,
-        section: "organization-notifications",
+        section: "guild-notifications",
       });
       expect(navigation.documentTitle).toBe(title);
     },
@@ -222,7 +222,7 @@ describe("resolveAppNavigation", () => {
     const navigation = resolveAppNavigation({
       matches: matchPage("/guild-1/events/event-1/heroes/7/kills", {
         loaderData: {
-          ...organization,
+          ...guild,
           "/_authenticated/$guildId/events_/$eventId_": {
             event: {
               name: "Letni event",
@@ -324,12 +324,12 @@ describe("resolveAppNavigation", () => {
     },
   );
 
-  it("titles an Organization document from its loader", () => {
+  it("titles a Guild document from its loader", () => {
     expect(
       resolveAppNavigation({
         matches: matchPage("/guild-1/docs/doc-1", {
           loaderData: {
-            ...organization,
+            ...guild,
             "/_authenticated/$guildId/docs/$docId": {
               document: { title: "Zasady tytanów" },
             },
@@ -352,7 +352,7 @@ describe("resolveAppNavigation", () => {
   ])("titles $href", ({ href, title }) => {
     expect(
       resolveAppNavigation({
-        matches: matchPage(href, { loaderData: organization }),
+        matches: matchPage(href, { loaderData: guild }),
       }).documentTitle,
     ).toBe(title);
   });
@@ -367,20 +367,20 @@ describe("resolveAppNavigation", () => {
     ).toBe("Nie znaleziono strony - Lootlog.pl");
   });
 
-  it("derives Organization sidebar visibility from Access policy permissions", () => {
+  it("derives Guild sidebar visibility from Access policy permissions", () => {
     const navigation = resolveAppNavigation({
       matches: matchPage("/guild-1/timers"),
       accessPolicy: policy(Capability.LOOTLOG_TIMERS_READ),
     });
 
     expect(
-      navigation.sidebarItems.find(({ id }) => id === "organization-timers"),
+      navigation.sidebarItems.find(({ id }) => id === "guild-timers"),
     ).toMatchObject({ active: true, visible: true });
     expect(
-      navigation.sidebarItems.find(({ id }) => id === "organization-loots"),
+      navigation.sidebarItems.find(({ id }) => id === "guild-loots"),
     ).toMatchObject({ label: "Lista łupów", visible: false });
     expect(
-      navigation.sidebarItems.find(({ id }) => id === "organization-settings"),
+      navigation.sidebarItems.find(({ id }) => id === "guild-settings"),
     ).toMatchObject({ visible: false });
   });
 
@@ -408,11 +408,7 @@ describe("resolveAppNavigation", () => {
         ),
       ),
     ).toEqual({
-      tabs: [
-        "organization-timers",
-        "organization-reservations",
-        "organization-events",
-      ],
+      tabs: ["guild-timers", "guild-reservations", "guild-events"],
       overflow: [],
     });
 
@@ -428,29 +424,29 @@ describe("resolveAppNavigation", () => {
       ),
     ).toEqual({
       tabs: [
-        "organization-loots",
-        "organization-timers",
-        "organization-hero-sightings",
-        "organization-reservations",
+        "guild-loots",
+        "guild-timers",
+        "guild-hero-sightings",
+        "guild-reservations",
       ],
-      overflow: ["organization-docs", "organization-stats"],
+      overflow: ["guild-docs", "guild-stats"],
     });
   });
 
   it("lands a member without loot access on the first section they may read", () => {
     expect(
-      getOrganizationLandingItemId(
+      getGuildLandingItemId(
         "org",
         policy(Capability.LOOTLOG_ACCESS, Capability.LOOTLOG_RESERVATIONS_READ),
       ),
-    ).toBe("organization-reservations");
+    ).toBe("guild-reservations");
     expect(
-      getOrganizationLandingItemId(
+      getGuildLandingItemId(
         "org",
         policy(Capability.LOOTLOG_LOOTS_READ, Capability.LOOTLOG_TIMERS_READ),
       ),
-    ).toBe("organization-loots");
-    expect(getOrganizationLandingItemId("org", policy())).toBeNull();
+    ).toBe("guild-loots");
+    expect(getGuildLandingItemId("org", policy())).toBeNull();
   });
 });
 
@@ -463,7 +459,7 @@ describe("the Wrapped sidebar entries", () => {
       .sidebarItems.filter(({ visible }) => visible)
       .flatMap(({ id }) => (id.endsWith("-wrapped") ? [id] : []));
 
-  it("appear only while the feature is on, and in an Organization only to a Member who reads its loots", () => {
+  it("appear only while the feature is on, and in a Guild only to a Member who reads its loots", () => {
     const readsLoots = policy(Capability.LOOTLOG_LOOTS_READ);
 
     expect(visibleWrapped("/@me", { isWrappedAvailable: true })).toEqual([
@@ -475,7 +471,7 @@ describe("the Wrapped sidebar entries", () => {
         isWrappedAvailable: true,
         accessPolicy: readsLoots,
       }),
-    ).toEqual(["organization-wrapped"]);
+    ).toEqual(["guild-wrapped"]);
     expect(
       visibleWrapped("/1/timers", {
         isWrappedAvailable: true,

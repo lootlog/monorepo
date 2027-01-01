@@ -1,6 +1,6 @@
 import { namedForeignKey, createdAt } from "./table-columns.js";
 import { jsonb, pgTable, text, uniqueIndex } from "drizzle-orm/pg-core";
-import { guildTable } from "./organization.schema.js";
+import { guildTable } from "./guild.schema.js";
 
 export const mapTemplateTable = pgTable(
   "MapTemplate",

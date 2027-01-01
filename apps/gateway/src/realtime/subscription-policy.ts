@@ -19,21 +19,21 @@ export const PRESENCE_PERMISSIONS: ReadonlySet<Capability> = new Set([
 
 export const publishesPresenceTo = (
   viewer: PermissionViewer,
-  organizationId: string,
+  guildId: string,
 ): boolean =>
   viewer.platform !== "game" ||
-  (viewer.presence?.organizationIds.includes(organizationId) ?? false);
+  (viewer.presence?.guildIds.includes(guildId) ?? false);
 
 const TOPIC_PERMISSIONS = new Map<RealtimeLogicalTopic, readonly Capability[]>([
-  ["organization.activity", [Capability.LOOTLOG_ACCESS]],
-  ["organization.chat", [Capability.LOOTLOG_CHAT_READ]],
-  ["organization.loots", [Capability.LOOTLOG_LOOTS_READ]],
-  ["organization.members", [Capability.ADMIN]],
-  ["organization.notifications", [Capability.LOOTLOG_NOTIFICATIONS_READ]],
-  ["organization.presence", [Capability.LOOTLOG_ONLINE_PLAYERS_READ]],
-  ["organization.reservations", [Capability.LOOTLOG_RESERVATIONS_READ]],
+  ["guild.activity", [Capability.LOOTLOG_ACCESS]],
+  ["guild.chat", [Capability.LOOTLOG_CHAT_READ]],
+  ["guild.loots", [Capability.LOOTLOG_LOOTS_READ]],
+  ["guild.members", [Capability.ADMIN]],
+  ["guild.notifications", [Capability.LOOTLOG_NOTIFICATIONS_READ]],
+  ["guild.presence", [Capability.LOOTLOG_ONLINE_PLAYERS_READ]],
+  ["guild.reservations", [Capability.LOOTLOG_RESERVATIONS_READ]],
   [
-    "organization.timers",
+    "guild.timers",
     [Capability.LOOTLOG_TIMERS_READ, Capability.LOOTLOG_HERO_SIGHTINGS_READ],
   ],
   ["event.coordination", AccessRequirement.READ_EVENTS],
@@ -43,7 +43,7 @@ const TOPIC_PERMISSIONS = new Map<RealtimeLogicalTopic, readonly Capability[]>([
 
 interface PermissionIndex {
   readonly discordId: string;
-  readonly organizations: ReadonlyMap<string, ReadonlySet<Capability> | true>;
+  readonly guilds: ReadonlyMap<string, ReadonlySet<Capability> | true>;
 }
 
 const permissionIndexes = new WeakMap<
@@ -55,13 +55,13 @@ const indexPermissions = (session: PermissionViewer): PermissionIndex => {
   const cached = permissionIndexes.get(session.guilds);
 
   if (cached?.discordId === session.discordId) return cached;
-  const organizations = new Map<string, ReadonlySet<Capability> | true>();
+  const guilds = new Map<string, ReadonlySet<Capability> | true>();
 
   for (const { guild, roles } of session.guilds) {
-    if (organizations.has(guild.id)) continue;
+    if (guilds.has(guild.id)) continue;
     const permissions = new Set(roles.flatMap((role) => role.permissions));
 
-    organizations.set(
+    guilds.set(
       guild.id,
       guild.ownerId === session.discordId || permissions.has(Capability.ADMIN)
         ? true
@@ -69,7 +69,7 @@ const indexPermissions = (session: PermissionViewer): PermissionIndex => {
     );
   }
 
-  const index = { discordId: session.discordId, organizations };
+  const index = { discordId: session.discordId, guilds };
   permissionIndexes.set(session.guilds, index);
 
   return index;
@@ -77,16 +77,16 @@ const indexPermissions = (session: PermissionViewer): PermissionIndex => {
 
 export const hasPermission = (
   session: PermissionViewer,
-  organizationId: string,
+  guildId: string,
   permission: Capability,
 ): boolean => {
-  const granted = indexPermissions(session).organizations.get(organizationId);
+  const granted = indexPermissions(session).guilds.get(guildId);
 
   if (!granted) return false;
 
   if (
     PRESENCE_PERMISSIONS.has(permission) &&
-    !publishesPresenceTo(session, organizationId)
+    !publishesPresenceTo(session, guildId)
   )
     return false;
 
@@ -98,9 +98,9 @@ export const canSubscribe = (
   scope: SubscriptionScope,
 ): boolean => {
   if (!session.joined) return false;
-  const organizationId = scope.organizationId;
+  const guildId = scope.guildId;
 
-  if (!organizationId) {
+  if (!guildId) {
     if (session.apiKeyAccess) return false;
 
     if (scope.topic === "global.character-auras")
@@ -109,10 +109,7 @@ export const canSubscribe = (
     return scope.topic === "party.ready-room";
   }
 
-  if (
-    session.apiKeyAccess &&
-    !session.apiKeyAccess.organizationIds.includes(organizationId)
-  )
+  if (session.apiKeyAccess && !session.apiKeyAccess.guildIds.includes(guildId))
     return false;
 
   const permissions = TOPIC_PERMISSIONS.get(scope.topic) ?? [
@@ -120,7 +117,7 @@ export const canSubscribe = (
   ];
 
   return permissions.some((permission) =>
-    hasPermission(session, organizationId, permission),
+    hasPermission(session, guildId, permission),
   );
 };
 
@@ -129,40 +126,42 @@ export const canReadEventTarget = (
   membership: UserGuildData,
   npcLvl: number | null,
 ) => {
-  const organizationId = membership.guild.id;
+  const guildId = membership.guild.id;
 
   return (
-    canSubscribe(session, { topic: "event.coordination", organizationId }) &&
-    (hasPermission(session, organizationId, Capability.ADMIN) ||
+    canSubscribe(session, {
+      topic: "event.coordination",
+      guildId,
+    }) &&
+    (hasPermission(session, guildId, Capability.ADMIN) ||
       canViewEventHero({ npcLvl }, membership.roles, []))
   );
 };
 
 export const receivesLootSettings = (
   session: SessionData,
-  organizationId: string,
+  guildId: string,
 ): boolean =>
   session.platform === "game" &&
   !session.apiKeyAccess &&
   session.features?.includes(LOOT_SETTINGS_FEATURE) === true &&
-  hasPermission(session, organizationId, Capability.LOOTLOG_LOOTS_WRITE) &&
-  canSubscribe(session, { topic: "organization.activity", organizationId });
+  hasPermission(session, guildId, Capability.LOOTLOG_LOOTS_WRITE) &&
+  canSubscribe(session, {
+    topic: "guild.activity",
+    guildId,
+  });
 
 export const canReadPreciseLocation = (
   session: PermissionViewer,
-  organizationId: string,
+  guildId: string,
 ): boolean =>
-  hasPermission(
-    session,
-    organizationId,
-    Capability.LOOTLOG_PRESENCE_LOCATION_READ,
-  );
+  hasPermission(session, guildId, Capability.LOOTLOG_PRESENCE_LOCATION_READ);
 
-export const organizationIds = (session: SessionData): string[] =>
+export const guildIds = (session: SessionData): string[] =>
   session.guilds.map((entry) => entry.guild.id);
 
 export const lootSettingsSubscription = (session: SessionData) => {
-  const lootSettingsGuildIds = organizationIds(session).filter((id) =>
+  const lootSettingsGuildIds = guildIds(session).filter((id) =>
     receivesLootSettings(session, id),
   );
 
@@ -172,10 +171,14 @@ export const lootSettingsSubscription = (session: SessionData) => {
 export const defaultScopes = (session: SessionData): SubscriptionScope[] => {
   const scopes: SubscriptionScope[] = [];
 
-  for (const organizationId of organizationIds(session)) {
+  for (const guildId of guildIds(session)) {
     for (const topic of TOPIC_PERMISSIONS.keys()) {
       if (topic === "map.air-tags") continue;
-      const scope = { topic, organizationId } satisfies SubscriptionScope;
+
+      const scope = {
+        topic,
+        guildId,
+      } satisfies SubscriptionScope;
 
       if (canSubscribe(session, scope)) scopes.push(scope);
     }

@@ -4,12 +4,12 @@ import { afterEach, expect, it, vi } from "vitest";
 import type { BasicPresence } from "@lootlog/client/realtime";
 import { createTestGateway } from "@/lib/testing/gateway";
 import { isMemberOnlineOnWeb } from "@/lib/web-presence";
-import { useOrganizationPresence } from "@/hooks/use-organization-presence";
+import { useGuildPresence } from "@/hooks/use-guild-presence";
 
 const presence: BasicPresence = {
   userId: "user-1",
   discordId: "discord-1",
-  organizationIds: ["guild-1"],
+  guildIds: ["guild-1"],
   sessionId: "session-1",
   platform: "web-app",
   status: "online",
@@ -26,12 +26,12 @@ afterEach(() => {
 it("applies online and offline web presence updates", async () => {
   const gateway = createTestGateway();
   gateway.request.mockResolvedValue({
-    organizationId: "guild-1",
+    guildId: "guild-1",
     revision: 1,
     presences: [],
   });
 
-  const { result } = renderHook(() => useOrganizationPresence("guild-1").web, {
+  const { result } = renderHook(() => useGuildPresence("guild-1").web, {
     wrapper: gateway.wrapper,
   });
 
@@ -41,7 +41,7 @@ it("applies online and offline web presence updates", async () => {
       v: 1,
       type: "presence.delta",
       data: {
-        organizationId: "guild-1",
+        guildId: "guild-1",
         revision: 2,
         changes: [{ action: "upsert", presence }],
       },
@@ -53,7 +53,7 @@ it("applies online and offline web presence updates", async () => {
       v: 1,
       type: "presence.delta",
       data: {
-        organizationId: "guild-1",
+        guildId: "guild-1",
         revision: 3,
         changes: [
           {
@@ -69,11 +69,11 @@ it("applies online and offline web presence updates", async () => {
   expect(isMemberOnlineOnWeb(result.current, "discord-1")).toBe(false);
 });
 
-it("hides the previous Organization presence immediately when switching or leaving it", async () => {
+it("hides the previous Guild presence immediately when switching or leaving it", async () => {
   const gateway = createTestGateway();
   gateway.request
     .mockResolvedValueOnce({
-      organizationId: "guild-1",
+      guildId: "guild-1",
       revision: 1,
       presences: [presence],
     })
@@ -84,7 +84,7 @@ it("hides the previous Organization presence immediately when switching or leavi
   const initialProps: PresenceProps = { guildId: "guild-1" };
 
   const { result, rerender } = renderHook(
-    ({ guildId }: PresenceProps) => useOrganizationPresence(guildId).web,
+    ({ guildId }: PresenceProps) => useGuildPresence(guildId).web,
     { initialProps, wrapper: gateway.wrapper },
   );
 

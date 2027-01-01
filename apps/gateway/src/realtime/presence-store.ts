@@ -31,7 +31,7 @@ import {
   indexKey,
   metadataKey,
   presenceKey,
-  readOrganization,
+  readGuild,
   withoutLocation,
 } from "#src/realtime/presence-records";
 import { PresenceSnapshots } from "#src/realtime/presence-snapshots";
@@ -134,29 +134,27 @@ export class PresenceStore {
     data: typeof PublishedPresence.Type,
   ): Effect.Effect<Basic | Precise | undefined, PresenceFailure> {
     return Effect.gen({ self: this }, function* () {
-      const allowedOrganizationIds = new Set(
+      const allowedGuildIds = new Set(
         socket.data.guilds.map(({ guild }) => guild.id),
       );
 
-      const selectedOrganizationIds = [
-        ...new Set(
-          data.organizationIds.filter((id) => allowedOrganizationIds.has(id)),
-        ),
+      const selectedGuildIds = [
+        ...new Set(data.guildIds.filter((id) => allowedGuildIds.has(id))),
       ];
 
       const previousPresence = socket.data.presence;
 
-      if (selectedOrganizationIds.length === 0) {
+      if (selectedGuildIds.length === 0) {
         this.hub.setPresence(socket, undefined);
       }
 
-      yield* this.removeFromUnselectedOrganizations(
+      yield* this.removeFromUnselectedGuilds(
         socket,
-        selectedOrganizationIds,
+        selectedGuildIds,
         previousPresence,
       );
 
-      if (selectedOrganizationIds.length === 0) {
+      if (selectedGuildIds.length === 0) {
         return undefined;
       }
 
@@ -164,7 +162,7 @@ export class PresenceStore {
         userId: socket.data.userId,
         discordId: socket.data.discordId,
         sessionId: socket.data.connectionId,
-        organizationIds: selectedOrganizationIds,
+        guildIds: selectedGuildIds,
         platform: socket.data.platform,
         status: "online",
         confidence: socket.data.confidence,
@@ -189,7 +187,7 @@ export class PresenceStore {
       }
 
       yield* this.refresh(
-        selectedOrganizationIds,
+        selectedGuildIds,
         presence,
         socket.data.discordId,
         true,
@@ -198,12 +196,12 @@ export class PresenceStore {
       yield* Effect.all(
         [
           Effect.forEach(
-            selectedOrganizationIds,
-            (organizationId) =>
+            selectedGuildIds,
+            (guildId) =>
               this.publishCoverageChange(
                 socket.data.discordId,
-                organizationId,
-                previousPresence?.organizationIds.includes(organizationId)
+                guildId,
+                previousPresence?.guildIds.includes(guildId)
                   ? previousPresence
                   : undefined,
                 presence,
@@ -243,11 +241,7 @@ export class PresenceStore {
 
       yield* Effect.all(
         [
-          this.refresh(
-            presence.organizationIds,
-            presence,
-            socket.data.discordId,
-          ),
+          this.refresh(presence.guildIds, presence, socket.data.discordId),
           this.onlineHistory?.observe(socket.data, presence.lastSeen) ??
             Effect.void,
         ],
@@ -272,7 +266,7 @@ export class PresenceStore {
       if (!presence) return;
 
       yield* this.remove(
-        presence.organizationIds,
+        presence.guildIds,
         presence.userId,
         presence.sessionId,
         session.discordId,
@@ -281,9 +275,8 @@ export class PresenceStore {
       yield* this.offline.schedule(presence);
 
       yield* Effect.forEach(
-        presence.organizationIds,
-        (organizationId) =>
-          this.leaveCoverage(organizationId, presence, this.now(), true),
+        presence.guildIds,
+        (guildId) => this.leaveCoverage(guildId, presence, this.now(), true),
         { concurrency: "unbounded", discard: true },
       );
     });
@@ -295,23 +288,23 @@ export class PresenceStore {
 
       if (!previous) return;
 
-      const allowedOrganizationIds = new Set(
+      const allowedGuildIds = new Set(
         socket.data.guilds.map(({ guild }) => guild.id),
       );
 
-      const retainedOrganizationIds = previous.organizationIds.filter((id) =>
-        allowedOrganizationIds.has(id),
+      const retainedGuildIds = previous.guildIds.filter((id) =>
+        allowedGuildIds.has(id),
       );
 
       this.hub.setPresence(
         socket,
-        retainedOrganizationIds.length === 0
+        retainedGuildIds.length === 0
           ? undefined
-          : { ...previous, organizationIds: retainedOrganizationIds },
+          : { ...previous, guildIds: retainedGuildIds },
       );
-      yield* this.removeFromUnselectedOrganizations(
+      yield* this.removeFromUnselectedGuilds(
         socket,
-        retainedOrganizationIds,
+        retainedGuildIds,
         previous,
       );
 
@@ -322,11 +315,11 @@ export class PresenceStore {
         return;
       const current = { ...previous, lastSeen: this.now() };
       yield* Effect.forEach(
-        retainedOrganizationIds,
-        (organizationId) =>
+        retainedGuildIds,
+        (guildId) =>
           this.publishCoverageChange(
             socket.data.discordId,
-            organizationId,
+            guildId,
             undefined,
             current,
           ),
@@ -337,14 +330,13 @@ export class PresenceStore {
 
   snapshot(
     viewer: PermissionViewer,
-    organizationId: string,
+    guildId: string,
     world?: string,
   ): Effect.Effect<typeof PresenceSnapshot.Type, PresenceFailure> {
     return Effect.gen({ self: this }, function* () {
-      const { revision, presences } =
-        yield* this.snapshots.read(organizationId);
+      const { revision, presences } = yield* this.snapshots.read(guildId);
 
-      const includeLocation = canReadPreciseLocation(viewer, organizationId);
+      const includeLocation = canReadPreciseLocation(viewer, guildId);
 
       const filtered = presences
         .filter(
@@ -353,11 +345,11 @@ export class PresenceStore {
         )
         .map((presence) => ({
           ...(includeLocation ? presence : withoutLocation(presence)),
-          organizationIds: [organizationId],
+          guildIds: [guildId],
         }));
 
       return {
-        organizationId,
+        guildId,
         world,
         revision,
         presences: filtered,
@@ -401,14 +393,14 @@ export class PresenceStore {
   }
 
   coverageForMap(
-    organizationId: string,
+    guildId: string,
     mapName: string,
     world?: string,
     mapId?: number,
   ) {
     return this.coverageReads(
-      organizationId,
-      readOrganization(this.redis, organizationId, this.now).pipe(
+      guildId,
+      readGuild(this.redis, guildId, this.now).pipe(
         Effect.timeout("10 seconds"),
       ),
     ).pipe(
@@ -444,7 +436,7 @@ export class PresenceStore {
   }
 
   private leaveCoverage(
-    organizationId: string,
+    guildId: string,
     presence: Basic | Precise,
     observedAt: number,
     disconnected = false,
@@ -459,7 +451,7 @@ export class PresenceStore {
     const scope = coverageScope(presence, observedAt);
 
     return this.coverage.publish({
-      guildId: organizationId,
+      guildId,
       mapName: presence.location.map,
       discordId: presence.discordId,
       hasPlayer: false,
@@ -470,7 +462,7 @@ export class PresenceStore {
     });
   }
 
-  private removeFromUnselectedOrganizations(
+  private removeFromUnselectedGuilds(
     socket: GatewaySocket,
     selected: ReadonlyArray<string>,
     previousPresence = socket.data.presence,
@@ -478,8 +470,8 @@ export class PresenceStore {
     return Effect.gen({ self: this }, function* () {
       const selectedSet = new Set(selected);
 
-      const removed = (previousPresence?.organizationIds ?? []).filter(
-        (organizationId) => !selectedSet.has(organizationId),
+      const removed = (previousPresence?.guildIds ?? []).filter(
+        (guildId) => !selectedSet.has(guildId),
       );
 
       if (removed.length === 0) return;
@@ -494,9 +486,9 @@ export class PresenceStore {
       ];
 
       if (previousPresence)
-        for (const organizationId of removed)
+        for (const guildId of removed)
           cleanup.push(
-            this.leaveCoverage(organizationId, previousPresence, this.now()),
+            this.leaveCoverage(guildId, previousPresence, this.now()),
           );
 
       yield* Effect.all(cleanup, {
@@ -507,23 +499,23 @@ export class PresenceStore {
   }
 
   private refresh(
-    organizationIds: ReadonlyArray<string>,
+    guildIds: ReadonlyArray<string>,
     presence: Basic | Precise,
     discordId: string,
     announce = false,
   ) {
     return Effect.forEach(
-      organizationIds,
-      (organizationId) =>
+      guildIds,
+      (guildId) =>
         storeCall("presence.refresh", () =>
           this.redis.command
             .eval(
               REFRESH_PRESENCE,
               4,
               EXPIRY_DUE_INDEX,
-              presenceKey(organizationId, presence.sessionId),
-              metadataKey(organizationId, presence.sessionId),
-              indexKey(organizationId),
+              presenceKey(guildId, presence.sessionId),
+              metadataKey(guildId, presence.sessionId),
+              indexKey(guildId),
               JSON.stringify(presence),
               REDIS_TTL_SECONDS,
               JSON.stringify({
@@ -539,12 +531,12 @@ export class PresenceStore {
                   }),
               }),
               presence.lastSeen + PRESENCE_EXPIRY_MS,
-              presenceKey(organizationId, presence.sessionId),
-              JSON.stringify([organizationId, presence.sessionId]),
+              presenceKey(guildId, presence.sessionId),
+              JSON.stringify([guildId, presence.sessionId]),
             )
             .then(() => {
               if (announce)
-                this.deltas.queue(organizationId, {
+                this.deltas.queue(guildId, {
                   action: "upsert",
                   presence,
                 });
@@ -555,28 +547,28 @@ export class PresenceStore {
   }
 
   private remove(
-    organizationIds: ReadonlyArray<string>,
+    guildIds: ReadonlyArray<string>,
     userId: string,
     sessionId: string,
     discordId: string,
   ): Effect.Effect<void, unknown> {
     return Effect.forEach(
-      organizationIds,
-      (organizationId) =>
+      guildIds,
+      (guildId) =>
         storeCall("presence.remove", () =>
           this.redis.command
             .eval(
               REMOVE_PRESENCE,
               4,
               EXPIRY_DUE_INDEX,
-              presenceKey(organizationId, sessionId),
-              metadataKey(organizationId, sessionId),
-              indexKey(organizationId),
-              presenceKey(organizationId, sessionId),
-              JSON.stringify([organizationId, sessionId]),
+              presenceKey(guildId, sessionId),
+              metadataKey(guildId, sessionId),
+              indexKey(guildId),
+              presenceKey(guildId, sessionId),
+              JSON.stringify([guildId, sessionId]),
             )
             .then(() => {
-              this.deltas.queue(organizationId, {
+              this.deltas.queue(guildId, {
                 action: "remove",
                 userId,
                 discordId,
@@ -590,7 +582,7 @@ export class PresenceStore {
 
   private publishCoverageChange(
     discordId: string,
-    organizationId: string,
+    guildId: string,
     previous: Basic | Precise | undefined,
     current: Basic | Precise,
   ): Effect.Effect<void, unknown> {
@@ -617,9 +609,7 @@ export class PresenceStore {
     }
 
     if (previous && moved)
-      updates.push(
-        this.leaveCoverage(organizationId, previous, current.lastSeen),
-      );
+      updates.push(this.leaveCoverage(guildId, previous, current.lastSeen));
 
     if (
       newMap &&
@@ -631,7 +621,7 @@ export class PresenceStore {
     ) {
       updates.push(
         this.coverage.publish({
-          guildId: organizationId,
+          guildId,
           mapName: newMap,
           discordId,
           hasPlayer: true,

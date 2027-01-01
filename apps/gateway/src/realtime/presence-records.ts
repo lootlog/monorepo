@@ -30,17 +30,15 @@ export type PresenceChange =
       readonly sessionId: string;
     };
 
-export const presenceKey = (organizationId: string, sessionId: string) =>
-  `presence:${organizationId}:${sessionId}`;
+export const presenceKey = (guildId: string, sessionId: string) =>
+  `presence:${guildId}:${sessionId}`;
 
-export const indexKey = (organizationId: string) =>
-  `presence:index:${organizationId}`;
+export const indexKey = (guildId: string) => `presence:index:${guildId}`;
 
-export const metadataKey = (organizationId: string, sessionId: string) =>
-  `presence:metadata:${organizationId}:${sessionId}`;
+export const metadataKey = (guildId: string, sessionId: string) =>
+  `presence:metadata:${guildId}:${sessionId}`;
 
-export const revisionKey = (organizationId: string) =>
-  `presence:revision:${organizationId}`;
+export const revisionKey = (guildId: string) => `presence:revision:${guildId}`;
 
 const RELEASE_LEASE = `
 -- presence:lease-release
@@ -114,20 +112,18 @@ export const withoutLocation = (presence: Basic | Precise): Basic => {
   return basic;
 };
 
-export const readOrganization = (
+export const readGuild = (
   redis: PresenceRedis,
-  organizationId: string,
+  guildId: string,
   now: () => number,
 ): Effect.Effect<Array<Basic | Precise>, RealtimeStoreError> =>
-  storeCall("presence.list-organization", () =>
-    redis.command.smembers(indexKey(organizationId)),
+  storeCall("presence.list-guild", () =>
+    redis.command.smembers(indexKey(guildId)),
   ).pipe(
     Effect.flatMap((keys) =>
       keys.length === 0
         ? Effect.succeed([])
-        : storeCall("presence.read-organization", () =>
-            redis.command.mget(keys),
-          ).pipe(
+        : storeCall("presence.read-guild", () => redis.command.mget(keys)).pipe(
             Effect.map((values) =>
               values.flatMap((value) => {
                 const presence = value

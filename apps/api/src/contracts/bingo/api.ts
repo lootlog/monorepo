@@ -24,18 +24,18 @@ export class BingoGroup extends apiGroup("bingo")
       params: BingoGuildPath,
       success: BingoBoardListResponse,
       error: httpErrors(403),
-    }).annotate(OpenApi.Summary, "List organization Bingo boards"),
+    }).annotate(OpenApi.Summary, "List guild Bingo boards"),
     HttpApiEndpoint.post("createBingoBoard", "/guilds/:guildId/bingo", {
       params: BingoGuildPath,
       payload: CreateBingoBoardRequest,
       success: BingoBoardDetailResponse.pipe(HttpApiSchema.status(201)),
       error: httpErrors(400),
-    }).annotate(OpenApi.Summary, "Create organization Bingo board"),
+    }).annotate(OpenApi.Summary, "Create guild Bingo board"),
     HttpApiEndpoint.get("getBingoBoard", "/guilds/:guildId/bingo/:boardId", {
       params: BingoBoardPath,
       success: BingoBoardDetailResponse,
       error: httpErrors(404),
-    }).annotate(OpenApi.Summary, "Get organization Bingo board details"),
+    }).annotate(OpenApi.Summary, "Get guild Bingo board details"),
     HttpApiEndpoint.patch(
       "updateBingoBoard",
       "/guilds/:guildId/bingo/:boardId",
@@ -45,7 +45,7 @@ export class BingoGroup extends apiGroup("bingo")
         success: BingoBoardSummaryResponse,
         error: httpErrors(400, 404),
       },
-    ).annotate(OpenApi.Summary, "Update organization Bingo board settings"),
+    ).annotate(OpenApi.Summary, "Update guild Bingo board settings"),
     HttpApiEndpoint.delete(
       "deleteBingoBoard",
       "/guilds/:guildId/bingo/:boardId",
@@ -54,7 +54,7 @@ export class BingoGroup extends apiGroup("bingo")
         success: BingoMutationResponse,
         error: httpErrors(404),
       },
-    ).annotate(OpenApi.Summary, "Delete organization Bingo board"),
+    ).annotate(OpenApi.Summary, "Delete guild Bingo board"),
     HttpApiEndpoint.put(
       "replaceBingoTiles",
       "/guilds/:guildId/bingo/:boardId/tiles",

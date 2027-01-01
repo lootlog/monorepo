@@ -19,7 +19,7 @@ import {
 
 afterEach(() => vi.useRealTimers());
 
-it("reconciles one server page for active filters, preserves other organizations and expires closed filters", async () => {
+it("reconciles one server page for active filters, preserves other guilds and expires closed filters", async () => {
   vi.useFakeTimers();
 
   const client = new QueryClient({

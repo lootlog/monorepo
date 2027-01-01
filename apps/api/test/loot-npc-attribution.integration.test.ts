@@ -189,7 +189,7 @@ describe("durable loot NPC attribution", () => {
     });
   });
 
-  it("publishes persisted NPC visibility when another Organization retries a loot with changed NPC data", async () => {
+  it("publishes persisted NPC visibility when another Guild retries a loot with changed NPC data", async () => {
     const first = await seed();
     const second = await seed();
     first.request.submission = {

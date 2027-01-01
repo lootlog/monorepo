@@ -211,7 +211,7 @@ describe("map threat source", () => {
       type: "permissions.updated",
       data: {
         changes: [],
-        organizationIds: ["guild-1"],
+        guildIds: ["guild-1"],
         subscriptionScopes: [],
         accessPolicy: createPresencePolicy(),
       },
@@ -266,7 +266,7 @@ describe("map threat source", () => {
           type: "permissions.updated",
           data: {
             changes: [],
-            organizationIds: ["guild-1"],
+            guildIds: ["guild-1"],
             subscriptionScopes: [],
             accessPolicy: createPresencePolicy(withoutLocation),
           },

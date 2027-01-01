@@ -3,7 +3,7 @@ import type { ApiDatabaseValue } from "#src/database/drizzle/database";
 import {
   memberTable,
   memberToRoleTable,
-} from "#src/database/drizzle/organization.schema";
+} from "#src/database/drizzle/guild.schema";
 
 export const selectActiveRoleHolders = (
   database: Pick<ApiDatabaseValue, "select">,

@@ -30,7 +30,7 @@ import {
   heroRunMemberTable,
   heroRunTable,
 } from "#src/database/drizzle/hero-run.schema";
-import { memberTable } from "#src/database/drizzle/organization.schema";
+import { memberTable } from "#src/database/drizzle/guild.schema";
 import { toHeroSightingsDataFailure } from "#src/hero-sightings/hero-sighting-errors";
 import { presentMember } from "#src/hero-sightings/hero-sighting-query";
 import { canRead, guildReader } from "#src/hero-sightings/hero-sighting-reader";

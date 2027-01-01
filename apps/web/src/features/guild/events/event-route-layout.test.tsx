@@ -25,7 +25,7 @@ afterEach(() => {
 });
 
 it.each(["guild-1", "guild-alias"])(
-  "resolves %s to its Organization before processing realtime events",
+  "resolves %s to its Guild before processing realtime events",
   async (routeGuildId) => {
     const gateway = createTestGateway();
     const GatewayWrapper = gateway.wrapper;
@@ -74,7 +74,7 @@ it.each(["guild-1", "guild-alias"])(
         v: 1,
         type: "event.map-status-updated",
         data: {
-          organizationId: "guild-1",
+          guildId: "guild-1",
           payload: { guildId: "guild-1", eventId: "event-1", mapId: "map-1" },
         },
       }),

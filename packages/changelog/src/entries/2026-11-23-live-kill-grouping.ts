@@ -5,5 +5,5 @@ export default {
   type: "fix",
   surfaces: ["web"],
   title:
-    "To samo bicie zgłoszone przez kilka Organizacji jest na żywo jednym wpisem",
+    "To samo bicie zgłoszone przez kilka Lootlogów jest na żywo jednym wpisem",
 } satisfies ChangelogEntry;

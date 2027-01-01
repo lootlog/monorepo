@@ -230,14 +230,14 @@ export const makeLootAllocationOperations = (options: {
           return allocation;
         }
 
-        const organizationIds = [
+        const guildIds = [
           ...new Set(
-            authorized.organizationLootRecords.map((record) => record.guildId),
+            authorized.guildLootRecords.map((record) => record.guildId),
           ),
         ];
 
         yield* Effect.forEach(
-          organizationIds,
+          guildIds,
           (guildId) =>
             options.cache.invalidateScopes(getLootListCacheScope(guildId)).pipe(
               Effect.catch((error) =>
@@ -250,7 +250,7 @@ export const makeLootAllocationOperations = (options: {
           { concurrency: "unbounded", discard: true },
         );
         yield* Effect.forEach(
-          organizationIds,
+          guildIds,
           (guildId) =>
             options.publisher.publish({
               version: 2,

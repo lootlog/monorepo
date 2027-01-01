@@ -22,7 +22,7 @@ describe("Chat", () => {
     await harness.receive({
       v: 1,
       type: "chat.created",
-      data: { organizationId: "guild-1", payload: message },
+      data: { guildId: "guild-1", payload: message },
     });
     await waitFor(() =>
       expect(harness.queryClient.getQueryData(key)).toEqual([message]),

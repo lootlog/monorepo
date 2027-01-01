@@ -17,11 +17,10 @@ export interface GatewayHttpDependencies {
   readonly presence: Pick<PresenceStore, "snapshot">;
 }
 
-export const ORGANIZATION_PRESENCE_ROUTE =
-  "/organizations/:organizationId/presence";
+export const GUILD_PRESENCE_ROUTE = "/guilds/:guildId/presence";
 
-export const isOrganizationPresencePath = (pathname: string) =>
-  /^\/organizations\/[^/]+\/presence$/.test(pathname);
+export const isGuildPresencePath = (pathname: string) =>
+  /^\/guilds\/[^/]+\/presence$/.test(pathname);
 
 const unauthorized = { code: "UNAUTHORIZED" } as const;
 
@@ -29,49 +28,41 @@ const forbidden = { code: "FORBIDDEN" } as const;
 
 const unavailable = { code: "UNAVAILABLE" } as const;
 
-const readOrganizationPresence = Effect.fn("GatewayOrganizationPresence")(
-  function* (
-    dependencies: GatewayHttpDependencies,
-    organizationId: string,
-    world: string | undefined,
-  ) {
-    const request = yield* HttpServerRequest.HttpServerRequest;
+const readGuildPresence = Effect.fn("GatewayGuildPresence")(function* (
+  dependencies: GatewayHttpDependencies,
+  guildId: string,
+  world: string | undefined,
+) {
+  const request = yield* HttpServerRequest.HttpServerRequest;
 
-    const identity = dependencies.auth.readIdentity({
-      headers: new globalThis.Headers(request.headers),
-    });
+  const identity = dependencies.auth.readIdentity({
+    headers: new globalThis.Headers(request.headers),
+  });
 
-    if (!identity) return yield* Effect.fail(unauthorized);
+  if (!identity) return yield* Effect.fail(unauthorized);
 
-    if (identity.apiKeyAccess) return yield* Effect.fail(forbidden);
+  if (identity.apiKeyAccess) return yield* Effect.fail(forbidden);
 
-    const guilds = yield* dependencies.guilds
-      .getUserGuilds({ discordId: identity.discordId, userId: identity.userId })
-      .pipe(Effect.mapError(() => unavailable));
+  const guilds = yield* dependencies.guilds
+    .getUserGuilds({ discordId: identity.discordId, userId: identity.userId })
+    .pipe(Effect.mapError(() => unavailable));
 
-    const viewer = { discordId: identity.discordId, guilds };
+  const viewer = { discordId: identity.discordId, guilds };
 
-    if (
-      !hasPermission(
-        viewer,
-        organizationId,
-        Capability.LOOTLOG_ONLINE_PLAYERS_READ,
-      )
-    )
-      return yield* Effect.fail(forbidden);
+  if (!hasPermission(viewer, guildId, Capability.LOOTLOG_ONLINE_PLAYERS_READ))
+    return yield* Effect.fail(forbidden);
 
-    const snapshot = yield* dependencies.presence
-      .snapshot(viewer, organizationId, world)
-      .pipe(Effect.mapError(() => unavailable));
+  const snapshot = yield* dependencies.presence
+    .snapshot(viewer, guildId, world)
+    .pipe(Effect.mapError(() => unavailable));
 
-    return {
-      ...snapshot,
-      presences: snapshot.presences.map((presence) =>
-        Struct.omit(presence, ["discordId"]),
-      ),
-    };
-  },
-);
+  return {
+    ...snapshot,
+    presences: snapshot.presences.map((presence) =>
+      Struct.omit(presence, ["discordId"]),
+    ),
+  };
+});
 
 const makeGatewayHandlers = (dependencies: GatewayHttpDependencies) =>
   Layer.merge(
@@ -89,12 +80,8 @@ const makeGatewayHandlers = (dependencies: GatewayHttpDependencies) =>
         }),
     ),
     HttpApiBuilder.group(GatewayApi, "presence", (handlers) =>
-      handlers.handle("GatewayOrganizationPresence", ({ params, query }) =>
-        readOrganizationPresence(
-          dependencies,
-          params.organizationId,
-          query.world,
-        ),
+      handlers.handle("GatewayGuildPresence", ({ params, query }) =>
+        readGuildPresence(dependencies, params.guildId, query.world),
       ),
     ),
   );

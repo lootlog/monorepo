@@ -872,7 +872,7 @@ describe("usePartyReadyRoomObserver", () => {
     },
   );
 
-  it.each(["room", "organizations"] as const)(
+  it.each(["room", "guilds"] as const)(
     "does not merge a response after the %s scope changes",
     async (scope) => {
       vi.useFakeTimers();
@@ -888,7 +888,7 @@ describe("usePartyReadyRoomObserver", () => {
       const currentRoom = {
         ...projection,
         notificationId: scope === "room" ? "room-2" : "room-1",
-        guildIds: scope === "organizations" ? ["guild-2"] : ["guild-1"],
+        guildIds: scope === "guilds" ? ["guild-2"] : ["guild-1"],
         revision: 2,
       };
 

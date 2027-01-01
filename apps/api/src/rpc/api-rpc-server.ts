@@ -44,9 +44,9 @@ import { InternalGuildsData } from "#src/guilds/internal-guilds-data";
 import { UserPlansData } from "#src/plans/user-plans";
 import { PlatformFeaturesData } from "#src/platform-features/platform-features";
 import {
-  OrganizationOperatorData,
-  type OrganizationOperatorFailure,
-} from "#src/guilds/organization-operator.data-layer";
+  GuildOperatorData,
+  type GuildOperatorFailure,
+} from "#src/guilds/guild-operator.data-layer";
 import { RecordsData } from "#src/http-api/access/records.access";
 import { LootlogApi } from "#src/http-api/lootlog-api";
 import { renderBingoBoardPng } from "#src/rpc/discord-card-images";
@@ -56,7 +56,7 @@ import {
   getUserGuildPermissions,
 } from "#src/rpc/internal-guilds-rpc";
 import { extractLexicalPlainText } from "#src/rpc/lexical-plain-text";
-import { OrganizationContextLookup } from "#src/runtime/auth/organization-context";
+import { GuildContextLookup } from "#src/runtime/auth/guild-context";
 import { ApiRuntimeConfig } from "#src/runtime/infrastructure/api-runtime-config";
 
 interface MemberActor {
@@ -160,26 +160,23 @@ const featuresUnavailable = Effect.catch(
   logUnavailable("Platform feature operation failed"),
 );
 
-const operatorUnavailable = logUnavailable("Organization operator call failed");
+const operatorUnavailable = logUnavailable("Guild operator call failed");
 
 const operatorRead = Effect.catch(operatorUnavailable);
 
 const operatorTargetErrors = {
-  OrganizationNotFound: () => Effect.fail(new RpcNotFoundError()),
-  OrganizationSyncCooldown: operatorUnavailable,
-  OrganizationOperatorError: operatorUnavailable,
+  GuildNotFound: () => Effect.fail(new RpcNotFoundError()),
+  GuildSyncCooldown: operatorUnavailable,
+  GuildOperatorError: operatorUnavailable,
 };
 
-const operatorTarget = <A>(
-  effect: Effect.Effect<A, OrganizationOperatorFailure>,
-) => Effect.catchTags(effect, operatorTargetErrors);
+const operatorTarget = <A>(effect: Effect.Effect<A, GuildOperatorFailure>) =>
+  Effect.catchTags(effect, operatorTargetErrors);
 
-const operatorRefresh = <A>(
-  effect: Effect.Effect<A, OrganizationOperatorFailure>,
-) =>
+const operatorRefresh = <A>(effect: Effect.Effect<A, GuildOperatorFailure>) =>
   Effect.catchTags(effect, {
     ...operatorTargetErrors,
-    OrganizationSyncCooldown: () =>
+    GuildSyncCooldown: () =>
       Effect.fail(
         new RpcBadRequestError({ message: "Discord sync refresh cooldown" }),
       ),
@@ -196,7 +193,7 @@ const makeApiRpcHandlers = <E, R>(routes: Layer.Layer<never, E, R>) =>
       const auras = yield* CharacterAurasData;
       const database = yield* ApiDatabase;
       const { claimDiscordDelivery } = makeNotificationJobStore(database);
-      const organizations = yield* OrganizationOperatorData;
+      const guilds = yield* GuildOperatorData;
       const plans = yield* UserPlansData;
       const features = yield* PlatformFeaturesData;
       const runtimeConfig = yield* ApiRuntimeConfig;
@@ -208,7 +205,7 @@ const makeApiRpcHandlers = <E, R>(routes: Layer.Layer<never, E, R>) =>
           })
         : undefined;
 
-      const organizationContext = yield* OrganizationContextLookup;
+      const guildContext = yield* GuildContextLookup;
       const records = yield* RecordsData;
 
       const context = (yield* Effect.context<
@@ -413,12 +410,11 @@ const makeApiRpcHandlers = <E, R>(routes: Layer.Layer<never, E, R>) =>
           ),
         getGuildMemberLootSummary: ({ guildId, period, userId, discordId }) =>
           Effect.gen(function* () {
-            const context = yield* organizationContext
+            const context = yield* guildContext
               .lookup({ userId, discordId, guildId })
               .pipe(
                 Effect.catchTags({
-                  OrganizationNotFound: () =>
-                    Effect.fail(new RpcNotFoundError()),
+                  GuildNotFound: () => Effect.fail(new RpcNotFoundError()),
                   ReauthenticationRequired: () =>
                     Effect.fail(new RpcUnauthorizedError()),
                 }),
@@ -719,27 +715,23 @@ const makeApiRpcHandlers = <E, R>(routes: Layer.Layer<never, E, R>) =>
         getUserEntitlement: ({ userId }) => plansUnavailable(plans.get(userId)),
         setUserEntitlement: ({ operatorUserId, userId, change }) =>
           plansUnavailable(plans.set(operatorUserId, userId, change)),
-        getOrganizationsOverview: () => operatorRead(organizations.getOverview),
-        searchOrganizations: (search) =>
-          operatorRead(organizations.searchOrganizations(search)),
-        getOrganization: ({ guildId }) =>
-          operatorTarget(organizations.getOrganization(guildId)),
-        listOrganizationMembers: (query) =>
-          operatorTarget(organizations.listMembers(query)),
-        listUserOrganizations: ({ discordId }) =>
-          operatorRead(organizations.listUserOrganizations(discordId)),
-        listOrganizationAudit: ({ limit, offset }) =>
-          operatorRead(organizations.listAudit(limit, offset)),
-        setOrganizationEntitlement: ({ change, ...operator }) =>
-          operatorTarget(organizations.setEntitlement(operator, change)),
-        clearOrganizationVanityUrl: (operator) =>
-          operatorTarget(organizations.clearVanityUrl(operator)),
-        refreshOrganizationDiscordSync: (operator) =>
-          operatorRefresh(organizations.refreshDiscordSync(operator)),
-        suspendOrganization: ({ reason, ...operator }) =>
-          operatorTarget(organizations.suspend(operator, reason)),
-        resumeOrganization: (operator) =>
-          operatorTarget(organizations.resume(operator)),
+        getGuildsOverview: () => operatorRead(guilds.getOverview),
+        searchGuilds: (search) => operatorRead(guilds.searchGuilds(search)),
+        getGuild: ({ guildId }) => operatorTarget(guilds.getGuild(guildId)),
+        listGuildMembers: (query) => operatorTarget(guilds.listMembers(query)),
+        listUserGuilds: ({ discordId }) =>
+          operatorRead(guilds.listUserGuilds(discordId)),
+        listGuildAudit: ({ limit, offset }) =>
+          operatorRead(guilds.listAudit(limit, offset)),
+        setGuildEntitlement: ({ change, ...operator }) =>
+          operatorTarget(guilds.setEntitlement(operator, change)),
+        clearGuildVanityUrl: (operator) =>
+          operatorTarget(guilds.clearVanityUrl(operator)),
+        refreshGuildDiscordSync: (operator) =>
+          operatorRefresh(guilds.refreshDiscordSync(operator)),
+        suspendGuild: ({ reason, ...operator }) =>
+          operatorTarget(guilds.suspend(operator, reason)),
+        resumeGuild: (operator) => operatorTarget(guilds.resume(operator)),
         listPlatformFeatures: () => featuresUnavailable(features.states),
         setPlatformFeature: ({ change, ...operator }) =>
           featuresUnavailable(features.set(operator, change)),

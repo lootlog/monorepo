@@ -19,7 +19,7 @@ import {
   getNpcWorldKey,
   useNotificationsStore,
 } from "@/store/notifications.store";
-import type { TimerUpdated } from "@lootlog/protocol/realtime/organization-events";
+import type { TimerUpdated } from "@lootlog/protocol/realtime/guild-events";
 
 const REPLY_SETTLE_MS = 1_500;
 

@@ -32,10 +32,7 @@ import type { Capability as PermissionValue } from "@lootlog/schema/permissions"
 import { Context, Effect, Layer, Schema } from "effect";
 import { applicationErrorResponse } from "../application-error-response.js";
 
-import type {
-  guildTable,
-  roleTable,
-} from "#src/database/drizzle/organization.schema";
+import type { guildTable, roleTable } from "#src/database/drizzle/guild.schema";
 import type {
   CreateKillResponse,
   CreateKillRequest,

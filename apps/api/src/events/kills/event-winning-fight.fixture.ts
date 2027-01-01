@@ -4,11 +4,11 @@ import {
   lootTable,
   lootNpcTable,
   npcSnapshotTable,
-  organizationLootRecordTable,
+  guildLootRecordTable,
   lootPlayerTable,
   playerSnapshotTable,
 } from "#src/database/drizzle/loot.schema";
-import { organizationLootRecordFactsOf } from "#src/loots/loot-record-facts";
+import { guildLootRecordFactsOf } from "#src/loots/loot-record-facts";
 import { userMargonemAccountTable } from "#src/database/drizzle/user.schema";
 
 export const seedWinningFight = Effect.fnUntraced(function* (
@@ -38,13 +38,13 @@ export const seedWinningFight = Effect.fnUntraced(function* (
   yield* db
     .insert(lootNpcTable)
     .values({ lootId: 1, npcSnapshotId: 1, runtimeNpcId: 88 });
-  yield* db.insert(organizationLootRecordTable).values({
+  yield* db.insert(guildLootRecordTable).values({
     guildId,
     lootId: 1,
     lootWorld: world,
     lootCreatedAt: now,
     updatedAt: now,
-    ...organizationLootRecordFactsOf(1),
+    ...guildLootRecordFactsOf(1),
   });
   yield* db.insert(playerSnapshotTable).values({
     id: 1,

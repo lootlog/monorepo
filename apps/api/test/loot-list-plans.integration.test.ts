@@ -8,16 +8,16 @@ import {
   lootItemTable,
   lootPlayerTable,
   lootTable,
-  organizationLootRecordTable,
+  guildLootRecordTable,
   playerSnapshotTable,
 } from "#src/database/drizzle/loot.schema";
-import { guildTable } from "#src/database/drizzle/organization.schema";
+import { guildTable } from "#src/database/drizzle/guild.schema";
 import { makeLootQueryPersistence } from "#src/loots/query/loot-query.repository";
 import { requireIsolatedTestDatabase } from "./isolated-test-database.js";
 
-const LARGE_ORGANIZATION_LOOTS = 4000;
+const LARGE_GUILD_LOOTS = 4000;
 
-const SMALL_ORGANIZATIONS = 2000;
+const SMALL_GUILDS = 2000;
 
 const REGULAR_PLAYERS = 40;
 
@@ -29,7 +29,7 @@ const SAMPLED_DISTINCT_LOOTS = 200;
 
 const PAGE_SIZE = 21;
 
-const largeOrganization = "large-organization";
+const largeGuild = "large-guild";
 
 const runtime = ManagedRuntime.make(ApiDatabaseLive);
 
@@ -61,24 +61,24 @@ const readRowsRead = (transaction: Transaction) =>
     )
     .pipe(Effect.map((result) => decodeRowsRead(result).rows[0].rowsRead));
 
-const seedOrganizationLoots = Effect.fnUntraced(function* (
+const seedGuildLoots = Effect.fnUntraced(function* (
   transaction: Transaction,
-  smallOrganizations: number,
+  smallGuilds: number,
 ) {
   yield* transaction.execute(
     sql`insert into ${guildTable} (id, name, "ownerId", "updatedAt")
-              select 'small-organization-' || n, 'Small', 'owner', now() from generate_series(1, ${smallOrganizations}::int) n
-              union all select ${largeOrganization}, 'Large', 'owner', now()`,
+              select 'small-guild-' || n, 'Small', 'owner', now() from generate_series(1, ${smallGuilds}::int) n
+              union all select ${largeGuild}, 'Large', 'owner', now()`,
   );
   yield* transaction.execute(
     sql`with loots as (
                 insert into ${lootTable} ("uniqueId", world, "gameVersion", source, location, "updatedAt")
                 select 'loot-list-plans-' || n, 'tempest', 'pl', 'FIGHT', 'map', now()
-                from generate_series(1, ${smallOrganizations + LARGE_ORGANIZATION_LOOTS}::int) n
+                from generate_series(1, ${smallGuilds + LARGE_GUILD_LOOTS}::int) n
                 returning id, "createdAt", split_part("uniqueId", '-', 4)::int as n
               )
-              insert into ${organizationLootRecordTable} ("lootId", "guildId", "lootWorld", "lootCreatedAt", "lootRarityMask", "npcTypeMask", "npcVisibility", "updatedAt")
-              select id, case when n <= ${smallOrganizations}::int then 'small-organization-' || n else ${largeOrganization} end,
+              insert into ${guildLootRecordTable} ("lootId", "guildId", "lootWorld", "lootCreatedAt", "lootRarityMask", "npcTypeMask", "npcVisibility", "updatedAt")
+              select id, case when n <= ${smallGuilds}::int then 'small-guild-' || n else ${largeGuild} end,
                 'tempest', "createdAt", 0, 0, '{[-1,0)}', now()
               from loots`,
   );
@@ -101,10 +101,10 @@ const runRolledBack = <E>(
   );
 
 describe("loot list work on a reused connection", () => {
-  it("keeps finding a rare player without reading the whole Organization", () =>
+  it("keeps finding a rare player without reading the whole Guild", () =>
     runRolledBack((transaction) =>
       Effect.gen(function* () {
-        yield* seedOrganizationLoots(transaction, SMALL_ORGANIZATIONS);
+        yield* seedGuildLoots(transaction, SMALL_GUILDS);
         yield* transaction.execute(
           sql`insert into ${playerSnapshotTable} (world, "accountId", "characterId", "snapshotHash", name)
               select 'tempest', n, n, 'hash', 'player-' || n from generate_series(1, ${REGULAR_PLAYERS + RARE_PLAYERS}::int) n`,
@@ -112,12 +112,12 @@ describe("loot list work on a reused connection", () => {
         yield* transaction.execute(
           sql`insert into ${lootPlayerTable} ("lootId", "playerSnapshotId")
               select record."lootId", player.id
-              from (select "lootId", row_number() over (order by "lootId") as n from ${organizationLootRecordTable} where "guildId" = ${largeOrganization}) record
+              from (select "lootId", row_number() over (order by "lootId") as n from ${guildLootRecordTable} where "guildId" = ${largeGuild}) record
               join ${playerSnapshotTable} player on player.world = 'tempest'
                 and player."accountId" in (1 + record.n % ${REGULAR_PLAYERS}::int, ${REGULAR_PLAYERS}::int + record.n)`,
         );
         yield* transaction.execute(
-          sql`analyze ${lootTable}, ${organizationLootRecordTable}, ${playerSnapshotTable}, ${lootPlayerTable}`,
+          sql`analyze ${lootTable}, ${guildLootRecordTable}, ${playerSnapshotTable}, ${lootPlayerTable}`,
         );
 
         const persistence = makeLootQueryPersistence(transaction);
@@ -134,7 +134,7 @@ describe("loot list work on a reused connection", () => {
               const before = yield* rowsRead;
 
               const lootIds = yield* persistence.findIds({
-                guildId: largeOrganization,
+                guildId: largeGuild,
                 permissions: [Capability.OWNER],
                 roles: [],
                 filters: {
@@ -151,7 +151,7 @@ describe("loot list work on a reused connection", () => {
         );
 
         expect(Math.max(...readsPerExecution)).toBeLessThan(
-          LARGE_ORGANIZATION_LOOTS / 10,
+          LARGE_GUILD_LOOTS / 10,
         );
       }),
     ));
@@ -159,7 +159,7 @@ describe("loot list work on a reused connection", () => {
   it("loads a page without reading every stored snapshot when loots look larger than they are", () =>
     runRolledBack((transaction) =>
       Effect.gen(function* () {
-        yield* seedOrganizationLoots(transaction, 0);
+        yield* seedGuildLoots(transaction, 0);
         yield* transaction.execute(
           sql`insert into ${itemSnapshotTable} ("itemId", "gameVersion", "statsHash", "snapshotHash", name, icon, "statRaw", "statsSnapshot")
             select n, 'pl', 'stats-' || n, 'page-plans-' || n, 'item-' || n, 'item.gif', '', '{}' from generate_series(1, ${STORED_SNAPSHOTS}::int) n`,
@@ -171,13 +171,13 @@ describe("loot list work on a reused connection", () => {
         yield* transaction.execute(
           sql`insert into ${lootItemTable} ("lootId", "itemSnapshotId", hid)
             select record."lootId", item.id, 'hid-' || item.id
-            from (select "lootId", row_number() over (order by "lootId") as n from ${organizationLootRecordTable} where "guildId" = ${largeOrganization}) record
+            from (select "lootId", row_number() over (order by "lootId") as n from ${guildLootRecordTable} where "guildId" = ${largeGuild}) record
             join ${itemSnapshotTable} item on item."snapshotHash" = 'page-plans-' || (1 + record.n % ${STORED_SNAPSHOTS}::int)`,
         );
         yield* transaction.execute(
           sql`insert into ${lootPlayerTable} ("lootId", "playerSnapshotId")
             select record."lootId", player.id
-            from (select "lootId", row_number() over (order by "lootId") as n from ${organizationLootRecordTable} where "guildId" = ${largeOrganization}) record
+            from (select "lootId", row_number() over (order by "lootId") as n from ${guildLootRecordTable} where "guildId" = ${largeGuild}) record
             join ${playerSnapshotTable} player on player."snapshotHash" = 'page-plans' and player."accountId" = 1 + record.n % ${STORED_SNAPSHOTS}::int`,
         );
         yield* transaction.execute(
@@ -187,14 +187,14 @@ describe("loot list work on a reused connection", () => {
           sql`alter table ${lootPlayerTable} alter column "lootId" set (n_distinct = ${sql.raw(String(SAMPLED_DISTINCT_LOOTS))})`,
         );
         yield* transaction.execute(
-          sql`analyze ${lootTable}, ${organizationLootRecordTable}, ${itemSnapshotTable}, ${playerSnapshotTable}, ${lootItemTable}, ${lootPlayerTable}`,
+          sql`analyze ${lootTable}, ${guildLootRecordTable}, ${itemSnapshotTable}, ${playerSnapshotTable}, ${lootItemTable}, ${lootPlayerTable}`,
         );
 
         const rowsRead = readRowsRead(transaction);
         const before = yield* rowsRead;
 
         const page = yield* makeLootQueryPersistence(transaction).findMany({
-          guildId: largeOrganization,
+          guildId: largeGuild,
           permissions: [Capability.OWNER],
           roles: [],
           filters: { world: "tempest" },

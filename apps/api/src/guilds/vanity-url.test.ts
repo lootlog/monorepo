@@ -8,7 +8,7 @@ describe("parseVanityUrl", () => {
   });
 
   it.each(["123456789012345678", " 1234 ", "#42", "---", "!!!"])(
-    "rejects %p because its slug is empty or could be an Organization id",
+    "rejects %p because its slug is empty or could be a Guild id",
     (input) => {
       expect(parseVanityUrl(input)).toEqual({
         error: ErrorKey.GUILDS_VANITY_URL_INVALID,

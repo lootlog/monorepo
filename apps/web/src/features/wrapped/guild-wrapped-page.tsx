@@ -24,7 +24,7 @@ const STATUS_KEYS = {
 export const GuildWrappedPage = () => {
   const { t } = useTranslation();
   const { guildId } = guildRouteApi.useParams();
-  const organization = guildRouteApi.useLoaderData();
+  const guild = guildRouteApi.useLoaderData();
 
   const isAvailable = useUserFeature("wrapped");
 
@@ -85,7 +85,7 @@ export const GuildWrappedPage = () => {
 
   const [firstScreen, ...otherScreens] = buildGuildWrappedScreens(
     query.data,
-    organization?.guild.name ?? t("wrapped.guild.fallbackName"),
+    guild?.guild.name ?? t("wrapped.guild.fallbackName"),
     t,
   );
 

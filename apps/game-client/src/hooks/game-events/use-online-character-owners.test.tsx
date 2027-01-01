@@ -56,7 +56,7 @@ async function setup() {
               requestId,
               status: "success",
               data: {
-                organizationId: request.data.organizationId,
+                guildId: request.data.guildId,
                 revision: 1,
                 presences,
               },
@@ -119,7 +119,7 @@ describe("useOnlineCharacterOwners", () => {
     expect(cachedOwner()).toBeDefined();
   });
 
-  it("drops cached owners when another Organization is selected", async () => {
+  it("drops cached owners when another Guild is selected", async () => {
     const test = await setup();
     test.activate(true);
     await waitFor(() => expect(test.requests()).toHaveLength(1));
@@ -140,7 +140,7 @@ describe("useOnlineCharacterOwners", () => {
     test.activate(true);
     await waitFor(() => expect(test.requests()).toHaveLength(2));
     expect(test.requests()[1]?.data).toMatchObject({
-      organizationId: "guild-2",
+      guildId: "guild-2",
     });
   });
 
@@ -153,7 +153,7 @@ describe("useOnlineCharacterOwners", () => {
     test.activate(true);
     await waitFor(() => expect(test.requests()).toHaveLength(1));
     expect(test.requests()[0]?.data).toEqual({
-      organizationId: "guild-1",
+      guildId: "guild-1",
       world: "luvia",
       delivery: "response",
     });
@@ -230,8 +230,8 @@ describe("useOnlineCharacterOwners", () => {
     await waitFor(() => expect(test.requests()).toHaveLength(1));
     test.respond(0, {
       code: "COMMAND_REJECTED",
-      reason: "organization-access-denied",
-      message: "organization access denied",
+      reason: "guild-access-denied",
+      message: "guild access denied",
       retryable: false,
     });
     await waitFor(() =>

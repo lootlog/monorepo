@@ -8,7 +8,7 @@ import { HeaderSlotsContext } from "@/contexts/header-slots-context";
 import { useHeaderSlotTargets } from "@/hooks/use-header-slot-targets";
 import { useState, type FC, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
-import { useOrganizationSwitchFade } from "./use-organization-switch-fade";
+import { useGuildSwitchFade } from "./use-guild-switch-fade";
 
 type GuildShellProps = {
   children: ReactNode;
@@ -23,7 +23,7 @@ export const GuildShell: FC<GuildShellProps> = ({ children, variant }) => {
 
   const [isSearchOpen, setIsSearchOpen] = useState(false);
 
-  useOrganizationSwitchFade();
+  useGuildSwitchFade();
 
   return (
     <GuildSearchContext.Provider

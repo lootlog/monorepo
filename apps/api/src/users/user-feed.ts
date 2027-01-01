@@ -33,13 +33,13 @@ import {
 import { guildKillActivityTable } from "#src/database/drizzle/kill-statistics.schema";
 import {
   lootTable,
-  organizationLootRecordTable,
+  guildLootRecordTable,
   lootNpcTable,
   npcSnapshotTable,
   lootItemTable,
   itemSnapshotTable,
 } from "#src/database/drizzle/loot.schema";
-import { guildTable } from "#src/database/drizzle/organization.schema";
+import { guildTable } from "#src/database/drizzle/guild.schema";
 import {
   buildUserLootRecordCondition,
   loadUserLootScopes,
@@ -97,7 +97,7 @@ export const buildUserFeedQuery = (
   const query = new QueryBuilder();
   const visible = predicates(scopes, discordId);
   const activity = guildKillActivityTable;
-  const record = organizationLootRecordTable;
+  const record = guildLootRecordTable;
   const minute = sql`date_trunc('minute', ${activity.occurredAt})`;
   const killMinuteKey = sql`${activity.world} || ':' || ${activity.npcId} || ':' || to_char(${minute}, 'YYYYMMDDHH24MI')`;
   const cutoffTimestamp = sql`${cutoff}::timestamptz at time zone 'UTC'`;

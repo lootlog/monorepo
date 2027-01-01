@@ -9,7 +9,7 @@ import { TextLink } from "@lootlog/ui/components/text-link";
 import { Link } from "@tanstack/react-router";
 
 <TextLink render={<Link to="/$guildId" params={{ guildId }} />}>
-  Organization
+  Lootlog
 </TextLink>
 <TextLink className="text-sm" href="https://example.com" target="_blank" rel="noopener noreferrer">
   Documentation

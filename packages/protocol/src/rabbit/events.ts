@@ -1,4 +1,4 @@
-import { LootSettingsChanged } from "../realtime/organization-events.js";
+import { LootSettingsChanged } from "../realtime/guild-events.js";
 import { GameVersionSchema } from "@lootlog/schema/game-version";
 import {
   BingoMilestoneNotificationEventSchema,
@@ -47,7 +47,7 @@ export const GameCharacterOffline = Schema.Struct({
   discordId: Schema.NonEmptyString,
   world: Schema.NonEmptyString,
   characterId: Schema.NonEmptyString,
-  organizationIds: Schema.Array(Schema.NonEmptyString),
+  guildIds: Schema.Array(Schema.NonEmptyString),
   disconnectedAt: NonNegativeInt,
 });
 
@@ -192,10 +192,7 @@ const DiscordGuildSyncStateUpdated = Schema.Struct({
   syncState: DiscordGuildSyncState,
 });
 
-const OrganizationScopedEvent = Schema.Union([
-  Schema.Struct({ guildId: Schema.NonEmptyString }),
-  Schema.Struct({ organizationId: Schema.NonEmptyString }),
-]);
+const GuildScopedEvent = Schema.Struct({ guildId: Schema.NonEmptyString });
 
 const GuildHeroUpdated = Schema.Struct({
   guildId: Schema.NonEmptyString,
@@ -405,20 +402,20 @@ const canonicalRabbitEventSchemas = {
   [RabbitRoutingKey.GUILDS_HERO_SIGHTINGS_UPDATE]: GuildHeroUpdated,
   [RabbitRoutingKey.GUILDS_LOOT_SETTINGS_CHANGED_V1]: LootSettingsChanged,
   [RabbitRoutingKey.GUILDS_BINGO_UPDATED]: BingoRealtimeUpdateSchema,
-  [RabbitRoutingKey.GUILDS_TIMERS_UPDATE]: OrganizationScopedEvent,
-  [RabbitRoutingKey.GUILDS_TIMERS_DELETE]: OrganizationScopedEvent,
-  [RabbitRoutingKey.GUILDS_SEND_MESSAGE]: OrganizationScopedEvent,
-  [RabbitRoutingKey.GUILDS_UPDATE_MESSAGE]: OrganizationScopedEvent,
-  [RabbitRoutingKey.GUILDS_DELETE_MESSAGE]: OrganizationScopedEvent,
-  [RabbitRoutingKey.GUILDS_CLEAR_MESSAGES]: OrganizationScopedEvent,
-  [RabbitRoutingKey.GUILDS_NOTIFICATIONS_SEND]: OrganizationScopedEvent,
+  [RabbitRoutingKey.GUILDS_TIMERS_UPDATE]: GuildScopedEvent,
+  [RabbitRoutingKey.GUILDS_TIMERS_DELETE]: GuildScopedEvent,
+  [RabbitRoutingKey.GUILDS_SEND_MESSAGE]: GuildScopedEvent,
+  [RabbitRoutingKey.GUILDS_UPDATE_MESSAGE]: GuildScopedEvent,
+  [RabbitRoutingKey.GUILDS_DELETE_MESSAGE]: GuildScopedEvent,
+  [RabbitRoutingKey.GUILDS_CLEAR_MESSAGES]: GuildScopedEvent,
+  [RabbitRoutingKey.GUILDS_NOTIFICATIONS_SEND]: GuildScopedEvent,
   [RabbitRoutingKey.GUILDS_NOTIFICATIONS_VOLUNTEER]: NotificationVolunteer,
   [RabbitRoutingKey.GUILDS_NOTIFICATIONS_GOING]: NotificationGoingUpdateSchema,
-  [RabbitRoutingKey.GUILDS_PARTY_GATHERING]: OrganizationScopedEvent,
-  [RabbitRoutingKey.GUILDS_PARTY_GATHERING_CANCEL]: OrganizationScopedEvent,
+  [RabbitRoutingKey.GUILDS_PARTY_GATHERING]: GuildScopedEvent,
+  [RabbitRoutingKey.GUILDS_PARTY_GATHERING_CANCEL]: GuildScopedEvent,
   [RabbitRoutingKey.GUILDS_PARTY_GATHERING_UPDATED]:
     PartyGatheringUpdateEnvelopeSchema,
-  [RabbitRoutingKey.GUILDS_MEMBERS_REFRESH_JOB_UPDATE]: OrganizationScopedEvent,
+  [RabbitRoutingKey.GUILDS_MEMBERS_REFRESH_JOB_UPDATE]: GuildScopedEvent,
   [RabbitRoutingKey.GUILDS_RESERVATIONS_CHANGED_V2]: ReservationChangedEventV2,
   [RabbitRoutingKey.NOTIFICATIONS_DELIVERY_RESULT]:
     DiscordNotificationDeliveryResultSchema,

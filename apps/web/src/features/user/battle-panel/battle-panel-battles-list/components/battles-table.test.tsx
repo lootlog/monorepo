@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 import { createBattle, createBattleWarrior } from "@/lib/testing/battle";
 import { initializeTestTranslations } from "@/lib/testing/i18n";
-import { createOrganizationTestWrapper } from "@/lib/testing/router";
+import { createGuildTestWrapper } from "@/lib/testing/router";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { stubResultsTableViewport } from "@/lib/testing/viewport";
@@ -18,7 +18,7 @@ afterEach(() => {
 });
 
 it("selects and clears a battle exactly once when clicking the whole selection cell", async () => {
-  const Wrapper = await createOrganizationTestWrapper();
+  const Wrapper = await createGuildTestWrapper();
   render(
     <QueryClientProvider client={new QueryClient()}>
       <BattlesTable battles={[createBattle()]} />
@@ -48,7 +48,7 @@ it("selects and clears a battle exactly once when clicking the whole selection c
 });
 
 it("attributes poison to the attacker in a duel without tagging a solo fighter in a group battle", async () => {
-  const Wrapper = await createOrganizationTestWrapper();
+  const Wrapper = await createGuildTestWrapper();
 
   const mage = createBattleWarrior({
     originalId: "mage",

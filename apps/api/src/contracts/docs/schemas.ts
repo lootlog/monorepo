@@ -109,9 +109,9 @@ export const DocumentMutationResponse = Schema.Struct({
   success: Schema.Boolean,
 }).annotate({ identifier: "DocsMutationResponseDto" });
 
-export type DocumentOrganizationPath = typeof DocumentOrganizationPath.Type;
+export type DocumentGuildPath = typeof DocumentGuildPath.Type;
 
-export const DocumentOrganizationPath = Schema.Struct({
+export const DocumentGuildPath = Schema.Struct({
   guildId: Schema.String,
 });
 

@@ -30,7 +30,7 @@ const emptyYear: WrappedStats = {
     topTaker: null,
     rarestLegends: [],
     legendRank: null,
-    organizationLegendRank: null,
+    guildLegendRank: null,
   },
   roster: { characterCount: 0, characters: [], forgotten: null, worlds: [] },
   kills: {
@@ -292,7 +292,7 @@ describe("a shared Wrapped without other players' names", () => {
       legends: 9,
       legendsToOthers: 7,
       topTaker: { legends: 7 },
-      organizationLegendRank: { members: 40, place: 3 },
+      guildLegendRank: { members: 40, place: 3 },
     },
     kills: {
       ...emptyYear.kills,
@@ -351,13 +351,13 @@ describe("a shared Wrapped without other players' names", () => {
     );
   });
 
-  it("ranks the owner among the Organization's legend leaders and tells a visitor none of it", () => {
+  it("ranks the owner among the Guild's legend leaders and tells a visitor none of it", () => {
     const ranked: WrappedStats = {
       ...sharedSponsor,
       loots: {
         ...sharedSponsor.loots,
-        organizationLegendRank: {
-          organization: "Wilki",
+        guildLegendRank: {
+          guild: "Wilki",
           members: 40,
           place: 2,
           legends: 9,
@@ -370,21 +370,21 @@ describe("a shared Wrapped without other players' names", () => {
     };
 
     const ranking = buildWrappedScreens(ranked, i18n.t, owner).find(
-      (candidate) => candidate.id === "organizationRanking",
+      (candidate) => candidate.id === "guildRanking",
     );
 
     expect(
       ranking?.kind === "list" && ranking.rows.map((row) => row.label),
     ).toEqual(["Lider", "Ty", "Trzeci"]);
-    expect(screen("organizationRanking")).toBeUndefined();
+    expect(screen("guildRanking")).toBeUndefined();
   });
 
-  it("gives the place among Members without naming the Organization", () => {
-    const rank = screen("organizationRank");
+  it("gives the place among Members without naming the Guild", () => {
+    const rank = screen("guildRank");
 
     expect(rank?.kind === "number" && [rank.lead, rank.headline.text]).toEqual([
-      i18n.t("wrapped.story.organizationRank.lead_public"),
-      i18n.t("wrapped.story.organizationRank.headline", { place: 3 }),
+      i18n.t("wrapped.story.guildRank.lead_public"),
+      i18n.t("wrapped.story.guildRank.headline", { place: 3 }),
     ]);
   });
 });

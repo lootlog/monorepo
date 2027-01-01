@@ -1,4 +1,4 @@
-import type { guildTable } from "#src/database/drizzle/organization.schema";
+import type { guildTable } from "#src/database/drizzle/guild.schema";
 import type { reservationTable } from "#src/database/drizzle/reservation.schema";
 
 type Guild = typeof guildTable.$inferSelect;
@@ -101,7 +101,7 @@ export function presentReservation(
       displayName: reservation.authorDisplayName,
       avatarUrl: reservation.authorAvatarUrl,
     },
-    sourceOrganization: {
+    sourceGuild: {
       name: reservation.guild.name,
       iconUrl: getGuildIconUrl(reservation.guild),
       isCurrent: sourceIsCurrent,

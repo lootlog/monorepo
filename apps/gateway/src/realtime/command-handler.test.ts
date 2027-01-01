@@ -205,17 +205,15 @@ describe("presence fetch delivery", () => {
       const { socket } = makeTestSocket(makeSession({ guilds: [guild()] }));
 
       const snapshot = {
-        organizationId: "organization-1",
+        guildId: "guild-1",
         revision: 7,
-        presences: [
-          { ...onlinePresence(["organization-1"]), sessionId: "session-1" },
-        ],
+        presences: [{ ...onlinePresence(["guild-1"]), sessionId: "session-1" }],
       };
 
       presence.snapshot = () => Effect.succeed(snapshot);
 
       let data: Extract<ClientCommand, { type: "presence.fetch" }>["data"] = {
-        organizationId: "organization-1",
+        guildId: "guild-1",
       };
 
       if (delivery) data = { ...data, delivery };
@@ -241,7 +239,7 @@ describe("presence fetch delivery", () => {
       socket,
       {
         type: "presence.fetch",
-        data: { organizationId: "organization-1", delivery: "response" },
+        data: { guildId: "guild-1", delivery: "response" },
       },
       "denied",
     );
@@ -254,8 +252,8 @@ describe("presence fetch delivery", () => {
         status: "error",
         error: {
           code: "COMMAND_REJECTED",
-          reason: "organization-access-denied",
-          message: "organization access denied",
+          reason: "guild-access-denied",
+          message: "guild access denied",
           retryable: false,
         },
       },
@@ -266,7 +264,7 @@ describe("presence fetch delivery", () => {
 describe("presence reciprocity", () => {
   const fetchPresence = {
     type: "presence.fetch",
-    data: { organizationId: "organization-1", delivery: "response" },
+    data: { guildId: "guild-1", delivery: "response" },
   } as const;
 
   test("a game session reads a Lootlog's presence only while it publishes its own there", async () => {
@@ -276,25 +274,21 @@ describe("presence reciprocity", () => {
       makeSession({ platform: "game", guilds: [guild()] }),
     );
 
-    presence.snapshot = (_viewer, organizationId) =>
-      Effect.succeed({ organizationId, revision: 1, presences: [] });
+    presence.snapshot = (_viewer, guildId) =>
+      Effect.succeed({ guildId, revision: 1, presences: [] });
 
     presence.publish = (target, data) =>
       Effect.sync(() => {
         target.data.presence =
-          data.organizationIds.length === 0
+          data.guildIds.length === 0
             ? undefined
-            : onlinePresence(data.organizationIds, target.data.platform);
+            : onlinePresence(data.guildIds, target.data.platform);
 
         return undefined;
       });
 
-    const publish = (requestId: string, organizationIds: string[]) =>
-      send(
-        socket,
-        { type: "presence.publish", data: { organizationIds } },
-        requestId,
-      );
+    const publish = (requestId: string, guildIds: string[]) =>
+      send(socket, { type: "presence.publish", data: { guildIds } }, requestId);
 
     const fetchResponse = async (requestId: string) => {
       await send(socket, fetchPresence, requestId);
@@ -304,17 +298,17 @@ describe("presence reciprocity", () => {
 
     expect(await fetchResponse("before")).toMatchObject({ status: "error" });
 
-    await publish("visible", ["organization-1"]);
+    await publish("visible", ["guild-1"]);
     expect(activity.calls).toContainEqual({
       type: "CONNECT_EVENT",
-      ids: ["organization-1"],
+      ids: ["guild-1"],
     });
     expect(hub.events.at(-1)).toMatchObject({
       type: "permissions.updated",
       data: {
-        changes: [{ organizationId: "organization-1", expanded: true }],
+        changes: [{ guildId: "guild-1", expanded: true }],
         subscriptionScopes: expect.arrayContaining([
-          { topic: "organization.presence", organizationId: "organization-1" },
+          { topic: "guild.presence", guildId: "guild-1" },
         ]),
       },
     });
@@ -326,7 +320,7 @@ describe("presence reciprocity", () => {
     expect(hub.events.at(-1)).toMatchObject({
       type: "permissions.updated",
       data: {
-        changes: [{ organizationId: "organization-1", restricted: true }],
+        changes: [{ guildId: "guild-1", restricted: true }],
       },
     });
     expect(await fetchResponse("after")).toMatchObject({ status: "error" });
@@ -339,13 +333,13 @@ describe("presence reciprocity", () => {
       makeSession({ platform: "game", guilds: [guild()] }),
     );
 
-    presence.snapshot = (_viewer, organizationId) =>
-      Effect.succeed({ organizationId, revision: 1, presences: [] });
+    presence.snapshot = (_viewer, guildId) =>
+      Effect.succeed({ guildId, revision: 1, presences: [] });
 
     presence.publish = (target, data) =>
       Effect.sync(() => {
         target.data.presence = onlinePresence(
-          data.organizationIds,
+          data.guildIds,
           target.data.platform,
         );
       }).pipe(
@@ -363,7 +357,7 @@ describe("presence reciprocity", () => {
       socket,
       {
         type: "presence.publish",
-        data: { organizationIds: ["organization-1"] },
+        data: { guildIds: ["guild-1"] },
       },
       "failed",
     );

@@ -24,7 +24,7 @@ import {
   RecalculationResponse,
   CorrectEventAttendance,
   EventMutationResponse,
-  EventOrganizationPath,
+  EventGuildPath,
   CreateEventRequest,
   CreateEventHeroRequest,
   EventMapResponse,
@@ -80,12 +80,12 @@ import {
 export class EventsGroup extends apiGroup("events")
   .add(
     HttpApiEndpoint.get("listEvents", "/guilds/:guildId/events", {
-      params: EventOrganizationPath,
+      params: EventGuildPath,
       query: EventListQuery,
       success: EventListResponse,
     }).annotate(OpenApi.Summary, "List guild events"),
     HttpApiEndpoint.post("createEvent", "/guilds/:guildId/events", {
-      params: EventOrganizationPath,
+      params: EventGuildPath,
       payload: CreateEventRequest,
       success: EventMutationResponse.pipe(HttpApiSchema.status(201)),
       error: httpErrors(403, 400),
@@ -586,7 +586,7 @@ export class EventsGroup extends apiGroup("events")
       .annotate(OpenApi.Summary, "List event kill history summaries")
       .annotate(
         OpenApi.Description,
-        "Read visible kills in descending (killedAt, id) order. Filter by hero or member. Cursors are opaque and scoped to the Organization, event and filters. Continuation reads current data, not a frozen snapshot. Full participants and map data are available from kill detail and timeline endpoints.",
+        "Read visible kills in descending (killedAt, id) order. Filter by hero or member. Cursors are opaque and scoped to the Guild, event and filters. Continuation reads current data, not a frozen snapshot. Full participants and map data are available from kill detail and timeline endpoints.",
       ),
     HttpApiEndpoint.get(
       "getEventKillDetail",
@@ -729,7 +729,7 @@ export class EventsGroup extends apiGroup("events")
       .annotate(OpenApi.Summary, "Open hero respawn window")
       .annotate(OpenApi.Description, "Uses the given or default times."),
     HttpApiEndpoint.get("listPinnedEvents", "/guilds/:guildId/pinned-events", {
-      params: EventOrganizationPath,
+      params: EventGuildPath,
       success: PinnedEventsResponse,
     }).annotate(OpenApi.Summary, "List active pinned events"),
     HttpApiEndpoint.put("pinEvent", "/guilds/:guildId/events/:eventId/pin", {

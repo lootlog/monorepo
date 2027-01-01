@@ -8,7 +8,7 @@ import { useCurrentGameAccountNotificationSettings } from "@/hooks/use-current-g
 import { useCurrentUserNotificationMutes } from "@/lib/settings-persistence/use-notification-mutes";
 import { useBufferedSocketIngress } from "@/hooks/use-buffered-socket-ingress";
 import { useGameStore } from "@/store/game.store";
-import type { NotificationSent } from "@lootlog/protocol/realtime/organization-events";
+import type { NotificationSent } from "@lootlog/protocol/realtime/guild-events";
 import { toLocalEntranceDeadline } from "@/utils/notifications-and-detector/hero-tracker-notification";
 import {
   getNotificationSettingsKey,

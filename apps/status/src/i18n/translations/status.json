@@ -85,7 +85,7 @@
   "services": {
     "api": {
       "name": "API główne",
-      "description": "Timery, łupy, organizacje i\u00a0ustawienia klanowe"
+      "description": "Timery, łupy, Lootlogi i\u00a0ustawienia klanowe"
     },
     "auth": {
       "name": "Autoryzacja",

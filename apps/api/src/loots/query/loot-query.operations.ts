@@ -4,10 +4,7 @@ import {
 } from "@lootlog/instrumentation/operation";
 import { Capability } from "@lootlog/schema/permissions";
 import { Effect, Schema } from "effect";
-import type {
-  guildTable,
-  roleTable,
-} from "#src/database/drizzle/organization.schema";
+import type { guildTable, roleTable } from "#src/database/drizzle/guild.schema";
 import type { LootsQuery } from "#src/contracts/loots/schemas";
 import type { LootItemDto } from "#src/loots/query/loot-item";
 import type { LootQueryResult } from "#src/loots/query/loot-query-result";
@@ -62,7 +59,7 @@ export interface LootQueryOperations {
     roles: Role[],
     lootId: number,
   ) => QueryEffect<LootQueryResult | null>;
-  readonly fetchOrganizationLoot: (
+  readonly fetchGuildLoot: (
     guildId: string,
     lootId: number,
   ) => QueryEffect<LootQueryResult | null>;
@@ -192,9 +189,9 @@ export const makeLootQueryOperations = (
         }),
       ).pipe(Effect.map((loot) => (loot ? mapLoot(guild.id, loot) : null))),
 
-    fetchOrganizationLoot: (guildId, lootId) =>
+    fetchGuildLoot: (guildId, lootId) =>
       attempt(
-        "loots.query.organizationLoot",
+        "loots.query.guildLoot",
         persistence.findOne({
           guildId,
           permissions: [Capability.OWNER],

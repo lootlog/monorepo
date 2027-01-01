@@ -18,7 +18,7 @@ import {
   guildTable,
   memberRefreshJobTable,
   memberTable,
-} from "#src/database/drizzle/organization.schema";
+} from "#src/database/drizzle/guild.schema";
 import { playerSnapshotTable } from "#src/database/drizzle/loot.schema";
 import { userCharactersLootlogSettingsTable } from "#src/database/drizzle/user.schema";
 import { ApiRuntimeConfig } from "#src/runtime/infrastructure/api-runtime-config";
@@ -43,7 +43,7 @@ import {
   MemberSummariesResponse,
   MemberLootlogConfigSummaryResponse,
 } from "#src/contracts/members/schemas";
-import { operationalGuild } from "#src/guilds/organization-operational";
+import { operationalGuild } from "#src/guilds/guild-operational";
 
 export type MemberReadCache = Pick<RedisService, "getOrSetJson">;
 

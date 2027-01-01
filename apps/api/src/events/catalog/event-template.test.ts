@@ -7,7 +7,7 @@ import {
   CreateEventRequest,
   UpdateEventRequest,
 } from "#src/contracts/events/schemas";
-import { guildTable } from "#src/database/drizzle/organization.schema";
+import { guildTable } from "#src/database/drizzle/guild.schema";
 import { worldMapTable } from "#src/database/drizzle/world-map.schema";
 import { createDatabaseBoundary } from "../../../test/database-fixtures.js";
 import { makeEventCreation } from "./event-creation.js";

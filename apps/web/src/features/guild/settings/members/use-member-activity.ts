@@ -1,6 +1,6 @@
 import { useGetMemberActivityStats } from "@lootlog/client/activity";
 import { mapMemberActivityStatsByDiscordIdAndSource } from "./member-activity-stats.utils";
-import { useOrganizationPresence } from "@/hooks/use-organization-presence";
+import { useGuildPresence } from "@/hooks/use-guild-presence";
 
 export const useMemberActivity = (guildId: string | undefined) => {
   const { data: memberActivityStats } = useGetMemberActivityStats(
@@ -8,7 +8,7 @@ export const useMemberActivity = (guildId: string | undefined) => {
     { query: { enabled: Boolean(guildId) } },
   );
 
-  const presence = useOrganizationPresence(guildId);
+  const presence = useGuildPresence(guildId);
 
   return {
     memberGamePresenceByDiscordId: presence.game,

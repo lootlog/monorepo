@@ -1,0 +1,874 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "cccd0d7f-0f39-48c2-9c6d-275dc8d8592e",
+  "prevIds": ["4e3321b1-5061-46d7-a77a-95aaa18ff2f9"],
+  "footprints": [
+    {
+      "statementType": "rename_enum",
+      "statementTarget": ["enum", "public", "OrganizationOperatorAction"],
+      "writes": [
+        "s|enum|public.OrganizationOperatorAction",
+        "n|enum|public.OrganizationOperatorAction",
+        "n|type|public.OrganizationOperatorAction",
+        "s|enum|public.GuildOperatorAction",
+        "n|enum|public.GuildOperatorAction",
+        "n|type|public.GuildOperatorAction"
+      ],
+      "reads": ["n|sch|public"]
+    },
+    {
+      "statementType": "rename_table",
+      "statementTarget": ["table", "public", "OrganizationAnnouncement"],
+      "writes": [
+        "s|tbl|public.OrganizationAnnouncement",
+        "n|tbl|public.OrganizationAnnouncement",
+        "n|rel|public.OrganizationAnnouncement",
+        "n|type|public.OrganizationAnnouncement",
+        "s|tbl|public.GuildAnnouncement",
+        "n|tbl|public.GuildAnnouncement",
+        "n|rel|public.GuildAnnouncement",
+        "n|type|public.GuildAnnouncement"
+      ],
+      "reads": ["n|sch|public"]
+    },
+    {
+      "statementType": "rename_table",
+      "statementTarget": ["table", "public", "OrganizationOperatorAudit"],
+      "writes": [
+        "s|tbl|public.OrganizationOperatorAudit",
+        "n|tbl|public.OrganizationOperatorAudit",
+        "n|rel|public.OrganizationOperatorAudit",
+        "n|type|public.OrganizationOperatorAudit",
+        "s|tbl|public.GuildOperatorAudit",
+        "n|tbl|public.GuildOperatorAudit",
+        "n|rel|public.GuildOperatorAudit",
+        "n|type|public.GuildOperatorAudit"
+      ],
+      "reads": ["n|sch|public"]
+    },
+    {
+      "statementType": "rename_table",
+      "statementTarget": ["table", "public", "OrganizationLootRecord"],
+      "writes": [
+        "s|tbl|public.OrganizationLootRecord",
+        "n|tbl|public.OrganizationLootRecord",
+        "n|rel|public.OrganizationLootRecord",
+        "n|type|public.OrganizationLootRecord",
+        "s|tbl|public.GuildLootRecord",
+        "n|tbl|public.GuildLootRecord",
+        "n|rel|public.GuildLootRecord",
+        "n|type|public.GuildLootRecord"
+      ],
+      "reads": ["n|sch|public"]
+    },
+    {
+      "statementType": "rename_table",
+      "statementTarget": ["table", "public", "OrganizationEntitlement"],
+      "writes": [
+        "s|tbl|public.OrganizationEntitlement",
+        "n|tbl|public.OrganizationEntitlement",
+        "n|rel|public.OrganizationEntitlement",
+        "n|type|public.OrganizationEntitlement",
+        "s|tbl|public.GuildEntitlement",
+        "n|tbl|public.GuildEntitlement",
+        "n|rel|public.GuildEntitlement",
+        "n|type|public.GuildEntitlement"
+      ],
+      "reads": ["n|sch|public"]
+    },
+    {
+      "statementType": "rename_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "LootPublicationOutbox",
+        "organizationIds"
+      ],
+      "writes": [
+        "s|col|public.LootPublicationOutbox.organizationIds",
+        "n|col|public.LootPublicationOutbox.organizationIds",
+        "s|col|public.LootPublicationOutbox.guildIds",
+        "n|col|public.LootPublicationOutbox.guildIds"
+      ],
+      "reads": ["n|tbl|public.LootPublicationOutbox", "n|sch|public"]
+    },
+    {
+      "statementType": "rename_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "LootComment",
+        "organizationLootRecordId"
+      ],
+      "writes": [
+        "s|col|public.LootComment.organizationLootRecordId",
+        "n|col|public.LootComment.organizationLootRecordId",
+        "s|col|public.LootComment.guildLootRecordId",
+        "n|col|public.LootComment.guildLootRecordId"
+      ],
+      "reads": ["n|tbl|public.LootComment", "n|sch|public"]
+    },
+    {
+      "statementType": "rename_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "LootDraw",
+        "organizationLootRecordId"
+      ],
+      "writes": [
+        "s|col|public.LootDraw.organizationLootRecordId",
+        "n|col|public.LootDraw.organizationLootRecordId",
+        "s|col|public.LootDraw.guildLootRecordId",
+        "n|col|public.LootDraw.guildLootRecordId"
+      ],
+      "reads": ["n|tbl|public.LootDraw", "n|sch|public"]
+    },
+    {
+      "statementType": "rename_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "LootLike",
+        "organizationLootRecordId"
+      ],
+      "writes": [
+        "s|col|public.LootLike.organizationLootRecordId",
+        "n|col|public.LootLike.organizationLootRecordId",
+        "s|col|public.LootLike.guildLootRecordId",
+        "n|col|public.LootLike.guildLootRecordId"
+      ],
+      "reads": ["n|tbl|public.LootLike", "n|sch|public"]
+    },
+    {
+      "statementType": "rename_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "LootMapPlayer",
+        "organizationLootRecordId"
+      ],
+      "writes": [
+        "s|col|public.LootMapPlayer.organizationLootRecordId",
+        "n|col|public.LootMapPlayer.organizationLootRecordId",
+        "s|col|public.LootMapPlayer.guildLootRecordId",
+        "n|col|public.LootMapPlayer.guildLootRecordId"
+      ],
+      "reads": ["n|tbl|public.LootMapPlayer", "n|sch|public"]
+    },
+    {
+      "statementType": "rename_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "LootSubmission",
+        "organizationLootRecordId"
+      ],
+      "writes": [
+        "s|col|public.LootSubmission.organizationLootRecordId",
+        "n|col|public.LootSubmission.organizationLootRecordId",
+        "s|col|public.LootSubmission.guildLootRecordId",
+        "n|col|public.LootSubmission.guildLootRecordId"
+      ],
+      "reads": ["n|tbl|public.LootSubmission", "n|sch|public"]
+    },
+    {
+      "statementType": "rename_constraint",
+      "statementTarget": ["table", "public", "GuildAnnouncement"],
+      "writes": [
+        "s|ck|public.GuildAnnouncement.OrganizationAnnouncement_text_length_check",
+        "n|ck|public.GuildAnnouncement.OrganizationAnnouncement_text_length_check",
+        "n|con|public.GuildAnnouncement.OrganizationAnnouncement_text_length_check",
+        "s|ck|public.GuildAnnouncement.GuildAnnouncement_text_length_check",
+        "n|ck|public.GuildAnnouncement.GuildAnnouncement_text_length_check",
+        "n|con|public.GuildAnnouncement.GuildAnnouncement_text_length_check"
+      ],
+      "reads": [
+        "n|tbl|public.GuildAnnouncement",
+        "n|sch|public",
+        "e|col|public.GuildAnnouncement.text"
+      ]
+    },
+    {
+      "statementType": "rename_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "GuildOperatorAudit",
+        "OrganizationOperatorAudit_guildId_createdAt_idx"
+      ],
+      "writes": [
+        "s|idx|public.OrganizationOperatorAudit_guildId_createdAt_idx",
+        "n|idx|public.OrganizationOperatorAudit_guildId_createdAt_idx",
+        "n|rel|public.OrganizationOperatorAudit_guildId_createdAt_idx",
+        "s|idx|public.GuildOperatorAudit_guildId_createdAt_idx",
+        "n|idx|public.GuildOperatorAudit_guildId_createdAt_idx",
+        "n|rel|public.GuildOperatorAudit_guildId_createdAt_idx"
+      ],
+      "reads": [
+        "e|tbl|public.GuildOperatorAudit",
+        "n|sch|public",
+        "e|col|public.GuildOperatorAudit.guildId",
+        "e|col|public.GuildOperatorAudit.createdAt"
+      ]
+    },
+    {
+      "statementType": "rename_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "GuildOperatorAudit",
+        "OrganizationOperatorAudit_createdAt_idx"
+      ],
+      "writes": [
+        "s|idx|public.OrganizationOperatorAudit_createdAt_idx",
+        "n|idx|public.OrganizationOperatorAudit_createdAt_idx",
+        "n|rel|public.OrganizationOperatorAudit_createdAt_idx",
+        "s|idx|public.GuildOperatorAudit_createdAt_idx",
+        "n|idx|public.GuildOperatorAudit_createdAt_idx",
+        "n|rel|public.GuildOperatorAudit_createdAt_idx"
+      ],
+      "reads": [
+        "e|tbl|public.GuildOperatorAudit",
+        "n|sch|public",
+        "e|col|public.GuildOperatorAudit.createdAt"
+      ]
+    },
+    {
+      "statementType": "rename_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "GuildLootRecord",
+        "OrganizationLootRecord_guildId_lootId_key"
+      ],
+      "writes": [
+        "s|idx|public.OrganizationLootRecord_guildId_lootId_key",
+        "n|idx|public.OrganizationLootRecord_guildId_lootId_key",
+        "n|rel|public.OrganizationLootRecord_guildId_lootId_key",
+        "s|idx|public.GuildLootRecord_guildId_lootId_key",
+        "n|idx|public.GuildLootRecord_guildId_lootId_key",
+        "n|rel|public.GuildLootRecord_guildId_lootId_key"
+      ],
+      "reads": [
+        "e|tbl|public.GuildLootRecord",
+        "n|sch|public",
+        "e|col|public.GuildLootRecord.guildId",
+        "e|col|public.GuildLootRecord.lootId"
+      ]
+    },
+    {
+      "statementType": "rename_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "GuildLootRecord",
+        "OrganizationLootRecord_lootId_idx"
+      ],
+      "writes": [
+        "s|idx|public.OrganizationLootRecord_lootId_idx",
+        "n|idx|public.OrganizationLootRecord_lootId_idx",
+        "n|rel|public.OrganizationLootRecord_lootId_idx",
+        "s|idx|public.GuildLootRecord_lootId_idx",
+        "n|idx|public.GuildLootRecord_lootId_idx",
+        "n|rel|public.GuildLootRecord_lootId_idx"
+      ],
+      "reads": [
+        "e|tbl|public.GuildLootRecord",
+        "n|sch|public",
+        "e|col|public.GuildLootRecord.lootId"
+      ]
+    },
+    {
+      "statementType": "rename_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "GuildLootRecord",
+        "OrganizationLootRecord_guildId_world_lootId_page_active_idx"
+      ],
+      "writes": [
+        "s|idx|public.OrganizationLootRecord_guildId_world_lootId_page_active_idx",
+        "n|idx|public.OrganizationLootRecord_guildId_world_lootId_page_active_idx",
+        "n|rel|public.OrganizationLootRecord_guildId_world_lootId_page_active_idx",
+        "s|idx|public.GuildLootRecord_guildId_world_lootId_page_active_idx",
+        "n|idx|public.GuildLootRecord_guildId_world_lootId_page_active_idx",
+        "n|rel|public.GuildLootRecord_guildId_world_lootId_page_active_idx"
+      ],
+      "reads": [
+        "e|tbl|public.GuildLootRecord",
+        "n|sch|public",
+        "e|col|public.GuildLootRecord.guildId",
+        "e|col|public.GuildLootRecord.lootWorld",
+        "e|col|public.GuildLootRecord.lootId",
+        "e|col|public.GuildLootRecord.lootRarityMask",
+        "e|col|public.GuildLootRecord.npcTypeMask",
+        "e|col|public.GuildLootRecord.npcVisibility"
+      ]
+    },
+    {
+      "statementType": "rename_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "GuildLootRecord",
+        "OrganizationLootRecord_lootCreatedAt_brin_idx"
+      ],
+      "writes": [
+        "s|idx|public.OrganizationLootRecord_lootCreatedAt_brin_idx",
+        "n|idx|public.OrganizationLootRecord_lootCreatedAt_brin_idx",
+        "n|rel|public.OrganizationLootRecord_lootCreatedAt_brin_idx",
+        "s|idx|public.GuildLootRecord_lootCreatedAt_brin_idx",
+        "n|idx|public.GuildLootRecord_lootCreatedAt_brin_idx",
+        "n|rel|public.GuildLootRecord_lootCreatedAt_brin_idx"
+      ],
+      "reads": [
+        "e|tbl|public.GuildLootRecord",
+        "n|sch|public",
+        "e|col|public.GuildLootRecord.lootCreatedAt"
+      ]
+    },
+    {
+      "statementType": "rename_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "GuildLootRecord",
+        "OrganizationLootRecord_createdAt_brin_idx"
+      ],
+      "writes": [
+        "s|idx|public.OrganizationLootRecord_createdAt_brin_idx",
+        "n|idx|public.OrganizationLootRecord_createdAt_brin_idx",
+        "n|rel|public.OrganizationLootRecord_createdAt_brin_idx",
+        "s|idx|public.GuildLootRecord_createdAt_brin_idx",
+        "n|idx|public.GuildLootRecord_createdAt_brin_idx",
+        "n|rel|public.GuildLootRecord_createdAt_brin_idx"
+      ],
+      "reads": [
+        "e|tbl|public.GuildLootRecord",
+        "n|sch|public",
+        "e|col|public.GuildLootRecord.createdAt"
+      ]
+    },
+    {
+      "statementType": "rename_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "GuildLootRecord",
+        "OrganizationLootRecord_archivedByMemberId_notnull_idx"
+      ],
+      "writes": [
+        "s|idx|public.OrganizationLootRecord_archivedByMemberId_notnull_idx",
+        "n|idx|public.OrganizationLootRecord_archivedByMemberId_notnull_idx",
+        "n|rel|public.OrganizationLootRecord_archivedByMemberId_notnull_idx",
+        "s|idx|public.GuildLootRecord_archivedByMemberId_notnull_idx",
+        "n|idx|public.GuildLootRecord_archivedByMemberId_notnull_idx",
+        "n|rel|public.GuildLootRecord_archivedByMemberId_notnull_idx"
+      ],
+      "reads": [
+        "e|tbl|public.GuildLootRecord",
+        "n|sch|public",
+        "e|col|public.GuildLootRecord.archivedByMemberId"
+      ]
+    },
+    {
+      "statementType": "rename_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "LootComment",
+        "LootComment_organizationLootRecordId_createdAt_idx"
+      ],
+      "writes": [
+        "s|idx|public.LootComment_organizationLootRecordId_createdAt_idx",
+        "n|idx|public.LootComment_organizationLootRecordId_createdAt_idx",
+        "n|rel|public.LootComment_organizationLootRecordId_createdAt_idx",
+        "s|idx|public.LootComment_guildLootRecordId_createdAt_idx",
+        "n|idx|public.LootComment_guildLootRecordId_createdAt_idx",
+        "n|rel|public.LootComment_guildLootRecordId_createdAt_idx"
+      ],
+      "reads": [
+        "e|tbl|public.LootComment",
+        "n|sch|public",
+        "e|col|public.LootComment.guildLootRecordId",
+        "e|col|public.LootComment.createdAt"
+      ]
+    },
+    {
+      "statementType": "rename_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "LootDraw",
+        "LootDraw_organizationLootRecordId_createdAt_idx"
+      ],
+      "writes": [
+        "s|idx|public.LootDraw_organizationLootRecordId_createdAt_idx",
+        "n|idx|public.LootDraw_organizationLootRecordId_createdAt_idx",
+        "n|rel|public.LootDraw_organizationLootRecordId_createdAt_idx",
+        "s|idx|public.LootDraw_guildLootRecordId_createdAt_idx",
+        "n|idx|public.LootDraw_guildLootRecordId_createdAt_idx",
+        "n|rel|public.LootDraw_guildLootRecordId_createdAt_idx"
+      ],
+      "reads": [
+        "e|tbl|public.LootDraw",
+        "n|sch|public",
+        "e|col|public.LootDraw.guildLootRecordId",
+        "e|col|public.LootDraw.createdAt"
+      ]
+    },
+    {
+      "statementType": "rename_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "LootDraw",
+        "LootDraw_organizationLootRecordId_itemHid_active_key"
+      ],
+      "writes": [
+        "s|idx|public.LootDraw_organizationLootRecordId_itemHid_active_key",
+        "n|idx|public.LootDraw_organizationLootRecordId_itemHid_active_key",
+        "n|rel|public.LootDraw_organizationLootRecordId_itemHid_active_key",
+        "s|idx|public.LootDraw_guildLootRecordId_itemHid_active_key",
+        "n|idx|public.LootDraw_guildLootRecordId_itemHid_active_key",
+        "n|rel|public.LootDraw_guildLootRecordId_itemHid_active_key"
+      ],
+      "reads": [
+        "e|tbl|public.LootDraw",
+        "n|sch|public",
+        "e|col|public.LootDraw.guildLootRecordId",
+        "e|col|public.LootDraw.itemHid"
+      ]
+    },
+    {
+      "statementType": "rename_constraint",
+      "statementTarget": ["table", "public", "GuildAnnouncement"],
+      "writes": [
+        "s|fk|public.GuildAnnouncement.OrganizationAnnouncement_guildId_fkey",
+        "n|fk|public.GuildAnnouncement.OrganizationAnnouncement_guildId_fkey",
+        "n|con|public.GuildAnnouncement.OrganizationAnnouncement_guildId_fkey",
+        "s|fk|public.GuildAnnouncement.GuildAnnouncement_guildId_fkey",
+        "n|fk|public.GuildAnnouncement.GuildAnnouncement_guildId_fkey",
+        "n|con|public.GuildAnnouncement.GuildAnnouncement_guildId_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.GuildAnnouncement",
+        "n|sch|public",
+        "e|col|public.GuildAnnouncement.guildId"
+      ]
+    },
+    {
+      "statementType": "rename_constraint",
+      "statementTarget": ["table", "public", "GuildOperatorAudit"],
+      "writes": [
+        "s|fk|public.GuildOperatorAudit.OrganizationOperatorAudit_guildId_fkey",
+        "n|fk|public.GuildOperatorAudit.OrganizationOperatorAudit_guildId_fkey",
+        "n|con|public.GuildOperatorAudit.OrganizationOperatorAudit_guildId_fkey",
+        "s|fk|public.GuildOperatorAudit.GuildOperatorAudit_guildId_fkey",
+        "n|fk|public.GuildOperatorAudit.GuildOperatorAudit_guildId_fkey",
+        "n|con|public.GuildOperatorAudit.GuildOperatorAudit_guildId_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.GuildOperatorAudit",
+        "n|sch|public",
+        "e|col|public.GuildOperatorAudit.guildId"
+      ]
+    },
+    {
+      "statementType": "rename_constraint",
+      "statementTarget": ["table", "public", "GuildLootRecord"],
+      "writes": [
+        "s|fk|public.GuildLootRecord.OrganizationLootRecord_lootId_fkey",
+        "n|fk|public.GuildLootRecord.OrganizationLootRecord_lootId_fkey",
+        "n|con|public.GuildLootRecord.OrganizationLootRecord_lootId_fkey",
+        "s|fk|public.GuildLootRecord.GuildLootRecord_lootId_fkey",
+        "n|fk|public.GuildLootRecord.GuildLootRecord_lootId_fkey",
+        "n|con|public.GuildLootRecord.GuildLootRecord_lootId_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.GuildLootRecord",
+        "n|sch|public",
+        "e|col|public.GuildLootRecord.lootId"
+      ]
+    },
+    {
+      "statementType": "rename_constraint",
+      "statementTarget": ["table", "public", "GuildLootRecord"],
+      "writes": [
+        "s|fk|public.GuildLootRecord.OrganizationLootRecord_guildId_fkey",
+        "n|fk|public.GuildLootRecord.OrganizationLootRecord_guildId_fkey",
+        "n|con|public.GuildLootRecord.OrganizationLootRecord_guildId_fkey",
+        "s|fk|public.GuildLootRecord.GuildLootRecord_guildId_fkey",
+        "n|fk|public.GuildLootRecord.GuildLootRecord_guildId_fkey",
+        "n|con|public.GuildLootRecord.GuildLootRecord_guildId_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.GuildLootRecord",
+        "n|sch|public",
+        "e|col|public.GuildLootRecord.guildId"
+      ]
+    },
+    {
+      "statementType": "rename_constraint",
+      "statementTarget": ["table", "public", "GuildLootRecord"],
+      "writes": [
+        "s|fk|public.GuildLootRecord.OrganizationLootRecord_archivedByMemberId_fkey",
+        "n|fk|public.GuildLootRecord.OrganizationLootRecord_archivedByMemberId_fkey",
+        "n|con|public.GuildLootRecord.OrganizationLootRecord_archivedByMemberId_fkey",
+        "s|fk|public.GuildLootRecord.GuildLootRecord_archivedByMemberId_fkey",
+        "n|fk|public.GuildLootRecord.GuildLootRecord_archivedByMemberId_fkey",
+        "n|con|public.GuildLootRecord.GuildLootRecord_archivedByMemberId_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.GuildLootRecord",
+        "n|sch|public",
+        "e|col|public.GuildLootRecord.archivedByMemberId"
+      ]
+    },
+    {
+      "statementType": "rename_constraint",
+      "statementTarget": ["table", "public", "LootComment"],
+      "writes": [
+        "s|fk|public.LootComment.LootComment_organizationLootRecordId_fkey",
+        "n|fk|public.LootComment.LootComment_organizationLootRecordId_fkey",
+        "n|con|public.LootComment.LootComment_organizationLootRecordId_fkey",
+        "s|fk|public.LootComment.LootComment_guildLootRecordId_fkey",
+        "n|fk|public.LootComment.LootComment_guildLootRecordId_fkey",
+        "n|con|public.LootComment.LootComment_guildLootRecordId_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.LootComment",
+        "n|sch|public",
+        "e|col|public.LootComment.guildLootRecordId"
+      ]
+    },
+    {
+      "statementType": "rename_constraint",
+      "statementTarget": ["table", "public", "LootDraw"],
+      "writes": [
+        "s|fk|public.LootDraw.LootDraw_organizationLootRecordId_fkey",
+        "n|fk|public.LootDraw.LootDraw_organizationLootRecordId_fkey",
+        "n|con|public.LootDraw.LootDraw_organizationLootRecordId_fkey",
+        "s|fk|public.LootDraw.LootDraw_guildLootRecordId_fkey",
+        "n|fk|public.LootDraw.LootDraw_guildLootRecordId_fkey",
+        "n|con|public.LootDraw.LootDraw_guildLootRecordId_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.LootDraw",
+        "n|sch|public",
+        "e|col|public.LootDraw.guildLootRecordId"
+      ]
+    },
+    {
+      "statementType": "rename_constraint",
+      "statementTarget": ["table", "public", "LootLike"],
+      "writes": [
+        "s|fk|public.LootLike.LootLike_organizationLootRecordId_fkey",
+        "n|fk|public.LootLike.LootLike_organizationLootRecordId_fkey",
+        "n|con|public.LootLike.LootLike_organizationLootRecordId_fkey",
+        "s|fk|public.LootLike.LootLike_guildLootRecordId_fkey",
+        "n|fk|public.LootLike.LootLike_guildLootRecordId_fkey",
+        "n|con|public.LootLike.LootLike_guildLootRecordId_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.LootLike",
+        "n|sch|public",
+        "e|col|public.LootLike.guildLootRecordId"
+      ]
+    },
+    {
+      "statementType": "rename_constraint",
+      "statementTarget": ["table", "public", "LootMapPlayer"],
+      "writes": [
+        "s|fk|public.LootMapPlayer.LootMapPlayer_organizationLootRecordId_fkey",
+        "n|fk|public.LootMapPlayer.LootMapPlayer_organizationLootRecordId_fkey",
+        "n|con|public.LootMapPlayer.LootMapPlayer_organizationLootRecordId_fkey",
+        "s|fk|public.LootMapPlayer.LootMapPlayer_guildLootRecordId_fkey",
+        "n|fk|public.LootMapPlayer.LootMapPlayer_guildLootRecordId_fkey",
+        "n|con|public.LootMapPlayer.LootMapPlayer_guildLootRecordId_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.LootMapPlayer",
+        "n|sch|public",
+        "e|col|public.LootMapPlayer.guildLootRecordId"
+      ]
+    },
+    {
+      "statementType": "rename_constraint",
+      "statementTarget": ["table", "public", "LootSubmission"],
+      "writes": [
+        "s|fk|public.LootSubmission.LootSubmission_organizationLootRecordId_fkey",
+        "n|fk|public.LootSubmission.LootSubmission_organizationLootRecordId_fkey",
+        "n|con|public.LootSubmission.LootSubmission_organizationLootRecordId_fkey",
+        "s|fk|public.LootSubmission.LootSubmission_guildLootRecordId_fkey",
+        "n|fk|public.LootSubmission.LootSubmission_guildLootRecordId_fkey",
+        "n|con|public.LootSubmission.LootSubmission_guildLootRecordId_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.LootSubmission",
+        "n|sch|public",
+        "e|col|public.LootSubmission.guildLootRecordId"
+      ]
+    },
+    {
+      "statementType": "rename_constraint",
+      "statementTarget": ["table", "public", "GuildEntitlement"],
+      "writes": [
+        "s|fk|public.GuildEntitlement.OrganizationEntitlement_guildId_fkey",
+        "n|fk|public.GuildEntitlement.OrganizationEntitlement_guildId_fkey",
+        "n|con|public.GuildEntitlement.OrganizationEntitlement_guildId_fkey",
+        "s|fk|public.GuildEntitlement.GuildEntitlement_guildId_fkey",
+        "n|fk|public.GuildEntitlement.GuildEntitlement_guildId_fkey",
+        "n|con|public.GuildEntitlement.GuildEntitlement_guildId_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.GuildEntitlement",
+        "n|sch|public",
+        "e|col|public.GuildEntitlement.guildId"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "rename",
+      "key": "enums\u0000[\"public\",\"OrganizationOperatorAction\"]",
+      "set": {
+        "name": "GuildOperatorAction"
+      }
+    },
+    {
+      "op": "rename",
+      "key": "tables\u0000[\"public\",\"OrganizationAnnouncement\"]",
+      "set": {
+        "name": "GuildAnnouncement"
+      }
+    },
+    {
+      "op": "rename",
+      "key": "tables\u0000[\"public\",\"OrganizationOperatorAudit\"]",
+      "set": {
+        "name": "GuildOperatorAudit"
+      }
+    },
+    {
+      "op": "rename",
+      "key": "tables\u0000[\"public\",\"OrganizationLootRecord\"]",
+      "set": {
+        "name": "GuildLootRecord"
+      }
+    },
+    {
+      "op": "rename",
+      "key": "tables\u0000[\"public\",\"OrganizationEntitlement\"]",
+      "set": {
+        "name": "GuildEntitlement"
+      }
+    },
+    {
+      "op": "rename",
+      "key": "columns\u0000[\"public\",\"LootPublicationOutbox\",\"organizationIds\"]",
+      "set": {
+        "name": "guildIds"
+      }
+    },
+    {
+      "op": "rename",
+      "key": "columns\u0000[\"public\",\"LootComment\",\"organizationLootRecordId\"]",
+      "set": {
+        "name": "guildLootRecordId"
+      }
+    },
+    {
+      "op": "rename",
+      "key": "columns\u0000[\"public\",\"LootDraw\",\"organizationLootRecordId\"]",
+      "set": {
+        "name": "guildLootRecordId"
+      }
+    },
+    {
+      "op": "rename",
+      "key": "columns\u0000[\"public\",\"LootLike\",\"organizationLootRecordId\"]",
+      "set": {
+        "name": "guildLootRecordId"
+      }
+    },
+    {
+      "op": "rename",
+      "key": "columns\u0000[\"public\",\"LootMapPlayer\",\"organizationLootRecordId\"]",
+      "set": {
+        "name": "guildLootRecordId"
+      }
+    },
+    {
+      "op": "rename",
+      "key": "columns\u0000[\"public\",\"LootSubmission\",\"organizationLootRecordId\"]",
+      "set": {
+        "name": "guildLootRecordId"
+      }
+    },
+    {
+      "op": "rename",
+      "key": "checks\u0000[\"public\",\"GuildAnnouncement\",\"OrganizationAnnouncement_text_length_check\"]",
+      "set": {
+        "name": "GuildAnnouncement_text_length_check"
+      }
+    },
+    {
+      "op": "rename",
+      "key": "indexes\u0000[\"public\",\"OrganizationOperatorAudit_guildId_createdAt_idx\"]",
+      "set": {
+        "name": "GuildOperatorAudit_guildId_createdAt_idx"
+      }
+    },
+    {
+      "op": "rename",
+      "key": "indexes\u0000[\"public\",\"OrganizationOperatorAudit_createdAt_idx\"]",
+      "set": {
+        "name": "GuildOperatorAudit_createdAt_idx"
+      }
+    },
+    {
+      "op": "rename",
+      "key": "indexes\u0000[\"public\",\"OrganizationLootRecord_guildId_lootId_key\"]",
+      "set": {
+        "name": "GuildLootRecord_guildId_lootId_key"
+      }
+    },
+    {
+      "op": "rename",
+      "key": "indexes\u0000[\"public\",\"OrganizationLootRecord_lootId_idx\"]",
+      "set": {
+        "name": "GuildLootRecord_lootId_idx"
+      }
+    },
+    {
+      "op": "rename",
+      "key": "indexes\u0000[\"public\",\"OrganizationLootRecord_guildId_world_lootId_page_active_idx\"]",
+      "set": {
+        "name": "GuildLootRecord_guildId_world_lootId_page_active_idx"
+      }
+    },
+    {
+      "op": "rename",
+      "key": "indexes\u0000[\"public\",\"OrganizationLootRecord_lootCreatedAt_brin_idx\"]",
+      "set": {
+        "name": "GuildLootRecord_lootCreatedAt_brin_idx"
+      }
+    },
+    {
+      "op": "rename",
+      "key": "indexes\u0000[\"public\",\"OrganizationLootRecord_createdAt_brin_idx\"]",
+      "set": {
+        "name": "GuildLootRecord_createdAt_brin_idx"
+      }
+    },
+    {
+      "op": "rename",
+      "key": "indexes\u0000[\"public\",\"OrganizationLootRecord_archivedByMemberId_notnull_idx\"]",
+      "set": {
+        "name": "GuildLootRecord_archivedByMemberId_notnull_idx"
+      }
+    },
+    {
+      "op": "rename",
+      "key": "indexes\u0000[\"public\",\"LootComment_organizationLootRecordId_createdAt_idx\"]",
+      "set": {
+        "name": "LootComment_guildLootRecordId_createdAt_idx"
+      }
+    },
+    {
+      "op": "rename",
+      "key": "indexes\u0000[\"public\",\"LootDraw_organizationLootRecordId_createdAt_idx\"]",
+      "set": {
+        "name": "LootDraw_guildLootRecordId_createdAt_idx"
+      }
+    },
+    {
+      "op": "rename",
+      "key": "indexes\u0000[\"public\",\"LootDraw_organizationLootRecordId_itemHid_active_key\"]",
+      "set": {
+        "name": "LootDraw_guildLootRecordId_itemHid_active_key"
+      }
+    },
+    {
+      "op": "rename",
+      "key": "fks\u0000[\"public\",\"GuildAnnouncement\",\"OrganizationAnnouncement_guildId_fkey\"]",
+      "set": {
+        "name": "GuildAnnouncement_guildId_fkey"
+      }
+    },
+    {
+      "op": "rename",
+      "key": "fks\u0000[\"public\",\"GuildOperatorAudit\",\"OrganizationOperatorAudit_guildId_fkey\"]",
+      "set": {
+        "name": "GuildOperatorAudit_guildId_fkey"
+      }
+    },
+    {
+      "op": "rename",
+      "key": "fks\u0000[\"public\",\"GuildLootRecord\",\"OrganizationLootRecord_lootId_fkey\"]",
+      "set": {
+        "name": "GuildLootRecord_lootId_fkey"
+      }
+    },
+    {
+      "op": "rename",
+      "key": "fks\u0000[\"public\",\"GuildLootRecord\",\"OrganizationLootRecord_guildId_fkey\"]",
+      "set": {
+        "name": "GuildLootRecord_guildId_fkey"
+      }
+    },
+    {
+      "op": "rename",
+      "key": "fks\u0000[\"public\",\"GuildLootRecord\",\"OrganizationLootRecord_archivedByMemberId_fkey\"]",
+      "set": {
+        "name": "GuildLootRecord_archivedByMemberId_fkey"
+      }
+    },
+    {
+      "op": "rename",
+      "key": "fks\u0000[\"public\",\"LootComment\",\"LootComment_organizationLootRecordId_fkey\"]",
+      "set": {
+        "name": "LootComment_guildLootRecordId_fkey"
+      }
+    },
+    {
+      "op": "rename",
+      "key": "fks\u0000[\"public\",\"LootDraw\",\"LootDraw_organizationLootRecordId_fkey\"]",
+      "set": {
+        "name": "LootDraw_guildLootRecordId_fkey"
+      }
+    },
+    {
+      "op": "rename",
+      "key": "fks\u0000[\"public\",\"LootLike\",\"LootLike_organizationLootRecordId_fkey\"]",
+      "set": {
+        "name": "LootLike_guildLootRecordId_fkey"
+      }
+    },
+    {
+      "op": "rename",
+      "key": "fks\u0000[\"public\",\"LootMapPlayer\",\"LootMapPlayer_organizationLootRecordId_fkey\"]",
+      "set": {
+        "name": "LootMapPlayer_guildLootRecordId_fkey"
+      }
+    },
+    {
+      "op": "rename",
+      "key": "fks\u0000[\"public\",\"LootSubmission\",\"LootSubmission_organizationLootRecordId_fkey\"]",
+      "set": {
+        "name": "LootSubmission_guildLootRecordId_fkey"
+      }
+    },
+    {
+      "op": "rename",
+      "key": "fks\u0000[\"public\",\"GuildEntitlement\",\"OrganizationEntitlement_guildId_fkey\"]",
+      "set": {
+        "name": "GuildEntitlement_guildId_fkey"
+      }
+    }
+  ]
+}

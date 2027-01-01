@@ -13,12 +13,12 @@ import {
   getGetUserTargetsQueryKey,
   getGetWatchedItemsQueryKey,
 } from "@lootlog/client/main";
-import { createOrganizationTestWrapper } from "./router";
+import { createGuildTestWrapper } from "./router";
 
 export async function createLootTestWrapper({
   capabilities = [],
 }: { capabilities?: Capability[] } = {}) {
-  const RouterWrapper = await createOrganizationTestWrapper();
+  const RouterWrapper = await createGuildTestWrapper();
 
   const client = new QueryClient({
     defaultOptions: { queries: { staleTime: Infinity } },

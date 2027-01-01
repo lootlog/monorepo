@@ -67,11 +67,9 @@ export function apiKeyAllowsOperation(
   return true;
 }
 
-export function apiKeyAllowsOrganization(
+export function apiKeyAllowsGuild(
   access: ApiKeyAccess | undefined,
-  organizationId: string,
+  guildId: string,
 ): boolean {
-  return (
-    access === undefined || access.organizationIds.includes(organizationId)
-  );
+  return access === undefined || access.guildIds.includes(guildId);
 }

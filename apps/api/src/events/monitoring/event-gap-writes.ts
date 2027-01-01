@@ -8,7 +8,7 @@ import {
   eventPresenceLogTable,
   type eventHeroNpcTable,
 } from "#src/database/drizzle/event.schema";
-import { memberTable } from "#src/database/drizzle/organization.schema";
+import { memberTable } from "#src/database/drizzle/guild.schema";
 
 type GapType = typeof eventMapCoverageGapTable.$inferSelect.gapType;
 

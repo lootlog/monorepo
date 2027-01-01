@@ -165,7 +165,7 @@ describe("AirTagMinimapController", () => {
     controller.setEnabled(false, labels);
   });
 
-  it("loads the presence of an Organization joined while it draws, with the players window closed", async () => {
+  it("loads the presence of a Guild joined while it draws, with the players window closed", async () => {
     const harness = createOnlinePlayersTest();
 
     getSocket().connect();

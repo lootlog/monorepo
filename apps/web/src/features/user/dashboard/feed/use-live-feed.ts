@@ -127,7 +127,7 @@ export function useLiveFeed({ filters, paused, ready }: LiveFeedOptions) {
       queryClient.removeQueries({ queryKey });
       dispatch({
         type: "revalidate",
-        organizationIds: new Set(payload.organizationIds),
+        guildIds: new Set(payload.guildIds),
       });
       buffered = [];
       permissionsChanged = true;

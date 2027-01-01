@@ -160,7 +160,7 @@ it("lists enemies only once the closed window opens", async () => {
   expect(await screen.findByRole("button", { name: /Hidden/ })).toBeVisible();
 });
 
-it("hides an online member of the Organization whom another clan's member reports as an enemy", async () => {
+it("hides an online member of the Guild whom another clan's member reports as an enemy", async () => {
   const harness = createOnlinePlayersTest();
   getSocket().connect();
   harness.open();

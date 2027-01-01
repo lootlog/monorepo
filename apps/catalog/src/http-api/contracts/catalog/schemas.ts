@@ -102,7 +102,7 @@ const CatalogDropSourceDto = Schema.Struct({
     Schema.Null,
   ]).annotate({
     description:
-      "How often the boss drops the item, counted by the Organizations whose loot settings keep its rarity, from their hourly kill counts on. Lootlog recomputes it daily and gives none for other NPCs or under 100 such kills.",
+      "How often the boss drops the item, counted by the Guilds whose loot settings keep its rarity, from their hourly kill counts on. Lootlog recomputes it daily and gives none for other NPCs or under 100 such kills.",
   }),
 }).annotate({
   description: "An NPC an item drops from",

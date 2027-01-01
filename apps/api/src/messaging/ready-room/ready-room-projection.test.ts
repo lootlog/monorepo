@@ -212,7 +212,7 @@ describe("Ready Room projections", () => {
   });
 });
 
-it("does not expose hidden target Organization IDs in private projections or updates", () => {
+it("does not expose hidden target Guild IDs in private projections or updates", () => {
   const room = { ...aggregate, guildIds: ["guild-1", "hidden-guild"] };
   expect(
     createReadyRoomProjection(room, "shared", ["guild-1"])?.guildIds,

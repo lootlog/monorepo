@@ -22,7 +22,7 @@ import {
   itemSnapshotTable as item,
   lootItemTable as lootItem,
   lootPlayerTable as lootPlayer,
-  organizationLootRecordTable as record,
+  guildLootRecordTable as record,
   playerSnapshotTable as player,
 } from "#src/database/drizzle/loot.schema";
 import { buildKillStatsCondition } from "#src/kills/kill-stats.repository";
@@ -48,22 +48,22 @@ const recordInYear = (range: WrappedYearRange) =>
     lootInYear(range, record.lootCreatedAt, record.lootWorld),
   );
 
-interface OrganizationSelection {
+interface GuildSelection {
   guildId: string;
   range: WrappedYearRange;
   visibility: SQL | undefined;
 }
 
-const visibleRecords = (options: OrganizationSelection) =>
+const visibleRecords = (options: GuildSelection) =>
   and(
     eq(record.guildId, options.guildId),
     recordInYear(options.range),
     options.visibility,
   );
 
-export const buildOrganizationLegendLootIdsQuery = (
+export const buildGuildLegendLootIdsQuery = (
   database: WrappedDatabase,
-  options: OrganizationSelection,
+  options: GuildSelection,
 ) =>
   database
     .select({ lootId: record.lootId })
@@ -77,7 +77,7 @@ export const buildOrganizationLegendLootIdsQuery = (
 
 export const buildGuildLootHoursQuery = (
   database: WrappedDatabase,
-  options: OrganizationSelection,
+  options: GuildSelection,
 ) => {
   const fields = wrappedLootHours(record.lootCreatedAt);
 
@@ -98,7 +98,7 @@ export const buildGuildLootHoursQuery = (
     .groupBy(fields.hour);
 };
 
-export const buildOrganizationLootCountsQuery = (
+export const buildGuildLootCountsQuery = (
   database: WrappedDatabase,
   range: WrappedYearRange,
 ) =>

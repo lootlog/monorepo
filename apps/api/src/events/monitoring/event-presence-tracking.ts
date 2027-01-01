@@ -43,7 +43,7 @@ import {
   guildTable,
   memberToRoleTable,
   roleTable,
-} from "#src/database/drizzle/organization.schema";
+} from "#src/database/drizzle/guild.schema";
 import { RabbitRoutingKey } from "@lootlog/protocol/rabbit/topology";
 import type { EventEmitter } from "#src/events/event-emitter";
 import type { EventReadCache } from "#src/events/catalog/event-read-cache.service";

@@ -1,13 +1,13 @@
 import type {
-  OrganizationLimits,
+  GuildLimits,
   Plan,
   UserEntitlements,
 } from "@lootlog/schema/plans";
 
-export const ORGANIZATION_PLANS = {
+export const GUILD_PLANS = {
   free: { notificationRules: 10, documents: 5 },
   premium: { notificationRules: 50, documents: 125 },
-} as const satisfies Record<Plan, OrganizationLimits>;
+} as const satisfies Record<Plan, GuildLimits>;
 
 export const USER_PLANS = {
   free: {

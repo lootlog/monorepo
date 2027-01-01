@@ -27,9 +27,9 @@ import {
 } from "#src/config/gateway-config";
 import { Guilds, type GuildStore } from "#src/guilds/guild-store";
 import {
-  isOrganizationPresencePath,
+  isGuildPresencePath,
   makeGatewayHttpBoundary,
-  ORGANIZATION_PRESENCE_ROUTE,
+  GUILD_PRESENCE_ROUTE,
   type GatewayHttpDependencies,
 } from "#src/http-api/gateway-http";
 import {
@@ -168,10 +168,10 @@ export const createGatewayFetch =
     const startedAt = performance.now();
     let status = 500;
 
-    const isPresenceRead = isOrganizationPresencePath(url.pathname);
+    const isPresenceRead = isGuildPresencePath(url.pathname);
 
     const route = isPresenceRead
-      ? ORGANIZATION_PRESENCE_ROUTE
+      ? GUILD_PRESENCE_ROUTE
       : probePaths.has(url.pathname) ||
           url.pathname === application.config.websocketPath
         ? url.pathname

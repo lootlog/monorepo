@@ -3,7 +3,7 @@ import { installFakeGameChat } from "@/test/game-chat-runtime";
 import { appendRuntimeSystemChatMessage } from "./game-chat-runtime-adapter";
 
 describe("game chat system messages", () => {
-  it("shows organization text literally even though the game renders system messages as HTML and BB codes", () => {
+  it("shows guild text literally even though the game renders system messages as HTML and BB codes", () => {
     const { messages } = installFakeGameChat();
 
     appendRuntimeSystemChatMessage(

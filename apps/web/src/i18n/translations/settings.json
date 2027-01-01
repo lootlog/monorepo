@@ -222,7 +222,7 @@
       "disconnect": "Odłącz",
       "disconnectTitle": "Odłączyć współdzielone kalendarze?",
       "disconnectDescription": "Rezerwacje Lootloga {{name}} natychmiast przestaną być widoczne. Żadne wpisy ani przypomnienia nie zostaną usunięte.",
-      "disconnectOrganization": "Odłącz Lootlog {{name}}"
+      "disconnectGuild": "Odłącz Lootlog {{name}}"
     },
     "durationRangeInvalid": "Minimalny czas rezerwacji nie może przekraczać maksymalnego."
   },
@@ -447,7 +447,7 @@
       "HERO_SIGHTED": "Wykrycia herosów",
       "LOOT_DRAW_RESOLVED": "Wyniki koła",
       "BINGO_MILESTONE": "Clan Bingo",
-      "GUILD_LOOT_DROPPED": "Nowe łupy gildii",
+      "GUILD_LOOT_DROPPED": "Nowe łupy w Lootlogu",
       "PARTY_GATHERING_CREATED": "Zbiórki",
       "PERIODIC_DIGEST": "Podsumowania okresowe",
       "SCHEDULED_MESSAGE": "Zaplanowane wiadomości"
@@ -520,7 +520,7 @@
       "heroSighted": "Wykrycie herosa",
       "lootDrawResolved": "Wynik koła",
       "bingoMilestone": "Clan Bingo",
-      "guildLootDropped": "Nowy łup gildii",
+      "guildLootDropped": "Nowy łup w Lootlogu",
       "partyGatheringCreated": "Nowa zbiórka",
       "periodicDigest": "Podsumowanie okresu"
     },
@@ -756,7 +756,7 @@
           "simple": "## Zbiórka na świecie {{world}}\n**{{organizerName}}** — {{description}}"
         },
         "PERIODIC_DIGEST": {
-          "simple": "## {{ruleName}} — {{periodLabel}}\nBicia organizacji **{{totalKills}}** · Zapisane łupy **{{totalLoots}}**\n\n**Najczęściej bite potwory**\n{{topNpcs}}"
+          "simple": "## {{ruleName}} — {{periodLabel}}\nBicia w Lootlogu **{{totalKills}}** · Zapisane łupy **{{totalLoots}}**\n\n**Najczęściej bite potwory**\n{{topNpcs}}"
         }
       },
       "previewValues": {
@@ -846,9 +846,9 @@
         "HERO_SIGHTED": "Powiadomienie trafi na kanał, gdy wykrywacz wskaże miejsce pojawienia się herosa. Nie dotyczy herosów, którzy już grasują.",
         "LOOT_DRAW_RESOLVED": "Na kanał trafi wynik losowania legendy z obrazkiem koła oraz informacja o ewentualnym unieważnieniu. Każdy z dostępem do kanału zobaczy też łupy ukryte przed jego rolą w Lootlogu.",
         "BINGO_MILESTONE": "Gdy gracz zaliczy pole, linię lub pełną planszę w Clan Bingo.",
-        "GUILD_LOOT_DROPPED": "Gdy w organizacji wypadnie łup spełniający wybrane warunki.",
+        "GUILD_LOOT_DROPPED": "Gdy w Lootlogu wypadnie łup spełniający wybrane warunki.",
         "PARTY_GATHERING_CREATED": "Gdy ktoś otworzy nową zbiórkę w grze.",
-        "PERIODIC_DIGEST": "Wybierz, kiedy wysyłać podsumowanie aktywności organizacji."
+        "PERIODIC_DIGEST": "Wybierz, kiedy wysyłać podsumowanie aktywności Lootloga."
       },
       "unsavedNewRule": "Nowa reguła",
       "targetsDescription": "Możesz wybrać kilka kanałów."
@@ -934,9 +934,9 @@
     },
     "watchList": {
       "title": "Obserwowane przedmioty",
-      "search": "Szukaj przedmiotu, ID, świata lub organizacji…",
+      "search": "Szukaj przedmiotu, ID, świata lub Lootloga…",
       "noResults": "Brak pasujących obserwacji",
-      "noResultsHint": "Zmień nazwę, ID przedmiotu, świat lub organizację."
+      "noResultsHint": "Zmień nazwę, ID przedmiotu, świat lub Lootlog."
     },
     "infoDialog": {
       "title": "Jak działa obserwowanie przedmiotów?",
@@ -1143,7 +1143,7 @@
     },
     "dangerZone": {
       "title": "Usuwanie konta",
-      "description": "Stracisz swoje ustawienia, statystyki bić i zapisane walki. Łupy, timery i pozostałe dane organizacji zostaną zachowane.",
+      "description": "Stracisz swoje ustawienia, statystyki bić i zapisane walki. Łupy, timery i pozostałe dane Lootlogów zostaną zachowane.",
       "deleteAccount": "Usuń konto",
       "deleteConfirmTitle": "Na pewno chcesz usunąć konto?",
       "deleteConfirmDescription": "To nieodwracalne. Twoje ustawienia, statystyki bić i walki zostaną trwale usunięte – starsze statystyki bić w Lootlogach usuniemy w tle, poza godzinami szczytu. Dane Lootlogów (łupy, timery) nie zostaną ruszone – należą do Lootlogów, nie do Twojego konta.",

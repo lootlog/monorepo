@@ -88,7 +88,7 @@ it("refreshes personal statistics on the user's own kill hints only, coalesced, 
       type: "session.joined",
       data: {
         connectionId: "connection-1",
-        organizationIds: [],
+        guildIds: [],
         subscriptionScopes: [],
         accessPolicy: createTestAccessPolicy([]),
       },

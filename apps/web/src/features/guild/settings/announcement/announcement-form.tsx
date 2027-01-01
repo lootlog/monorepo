@@ -11,11 +11,11 @@ import {
 import { Switch } from "@lootlog/ui/components/switch";
 import { Textarea } from "@lootlog/ui/components/textarea";
 import { toast } from "@lootlog/ui/lib/toast";
-import { ORGANIZATION_ANNOUNCEMENT_MAX_LENGTH } from "@lootlog/schema/organization-announcement";
+import { GUILD_ANNOUNCEMENT_MAX_LENGTH } from "@lootlog/schema/guild-announcement";
 import {
   getGetGuildAnnouncementQueryKey,
   useUpdateGuildAnnouncement,
-  type OrganizationAnnouncementResponseDto,
+  type GuildAnnouncementResponseDto,
 } from "@lootlog/client/main";
 import { useQueryClient } from "@tanstack/react-query";
 import { useForm } from "react-hook-form";
@@ -33,11 +33,11 @@ type AnnouncementFormValues = { text: string; enabled: boolean };
 
 type AnnouncementFormProps = {
   guildId: string;
-  announcement: OrganizationAnnouncementResponseDto;
+  announcement: GuildAnnouncementResponseDto;
 };
 
 const toFormValues = (
-  announcement: OrganizationAnnouncementResponseDto,
+  announcement: GuildAnnouncementResponseDto,
 ): AnnouncementFormValues => ({
   text: announcement?.text ?? "",
   enabled: announcement?.enabled ?? false,
@@ -129,7 +129,7 @@ export const AnnouncementForm = ({
                 <div className="flex items-center justify-between gap-3">
                   <FormLabel>{t("settings.announcement.label")}</FormLabel>
                   <span className="text-xs text-muted-foreground tabular-nums">
-                    {field.value.length}/{ORGANIZATION_ANNOUNCEMENT_MAX_LENGTH}
+                    {field.value.length}/{GUILD_ANNOUNCEMENT_MAX_LENGTH}
                   </span>
                 </div>
                 <FormDescription className="text-xs">
@@ -139,7 +139,7 @@ export const AnnouncementForm = ({
                   render=<Textarea
                     className="min-h-28 resize-y"
                     placeholder={t("settings.announcement.placeholder")}
-                    maxLength={ORGANIZATION_ANNOUNCEMENT_MAX_LENGTH}
+                    maxLength={GUILD_ANNOUNCEMENT_MAX_LENGTH}
                     {...field}
                     onChange={(event) =>
                       field.onChange(event.target.value.replace(/\s+/g, " "))

@@ -1,5 +1,5 @@
 import { RouterProvider } from "@tanstack/react-router";
-import { createOrganizationTestRouter } from "@/lib/testing/router";
+import { createGuildTestRouter } from "@/lib/testing/router";
 // @vitest-environment happy-dom
 
 import { initializeTestTranslations } from "@/lib/testing/i18n";
@@ -43,7 +43,7 @@ describe("EventMapGrid location sections", () => {
   afterEach(cleanup);
 
   it("hides collapsed map rows without unmounting them", async () => {
-    const router = createOrganizationTestRouter(
+    const router = createGuildTestRouter(
       <EventMapGrid
         {...occupancy}
         actions={{ assign: vi.fn(), leave: vi.fn() }}
@@ -82,7 +82,7 @@ describe("EventMapGrid location sections", () => {
 
     const assign = vi.fn(async () => [taken.id]);
 
-    const router = createOrganizationTestRouter(
+    const router = createGuildTestRouter(
       <EventMapGrid
         {...occupancy}
         accessPolicy={createAccessPolicy({

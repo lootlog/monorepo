@@ -66,7 +66,7 @@ const member: GuildMember = {
 };
 
 describe("ChatNpcMessage", () => {
-  it("marks only reports preceding a kill in the same organization and world, even without a notification", () => {
+  it("marks only reports preceding a kill in the same guild and world, even without a notification", () => {
     const npc = { ...makeChatMessage().npc!, world: "luvia" };
     const message = makeChatMessage({ npc });
 

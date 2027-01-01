@@ -7,7 +7,7 @@ import { randomBytes } from "node:crypto";
 import { and, desc, eq, gt, inArray, isNull, or } from "drizzle-orm";
 import { Clock, Effect, Layer } from "effect";
 import { ApiDatabase } from "#src/database/drizzle/database";
-import { guildTable } from "#src/database/drizzle/organization.schema";
+import { guildTable } from "#src/database/drizzle/guild.schema";
 import {
   reservationShareInvitationTable,
   reservationShareTable,
@@ -22,7 +22,7 @@ import {
   visibleReservationGuildIds,
 } from "./reservation-visibility-query.js";
 import { getGuildIconUrl } from "./reservation-presentation.js";
-import { workspaceOperation } from "#src/guilds/organization-workspace-access";
+import { workspaceOperation } from "#src/guilds/guild-workspace-access";
 import { ReservationSharingData } from "./reservations-data.js";
 
 const INVITATION_TTL_MS = 7 * 24 * 60 * 60 * 1000;
@@ -323,12 +323,12 @@ export const makeReservationSharingDataLayer = (
               );
 
               return {
-                sourceOrganization: {
+                sourceGuild: {
                   name: invitation.sourceGuild.name,
                   iconUrl: getGuildIconUrl(invitation.sourceGuild),
                 },
                 expiresAt: invitation.expiresAt,
-                eligibleTargetOrganizations: guilds
+                eligibleTargetGuilds: guilds
                   .filter((guild) => !existingPartnerIds.has(guild.id))
                   .map((guild) => ({
                     id: guild.id,
@@ -350,7 +350,7 @@ export const makeReservationSharingDataLayer = (
 
               if (!targetGuild) {
                 return yield* new ResourceNotFoundError({
-                  code: "TARGET_ORGANIZATION_NOT_FOUND",
+                  code: "TARGET_GUILD_NOT_FOUND",
                 });
               }
 

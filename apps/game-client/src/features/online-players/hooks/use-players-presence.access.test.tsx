@@ -94,7 +94,7 @@ describe("usePlayersPresence access and connection", () => {
     expect(result.current.initialLoading).toBe(true);
     response.resolve({
       ...createPresenceSnapshot([]),
-      organizationId: "guild-2",
+      guildId: "guild-2",
     });
     await waitFor(() => expect(result.current.hasLoaded).toBe(true));
   });

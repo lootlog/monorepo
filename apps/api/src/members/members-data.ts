@@ -8,7 +8,7 @@ import type {
   MemberReferencesResponse,
   MemberSummariesResponse,
 } from "#src/contracts/members/schemas";
-import type { memberRefreshJobTable } from "#src/database/drizzle/organization.schema";
+import type { memberRefreshJobTable } from "#src/database/drizzle/guild.schema";
 
 export type MembersIdentity = {
   readonly userId: string;

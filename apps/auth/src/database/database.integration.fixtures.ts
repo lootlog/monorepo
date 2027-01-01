@@ -73,14 +73,14 @@ export const makeApiKeysRuntimeFactory = ({
   db,
   auth,
   config,
-  getGrantOrganizations,
+  getGrantGuilds,
   getApiKeyLimit = () => 10,
 }: {
   readonly redis: StartedTestContainer;
   readonly db: AuthDatabaseValue;
   readonly auth: ReturnType<typeof createLootlogAuth>;
   readonly config: ReturnType<typeof makeAuthAdapterOptions>["config"];
-  readonly getGrantOrganizations: () => ReadonlyArray<RpcAccessibleGuild>;
+  readonly getGrantGuilds: () => ReadonlyArray<RpcAccessibleGuild>;
   readonly getApiKeyLimit?: () => number;
 }) => {
   const rateLimits = AuthRedisStorage.layer.pipe(
@@ -97,7 +97,7 @@ export const makeApiKeysRuntimeFactory = ({
     ApiRpcGroup,
     ApiRpcGroup.toLayer({
       ...unusedApiRpcHandlers,
-      getUserAccessibleGuilds: () => Effect.succeed(getGrantOrganizations()),
+      getUserAccessibleGuilds: () => Effect.succeed(getGrantGuilds()),
       getUserLimits: () =>
         Effect.succeed({
           notificationRules: 10,

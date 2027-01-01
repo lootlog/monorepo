@@ -103,7 +103,7 @@ export const NullableMemberRefreshJobResponse = Schema.NullOr(
   MemberRefreshJobResponse,
 ).annotate({ identifier: "NullableMemberRefreshJobResponseDto" });
 
-export const CurrentMemberOrganizationPath = Schema.Struct({
+export const CurrentMemberGuildPath = Schema.Struct({
   guildId: Schema.String.annotate({ examples: ["guild_123"] }),
 });
 
@@ -112,7 +112,7 @@ export const MemberPath = Schema.Struct({
   guildId: Schema.String.annotate({ examples: ["guild_123"] }),
 });
 
-export const MemberOrganizationPath = Schema.Struct({
+export const MemberGuildPath = Schema.Struct({
   guildId: Schema.String.annotate({ examples: ["guild_123"] }),
 });
 

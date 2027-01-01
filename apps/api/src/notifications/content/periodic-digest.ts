@@ -6,7 +6,7 @@ import {
 import { DateTime, Effect } from "effect";
 import type { ApiDatabaseValue } from "#src/database/drizzle/database";
 import { guildKillBucketTable } from "#src/database/drizzle/kill-statistics.schema";
-import { organizationLootRecordTable } from "#src/database/drizzle/loot.schema";
+import { guildLootRecordTable } from "#src/database/drizzle/loot.schema";
 
 import { escapeDiscordMarkdown } from "./notification-messages.js";
 
@@ -41,16 +41,14 @@ export const buildGuildPeriodicDigest = (
     }
 
     const lootConditions = [
-      eq(organizationLootRecordTable.guildId, options.guildId),
-      isNull(organizationLootRecordTable.archivedAt),
-      gte(organizationLootRecordTable.lootCreatedAt, sinceDate),
-      lt(organizationLootRecordTable.lootCreatedAt, until),
+      eq(guildLootRecordTable.guildId, options.guildId),
+      isNull(guildLootRecordTable.archivedAt),
+      gte(guildLootRecordTable.lootCreatedAt, sinceDate),
+      lt(guildLootRecordTable.lootCreatedAt, until),
     ];
 
     if (options.world) {
-      lootConditions.push(
-        eq(organizationLootRecordTable.lootWorld, options.world),
-      );
+      lootConditions.push(eq(guildLootRecordTable.lootWorld, options.world));
     }
 
     const [killTotals, topNpcs, lootTotals] = yield* Effect.all(
@@ -80,7 +78,7 @@ export const buildGuildPeriodicDigest = (
           .select({
             totalLoots: sql<number>`count(*)`.mapWith(Number),
           })
-          .from(organizationLootRecordTable)
+          .from(guildLootRecordTable)
           .where(and(...lootConditions)),
       ],
       { concurrency: "unbounded" },
@@ -120,7 +118,7 @@ export const buildGuildPeriodicDigest = (
       `## ${escapeDiscordMarkdown(title)}`,
       `Okres: **${periodLabel}**${worldSuffix}`,
       "",
-      `⚔️ Bicia organizacji: **${totalKills}**`,
+      `⚔️ Bicia w Lootlogu: **${totalKills}**`,
       `💰 Zapisane łupy: **${totalLoots}**`,
       "",
       "**Najczęściej bite potwory:**",

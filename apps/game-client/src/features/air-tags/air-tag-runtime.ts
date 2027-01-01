@@ -22,13 +22,9 @@ interface AirTagRuntimeState {
   joined: boolean;
 }
 
-const readableOrganizations = ({
-  organizations,
-}: AccessPolicySnapshot): Set<string> =>
+const readableGuilds = ({ guilds }: AccessPolicySnapshot): Set<string> =>
   new Set(
-    organizations.flatMap((organization) =>
-      canReadPresence(organization) ? [organization.organizationId] : [],
-    ),
+    guilds.flatMap((guild) => (canReadPresence(guild) ? [guild.guildId] : [])),
   );
 
 export class AirTagRuntime {
@@ -37,8 +33,8 @@ export class AirTagRuntime {
     connected: false,
     joined: false,
   };
-  private allowedOrganizations: ReadonlySet<string> | undefined;
-  private readonly pendingOrganizations = new Set<string>();
+  private allowedGuilds: ReadonlySet<string> | undefined;
+  private readonly pendingGuilds = new Set<string>();
   private policyRefreshTimer: ReturnType<typeof setTimeout> | null = null;
 
   configure(nextState: Omit<AirTagRuntimeState, "enabled">): void {
@@ -86,8 +82,8 @@ export class AirTagRuntime {
       const policy = getSocket().getAccessPolicy?.();
 
       if (policy) {
-        this.allowedOrganizations = readableOrganizations(policy);
-        airTagReceiveController.retainOrganizations(this.allowedOrganizations);
+        this.allowedGuilds = readableGuilds(policy);
+        airTagReceiveController.retainGuilds(this.allowedGuilds);
       }
 
       this.subscribeCurrentMap(undefined, previousState.enabled);
@@ -104,42 +100,41 @@ export class AirTagRuntime {
   }
 
   handlePermissionsUpdated(payload: AccessUpdate): void {
-    const allowed = readableOrganizations(payload.accessPolicy);
+    const allowed = readableGuilds(payload.accessPolicy);
 
-    const previous = this.allowedOrganizations;
-    this.allowedOrganizations = allowed;
-    airTagReceiveController.retainOrganizations(allowed);
+    const previous = this.allowedGuilds;
+    this.allowedGuilds = allowed;
+    airTagReceiveController.retainGuilds(allowed);
 
-    for (const organizationId of this.pendingOrganizations) {
-      if (!allowed.has(organizationId))
-        this.pendingOrganizations.delete(organizationId);
+    for (const guildId of this.pendingGuilds) {
+      if (!allowed.has(guildId)) this.pendingGuilds.delete(guildId);
     }
 
-    let addedOrganization = false;
+    let addedGuild = false;
 
-    for (const organizationId of allowed) {
+    for (const guildId of allowed) {
       const expanded = previous
-        ? !previous.has(organizationId)
+        ? !previous.has(guildId)
         : payload.changes.some(
             (change) =>
-              change.organizationId === organizationId &&
+              change.guildId === guildId &&
               change.areas.includes("presence") &&
               change.expanded,
           );
 
       if (expanded) {
-        addedOrganization = true;
-        this.pendingOrganizations.add(organizationId);
+        addedGuild = true;
+        this.pendingGuilds.add(guildId);
       }
     }
 
-    if (this.pendingOrganizations.size === 0) {
+    if (this.pendingGuilds.size === 0) {
       this.cancelPolicyRefresh();
 
       return;
     }
 
-    if (this.isPublishing(this.state) && addedOrganization) {
+    if (this.isPublishing(this.state) && addedGuild) {
       this.schedulePolicySubscription();
     }
   }
@@ -158,9 +153,9 @@ export class AirTagRuntime {
 
   shutdown(): void {
     this.cancelPolicyRefresh();
-    this.pendingOrganizations.clear();
-    this.allowedOrganizations = undefined;
-    airTagReceiveController.retainOrganizations();
+    this.pendingGuilds.clear();
+    this.allowedGuilds = undefined;
+    airTagReceiveController.retainGuilds();
 
     if (this.isPublishing(this.state)) {
       this.emitSubscription({
@@ -174,10 +169,10 @@ export class AirTagRuntime {
     airTagReceiveController.clear();
   }
 
-  handlePresencePublished(organizationIds: readonly string[]): void {
+  handlePresencePublished(guildIds: readonly string[]): void {
     if (
       this.policyRefreshTimer === null ||
-      !organizationIds.some((id) => this.pendingOrganizations.has(id))
+      !guildIds.some((id) => this.pendingGuilds.has(id))
     )
       return;
     this.subscribeCurrentMap(undefined, true);
@@ -205,7 +200,7 @@ export class AirTagRuntime {
     if (mapId === null || !this.isPublishing(this.state)) return;
 
     this.cancelPolicyRefresh();
-    this.pendingOrganizations.clear();
+    this.pendingGuilds.clear();
 
     const requestId = crypto.randomUUID();
     airTagReceiveController.beginSubscription(

@@ -14,9 +14,9 @@ import {
   lootItemTable as lootItem,
   lootSubmissionTable as submission,
   lootTable as loot,
-  organizationLootRecordTable as record,
+  guildLootRecordTable as record,
 } from "#src/database/drizzle/loot.schema";
-import { memberTable as member } from "#src/database/drizzle/organization.schema";
+import { memberTable as member } from "#src/database/drizzle/guild.schema";
 import { legend } from "./loot-stats-query.js";
 
 type MemberLootSummaryDatabase = Pick<
@@ -59,7 +59,7 @@ export const buildMemberLootSummaryQueries = (
     })
     .from(loot)
     .innerJoin(record, eq(record.lootId, loot.id))
-    .innerJoin(submission, eq(submission.organizationLootRecordId, record.id))
+    .innerJoin(submission, eq(submission.guildLootRecordId, record.id))
     .innerJoin(member, eq(member.id, submission.memberId))
     .innerJoin(lootItem, eq(lootItem.lootId, loot.id))
     .innerJoin(item, eq(item.id, lootItem.itemSnapshotId))
@@ -79,7 +79,7 @@ export const buildMemberLootSummaryQueries = (
       })
       .from(loot)
       .innerJoin(record, eq(record.lootId, loot.id))
-      .innerJoin(submission, eq(submission.organizationLootRecordId, record.id))
+      .innerJoin(submission, eq(submission.guildLootRecordId, record.id))
       .innerJoin(member, eq(member.id, submission.memberId))
       .innerJoin(lootItem, eq(lootItem.lootId, loot.id))
       .innerJoin(item, eq(item.id, lootItem.itemSnapshotId))

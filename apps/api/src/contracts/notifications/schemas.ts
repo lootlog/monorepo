@@ -55,7 +55,7 @@ export const CreateNotificationTargetRequest = Schema.Struct({
 export type CreateNotificationTargetRequest =
   typeof CreateNotificationTargetRequest.Type;
 
-export const AvailableOrganizationNotificationTargetsResponse = Schema.Struct({
+export const AvailableGuildNotificationTargetsResponse = Schema.Struct({
   channels: Schema.Array(
     Schema.Struct({
       id: SafeInteger,
@@ -145,7 +145,7 @@ const notificationRuleResponseFields = {
   ),
 };
 
-export const OrganizationNotificationRulesResponse = Schema.Struct({
+export const GuildNotificationRulesResponse = Schema.Struct({
   items: Schema.Array(
     Schema.Struct({
       ...notificationRuleResponseFields,
@@ -426,25 +426,25 @@ export const QuickAddWatchedItemRequest = Schema.Struct({
 
 export type QuickAddWatchedItemRequest = typeof QuickAddWatchedItemRequest.Type;
 
-export const OrganizationNotificationParams = Schema.Struct({
+export const GuildNotificationParams = Schema.Struct({
   guildId: Schema.String,
 });
 
-export const OrganizationNotificationTargetsResponse = Schema.Array(
+export const GuildNotificationTargetsResponse = Schema.Array(
   NotificationTargetResponse,
 );
 
-export const OrganizationNotificationTargetParams = Schema.Struct({
+export const GuildNotificationTargetParams = Schema.Struct({
   targetId: FiniteNumber,
   guildId: Schema.String,
 });
 
-export const OrganizationNotificationRuleParams = Schema.Struct({
+export const GuildNotificationRuleParams = Schema.Struct({
   ruleId: FiniteNumber,
   guildId: Schema.String,
 });
 
-export const OrganizationNotificationJobParams = Schema.Struct({
+export const GuildNotificationJobParams = Schema.Struct({
   jobId: Schema.String.annotate({ examples: ["job_123"] }),
   guildId: Schema.String,
 });

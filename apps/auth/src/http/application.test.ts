@@ -148,7 +148,7 @@ describe("Auth HttpApi contract", () => {
           headers: { "content-type": "application/json" },
           body: JSON.stringify({
             name: "Invalid expiry",
-            organizationIds: ["123"],
+            guildIds: ["123"],
             mode: "read",
             personalData: false,
             expiresIn,
@@ -167,7 +167,7 @@ describe("Auth HttpApi contract", () => {
         headers: { "content-type": "application/json" },
         body: JSON.stringify({
           name: "Bypass",
-          metadata: { organizationIds: ["other"] },
+          metadata: { guildIds: ["other"] },
         }),
       }),
     );

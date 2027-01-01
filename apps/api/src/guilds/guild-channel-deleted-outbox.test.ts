@@ -8,9 +8,9 @@ import { discordGuildChannelDeletedOutboxTable } from "#src/database/drizzle/dis
 import {
   discordGuildChannelSnapshotTable,
   guildTable,
-} from "#src/database/drizzle/organization.schema";
+} from "#src/database/drizzle/guild.schema";
 import { createDatabaseBoundary } from "../../test/database-fixtures.js";
-import { createGuildFixture } from "../../test/organization-fixtures.js";
+import { createGuildFixture } from "../../test/guild-fixtures.js";
 import {
   makeGuildChannelDeletedDispatcher,
   type GuildChannelDeletedEvent,

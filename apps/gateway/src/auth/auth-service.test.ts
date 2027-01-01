@@ -91,7 +91,7 @@ test("API key proxy assertions require renewal configuration and cannot fall bac
     "{",
     JSON.stringify({
       keyId: "k",
-      organizationIds: ["a"],
+      guildIds: ["a"],
       mode: "read",
       personalData: false,
       expiresAt: null,

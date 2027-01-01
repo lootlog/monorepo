@@ -27,7 +27,7 @@ const decodeGatherings = Schema.decodeUnknownSync(
 export const GATHERING_ACCESS_AREAS: ReadonlySet<string> = new Set([
   "chat",
   "notifications",
-  "organization",
+  "guild",
 ]);
 
 export function useActivePartyGatherings() {

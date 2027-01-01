@@ -1,0 +1,382 @@
+import {
+  afterEach,
+  beforeEach,
+  describe,
+  expect,
+  it,
+  mock,
+  setSystemTime,
+} from "bun:test";
+import { Effect, Layer, Queue } from "effect";
+import { Capability } from "@lootlog/schema/permissions";
+import { RuntimeEnvironment } from "@lootlog/schema/runtime-environment";
+import { getGuildCacheKey } from "#src/guilds/guild-configuration-cache";
+import { MembersData } from "#src/members/members-data";
+import { MEMBER_REFRESH_PRIORITY } from "#src/members/member-refresh-queue";
+import { getPermissionsCacheKey } from "#src/shared/cache";
+import {
+  type GuildContextCache,
+  type GuildContextRefresh,
+  GuildContextLookup,
+} from "./guild-context.js";
+
+const fixedNow = new Date("2026-12-01T12:00:00.000Z");
+
+beforeEach(() => setSystemTime(fixedNow));
+
+afterEach(() => setSystemTime());
+
+const guildId = "123456789012345678";
+
+const identity = { userId: "user-1", discordId: "discord-1", guildId };
+
+const guild = {
+  id: guildId,
+  name: "Guild",
+  icon: null,
+  banner: null,
+  ownerId: "owner",
+  vanityUrl: null,
+  notificationRuleLimit: 20,
+  publicStatsCardEnabled: false,
+  reservationMaxDurationMinutes: 180,
+  reservationMinDurationMinutes: 30,
+  reservationTimeGranularityMinutes: 15,
+  reservationMaxAdvanceDays: 7,
+  reservationActiveLimitPerSpot: 3,
+  lootDrawExcludedNpcTypes: ["HERO", "EVENT_HERO", "TITAN"],
+  documentLimit: 50,
+  createdAt: "2026-09-01T12:00:00.000Z",
+  updatedAt: "2026-09-01T12:00:00.000Z",
+  active: true,
+  suspendedAt: null,
+  suspendedReason: null,
+  suspendedBy: null,
+};
+
+const provideLookup = (
+  cache: GuildContextCache,
+  queueRefresh: GuildContextRefresh,
+  members: Pick<MembersData["Service"], "getMe" | "findStoredMember">,
+) =>
+  Effect.provide(
+    GuildContextLookup.layer({
+      environment: RuntimeEnvironment.PROD,
+      cache,
+      queueRefresh,
+      findGuild: () => Effect.die("the guild is read from the cache"),
+    }).pipe(
+      Layer.provide(
+        Layer.succeed(
+          MembersData,
+          MembersData.of({
+            ...members,
+            refreshMember: () => Effect.die("unused"),
+            deactivateMember: () => Effect.die("unused"),
+            refreshAllMembers: () => Effect.die("unused"),
+          }),
+        ),
+      ),
+    ),
+  );
+
+const guildOnlyCache = (
+  written: Map<string, string> = new Map(),
+): GuildContextCache => ({
+  get: (key) =>
+    Effect.succeed(
+      key === getGuildCacheKey(guildId) ? JSON.stringify(guild) : null,
+    ),
+  set: (key, value) => Effect.sync(() => written.set(key, value)),
+  del: () => Effect.void,
+  setNX: (key, value) =>
+    Effect.sync(() => {
+      if (written.has(key)) return false;
+
+      written.set(key, value);
+
+      return true;
+    }),
+});
+
+describe("guild context lookup", () => {
+  it("queues one background refresh for an aging cached member, retries a failed enqueue, and reads the current guild configuration", async () => {
+    const roles = [
+      {
+        id: "role-1",
+        guildId,
+        name: "Member",
+        color: null,
+        position: 1,
+        permissions: [Capability.LOOTLOG_ACCESS],
+        lvlRangeFrom: 0,
+        lvlRangeTo: 500,
+        createdAt: guild.createdAt,
+        updatedAt: guild.updatedAt,
+      },
+    ];
+
+    const cachedContext = {
+      guildId,
+      ownerId: guild.ownerId,
+      permissions: [Capability.LOOTLOG_ACCESS],
+      guild,
+      member: {
+        id: 1,
+        userId: identity.discordId,
+        guildId,
+        type: "USER",
+        name: "Member",
+        discordDisplayName: null,
+        username: null,
+        avatar: null,
+        globalAvatar: null,
+        banner: null,
+        joinedAt: null,
+        active: true,
+        globalUserId: identity.userId,
+        createdAt: guild.createdAt,
+        updatedAt: guild.updatedAt,
+        lastDiscordSyncAt: new Date(
+          fixedNow.getTime() - 11 * 60_000,
+        ).toISOString(),
+        lastDiscordAttemptAt: null,
+        lastDiscordStatus: null,
+        roles,
+      },
+      roles,
+    };
+
+    const updatedGuild = { ...guild, reservationActiveLimitPerSpot: 5 };
+
+    const store = new Map([
+      [getGuildCacheKey(guildId), JSON.stringify(updatedGuild)],
+      [
+        getPermissionsCacheKey(identity.userId, guildId),
+        JSON.stringify(cachedContext),
+      ],
+    ]);
+
+    const getMe = mock(() =>
+      Effect.die("cached context must not reach Discord"),
+    );
+
+    const result = await Effect.gen(function* () {
+      const settled = yield* Queue.unbounded<void>();
+      let enqueueAttempts = 0;
+
+      const cache: GuildContextCache = {
+        get: (key) => Effect.sync(() => store.get(key) ?? null),
+        set: (key, value) => Effect.sync(() => store.set(key, value)),
+        del: (key) =>
+          Effect.sync(() => store.delete(key)).pipe(
+            Effect.tap(() => Queue.offer(settled, undefined)),
+          ),
+        setNX: (key, value) =>
+          Effect.gen(function* () {
+            const claimed = !store.has(key);
+
+            if (claimed) store.set(key, value);
+            else yield* Queue.offer(settled, undefined);
+
+            return claimed;
+          }),
+      };
+
+      const queueRefresh = mock<GuildContextRefresh>(() =>
+        Effect.suspend(() =>
+          (enqueueAttempts += 1) === 1
+            ? Effect.fail("queue unavailable")
+            : Queue.offer(settled, undefined),
+        ),
+      );
+
+      const contexts = yield* Effect.gen(function* () {
+        const lookup = yield* GuildContextLookup;
+
+        return yield* Effect.forEach([1, 2, 3], () =>
+          lookup
+            .lookup(identity)
+            .pipe(
+              Effect.tap(() =>
+                Queue.take(settled).pipe(Effect.timeout("1 second")),
+              ),
+            ),
+        );
+      }).pipe(
+        provideLookup(cache, queueRefresh, {
+          getMe,
+          findStoredMember: () =>
+            Effect.die("cached context must not read the member row"),
+        }),
+      );
+
+      return { contexts, queueRefresh };
+    }).pipe(Effect.runPromise);
+
+    expect(result.contexts.map((context) => context?.permissions)).toEqual([
+      cachedContext.permissions,
+      cachedContext.permissions,
+      cachedContext.permissions,
+    ]);
+    expect(
+      result.contexts.map(
+        (context) => context?.guild.reservationActiveLimitPerSpot,
+      ),
+    ).toEqual([5, 5, 5]);
+    expect(getMe).not.toHaveBeenCalled();
+
+    const refresh = {
+      discordId: identity.discordId,
+      guildId,
+      userId: identity.userId,
+      priority: MEMBER_REFRESH_PRIORITY.BACKGROUND,
+      reason: "guild-context-refresh-ahead",
+    };
+
+    expect(result.queueRefresh.mock.calls).toEqual([[refresh], [refresh]]);
+  });
+
+  it("grants the Discord guild owner nothing until Discord confirms an active, User-linked member row", async () => {
+    const owner = { userId: "owner-user", discordId: guild.ownerId, guildId };
+
+    const member = {
+      id: 2,
+      userId: owner.discordId,
+      guildId,
+      type: "USER" as const,
+      name: "Owner",
+      discordDisplayName: null,
+      username: null,
+      avatar: null,
+      globalAvatar: null,
+      banner: null,
+      joinedAt: null,
+      active: true,
+      globalUserId: owner.userId,
+      createdAt: new Date(guild.createdAt),
+      updatedAt: new Date(guild.updatedAt),
+      lastDiscordSyncAt: fixedNow,
+      lastDiscordAttemptAt: null,
+      lastDiscordStatus: null,
+      roles: [],
+      isStale: false,
+      refreshQueued: true,
+    };
+
+    const lookupWith = (
+      stored:
+        | (Omit<typeof member, "globalUserId"> & {
+            globalUserId: string | null;
+          })
+        | null,
+    ) =>
+      Effect.gen(function* () {
+        const lookup = yield* GuildContextLookup;
+
+        return yield* lookup.lookup(owner);
+      }).pipe(
+        provideLookup(guildOnlyCache(), () => Effect.void, {
+          findStoredMember: () => Effect.succeed(null),
+          getMe: () => Effect.succeed(stored),
+        }),
+        Effect.runPromise,
+      );
+
+    expect(await lookupWith(null)).toBeNull();
+    expect(await lookupWith({ ...member, active: false })).toBeNull();
+    expect(await lookupWith({ ...member, globalUserId: null })).toBeNull();
+    expect((await lookupWith(member))?.permissions).toContain(Capability.OWNER);
+  });
+
+  it("serves a stored member past the soft TTL while Discord refreshes it in the background, and waits for Discord only when it must", async () => {
+    const minutesAgo = (minutes: number) =>
+      new Date(fixedNow.getTime() - minutes * 60_000);
+
+    const stored = {
+      id: 3,
+      userId: identity.discordId,
+      guildId,
+      type: "USER" as const,
+      name: "Member",
+      discordDisplayName: null,
+      username: null,
+      avatar: null,
+      globalAvatar: null,
+      banner: null,
+      joinedAt: null,
+      active: true,
+      globalUserId: identity.userId,
+      createdAt: new Date(guild.createdAt),
+      updatedAt: new Date(guild.updatedAt),
+      lastDiscordSyncAt: minutesAgo(40),
+      lastDiscordAttemptAt: null,
+      lastDiscordStatus: "SUCCESS",
+      roles: [
+        {
+          id: "role-1",
+          guildId,
+          name: "Member",
+          color: null,
+          position: 1,
+          permissions: [Capability.LOOTLOG_ACCESS],
+          lvlRangeFrom: 0,
+          lvlRangeTo: 500,
+          createdAt: new Date(guild.createdAt),
+          updatedAt: new Date(guild.updatedAt),
+        },
+      ],
+    };
+
+    const lookupWith = (member: typeof stored, refreshes: boolean) =>
+      Effect.gen(function* () {
+        const written = new Map<string, string>();
+        const queued: Array<string> = [];
+        const refreshQueued = Promise.withResolvers<void>();
+        const getMe = mock(() => Effect.succeed(null));
+
+        const context = yield* Effect.gen(function* () {
+          const lookup = yield* GuildContextLookup;
+
+          return yield* Effect.forEach([1, 2], () => lookup.lookup(identity));
+        }).pipe(
+          provideLookup(
+            guildOnlyCache(written),
+            ({ reason }) =>
+              Effect.sync(() => {
+                queued.push(reason);
+                refreshQueued.resolve();
+              }),
+            { findStoredMember: () => Effect.succeed(member), getMe },
+          ),
+        );
+
+        if (refreshes) yield* Effect.promise(() => refreshQueued.promise);
+
+        return {
+          permissions: context.map((entry) => entry?.permissions ?? null),
+          queued,
+          cached: written.has(getPermissionsCacheKey(identity.userId, guildId)),
+          waitedForDiscord: getMe.mock.calls.length,
+        };
+      }).pipe(Effect.runPromise);
+
+    expect(await lookupWith(stored, true)).toEqual({
+      permissions: [[Capability.LOOTLOG_ACCESS], [Capability.LOOTLOG_ACCESS]],
+      queued: ["guild-context-stale"],
+      cached: false,
+      waitedForDiscord: 0,
+    });
+
+    for (const member of [
+      { ...stored, lastDiscordSyncAt: minutesAgo(7 * 60) },
+      { ...stored, lastDiscordStatus: "UNAUTHORIZED" },
+    ]) {
+      expect(await lookupWith(member, false)).toMatchObject({
+        permissions: [null, null],
+        queued: [],
+        waitedForDiscord: 2,
+      });
+    }
+  });
+});

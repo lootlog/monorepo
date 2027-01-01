@@ -109,8 +109,8 @@
       "configureDm": "Skonfiguruj powiadomienia"
     },
     "block": {
-      "open": "{{name}}, {{time}}, Lootlog {{organization}}. Otwórz szczegóły rezerwacji.",
-      "partner": "Rezerwacja Lootloga z sojuszu: {{organization}}"
+      "open": "{{name}}, {{time}}, Lootlog {{guild}}. Otwórz szczegóły rezerwacji.",
+      "partner": "Rezerwacja Lootloga z sojuszu: {{guild}}"
     },
     "mobile": {
       "addAt": "Dodaj rezerwację o {{time}}"
@@ -206,12 +206,12 @@
   "sharing": {
     "standaloneTitle": "Współdzielenie rezerwacji",
     "invitationTitle": "Współdzielenie kalendarzy rezerwacji",
-    "invitationDescription": "Lootlog {{organization}} zaprasza do wzajemnego udostępnienia kalendarzy.",
+    "invitationDescription": "Lootlog {{guild}} zaprasza do wzajemnego udostępnienia kalendarzy.",
     "loadingTitle": "Sprawdzamy zaproszenie",
     "loadingDescription": "Pobieramy Lootlog i dostępne opcje połączenia.",
-    "targetOrganizationLabel": "Połącz z Lootlogiem",
-    "selectOrganization": "Wybierz docelowy Lootlog",
-    "noEligibleOrganizations": "Nie administrujesz żadnym innym Lootlogiem, który można połączyć.",
+    "targetGuildLabel": "Połącz z Lootlogiem",
+    "selectGuild": "Wybierz docelowy Lootlog",
+    "noEligibleGuilds": "Nie administrujesz żadnym innym Lootlogiem, który można połączyć.",
     "accept": "Połącz kalendarze",
     "acceptedTitle": "Kalendarze zostały połączone",
     "acceptedDescription": "Oba Lootlogi widzą teraz wzajemnie swoje rezerwacje. Terminy sojusznika nie blokują rezerwacji.",
@@ -242,7 +242,7 @@
     "INVITATION_NOT_FOUND": "Zaproszenie nie istnieje lub jest niedostępne.",
     "INVITATION_ALREADY_USED": "To zaproszenie zostało już wykorzystane.",
     "RESERVATION_SHARE_NOT_FOUND": "To połączenie kalendarzy już nie istnieje.",
-    "TARGET_ORGANIZATION_NOT_FOUND": "Docelowy Lootlog jest niedostępny.",
+    "TARGET_GUILD_NOT_FOUND": "Docelowy Lootlog jest niedostępny.",
     "ACTIVE_LIMIT_REACHED_detailed": "Osiągnięto limit aktywnych i przyszłych rezerwacji na tym expowisku ({{value}}). Anuluj istniejącą rezerwację lub poczekaj na jej zakończenie.",
     "RESERVATION_TOO_SHORT_detailed": "Rezerwacja musi trwać co najmniej {{value}} minut.",
     "RESERVATION_TOO_LONG_detailed": "Rezerwacja może trwać maksymalnie {{value}} minut.",

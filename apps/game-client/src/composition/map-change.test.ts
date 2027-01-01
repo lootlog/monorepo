@@ -266,7 +266,7 @@ describe("MapChangeProcessor", () => {
     },
   );
 
-  it("keeps transport silent when disconnected or no organization is joined", () => {
+  it("keeps transport silent when disconnected or no guild is joined", () => {
     processor.handle(createMapChangeEvent(12, "Torneg"));
     useGlobalStore.setState({
       socketState: { connected: true, joined: true, joinedGuilds: [] },

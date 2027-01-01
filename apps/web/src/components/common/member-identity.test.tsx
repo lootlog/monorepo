@@ -32,7 +32,7 @@ const renderIdentity = (element: ReactElement) => render(element, { wrapper });
 
 afterEach(cleanup);
 
-it("names the member by the Organization's current nickname and opens who they are on Discord", async () => {
+it("names the member by the Guild's current nickname and opens who they are on Discord", async () => {
   renderIdentity(
     <MemberIdentity
       member={{ userId: "user-7" }}
@@ -52,7 +52,7 @@ it("names the member by the Organization's current nickname and opens who they a
   ).not.toBeNull();
 });
 
-it("keeps the record's own name, without a profile, for someone the Organization does not list", async () => {
+it("keeps the record's own name, without a profile, for someone the Guild does not list", async () => {
   renderIdentity(
     <MemberIdentity
       member={{ discordId: "discord-unknown" }}

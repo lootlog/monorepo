@@ -23,10 +23,7 @@ import {
   eventHeroNpcTable,
   eventTable,
 } from "#src/database/drizzle/event.schema";
-import {
-  guildTable,
-  memberTable,
-} from "#src/database/drizzle/organization.schema";
+import { guildTable, memberTable } from "#src/database/drizzle/guild.schema";
 import { playerSnapshotTable } from "#src/database/drizzle/loot.schema";
 import {
   timerHistoryEntryTable,

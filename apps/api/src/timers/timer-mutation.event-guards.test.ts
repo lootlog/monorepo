@@ -1,8 +1,8 @@
 import { afterEach, beforeEach, expect, it, setSystemTime } from "bun:test";
 import { Effect } from "effect";
 import { eq } from "drizzle-orm";
-import { createGuildFixture } from "../../test/organization-fixtures.js";
-import { guildTable } from "#src/database/drizzle/organization.schema";
+import { createGuildFixture } from "../../test/guild-fixtures.js";
+import { guildTable } from "#src/database/drizzle/guild.schema";
 import {
   eventTable,
   eventHeroNpcTable,
@@ -88,7 +88,7 @@ it.each([
             id: "other-guild",
             guildId: otherGuild.id,
             world: original.world,
-            name: "Other Organization",
+            name: "Other Guild",
             updatedAt: new Date(now),
           },
         ]),

@@ -11,7 +11,7 @@ const data: MemberRefreshJobData = {
   guildId: "guild-1",
   userId: "user-1",
   priority: 8,
-  reason: "organization-context-stale",
+  reason: "guild-context-stale",
 };
 
 const makeScheduler = (refused: boolean) => {

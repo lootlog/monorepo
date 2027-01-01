@@ -1,6 +1,6 @@
 import { createCurrentGuild } from "@/lib/testing/guild";
 import type { ReactElement } from "react";
-import { createOrganizationTestWrapper } from "@/lib/testing/router";
+import { createGuildTestWrapper } from "@/lib/testing/router";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import {
   getGetCurrentUserGuildsQueryKey,
@@ -43,7 +43,7 @@ const reservation: MyReservationsResponseDtoItemsItem = {
   comment: null,
   createdAt: "2026-08-01T12:00:00.000Z",
   author: { userId: null, displayName: "Wild", avatarUrl: null },
-  sourceOrganization: {
+  sourceGuild: {
     name: "ZGARBIENI",
     iconUrl: null,
     isCurrent: false,
@@ -61,7 +61,7 @@ const reservation: MyReservationsResponseDtoItemsItem = {
   reminderMinutesBefore: null,
 };
 
-const RouterWrapper = await createOrganizationTestWrapper();
+const RouterWrapper = await createGuildTestWrapper();
 
 const client = new QueryClient({
   defaultOptions: {
@@ -122,7 +122,7 @@ describe("MyReservationListItem", () => {
     });
 
     expect(link.getAttribute("href")).toBe(
-      reservation.sourceOrganization.calendarPath,
+      reservation.sourceGuild.calendarPath,
     );
   });
 

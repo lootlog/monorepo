@@ -8,13 +8,13 @@ import {
   MemberResponse,
   MemberPath,
   MemberReferencesResponse,
-  MemberOrganizationPath,
+  MemberGuildPath,
   MembersQuery,
   MembersResponse,
   MemberSummariesResponse,
   NullableMemberRefreshJobResponse,
   NullableMemberResponse,
-  CurrentMemberOrganizationPath,
+  CurrentMemberGuildPath,
   MemberLootlogConfigSummaryResponse,
   MemberRefreshJobResponse,
   MemberRefreshJobPath,
@@ -23,7 +23,7 @@ import {
 export class MembersGroup extends apiGroup("members")
   .add(
     HttpApiEndpoint.get("getCurrentMember", "/guilds/:guildId/members/@me", {
-      params: CurrentMemberOrganizationPath,
+      params: CurrentMemberGuildPath,
       success: NullableMemberResponse,
       error: httpErrors(404, 409),
     }).annotate(OpenApi.Summary, "Get current member"),
@@ -31,7 +31,7 @@ export class MembersGroup extends apiGroup("members")
       "refreshCurrentMember",
       "/guilds/:guildId/members/@me/refresh",
       {
-        params: CurrentMemberOrganizationPath,
+        params: CurrentMemberGuildPath,
         success: NullableMemberResponse,
         error: httpErrors(400, 404, 409, 503),
       },
@@ -73,7 +73,7 @@ export class MembersGroup extends apiGroup("members")
         "Retrieve a member's character configuration summary for this Lootlog (admin only). Lists only characters set up to submit loot to this Lootlog; characters set up only for other Lootlogs are never included.",
       ),
     HttpApiEndpoint.get("getGuildMembers", "/guilds/:guildId/members", {
-      params: MemberOrganizationPath,
+      params: MemberGuildPath,
       query: MembersQuery,
       success: MembersResponse,
       error: httpErrors(403, 404),
@@ -82,7 +82,7 @@ export class MembersGroup extends apiGroup("members")
       "getGuildMemberReferences",
       "/guilds/:guildId/members/references",
       {
-        params: MemberOrganizationPath,
+        params: MemberGuildPath,
         query: MembersQuery,
         success: MemberReferencesResponse,
         error: httpErrors(403, 404),
@@ -97,7 +97,7 @@ export class MembersGroup extends apiGroup("members")
       "getGuildMembersSummary",
       "/guilds/:guildId/members/summary",
       {
-        params: MemberOrganizationPath,
+        params: MemberGuildPath,
         success: MemberSummariesResponse,
         error: httpErrors(403, 404),
       },
@@ -111,7 +111,7 @@ export class MembersGroup extends apiGroup("members")
       "refreshAllMembers",
       "/guilds/:guildId/members/refresh-all",
       {
-        params: MemberOrganizationPath,
+        params: MemberGuildPath,
         success: MemberRefreshJobResponse.pipe(HttpApiSchema.status(201)),
         error: httpErrors(400, 403, 404),
       },
@@ -122,7 +122,7 @@ export class MembersGroup extends apiGroup("members")
       "getLatestRefreshJob",
       "/guilds/:guildId/members/refresh-jobs/latest",
       {
-        params: MemberOrganizationPath,
+        params: MemberGuildPath,
         success: NullableMemberRefreshJobResponse,
         error: httpErrors(403, 404),
       },

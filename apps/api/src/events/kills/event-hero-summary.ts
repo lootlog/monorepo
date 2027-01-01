@@ -21,7 +21,7 @@ import {
   eventHeroNpcTable,
   eventTable,
 } from "#src/database/drizzle/event.schema";
-import { guildKillTotalTable as organizationKills } from "#src/database/drizzle/kill-statistics.schema";
+import { guildKillTotalTable as guildKills } from "#src/database/drizzle/kill-statistics.schema";
 import { ResourceNotFoundError } from "@lootlog/protocol/http/errors";
 import type { EventTimersPort } from "#src/events/respawn/event-timers.port";
 import { EventHeroStatsResponse } from "#src/events/kills/event-kill-response.schema";
@@ -208,22 +208,22 @@ export const makeEventHeroSummary = (
                   : yield* query(
                       "events.heroSummary.npcStats",
                       database
-                        .selectDistinctOn([organizationKills.npcId], {
-                          npcId: organizationKills.npcId,
-                          npcProf: organizationKills.npcProf,
+                        .selectDistinctOn([guildKills.npcId], {
+                          npcId: guildKills.npcId,
+                          npcProf: guildKills.npcProf,
                         })
-                        .from(organizationKills)
+                        .from(guildKills)
                         .where(
                           and(
-                            eq(organizationKills.guildId, guild.id),
-                            eq(organizationKills.world, world),
-                            inArray(organizationKills.npcId, npcIds),
-                            isNotNull(organizationKills.npcProf),
+                            eq(guildKills.guildId, guild.id),
+                            eq(guildKills.world, world),
+                            inArray(guildKills.npcId, npcIds),
+                            isNotNull(guildKills.npcProf),
                           ),
                         )
                         .orderBy(
-                          organizationKills.npcId,
-                          desc(organizationKills.lastKilledAt),
+                          guildKills.npcId,
+                          desc(guildKills.lastKilledAt),
                         ),
                     );
 

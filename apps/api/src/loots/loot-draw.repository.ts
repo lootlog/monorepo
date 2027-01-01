@@ -6,9 +6,9 @@ import type { ApiDatabase } from "#src/database/drizzle/database";
 import {
   lootDrawTable,
   type LootDrawEntrantRecord,
-  organizationLootRecordTable,
+  guildLootRecordTable,
 } from "#src/database/drizzle/loot.schema";
-import { memberTable } from "#src/database/drizzle/organization.schema";
+import { memberTable } from "#src/database/drizzle/guild.schema";
 import {
   PermissionDeniedError,
   ResourceConflictError,
@@ -137,11 +137,8 @@ export const makeLootDrawPersistence = (
             .select({ draw: lootDrawTable })
             .from(lootDrawTable)
             .innerJoin(
-              organizationLootRecordTable,
-              eq(
-                organizationLootRecordTable.id,
-                lootDrawTable.organizationLootRecordId,
-              ),
+              guildLootRecordTable,
+              eq(guildLootRecordTable.id, lootDrawTable.guildLootRecordId),
             )
             .where(activeLootRecordCondition(guildId, lootId))
             .orderBy(desc(lootDrawTable.createdAt), desc(lootDrawTable.id));
@@ -160,8 +157,8 @@ export const makeLootDrawPersistence = (
           const draw = yield* database.transaction((transaction) =>
             Effect.gen(function* () {
               const [record] = yield* transaction
-                .select({ id: organizationLootRecordTable.id })
-                .from(organizationLootRecordTable)
+                .select({ id: guildLootRecordTable.id })
+                .from(guildLootRecordTable)
                 .where(
                   activeLootRecordCondition(options.guildId, options.lootId),
                 )
@@ -187,7 +184,7 @@ export const makeLootDrawPersistence = (
                 .from(lootDrawTable)
                 .where(
                   and(
-                    eq(lootDrawTable.organizationLootRecordId, record.id),
+                    eq(lootDrawTable.guildLootRecordId, record.id),
                     eq(lootDrawTable.itemHid, options.itemHid),
                     isNull(lootDrawTable.voidedAt),
                   ),
@@ -203,7 +200,7 @@ export const makeLootDrawPersistence = (
               const [created] = yield* transaction
                 .insert(lootDrawTable)
                 .values({
-                  organizationLootRecordId: record.id,
+                  guildLootRecordId: record.id,
                   itemHid: options.itemHid,
                   entrants: [...options.entrants],
                   ticketOrder: [...options.ticketOrder],
@@ -257,11 +254,8 @@ export const makeLootDrawPersistence = (
                 .select({ draw: lootDrawTable })
                 .from(lootDrawTable)
                 .innerJoin(
-                  organizationLootRecordTable,
-                  eq(
-                    organizationLootRecordTable.id,
-                    lootDrawTable.organizationLootRecordId,
-                  ),
+                  guildLootRecordTable,
+                  eq(guildLootRecordTable.id, lootDrawTable.guildLootRecordId),
                 )
                 .where(
                   and(

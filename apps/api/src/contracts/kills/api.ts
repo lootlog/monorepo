@@ -15,7 +15,7 @@ import {
   CreateKillResponse,
   CreateKillRequest,
   GuildKillStatsResponse,
-  KillOrganizationPath,
+  KillGuildPath,
   GuildKillStatsQuery,
   GuildTopNpcsResponse,
   GuildTopNpcsQuery,
@@ -43,7 +43,7 @@ export class KillsGroup extends apiGroup("kills")
         "Records an NPC kill. Guilds are auto-detected from user lootlog config (loot/timer whitelists).",
       ),
     HttpApiEndpoint.get("getGuildKillStats", "/guilds/:guildId/stats/kills", {
-      params: KillOrganizationPath,
+      params: KillGuildPath,
       query: GuildKillStatsQuery,
       success: GuildKillStatsResponse,
       error: httpErrors(403, 404),
@@ -99,7 +99,7 @@ export class KillsGroup extends apiGroup("kills")
       "getGuildTopNpcs",
       "/guilds/:guildId/stats/kills/top-npcs",
       {
-        params: KillOrganizationPath,
+        params: KillGuildPath,
         query: GuildTopNpcsQuery,
         success: GuildTopNpcsResponse,
         error: httpErrors(403, 404),

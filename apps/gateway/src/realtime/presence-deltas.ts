@@ -25,13 +25,13 @@ export class PresenceDeltas {
     private readonly hub: Pick<RealtimeHub, "publishPresence">,
   ) {}
 
-  queue(organizationId: string, change: PresenceChange): void {
-    const changes = this.queued.get(organizationId) ?? new Map();
+  queue(guildId: string, change: PresenceChange): void {
+    const changes = this.queued.get(guildId) ?? new Map();
     const sessionId = changedSession(change);
 
     changes.delete(sessionId);
     changes.set(sessionId, change);
-    this.queued.set(organizationId, changes);
+    this.queued.set(guildId, changes);
   }
 
   flush(): Effect.Effect<void> {
@@ -40,9 +40,9 @@ export class PresenceDeltas {
       this.queued.clear();
 
       const unpublished = new Set(
-        batches.flatMap(([organizationId, changes]) =>
+        batches.flatMap(([guildId, changes]) =>
           chunk([...changes.values()], MAX_DELTA_CHANGES).map(
-            (changes) => [organizationId, changes] as const,
+            (changes) => [guildId, changes] as const,
           ),
         ),
       );
@@ -71,11 +71,11 @@ export class PresenceDeltas {
   }
 
   private publish(
-    organizationId: string,
+    guildId: string,
     changes: ReadonlyArray<PresenceChange>,
   ): Effect.Effect<void, unknown> {
     return storeCall("presence.next-revision", () =>
-      this.redis.command.incr(revisionKey(organizationId)),
+      this.redis.command.incr(revisionKey(guildId)),
     ).pipe(
       Effect.flatMap((revision) => {
         const makeEvent = (includeLocation: boolean) =>
@@ -84,7 +84,7 @@ export class PresenceDeltas {
             type: "presence.delta",
             sequence: revision,
             data: {
-              organizationId,
+              guildId,
               revision,
               changes: changes.map((change) =>
                 change.action === "upsert"
@@ -94,7 +94,7 @@ export class PresenceDeltas {
                         ...(includeLocation
                           ? change.presence
                           : withoutLocation(change.presence)),
-                        organizationIds: [organizationId],
+                        guildIds: [guildId],
                       },
                     }
                   : change,
@@ -113,7 +113,7 @@ export class PresenceDeltas {
 
         return storeCall("presence.publish-delta", () =>
           this.hub.publishPresence(
-            { topic: "organization.presence", organizationId },
+            { topic: "guild.presence", guildId },
             basicEvent,
             preciseEvent,
           ),
@@ -123,13 +123,13 @@ export class PresenceDeltas {
   }
 
   private requeue(
-    organizationId: string,
+    guildId: string,
     changes: ReadonlyArray<PresenceChange>,
   ): void {
-    const newer = this.queued.get(organizationId);
-    this.queued.delete(organizationId);
+    const newer = this.queued.get(guildId);
+    this.queued.delete(guildId);
 
     for (const change of [...changes, ...(newer?.values() ?? [])])
-      this.queue(organizationId, change);
+      this.queue(guildId, change);
   }
 }

@@ -186,8 +186,8 @@
     "attention": "Wzmianki i odpowiedzi do Ciebie",
     "latest": "Najnowsze wiadomości"
   },
-  "organizationAnnouncements": {
-    "label": "Ogłoszenia organizacji",
+  "guildAnnouncements": {
+    "label": "Ogłoszenia Lootloga",
     "chatLine": "Lootlog · ogłoszenie {{guild}}: {{text}}"
   }
 }

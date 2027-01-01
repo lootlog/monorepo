@@ -7,12 +7,12 @@ import {
   pgTable,
   text,
 } from "drizzle-orm/pg-core";
-import { guildTable } from "./organization.schema.js";
+import { guildTable } from "./guild.schema.js";
 
 export const planEnum = pgEnum("Plan", ["premium"]);
 
-export const organizationEntitlementTable = pgTable(
-  "OrganizationEntitlement",
+export const guildEntitlementTable = pgTable(
+  "GuildEntitlement",
   {
     guildId: text("guildId").notNull().primaryKey(),
     plan: planEnum("plan"),
@@ -24,7 +24,7 @@ export const organizationEntitlementTable = pgTable(
   },
   (table) => [
     namedForeignKey(
-      "OrganizationEntitlement_guildId_fkey",
+      "GuildEntitlement_guildId_fkey",
       table.guildId,
       guildTable.id,
       "cascade",

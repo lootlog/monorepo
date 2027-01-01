@@ -1,4 +1,4 @@
-import { parseVanityUrl as parseOrganizationVanityUrl } from "@lootlog/domain/organization-vanity-url";
+import { parseVanityUrl as parseGuildVanityUrl } from "@lootlog/domain/guild-vanity-url";
 import { ErrorKey } from "./error-key.js";
 
 export const parseVanityUrl = (
@@ -6,7 +6,7 @@ export const parseVanityUrl = (
 ):
   | { readonly slug: string; readonly error?: undefined }
   | { readonly slug?: undefined; readonly error: ErrorKey } => {
-  const result = parseOrganizationVanityUrl(input);
+  const result = parseGuildVanityUrl(input);
 
   if (result.success === false) {
     return {

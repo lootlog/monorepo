@@ -1,17 +1,17 @@
 import {
-  AdminOrganizationDetails,
-  AdminOrganizationMembersPage,
-  AdminOrganizationMembersSearch,
-  AdminOrganizationsOverview,
-  AdminOrganizationsPage,
-  AdminOrganizationsSearch,
-  AdminUserOrganization,
-  OrganizationAuditPage,
+  AdminGuildDetails,
+  AdminGuildMembersPage,
+  AdminGuildMembersSearch,
+  AdminGuildsOverview,
+  AdminGuildsPage,
+  AdminGuildsSearch,
+  AdminUserGuild,
+  GuildAuditPage,
   SuspensionReason,
-} from "@lootlog/schema/admin-organizations";
+} from "@lootlog/schema/admin-guilds";
 import {
   AdminUserEntitlement,
-  OrganizationEntitlementChange,
+  GuildEntitlementChange,
   UserEntitlementChange,
   UserLimits,
 } from "@lootlog/schema/plans";
@@ -293,7 +293,7 @@ export const RpcReservation = Schema.Struct({
   endsAt: Schema.String,
   canCancel: Schema.Boolean,
   author: Schema.Struct({ displayName: Schema.String }),
-  sourceOrganization: Schema.Struct({
+  sourceGuild: Schema.Struct({
     name: Schema.String,
     isCurrent: Schema.Boolean,
   }),
@@ -842,12 +842,12 @@ const UserByOperator = {
   operatorUserId: Schema.NonEmptyString,
 };
 
-const OrganizationTarget = {
+const GuildTarget = {
   guildId: Schema.NonEmptyString,
 };
 
-const OrganizationByOperator = {
-  ...OrganizationTarget,
+const GuildByOperator = {
+  ...GuildTarget,
   operatorUserId: Schema.NonEmptyString,
   operatorName: Schema.String,
 };
@@ -904,60 +904,60 @@ export class ApiOperatorRpcGroup extends RpcGroup.make(
     payload: { ...UserByOperator, change: UserEntitlementChange },
     error: RpcUnavailableError,
   }).annotate(RpcCallers, ["admin"]),
-  Rpc.make("getOrganizationsOverview", {
-    success: AdminOrganizationsOverview,
+  Rpc.make("getGuildsOverview", {
+    success: AdminGuildsOverview,
     error: RpcUnavailableError,
   }).annotate(RpcCallers, ["admin"]),
-  Rpc.make("searchOrganizations", {
-    payload: AdminOrganizationsSearch,
-    success: AdminOrganizationsPage,
+  Rpc.make("searchGuilds", {
+    payload: AdminGuildsSearch,
+    success: AdminGuildsPage,
     error: RpcUnavailableError,
   }).annotate(RpcCallers, ["admin"]),
-  Rpc.make("getOrganization", {
-    payload: OrganizationTarget,
-    success: AdminOrganizationDetails,
+  Rpc.make("getGuild", {
+    payload: GuildTarget,
+    success: AdminGuildDetails,
     error: OperatorReadError,
   }).annotate(RpcCallers, ["admin"]),
-  Rpc.make("listOrganizationMembers", {
-    payload: AdminOrganizationMembersSearch,
-    success: AdminOrganizationMembersPage,
+  Rpc.make("listGuildMembers", {
+    payload: AdminGuildMembersSearch,
+    success: AdminGuildMembersPage,
     error: OperatorReadError,
   }).annotate(RpcCallers, ["admin"]),
-  Rpc.make("listUserOrganizations", {
+  Rpc.make("listUserGuilds", {
     payload: { discordId: Schema.NonEmptyString },
-    success: Schema.Array(AdminUserOrganization),
+    success: Schema.Array(AdminUserGuild),
     error: RpcUnavailableError,
   }).annotate(RpcCallers, ["admin"]),
-  Rpc.make("listOrganizationAudit", {
+  Rpc.make("listGuildAudit", {
     payload: { limit: PageSize, offset: NonNegativeSafeInteger },
-    success: OrganizationAuditPage,
+    success: GuildAuditPage,
     error: RpcUnavailableError,
   }).annotate(RpcCallers, ["admin"]),
-  Rpc.make("setOrganizationEntitlement", {
+  Rpc.make("setGuildEntitlement", {
     payload: {
-      ...OrganizationByOperator,
-      change: OrganizationEntitlementChange,
+      ...GuildByOperator,
+      change: GuildEntitlementChange,
     },
     error: OperatorReadError,
   }).annotate(RpcCallers, ["admin"]),
-  Rpc.make("clearOrganizationVanityUrl", {
-    payload: OrganizationByOperator,
+  Rpc.make("clearGuildVanityUrl", {
+    payload: GuildByOperator,
     error: OperatorReadError,
   }).annotate(RpcCallers, ["admin"]),
-  Rpc.make("refreshOrganizationDiscordSync", {
-    payload: OrganizationByOperator,
+  Rpc.make("refreshGuildDiscordSync", {
+    payload: GuildByOperator,
     error: Schema.Union([
       RpcNotFoundError,
       RpcBadRequestError,
       RpcUnavailableError,
     ]),
   }).annotate(RpcCallers, ["admin"]),
-  Rpc.make("suspendOrganization", {
-    payload: { ...OrganizationByOperator, reason: SuspensionReason },
+  Rpc.make("suspendGuild", {
+    payload: { ...GuildByOperator, reason: SuspensionReason },
     error: OperatorReadError,
   }).annotate(RpcCallers, ["admin"]),
-  Rpc.make("resumeOrganization", {
-    payload: OrganizationByOperator,
+  Rpc.make("resumeGuild", {
+    payload: GuildByOperator,
     error: OperatorReadError,
   }).annotate(RpcCallers, ["admin"]),
   Rpc.make("listPlatformFeatures", {

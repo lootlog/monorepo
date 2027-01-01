@@ -27,12 +27,8 @@ export const useDeleteNotificationTarget = (
     mutation: getOptimisticGuildNotificationRemovalCallbacks(
       queryClient,
       guildId,
-      (organizationId, { targetId }: { targetId: number }) =>
-        removeGuildNotificationTargetFromCache(
-          queryClient,
-          organizationId,
-          targetId,
-        ),
+      (guildId, { targetId }: { targetId: number }) =>
+        removeGuildNotificationTargetFromCache(queryClient, guildId, targetId),
     ),
   });
 

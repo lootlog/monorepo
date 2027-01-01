@@ -41,13 +41,13 @@ paths:
                 $ref: "#/components/schemas/GatewayUnavailable"
       description: "Reports whether this instance accepts new WebSocket sessions: it is subscribed to realtime federation and not draining."
       summary: Readiness check
-  /organizations/{organizationId}/presence:
+  /guilds/{guildId}/presence:
     get:
       tags:
         - presence
-      operationId: presence.GatewayOrganizationPresence
+      operationId: presence.GatewayGuildPresence
       parameters:
-        - name: organizationId
+        - name: guildId
           in: path
           schema:
             type: string
@@ -62,11 +62,11 @@ paths:
       security: []
       responses:
         "200":
-          description: OrganizationPresence
+          description: GuildPresence
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/OrganizationPresence"
+                $ref: "#/components/schemas/GuildPresence"
         "401":
           description: PresenceUnauthorized
           content:
@@ -85,8 +85,8 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/PresenceUnavailable"
-      description: Returns the presence snapshot a WebSocket subscriber with the same identity receives for `organization.presence`. Requires `LOOTLOG_ONLINE_PLAYERS_READ`; locations require `LOOTLOG_PRESENCE_LOCATION_READ`. API keys are refused.
-      summary: Read an Organization's online players
+      description: Returns the presence snapshot a WebSocket subscriber with the same identity receives for `guild.presence`. Requires `LOOTLOG_ONLINE_PLAYERS_READ`; locations require `LOOTLOG_PRESENCE_LOCATION_READ`. API keys are refused.
+      summary: Read a Guild's online players
 components:
   schemas:
     PresenceUnavailable:
@@ -119,10 +119,10 @@ components:
       required:
         - code
       additionalProperties: false
-    OrganizationPresence:
+    GuildPresence:
       type: object
       properties:
-        organizationId:
+        guildId:
           type: string
           minLength: 1
         world:
@@ -146,7 +146,7 @@ components:
                   sessionId:
                     type: string
                     minLength: 1
-                  organizationIds:
+                  guildIds:
                     type: array
                     items:
                       type: string
@@ -264,7 +264,7 @@ components:
                 required:
                   - userId
                   - sessionId
-                  - organizationIds
+                  - guildIds
                   - platform
                   - status
                   - confidence
@@ -280,7 +280,7 @@ components:
                   sessionId:
                     type: string
                     minLength: 1
-                  organizationIds:
+                  guildIds:
                     type: array
                     items:
                       type: string
@@ -365,7 +365,7 @@ components:
                 required:
                   - userId
                   - sessionId
-                  - organizationIds
+                  - guildIds
                   - platform
                   - status
                   - confidence
@@ -373,7 +373,7 @@ components:
                   - lastSeen
                 additionalProperties: false
       required:
-        - organizationId
+        - guildId
         - revision
         - presences
       additionalProperties: false

@@ -137,9 +137,9 @@ describe("usePartyReadyRoomSync", () => {
           data: {
             accessPolicy: {
               version: permissions.join(),
-              organizations: [
+              guilds: [
                 {
-                  organizationId: "guild-1",
+                  guildId: "guild-1",
                   owner: false,
                   permissions,
                   grants: [],
@@ -147,7 +147,7 @@ describe("usePartyReadyRoomSync", () => {
               ],
             },
             changes: [],
-            organizationIds: ["guild-1"],
+            guildIds: ["guild-1"],
             subscriptionScopes: [],
           },
         }),

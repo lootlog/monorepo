@@ -6,6 +6,6 @@ export default {
   surfaces: ["web"],
   title: "Bingo ostrzega o łupach, których Lootlog nie zbiera",
   summary:
-    "Pole z łupem pokaże, których potworów i rzadkości nie zbiera konfiguracja Organizacji, a administracja włączy je od razu w edytorze pola.",
+    "Pole z łupem pokaże, których potworów i rzadkości nie zbiera konfiguracja Lootloga, a administracja włączy je od razu w edytorze pola.",
   docs: "clan-features",
 } satisfies ChangelogEntry;

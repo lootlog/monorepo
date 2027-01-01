@@ -56,9 +56,9 @@ const interval = (startsAt: Date, endsAt: Date, isCurrent = true, id = 1) => ({
   endsAt: endsAt.toISOString(),
   createdAt: now.toISOString(),
   comment: null,
-  sourceOrganization: {
+  sourceGuild: {
     isCurrent,
-    name: "Organization",
+    name: "Guild",
     iconUrl: null,
     calendarPath: "/guild-1/reservations/driady",
   },
@@ -159,7 +159,7 @@ const renderSchedule = async (
       if (url.pathname === `/guilds/${routeGuildId}`)
         return Response.json({
           id: "guild-1",
-          name: "Organization",
+          name: "Guild",
           ownerId: "owner",
           publicStatsCardEnabled: false,
           lootDrawExcludedNpcTypes: [],
@@ -484,7 +484,7 @@ describe("ReservationsSchedule nearest free slot", () => {
   });
 });
 
-it.each(["guild-1", "organization-alias"])(
+it.each(["guild-1", "guild-alias"])(
   "reconciles only authorized calendar changes and rejoin on %s",
   async (routeGuildId) => {
     let revision = 1;
@@ -556,7 +556,7 @@ it.each(["guild-1", "organization-alias"])(
         type: "session.joined",
         data: {
           connectionId: "reconnected",
-          organizationIds: ["guild-1"],
+          guildIds: ["guild-1"],
           subscriptionScopes: [],
           accessPolicy: createTestAccessPolicy(["guild-1"]),
         },

@@ -32,7 +32,7 @@ export const createTimerRealtimeFixture = () => {
   });
 
   const join = async (
-    organizationIds: string[],
+    guildIds: string[],
     accessPolicy?: AccessPolicySnapshot,
   ) => {
     const game = useGameStore.getState().game;
@@ -54,14 +54,14 @@ export const createTimerRealtimeFixture = () => {
       accountId: game.hero.accountId,
     });
 
-    await acknowledgeJoin(organizationIds, accessPolicy);
+    await acknowledgeJoin(guildIds, accessPolicy);
     await pending;
   };
 
   const acknowledgedRequests = new Set<string>();
 
   const acknowledgeJoin = async (
-    organizationIds: string[],
+    guildIds: string[],
     accessPolicy?: AccessPolicySnapshot,
   ) => {
     wire.receive({
@@ -89,9 +89,9 @@ export const createTimerRealtimeFixture = () => {
           status: "success",
           data: {
             connectionId: "connection-1",
-            organizationIds,
+            guildIds,
             subscriptionScopes: [],
-            accessPolicy: accessPolicy ?? ownerAccessPolicy(organizationIds),
+            accessPolicy: accessPolicy ?? ownerAccessPolicy(guildIds),
           },
         });
       }

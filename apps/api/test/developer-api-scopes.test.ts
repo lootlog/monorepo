@@ -26,14 +26,11 @@ import {
   memberTable,
   memberToRoleTable,
   roleTable,
-} from "#src/database/drizzle/organization.schema";
+} from "#src/database/drizzle/guild.schema";
 import { timerTable } from "#src/database/drizzle/timer.schema";
 import { guildKillActivityTable } from "#src/database/drizzle/kill-statistics.schema";
 import { createDatabaseBoundary } from "./database-fixtures.js";
-import {
-  createGuildFixture,
-  createMemberFixture,
-} from "./organization-fixtures.js";
+import { createGuildFixture, createMemberFixture } from "./guild-fixtures.js";
 
 const fixedNow = new Date("2026-12-01T12:00:00.000Z");
 
@@ -187,7 +184,7 @@ it("keeps timer/feed sources scoped across concurrent keys and membership loss",
     "x-auth-discord-id": "discord",
     "x-auth-api-key-access": JSON.stringify({
       keyId: `key-${id}`,
-      organizationIds: [id],
+      guildIds: [id],
       mode: "read",
       personalData: false,
       expiresAt: null,
@@ -223,7 +220,7 @@ it("keeps timer/feed sources scoped across concurrent keys and membership loss",
             ...headersFor("123"),
             "x-auth-api-key-access": JSON.stringify({
               keyId: "full",
-              organizationIds: ["123"],
+              guildIds: ["123"],
               personalData: true,
               mode: "read-write",
               expiresAt: null,

@@ -303,11 +303,11 @@ export const makeNotificationJobRebuild = (
 
     if (eligible.length === 0) return;
 
-    const organizationTimers = yield* store.timers(rule.guildId, rule.world);
+    const guildTimers = yield* store.timers(rule.guildId, rule.world);
 
     const unmatched = notificationMatchingPolicy.unmatchedTimerSelections(
       rule.filters,
-      organizationTimers.map(timerNpcIdentity),
+      guildTimers.map(timerNpcIdentity),
     );
 
     if (unmatched.npcIds.length > 0 || unmatched.templateIds.length > 0) {
@@ -324,7 +324,7 @@ export const makeNotificationJobRebuild = (
       );
     }
 
-    const timers = organizationTimers.filter((timer) =>
+    const timers = guildTimers.filter((timer) =>
       matchesTimerRule(rule.filters, timerNpcIdentity(timer)),
     );
 

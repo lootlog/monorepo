@@ -88,11 +88,11 @@ export class RealtimeRequestError extends Error {
   }
 }
 
-export const isOrganizationAccessDenied = (
+export const isGuildAccessDenied = (
   error: unknown,
 ): error is RealtimeRequestError =>
   error instanceof RealtimeRequestError &&
-  error.reason === REALTIME_ERROR_REASONS.organizationAccessDenied;
+  error.reason === REALTIME_ERROR_REASONS.guildAccessDenied;
 
 const normalizeUrl = (baseUrl: string, path: string): string => {
   const fallbackBase =
@@ -122,7 +122,7 @@ const MIN_HEARTBEAT_RETRY_BUDGET_MS = 2_000;
 const scopeKey = (scope: SubscriptionScope): string =>
   JSON.stringify([
     scope.topic,
-    scope.organizationId ?? null,
+    scope.guildId ?? null,
     scope.eventId ?? null,
     scope.world ?? null,
     scope.mapId ?? null,

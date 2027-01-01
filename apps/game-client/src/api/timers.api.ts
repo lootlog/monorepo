@@ -14,7 +14,7 @@ import {
   normalizeTimerMember,
   normalizeTimerNpc,
 } from "@/lib/api/generated-helpers";
-import type { TimerUpdated } from "@lootlog/protocol/realtime/organization-events";
+import type { TimerUpdated } from "@lootlog/protocol/realtime/guild-events";
 import type { GuildMember } from "@/types/guild-member";
 import { getFixedT } from "@/i18n/translation";
 import { requireLocation } from "./require-location";

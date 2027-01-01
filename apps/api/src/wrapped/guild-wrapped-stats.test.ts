@@ -1,6 +1,6 @@
 import { describe, expect, it } from "bun:test";
 import {
-  rankOrganization,
+  rankGuild,
   summarizeLegendAwards,
   type PartyRow,
 } from "./guild-wrapped-stats.js";
@@ -107,22 +107,22 @@ describe("the unluckiest Member", () => {
   });
 });
 
-describe("rankOrganization", () => {
+describe("rankGuild", () => {
   const counts = Array.from({ length: 20 }, (_, index) => ({
     guildId: `guild-${index}`,
     loots: (20 - index) * 100,
   }));
 
-  it("places an Organization among the others without naming them", () => {
-    expect(rankOrganization(counts, "guild-0")).toEqual({
+  it("places a Guild among the others without naming them", () => {
+    expect(rankGuild(counts, "guild-0")).toEqual({
       percentile: 5,
-      organizations: 20,
+      guilds: 20,
     });
-    expect(rankOrganization(counts, "guild-9")?.percentile).toBe(50);
+    expect(rankGuild(counts, "guild-9")?.percentile).toBe(50);
   });
 
-  it("gives no standing when too few Organizations have loots", () => {
-    expect(rankOrganization(counts.slice(0, 9), "guild-0")).toBeNull();
-    expect(rankOrganization(counts, "missing")).toBeNull();
+  it("gives no standing when too few Guilds have loots", () => {
+    expect(rankGuild(counts.slice(0, 9), "guild-0")).toBeNull();
+    expect(rankGuild(counts, "missing")).toBeNull();
   });
 });

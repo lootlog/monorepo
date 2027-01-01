@@ -6,7 +6,7 @@ import { decodeDomainJson } from "../../domain-json.schema.js";
 import {
   AccountLootlogConfigResponse,
   CharacterLootlogConfigResponse,
-  PlayersCatchingOrganizationsResponse,
+  PlayersCatchingGuildsResponse,
 } from "#src/contracts/user-lootlog-config/schemas";
 import { UserLootlogConfigData } from "#src/lootlog-config/user-lootlog-config-data";
 import {
@@ -123,10 +123,10 @@ describe("user lootlog config HttpApi handlers", () => {
 
     expect(result).toEqual(
       await Effect.runPromise(
-        decodeDomainJson(PlayersCatchingOrganizationsResponse, response),
+        decodeDomainJson(PlayersCatchingGuildsResponse, response),
       ),
     );
-    expect(Schema.is(PlayersCatchingOrganizationsResponse)(result)).toBe(true);
+    expect(Schema.is(PlayersCatchingGuildsResponse)(result)).toBe(true);
   });
 });
 
@@ -180,7 +180,7 @@ describe("user configuration response validation", () => {
     }
   });
 
-  it("rejects cached account configuration with malformed catching Organizations", () => {
+  it("rejects cached account configuration with malformed catching Guilds", () => {
     const codec = makeJsonCodec(AccountLootlogConfigResponse);
 
     for (const catchingGuildIds of [null, undefined, [123]]) {

@@ -79,7 +79,7 @@ export const HeroSpotVisits = ({
     () => {
       const org = socket
         ?.getAccessPolicy()
-        ?.organizations.find((item) => item.organizationId === guildId);
+        ?.guilds.find((item) => item.guildId === guildId);
 
       return (
         !!org &&

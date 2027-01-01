@@ -20,7 +20,7 @@ import { setTestRuntimeGame } from "@/test/test-runtime-window";
 import { OnlinePlayers } from "./online-players";
 import { useOnlinePlayersStore } from "./online-players.store";
 
-const LARGEST_ORGANIZATION_SESSIONS = 528;
+const LARGEST_GUILD_SESSIONS = 528;
 
 const SESSIONS_PER_MEMBER = 2;
 
@@ -59,7 +59,7 @@ const presentDelta = async (viewMode: OnlinePlayersViewMode) => {
   harness.queryClient.setQueryData(
     getGetGuildMembersSummaryQueryKey({ guildId: "guild-1" }),
     Array.from(
-      { length: LARGEST_ORGANIZATION_SESSIONS / SESSIONS_PER_MEMBER },
+      { length: LARGEST_GUILD_SESSIONS / SESSIONS_PER_MEMBER },
       (_, index) => ({
         id: index,
         userId: `discord-${index}`,
@@ -69,7 +69,7 @@ const presentDelta = async (viewMode: OnlinePlayersViewMode) => {
   );
   harness.fetchPresence.mockResolvedValue(
     createPresenceSnapshot(
-      Array.from({ length: LARGEST_ORGANIZATION_SESSIONS }, (_, index) =>
+      Array.from({ length: LARGEST_GUILD_SESSIONS }, (_, index) =>
         session(index),
       ),
     ),

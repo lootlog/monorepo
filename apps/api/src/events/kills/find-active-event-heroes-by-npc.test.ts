@@ -1,11 +1,11 @@
 import { afterEach, beforeEach, expect, it, setSystemTime } from "bun:test";
 import { createDatabaseBoundary } from "../../../test/database-fixtures.js";
-import { createGuildFixture } from "../../../test/organization-fixtures.js";
+import { createGuildFixture } from "../../../test/guild-fixtures.js";
 import {
   eventHeroNpcTable,
   eventTable,
 } from "#src/database/drizzle/event.schema";
-import { guildTable } from "#src/database/drizzle/organization.schema";
+import { guildTable } from "#src/database/drizzle/guild.schema";
 import { makeActiveEventHeroStore } from "./active-event-hero.repository.js";
 import { findActiveEventHeroesByNpc } from "./find-active-event-heroes-by-npc.js";
 

@@ -7,27 +7,27 @@ import { GuildSearch } from "@/features/guild/loots-list/components/loots-filter
 import type { SessionData } from "@/hooks/auth/use-session";
 import { useGuildId } from "@/hooks/context/use-guild-id";
 import { useGuildWorldFromUrl } from "@/hooks/context/use-guild-world";
-import { rememberOrganization } from "@/lib/last-organization";
+import { rememberGuild } from "@/lib/last-guild";
 import {
-  type loadOrganization,
-  loadOrganizationRoute,
-  ORGANIZATION_OPEN_PENDING_MS,
-} from "@/lib/router/organization-loader";
+  type loadGuild,
+  loadGuildRoute,
+  GUILD_OPEN_PENDING_MS,
+} from "@/lib/router/guild-loader";
 import { Option, Schema } from "effect";
 
-const rememberVisitedOrganization = (match: {
+const rememberVisitedGuild = (match: {
   status: string;
   context: { session?: { data: SessionData | null } };
-  loaderData?: Awaited<ReturnType<typeof loadOrganization>>;
+  loaderData?: Awaited<ReturnType<typeof loadGuild>>;
 }) => {
   const userId = match.context.session?.data?.user.id;
 
   if (match.status === "success" && match.loaderData?.guild && userId) {
-    rememberOrganization(userId, match.loaderData.guild.id);
+    rememberGuild(userId, match.loaderData.guild.id);
   }
 };
 
-const decodeOrganizationLoaderData = Schema.decodeUnknownOption(
+const decodeGuildLoaderData = Schema.decodeUnknownOption(
   Schema.Struct({
     guild: Schema.optional(
       Schema.Struct({ name: Schema.optional(Schema.String) }),
@@ -52,23 +52,23 @@ function GuildLayout() {
 
 export const Route = createFileRoute("/_authenticated/$guildId")({
   staticData: {
-    navigation: ({ match, organizationName }) => ({
+    navigation: ({ match, guildName }) => ({
       documentContext:
-        organizationName ??
-        Option.getOrUndefined(decodeOrganizationLoaderData(match.loaderData))
-          ?.guild?.name,
+        guildName ??
+        Option.getOrUndefined(decodeGuildLoaderData(match.loaderData))?.guild
+          ?.name,
     }),
   },
   component: GuildLayout,
-  pendingMs: ORGANIZATION_OPEN_PENDING_MS,
+  pendingMs: GUILD_OPEN_PENDING_MS,
   beforeLoad: ({ params }) => {
     return {
       guildId: params.guildId,
     };
   },
-  loader: loadOrganizationRoute,
-  onEnter: rememberVisitedOrganization,
-  onStay: rememberVisitedOrganization,
+  loader: loadGuildRoute,
+  onEnter: rememberVisitedGuild,
+  onStay: rememberVisitedGuild,
   errorComponent: GuildRouteError,
   notFoundComponent: GuildRouteNotFound,
 });

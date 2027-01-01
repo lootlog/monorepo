@@ -23,7 +23,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { afterEach, beforeEach, expect, it, onTestFinished, vi } from "vitest";
 import { configureApiClients } from "@lootlog/client/transport";
 import { toast } from "@lootlog/ui/lib/toast";
-import type { MemberRefreshJobUpdated } from "@lootlog/protocol/realtime/organization-events";
+import type { MemberRefreshJobUpdated } from "@lootlog/protocol/realtime/guild-events";
 import {
   getGetGuildByIdQueryKey,
   getGetGuildMembersQueryKey,
@@ -35,7 +35,7 @@ import {
   createTestAccessPolicy,
   createTestGateway,
 } from "@/lib/testing/gateway";
-import { createOrganizationTestWrapper } from "@/lib/testing/router";
+import { createGuildTestWrapper } from "@/lib/testing/router";
 import { loadAuthenticatedTranslations } from "@/i18n/config";
 import { useMemberRefreshInvalidation } from "../hooks/use-member-refresh-invalidation";
 import { MemberSyncButton } from "./member-sync-button";
@@ -82,7 +82,7 @@ const progress = (
     v: 1,
     type: "member-refresh.updated",
     data: {
-      organizationId: "guild-1",
+      guildId: "guild-1",
       payload: {
         guildId: "guild-1",
         jobId,
@@ -122,7 +122,7 @@ async function setup(routes: Record<string, () => Promise<Response>>) {
   );
 
   const gateway = createTestGateway();
-  const Router = await createOrganizationTestWrapper("/guild-alias");
+  const Router = await createGuildTestWrapper("/guild-alias");
 
   const renderButton = (button = <RefreshMembersButton />) =>
     render(
@@ -204,7 +204,7 @@ it("replaces progress missed during a disconnect with the job state after rejoin
       type: "session.joined",
       data: {
         connectionId: "connection-2",
-        organizationIds: ["guild-1"],
+        guildIds: ["guild-1"],
         subscriptionScopes: [],
         accessPolicy: createTestAccessPolicy(["guild-1"]),
       },

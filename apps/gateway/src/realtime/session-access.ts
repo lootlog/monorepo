@@ -16,7 +16,7 @@ import {
   canSubscribe,
   defaultScopes,
   lootSettingsSubscription,
-  organizationIds,
+  guildIds,
   PRESENCE_PERMISSIONS,
   publishesPresenceTo,
   type PermissionViewer,
@@ -29,7 +29,7 @@ export const scopedGuilds = (
   const access = session.apiKeyAccess;
 
   return access
-    ? guilds.filter(({ guild }) => access.organizationIds.includes(guild.id))
+    ? guilds.filter(({ guild }) => access.guildIds.includes(guild.id))
     : guilds;
 };
 
@@ -45,30 +45,28 @@ const declaresFeatureFor = (
 };
 
 export const sessionAccessPolicy = (session: PermissionViewer) => {
-  const organizations = createAccessPolicySnapshot(
+  const guilds = createAccessPolicySnapshot(
     session.guilds,
     session.discordId,
-  ).organizations.map((organization) => {
+  ).guilds.map((guild) => {
     const hidden = (capability: Capability) =>
       (PRESENCE_PERMISSIONS.has(capability) &&
-        !publishesPresenceTo(session, organization.organizationId)) ||
+        !publishesPresenceTo(session, guild.guildId)) ||
       !declaresFeatureFor(session, capability);
 
     return {
-      ...organization,
-      permissions: organization.permissions.filter(
+      ...guild,
+      permissions: guild.permissions.filter(
         (permission) => !hidden(permission),
       ),
-      grants: organization.grants.filter(
-        ({ permission }) => !hidden(permission),
-      ),
+      grants: guild.grants.filter(({ permission }) => !hidden(permission)),
     };
   });
 
   return {
-    organizations,
+    guilds,
     version: new Bun.CryptoHasher("sha256")
-      .update(JSON.stringify(organizations))
+      .update(JSON.stringify(guilds))
       .digest("hex"),
   };
 };
@@ -117,7 +115,7 @@ export const announceAccess = (
     data: {
       accessPolicy,
       changes,
-      organizationIds: organizationIds(socket.data),
+      guildIds: guildIds(socket.data),
       subscriptionScopes: scopes,
       ...lootSettingsSubscription(socket.data),
     },

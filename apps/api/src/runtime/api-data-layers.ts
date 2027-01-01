@@ -18,14 +18,14 @@ import {
   internalGuildsData,
   rolesData,
   guildDiscordSyncLive,
-  organizationContextLookup,
-  accountOrganizationData,
-} from "#src/runtime/features/organizations";
+  guildContextLookup,
+  accountGuildData,
+} from "#src/runtime/features/guilds";
 import { RabbitMessaging } from "@lootlog/messaging";
 import { Effect, Layer } from "effect";
 import { ApiDatabaseLive } from "#src/database/drizzle/database";
 import { DocsData } from "#src/docs/docs-data";
-import { OrganizationAnnouncementData } from "#src/guilds/organization-announcement-data";
+import { GuildAnnouncementData } from "#src/guilds/guild-announcement-data";
 import { LootlogConfigData } from "#src/lootlog-config/lootlog-config-data";
 import { MapTemplatesData } from "#src/map-templates/map-templates-data";
 import { SettingsData } from "#src/settings-documents/settings-data";
@@ -42,7 +42,7 @@ const userPlansData = userPlansDataLayer.pipe(
   Layer.provide(characterAurasData),
 );
 
-import { organizationOperatorData } from "#src/runtime/features/organization-operator";
+import { guildOperatorData } from "#src/runtime/features/guild-operator";
 import { platformFeaturesData } from "#src/runtime/features/platform-features";
 import { messagingData } from "#src/runtime/features/messaging";
 import { publicSystemData } from "#src/runtime/features/public-system";
@@ -78,7 +78,7 @@ const coreDataLayers = Layer.mergeAll(
   Layer.unwrap(Effect.map(RabbitMessaging, LootlogConfigData.layerDatabase)),
   SettingsData.layerDatabase,
   DocsData.layerDatabase,
-  OrganizationAnnouncementData.layerDatabase,
+  GuildAnnouncementData.layerDatabase,
   publicSystemData,
   internalGuildsData,
   messagingData,
@@ -86,7 +86,7 @@ const coreDataLayers = Layer.mergeAll(
   chatData,
   characterAurasData,
   userPlansData,
-  organizationOperatorData,
+  guildOperatorData,
   platformFeaturesData,
   userLootlogConfigData,
   rolesData,
@@ -96,7 +96,7 @@ const coreDataLayers = Layer.mergeAll(
   memberReadData,
   MemberRefreshJobDataLive,
   membersData,
-  organizationContextLookup,
+  guildContextLookup,
   MyReservationsData.layerDatabase,
   timersData.pipe(Layer.provide(readyRoomData)),
   heroRunsData,
@@ -119,7 +119,7 @@ const withApiServices = <Provided, Failure, Required>(
   layer.pipe(
     Layer.provide(notificationsServicesLive),
     Layer.provide(eventsServicesLive),
-    Layer.provideMerge(accountOrganizationData),
+    Layer.provideMerge(accountGuildData),
     Layer.provide(guildDiscordSyncLive),
     Layer.provide(recordsServicesLive),
     Layer.provide(eventTimersLive),

@@ -11,7 +11,7 @@ import {
   ReportHeroSpotVisitsRequest,
   HeroSpotVisit,
   HeroRunHistoryQuery,
-  HeroRunOrganizationPath,
+  HeroRunGuildPath,
   HeroRunPath,
   HeroRunRankingQuery,
   HeroRunRankingResponse,
@@ -28,13 +28,13 @@ export class HeroRunsGroup extends apiGroup("hero-runs")
       query: HeroRunsQuery,
       success: HeroRunsResponse,
     })
-      .annotate(OpenApi.Summary, "Get hero runs of every Organization")
+      .annotate(OpenApi.Summary, "Get hero runs of every Guild")
       .annotate(
         OpenApi.Description,
-        "The latest run per visible hero across the user’s Organizations. Includes unfinished searches with checked maps even after 24 hours.",
+        "The latest run per visible hero across the user’s Guilds. Includes unfinished searches with checked maps even after 24 hours.",
       ),
     HttpApiEndpoint.get("getHeroRuns", "/guilds/:guildId/hero-runs", {
-      params: HeroRunOrganizationPath,
+      params: HeroRunGuildPath,
       query: HeroRunsQuery,
       success: HeroRunsResponse,
       error: httpErrors(403, 404),
@@ -48,7 +48,7 @@ export class HeroRunsGroup extends apiGroup("hero-runs")
       "getHeroRunHistory",
       "/guilds/:guildId/hero-runs/history",
       {
-        params: HeroRunOrganizationPath,
+        params: HeroRunGuildPath,
         query: HeroRunHistoryQuery,
         success: HeroRunsResponse,
         error: httpErrors(403, 404),
@@ -63,7 +63,7 @@ export class HeroRunsGroup extends apiGroup("hero-runs")
       "getHeroRunRanking",
       "/guilds/:guildId/hero-runs/ranking",
       {
-        params: HeroRunOrganizationPath,
+        params: HeroRunGuildPath,
         query: HeroRunRankingQuery,
         success: HeroRunRankingResponse,
         error: httpErrors(403, 404),
@@ -78,7 +78,7 @@ export class HeroRunsGroup extends apiGroup("hero-runs")
       "getHeroSpotVisits",
       "/guilds/:guildId/hero-runs/spot-visits",
       {
-        params: HeroRunOrganizationPath,
+        params: HeroRunGuildPath,
         query: HeroSpotVisitsQuery,
         success: Schema.Array(HeroSpotVisit),
         error: httpErrors(403, 404),
@@ -90,13 +90,13 @@ export class HeroRunsGroup extends apiGroup("hero-runs")
       )
       .annotate(
         OpenApi.Description,
-        "Requires hero sighting, online player and precise location read permissions. Visits are scoped to this Organization and world, independently of hero runs.",
+        "Requires hero sighting, online player and precise location read permissions. Visits are scoped to this Guild and world, independently of hero runs.",
       ),
     HttpApiEndpoint.post(
       "reportHeroSpotVisits",
       "/guilds/:guildId/hero-runs/spot-visits",
       {
-        params: HeroRunOrganizationPath,
+        params: HeroRunGuildPath,
         payload: ReportHeroSpotVisitsRequest,
         success: HttpApiSchema.Empty(204),
         error: httpErrors(403, 404),
@@ -105,10 +105,10 @@ export class HeroRunsGroup extends apiGroup("hero-runs")
       .annotate(OpenApi.Summary, "Record visible hero spawn spots on one map")
       .annotate(
         OpenApi.Description,
-        "Requires the Organization to be on the reporting character’s catching list. Records the reporting Member and server time only for confirmed, visible spots. Does not start or progress a hero run.",
+        "Requires the Guild to be on the reporting character’s catching list. Records the reporting Member and server time only for confirmed, visible spots. Does not start or progress a hero run.",
       ),
     HttpApiEndpoint.post("startHeroRun", "/guilds/:guildId/hero-runs", {
-      params: HeroRunOrganizationPath,
+      params: HeroRunGuildPath,
       payload: StartHeroRunRequest,
       success: HeroRunResponse,
       error: httpErrors(400, 403, 404, 409),
@@ -116,7 +116,7 @@ export class HeroRunsGroup extends apiGroup("hero-runs")
       .annotate(OpenApi.Summary, "Start, join or resume a hero run")
       .annotate(
         OpenApi.Description,
-        "Join the active search or resume the latest interrupted search with checked maps in the same Organization and world. A new respawn or a completed search starts a fresh route. The caller leaves other runs in the same Organization and world. Automatic detection requires the Organization on the character’s catching list and two distinct maps fully checked within five minutes for a fresh route. Joining or resuming requires one previously unchecked map. Reports preserve the first visitor of each map.",
+        "Join the active search or resume the latest interrupted search with checked maps in the same Guild and world. A new respawn or a completed search starts a fresh route. The caller leaves other runs in the same Guild and world. Automatic detection requires the Guild on the character’s catching list and two distinct maps fully checked within five minutes for a fresh route. Joining or resuming requires one previously unchecked map. Reports preserve the first visitor of each map.",
       ),
     HttpApiEndpoint.post(
       "visitHeroRunMap",

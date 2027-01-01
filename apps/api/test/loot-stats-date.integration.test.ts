@@ -5,18 +5,18 @@ import {
   ApiDatabase,
   ApiDatabaseLive,
 } from "../src/database/drizzle/database.js";
-import { guildTable } from "../src/database/drizzle/organization.schema.js";
+import { guildTable } from "../src/database/drizzle/guild.schema.js";
 import {
   itemSnapshotTable,
   lootItemTable,
   lootNpcTable,
   lootTable,
   npcSnapshotTable,
-  organizationLootRecordTable,
+  guildLootRecordTable,
 } from "../src/database/drizzle/loot.schema.js";
 import { buildLootStatsQueries } from "../src/loots/query/loot-stats-query.js";
 import { requireIsolatedTestDatabase } from "./isolated-test-database.js";
-import { createOrganizationLootRecordFixture } from "./loot-fixtures.js";
+import { createGuildLootRecordFixture } from "./loot-fixtures.js";
 
 const fixedNow = new Date("2026-12-01T12:00:00.000Z");
 
@@ -91,8 +91,8 @@ describe("loot statistics date parameter compatibility", () => {
                 itemSnapshotId: item.id,
                 hid: crypto.randomUUID(),
               });
-              yield* transaction.insert(organizationLootRecordTable).values(
-                createOrganizationLootRecordFixture({
+              yield* transaction.insert(guildLootRecordTable).values(
+                createGuildLootRecordFixture({
                   guildId,
                   lootId: loot.id,
                   lootWorld: loot.world,

@@ -108,7 +108,7 @@ describe("clan bingo domain", () => {
     ]);
   });
 
-  it("reports loot rarities the organization does not collect for the tile's monsters", () => {
+  it("reports loot rarities the guild does not collect for the tile's monsters", () => {
     const config = {
       npcs: [
         {

@@ -28,7 +28,7 @@ import {
   memberKillTotalTable,
   guildKillTotalTable,
 } from "#src/database/drizzle/kill-statistics.schema";
-import { memberTable } from "#src/database/drizzle/organization.schema";
+import { memberTable } from "#src/database/drizzle/guild.schema";
 import { killPeriodCondition, npcFields } from "./kill-source.js";
 import {
   createKillHeatmap,

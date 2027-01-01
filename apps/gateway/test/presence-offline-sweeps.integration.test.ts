@@ -34,7 +34,7 @@ const departure = (
   discordId: `discord-${name}`,
   characterId: `character-${name}`,
   world: "classic",
-  organizationIds: ["organization-1"],
+  guildIds: ["guild-1"],
   disconnectedAt,
 });
 
@@ -76,7 +76,7 @@ describe("realtime Dragonfly integration: presence offline sweeps", () => {
 
             if (
               !transferred &&
-              keys.includes("presence:organization-1:lost-expiry-lease")
+              keys.includes("presence:guild-1:lost-expiry-lease")
             ) {
               transferred = true;
               await store.command.del("presence:expiry:sweep-lock");
@@ -100,14 +100,14 @@ describe("realtime Dragonfly integration: presence offline sweeps", () => {
     expect(await dueDepartures(store)).toEqual([]);
   });
 
-  test("offline sweeps share bounded Organization work, drain a backlog in bounded batches, and reject a lease lost during a read", async () => {
+  test("offline sweeps share bounded Guild work, drain a backlog in bounded batches, and reject a lease lost during a read", async () => {
     await using redis = await openStore();
     const { store } = redis;
     const now = Date.parse("2026-12-01T12:00:00.000Z");
     const offline = recorder<GameCharacterOffline>();
     const readStarted = Promise.withResolvers<void>();
     const resumeRead = Promise.withResolvers<void>();
-    let organizationReads = 0;
+    let guildReads = 0;
     const pendingBatchSizes: number[] = [];
     let pause = true;
 
@@ -119,8 +119,8 @@ describe("realtime Dragonfly integration: presence offline sweeps", () => {
         if (keys[0]?.startsWith("presence:offline:"))
           pendingBatchSizes.push(keys.length);
 
-        if (keys.includes("presence:organization-1:active")) {
-          organizationReads++;
+        if (keys.includes("presence:guild-1:active")) {
+          guildReads++;
 
           if (pause) {
             readStarted.resolve();
@@ -160,7 +160,7 @@ describe("realtime Dragonfly integration: presence offline sweeps", () => {
     const first = Effect.runPromise(reusedSweep);
     await readStarted.promise;
     await Effect.runPromise(makePresence().sweepOffline);
-    expect(organizationReads).toBe(1);
+    expect(guildReads).toBe(1);
     expect(offline.events).toHaveLength(0);
     await takeOverOfflineSweep(store);
     const reconnected = makeSocket("reconnected").socket;
@@ -201,7 +201,7 @@ describe("realtime Dragonfly integration: presence offline sweeps", () => {
       false,
     );
     expect(Math.max(...pendingBatchSizes)).toBeLessThanOrEqual(100);
-    expect(organizationReads).toBeLessThan(10);
+    expect(guildReads).toBeLessThan(10);
     expect(new Set(offline.events.map((event) => event.userId)).size).toBe(249);
     expect(await store.command.smembers(OFFLINE_OUTBOX_INDEX)).toEqual([]);
     expect(await store.command.mget(keys)).toEqual(keys.map(() => null));

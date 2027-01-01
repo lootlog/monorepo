@@ -400,7 +400,7 @@ describe("durable loot item and participant snapshots", () => {
   );
 
   it.each([false, true])(
-    "reuses participant snapshots across scoped Organization links (legacy CLI snapshot: %j)",
+    "reuses participant snapshots across scoped Guild links (legacy CLI snapshot: %j)",
     async (legacySnapshot) => {
       const first = await seed(true);
       const second = await seed(true);
@@ -477,8 +477,8 @@ describe("durable loot item and participant snapshots", () => {
       expect(secondLinks[0]?.playerSnapshotId).toBe(
         participant.playerSnapshotId,
       );
-      expect(firstLinks[0]?.organizationLootRecordId).not.toBe(
-        secondLinks[0]?.organizationLootRecordId,
+      expect(firstLinks[0]?.guildLootRecordId).not.toBe(
+        secondLinks[0]?.guildLootRecordId,
       );
       expect(
         await runtime.runPromise(

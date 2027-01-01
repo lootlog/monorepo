@@ -72,7 +72,7 @@ test("allows scoped keys to search players and denies malformed or unsupported k
     "x-auth-discord-id": "discord",
     "x-auth-api-key-access": JSON.stringify({
       keyId: "key",
-      organizationIds: ["123"],
+      guildIds: ["123"],
       mode: "read",
       personalData: false,
       expiresAt: null,

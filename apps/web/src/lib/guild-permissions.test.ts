@@ -5,9 +5,9 @@ import { loadGuildSettings } from "./router/guild-settings-loader";
 import { describe, expect, it, onTestFinished } from "vitest";
 import { canManageGuild } from "./guild-permissions";
 
-describe("Organization management access", () => {
+describe("Guild management access", () => {
   it.each([Capability.ADMIN, Capability.OWNER])(
-    "grants %s access to settings only in the authorized Organization",
+    "grants %s access to settings only in the authorized Guild",
     async (capability) => {
       const queryClient = new QueryClient();
 

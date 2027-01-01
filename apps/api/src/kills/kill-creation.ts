@@ -1,6 +1,6 @@
 import { adapterOperation } from "@lootlog/instrumentation/operation";
 import { sql } from "drizzle-orm";
-import { memberTable } from "#src/database/drizzle/organization.schema";
+import { memberTable } from "#src/database/drizzle/guild.schema";
 import { characterCatchingGuildsQuery } from "#src/members/character-catching-guilds";
 import {
   ForwardAuthIdentity,

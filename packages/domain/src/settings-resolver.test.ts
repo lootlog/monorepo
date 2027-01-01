@@ -162,6 +162,25 @@ describe("settings resolver", () => {
     ).toEqual({ hiddenNpcTypes: ["TITAN"] });
   });
 
+  it("keeps guild announcements disabled after upgrading chat preferences", () => {
+    const { effective, layers } = resolveSettingsDomain("chat", [
+      {
+        scope: { type: "USER", id: "user-1" },
+        schemaVersion: 2,
+        overrides: {
+          hiddenNpcTypes: ["TITAN"],
+          showOrganizationAnnouncements: false,
+        },
+      },
+    ]);
+
+    expect(effective).toEqual({
+      hiddenNpcTypes: ["TITAN"],
+      showGuildAnnouncements: false,
+    });
+    expect(layers[0]?.overrides).toEqual(effective);
+  });
+
   it("accepts only known NPC ranks for hidden chat NPC types", () => {
     const { isValid } = SETTINGS_CATALOG.chat.fields.hiddenNpcTypes;
 

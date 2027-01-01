@@ -9,10 +9,7 @@ import {
   type HeroRunResponse,
   StartHeroRunRequest,
 } from "#src/contracts/hero-runs/schemas";
-import {
-  guildTable,
-  memberTable,
-} from "#src/database/drizzle/organization.schema";
+import { guildTable, memberTable } from "#src/database/drizzle/guild.schema";
 import { timerTable } from "#src/database/drizzle/timer.schema";
 import { userCharactersLootlogSettingsTable } from "#src/database/drizzle/user.schema";
 import { worldMapTable } from "#src/database/drizzle/world-map.schema";
@@ -24,7 +21,7 @@ import { createDatabaseBoundary } from "../../test/database-fixtures.js";
 import {
   createGuildFixture,
   createMemberFixture,
-} from "../../test/organization-fixtures.js";
+} from "../../test/guild-fixtures.js";
 import { makeHeroSpotVisits } from "./hero-spot-visits.data-layer.js";
 import { makeHeroRunReads } from "./hero-run-reads.data-layer.js";
 import {
@@ -528,7 +525,7 @@ it("ends the run when the hero is killed", async () => {
   ).toMatchObject([{ outcome: "KILLED", scored: false }]);
 });
 
-it("hides runs and points of heroes above the reader's level and of other Organizations", async () => {
+it("hides runs and points of heroes above the reader's level and of other Guilds", async () => {
   const { access, boundary, reads, writes } = await setup();
 
   const hidden = await boundary.run(

@@ -3,7 +3,7 @@ export const identity = {
   discordId: "discord-1",
   apiKey: {
     keyId: "key-1",
-    organizationIds: ["1"],
+    guildIds: ["1"],
     mode: "read-write" as const,
     personalData: true,
     expiresAt: null,

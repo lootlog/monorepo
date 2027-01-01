@@ -26,9 +26,9 @@ describe("realtime effective access policy", () => {
   test("a client keeps the capabilities it knows when the gateway names one it does not", () => {
     const decoded = Schema.decodeUnknownSync(AccessPolicySnapshot)({
       version: "v",
-      organizations: [
+      guilds: [
         {
-          organizationId: "one",
+          guildId: "one",
           owner: false,
           permissions: [Capability.LOOTLOG_TIMERS_READ, "LOOTLOG_FUTURE"],
           grants: [
@@ -42,8 +42,8 @@ describe("realtime effective access policy", () => {
       ],
     });
 
-    expect(decoded.organizations[0]).toEqual({
-      organizationId: "one",
+    expect(decoded.guilds[0]).toEqual({
+      guildId: "one",
       owner: false,
       permissions: [Capability.LOOTLOG_TIMERS_READ],
       grants: [
@@ -55,7 +55,7 @@ describe("realtime effective access policy", () => {
     });
   });
 
-  test("duplicate and overlapping grants, role and organization ordering do not change access", () => {
+  test("duplicate and overlapping grants, role and guild ordering do not change access", () => {
     const a = guild([role([Capability.LOOTLOG_TIMERS_READ], 0, 500)]);
     const b = guild([role([Capability.LOOTLOG_CHAT_READ])], "two");
     const previous = snapshot([a, b]);
@@ -85,19 +85,18 @@ describe("realtime effective access policy", () => {
       ]),
     ]);
 
-    const previousOrganization = previous.organizations[0];
-    const nextOrganization = next.organizations[0];
+    const previousGuild = previous.guilds[0];
+    const nextGuild = next.guilds[0];
 
-    if (!previousOrganization || !nextOrganization)
-      throw new Error("Missing fixture policy");
+    if (!previousGuild || !nextGuild) throw new Error("Missing fixture policy");
     expect(
-      canReadPolicyNpc(previousOrganization, "timers", {
+      canReadPolicyNpc(previousGuild, "timers", {
         type: "ELITE2",
         lvl: 100.5,
       }),
     ).toBe(true);
     expect(
-      canReadPolicyNpc(nextOrganization, "timers", {
+      canReadPolicyNpc(nextGuild, "timers", {
         type: "ELITE2",
         lvl: 100.5,
       }),
@@ -105,13 +104,13 @@ describe("realtime effective access policy", () => {
 
     for (const lvl of [0, 100, 101, 200]) {
       expect(
-        canReadPolicyNpc(nextOrganization, "timers", { type: "ELITE2", lvl }),
+        canReadPolicyNpc(nextGuild, "timers", { type: "ELITE2", lvl }),
       ).toBe(true);
     }
 
     expect(diffAccessPolicies(previous, next)).toEqual([
       {
-        organizationId: "one",
+        guildId: "one",
         areas: ["timers"],
         restricted: true,
         expanded: false,
@@ -119,7 +118,7 @@ describe("realtime effective access policy", () => {
     ]);
   });
 
-  test("tier revocation and narrower levels affect only timers of their organization", () => {
+  test("tier revocation and narrower levels affect only timers of their guild", () => {
     const unaffected = guild([role([Capability.LOOTLOG_CHAT_READ])], "two");
 
     const previous = snapshot([
@@ -143,13 +142,13 @@ describe("realtime effective access policy", () => {
 
     expect(diffAccessPolicies(previous, next)).toEqual([
       {
-        organizationId: "one",
+        guildId: "one",
         areas: ["timers"],
         restricted: true,
         expanded: false,
       },
     ]);
-    const policy = next.organizations[0];
+    const policy = next.guilds[0];
 
     if (!policy) throw new Error("Missing fixture policy");
     expect(
@@ -170,7 +169,7 @@ describe("realtime effective access policy", () => {
         role([Capability.LOOTLOG_NOTIFICATIONS_READ], 0, 100),
         role([Capability.LOOTLOG_NOTIFICATIONS_HEROES_READ], 0, 300),
       ]),
-    ]).organizations[0];
+    ]).guilds[0];
 
     if (!policy) throw new Error("Missing fixture policy");
     expect(
@@ -199,7 +198,7 @@ describe("realtime effective access policy", () => {
 
     expect(diffAccessPolicies(previous, expanded)).toEqual([
       {
-        organizationId: "one",
+        guildId: "one",
         areas: ["timers"],
         restricted: false,
         expanded: true,
@@ -207,7 +206,7 @@ describe("realtime effective access policy", () => {
     ]);
     expect(diffAccessPolicies(previous, shifted)).toEqual([
       {
-        organizationId: "one",
+        guildId: "one",
         areas: ["timers"],
         restricted: true,
         expanded: true,
@@ -215,13 +214,13 @@ describe("realtime effective access policy", () => {
     ]);
   });
 
-  test("removed organizations affect every area without changing remaining organizations", () => {
+  test("removed guilds affect every area without changing remaining guilds", () => {
     const one = guild([role([Capability.LOOTLOG_TIMERS_READ])]);
     const two = guild([role([Capability.LOOTLOG_CHAT_READ])], "two");
     const changes = diffAccessPolicies(snapshot([one, two]), snapshot([two]));
     expect(changes).toHaveLength(1);
     expect(changes[0]).toMatchObject({
-      organizationId: "one",
+      guildId: "one",
       restricted: true,
       expanded: false,
     });
@@ -254,13 +253,13 @@ describe("realtime effective access policy", () => {
 
     expect(diffAccessPolicies(previous, withLoot)).toEqual([
       {
-        organizationId: "one",
+        guildId: "one",
         areas: ["loots"],
         restricted: false,
         expanded: true,
       },
     ]);
-    const policy = next.organizations[0];
+    const policy = next.guilds[0];
 
     if (!policy) throw new Error("Missing fixture policy");
     expect(
@@ -276,7 +275,7 @@ describe("realtime effective access policy", () => {
       guild([role([Capability.LOOTLOG_CHAT_TITANS_READ])]),
     ]);
 
-    const policy = previous.organizations[0];
+    const policy = previous.guilds[0];
 
     if (!policy) throw new Error("Missing fixture policy");
     expect(canReadPolicyNpc(policy, "chat", { type: "TITAN", lvl: 250 })).toBe(
@@ -305,7 +304,7 @@ test("loot tier coverage keeps the base grant on the same role", () => {
 
   expect(diffAccessPolicies(split, combined)).toEqual([
     {
-      organizationId: "one",
+      guildId: "one",
       areas: ["loots"],
       restricted: false,
       expanded: true,

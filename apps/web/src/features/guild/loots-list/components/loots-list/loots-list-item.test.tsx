@@ -71,7 +71,7 @@ describe("LootsListItem", () => {
     expect(stack.getAttribute("aria-expanded")).toBe("false");
   });
 
-  it("keeps a stored winner after the Organization excludes its boss", async () => {
+  it("keeps a stored winner after the Guild excludes its boss", async () => {
     const loot = createLoot();
     const npc = loot.npcs[0];
 

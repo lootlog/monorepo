@@ -361,9 +361,9 @@ const emptyLootData = (queryKey: QueryKey) => {
 
 export async function clearLootPolicyData(
   queryClient: QueryClient,
-  organizationRoutes?: readonly string[],
+  guildRoutes?: readonly string[],
 ) {
-  const paths = organizationRoutes?.map(lootListsPath);
+  const paths = guildRoutes?.map(lootListsPath);
 
   const filters = {
     predicate: (query: { queryKey: readonly unknown[] }) => {

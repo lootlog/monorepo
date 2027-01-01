@@ -5,13 +5,13 @@ import { Capability } from "@lootlog/schema/permissions";
 import {
   createGuildFixture,
   createMemberFixture,
-} from "../../../../test/organization-fixtures.js";
+} from "../../../../test/guild-fixtures.js";
 import {
   guildTable,
   memberTable,
   memberToRoleTable,
   roleTable,
-} from "#src/database/drizzle/organization.schema";
+} from "#src/database/drizzle/guild.schema";
 import { userCharactersLootlogSettingsTable } from "#src/database/drizzle/user.schema";
 import { ForwardAuthIdentity } from "#src/runtime/auth/forward-auth-identity";
 import {
@@ -19,7 +19,7 @@ import {
   type UserLootlogConfigCache,
 } from "#src/lootlog-config/user-lootlog-config-data";
 
-test("key config updates preserve other organizations and never reuse the unrestricted account cache", async () => {
+test("key config updates preserve other guilds and never reuse the unrestricted account cache", async () => {
   const boundary = await createDatabaseBoundary();
 
   try {
@@ -77,7 +77,7 @@ test("key config updates preserve other organizations and never reuse the unrest
           discordId: "discord-1",
           apiKey: {
             keyId: "key-1",
-            organizationIds: ["1"],
+            guildIds: ["1"],
             mode: "read-write",
             personalData: true,
             expiresAt: null,
@@ -104,7 +104,7 @@ test("key config updates preserve other organizations and never reuse the unrest
   }
 });
 
-test("players stop showing Organizations whose Discord server they left", async () => {
+test("players stop showing Guilds whose Discord server they left", async () => {
   const boundary = await createDatabaseBoundary();
 
   try {

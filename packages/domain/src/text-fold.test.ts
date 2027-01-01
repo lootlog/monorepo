@@ -1,6 +1,6 @@
 import { describe, expect, it } from "bun:test";
 import { catalogSlug } from "./catalog-slug.js";
-import { normalizeVanityUrl } from "./organization-vanity-url.js";
+import { normalizeVanityUrl } from "./guild-vanity-url.js";
 
 describe("persisted slugs", () => {
   it.each([

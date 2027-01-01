@@ -18,9 +18,9 @@ export const apiKeysQueryOptions = (userId: string) =>
     queryFn: async ({ signal }) => (await apiKeysListApiKeys({ signal })).keys,
   });
 
-export const keyOrganizationsQueryOptions = (userId: string) =>
+export const keyGuildsQueryOptions = (userId: string) =>
   queryOptions({
-    queryKey: ["key-organizations", userId],
+    queryKey: ["key-guilds", userId],
     queryFn: ({ signal }) => getCurrentUserAccessibleGuilds({ signal }),
   });
 

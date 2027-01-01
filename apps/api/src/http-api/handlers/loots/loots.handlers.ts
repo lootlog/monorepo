@@ -152,7 +152,7 @@ export const fetchLoot = Effect.fn("loots.fetchLoot")(function* (
   const outcome = loot === null ? "unavailable" : "visible";
   yield* Metric.update(Metric.withAttributes(lootDetailReads, { outcome }), 1);
   yield* Effect.annotateCurrentSpan({
-    "organization.id": caller.guild.id,
+    "guild.id": caller.guild.id,
     "loot.id": lootId,
     "loot.detail.outcome": outcome,
   });

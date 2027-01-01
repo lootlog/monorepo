@@ -36,7 +36,7 @@ describe("LootSplitService", () => {
         [
           {
             topic: "map.pings",
-            organizationId: "organization-1",
+            guildId: "guild-1",
             world: "classic",
           },
         ],
@@ -83,7 +83,7 @@ describe("LootSplitService", () => {
         [
           {
             topic: "map.pings",
-            organizationId: "organization-1",
+            guildId: "guild-1",
             world: "classic",
           },
         ],
@@ -123,7 +123,7 @@ describe("LootSplitService", () => {
         ...socket.data,
         presence: socket.data.presence && {
           ...socket.data.presence,
-          organizationIds: [],
+          guildIds: [],
         },
       },
     };

@@ -4,7 +4,7 @@ import {
 } from "@lootlog/instrumentation/operation";
 import { and, eq, isNull } from "drizzle-orm";
 import { Effect } from "effect";
-import { organizationLootRecordTable } from "#src/database/drizzle/loot.schema";
+import { guildLootRecordTable } from "#src/database/drizzle/loot.schema";
 import {
   PermissionDeniedError,
   ResourceConflictError,
@@ -36,7 +36,7 @@ export const protectLootPersistence = <A, E>(
 
 export const activeLootRecordCondition = (guildId: string, lootId: number) =>
   and(
-    eq(organizationLootRecordTable.guildId, guildId),
-    eq(organizationLootRecordTable.lootId, lootId),
-    isNull(organizationLootRecordTable.archivedAt),
+    eq(guildLootRecordTable.guildId, guildId),
+    eq(guildLootRecordTable.lootId, lootId),
+    isNull(guildLootRecordTable.archivedAt),
   );

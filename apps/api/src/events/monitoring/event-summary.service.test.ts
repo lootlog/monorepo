@@ -3,7 +3,7 @@ import { Effect } from "effect";
 import { describe, expect, it, mock } from "bun:test";
 import { makeEventSummary } from "#src/events/monitoring/event-summary.service";
 import type { EventSummaryStore } from "#src/events/monitoring/event-summary.repository";
-import { createMemberFixture } from "../../../test/organization-fixtures.js";
+import { createMemberFixture } from "../../../test/guild-fixtures.js";
 
 const makeStore = (
   overrides: Partial<EventSummaryStore> = {},

@@ -13,14 +13,14 @@ import {
   within,
 } from "@testing-library/react";
 import { afterEach, it, expect, onTestFinished, vi } from "vitest";
-import { createOrganizationTestWrapper } from "@/lib/testing/router";
+import { createGuildTestWrapper } from "@/lib/testing/router";
 import { initializeTestTranslations } from "@/lib/testing/i18n";
 import { stubResultsTableViewport } from "@/lib/testing/viewport";
 import { Events } from "./events";
 
 await initializeTestTranslations();
 
-const wrapper = await createOrganizationTestWrapper();
+const wrapper = await createGuildTestWrapper();
 
 const guildId = "guild-1";
 

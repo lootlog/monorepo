@@ -1,6 +1,6 @@
 ---
 title: Realtime
-description: Subscribe to Organization events over WebSocket and keep HTTP for reads and writes.
+description: Subscribe to Guild events over WebSocket and keep HTTP for reads and writes.
 ---
 
 The realtime gateway pushes changes, such as a new timer or loot, to your
@@ -27,15 +27,14 @@ Frames are JSON text. A client of your own offers the
 
 ## Bun example
 
-Run this example on a server using Bun. In a TypeScript project, use Bun types and the `ES2022` or `ESNext` library without `DOM` so the WebSocket constructor accepts server options. Set `LOOTLOG_API_KEY` and `LOOTLOG_ORGANIZATION_ID` for the development environment. The WebSocket factory adds the key header; do not pass it in the URL.
+Run this example on a server using Bun. In a TypeScript project, use Bun types and the `ES2022` or `ESNext` library without `DOM` so the WebSocket constructor accepts server options. Set `LOOTLOG_API_KEY` and `LOOTLOG_GUILD_ID` for the development environment. The WebSocket factory adds the key header; do not pass it in the URL.
 
 ```ts
 import { RealtimeClient } from "@lootlog/sdk/realtime";
 
 const apiKey = process.env.LOOTLOG_API_KEY;
-const organizationId = process.env.LOOTLOG_ORGANIZATION_ID;
-if (!apiKey || !organizationId)
-  throw new Error("Missing Lootlog configuration");
+const guildId = process.env.LOOTLOG_GUILD_ID;
+if (!apiKey || !guildId) throw new Error("Missing Lootlog configuration");
 
 const client = new RealtimeClient({
   url: "wss://dev-gateway.lootlog.pl",
@@ -53,8 +52,8 @@ const stopState = client.subscribeState((state) => console.log(state));
 // Store the session and subscription before connecting so they can be restored.
 await client.join({});
 await client.subscribeScope({
-  topic: "organization.timers",
-  organizationId,
+  topic: "guild.timers",
+  guildId,
   world: "fobos",
 });
 client.connect();
@@ -74,18 +73,20 @@ the integration.
 
 ## Topics and events
 
-Subscribe to a topic for one Organization with `subscribeScope`. Each topic
-needs the matching read permission in that Organization.
+Subscribe to a topic for one Guild with `subscribeScope`. Each topic
+needs the matching read permission in that Guild. Send `guildId` in the
+scope. SDK 0.6.0 uses the topic names below with the same v1 framing.
 
-| Topic                        | Needs permission to read | Events                                                                                                         |
-| ---------------------------- | ------------------------ | -------------------------------------------------------------------------------------------------------------- |
-| `organization.timers`        | Timers or hero sightings | `timer.created` (also sent when a timer changes), `timer.deleted`, `hero-sighting.updated`, `hero-run.updated` |
-| `organization.loots`         | Loot                     | `loot.created`, `loot.share-updated`, `feed.entry`, `kills.changed`                                            |
-| `organization.chat`          | Chat                     | `chat.created`, `chat.updated`, `chat.deleted`, `chat.cleared`                                                 |
-| `organization.reservations`  | Reservations             | `reservation.changed`                                                                                          |
-| `organization.notifications` | Notifications            | `notification.sent`, `notification.going`, `party-gathering.updated`, `party-gathering.cancelled`              |
-| `organization.presence`      | Online players           | `presence.snapshot`, `presence.delta`                                                                          |
-| `organization.members`       | Administration           | `member-refresh.updated`                                                                                       |
+| Topic                 | Needs permission to read | Events                                                                                                         |
+| --------------------- | ------------------------ | -------------------------------------------------------------------------------------------------------------- |
+| `guild.activity`      | Guild access             | `bingo.updated` (join with the `bingo` feature)                                                                |
+| `guild.timers`        | Timers or hero sightings | `timer.created` (also sent when a timer changes), `timer.deleted`, `hero-sighting.updated`, `hero-run.updated` |
+| `guild.loots`         | Loot                     | `loot.created`, `loot.share-updated`, `feed.entry`, `kills.changed`                                            |
+| `guild.chat`          | Chat                     | `chat.created`, `chat.updated`, `chat.deleted`, `chat.cleared`                                                 |
+| `guild.reservations`  | Reservations             | `reservation.changed`                                                                                          |
+| `guild.notifications` | Notifications            | `notification.sent`, `notification.going`, `party-gathering.updated`, `party-gathering.cancelled`              |
+| `guild.presence`      | Online players           | `presence.snapshot`, `presence.delta`                                                                          |
+| `guild.members`       | Administration           | `member-refresh.updated`                                                                                       |
 
 Timer events need the timer permissions and `hero-sighting.updated` needs
 `LOOTLOG_HERO_SIGHTINGS_READ` for the hero's level, so a subscriber with only
@@ -100,13 +101,13 @@ only a session that joins with the `hero-runs` feature.
 
 ## Allowed actions
 
-An integration receives available events and uses permitted subscriptions and queries. Its scope is limited by the key's Organizations and the user's current permissions. Perform writes, such as adding a timer, over HTTP.
+An integration receives available events and uses permitted subscriptions and queries. Its scope is limited by the key's Guilds and the user's current permissions. Perform writes, such as adding a timer, over HTTP.
 
 An integration connection does not represent a character's presence in the game. The game client publishes presence and game observations.
 
 ## Presence snapshots
 
-`presence.fetch` takes an Organization ID, an optional world and an optional
+`presence.fetch` takes a Guild ID, an optional world and an optional
 `delivery: "response"`. With that option, the snapshot arrives only in the
 correlated response. Without it, the gateway also emits a `presence.snapshot`
 event.
@@ -137,8 +138,8 @@ A busy gateway rejects `session.join` with a retryable error that carries
 SDK applies this delay to its next reconnect.
 
 A rejected command answers with `code` `COMMAND_REJECTED` and a `reason` that
-names why, such as `organization-access-denied`, `character-required`,
-`subscription-limit`, `no-authorized-organizations`, `gateway-busy` or
+names why, such as `guild-access-denied`, `character-required`,
+`subscription-limit`, `no-authorized-guilds`, `gateway-busy` or
 `temporarily-unavailable`. The SDK exposes it as `RealtimeRequestError.reason`.
 Branch on `reason`; the `message` is for logs and may change wording. Treat a
 `reason` you do not recognize as a generic rejection, because new reasons may be

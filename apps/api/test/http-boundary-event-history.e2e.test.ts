@@ -16,7 +16,7 @@ import {
   guildTable,
   memberTable,
   roleTable,
-} from "../src/database/drizzle/organization.schema.js";
+} from "../src/database/drizzle/guild.schema.js";
 import {
   eventTable,
   eventHeroNpcTable,
@@ -295,7 +295,7 @@ describe("API HTTP boundary event history", () => {
     expect((await request(`${base}/kill-history`)).status).toBe(403);
   });
 
-  it("keeps read-only API key kill history inside its Organization scope", async () => {
+  it("keeps read-only API key kill history inside its Guild scope", async () => {
     const { newestLowKill, oldestLowKill } = await seedKillHistory();
     const keyGuildId = "123456789012345678";
     const otherKeyGuildId = "987654321098765432";
@@ -312,10 +312,10 @@ describe("API HTTP boundary event history", () => {
       }),
     );
 
-    const apiKeyHeaders = (organizationIds: string[]) => ({
+    const apiKeyHeaders = (guildIds: string[]) => ({
       "x-auth-api-key-access": JSON.stringify({
         keyId: "history-key",
-        organizationIds,
+        guildIds,
         mode: "read",
         personalData: false,
         expiresAt: null,

@@ -37,7 +37,7 @@ export class LootlogApi extends HttpApi.make("LootlogApi")
   .annotate(OpenApi.Version, "1.0")
   .annotate(
     OpenApi.Description,
-    "Organizations, loots, timers, kills, events, notifications and other Lootlog records.",
+    "Guilds, loots, timers, kills, events, notifications and other Lootlog records.",
   )
   .annotate(OpenApi.Servers, [])
   .add(

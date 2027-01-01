@@ -16,7 +16,7 @@ export const lootPublicationOutboxTable = pgTable(
     lootId: integer("lootId")
       .notNull()
       .references(() => lootTable.id, { onDelete: "cascade" }),
-    organizationIds: text("organizationIds").array().notNull(),
+    guildIds: text("guildIds").array().notNull(),
     payload: jsonb("payload").$type<unknown>().notNull(),
     lastAttemptAt: timestampMs("lastAttemptAt"),
     createdAt: createdAt(),

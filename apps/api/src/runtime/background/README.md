@@ -14,21 +14,21 @@ intent per transaction, waits for broker confirmation, and deletes only delivere
 intents. Failed deliveries remain durable with their stable message IDs. Monitor
 `loot.publication.age_ms` to assess production delivery latency.
 
-Automatic timers process at most three Organizations concurrently per request.
-Each Organization keeps its own timer and deduplication locks. Results retain the
+Automatic timers process at most three Guilds concurrently per request.
+Each Guild keeps its own timer and deduplication locks. Results retain the
 access query's order, even when writes finish in a different order. A failure for
-one Organization does not cancel work for the others.
+one Guild does not cancel work for the others.
 
 After a timer commits, its realtime and notification publications run concurrently.
 Both settle before the deduplication lock is released. For a synthetic timer
 replacement, both deletion publications must succeed before either update starts.
-A failed publication still reports that Organization as failed after persistence;
+A failed publication still reports that Guild as failed after persistence;
 the existing 30-second deduplication cache can return its stored timer on retry
 without retrying publication.
 
 If the timer commits but writing its Redis result fails, the next automatic
 submission checks the timer's CREATE history under the timer lock. For the same
-Organization, world, and timer key, acceptance within 30 seconds returns the
+Guild, world, and timer key, acceptance within 30 seconds returns the
 existing timer without moving its spawn window or adding history. Resets,
 restores, and event respawn windows write no CREATE history and do not extend
 this window. This is bounded deduplication, not a durable request identity:

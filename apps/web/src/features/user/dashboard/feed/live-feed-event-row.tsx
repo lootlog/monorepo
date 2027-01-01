@@ -2,7 +2,7 @@ import { LootSurface } from "@/components/common/legendary-loot/loot-surface";
 import {
   FEED_ROW_CLASS,
   FEED_LOOT_CLASS,
-  FEED_ORGANIZATIONS_CLASS,
+  FEED_GUILDS_CLASS,
 } from "./live-feed-layout";
 import { activityFeedNpcCategory } from "@lootlog/domain/activity-feed";
 import { Skull } from "lucide-react";
@@ -14,7 +14,7 @@ import { npcCategoryAppearance } from "../npc-category-appearance";
 import { LiveFeedEventLoot } from "./live-feed-event-loot";
 import { LiveFeedEventMeta } from "./live-feed-event-meta";
 import { LiveFeedEventTitle } from "./live-feed-event-title";
-import { LiveFeedOrganizations } from "./live-feed-organizations";
+import { LiveFeedGuilds } from "./live-feed-guilds";
 import { describeFeedGroup, type FeedGroup } from "./live-feed-state";
 
 type Props = {
@@ -81,11 +81,8 @@ export function LiveFeedEventRow({ group, now, guildIcons }: Props) {
           <LiveFeedEventLoot loots={group.loots} />
         </div>
       )}
-      <div className={FEED_ORGANIZATIONS_CLASS}>
-        <LiveFeedOrganizations
-          organizations={group.organizations}
-          guildIcons={guildIcons}
-        />
+      <div className={FEED_GUILDS_CLASS}>
+        <LiveFeedGuilds guilds={group.guilds} guildIcons={guildIcons} />
       </div>
     </LootSurface>
   );

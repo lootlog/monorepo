@@ -23,7 +23,7 @@ export const createReservationSegment = (dayIdx = 3): ReservationSegment => {
       createdAt: startsAt,
       comment: null,
       author: { userId: null, displayName: "Alderaan", avatarUrl: null },
-      sourceOrganization: {
+      sourceGuild: {
         name: "Zgarbieni",
         iconUrl: null,
         isCurrent: true,

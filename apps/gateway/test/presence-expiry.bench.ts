@@ -10,10 +10,10 @@ import { PresenceStore } from "#src/realtime/presence-store";
 import type { GatewaySocket, SessionData } from "#src/realtime/session";
 
 const workloads = [
-  { organizations: 1, sessionsPerOrganization: 100, replicas: 1 },
-  { organizations: 10, sessionsPerOrganization: 100, replicas: 1 },
-  { organizations: 100, sessionsPerOrganization: 10, replicas: 2 },
-  { organizations: 100, sessionsPerOrganization: 50, replicas: 4 },
+  { guilds: 1, sessionsPerGuild: 100, replicas: 1 },
+  { guilds: 10, sessionsPerGuild: 100, replicas: 1 },
+  { guilds: 100, sessionsPerGuild: 10, replicas: 2 },
+  { guilds: 100, sessionsPerGuild: 50, replicas: 4 },
 ];
 
 const container = await new GenericContainer(
@@ -45,11 +45,7 @@ try {
     return count;
   };
 
-  for (const {
-    organizations,
-    sessionsPerOrganization,
-    replicas,
-  } of workloads) {
+  for (const { guilds, sessionsPerGuild, replicas } of workloads) {
     const store = new RedisGatewayStore(
       redis,
       { keyPrefix: crypto.randomUUID() },
@@ -106,17 +102,17 @@ try {
 
     const publisher = makePresenceStore();
 
-    for (let organization = 0; organization < organizations; organization++) {
-      for (let session = 0; session < sessionsPerOrganization; session++) {
+    for (let guild = 0; guild < guilds; guild++) {
+      for (let session = 0; session < sessionsPerGuild; session++) {
         const data: SessionData = {
-          discordId: `d-${organization}-${session}`,
-          userId: `u-${organization}-${session}`,
-          connectionId: `s-${organization}-${session}`,
+          discordId: `d-${guild}-${session}`,
+          userId: `u-${guild}-${session}`,
+          connectionId: `s-${guild}-${session}`,
           platform: "game",
           joined: true,
           confidence: "verified",
           guilds: [
-            { guild: { id: `o-${organization}`, ownerId: "owner" }, roles: [] },
+            { guild: { id: `o-${guild}`, ownerId: "owner" }, roles: [] },
           ],
           subscriptions: new Map(),
           airTagScopes: [],
@@ -130,7 +126,7 @@ try {
         };
 
         await Effect.runPromise(
-          publisher.publish(socket, { organizationIds: [`o-${organization}`] }),
+          publisher.publish(socket, { guildIds: [`o-${guild}`] }),
         );
       }
     }
@@ -150,8 +146,8 @@ try {
 
     console.log(
       JSON.stringify({
-        organizations,
-        sessionsPerOrganization,
+        guilds,
+        sessionsPerGuild,
         replicas,
         storeCommands,
         serverCommands,

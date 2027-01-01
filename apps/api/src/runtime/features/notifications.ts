@@ -1,4 +1,4 @@
-import { AccountOrganizationData } from "#src/guilds/account-organization-data";
+import { AccountGuildData } from "#src/guilds/account-guild-data";
 import { ApiDatabase } from "#src/database/drizzle/database";
 import { NOTIFICATIONS_HISTORY_RETENTION_LIMIT } from "#src/notifications/jobs/history";
 import { Error as NotificationError } from "#src/notifications/error";
@@ -46,8 +46,8 @@ import { RabbitRoutingKey } from "@lootlog/protocol/rabbit/topology";
 import { Context, Effect, Layer } from "effect";
 import { notificationDataLayer } from "#src/notifications/notifications.data-layer";
 import { NotificationDispatchQueue } from "#src/runtime/queues/notification-dispatch";
-import { GuildDiscordSync } from "#src/runtime/features/organizations";
-import { isOrganizationOperational } from "#src/guilds/organization-operational";
+import { GuildDiscordSync } from "#src/runtime/features/guilds";
+import { isGuildOperational } from "#src/guilds/guild-operational";
 
 interface NotificationsServicesValue {
   readonly layer: ReturnType<typeof notificationDataLayer>;
@@ -74,7 +74,7 @@ export const notificationsServicesLive = Layer.effect(
     const httpClient = yield* HttpClient.HttpClient;
     const database = yield* ApiDatabase;
     const guildSync = yield* GuildDiscordSync;
-    const userGuilds = yield* AccountOrganizationData;
+    const userGuilds = yield* AccountGuildData;
 
     const queue = yield* NotificationDispatchQueue;
 
@@ -131,8 +131,7 @@ export const notificationsServicesLive = Layer.effect(
       jobsStore,
       {
         hasRequiredGuildPermissions: guildSync.hasRequiredGuildPermissions,
-        isOrganizationOperational: (guildId) =>
-          isOrganizationOperational(database, guildId),
+        isGuildOperational: (guildId) => isGuildOperational(database, guildId),
         canReadLootSource: (jobId, discordId) =>
           canDispatchLootNotification(database, jobId, discordId),
       },

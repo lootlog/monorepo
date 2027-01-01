@@ -22,9 +22,9 @@ import {
   guildDocumentHistoryTable,
   guildDocumentTable,
 } from "#src/database/drizzle/guild-document.schema";
-import { guildTable } from "#src/database/drizzle/organization.schema";
+import { guildTable } from "#src/database/drizzle/guild.schema";
 import { findMemberNames } from "#src/members/member-names";
-import { readOrganizationLimits } from "#src/plans/entitlements";
+import { readGuildLimits } from "#src/plans/entitlements";
 import type { GuildDocumentContent } from "./guild-document-content.schema.js";
 
 type DocsDatabase = typeof ApiDatabase.Service;
@@ -217,7 +217,7 @@ function makeDocsRepository(database: DocsDatabase): DocsRepositoryService {
               .from(guildTable)
               .where(eq(guildTable.id, guildId))
               .limit(1),
-            limits: readOrganizationLimits(database, guildId),
+            limits: readGuildLimits(database, guildId),
             usedRows: countDocuments(guildId),
             trashedRows: countDocuments(guildId, true),
             documents: database
@@ -263,10 +263,7 @@ function makeDocsRepository(database: DocsDatabase): DocsRepositoryService {
           if (!guildRows[0])
             return yield* new ResourceNotFoundError("Guild not found");
 
-          const limits = yield* readOrganizationLimits(
-            transaction,
-            options.guildId,
-          );
+          const limits = yield* readGuildLimits(transaction, options.guildId);
 
           const usedRows = yield* transaction
             .select({ value: count() })

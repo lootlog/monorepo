@@ -275,7 +275,7 @@ export class LootEventProcessor {
     if (catchingGuildIds === undefined) return { rejected: false };
 
     if (resolveLootAcceptance({ catchingGuildIds }).accepted.length === 0) {
-      return skip("no-catching-organization");
+      return skip("no-catching-guild");
     }
 
     const guildIds = catchingGuildIds.toSorted();

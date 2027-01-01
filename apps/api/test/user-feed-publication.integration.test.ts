@@ -5,7 +5,7 @@ import { eq } from "drizzle-orm";
 import { Effect, Schema } from "effect";
 import { UserFeedItem } from "@lootlog/protocol/feed";
 import { MessagingError, type PublishOptions } from "@lootlog/messaging";
-import { memberTable } from "#src/database/drizzle/organization.schema";
+import { memberTable } from "#src/database/drizzle/guild.schema";
 import {
   guildKillActivityTable,
   guildKillBucketTable,
@@ -26,7 +26,7 @@ const { client, now, recent, run, seed, kill } = fixture;
 
 let database: typeof ApiDatabase.Service;
 
-describe("personal Organization activity feed publication", () => {
+describe("personal Guild activity feed publication", () => {
   beforeAll(async () => {
     database = await fixture.connect();
   });

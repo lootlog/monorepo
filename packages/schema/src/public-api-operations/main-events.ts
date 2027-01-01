@@ -7,7 +7,7 @@ export const MAIN_EVENT_OPERATIONS = [
     path: "/guilds/{guildId}/events",
     operationId: "listEvents",
     access: "read",
-    data: "organization",
+    data: "guild",
   },
   {
     service: "main",
@@ -15,7 +15,7 @@ export const MAIN_EVENT_OPERATIONS = [
     path: "/guilds/{guildId}/events",
     operationId: "createEvent",
     access: "write",
-    data: "organization",
+    data: "guild",
   },
   {
     service: "main",
@@ -23,7 +23,7 @@ export const MAIN_EVENT_OPERATIONS = [
     path: "/guilds/{guildId}/events/{eventId}",
     operationId: "showEvent",
     access: "read",
-    data: "organization",
+    data: "guild",
   },
   {
     service: "main",
@@ -31,7 +31,7 @@ export const MAIN_EVENT_OPERATIONS = [
     path: "/guilds/{guildId}/events/{eventId}",
     operationId: "deleteEvent",
     access: "write",
-    data: "organization",
+    data: "guild",
   },
   {
     service: "main",
@@ -39,7 +39,7 @@ export const MAIN_EVENT_OPERATIONS = [
     path: "/guilds/{guildId}/events/{eventId}",
     operationId: "updateEvent",
     access: "write",
-    data: "organization",
+    data: "guild",
   },
   {
     service: "main",
@@ -47,7 +47,7 @@ export const MAIN_EVENT_OPERATIONS = [
     path: "/guilds/{guildId}/events/{eventId}/statistics",
     operationId: "showEventAnalytics",
     access: "read",
-    data: "organization",
+    data: "guild",
   },
   {
     service: "main",
@@ -55,7 +55,7 @@ export const MAIN_EVENT_OPERATIONS = [
     path: "/guilds/{guildId}/events/{eventId}/maps",
     operationId: "listEventMaps",
     access: "read",
-    data: "organization",
+    data: "guild",
   },
   {
     service: "main",
@@ -63,7 +63,7 @@ export const MAIN_EVENT_OPERATIONS = [
     path: "/guilds/{guildId}/events/{eventId}/recalculate-points",
     operationId: "recalculateEventPoints",
     access: "write",
-    data: "organization",
+    data: "guild",
   },
   {
     service: "main",
@@ -71,7 +71,7 @@ export const MAIN_EVENT_OPERATIONS = [
     path: "/guilds/{guildId}/events/{eventId}/maps/{mapId}/assign",
     operationId: "assignEventMember",
     access: "write",
-    data: "organization",
+    data: "guild",
   },
   {
     service: "main",
@@ -79,7 +79,7 @@ export const MAIN_EVENT_OPERATIONS = [
     path: "/guilds/{guildId}/events/{eventId}/maps/{mapId}/assign",
     operationId: "unassignEventMember",
     access: "write",
-    data: "organization",
+    data: "guild",
   },
   {
     service: "main",
@@ -87,7 +87,7 @@ export const MAIN_EVENT_OPERATIONS = [
     path: "/guilds/{guildId}/events/{eventId}/maps/{mapId}/self-assign",
     operationId: "selfAssignEventMember",
     access: "write",
-    data: "organization",
+    data: "guild",
   },
   {
     service: "main",
@@ -95,7 +95,7 @@ export const MAIN_EVENT_OPERATIONS = [
     path: "/guilds/{guildId}/events/{eventId}/maps/{mapId}/self-assign",
     operationId: "selfUnassignEventMember",
     access: "write",
-    data: "organization",
+    data: "guild",
   },
   {
     service: "main",
@@ -103,7 +103,7 @@ export const MAIN_EVENT_OPERATIONS = [
     path: "/guilds/{guildId}/events/{eventId}/heroes",
     operationId: "addEventHero",
     access: "write",
-    data: "organization",
+    data: "guild",
   },
   {
     service: "main",
@@ -111,7 +111,7 @@ export const MAIN_EVENT_OPERATIONS = [
     path: "/guilds/{guildId}/events/{eventId}/heroes/{heroId}",
     operationId: "deleteEventHero",
     access: "write",
-    data: "organization",
+    data: "guild",
   },
   {
     service: "main",
@@ -119,7 +119,7 @@ export const MAIN_EVENT_OPERATIONS = [
     path: "/guilds/{guildId}/events/{eventId}/heroes/{heroId}",
     operationId: "updateEventHero",
     access: "write",
-    data: "organization",
+    data: "guild",
   },
   {
     service: "main",
@@ -127,7 +127,7 @@ export const MAIN_EVENT_OPERATIONS = [
     path: "/guilds/{guildId}/events/{eventId}/heroes/{heroId}/maps",
     operationId: "addEventMap",
     access: "write",
-    data: "organization",
+    data: "guild",
   },
   {
     service: "main",
@@ -135,7 +135,7 @@ export const MAIN_EVENT_OPERATIONS = [
     path: "/guilds/{guildId}/events/{eventId}/heroes/{heroId}/maps/{mapId}",
     operationId: "deleteEventMap",
     access: "write",
-    data: "organization",
+    data: "guild",
   },
   {
     service: "main",
@@ -143,7 +143,7 @@ export const MAIN_EVENT_OPERATIONS = [
     path: "/guilds/{guildId}/events/{eventId}/heroes/{heroId}/locations",
     operationId: "getEventLocations",
     access: "read",
-    data: "organization",
+    data: "guild",
   },
   {
     service: "main",
@@ -151,7 +151,7 @@ export const MAIN_EVENT_OPERATIONS = [
     path: "/guilds/{guildId}/events/{eventId}/heroes/{heroId}/locations",
     operationId: "createEventLocation",
     access: "write",
-    data: "organization",
+    data: "guild",
   },
   {
     service: "main",
@@ -159,7 +159,7 @@ export const MAIN_EVENT_OPERATIONS = [
     path: "/guilds/{guildId}/events/{eventId}/heroes/{heroId}/locations/{locationId}",
     operationId: "deleteEventLocation",
     access: "write",
-    data: "organization",
+    data: "guild",
   },
   {
     service: "main",
@@ -167,7 +167,7 @@ export const MAIN_EVENT_OPERATIONS = [
     path: "/guilds/{guildId}/events/{eventId}/heroes/{heroId}/locations/{locationId}",
     operationId: "updateEventLocation",
     access: "write",
-    data: "organization",
+    data: "guild",
   },
   {
     service: "main",
@@ -175,7 +175,7 @@ export const MAIN_EVENT_OPERATIONS = [
     path: "/guilds/{guildId}/events/{eventId}/heroes/{heroId}/locations/reorder",
     operationId: "reorderEventLocations",
     access: "write",
-    data: "organization",
+    data: "guild",
   },
   {
     service: "main",
@@ -183,7 +183,7 @@ export const MAIN_EVENT_OPERATIONS = [
     path: "/guilds/{guildId}/events/{eventId}/heroes/{heroId}/maps/{mapId}/location",
     operationId: "assignMapToEventLocation",
     access: "write",
-    data: "organization",
+    data: "guild",
   },
   {
     service: "main",
@@ -191,7 +191,7 @@ export const MAIN_EVENT_OPERATIONS = [
     path: "/guilds/{guildId}/events/{eventId}/participation-confirmations/pending",
     operationId: "listPendingParticipationConfirmations",
     access: "read",
-    data: "organization",
+    data: "guild",
   },
   {
     service: "main",
@@ -199,7 +199,7 @@ export const MAIN_EVENT_OPERATIONS = [
     path: "/guilds/{guildId}/events/{eventId}/participation-confirmations/expired/acknowledge",
     operationId: "acknowledgeExpiredParticipationConfirmations",
     access: "write",
-    data: "organization",
+    data: "guild",
   },
   {
     service: "main",
@@ -207,7 +207,7 @@ export const MAIN_EVENT_OPERATIONS = [
     path: "/guilds/{guildId}/events/{eventId}/kills/{killId}/confirm-participation",
     operationId: "confirmParticipationForKill",
     access: "write",
-    data: "organization",
+    data: "guild",
   },
   {
     service: "main",
@@ -215,7 +215,7 @@ export const MAIN_EVENT_OPERATIONS = [
     path: "/guilds/{guildId}/events/{eventId}/ranking",
     operationId: "listEventRanking",
     access: "read",
-    data: "organization",
+    data: "guild",
   },
   {
     service: "main",
@@ -223,7 +223,7 @@ export const MAIN_EVENT_OPERATIONS = [
     path: "/guilds/{guildId}/events/{eventId}/ranking/{rankingId}",
     operationId: "updateRankingPoints",
     access: "write",
-    data: "organization",
+    data: "guild",
   },
   {
     service: "main",
@@ -231,7 +231,7 @@ export const MAIN_EVENT_OPERATIONS = [
     path: "/guilds/{guildId}/events/{eventId}/timers",
     operationId: "listEventHeroTimers",
     access: "read",
-    data: "organization",
+    data: "guild",
   },
   {
     service: "main",
@@ -239,7 +239,7 @@ export const MAIN_EVENT_OPERATIONS = [
     path: "/guilds/{guildId}/events/{eventId}/hero-stats",
     operationId: "getEventHeroStats",
     access: "read",
-    data: "organization",
+    data: "guild",
   },
   {
     service: "main",
@@ -247,7 +247,7 @@ export const MAIN_EVENT_OPERATIONS = [
     path: "/guilds/{guildId}/events/{eventId}/kill-history",
     operationId: "listEventKillHistory",
     access: "read",
-    data: "organization",
+    data: "guild",
   },
   {
     service: "main",
@@ -255,7 +255,7 @@ export const MAIN_EVENT_OPERATIONS = [
     path: "/guilds/{guildId}/events/{eventId}/heroes/{heroId}/kills/{killId}",
     operationId: "getEventKillDetail",
     access: "read",
-    data: "organization",
+    data: "guild",
   },
   {
     service: "main",
@@ -263,7 +263,7 @@ export const MAIN_EVENT_OPERATIONS = [
     path: "/guilds/{guildId}/events/{eventId}/kills/{killId}/points/{killPointId}",
     operationId: "updateEventKillPoint",
     access: "write",
-    data: "organization",
+    data: "guild",
   },
   {
     service: "main",
@@ -271,7 +271,7 @@ export const MAIN_EVENT_OPERATIONS = [
     path: "/guilds/{guildId}/events/{eventId}/heroes/{heroId}/kills/{killId}/timeline",
     operationId: "getEventKillTimeline",
     access: "read",
-    data: "organization",
+    data: "guild",
   },
   {
     service: "main",
@@ -279,7 +279,7 @@ export const MAIN_EVENT_OPERATIONS = [
     path: "/guilds/{guildId}/events/{eventId}/heroes/{heroId}/coverage-gaps",
     operationId: "getHeroCoverageGaps",
     access: "read",
-    data: "organization",
+    data: "guild",
   },
   {
     service: "main",
@@ -287,7 +287,7 @@ export const MAIN_EVENT_OPERATIONS = [
     path: "/guilds/{guildId}/events/{eventId}/maps/{mapId}/coverage-gaps",
     operationId: "getMapCoverageGaps",
     access: "read",
-    data: "organization",
+    data: "guild",
   },
   {
     service: "main",
@@ -295,7 +295,7 @@ export const MAIN_EVENT_OPERATIONS = [
     path: "/guilds/{guildId}/events/{eventId}/maps/{mapId}/active-gap",
     operationId: "getActiveGapForMap",
     access: "read",
-    data: "organization",
+    data: "guild",
   },
   {
     service: "main",
@@ -303,7 +303,7 @@ export const MAIN_EVENT_OPERATIONS = [
     path: "/guilds/{guildId}/events/{eventId}/heroes/{heroId}/active-gaps",
     operationId: "getActiveGapsForHero",
     access: "read",
-    data: "organization",
+    data: "guild",
   },
   {
     service: "main",
@@ -311,7 +311,7 @@ export const MAIN_EVENT_OPERATIONS = [
     path: "/guilds/{guildId}/events/{eventId}/heroes/{heroId}/presence-stats",
     operationId: "getHeroPresenceStats",
     access: "read",
-    data: "organization",
+    data: "guild",
   },
   {
     service: "main",
@@ -319,7 +319,7 @@ export const MAIN_EVENT_OPERATIONS = [
     path: "/guilds/{guildId}/events/{eventId}/heroes/{heroId}/respawn-config",
     operationId: "getHeroRespawnConfig",
     access: "read",
-    data: "organization",
+    data: "guild",
   },
   {
     service: "main",
@@ -327,7 +327,7 @@ export const MAIN_EVENT_OPERATIONS = [
     path: "/guilds/{guildId}/events/{eventId}/heroes/{heroId}/close-respawn-window",
     operationId: "closeRespawnWindow",
     access: "write",
-    data: "organization",
+    data: "guild",
   },
   {
     service: "main",
@@ -335,7 +335,7 @@ export const MAIN_EVENT_OPERATIONS = [
     path: "/guilds/{guildId}/events/{eventId}/heroes/{heroId}/open-respawn-window",
     operationId: "openRespawnWindow",
     access: "write",
-    data: "organization",
+    data: "guild",
   },
   {
     service: "main",
@@ -343,7 +343,7 @@ export const MAIN_EVENT_OPERATIONS = [
     path: "/guilds/{guildId}/pinned-events",
     operationId: "listPinnedEvents",
     access: "read",
-    data: "organization",
+    data: "guild",
   },
   {
     service: "main",
@@ -351,7 +351,7 @@ export const MAIN_EVENT_OPERATIONS = [
     path: "/guilds/{guildId}/events/{eventId}/pin",
     operationId: "pinEvent",
     access: "write",
-    data: "organization",
+    data: "guild",
   },
   {
     service: "main",
@@ -359,6 +359,6 @@ export const MAIN_EVENT_OPERATIONS = [
     path: "/guilds/{guildId}/events/{eventId}/pin",
     operationId: "unpinEvent",
     access: "write",
-    data: "organization",
+    data: "guild",
   },
 ] as const satisfies readonly PublicApiOperation[];

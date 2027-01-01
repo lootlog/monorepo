@@ -13,7 +13,7 @@ export const onlineCommand: SlashCommand = {
     Effect.gen(function* () {
       const session = yield* memberSession(invocation);
 
-      const { presences } = yield* session.gateway.getOrganizationPresence;
+      const { presences } = yield* session.gateway.getGuildPresence;
 
       const characters = new Map<
         string,

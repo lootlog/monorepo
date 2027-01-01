@@ -1,6 +1,6 @@
 import type { GatewayJoin } from "@/lib/gateway-client";
 import { useEffect, useEffectEvent } from "react";
-import type { MemberRefreshJobUpdated } from "@lootlog/protocol/realtime/organization-events";
+import type { MemberRefreshJobUpdated } from "@lootlog/protocol/realtime/guild-events";
 import { useGateway } from "./use-gateway";
 
 export const useRefreshJobUpdates = (

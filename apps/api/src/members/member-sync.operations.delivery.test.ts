@@ -1,7 +1,7 @@
 import { expect, test } from "bun:test";
 import { Effect } from "effect";
 import { sql } from "drizzle-orm";
-import { memberToRoleTable } from "#src/database/drizzle/organization.schema";
+import { memberToRoleTable } from "#src/database/drizzle/guild.schema";
 import { findMemberWithRoles } from "./member.repository.js";
 import { createSyncBoundary } from "./member-sync.operations.fixtures.js";
 

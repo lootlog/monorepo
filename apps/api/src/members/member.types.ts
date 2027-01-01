@@ -1,7 +1,7 @@
 import type {
   memberTable,
   roleTable,
-} from "../database/drizzle/organization.schema.js";
+} from "../database/drizzle/guild.schema.js";
 import type {
   MemberRefreshStatus,
   MemberSyncStatus,

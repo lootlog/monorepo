@@ -6,7 +6,7 @@ import { createDatabaseBoundary } from "../../test/database-fixtures.js";
 import {
   createGuildFixture,
   createMemberFixture,
-} from "../../test/organization-fixtures.js";
+} from "../../test/guild-fixtures.js";
 import {
   createNotificationRuleFixture,
   createNotificationTargetFixture,
@@ -17,10 +17,10 @@ import {
   memberTable,
   roleTable,
   memberToRoleTable,
-} from "#src/database/drizzle/organization.schema";
+} from "#src/database/drizzle/guild.schema";
 import {
   lootTable,
-  organizationLootRecordTable,
+  guildLootRecordTable,
   npcSnapshotTable,
   lootNpcTable,
 } from "#src/database/drizzle/loot.schema";
@@ -31,7 +31,7 @@ import {
 } from "#src/database/drizzle/notification.schema";
 import { ForwardAuthIdentity } from "#src/runtime/auth/forward-auth-identity";
 import { makeNotificationJobOperations } from "./jobs/notification-job-operations.js";
-import { createOrganizationLootRecordFixture } from "../../test/loot-fixtures.js";
+import { createGuildLootRecordFixture } from "../../test/loot-fixtures.js";
 import { identity } from "./notification-api-key-scope.fixtures.js";
 
 const fixedNow = new Date("2026-12-01T12:00:00.000Z");
@@ -166,8 +166,8 @@ test.each([true, false])(
         database.insert(lootNpcTable).values({ lootId: 1, npcSnapshotId: 1 }),
       );
       await boundary.run(
-        database.insert(organizationLootRecordTable).values(
-          createOrganizationLootRecordFixture({
+        database.insert(guildLootRecordTable).values(
+          createGuildLootRecordFixture({
             lootId: 1,
             guildId: "1",
             updatedAt: new Date(0),
@@ -189,8 +189,8 @@ test.each([true, false])(
         database.insert(lootNpcTable).values({ lootId: 2, npcSnapshotId: 2 }),
       );
       await boundary.run(
-        database.insert(organizationLootRecordTable).values(
-          createOrganizationLootRecordFixture({
+        database.insert(guildLootRecordTable).values(
+          createGuildLootRecordFixture({
             lootId: 2,
             guildId: "1",
             updatedAt: new Date(0),
@@ -267,9 +267,9 @@ test.each([true, false])(
       ]);
       await boundary.run(
         database
-          .update(organizationLootRecordTable)
+          .update(guildLootRecordTable)
           .set({ archivedAt: fixedNow })
-          .where(eq(organizationLootRecordTable.lootId, 1)),
+          .where(eq(guildLootRecordTable.lootId, 1)),
       );
       expect((await list()).history.map((job) => job.id)).toEqual(["old-job"]);
       await boundary.run(

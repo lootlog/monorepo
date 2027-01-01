@@ -9,7 +9,7 @@ import {
 import type { ReactNode } from "react";
 import { afterEach, expect, it, vi } from "vitest";
 import { createTestGateway } from "@/lib/testing/gateway";
-import { createOrganizationTestWrapper } from "@/lib/testing/router";
+import { createGuildTestWrapper } from "@/lib/testing/router";
 import { useMemberRefreshInvalidation } from "./use-member-refresh-invalidation";
 
 afterEach(() => {
@@ -20,7 +20,7 @@ afterEach(() => {
 it("resolves the vanity route for refresh events and invalidates its member list only", async () => {
   const gateway = createTestGateway();
   const GatewayWrapper = gateway.wrapper;
-  const RouterWrapper = await createOrganizationTestWrapper("/our-vanity");
+  const RouterWrapper = await createGuildTestWrapper("/our-vanity");
 
   const client = new QueryClient({
     defaultOptions: { queries: { staleTime: Infinity, retry: false } },
@@ -60,7 +60,7 @@ it("resolves the vanity route for refresh events and invalidates its member list
         v: 1,
         type: "member-refresh.updated",
         data: {
-          organizationId: guildId,
+          guildId,
           payload: {
             guildId,
             jobId: 1,

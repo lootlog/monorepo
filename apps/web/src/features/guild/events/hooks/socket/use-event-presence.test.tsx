@@ -20,7 +20,7 @@ it("uses the world’s drop limit on snapshot and re-entry and clears presence d
 
   const presence = {
     userId: "user-1",
-    organizationIds: ["guild-1"],
+    guildIds: ["guild-1"],
     sessionId: "session-1",
     platform: "game",
     status: "online",
@@ -47,7 +47,7 @@ it("uses the world’s drop limit on snapshot and re-entry and clears presence d
 
   gateway.request
     .mockResolvedValueOnce({
-      organizationId: "guild-1",
+      guildId: "guild-1",
       revision: 1,
       presences: [presence],
     })
@@ -87,7 +87,7 @@ it("uses the world’s drop limit on snapshot and re-entry and clears presence d
       v: 1,
       type: "presence.delta",
       data: {
-        organizationId: "guild-1",
+        guildId: "guild-1",
         revision: 2,
         changes: [
           {
@@ -107,7 +107,7 @@ it("uses the world’s drop limit on snapshot and re-entry and clears presence d
       v: 1,
       type: "presence.delta",
       data: {
-        organizationId: "guild-1",
+        guildId: "guild-1",
         revision: 3,
         changes: [
           {
@@ -129,7 +129,7 @@ it("uses the world’s drop limit on snapshot and re-entry and clears presence d
       type: "permissions.updated",
       data: {
         changes: [],
-        organizationIds: [],
+        guildIds: [],
         subscriptionScopes: [],
         accessPolicy: createTestAccessPolicy([]),
       },
@@ -148,7 +148,7 @@ it.each([
     const gateway = createTestGateway();
     gateway.request
       .mockResolvedValueOnce({
-        organizationId: "guild-1",
+        guildId: "guild-1",
         revision: 1,
         presences: [],
       })
@@ -178,7 +178,7 @@ it("ignores an outstanding response after leaving the presence scope", async () 
 
   const response = new Promise<CommandSuccess<"presence.fetch">>((resolve) => {
     resolveResponse.mockImplementation(() => {
-      resolve({ organizationId: "guild-1", revision: 1, presences: [] });
+      resolve({ guildId: "guild-1", revision: 1, presences: [] });
     });
   });
 

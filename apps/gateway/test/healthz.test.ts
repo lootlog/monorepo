@@ -28,34 +28,34 @@ const auth = makeGatewayAuth({
 const hub = { unavailableReason: () => undefined };
 
 const memberGrant = (
-  organizationId: string,
+  guildId: string,
   permissions: ReadonlyArray<Capability>,
 ): UserGuildData => ({
-  guild: { id: organizationId, ownerId: "discord-owner" },
+  guild: { id: guildId, ownerId: "discord-owner" },
   roles: [{ id: "role", lvlRangeFrom: 0, lvlRangeTo: 500, permissions }],
 });
 
 const grantsByDiscordId = new Map<string, UserGuildData[]>([
   [
     "discord-reader",
-    [memberGrant("organization-1", [Capability.LOOTLOG_ONLINE_PLAYERS_READ])],
+    [memberGrant("guild-1", [Capability.LOOTLOG_ONLINE_PLAYERS_READ])],
   ],
   [
     "discord-member",
     [
-      memberGrant("organization-1", [Capability.LOOTLOG_ACCESS]),
-      memberGrant("organization-2", [Capability.LOOTLOG_ONLINE_PLAYERS_READ]),
+      memberGrant("guild-1", [Capability.LOOTLOG_ACCESS]),
+      memberGrant("guild-2", [Capability.LOOTLOG_ONLINE_PLAYERS_READ]),
     ],
   ],
 ]);
 
-const snapshotReads: Array<{ organizationId: string; world?: string }> = [];
+const snapshotReads: Array<{ guildId: string; world?: string }> = [];
 
 const onlinePresence = {
   userId: "user-2",
   discordId: "discord-2",
   sessionId: "session-2",
-  organizationIds: ["organization-1"],
+  guildIds: ["guild-1"],
   platform: "game" as const,
   status: "online" as const,
   confidence: "verified" as const,
@@ -69,12 +69,12 @@ const guilds: GatewayHttpDependencies["guilds"] = {
 };
 
 const presence: GatewayHttpDependencies["presence"] = {
-  snapshot: (_viewer, organizationId, world) =>
+  snapshot: (_viewer, guildId, world) =>
     Effect.sync(() => {
-      snapshotReads.push({ organizationId, world });
+      snapshotReads.push({ guildId, world });
 
       return {
-        organizationId,
+        guildId,
         world,
         revision: 1,
         presences: [onlinePresence],
@@ -373,14 +373,14 @@ describe("gateway HTTP boundary", () => {
     expect(upgraded).toBe(true);
   });
 
-  test("serves Organization presence only to viewers allowed to read online players there", async () => {
+  test("serves Guild presence only to viewers allowed to read online players there", async () => {
     snapshotReads.length = 0;
     const fetch = gatewayFetch();
 
     const read = (discordId?: string) =>
       fetch(
         new Request(
-          "https://gateway.example/organizations/organization-1/presence?world=Aldous",
+          "https://gateway.example/guilds/guild-1/presence?world=Aldous",
           {
             headers: discordId
               ? { "x-auth-user-id": "user-1", "x-auth-discord-id": discordId }
@@ -401,14 +401,12 @@ describe("gateway HTTP boundary", () => {
 
     expect(allowed?.status).toBe(200);
     expect(await allowed?.json()).toEqual({
-      organizationId: "organization-1",
+      guildId: "guild-1",
       world: "Aldous",
       revision: 1,
       presences: [presenceWithoutDiscordId],
     });
-    expect(snapshotReads).toEqual([
-      { organizationId: "organization-1", world: "Aldous" },
-    ]);
+    expect(snapshotReads).toEqual([{ guildId: "guild-1", world: "Aldous" }]);
   });
 
   test("rejects credentials in websocket URLs before upgrade", async () => {
@@ -504,7 +502,7 @@ test("server API key upgrades allow absent Origin while preserving session and a
     "x-auth-discord-id": "d",
     "x-auth-api-key-access": JSON.stringify({
       keyId: "key",
-      organizationIds: ["123"],
+      guildIds: ["123"],
       mode: "read",
       personalData: false,
       expiresAt: null,
@@ -517,7 +515,7 @@ test("server API key upgrades allow absent Origin while preserving session and a
       upgrade: (_request, options) => {
         upgraded = true;
         expect(options.data.platform).toBe("web-app");
-        expect(options.data.apiKeyAccess?.organizationIds).toEqual(["123"]);
+        expect(options.data.apiKeyAccess?.guildIds).toEqual(["123"]);
 
         return true;
       },

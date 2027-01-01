@@ -134,7 +134,7 @@ describe("realtime Dragonfly integration: redis subscriptions", () => {
       const publishKill = (hub: RealtimeHub) =>
         hub.publishToScope(
           lootFeed,
-          { v: 1, type: "kills.changed", data: { guildId: "organization-1" } },
+          { v: 1, type: "kills.changed", data: { guildId: "guild-1" } },
           crypto.randomUUID(),
           {
             recipientPlatform: "web-app",

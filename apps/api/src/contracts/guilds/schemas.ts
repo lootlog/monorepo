@@ -13,12 +13,12 @@ import {
 import { RESERVATION_TIME_GRANULARITY_OPTIONS } from "@lootlog/domain/reservations";
 import { NpcTypeSchema } from "@lootlog/schema/npc-type";
 import {
-  ORGANIZATION_ANNOUNCEMENT_MAX_LENGTH,
-  OrganizationAnnouncementText,
-} from "@lootlog/schema/organization-announcement";
+  GUILD_ANNOUNCEMENT_MAX_LENGTH,
+  GuildAnnouncementText,
+} from "@lootlog/schema/guild-announcement";
 import { ErrorKey } from "#src/guilds/error-key";
 
-const OrganizationPermissionsResponse = Schema.Struct({
+const GuildPermissionsResponse = Schema.Struct({
   guild: Schema.Struct({ id: Schema.String, ownerId: Schema.String }),
   roles: Schema.Array(
     Schema.Struct({
@@ -30,16 +30,15 @@ const OrganizationPermissionsResponse = Schema.Struct({
   ),
 }).annotate({ identifier: "UserGuildPermissionsDto" });
 
-const ManageableOrganizationResponse = Schema.Struct({
+const ManageableGuildResponse = Schema.Struct({
   id: Schema.String,
   name: Schema.String,
   icon: Schema.optionalKey(Schema.NullOr(Schema.String)),
-}).annotate({ identifier: "ManageableOrganizationResponse" });
+}).annotate({ identifier: "ManageableGuildResponse" });
 
-export type UpdateOrganizationConfigRequest =
-  typeof UpdateOrganizationConfigRequest.Type;
+export type UpdateGuildConfigRequest = typeof UpdateGuildConfigRequest.Type;
 
-export const UpdateOrganizationConfigRequest = Schema.Struct({
+export const UpdateGuildConfigRequest = Schema.Struct({
   vanityUrl: Schema.optionalKey(Schema.NullOr(NonEmptyString)),
   publicStatsCardEnabled: Schema.optionalKey(Schema.Boolean),
   reservationMaxDurationMinutes: Schema.optionalKey(
@@ -93,44 +92,42 @@ export const DiscordGuildSyncStateResponse = Schema.Struct({
   updatedAt: DateTimeString,
 }).annotate({ identifier: "DiscordGuildSyncStateResponseDto" });
 
-export type UserOrganizationPermissionsResponse =
-  typeof UserOrganizationPermissionsResponse.Type;
+export type UserGuildPermissionsResponse =
+  typeof UserGuildPermissionsResponse.Type;
 
-export const UserOrganizationPermissionsResponse = Schema.Array(
-  OrganizationPermissionsResponse,
+export const UserGuildPermissionsResponse = Schema.Array(
+  GuildPermissionsResponse,
 );
 
-export const ManageableOrganizationsResponse = Schema.Array(
-  ManageableOrganizationResponse,
-);
+export const ManageableGuildsResponse = Schema.Array(ManageableGuildResponse);
 
-export const OrganizationPath = Schema.Struct({
+export const GuildPath = Schema.Struct({
   guildId: Schema.String,
 });
 
-export const OrganizationWorldsResponse = Schema.Array(Schema.String);
+export const GuildWorldsResponse = Schema.Array(Schema.String);
 
-export const OrganizationCapabilitiesResponse = Schema.Array(CapabilitySchema);
+export const GuildCapabilitiesResponse = Schema.Array(CapabilitySchema);
 
-export type OrganizationAnnouncement = typeof OrganizationAnnouncement.Type;
+export type GuildAnnouncement = typeof GuildAnnouncement.Type;
 
-export const OrganizationAnnouncement = Schema.Struct({
-  text: OrganizationAnnouncementText,
+export const GuildAnnouncement = Schema.Struct({
+  text: GuildAnnouncementText,
   enabled: Schema.Boolean,
   updatedAt: DateTimeString,
-}).annotate({ identifier: "OrganizationAnnouncementDto" });
+}).annotate({ identifier: "GuildAnnouncementDto" });
 
-export const OrganizationAnnouncementResponse = Schema.NullOr(
-  OrganizationAnnouncement,
-).annotate({ identifier: "OrganizationAnnouncementResponseDto" });
+export const GuildAnnouncementResponse = Schema.NullOr(
+  GuildAnnouncement,
+).annotate({ identifier: "GuildAnnouncementResponseDto" });
 
-export type UpdateOrganizationAnnouncementRequest =
-  typeof UpdateOrganizationAnnouncementRequest.Type;
+export type UpdateGuildAnnouncementRequest =
+  typeof UpdateGuildAnnouncementRequest.Type;
 
-export const UpdateOrganizationAnnouncementRequest = Schema.Struct({
+export const UpdateGuildAnnouncementRequest = Schema.Struct({
   text: Schema.String.check(
     Schema.isTrimmed(),
-    Schema.isMaxLength(ORGANIZATION_ANNOUNCEMENT_MAX_LENGTH),
+    Schema.isMaxLength(GUILD_ANNOUNCEMENT_MAX_LENGTH),
   ),
   enabled: Schema.Boolean,
 })
@@ -139,4 +136,4 @@ export const UpdateOrganizationAnnouncementRequest = Schema.Struct({
       message: "An enabled announcement needs text",
     }),
   )
-  .annotate({ identifier: "UpdateOrganizationAnnouncementDto" });
+  .annotate({ identifier: "UpdateGuildAnnouncementDto" });

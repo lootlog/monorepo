@@ -25,7 +25,7 @@ describe("shared presence map projection", () => {
       v: 1,
       type: "permissions.updated",
       data: {
-        organizationIds: ["guild-1"],
+        guildIds: ["guild-1"],
         subscriptionScopes: [],
         accessPolicy: createAccessPolicySnapshot(
           [{ guild: { id: "guild-1", ownerId: "owner" }, roles: [] }],
@@ -33,7 +33,7 @@ describe("shared presence map projection", () => {
         ),
         changes: [
           {
-            organizationId: "guild-1",
+            guildId: "guild-1",
             areas: ["presence"],
             restricted: true,
             expanded: false,
@@ -46,7 +46,7 @@ describe("shared presence map projection", () => {
     await source.refresh();
     expect(source.getSnapshot().accessState).toBe("forbidden");
 
-    act(() => getSocket().setPresenceOrganizations(["guild-1"]));
+    act(() => getSocket().setPresenceGuilds(["guild-1"]));
 
     const publication = harness.wire.frames.findLast(
       (frame) => "type" in frame && frame.type === "presence.publish",
@@ -58,12 +58,12 @@ describe("shared presence map projection", () => {
       v: 1,
       type: "permissions.updated",
       data: {
-        organizationIds: ["guild-1"],
+        guildIds: ["guild-1"],
         subscriptionScopes: [],
         accessPolicy: createPresencePolicy(),
         changes: [
           {
-            organizationId: "guild-1",
+            guildId: "guild-1",
             areas: ["presence"],
             restricted: false,
             expanded: true,

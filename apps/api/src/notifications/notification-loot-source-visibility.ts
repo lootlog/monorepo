@@ -2,10 +2,10 @@ import { and, eq, exists, isNull, not, or, sql } from "drizzle-orm";
 import { Effect } from "effect";
 import { memberCapabilities } from "@lootlog/domain/access-policy";
 import type { ApiDatabaseValue } from "#src/database/drizzle/database";
-import type { guildTable } from "#src/database/drizzle/organization.schema";
+import type { guildTable } from "#src/database/drizzle/guild.schema";
 import {
   lootTable,
-  organizationLootRecordTable,
+  guildLootRecordTable,
 } from "#src/database/drizzle/loot.schema";
 import { notificationJobTable } from "#src/database/drizzle/notification.schema";
 import { buildLootNpcVisibilityCondition } from "#src/loots/loot-visibility";
@@ -57,16 +57,16 @@ export const notificationLootSourceCondition = Effect.fnUntraced(function* (
           .select({ id: lootTable.id })
           .from(lootTable)
           .innerJoin(
-            organizationLootRecordTable,
-            eq(organizationLootRecordTable.lootId, lootTable.id),
+            guildLootRecordTable,
+            eq(guildLootRecordTable.lootId, lootTable.id),
           )
           .where(
             and(
               eq(lootTable.id, sourceLootId),
-              eq(organizationLootRecordTable.guildId, guild.id),
-              isNull(organizationLootRecordTable.archivedAt),
+              eq(guildLootRecordTable.guildId, guild.id),
+              isNull(guildLootRecordTable.archivedAt),
               buildLootNpcVisibilityCondition(
-                organizationLootRecordTable.npcVisibility,
+                guildLootRecordTable.npcVisibility,
                 permissions,
                 roles,
               ),

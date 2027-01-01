@@ -134,7 +134,7 @@ paths:
                     items:
                       type: object
                       properties:
-                        organizationIds:
+                        guildIds:
                           type: array
                           items:
                             type: string
@@ -162,7 +162,7 @@ paths:
                             - type: string
                             - type: "null"
                       required:
-                        - organizationIds
+                        - guildIds
                         - mode
                         - personalData
                         - id
@@ -212,7 +212,7 @@ paths:
               schema:
                 type: object
                 properties:
-                  organizationIds:
+                  guildIds:
                     type: array
                     items:
                       type: string
@@ -242,7 +242,7 @@ paths:
                   key:
                     type: string
                 required:
-                  - organizationIds
+                  - guildIds
                   - mode
                   - personalData
                   - id
@@ -296,7 +296,7 @@ paths:
             schema:
               type: object
               properties:
-                organizationIds:
+                guildIds:
                   type: array
                   items:
                     type: string
@@ -320,7 +320,7 @@ paths:
                         - 31536000
                     - type: "null"
               required:
-                - organizationIds
+                - guildIds
                 - mode
                 - personalData
                 - name
@@ -348,7 +348,7 @@ paths:
               schema:
                 type: object
                 properties:
-                  organizationIds:
+                  guildIds:
                     type: array
                     items:
                       type: string
@@ -376,7 +376,7 @@ paths:
                       - type: string
                       - type: "null"
                 required:
-                  - organizationIds
+                  - guildIds
                   - mode
                   - personalData
                   - id

@@ -25,7 +25,7 @@ const matchesSearch = (
   reservation: MyReservationsResponseDtoItemsItem,
   search: string,
 ) =>
-  [reservation.spotName, reservation.sourceOrganization.name].some((name) =>
+  [reservation.spotName, reservation.sourceGuild.name].some((name) =>
     normalizeSearchText(name).includes(search),
   );
 

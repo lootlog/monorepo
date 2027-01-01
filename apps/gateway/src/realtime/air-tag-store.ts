@@ -345,7 +345,7 @@ if #sightings > 0 or state.pending == true or threatRemoved then
   redis.call("SET",KEYS[5],cjson.encode(state),"PX",threatTtl)
   if next(records) ~= nil then redis.call("PEXPIRE",KEYS[4],threatTtl) end
 end
--- Another replica follows this map, or every map of the Organization, so its sockets need the update through federation.
+-- Another replica follows this map, or every map of the Guild, so its sockets need the update through federation.
 -- A registration expires with its key and only a handful of replicas ever hold
 -- one, so counting the live scores beats sweeping the stale ones on every merge.
 local function othersInterested(key)
@@ -505,11 +505,10 @@ export type ScriptStore = {
 
 export type ThreatScope = Pick<AirTagScope, "guildId" | "world" | "mapId">;
 
-const organizationTag = (organizationId: string): string =>
-  `{air-tag:${organizationId}}`;
+const guildTag = (guildId: string): string => `{air-tag:${guildId}}`;
 
 export const mapKeyPrefix = (scope: ThreatScope): string =>
-  `${organizationTag(scope.guildId)}:${scope.world}:${scope.mapId}`;
+  `${guildTag(scope.guildId)}:${scope.world}:${scope.mapId}`;
 
 const scopeKeys = (scope: AirTagScope): [string, string, string] => {
   const tag = mapKeyPrefix(scope);
@@ -520,8 +519,8 @@ const scopeKeys = (scope: AirTagScope): [string, string, string] => {
 const disabledKey = (scope: Pick<AirTagScope, "guildId" | "world">): string =>
   `air-tag:disabled:${scope.guildId}:${scope.world}`;
 
-const anyMapInterestKey = (organizationId: string): string =>
-  `${organizationTag(organizationId)}:any-map:replicas`;
+const anyMapInterestKey = (guildId: string): string =>
+  `${guildTag(guildId)}:any-map:replicas`;
 
 const interestKey = (scope: ThreatScope): string =>
   `${mapKeyPrefix(scope)}:replicas`;
@@ -530,12 +529,12 @@ const threatMapsKey = (guildId: string, world: string): string =>
   `air-tag:threat-maps:${guildId}:${world}`;
 
 export const interestKeyFor = (scope: SubscriptionScope): string => {
-  const organizationId = scope.organizationId ?? "";
+  const guildId = scope.guildId ?? "";
 
   return scope.world === undefined || scope.mapId === undefined
-    ? anyMapInterestKey(organizationId)
+    ? anyMapInterestKey(guildId)
     : interestKey({
-        guildId: organizationId,
+        guildId,
         world: scope.world,
         mapId: scope.mapId,
       });
@@ -723,11 +722,11 @@ export const recordThreatMap = (
 
 export const readThreatMapIds = (
   redis: ScriptStore,
-  organizationId: string,
+  guildId: string,
   world: string,
 ) =>
   storeCall("air-tag.threat-maps", () =>
-    redis.command.smembers(threatMapsKey(organizationId, world)),
+    redis.command.smembers(threatMapsKey(guildId, world)),
   );
 
 export const loadMapThreat = (redis: ScriptStore, scope: ThreatScope) => {

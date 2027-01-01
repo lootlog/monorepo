@@ -159,7 +159,7 @@ for (const [method, path] of [
 it("rejects personal-data and write grants before executing battle operations", async () => {
   const access = {
     keyId: "key",
-    organizationIds: ["123"],
+    guildIds: ["123"],
     mode: "read",
     personalData: false,
     expiresAt: null,

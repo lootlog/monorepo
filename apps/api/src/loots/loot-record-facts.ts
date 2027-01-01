@@ -55,7 +55,7 @@ const bitOr = (column: SQLWrapper, bits: Record<string, number>) =>
     sql` `,
   )} else 0 end), 0)::smallint`;
 
-export const organizationLootRecordFactsOf = (lootId: number | SQLWrapper) => ({
+export const guildLootRecordFactsOf = (lootId: number | SQLWrapper) => ({
   lootRarityMask: sql<number>`(${query
     .select({ mask: bitOr(itemSnapshotTable.rarity, LOOT_RARITY_BIT) })
     .from(lootItemTable)

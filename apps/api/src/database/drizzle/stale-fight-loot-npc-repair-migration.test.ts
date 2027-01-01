@@ -3,7 +3,7 @@ import { fileURLToPath } from "node:url";
 import { PGlite } from "@electric-sql/pglite";
 import { pg_trgm } from "@electric-sql/pglite/contrib/pg_trgm";
 import { readMigrationFiles } from "drizzle-orm/migrator";
-import { refreshOrganizationLootRecordFactsSql } from "../../../test/loot-fixtures.js";
+import { refreshGuildLootRecordFactsSql } from "../../../test/loot-fixtures.js";
 
 const ZORIN_HALL = "Sala Mroźnych Szeptów";
 
@@ -137,7 +137,12 @@ it("credits a loot named after the previous battle to the monster of its locatio
       item: "unknownTrinket",
     });
 
-    await database.exec(refreshOrganizationLootRecordFactsSql);
+    await database.exec(
+      refreshGuildLootRecordFactsSql.replaceAll(
+        '"GuildLootRecord"',
+        '"OrganizationLootRecord"',
+      ),
+    );
 
     for (const migration of migrations.slice(repairIndex))
       await database.exec(migration.sql.join("\n"));
@@ -147,10 +152,10 @@ it("credits a loot named after the previous battle to the monster of its locatio
       name: string;
       npcVisibility: string;
     }>(
-      `SELECT "LootNpc"."lootId", "NpcSnapshot".name, "OrganizationLootRecord"."npcVisibility"::text AS "npcVisibility"
+      `SELECT "LootNpc"."lootId", "NpcSnapshot".name, "GuildLootRecord"."npcVisibility"::text AS "npcVisibility"
        FROM "LootNpc"
        INNER JOIN "NpcSnapshot" ON "NpcSnapshot".id = "LootNpc"."npcSnapshotId"
-       INNER JOIN "OrganizationLootRecord" ON "OrganizationLootRecord"."lootId" = "LootNpc"."lootId"
+       INNER JOIN "GuildLootRecord" ON "GuildLootRecord"."lootId" = "LootNpc"."lootId"
        WHERE "LootNpc"."lootId" = ANY($1)
        ORDER BY "LootNpc"."lootId"`,
       [[stale, genuine, unexplained]],

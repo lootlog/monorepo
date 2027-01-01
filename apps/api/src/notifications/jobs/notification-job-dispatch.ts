@@ -36,7 +36,7 @@ export interface NotificationDispatchPermissions {
   readonly hasRequiredGuildPermissions: (
     guildId: string,
   ) => Effect.Effect<boolean, unknown, never>;
-  readonly isOrganizationOperational: (
+  readonly isGuildOperational: (
     guildId: string,
   ) => Effect.Effect<boolean, unknown, never>;
 }
@@ -209,7 +209,7 @@ export const makeNotificationJobDispatch = (
     }
 
     if (isPersonalDigest(job.rule.ownerType, job.rule.triggerType)) {
-      return yield* block("Periodic digests require an Organization");
+      return yield* block("Periodic digests require a Guild");
     }
 
     const blockedReason = targetBlockedReason(job.target);
@@ -217,10 +217,10 @@ export const makeNotificationJobDispatch = (
     if (blockedReason) return yield* block(blockedReason);
 
     if (job.ownerType === NotificationOwnerType.GUILD) {
-      if (!(yield* permissions.isOrganizationOperational(job.ownerId))) {
+      if (!(yield* permissions.isGuildOperational(job.ownerId))) {
         const canceled = yield* store.cancelJob(
           job.id,
-          "Organization is inactive or suspended",
+          "Guild is inactive or suspended",
           attempt.retrying,
           job.attemptCount,
         );

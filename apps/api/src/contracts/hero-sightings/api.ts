@@ -10,7 +10,7 @@ import {
   CreateHeroSightingRequest,
   CreateHeroSightingResponse,
   HeroSightingHistoryQuery,
-  HeroSightingOrganizationPath,
+  HeroSightingGuildPath,
   HeroSightingPath,
   HeroSightingResponse,
   HeroSightingsQuery,
@@ -27,30 +27,30 @@ export class HeroSightingsGroup extends apiGroup("hero-sightings")
       .annotate(OpenApi.Summary, "Report a hero detection")
       .annotate(
         OpenApi.Description,
-        "Record a hero detector answer for every Organization the character submits data to. A repeated detection confirms the current sighting; a contradicting one closes it as probably killed.",
+        "Record a hero detector answer for every Guild the character submits data to. A repeated detection confirms the current sighting; a contradicting one closes it as probably killed.",
       ),
     HttpApiEndpoint.get("getAllHeroSightings", "/hero-sightings", {
       query: HeroSightingsQuery,
       success: HeroSightingsResponse,
     })
-      .annotate(OpenApi.Summary, "Get hero sightings of every Organization")
+      .annotate(OpenApi.Summary, "Get hero sightings of every Guild")
       .annotate(
         OpenApi.Description,
-        "The latest sighting of each hero from the last day, across every Organization of the authenticated user whose roles can see that hero.",
+        "The latest sighting of each hero from the last day, across every Guild of the authenticated user whose roles can see that hero.",
       ),
     HttpApiEndpoint.get("getHeroSightings", "/guilds/:guildId/hero-sightings", {
-      params: HeroSightingOrganizationPath,
+      params: HeroSightingGuildPath,
       query: HeroSightingsQuery,
       success: HeroSightingsResponse,
       error: httpErrors(403, 404),
     })
-      .annotate(OpenApi.Summary, "Get Organization hero sightings")
+      .annotate(OpenApi.Summary, "Get Guild hero sightings")
       .annotate(
         OpenApi.Description,
         "The latest sighting of each hero in a world from the last day, limited to heroes the caller's roles can see.",
       ),
     HttpApiEndpoint.post("addHeroSighting", "/guilds/:guildId/hero-sightings", {
-      params: HeroSightingOrganizationPath,
+      params: HeroSightingGuildPath,
       payload: AddHeroSightingRequest,
       success: HeroSightingResponse.pipe(HttpApiSchema.status(201)),
       error: httpErrors(400, 403, 404, 409),
@@ -72,13 +72,13 @@ export class HeroSightingsGroup extends apiGroup("hero-sightings")
       .annotate(OpenApi.Summary, "Withdraw a hero sighting added by hand")
       .annotate(
         OpenApi.Description,
-        "Close a current manual sighting as withdrawn. Only the Member who added it or an Organization administrator can withdraw it, and only until a detector answer confirms it.",
+        "Close a current manual sighting as withdrawn. Only the Member who added it or a Guild administrator can withdraw it, and only until a detector answer confirms it.",
       ),
     HttpApiEndpoint.get(
       "getHeroSightingHistory",
       "/guilds/:guildId/hero-sightings/history",
       {
-        params: HeroSightingOrganizationPath,
+        params: HeroSightingGuildPath,
         query: HeroSightingHistoryQuery,
         success: HeroSightingsResponse,
         error: httpErrors(403, 404),

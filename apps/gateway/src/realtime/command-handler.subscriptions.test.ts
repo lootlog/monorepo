@@ -62,7 +62,7 @@ describe("CommandHandler session lifecycle", () => {
       requestId: "air-tag-1",
       scopes: [
         {
-          guildId: "organization-1",
+          guildId: "guild-1",
           world: "tempest",
           mapId: 12,
           epochId: "epoch-1",
@@ -112,7 +112,7 @@ describe("CommandHandler session lifecycle", () => {
       target.socket,
       {
         type: "subscription.subscribe",
-        data: { topic: "map.air-tags", organizationId: "organization-1" },
+        data: { topic: "map.air-tags", guildId: "guild-1" },
       },
       "request-air-tags",
     );
@@ -158,7 +158,7 @@ test("client NPC policy decisions match gateway source filtering across roles an
       });
 
       const policy = createAccessPolicySnapshot(session.guilds, viewer)
-        .organizations[0];
+        .guilds[0];
 
       if (!policy) throw new Error("Missing fixture policy");
 
@@ -173,14 +173,14 @@ test("client NPC policy decisions match gateway source filtering across roles an
               event = {
                 v: 1,
                 type: "timer.created",
-                data: { organizationId: "organization-1", payload: { npc } },
+                data: { guildId: "guild-1", payload: { npc } },
               };
             else if (feature === "chat")
               event = {
                 v: 1,
                 type: "chat.created",
                 data: {
-                  organizationId: "organization-1",
+                  guildId: "guild-1",
                   payload: { type: "NPC", npc },
                 },
               };
@@ -188,7 +188,7 @@ test("client NPC policy decisions match gateway source filtering across roles an
               event = {
                 v: 1,
                 type: "notification.sent",
-                data: { organizationId: "organization-1", payload: { npc } },
+                data: { guildId: "guild-1", payload: { npc } },
               };
             expect(canReadPolicyNpc(policy, feature, npc)).toBe(
               canReadSourceEvent(session, event),
@@ -200,46 +200,38 @@ test("client NPC policy decisions match gateway source filtering across roles an
   }
 });
 
-test("API key joins and rebalances preserve each key's organization scope without creating player activity", async () => {
+test("API key joins and rebalances preserve each key's guild scope without creating player activity", async () => {
   const { handler, guilds, hub, activity, presence } = makeCommandHandler();
 
   const { socket } = makeTestSocket(
-    withApiKey(makeSession({ joined: false }), ["organization-1"], {
+    withApiKey(makeSession({ joined: false }), ["guild-1"], {
       keyId: "k1",
     }),
   );
 
   const other = makeTestSocket(
-    withApiKey(makeSession({ joined: false }), ["organization-2"], {
+    withApiKey(makeSession({ joined: false }), ["guild-2"], {
       keyId: "k2",
     }),
   ).socket;
 
-  guilds.guilds = [guild(), guild(undefined, "organization-2")];
+  guilds.guilds = [guild(), guild(undefined, "guild-2")];
   hub.sockets.push(socket, other);
 
   for (const target of [socket, other])
     await Effect.runPromise(handler.handle(target, join));
-  expect(socket.data.guilds.map(({ guild }) => guild.id)).toEqual([
-    "organization-1",
-  ]);
-  expect(other.data.guilds.map(({ guild }) => guild.id)).toEqual([
-    "organization-2",
-  ]);
+  expect(socket.data.guilds.map(({ guild }) => guild.id)).toEqual(["guild-1"]);
+  expect(other.data.guilds.map(({ guild }) => guild.id)).toEqual(["guild-2"]);
   expect(
     [...socket.data.subscriptions.values()].every(
-      (scope) => scope.organizationId === "organization-1",
+      (scope) => scope.guildId === "guild-1",
     ),
   ).toBe(true);
   await Effect.runPromise(
     handler.rebalanceUser(socket.data.discordId, socket.data.userId),
   );
-  expect(socket.data.guilds.map(({ guild }) => guild.id)).toEqual([
-    "organization-1",
-  ]);
-  expect(other.data.guilds.map(({ guild }) => guild.id)).toEqual([
-    "organization-2",
-  ]);
+  expect(socket.data.guilds.map(({ guild }) => guild.id)).toEqual(["guild-1"]);
+  expect(other.data.guilds.map(({ guild }) => guild.id)).toEqual(["guild-2"]);
   expect(activity.calls).toEqual([]);
   expect(presence.reconciled).toEqual([]);
 });
@@ -247,11 +239,9 @@ test("API key joins and rebalances preserve each key's organization scope withou
 test("API key sockets reject presence writes and expired leases before dispatch", async () => {
   const { handler, send, hub } = makeCommandHandler();
 
-  const session = withApiKey(
-    makeSession({ guilds: [guild()] }),
-    ["organization-1"],
-    { personalData: true },
-  );
+  const session = withApiKey(makeSession({ guilds: [guild()] }), ["guild-1"], {
+    personalData: true,
+  });
 
   if (session.apiKeyAccess)
     session.apiKeyAccess = { ...session.apiKeyAccess, mode: "read-write" };
@@ -270,8 +260,8 @@ test("API key sockets reject presence writes and expired leases before dispatch"
       status: "error",
       error: {
         code: "COMMAND_REJECTED",
-        reason: "organization-access-denied",
-        message: "organization access denied",
+        reason: "guild-access-denied",
+        message: "guild access denied",
         retryable: false,
       },
     },

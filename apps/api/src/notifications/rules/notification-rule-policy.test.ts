@@ -22,7 +22,7 @@ beforeEach(() => setSystemTime(new Date("2026-09-01T08:00:00Z")));
 afterEach(() => setSystemTime());
 
 describe("notification rule policy", () => {
-  it("only enables periodic digests for an Organization and lets users disable existing unsupported rules", () => {
+  it("only enables periodic digests for a Guild and lets users disable existing unsupported rules", () => {
     const digest = {
       triggerType: "PERIODIC_DIGEST",
       targetIds: [1],

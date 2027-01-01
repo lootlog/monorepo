@@ -1,9 +1,9 @@
 import { eq, or } from "drizzle-orm";
 import { Effect } from "effect";
 import type { ApiDatabaseValue } from "#src/database/drizzle/database";
-import { guildTable } from "#src/database/drizzle/organization.schema";
-import { isOperationalGuild } from "#src/guilds/organization-operational";
-import { isOrganizationIdLike } from "@lootlog/domain/organization-vanity-url";
+import { guildTable } from "#src/database/drizzle/guild.schema";
+import { isOperationalGuild } from "#src/guilds/guild-operational";
+import { isGuildIdLike } from "@lootlog/domain/guild-vanity-url";
 
 export const pickGuildByIdOrVanityUrl = <
   Guild extends { readonly id: string; readonly vanityUrl: string | null },
@@ -12,7 +12,7 @@ export const pickGuildByIdOrVanityUrl = <
   idOrVanityUrl: string,
 ): Guild | undefined =>
   guilds.find(({ id }) => id === idOrVanityUrl) ??
-  (isOrganizationIdLike(idOrVanityUrl)
+  (isGuildIdLike(idOrVanityUrl)
     ? undefined
     : guilds.find(({ vanityUrl }) => vanityUrl === idOrVanityUrl));
 
@@ -24,7 +24,7 @@ export const findActiveGuild = (
     .select()
     .from(guildTable)
     .where(
-      isOrganizationIdLike(idOrVanityUrl)
+      isGuildIdLike(idOrVanityUrl)
         ? eq(guildTable.id, idOrVanityUrl)
         : or(
             eq(guildTable.id, idOrVanityUrl),

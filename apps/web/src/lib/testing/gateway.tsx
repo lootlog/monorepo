@@ -11,11 +11,11 @@ import { GatewayClient, type GatewayClientEvent } from "@/lib/gateway-client";
 import { GatewayContext } from "@/contexts/gateway-context";
 
 export const createTestAccessPolicy = (
-  organizationIds: readonly string[],
+  guildIds: readonly string[],
   permissions: Capability[] = [],
 ) =>
   createAccessPolicySnapshot(
-    organizationIds.map((id) => ({
+    guildIds.map((id) => ({
       guild: { id, ownerId: "owner" },
       roles: [{ permissions, lvlRangeFrom: 0, lvlRangeTo: 500 }],
     })),
@@ -74,7 +74,7 @@ export const createTestGateway = (
 export const deliverGatewayLifecycleEvent = (
   gateway: ReturnType<typeof createTestGateway>,
   event: GatewayClientEvent,
-  organizationIds: string[],
+  guildIds: string[],
 ) => {
   if (event === "connect") {
     gateway.setConnectionState("ready");
@@ -94,9 +94,9 @@ export const deliverGatewayLifecycleEvent = (
       type: "session.joined",
       data: {
         connectionId: "connection-1",
-        organizationIds,
+        guildIds,
         subscriptionScopes: [],
-        accessPolicy: createTestAccessPolicy(organizationIds),
+        accessPolicy: createTestAccessPolicy(guildIds),
       },
     });
 
@@ -109,9 +109,9 @@ export const deliverGatewayLifecycleEvent = (
       type: "permissions.updated",
       data: {
         changes: [],
-        organizationIds,
+        guildIds,
         subscriptionScopes: [],
-        accessPolicy: createTestAccessPolicy(organizationIds),
+        accessPolicy: createTestAccessPolicy(guildIds),
       },
     });
 

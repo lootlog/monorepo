@@ -10,11 +10,11 @@ import {
   OwnCharacterAuraResponse,
 } from "#src/contracts/character-auras/schemas";
 import {
-  OrganizationAnnouncementResponse,
-  OrganizationCapabilitiesResponse,
+  GuildAnnouncementResponse,
+  GuildCapabilitiesResponse,
 } from "#src/contracts/guilds/schemas";
 import {
-  CurrentOrganizationsResponse,
+  CurrentGuildsResponse,
   UserPreferencesResponse,
 } from "#src/contracts/users/schemas";
 
@@ -27,7 +27,7 @@ export const GameClientBootstrapQuery = Schema.Struct({
 export type GameClientBootstrapQuery = typeof GameClientBootstrapQuery.Type;
 
 export const GameClientBootstrapResponse = Schema.Struct({
-  accessibleGuilds: Schema.NullOr(CurrentOrganizationsResponse),
+  accessibleGuilds: Schema.NullOr(CurrentGuildsResponse),
   userPreferences: Schema.NullOr(UserPreferencesResponse),
   lootlogConfig: Schema.NullOr(
     Schema.Record(
@@ -38,10 +38,10 @@ export const GameClientBootstrapResponse = Schema.Struct({
   settingsDocuments: Schema.NullOr(SettingsDocumentsResponseSchema),
   guildTimerDocuments: Schema.NullOr(GuildSettingsDocumentsResponseSchema),
   guildPermissions: Schema.NullOr(
-    Schema.Record(Schema.String, OrganizationCapabilitiesResponse),
+    Schema.Record(Schema.String, GuildCapabilitiesResponse),
   ),
-  organizationAnnouncements: Schema.NullOr(
-    Schema.Record(Schema.String, OrganizationAnnouncementResponse),
+  guildAnnouncements: Schema.NullOr(
+    Schema.Record(Schema.String, GuildAnnouncementResponse),
   ),
   characterAura: Schema.NullOr(OwnCharacterAuraResponse),
   characterAuras: Schema.NullOr(CharacterAurasResponse),

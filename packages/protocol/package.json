@@ -21,7 +21,7 @@
     "./realtime": "./src/realtime/protocol.ts",
     "./realtime/access-policy": "./src/realtime/access-policy.ts",
     "./realtime/codec": "./src/realtime/codec.ts",
-    "./realtime/organization-events": "./src/realtime/organization-events.ts",
+    "./realtime/guild-events": "./src/realtime/guild-events.ts",
     "./rabbit/activity-signature": "./src/rabbit/activity-signature.ts",
     "./openapi/document": "./src/openapi/document.ts"
   },

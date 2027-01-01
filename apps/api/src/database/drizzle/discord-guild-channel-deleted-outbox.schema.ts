@@ -1,7 +1,7 @@
 import { namedForeignKey, timestampMs, createdAt } from "./table-columns.js";
 import type { DiscordGuildSyncState } from "@lootlog/schema/discord";
 import { index, jsonb, pgTable, serial, text } from "drizzle-orm/pg-core";
-import { guildTable } from "./organization.schema.js";
+import { guildTable } from "./guild.schema.js";
 
 export const discordGuildChannelDeletedOutboxTable = pgTable(
   "DiscordGuildChannelDeletedOutbox",

@@ -1,27 +1,25 @@
 import { sql } from "drizzle-orm";
 import { PgDialect, type PgInsertValue } from "drizzle-orm/pg-core";
-import { organizationLootRecordTable } from "../src/database/drizzle/loot.schema.js";
-import { organizationLootRecordFactsOf } from "../src/loots/loot-record-facts.js";
+import { guildLootRecordTable } from "../src/database/drizzle/loot.schema.js";
+import { guildLootRecordFactsOf } from "../src/loots/loot-record-facts.js";
 
-type OrganizationLootRecord = typeof organizationLootRecordTable.$inferInsert;
+type GuildLootRecord = typeof guildLootRecordTable.$inferInsert;
 
-type OrganizationLootRecordInsert = PgInsertValue<
-  typeof organizationLootRecordTable
->;
+type GuildLootRecordInsert = PgInsertValue<typeof guildLootRecordTable>;
 
-export const createOrganizationLootRecordFixture = (
-  overrides: Partial<OrganizationLootRecord> &
-    Pick<OrganizationLootRecord, "lootId" | "guildId">,
-): OrganizationLootRecordInsert => ({
+export const createGuildLootRecordFixture = (
+  overrides: Partial<GuildLootRecord> &
+    Pick<GuildLootRecord, "lootId" | "guildId">,
+): GuildLootRecordInsert => ({
   lootWorld: "test",
   lootCreatedAt: new Date(0),
-  ...organizationLootRecordFactsOf(overrides.lootId),
+  ...guildLootRecordFactsOf(overrides.lootId),
   updatedAt: new Date(0),
   ...overrides,
 });
 
-const facts = organizationLootRecordFactsOf(organizationLootRecordTable.lootId);
+const facts = guildLootRecordFactsOf(guildLootRecordTable.lootId);
 
-export const refreshOrganizationLootRecordFactsSql = new PgDialect().sqlToQuery(
-  sql`UPDATE ${organizationLootRecordTable} SET "lootRarityMask" = ${facts.lootRarityMask}, "npcTypeMask" = ${facts.npcTypeMask}, "npcVisibility" = ${facts.npcVisibility}`,
+export const refreshGuildLootRecordFactsSql = new PgDialect().sqlToQuery(
+  sql`UPDATE ${guildLootRecordTable} SET "lootRarityMask" = ${facts.lootRarityMask}, "npcTypeMask" = ${facts.npcTypeMask}, "npcVisibility" = ${facts.npcVisibility}`,
 ).sql;

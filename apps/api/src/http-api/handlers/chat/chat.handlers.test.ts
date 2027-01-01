@@ -130,7 +130,7 @@ describe("Chat HttpApi handlers", () => {
     expect(dataCalled).toBe(false);
   });
 
-  it("keeps chat in another Organization hidden before data access", async () => {
+  it("keeps chat in another Guild hidden before data access", async () => {
     const hidden = new ChatNotFound({
       status: 404,
       code: "GUILD_NOT_FOUND",

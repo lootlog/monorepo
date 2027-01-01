@@ -4,7 +4,7 @@ import {
   eventMapAssignmentHistoryTable,
   eventMapToMemberTable,
 } from "#src/database/drizzle/event.schema";
-import { memberTable } from "#src/database/drizzle/organization.schema";
+import { memberTable } from "#src/database/drizzle/guild.schema";
 import { recordEventAction } from "#src/events/event-audit";
 import {
   makeEventGapWrites,

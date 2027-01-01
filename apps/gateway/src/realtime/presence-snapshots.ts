@@ -4,7 +4,7 @@ import {
   type Basic,
   type Precise,
   type PresenceRedis,
-  readOrganization,
+  readGuild,
   revisionKey,
 } from "#src/realtime/presence-records";
 import { storeCall } from "#src/realtime/realtime-errors";
@@ -27,13 +27,13 @@ export class PresenceSnapshots {
     private readonly now: () => number,
   ) {}
 
-  read(organizationId: string): Effect.Effect<CachedSnapshot, unknown> {
+  read(guildId: string): Effect.Effect<CachedSnapshot, unknown> {
     return storeCall("presence.get-revision", () =>
-      this.redis.command.get(revisionKey(organizationId)),
+      this.redis.command.get(revisionKey(guildId)),
     ).pipe(
       Effect.flatMap((value) => {
         const revision = Number(value ?? 0);
-        const cached = this.cached.get(organizationId);
+        const cached = this.cached.get(guildId);
 
         if (
           cached?.revision === revision &&
@@ -44,15 +44,15 @@ export class PresenceSnapshots {
         const readAt = this.now();
 
         return this.pending(
-          JSON.stringify([organizationId, revision]),
-          readOrganization(this.redis, organizationId, this.now).pipe(
+          JSON.stringify([guildId, revision]),
+          readGuild(this.redis, guildId, this.now).pipe(
             Effect.timeout("10 seconds"),
             Effect.map((presences) => {
               const snapshot = { revision, readAt, presences };
-              const current = this.cached.get(organizationId);
+              const current = this.cached.get(guildId);
 
               if (!current || current.readAt <= readAt)
-                this.cached.set(organizationId, snapshot);
+                this.cached.set(guildId, snapshot);
 
               return snapshot;
             }),
@@ -63,9 +63,9 @@ export class PresenceSnapshots {
   }
 
   prune(): void {
-    for (const [organizationId, snapshot] of this.cached) {
+    for (const [guildId, snapshot] of this.cached) {
       if (this.now() - snapshot.readAt >= SNAPSHOT_MAX_AGE_MS)
-        this.cached.delete(organizationId);
+        this.cached.delete(guildId);
     }
   }
 }

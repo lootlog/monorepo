@@ -881,7 +881,7 @@
     },
     "packages/sdk": {
       "name": "@lootlog/sdk",
-      "version": "0.5.0",
+      "version": "0.6.0",
       "dependencies": {
         "effect": "4.2.2",
       },

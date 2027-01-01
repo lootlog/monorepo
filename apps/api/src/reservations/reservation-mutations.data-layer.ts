@@ -1,6 +1,6 @@
 import { withAdapterSpan } from "@lootlog/instrumentation/operation";
 import { visibleReservationGuildIds } from "./reservation-visibility-query.js";
-import { apiKeyOrganizationFilter } from "#src/runtime/auth/organization-scope";
+import { apiKeyGuildFilter } from "#src/runtime/auth/guild-scope";
 import { and, eq, inArray } from "drizzle-orm";
 import { Effect, Layer } from "effect";
 import { ApiDatabase } from "#src/database/drizzle/database";
@@ -10,8 +10,8 @@ import {
   ResourceNotFoundError,
 } from "@lootlog/protocol/http/errors";
 import { canModerateReservations } from "./reservation-viewer.js";
-import { workspaceOperation } from "#src/guilds/organization-workspace-access";
-import { OrganizationWorkspaceData } from "./reservations-data.js";
+import { workspaceOperation } from "#src/guilds/guild-workspace-access";
+import { GuildWorkspaceData } from "./reservations-data.js";
 import { cancelReminder } from "./reservation-reminders.data-layer.js";
 import {
   findOwnedReservation,
@@ -29,7 +29,7 @@ export const makeReservationMutationsDataLayer = (
   ports: ReservationMutationPorts,
 ) =>
   Layer.effect(
-    OrganizationWorkspaceData,
+    GuildWorkspaceData,
     Effect.map(ApiDatabase, (database) => {
       const operation = <A, E>(
         operationId: string,
@@ -42,9 +42,7 @@ export const makeReservationMutationsDataLayer = (
 
       const findVisible = (reservationId: number, guildIds: string[]) =>
         Effect.gen(function* () {
-          const keyScope = yield* apiKeyOrganizationFilter(
-            reservationTable.guildId,
-          );
+          const keyScope = yield* apiKeyGuildFilter(reservationTable.guildId);
 
           return yield* database
             .select()
@@ -80,7 +78,7 @@ export const makeReservationMutationsDataLayer = (
           Effect.asVoid,
         );
 
-      return OrganizationWorkspaceData.of({
+      return GuildWorkspaceData.of({
         create: (context, spotId, payload) =>
           operation(
             "createReservation",

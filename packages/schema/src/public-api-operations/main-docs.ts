@@ -7,7 +7,7 @@ export const MAIN_DOC_OPERATIONS = [
     path: "/guilds/{guildId}/docs",
     operationId: "getGuildDocuments",
     access: "read",
-    data: "organization",
+    data: "guild",
   },
   {
     service: "main",
@@ -15,7 +15,7 @@ export const MAIN_DOC_OPERATIONS = [
     path: "/guilds/{guildId}/docs",
     operationId: "createGuildDocument",
     access: "write",
-    data: "organization",
+    data: "guild",
   },
   {
     service: "main",
@@ -23,7 +23,7 @@ export const MAIN_DOC_OPERATIONS = [
     path: "/guilds/{guildId}/docs/trash",
     operationId: "getGuildDocumentTrash",
     access: "read",
-    data: "organization",
+    data: "guild",
   },
   {
     service: "main",
@@ -31,7 +31,7 @@ export const MAIN_DOC_OPERATIONS = [
     path: "/guilds/{guildId}/docs/{docId}/history",
     operationId: "getGuildDocumentHistory",
     access: "read",
-    data: "organization",
+    data: "guild",
   },
   {
     service: "main",
@@ -39,7 +39,7 @@ export const MAIN_DOC_OPERATIONS = [
     path: "/guilds/{guildId}/docs/{docId}/history/{historyId}",
     operationId: "getGuildDocumentHistorySnapshot",
     access: "read",
-    data: "organization",
+    data: "guild",
   },
   {
     service: "main",
@@ -47,7 +47,7 @@ export const MAIN_DOC_OPERATIONS = [
     path: "/guilds/{guildId}/docs/{docId}",
     operationId: "getGuildDocument",
     access: "read",
-    data: "organization",
+    data: "guild",
   },
   {
     service: "main",
@@ -55,7 +55,7 @@ export const MAIN_DOC_OPERATIONS = [
     path: "/guilds/{guildId}/docs/{docId}",
     operationId: "updateGuildDocument",
     access: "write",
-    data: "organization",
+    data: "guild",
   },
   {
     service: "main",
@@ -63,7 +63,7 @@ export const MAIN_DOC_OPERATIONS = [
     path: "/guilds/{guildId}/docs/{docId}",
     operationId: "deleteGuildDocument",
     access: "write",
-    data: "organization",
+    data: "guild",
   },
   {
     service: "main",
@@ -71,7 +71,7 @@ export const MAIN_DOC_OPERATIONS = [
     path: "/guilds/{guildId}/docs/{docId}/restore",
     operationId: "restoreGuildDocument",
     access: "write",
-    data: "organization",
+    data: "guild",
   },
   {
     service: "main",
@@ -79,6 +79,6 @@ export const MAIN_DOC_OPERATIONS = [
     path: "/guilds/{guildId}/docs/{docId}/purge",
     operationId: "purgeGuildDocument",
     access: "write",
-    data: "organization",
+    data: "guild",
   },
 ] as const satisfies readonly PublicApiOperation[];

@@ -6,6 +6,6 @@ export default {
   surfaces: ["game-client"],
   title: "Eventy pod skrótem Shift+E",
   summary:
-    "Skrótem Shift+E otworzysz lub zamkniesz okno Eventów. Po ponownym zalogowaniu wrócisz do ostatnio wybranego potwora. Dodatek pamięta wybór osobno dla każdego świata i organizacji.",
+    "Skrótem Shift+E otworzysz lub zamkniesz okno Eventów. Po ponownym zalogowaniu wrócisz do ostatnio wybranego potwora. Dodatek pamięta wybór osobno dla każdego świata i Lootloga.",
   docs: "events",
 } satisfies ChangelogEntry;

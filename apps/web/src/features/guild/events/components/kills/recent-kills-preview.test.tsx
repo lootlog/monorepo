@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 import { initializeTestTranslations } from "@/lib/testing/i18n";
-import { createOrganizationTestWrapper } from "@/lib/testing/router";
+import { createGuildTestWrapper } from "@/lib/testing/router";
 import { createHeroKill } from "@/lib/testing/event-kill";
 import type { ReactNode } from "react";
 import {
@@ -21,7 +21,7 @@ import { RecentKillsPreview } from "./recent-kills-preview";
 
 await initializeTestTranslations();
 
-const RouterWrapper = await createOrganizationTestWrapper();
+const RouterWrapper = await createGuildTestWrapper();
 
 afterEach(cleanup);
 

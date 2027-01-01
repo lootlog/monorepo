@@ -87,7 +87,7 @@ describe("Read cache Dragonfly invalidation", () => {
     expect(await read(entry)).toEqual({ value: 2 });
   });
 
-  it("invalidates every user/world variant while preserving another organization", async () => {
+  it("invalidates every user/world variant while preserving another guild", async () => {
     const keys = [
       { key: "timer:list:one:user:world", scopes: ["timer:list:one"] },
       { key: "timer:list:one:other:all", scopes: ["timer:list:one"] },
@@ -104,7 +104,7 @@ describe("Read cache Dragonfly invalidation", () => {
     expect(await read(keys[0])).toBeNull();
   });
 
-  it("invalidates an event independently and also supports organization-wide invalidation", async () => {
+  it("invalidates an event independently and also supports guild-wide invalidation", async () => {
     const first = {
       key: "event-read:v2:one:first:details:e30",
       scopes: ["event-read:v2:one", "event-read:v2:one:first"],
