@@ -350,6 +350,16 @@ const EventSummary = Schema.Struct({
 });
 
 export const eventCardFields = {
+  targetTimers: Schema.optionalKey(
+    Schema.Array(
+      Schema.Struct({
+        heroId: Schema.String,
+        minSpawnTime: DateTimeString,
+        maxSpawnTime: DateTimeString,
+        gapCount: Schema.Int,
+      }),
+    ),
+  ),
   activeWindows: Schema.optionalKey(Schema.Int),
   gapCount: Schema.optionalKey(Schema.Int),
   memberCount: Schema.optionalKey(Schema.Int),

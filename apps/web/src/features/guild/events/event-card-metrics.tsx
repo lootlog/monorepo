@@ -1,6 +1,5 @@
-import { cn } from "cn";
-import { EMPTY_VALUE } from "@/constants/empty-value";
 import type { EventListItemResponseDto } from "@lootlog/client/main";
+import { cn } from "cn";
 import { useTranslation } from "react-i18next";
 
 export function EventCardMetrics({
@@ -9,50 +8,35 @@ export function EventCardMetrics({
   event: EventListItemResponseDto;
 }) {
   const { t } = useTranslation();
+  const { memberCount, myPlace } = event;
 
-  const metrics = [
-    [t("events.list.windows"), event.activeWindows, "text-foreground"],
-    [
-      t("events.list.gaps"),
-      event.gapCount,
-      event.gapCount ? "text-signal-timer" : "text-foreground",
-    ],
-    [t("events.list.members"), event.memberCount, "text-foreground"],
-    [
-      t("events.list.place"),
-      event.myPlace === null ? t("events.list.unranked") : event.myPlace,
-      event.myPlace === null
-        ? "text-muted-foreground text-xs font-normal"
-        : "text-primary",
-      event.myPlace === null,
-    ],
-  ] as const;
+  if (memberCount === undefined && myPlace === undefined) return null;
 
   return (
     <dl
       data-slot="event-metrics"
-      className="grid grid-cols-2 gap-x-3 gap-y-1.5 text-xs @min-[23rem]/tile:grid-cols-[1fr_1fr_1fr_1.35fr] @min-[23rem]/tile:gap-x-0 @min-[30rem]/tile:grid-cols-4"
+      className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted-foreground tabular-nums"
     >
-      {metrics.map(([label, value, tone, unranked]) => (
-        <div
-          key={label}
-          className="flex min-w-0 items-center justify-between gap-1 @min-[23rem]/tile:flex-col @min-[23rem]/tile:justify-start @min-[23rem]/tile:text-center @min-[23rem]/tile:not-first:border-s"
-        >
-          <dt
-            className={cn(
-              "text-muted-foreground",
-              unranked && "@max-[23rem]/tile:sr-only",
-            )}
-          >
-            {label}
-          </dt>
-          <dd
-            className={cn("text-sm leading-5 font-semibold tabular-nums", tone)}
-          >
-            {value ?? EMPTY_VALUE}
+      {memberCount !== undefined && (
+        <div className="flex items-center gap-1.5">
+          <dt>{t("events.list.members")}</dt>
+          <dd className="text-sm font-semibold text-foreground">
+            {memberCount}
           </dd>
         </div>
-      ))}
+      )}
+      {myPlace !== undefined && (
+        <div className="flex items-center gap-1.5">
+          <dt>{t("events.list.place")}</dt>
+          <dd
+            className={cn(
+              myPlace !== null && "text-sm font-semibold text-primary",
+            )}
+          >
+            {myPlace === null ? t("events.list.unranked") : `#${myPlace}`}
+          </dd>
+        </div>
+      )}
     </dl>
   );
 }

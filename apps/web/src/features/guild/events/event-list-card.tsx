@@ -1,13 +1,14 @@
-import { NpcSearchTile } from "@/components/tiles/npc-search-tile";
+import { EventCardTargets } from "./event-card-targets";
+import { useEventCardTimers } from "./use-event-card-timers";
 import { EventListDelete } from "./event-list-delete";
+import { EventCardWatch } from "./event-card-watch";
 import { EventCardMetrics } from "./event-card-metrics";
 import { WorkspaceListTile } from "@/components/common/workspace-list-tile";
 import { upperFirst } from "es-toolkit";
 import { Badge } from "@lootlog/ui/components/badge";
 import { Button } from "@lootlog/ui/components/button";
-import { Link } from "@tanstack/react-router";
 import { cn } from "cn";
-import { Star, Shield, Trophy } from "lucide-react";
+import { Star, Trophy } from "lucide-react";
 import type { useEventList } from "./use-event-list";
 import {
   EVENT_STATUS_PRESENTATION,
@@ -43,6 +44,10 @@ export const EventListCard = ({
   const eventStatus = getEventStatusAtTimestamp(event, currentTimestamp);
   const isEventActive = eventStatus === "active";
 
+  const { timers, spawning, gaps } = useEventCardTimers(
+    isEventActive ? event.targetTimers : undefined,
+  );
+
   const { labelKey: eventStatusLabelKey, badgeVariant: eventStatusVariant } =
     EVENT_STATUS_PRESENTATION[eventStatus];
 
@@ -54,20 +59,19 @@ export const EventListCard = ({
 
   const showStats = isEventActive || pinned;
 
-  const hasMetrics = [
-    event.activeWindows,
-    event.gapCount,
-    event.memberCount,
-    event.myPlace,
-  ].some((value) => value !== undefined);
-
-  const targets = event.heroNpcs.slice(0, 3);
-  const remaining = event.heroNpcs.length - targets.length;
-
   return (
     <WorkspaceListTile
       title={event.name}
-      summary={showStats && hasMetrics && <EventCardMetrics event={event} />}
+      summary={
+        isEventActive && (
+          <EventCardWatch
+            guildId={guildId ?? ""}
+            event={event}
+            spawning={spawning}
+            gaps={gaps}
+          />
+        )
+      }
       icon={Trophy}
       link={{
         to: "/$guildId/events/$eventId",
@@ -96,23 +100,6 @@ export const EventListCard = ({
       actions={
         (pinActionLabel || canDeleteEvent) && (
           <>
-            {isEventActive && (
-              <Button
-                nativeButton={false}
-                variant="ghost"
-                size="icon-sm"
-                render={
-                  <Link
-                    to="/$guildId/events/$eventId/respawn-watch"
-                    params={{ guildId: guildId ?? "", eventId: event.id }}
-                  />
-                }
-                title={t("events.tabs.guard")}
-                aria-label={t("events.list.guard", { name: event.name })}
-              >
-                <Shield className="size-4" />
-              </Button>
-            )}
             {pinActionLabel && (
               <Button
                 variant="ghost"
@@ -142,24 +129,10 @@ export const EventListCard = ({
         )
       }
     >
-      {showStats && targets.length > 0 && (
-        <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-          {targets.map((hero) => (
-            <span
-              key={hero.id}
-              className="flex min-w-0 items-center gap-1.5 text-xs leading-5 text-text-supporting"
-            >
-              {hero.npcIcon && (
-                <NpcSearchTile icon={hero.npcIcon} className="max-h-8" />
-              )}
-              <span className="wrap-anywhere">{hero.npcName}</span>
-            </span>
-          ))}
-          {remaining > 0 && (
-            <span className="text-xs text-muted-foreground">+{remaining}</span>
-          )}
-        </div>
+      {showStats && event.heroNpcs.length > 0 && (
+        <EventCardTargets heroes={event.heroNpcs} timers={timers} />
       )}
+      {showStats && <EventCardMetrics event={event} />}
     </WorkspaceListTile>
   );
 };
