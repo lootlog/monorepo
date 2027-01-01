@@ -57,7 +57,10 @@ describe("GuildSwitcher", () => {
       ).toHaveLength(1),
     );
     expect(harness.request.mock.calls[0]?.[1]?.body).toBe(
-      JSON.stringify({ hiddenGuildIds: ["guild-1"] }),
+      JSON.stringify({
+        hiddenGuildIds: ["guild-1"],
+        previousHiddenGuildIds: [],
+      }),
     );
     await waitFor(() => expect(messages).toEqual(["Ukryto Alpha w grze"]));
   });
@@ -78,7 +81,9 @@ describe("GuildSwitcher", () => {
   it("does not initialize the global selection from an uncontrolled switcher", () => {
     render(<GuildSwitcher />);
 
-    expect(useSettingsStore.getState().guildIdByCharId["123"]).toBeUndefined();
+    expect(
+      useSettingsStore.getState().guildIdByCharId["202:123"],
+    ).toBeUndefined();
   });
 
   it("shows a delayed loading status while guilds are unavailable", () => {
@@ -110,7 +115,7 @@ describe("GuildSwitcher", () => {
     fireEvent.click(screen.getAllByRole("button")[1]!);
 
     expect(useSettingsStore.getState().guildIdByCharId).toEqual({
-      "123": "guild-2",
+      "202:123": "guild-2",
     });
   });
 

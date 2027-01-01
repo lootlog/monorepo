@@ -58,6 +58,7 @@ export const UpdateUserPreferencesRequest = Schema.Struct({
     Schema.Array(Schema.String).check(Schema.isMinLength(1)),
   ),
   hiddenGuildIds: Schema.optionalKey(Schema.Array(NonEmptyString)),
+  previousHiddenGuildIds: Schema.optionalKey(Schema.Array(NonEmptyString)),
   theme: Schema.optionalKey(ThemePreferenceSchema),
   chatAppearance: Schema.optionalKey(
     Schema.Struct({

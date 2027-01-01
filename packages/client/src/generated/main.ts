@@ -14097,6 +14097,8 @@ export interface UpdateUserPreferencesDto {
   guildsOrder?: string[];
   /** @items.minLength 1 */
   hiddenGuildIds?: string[];
+  /** @items.minLength 1 */
+  previousHiddenGuildIds?: string[];
   theme?: 'default' | 'muted' | 'cyberpunk' | 'pastel' | 'fantasy' | 'shonen' | 'onepiece' | 'anime' | 'waguri' | 'goth' | 'halloween' | 'realmadrid' | 'realmadrid-3rd' | 'barcelona' | 'rukia' | 'rias' | 'cat-pink' | 'cat-purple' | 'cat-blue' | 'cat-random' | string;
   chatAppearance?: UpdateUserPreferencesDtoChatAppearance;
   mutes?: UpdateUserPreferencesDtoMutes;

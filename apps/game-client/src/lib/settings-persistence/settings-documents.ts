@@ -60,6 +60,12 @@ export type SettingsOperation = {
   scope: SettingsScope;
   set: SettingsJsonRecord;
   unset: string[];
+  guard?: {
+    updatedAt: string | null;
+    onlyIfDefault: boolean;
+    lists: Record<string, readonly SettingsJsonRecord[string][]>;
+    existingEntries: string[];
+  };
 };
 
 export type SettingsDocumentsContext = {
@@ -100,7 +106,11 @@ export const getGuildTimersDocumentsParams = (
 });
 
 export const getGuildTimersDocumentsQueryKey = (guildIds: readonly string[]) =>
-  getGetGuildPreferencesQueryKey(getGuildTimersDocumentsParams(guildIds));
+  queryOptions<GuildSettingsDocuments>({
+    queryKey: getGetGuildPreferencesQueryKey(
+      getGuildTimersDocumentsParams(guildIds),
+    ),
+  }).queryKey;
 
 export const GUILD_TIMERS_DOCUMENTS_QUERY_KEY_PREFIX =
   getGetGuildPreferencesQueryKey();
@@ -201,7 +211,7 @@ export const getSettingsDefaultValue = <TKey extends ServerSettingsCatalogKey>(
   key: TKey,
 ) => selectSettingsValue(undefined, key);
 
-const selectSettingsSource = (
+export const selectSettingsSource = (
   documents: SettingsDocuments | undefined,
   key: ServerSettingsCatalogKey,
 ): SettingsValueSource | undefined => {
@@ -219,7 +229,7 @@ export const hasStoredSettingsValue = (
   return source !== undefined && source !== "DEFAULT";
 };
 
-const getFieldPathForLeaf = (domain: SettingsDomain, path: string) => {
+export const getFieldPathForLeaf = (domain: SettingsDomain, path: string) => {
   const fields = SETTINGS_CATALOG[domain].fields;
   let candidate = path;
 

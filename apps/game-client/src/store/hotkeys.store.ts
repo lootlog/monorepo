@@ -5,6 +5,7 @@ import { createJSONStorage, persist } from "zustand/middleware";
 import { storageKey } from "@/lib/storage-key";
 import { translate } from "@/i18n/translation";
 import { enqueueSettingsPatch } from "@/lib/settings-persistence/settings-patch-client";
+import { createChangedOnlyStorage } from "./changed-only-storage";
 
 const STORAGE_KEY = storageKey("ll:hotkeys:state");
 
@@ -253,7 +254,7 @@ interface HotkeysState {
   setRecordingAction: (action: HotkeyAction | null) => void;
 }
 
-const syncBindings = (bindings: Record<HotkeyAction, HotkeyBinding>) =>
+const syncBindings = (bindings: Record<string, HotkeyBinding>) =>
   enqueueSettingsPatch({ domain: "controls", set: { hotkeys: bindings } });
 
 export const useHotkeysStore = create<HotkeysState>()(
@@ -273,7 +274,7 @@ export const useHotkeysStore = create<HotkeysState>()(
         set((state) => ({
           bindings: { ...state.bindings, [action]: binding },
         }));
-        syncBindings(get().bindings);
+        syncBindings({ [action]: binding });
 
         return true;
       },
@@ -301,7 +302,7 @@ export const useHotkeysStore = create<HotkeysState>()(
     {
       name: STORAGE_KEY,
       partialize: (state) => ({ bindings: state.bindings }),
-      storage: createJSONStorage(() => localStorage),
+      storage: createChangedOnlyStorage(createJSONStorage(() => localStorage)),
       version: 9,
       migrate: migrateHotkeysState,
     },

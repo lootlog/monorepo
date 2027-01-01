@@ -19,6 +19,12 @@ only through `PATCH /users/@me/preferences` (and theme activation). The catalog
 does not declare them, so `PATCH /preferences` rejects them instead of storing
 a second copy nobody reads.
 
+The Game client includes `previousHiddenGuildIds` with `hiddenGuildIds` to
+apply only the visibility changes the player made. The upsert merges additions
+and removals against the current row. A request without the optional previous
+list still replaces the entire list. Deploy the API before the Game client
+to preserve concurrent edits across browsers.
+
 ## Document schema versions
 
 `notifications` is at schema version 2. Version 1 stored a server list inside

@@ -71,7 +71,7 @@ describe("ServerVisibilitySettingsTab", () => {
     expect(screen.queryByText("Beta")).not.toBeInTheDocument();
   });
 
-  it("saves the full hidden guild snapshot", async () => {
+  it("includes the previous hidden guilds when changing visibility", async () => {
     render();
 
     fireEvent.click(screen.getByRole("button", { name: "Alpha" }));
@@ -80,6 +80,7 @@ describe("ServerVisibilitySettingsTab", () => {
       expect(harness.request.mock.calls[0]?.[1]?.body).toBe(
         JSON.stringify({
           hiddenGuildIds: ["guild-2", "temporarily-unavailable", "guild-1"],
+          previousHiddenGuildIds: ["guild-2", "temporarily-unavailable"],
         }),
       ),
     );
@@ -106,6 +107,11 @@ describe("ServerVisibilitySettingsTab", () => {
           "guild-1",
           "guild-3",
         ],
+        previousHiddenGuildIds: [
+          "guild-2",
+          "temporarily-unavailable",
+          "guild-1",
+        ],
       }),
     );
 
@@ -129,6 +135,7 @@ describe("ServerVisibilitySettingsTab", () => {
       expect(harness.request.mock.calls[0]?.[1]?.body).toBe(
         JSON.stringify({
           hiddenGuildIds: ["temporarily-unavailable"],
+          previousHiddenGuildIds: ["guild-2", "temporarily-unavailable"],
         }),
       ),
     );

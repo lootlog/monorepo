@@ -29,8 +29,6 @@ import { getFixedT } from "@/i18n/translation";
 
 const t = getFixedT();
 
-const DEFAULT_NPC_CONFIG = { volume: 0.5, soundUrl: "" };
-
 const UNMUTED_VOLUME = 0.5;
 
 const isValidUrl = (url: string): boolean => {
@@ -181,10 +179,8 @@ export function SoundsSettingsTab() {
               : others;
           });
 
-          const currentConfig = categoryConfig[key] ?? DEFAULT_NPC_CONFIG;
-
           updateSettings({
-            [configKey]: { [key]: { ...currentConfig, soundUrl } },
+            [configKey]: { [key]: { soundUrl } },
           });
         };
 

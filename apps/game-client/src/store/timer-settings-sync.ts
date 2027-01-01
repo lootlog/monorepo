@@ -1,5 +1,8 @@
-import { isString } from "es-toolkit";
-import type { SettingsOperation } from "@/lib/settings-persistence/settings-documents";
+import { isEqual, isString, pick } from "es-toolkit";
+import {
+  isSettingsRecord,
+  type SettingsJsonRecord,
+} from "@lootlog/domain/settings-paths";
 import { enqueueSettingsPatch } from "@/lib/settings-persistence/settings-patch-client";
 import { queryClient } from "@/lib/query-client";
 import type {
@@ -13,19 +16,7 @@ const APPEARANCE_FIELDS = [
   "timersColors",
   "defaultColorNames",
   "overriddenDefaultColors",
-  "hiddenDefaultColors",
 ] as const;
-
-const APPEARANCE_MAP_FIELDS = [
-  "customColors",
-  "defaultColorNames",
-  "overriddenDefaultColors",
-] as const;
-
-type AppearanceMapField = (typeof APPEARANCE_MAP_FIELDS)[number];
-
-const isAppearanceMapField = (field: string): field is AppearanceMapField =>
-  APPEARANCE_MAP_FIELDS.some((mapField) => mapField === field);
 
 const BEHAVIOR_FIELDS = [
   "generalConfig",
@@ -45,90 +36,141 @@ const invalidateTimerLists = () =>
     predicate: ({ queryKey }) => hasTimersQueryKey(queryKey),
   });
 
-export const syncTimerSettings = (
+type TimerMap = Record<string, SettingsJsonRecord[string] | undefined>;
+
+const changedFields = (
+  current: TimerMap,
+  previous: TimerMap,
+): SettingsJsonRecord => {
+  const changes: SettingsJsonRecord = {};
+
+  for (const [key, value] of Object.entries(current)) {
+    const before = previous[key];
+
+    if (value === undefined || value === before) continue;
+
+    if (isSettingsRecord(value) && isSettingsRecord(before)) {
+      const fields = changedFields(value, before);
+
+      if (Object.keys(fields).length) changes[key] = fields;
+    } else if (!Array.isArray(value) || !isEqual(value, before)) {
+      changes[key] = value;
+    }
+  }
+
+  return changes;
+};
+
+const syncTimerAppearance = (
   payload: UpdateTimerSettingsPayload,
-  previous: Pick<UpdateTimerSettingsPayload, AppearanceMapField> = {},
+  previous: UpdateTimerSettingsPayload,
 ) => {
-  const appearance: SettingsOperation["set"] = {};
-  const unsetAppearance: string[] = [];
-  const behavior: SettingsOperation["set"] = {};
+  const appearance: SettingsJsonRecord = {};
+  const unset: string[] = [];
 
   for (const field of APPEARANCE_FIELDS) {
-    if (field === "timersColors") {
-      const colors = payload[field];
-
-      if (colors === undefined) continue;
-      const assigned: Record<string, string> = {};
-
-      for (const [npcName, colorId] of Object.entries(colors)) {
-        if (colorId === undefined) {
-          unsetAppearance.push(`timers.timersColors.${npcName}`);
-        } else {
-          assigned[npcName] = colorId;
-        }
-      }
-
-      appearance[field] = assigned;
-      continue;
-    }
-
-    const value = payload[field];
+    const value: TimerMap | undefined = payload[field];
 
     if (value === undefined) continue;
 
-    if (isAppearanceMapField(field) && Object.keys(value).length > 0) {
-      for (const key of Object.keys(previous[field] ?? {})) {
-        if (!(key in value)) unsetAppearance.push(`timers.${field}.${key}`);
+    const before = previous[field] ?? {};
+    const changes = changedFields(value, before);
+
+    for (const [key, oldValue] of Object.entries(before)) {
+      if (oldValue !== undefined && value[key] === undefined) {
+        unset.push(`timers.${field}.${key}`);
       }
     }
 
-    appearance[field] = value;
+    if (Object.keys(changes).length) appearance[field] = changes;
   }
 
-  for (const field of BEHAVIOR_FIELDS) {
-    if (payload[field] !== undefined) behavior[field] = payload[field];
+  const hidden = payload.hiddenDefaultColors;
+
+  if (hidden && !isEqual(hidden, previous.hiddenDefaultColors)) {
+    appearance.hiddenDefaultColors = hidden;
   }
 
-  if (Object.keys(appearance).length > 0 || unsetAppearance.length > 0) {
+  if (Object.keys(appearance).length > 0 || unset.length > 0) {
     enqueueSettingsPatch({
       domain: "appearance",
       set: Object.keys(appearance).length > 0 ? { timers: appearance } : {},
-      unset: unsetAppearance,
+      unset,
+      previousLists: hidden && {
+        "timers.hiddenDefaultColors": previous.hiddenDefaultColors ?? [],
+      },
     });
+  }
+};
+
+export const syncTimerSettings = (
+  payload: UpdateTimerSettingsPayload,
+  previous: UpdateTimerSettingsPayload,
+) => {
+  syncTimerAppearance(payload, previous);
+
+  const behavior = changedFields(
+    pick(payload, BEHAVIOR_FIELDS),
+    pick(previous, BEHAVIOR_FIELDS),
+  );
+
+  if (!Object.keys(behavior).length) return;
+
+  const previousLists: Record<string, readonly string[]> = {};
+
+  if (isSettingsRecord(behavior.alwaysVisibleExpiredTimers)) {
+    for (const world of Object.keys(behavior.alwaysVisibleExpiredTimers)) {
+      previousLists[`alwaysVisibleExpiredTimers.${world}`] =
+        previous.alwaysVisibleExpiredTimers?.[world] ?? [];
+    }
   }
 
-  if (Object.keys(behavior).length > 0) {
-    enqueueSettingsPatch({
-      domain: "timers",
-      set: behavior,
-      afterSave: invalidateTimerLists,
-    });
-  }
+  enqueueSettingsPatch({
+    domain: "timers",
+    set: behavior,
+    previousLists,
+    afterSave: invalidateTimerLists,
+  });
 };
 
 export const syncGuildTimerList = (
   settingsKey: string,
   field: "hiddenTimers" | "pinnedTimers",
   timerIds: string[],
+  previous: string[],
+) =>
+  enqueueSettingsPatch({
+    domain: "timers",
+    set: { [field]: timerIds },
+    previousLists: { [field]: previous },
+    ...(settingsKey !== GLOBAL_TIMER_SETTINGS_KEY && {
+      scopeType: "GUILD",
+      guildId: settingsKey,
+    }),
+  });
+
+export const syncCustomList = (
+  id: string,
+  list: CustomTimerList | undefined,
+  previous: CustomTimerList | undefined,
 ) => {
-  if (settingsKey === GLOBAL_TIMER_SETTINGS_KEY) {
+  if (!list) {
     return enqueueSettingsPatch({
       domain: "timers",
-      set: { [field]: timerIds },
+      unset: [`customLists.${id}`],
     });
   }
 
+  const changes = changedFields(list, previous ?? {});
+
+  if (!Object.keys(changes).length) return false;
+
   return enqueueSettingsPatch({
     domain: "timers",
-    set: { [field]: timerIds },
-    scopeType: "GUILD",
-    guildId: settingsKey,
+    set: { customLists: { [id]: changes } },
+    previousLists:
+      previous && changes.npcNames
+        ? { [`customLists.${id}.npcNames`]: previous.npcNames }
+        : undefined,
   });
 };
-
-export const syncCustomList = (id: string, list: CustomTimerList | undefined) =>
-  enqueueSettingsPatch(
-    list
-      ? { domain: "timers", set: { customLists: { [id]: list } } }
-      : { domain: "timers", unset: [`customLists.${id}`] },
-  );

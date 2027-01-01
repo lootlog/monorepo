@@ -14,8 +14,15 @@ export const isSettingsRecord = (
 
 const FORBIDDEN_SEGMENTS = new Set(["__proto__", "constructor", "prototype"]);
 
+const TIMER_COLOR_PREFIX = "timers.timersColors.";
+
+const splitPath = (path: string) =>
+  path.startsWith(TIMER_COLOR_PREFIX)
+    ? ["timers", "timersColors", path.slice(TIMER_COLOR_PREFIX.length)]
+    : path.split(".");
+
 const splitWritablePath = (path: string) => {
-  const segments = path.split(".");
+  const segments = splitPath(path);
 
   for (const segment of segments) {
     if (FORBIDDEN_SEGMENTS.has(segment)) {
@@ -34,7 +41,7 @@ const readPath = (
 ): Schema.Json | undefined | typeof MISSING_PATH => {
   let currentValue: Schema.Json | undefined = value;
 
-  for (const segment of path.split(".")) {
+  for (const segment of splitPath(path)) {
     if (!isSettingsRecord(currentValue) || !(segment in currentValue)) {
       return MISSING_PATH;
     }
@@ -140,5 +147,7 @@ export const collectLeafPaths = (
 
 export const pathsOverlap = (leftPath: string, rightPath: string) =>
   leftPath === rightPath ||
-  leftPath.startsWith(`${rightPath}.`) ||
-  rightPath.startsWith(`${leftPath}.`);
+  (!rightPath.startsWith(TIMER_COLOR_PREFIX) &&
+    leftPath.startsWith(`${rightPath}.`)) ||
+  (!leftPath.startsWith(TIMER_COLOR_PREFIX) &&
+    rightPath.startsWith(`${leftPath}.`));

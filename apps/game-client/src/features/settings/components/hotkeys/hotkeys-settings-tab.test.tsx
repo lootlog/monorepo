@@ -1,3 +1,5 @@
+import { onTestFinished } from "vitest";
+import { settingsPatchQueue } from "@/lib/settings-persistence/settings-patch-client";
 import { translate } from "@/i18n/translation";
 import {
   act,
@@ -35,8 +37,9 @@ const chatRow = () => hotkeyRow("toggle-chat");
 
 describe("HotkeysSettingsTab", () => {
   beforeEach(() => {
+    onTestFinished(() => settingsPatchQueue.reset());
     setTestRuntimeGame({ interface: "si" });
-    useHotkeysStore.getState().resetAll();
+    useHotkeysStore.setState(useHotkeysStore.getInitialState(), true);
   });
 
   it("records an already assigned shortcut as a conflict instead of running it", async () => {

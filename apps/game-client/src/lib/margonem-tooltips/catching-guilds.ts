@@ -13,6 +13,7 @@ import {
   type CharacterTooltipCatchingGuildsEntry,
 } from "@/store/character-tooltip-catching-guilds.store";
 import { useOnlineCharacterOwnersStore } from "@/store/online-character-owners.store";
+import { useGameStore } from "@/store/game.store";
 import { useSettingsStore } from "@/store/settings.store";
 import { escape as escapeTooltipHtml } from "es-toolkit";
 import type { RuntimeInterface } from "@/lib/margonem-runtime/runtime.types";
@@ -160,6 +161,7 @@ export const renderCatchingGuildsTooltipSection: CharacterTooltipSection = ({
 
   const selectedGuildId = getSelectedLootlogGuildId(
     useSettingsStore.getState().guildIdByCharId,
+    useGameStore.getState().game?.hero,
   );
 
   if (!isConcreteLootlogGuildId(selectedGuildId)) return;

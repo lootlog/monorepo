@@ -2,6 +2,8 @@ import { storageKey } from "@/lib/storage-key";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { useSettingsStore } from "./settings.store";
 
+const character = { accountId: "202", characterId: "101" };
+
 const SETTINGS_STORAGE_KEY = storageKey("ll:settings:state");
 
 const loadSettingsStore = async () => {
@@ -13,8 +15,8 @@ const loadSettingsStore = async () => {
 describe("useSettingsStore", () => {
   afterEach(() => {
     vi.restoreAllMocks();
-    localStorage.removeItem(SETTINGS_STORAGE_KEY);
     useSettingsStore.setState(useSettingsStore.getInitialState(), true);
+    localStorage.removeItem(SETTINGS_STORAGE_KEY);
   });
 
   it("restores a stored version 6 payload over the defaults", async () => {
@@ -43,6 +45,53 @@ describe("useSettingsStore", () => {
       worldByGuildId: { "guild-1": "tempest" },
       guildIdByCharId: {},
     });
+  });
+
+  it("recovers valid fields from a damaged record and keeps its actions usable", async () => {
+    localStorage.setItem(
+      SETTINGS_STORAGE_KEY,
+      JSON.stringify({
+        version: 6,
+        state: {
+          mapAuras: "invalid",
+          masterVolume: -5,
+          soundsMuted: true,
+          lootDebugLoggingEnabled: "false",
+          allowWorldSelection: "false",
+          guildIdByCharId: null,
+          worldByGuildId: { first: "tempest", second: false },
+          setMasterVolume: null,
+        },
+      }),
+    );
+
+    const store = await loadSettingsStore();
+    expect(store.getState()).toMatchObject({
+      mapAuras: "auto",
+      masterVolume: 0.5,
+      soundsMuted: true,
+      lootDebugLoggingEnabled: false,
+      allowWorldSelection: false,
+      guildIdByCharId: {},
+      worldByGuildId: { first: "tempest" },
+    });
+
+    store.getState().setMasterVolume(0.7);
+    const reloaded = await loadSettingsStore();
+    expect(reloaded.getState().masterVolume).toBe(0.7);
+    expect(reloaded.getState().soundsMuted).toBe(true);
+    expect(reloaded.getState().worldByGuildId).toEqual({ first: "tempest" });
+  });
+
+  it("leaves a newer settings version intact after a local change", async () => {
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    const future = JSON.stringify({ version: 7, state: { newOption: true } });
+    localStorage.setItem(SETTINGS_STORAGE_KEY, future);
+    const store = await loadSettingsStore();
+
+    store.getState().toggleSoundsMuted();
+    expect(store.getState().soundsMuted).toBe(true);
+    expect(localStorage.getItem(SETTINGS_STORAGE_KEY)).toBe(future);
   });
 
   it("keeps the defaults when the stored payload has an older version", async () => {
@@ -143,30 +192,66 @@ describe("useSettingsStore", () => {
     expect(storedSettings.state?.mobileUiMode).toBe("on");
   });
 
+  it("migrates a legacy selection only once and keeps each account and guild independent across reloads", async () => {
+    localStorage.setItem(
+      SETTINGS_STORAGE_KEY,
+      JSON.stringify({
+        version: 6,
+        state: {
+          guildIdByCharId: { "101": "second", "102": "all" },
+          worldByGuildId: { second: "tempest" },
+        },
+      }),
+    );
+    const first = await loadSettingsStore();
+    first.getState().ensureGuildId(character, ["first", "second"]);
+
+    const other = await loadSettingsStore();
+    other
+      .getState()
+      .ensureGuildId({ accountId: "303", characterId: "101" }, [
+        "first",
+        "second",
+      ]);
+    other.getState().setWorld("first", "luvia");
+    other.getState().toggleSoundsMuted();
+
+    const reloaded = await loadSettingsStore();
+    expect(reloaded.getState().guildIdByCharId).toEqual({
+      "202:101": "second",
+      "303:101": "first",
+      "102": "all",
+    });
+    expect(reloaded.getState().worldByGuildId).toEqual({
+      first: "luvia",
+      second: "tempest",
+    });
+  });
+
   it("uses the first accessible guild when the current selection is missing", () => {
     useSettingsStore
       .getState()
-      .ensureGuildId("character-1", ["guild-2", "guild-1"]);
+      .ensureGuildId(character, ["guild-2", "guild-1"]);
 
     expect(useSettingsStore.getState()).toMatchObject({
-      guildIdByCharId: { "character-1": "guild-2" },
+      guildIdByCharId: { "202:101": "guild-2" },
     });
   });
 
   it("replaces an inaccessible guild without changing other characters", () => {
     useSettingsStore.setState({
       guildIdByCharId: {
-        "character-1": "missing-guild",
+        "101": "missing-guild",
         "character-2": "guild-3",
       },
     });
 
     useSettingsStore
       .getState()
-      .ensureGuildId("character-1", ["guild-1", "guild-2"]);
+      .ensureGuildId(character, ["guild-1", "guild-2"]);
 
     expect(useSettingsStore.getState().guildIdByCharId).toEqual({
-      "character-1": "guild-1",
+      "202:101": "guild-1",
       "character-2": "guild-3",
     });
   });
@@ -175,21 +260,21 @@ describe("useSettingsStore", () => {
     "preserves the valid %s selection",
     (selectedGuildId) => {
       useSettingsStore.setState({
-        guildIdByCharId: { "character-1": selectedGuildId },
+        guildIdByCharId: { "101": selectedGuildId },
       });
 
       useSettingsStore
         .getState()
-        .ensureGuildId("character-1", ["guild-1", "guild-2"]);
+        .ensureGuildId(character, ["guild-1", "guild-2"]);
 
-      expect(useSettingsStore.getState().guildIdByCharId["character-1"]).toBe(
+      expect(useSettingsStore.getState().guildIdByCharId["202:101"]).toBe(
         selectedGuildId,
       );
     },
   );
 
   it("does not create a selection without accessible guilds", () => {
-    useSettingsStore.getState().ensureGuildId("character-1", []);
+    useSettingsStore.getState().ensureGuildId(character, []);
 
     expect(useSettingsStore.getState().guildIdByCharId).toEqual({});
   });

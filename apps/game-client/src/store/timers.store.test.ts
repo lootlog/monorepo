@@ -1,38 +1,31 @@
-import { createUserPreferences } from "@/test/user-preferences-fixtures";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import { applySettingsPatch } from "@lootlog/domain/settings-resolver";
 import type { CustomTimerColor } from "@lootlog/schema/timer-settings";
-import { getGetUserPreferencesQueryKey } from "@lootlog/client/main";
 import { settingsPatchQueue } from "@/lib/settings-persistence/settings-patch-client";
-import { queryClient } from "@/lib/query-client";
-
-const enqueue = vi
-  .spyOn(settingsPatchQueue, "enqueue")
-  .mockImplementation(() => {});
-
-const operations = () => enqueue.mock.calls.map(([patch]) => patch.operation);
-
-const patchesFor = (domain: "timers" | "appearance") =>
-  operations().filter((operation) => operation.domain === domain);
-
-const userScope = { type: "USER", id: "user" } as const;
-
+import type { SettingsOperation } from "@/lib/settings-persistence/settings-documents";
+import { createGuildPreferencesTest } from "@/test/guild-preferences-test";
 import { getCharacterFilterKey } from "@/lib/character-filter-scope";
 import { NpcType } from "@/api/npcs.api";
 import { TIMERS_STORAGE_KEY, useTimersStore } from "./timers.store";
 
-afterEach(() => {
-  vi.useRealTimers();
-});
-
 describe("timers.store", () => {
-  beforeEach(() => {
-    enqueue.mockClear();
-    queryClient.clear();
-    queryClient.setQueryData(
-      getGetUserPreferencesQueryKey(),
-      createUserPreferences(),
+  const operations: SettingsOperation[] = [];
+
+  const patchesFor = (domain: "timers" | "appearance") =>
+    operations.flatMap((operation) =>
+      operation.domain === domain
+        ? [{ set: operation.set, unset: operation.unset }]
+        : [],
     );
-    vi.useFakeTimers();
+
+  beforeEach(() => {
+    operations.length = 0;
+    const harness = createGuildPreferencesTest();
+    harness.request.mockImplementation((_, init) => {
+      operations.push(...JSON.parse(String(init?.body)).operations);
+
+      return harness.respondWithSettings();
+    });
     window.localStorage.removeItem(TIMERS_STORAGE_KEY);
     useTimersStore.setState(useTimersStore.getInitialState(), true);
   });
@@ -125,7 +118,13 @@ describe("timers.store", () => {
     "persists and syncs legacy appearance %s without changing colors",
     async (legacyAppearance) => {
       const colors = { Tanroth: "red" };
-      useTimersStore.setState({ timersColors: colors });
+      useTimersStore.setState({
+        timersColors: colors,
+        displayConfig: {
+          ...useTimersStore.getState().displayConfig,
+          legacyAppearance: !legacyAppearance,
+        },
+      });
 
       const displayConfig = {
         ...useTimersStore.getState().displayConfig,
@@ -133,8 +132,9 @@ describe("timers.store", () => {
       };
 
       useTimersStore.getState().setDisplayConfig(displayConfig);
+      await settingsPatchQueue.flush();
       expect(patchesFor("appearance").at(-1)?.set).toEqual({
-        timers: { displayConfig },
+        timers: { displayConfig: { legacyAppearance } },
       });
       expect(useTimersStore.getState().timersColors).toEqual(colors);
       await useTimersStore.persist.rehydrate();
@@ -143,28 +143,25 @@ describe("timers.store", () => {
     },
   );
 
-  it("deduplicates hidden and pinned timers", () => {
+  it("deduplicates hidden and pinned timers", async () => {
     const store = useTimersStore.getState();
 
     store.hideTimer("guild-1", "timer-1");
-    vi.advanceTimersByTime(500);
     store.hideTimer("guild-1", "timer-1");
-    vi.advanceTimersByTime(500);
     store.pinTimer("guild-1", "timer-7");
-    vi.advanceTimersByTime(500);
     store.pinTimer("guild-1", "timer-7");
-    vi.advanceTimersByTime(500);
 
+    await settingsPatchQueue.flush();
     expect(useTimersStore.getState().hiddenTimers).toEqual({
       "guild-1": ["timer-1"],
     });
     expect(useTimersStore.getState().pinnedTimers).toEqual({
       "guild-1": ["timer-7"],
     });
-    expect(operations().at(-1)).toEqual({
+    expect(operations.at(-1)).toMatchObject({
       domain: "timers",
       scope: { type: "GUILD", id: "guild-1" },
-      set: { pinnedTimers: ["timer-7"] },
+      set: { hiddenTimers: ["timer-1"], pinnedTimers: ["timer-7"] },
       unset: [],
     });
   });
@@ -181,9 +178,7 @@ describe("timers.store", () => {
 
     const store = useTimersStore.getState();
     store.revealTimer("guild-1", "timer-1");
-    vi.advanceTimersByTime(500);
     store.unpinTimer("guild-1", "timer-8");
-    vi.advanceTimersByTime(500);
 
     expect(useTimersStore.getState().hiddenTimers["guild-1"]).toEqual([
       "timer-2",
@@ -193,10 +188,10 @@ describe("timers.store", () => {
     ]);
   });
 
-  it("updates global config and filter preferences with sync side effects", () => {
+  it("saves only edited global settings and keeps character filters local", async () => {
     const nextGeneralConfig = {
       removeTimerAfterMs: 45000,
-      timersGrouping: true,
+      timersGrouping: false,
       timersUnderBag: true,
       countdownMode: "min" as const,
       compactView: true,
@@ -213,11 +208,8 @@ describe("timers.store", () => {
 
     const store = useTimersStore.getState();
     store.setGeneralConfig(nextGeneralConfig);
-    vi.advanceTimersByTime(500);
     store.setDisplayConfig(nextDisplayConfig);
-    vi.advanceTimersByTime(500);
     store.setTimersSortOrder("desc");
-    vi.advanceTimersByTime(500);
     store.setTimersFilters("character", "global", {
       minLvl: 50,
       maxLvl: 150,
@@ -225,7 +217,6 @@ describe("timers.store", () => {
       selectedColors: ["custom-1"],
       selectedLists: [],
     });
-    vi.advanceTimersByTime(500);
 
     expect(useTimersStore.getState()).toMatchObject({
       generalConfig: nextGeneralConfig,
@@ -241,36 +232,46 @@ describe("timers.store", () => {
       },
     });
     expect(useTimersStore.getState().updatedAt).toEqual(expect.any(Number));
+    await settingsPatchQueue.flush();
     expect(patchesFor("timers").map((patch) => patch.set)).toEqual([
-      { generalConfig: nextGeneralConfig },
-      { timersSortOrder: "desc" },
+      {
+        generalConfig: {
+          removeTimerAfterMs: 45000,
+          timersUnderBag: true,
+          countdownMode: "min",
+          compactView: true,
+        },
+        timersSortOrder: "desc",
+      },
     ]);
     expect(patchesFor("appearance").map((patch) => patch.set)).toEqual([
       { timers: { displayConfig: nextDisplayConfig } },
     ]);
   });
 
-  it("updates always visible expired timers and syncs global settings", () => {
+  it("updates always visible expired timers only in the selected world", async () => {
+    useTimersStore.setState({
+      alwaysVisibleExpiredTimers: { other: ["stale"] },
+    });
     const store = useTimersStore.getState();
 
     store.setExpiredTimerAlwaysVisible("experimental", "123:test-boss", true);
-    vi.advanceTimersByTime(500);
     store.setExpiredTimerAlwaysVisible("experimental", "123:test-boss", true);
-    vi.advanceTimersByTime(500);
+    await settingsPatchQueue.flush();
     store.setExpiredTimerAlwaysVisible("experimental", "123:test-boss", false);
-    vi.advanceTimersByTime(500);
+    await settingsPatchQueue.flush();
 
     expect(useTimersStore.getState().alwaysVisibleExpiredTimers).toEqual({
+      other: ["stale"],
       experimental: [],
     });
     expect(patchesFor("timers").map((patch) => patch.set)).toEqual([
-      { alwaysVisibleExpiredTimers: { experimental: ["123:test-boss"] } },
       { alwaysVisibleExpiredTimers: { experimental: ["123:test-boss"] } },
       { alwaysVisibleExpiredTimers: { experimental: [] } },
     ]);
   });
 
-  it("deletes custom colors and clears matching timer assignments", () => {
+  it("deletes custom colors and clears matching timer assignments", async () => {
     const customColor: CustomTimerColor = {
       id: "custom-1",
       name: "Custom red",
@@ -289,24 +290,20 @@ describe("timers.store", () => {
     });
 
     useTimersStore.getState().deleteCustomColor("custom-1");
-    vi.advanceTimersByTime(500);
+    await settingsPatchQueue.flush();
 
     expect(useTimersStore.getState().customColors).toEqual({});
     expect(useTimersStore.getState().timersColors).toEqual({
       Tanroth: undefined,
       Heros: "default-1",
     });
-    expect(operations().at(-1)).toEqual({
-      domain: "appearance",
-      scope: userScope,
-      set: {
-        timers: { customColors: {}, timersColors: { Heros: "default-1" } },
-      },
-      unset: ["timers.timersColors.Tanroth"],
+    expect(patchesFor("appearance").at(-1)).toEqual({
+      set: {},
+      unset: ["timers.customColors.custom-1", "timers.timersColors.Tanroth"],
     });
   });
 
-  it("hides default colors and restores them together with metadata cleanup", () => {
+  it("hides default colors and restores them together with metadata cleanup", async () => {
     useTimersStore.setState({
       timersColors: {
         Tanroth: "default-1",
@@ -325,7 +322,7 @@ describe("timers.store", () => {
     });
 
     useTimersStore.getState().deleteDefaultColor("default-1");
-    vi.advanceTimersByTime(500);
+    await settingsPatchQueue.flush();
 
     expect(useTimersStore.getState().hiddenDefaultColors).toEqual([
       "default-1",
@@ -336,26 +333,25 @@ describe("timers.store", () => {
     });
 
     useTimersStore.getState().restoreDefaultColor("default-1");
-    vi.advanceTimersByTime(500);
+    await settingsPatchQueue.flush();
 
     expect(useTimersStore.getState().hiddenDefaultColors).toEqual([]);
     expect(useTimersStore.getState().defaultColorNames).toEqual({});
     expect(useTimersStore.getState().overriddenDefaultColors).toEqual({});
-    expect(operations().at(-1)).toEqual({
-      domain: "appearance",
-      scope: userScope,
+    expect(patchesFor("appearance").at(-1)).toEqual({
       set: {
         timers: {
           hiddenDefaultColors: [],
-          overriddenDefaultColors: {},
-          defaultColorNames: {},
         },
       },
-      unset: [],
+      unset: [
+        "timers.defaultColorNames.default-1",
+        "timers.overriddenDefaultColors.default-1",
+      ],
     });
   });
 
-  it("resets a visible default color without hiding it", () => {
+  it("resets a visible default color without hiding it", async () => {
     useTimersStore.setState({
       hiddenDefaultColors: [],
       defaultColorNames: { red: "Alarm" },
@@ -368,20 +364,21 @@ describe("timers.store", () => {
     });
 
     useTimersStore.getState().resetDefaultColor("red");
-    vi.advanceTimersByTime(500);
+    await settingsPatchQueue.flush();
 
     expect(useTimersStore.getState().hiddenDefaultColors).toEqual([]);
     expect(useTimersStore.getState().defaultColorNames).toEqual({});
     expect(useTimersStore.getState().overriddenDefaultColors).toEqual({});
-    expect(operations().at(-1)).toEqual({
-      domain: "appearance",
-      scope: userScope,
-      set: { timers: { overriddenDefaultColors: {}, defaultColorNames: {} } },
-      unset: [],
+    expect(patchesFor("appearance").at(-1)).toEqual({
+      set: {},
+      unset: [
+        "timers.defaultColorNames.red",
+        "timers.overriddenDefaultColors.red",
+      ],
     });
   });
 
-  it("writes only the edited timer list so a stale copy of another list cannot restore it", () => {
+  it("renames a list without overwriting membership and vice versa", async () => {
     const e2 = { id: "e2", name: "E2", npcNames: ["Kic"] };
     const heroes = { id: "heroes", name: "Herosi", npcNames: ["Tanroth"] };
 
@@ -389,34 +386,32 @@ describe("timers.store", () => {
 
     const store = useTimersStore.getState();
     store.renameCustomList("e2", "E2 event");
+    await settingsPatchQueue.flush();
+    expect(operations.at(-1)?.set).toEqual({
+      customLists: { e2: { name: "E2 event" } },
+    });
     store.setTimerListMembership("e2", "Tanroth", true);
-    vi.advanceTimersByTime(500);
+    await settingsPatchQueue.flush();
 
     const renamed = { ...e2, name: "E2 event", npcNames: ["Kic", "Tanroth"] };
 
-    const lastWrite = () => {
-      const operation = patchesFor("timers").at(-1);
-
-      return { set: operation?.set, unset: operation?.unset };
-    };
-
-    expect(lastWrite()).toEqual({
-      set: { customLists: { e2: renamed } },
+    expect(patchesFor("timers").at(-1)).toEqual({
+      set: { customLists: { e2: { npcNames: renamed.npcNames } } },
       unset: [],
     });
 
     store.setTimerListMembership("heroes", "Kic", true);
     store.deleteCustomList("heroes");
-    vi.advanceTimersByTime(500);
+    await settingsPatchQueue.flush();
 
     expect(useTimersStore.getState().customLists).toEqual({ e2: renamed });
-    expect(lastWrite()).toEqual({
+    expect(patchesFor("timers").at(-1)).toEqual({
       set: {},
       unset: ["customLists.heroes"],
     });
   });
 
-  it("unsets colour map entries removed while other entries remain", () => {
+  it("unsets colour map entries removed while other entries remain", async () => {
     useTimersStore.setState({
       customColors: {
         "custom-1": {
@@ -440,43 +435,53 @@ describe("timers.store", () => {
     });
 
     useTimersStore.getState().resetDefaultColor("red");
+    await settingsPatchQueue.flush();
     useTimersStore.getState().deleteCustomColor("custom-1");
-    vi.advanceTimersByTime(500);
 
-    expect(
-      patchesFor("appearance").map(({ set, unset }) => ({ set, unset })),
-    ).toEqual([
+    await settingsPatchQueue.flush();
+    expect(patchesFor("appearance")).toEqual([
       {
-        set: {
-          timers: {
-            overriddenDefaultColors: {
-              green: { borderColor: "#333333", backgroundColor: "#44444433" },
-            },
-            defaultColorNames: { green: "Safe" },
-          },
-        },
+        set: {},
         unset: [
           "timers.defaultColorNames.red",
           "timers.overriddenDefaultColors.red",
         ],
       },
-      {
-        set: {
-          timers: {
-            customColors: {
-              "custom-2": {
-                id: "custom-2",
-                name: "Titans",
-                borderColor: "#333333",
-                backgroundColor: "#44444433",
-              },
-            },
-            timersColors: {},
-          },
-        },
-        unset: ["timers.customColors.custom-1"],
-      },
+      { set: {}, unset: ["timers.customColors.custom-1"] },
     ]);
+  });
+
+  it("allows removing the last assigned timer color without clearing assignments made in another browser", async () => {
+    useTimersStore.setState({ timersColors: { Tanroth: "red" } });
+    useTimersStore.getState().setTimerColor("Tanroth");
+    await settingsPatchQueue.flush();
+    const [operation] = operations;
+
+    if (!operation) throw new Error("Missing timer color deletion");
+    expect(
+      applySettingsPatch({
+        ...operation,
+        currentOverrides: {
+          timers: { timersColors: { Tanroth: "red", Kic: "blue" } },
+        },
+      }),
+    ).toEqual({ timers: { timersColors: { Kic: "blue" } } });
+  });
+
+  it("preserves concurrent edits to another property of the same timer color", async () => {
+    const red = {
+      id: "red",
+      name: "Bosses",
+      borderColor: "#111111",
+      backgroundColor: "#22222233",
+    };
+
+    useTimersStore.setState({ customColors: { red } });
+    useTimersStore.getState().setCustomColor({ ...red, name: "Titans" });
+    await settingsPatchQueue.flush();
+    expect(operations.at(-1)?.set).toEqual({
+      timers: { customColors: { red: { name: "Titans" } } },
+    });
   });
 
   it("does not rewrite stored settings while typing a search", () => {
@@ -511,9 +516,7 @@ describe("timers.store", () => {
       countdownMode: "max",
       compactView: true,
     });
-    vi.advanceTimersByTime(500);
     store.setTimerFiltersSearchText("tanroth");
-    vi.advanceTimersByTime(500);
 
     const persistedState = JSON.parse(
       window.localStorage.getItem(TIMERS_STORAGE_KEY) ?? "null",

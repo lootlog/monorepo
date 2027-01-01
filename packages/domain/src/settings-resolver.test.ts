@@ -11,6 +11,32 @@ import { SETTINGS_DOMAINS } from "@lootlog/schema/settings-documents";
 import { describe, expect, it } from "bun:test";
 
 describe("settings resolver", () => {
+  it("keeps the whole NPC name when assigning and removing timer colors", () => {
+    const patch = {
+      domain: "appearance",
+      scope: { type: "USER", id: "user-1" },
+    } as const;
+
+    const overrides = applySettingsPatch({
+      ...patch,
+      currentOverrides: { timers: { timersColors: { Dr: "blue" } } },
+      set: { timers: { timersColors: { "Dr. X": "gold", "Dr. Y": "red" } } },
+      unset: [],
+    });
+
+    expect(overrides).toEqual({
+      timers: { timersColors: { Dr: "blue", "Dr. X": "gold", "Dr. Y": "red" } },
+    });
+    expect(
+      applySettingsPatch({
+        ...patch,
+        currentOverrides: overrides,
+        set: { timers: { timersColors: { Dr: "green" } } },
+        unset: ["timers.timersColors.Dr. X"],
+      }),
+    ).toEqual({ timers: { timersColors: { Dr: "green", "Dr. Y": "red" } } });
+  });
+
   it.each([false, true])(
     "persists legacy appearance %s while preserving other timer preferences",
     (legacyAppearance) => {

@@ -62,3 +62,29 @@ test("the flat preference route writes settings documents", async () => {
     await boundary.dispose();
   }
 });
+
+test("visibility edits from stale browsers preserve unrelated organizations and remain idempotent", async () => {
+  const { boundary, data, run } = await setup();
+
+  const save = (hiddenGuildIds: string[], previousHiddenGuildIds?: string[]) =>
+    run(
+      data.updateUserPreferences(identity.userId, {
+        hiddenGuildIds,
+        ...(previousHiddenGuildIds && { previousHiddenGuildIds }),
+      }),
+    );
+
+  try {
+    await save(["hidden", "show"]);
+    await save(["hidden", "show", "first"], ["hidden", "show"]);
+    const second = await save(["hidden", "second"], ["hidden", "show"]);
+    expect(second.hiddenGuildIds).toEqual(["hidden", "first", "second"]);
+    const retry = await save(["hidden", "second"], ["hidden", "show"]);
+    expect(retry.hiddenGuildIds).toEqual(second.hiddenGuildIds);
+
+    const legacy = await save([]);
+    expect(legacy.hiddenGuildIds).toEqual([]);
+  } finally {
+    await boundary.dispose();
+  }
+});

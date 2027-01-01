@@ -1,4 +1,8 @@
 import { useSettingsSaveStatusStore } from "@/lib/settings-persistence/settings-save-status.store";
+import {
+  useLocalSaveFailed,
+  retryLocalSaves,
+} from "@/store/changed-only-storage";
 import { Button } from "@/components/ui/button";
 import { SETTINGS_SAVE_ICON_ENTER_CLASS_NAME } from "@/features/settings/components/shared/settings-save-badge";
 import { cn } from "cn";
@@ -12,10 +16,20 @@ const SAVED_VISIBLE_MS = 1500;
 
 const LABEL_ENTER_CLASS_NAME = "ll:animate-in ll:fade-in-0 ll:duration-150";
 
-export const SettingsSaveStatus: FC = () => {
-  const status = useSettingsSaveStatusStore((state) => state.status);
+const useSaveFeedback = () => {
+  const serverStatus = useSettingsSaveStatusStore((state) => state.status);
+  const localFailed = useLocalSaveFailed();
+  const showLocalFailure = localFailed && serverStatus !== "error";
+  const status = showLocalFailure ? "error" : serverStatus;
   const savedAt = useSettingsSaveStatusStore((state) => state.savedAt);
-  const retry = useSettingsSaveStatusStore((state) => state.retry);
+  const retryServer = useSettingsSaveStatusStore((state) => state.retry);
+  const retry = showLocalFailure ? retryLocalSaves : retryServer;
+
+  return { status, savedAt, retry, showLocalFailure };
+};
+
+export const SettingsSaveStatus: FC = () => {
+  const { status, savedAt, retry, showLocalFailure } = useSaveFeedback();
   const [hiddenSavedAt, setHiddenSavedAt] = useState<number | null>(null);
 
   // oxlint-disable-next-line lootlog/no-unreasoned-state-sync -- timer that hides the saved status
@@ -74,7 +88,9 @@ export const SettingsSaveStatus: FC = () => {
                 : "ll:text-muted-foreground",
             )}
           >
-            {t(`saveStatus.${status}`)}
+            {showLocalFailure
+              ? t("saveStatus.localError")
+              : t(`saveStatus.${status}`)}
           </span>
           {status === "error" && retry ? (
             <Button

@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import {
   createSettingsDocuments,
   applySettingsDocumentValues,
@@ -36,6 +36,67 @@ const localSnapshot = {
 describe("planSettingsImport", () => {
   beforeEach(() => {
     localStorage.removeItem(SETTINGS_IMPORT_STORAGE_KEY);
+  });
+
+  it("keeps a failed marker write retryable without aborting settings saves", () => {
+    markSettingsImportDone("general");
+    vi.mocked(localStorage.setItem).mockImplementationOnce(() => {
+      throw new DOMException("Quota exceeded", "QuotaExceededError");
+    });
+    markSettingsImportDone("timers");
+    expect(readSettingsImportState().done).toEqual({ general: true });
+
+    markSettingsImportDone("timers");
+    expect(readSettingsImportState().done).toEqual({
+      general: true,
+      timers: true,
+    });
+  });
+
+  it.each(["{", JSON.stringify({ version: 2, done: {} })])(
+    "does not re-import another account's cached values with an unreadable marker %s",
+    (marker) => {
+      localStorage.setItem(SETTINGS_IMPORT_STORAGE_KEY, marker);
+
+      const plan = planSettingsImport({
+        documents: createSettingsDocuments(),
+        guildDocuments: undefined,
+        local: localSnapshot,
+        done: readSettingsImportState().done,
+        accessibleGuildIds: [],
+        hasCharacterScope: true,
+      });
+
+      expect(plan.patches).toEqual([]);
+      expect(localStorage.getItem(SETTINGS_IMPORT_STORAGE_KEY)).toBe(marker);
+    },
+  );
+
+  it("only imports both lists together for organizations present in the successful response", () => {
+    const plan = planSettingsImport({
+      documents: createSettingsDocuments(),
+      guildDocuments: { guilds: { "guild-1": createSettingsDocuments() } },
+      local: {
+        ...localSnapshot,
+        timers: {
+          updatedAt: 1,
+          hiddenTimers: { "guild-1": ["A"], "guild-2": ["B"] },
+          pinnedTimers: { "guild-1": ["C"] },
+        },
+      },
+      done: { controls: true, general: true, gameData: true },
+      accessibleGuildIds: ["guild-1", "guild-2"],
+      hasCharacterScope: true,
+    });
+
+    expect(plan.patches).toEqual([
+      {
+        domain: "timers",
+        scopeType: "GUILD",
+        guildId: "guild-1",
+        set: { hiddenTimers: ["A"], pinnedTimers: ["C"] },
+      },
+    ]);
   });
 
   it.each([true, false, undefined])(

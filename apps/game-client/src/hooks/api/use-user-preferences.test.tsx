@@ -196,7 +196,14 @@ describe("useUpdateUserPreferences", () => {
       });
 
       expect(readHiddenGuildIds()).toEqual(["guild-1", "guild-2"]);
+      expect(queryClient.getQueryData(queryKey)).not.toHaveProperty(
+        "previousHiddenGuildIds",
+      );
       await waitFor(() => expect(respond).toHaveBeenCalledTimes(1));
+      expect(await respond.mock.calls[0]![0].json()).toEqual({
+        hiddenGuildIds: ["guild-1"],
+        previousHiddenGuildIds: [],
+      });
 
       const firstResponse = {
         ...previousData,
@@ -208,6 +215,13 @@ describe("useUpdateUserPreferences", () => {
       else firstDeferred.reject(new Error("First save failed"));
       await waitFor(() => expect(respond).toHaveBeenCalledTimes(2));
       expect(readHiddenGuildIds()).toEqual(["guild-1", "guild-2"]);
+
+      const secondRequest = {
+        hiddenGuildIds: ["guild-1", "guild-2"],
+        previousHiddenGuildIds: first === "saved" ? ["guild-1"] : [],
+      };
+
+      expect(await respond.mock.calls[1]![0].json()).toEqual(secondRequest);
 
       if (second === "saved") {
         secondDeferred.resolve({
@@ -232,6 +246,47 @@ describe("useUpdateUserPreferences", () => {
         second === "saved" ? "saved" : "error",
       );
       expect(respond).toHaveBeenCalledTimes(2);
+    },
+  );
+
+  it.each([
+    { next: ["guild-1", "guild-2"], previous: [] },
+    { next: [], previous: ["guild-1"] },
+  ])(
+    "retries overlapping visibility changes to $next and keeps the other browser's choice",
+    async ({ next, previous }) => {
+      const queryKey = UsersModule.getGetUserPreferencesQueryKey();
+
+      const saved = {
+        ...createStoredPreferences(),
+        hiddenGuildIds: [...next, "other-browser"],
+      };
+
+      queryClient.setQueryData(queryKey, createStoredPreferences());
+      respond
+        .mockRejectedValueOnce(new Error("Lost first response"))
+        .mockRejectedValueOnce(new Error("Lost second response"))
+        .mockResolvedValueOnce(saved);
+
+      const { result } = renderHook(useUpdateUserPreferences, {
+        wrapper: createQueryClientWrapper(queryClient),
+      });
+
+      act(() => {
+        result.current.mutateFromCurrent(() => ({
+          hiddenGuildIds: ["guild-1"],
+        }));
+        result.current.mutateFromCurrent(() => ({ hiddenGuildIds: next }));
+      });
+      await waitFor(() => expect(result.current.isError).toBe(true));
+      act(() => useSettingsSaveStatusStore.getState().retry?.());
+      await waitFor(() =>
+        expect(queryClient.getQueryData(queryKey)).toEqual(saved),
+      );
+      expect(await respond.mock.calls[2]![0].json()).toEqual({
+        hiddenGuildIds: next,
+        previousHiddenGuildIds: previous,
+      });
     },
   );
 

@@ -231,7 +231,7 @@ describe("useOtherCatchingGuildGlow", () => {
     act(() => {});
 
     await waitFor(() => {
-      expect(useSettingsStore.getState().guildIdByCharId["101"]).toBe(
+      expect(useSettingsStore.getState().guildIdByCharId["202:101"]).toBe(
         "guild-blue",
       );
     });
@@ -264,7 +264,7 @@ describe("useOtherCatchingGuildGlow", () => {
     renderGlowHook(() => useSelectedLootlogGuildInitialization());
 
     await waitFor(() => {
-      expect(useSettingsStore.getState().guildIdByCharId["101"]).toBe(
+      expect(useSettingsStore.getState().guildIdByCharId["202:101"]).toBe(
         "guild-red",
       );
     });
@@ -274,7 +274,7 @@ describe("useOtherCatchingGuildGlow", () => {
     renderGlowHook(() => useSelectedLootlogGuildInitialization());
 
     await waitFor(() => {
-      expect(useSettingsStore.getState().guildIdByCharId["101"]).toBe(
+      expect(useSettingsStore.getState().guildIdByCharId["202:101"]).toBe(
         "guild-blue",
       );
     });
@@ -284,8 +284,8 @@ describe("useOtherCatchingGuildGlow", () => {
 
     await waitFor(() => {
       expect(useSettingsStore.getState().guildIdByCharId).toEqual({
-        "101": "guild-blue",
-        "202": "guild-blue",
+        "202:101": "guild-blue",
+        "202:202": "guild-blue",
       });
     });
   });

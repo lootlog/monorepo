@@ -317,6 +317,20 @@ describe("OnlinePlayersList", () => {
     expect(screen.getByText("Hero (123w)")).toBeVisible();
   });
 
+  it("uses the current world when world selection is disabled without forgetting the guild choice", async () => {
+    useSettingsStore.setState({
+      guildIdByCharId: { "202:10": "guild-1", "303:10": "guild-2" },
+      worldByGuildId: { "guild-1": "tempest" },
+    });
+    await render(<OnlinePlayersList viewMode="accounts" filtersVisible />);
+
+    expect(harness.fetchPresence).toHaveBeenCalledWith("guild-1", "luvia");
+    act(() => useSettingsStore.getState().setAllowWorldSelection(true));
+    await waitFor(() =>
+      expect(harness.fetchPresence).toHaveBeenCalledWith("guild-1", "tempest"),
+    );
+  });
+
   it("keeps the active map search when the player hides the filters", async () => {
     useSettingsStore.setState({ allowWorldSelection: true });
 

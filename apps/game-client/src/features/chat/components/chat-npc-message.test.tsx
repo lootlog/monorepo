@@ -136,6 +136,7 @@ describe("ChatNpcMessage", () => {
               scope: { type: "USER", id: "user" },
               set: { hiddenNpcTypes: ["TITAN"] },
               unset: [],
+              expectedUpdatedAt: null,
             },
           ],
           context: {},
