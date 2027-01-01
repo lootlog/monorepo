@@ -4,8 +4,8 @@ export default {
   date: "2027-01-01",
   type: "improvement",
   surfaces: ["web"],
-  title: "Puste mapy prosto z listy eventów",
+  title: "Mapy bez obstawy prosto z listy eventów",
   summary:
-    "Na liście eventów zobaczysz, które potwory teraz respią i ile czasu zostało do min lub max respu. Kliknij „Pokaż puste mapy”, żeby przejść prosto do map bez obstawy.",
+    "Na liście eventów zobaczysz, które potwory teraz respią i ile czasu zostało do min lub max respu. Kliknij „Pokaż mapy bez obstawy”, żeby sprawdzić, gdzie brakuje graczy.",
   docs: "events",
 } satisfies ChangelogEntry;
