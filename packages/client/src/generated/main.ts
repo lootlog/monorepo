@@ -4351,7 +4351,7 @@ export type UpdateHeroDtoScoringRulesRulesItemConditionsItem = {
   value: number;
 } | {
   type: 'BOOLEAN';
-  factor: 'confirmedFinder' | 'winningFight' | 'guardedWithoutFight' | 'presentAtDetection' | 'eligible' | 'memberPresentAtKill' | 'wasPresent';
+  factor: 'confirmedFinder' | 'winningFight' | 'guardedWithoutFight' | 'presentAtDetection' | 'eligible' | 'memberPresentAtKill' | 'wasPresent' | 'respawnDelayServed';
   value: boolean;
 } | {
   type: 'KILL_TIME_IN_WINDOW';
@@ -4533,7 +4533,7 @@ export type CreateHeroDtoScoringRulesRulesItemConditionsItem = {
   value: number;
 } | {
   type: 'BOOLEAN';
-  factor: 'confirmedFinder' | 'winningFight' | 'guardedWithoutFight' | 'presentAtDetection' | 'eligible' | 'memberPresentAtKill' | 'wasPresent';
+  factor: 'confirmedFinder' | 'winningFight' | 'guardedWithoutFight' | 'presentAtDetection' | 'eligible' | 'memberPresentAtKill' | 'wasPresent' | 'respawnDelayServed';
   value: boolean;
 } | {
   type: 'KILL_TIME_IN_WINDOW';
@@ -5822,7 +5822,7 @@ export type UpdateEventDtoHeroNpcsItemScoringRulesRulesItemConditionsItem = {
   value: number;
 } | {
   type: 'BOOLEAN';
-  factor: 'confirmedFinder' | 'winningFight' | 'guardedWithoutFight' | 'presentAtDetection' | 'eligible' | 'memberPresentAtKill' | 'wasPresent';
+  factor: 'confirmedFinder' | 'winningFight' | 'guardedWithoutFight' | 'presentAtDetection' | 'eligible' | 'memberPresentAtKill' | 'wasPresent' | 'respawnDelayServed';
   value: boolean;
 } | {
   type: 'KILL_TIME_IN_WINDOW';
@@ -5983,7 +5983,7 @@ export type UpdateEventDtoScoringRulesRulesItemConditionsItem = {
   value: number;
 } | {
   type: 'BOOLEAN';
-  factor: 'confirmedFinder' | 'winningFight' | 'guardedWithoutFight' | 'presentAtDetection' | 'eligible' | 'memberPresentAtKill' | 'wasPresent';
+  factor: 'confirmedFinder' | 'winningFight' | 'guardedWithoutFight' | 'presentAtDetection' | 'eligible' | 'memberPresentAtKill' | 'wasPresent' | 'respawnDelayServed';
   value: boolean;
 } | {
   type: 'KILL_TIME_IN_WINDOW';
@@ -6319,7 +6319,7 @@ export type CreateEventDtoScoringRulesRulesItemConditionsItem = {
   value: number;
 } | {
   type: 'BOOLEAN';
-  factor: 'confirmedFinder' | 'winningFight' | 'guardedWithoutFight' | 'presentAtDetection' | 'eligible' | 'memberPresentAtKill' | 'wasPresent';
+  factor: 'confirmedFinder' | 'winningFight' | 'guardedWithoutFight' | 'presentAtDetection' | 'eligible' | 'memberPresentAtKill' | 'wasPresent' | 'respawnDelayServed';
   value: boolean;
 } | {
   type: 'KILL_TIME_IN_WINDOW';
@@ -6493,7 +6493,7 @@ export type CreateEventDtoHeroNpcsItemScoringRulesRulesItemConditionsItem = {
   value: number;
 } | {
   type: 'BOOLEAN';
-  factor: 'confirmedFinder' | 'winningFight' | 'guardedWithoutFight' | 'presentAtDetection' | 'eligible' | 'memberPresentAtKill' | 'wasPresent';
+  factor: 'confirmedFinder' | 'winningFight' | 'guardedWithoutFight' | 'presentAtDetection' | 'eligible' | 'memberPresentAtKill' | 'wasPresent' | 'respawnDelayServed';
   value: boolean;
 } | {
   type: 'KILL_TIME_IN_WINDOW';
@@ -12012,6 +12012,12 @@ export interface UserWrappedResponseDto {
   computedAt: string;
 }
 
+export type UserLootStatsResponseDtoCharactersItem = {
+  world: string;
+  characterId: string;
+  name: string;
+};
+
 export type UserLootStatsResponseDtoOverview = {
   totalLoots: number;
   totalItems: number;
@@ -12100,6 +12106,7 @@ export type UserLootStatsResponseDtoMonstersItem = {
 };
 
 export interface UserLootStatsResponseDto {
+  characters: UserLootStatsResponseDtoCharactersItem[];
   overview: UserLootStatsResponseDtoOverview;
   timeline: UserLootStatsResponseDtoTimelineItem[];
   topNpcs: UserLootStatsResponseDtoTopNpcsItem[];
@@ -14431,6 +14438,8 @@ export type SearchNpcsWithTimerDataPathParameters = {
  guildId: string,
  }
 export type SearchNpcsWithTimerDataParams = {
+  /** Include NPCs whose automatic timer was deleted. Defaults to false. */
+  includeDeleted?: boolean;
   /**
    * Case-insensitive substring of the NPC name.
    * @maxLength 100
@@ -14807,6 +14816,8 @@ export type GetUserLootStatsParams = {
    * @maxLength 100
    */
   characterId?: string;
+  /** @maxLength 4096 */
+  excludedCharacters?: string;
 };
 
 export type GetUserLootStatsDays = typeof GetUserLootStatsDays[keyof typeof GetUserLootStatsDays];
@@ -46001,7 +46012,7 @@ const matches_LootResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is
 const matches_MemberSummary: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"id": Number.isFinite, "name": is_string, "avatar": is_any_of(is_string, is_null), "userId": is_string}));
 const matches_LootStandingDrawDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"drawId": Number.isFinite, "itemHid": is_string, "winner": is_object({"name": is_string, "prof": is_any_of(one_of_4, is_null), "lvl": is_any_of(Number.isFinite, is_null)})}));
 const matches_LootStatsResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"overview": is_object({"totalLoots": Number.isFinite, "totalItems": Number.isFinite, "legendaryItems": Number.isFinite, "heroicItems": Number.isFinite, "avgItemLevel": Number.isFinite}), "byRarity": is_object({}, {}, is_object({"count": Number.isFinite, "percentage": Number.isFinite})), "timeline": is_array_of(is_object({"date": is_string, "total": Number.isFinite, "byRarity": is_object({}, {}, Number.isFinite)})), "topNpcs": is_array_of(is_object({"npcId": Number.isFinite, "name": is_string, "type": is_any_of(one_of_5, is_null), "lvl": is_any_of(Number.isFinite, is_null), "icon": is_any_of(is_string, is_null), "count": Number.isFinite, "byRarity": is_object({}, {}, Number.isFinite)})), "topContributors": is_array_of(is_object({"memberId": Number.isFinite, "name": is_string, "avatar": is_any_of(is_string, is_null), "userId": is_string, "count": Number.isFinite, "byRarity": is_object({}, {}, Number.isFinite)})), "topItems": is_array_of(is_object({"itemId": Number.isFinite, "hid": is_string, "name": is_string, "icon": is_string, "rarity": one_of_3, "lvl": Number.isFinite, "count": Number.isFinite})), "computedAt": is_string}));
-const matches_UserLootStatsResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"overview": is_object({"totalLoots": Number.isFinite, "totalItems": Number.isFinite, "legendaryItems": Number.isFinite, "heroicItems": Number.isFinite, "avgItemLevel": Number.isFinite, "caughtLegendaryItems": Number.isFinite}), "timeline": is_array_of(is_object({"date": is_string, "total": Number.isFinite, "byRarity": is_object({}, {}, Number.isFinite)})), "topNpcs": is_array_of(is_object({"npcId": Number.isFinite, "name": is_string, "type": is_any_of(one_of_5, is_null), "lvl": is_any_of(Number.isFinite, is_null), "icon": is_any_of(is_string, is_null), "count": Number.isFinite, "byRarity": is_object({}, {}, Number.isFinite)})), "legends": is_array_of(is_object({"itemId": Number.isFinite, "name": is_string, "icon": is_string, "stat": is_string, "type": is_any_of(is_string, is_null), "world": is_string, "npc": is_object({"id": Number.isFinite, "name": is_string, "lvl": is_any_of(Number.isFinite, is_null), "icon": is_any_of(is_string, is_null)}), "count": Number.isFinite, "caught": Number.isFinite, "caughtBy": is_array_of(is_object({"characterId": is_string, "name": is_string, "caught": Number.isFinite})), "npcKills": Number.isFinite})), "monsters": is_array_of(is_object({"world": is_string, "npc": is_object({"id": Number.isFinite, "name": is_string, "lvl": is_any_of(Number.isFinite, is_null), "icon": is_any_of(is_string, is_null)}), "kills": Number.isFinite, "legends": Number.isFinite, "caught": Number.isFinite}))}));
+const matches_UserLootStatsResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"characters": is_array_of(is_object({"world": is_string, "characterId": is_string, "name": is_string})), "overview": is_object({"totalLoots": Number.isFinite, "totalItems": Number.isFinite, "legendaryItems": Number.isFinite, "heroicItems": Number.isFinite, "avgItemLevel": Number.isFinite, "caughtLegendaryItems": Number.isFinite}), "timeline": is_array_of(is_object({"date": is_string, "total": Number.isFinite, "byRarity": is_object({}, {}, Number.isFinite)})), "topNpcs": is_array_of(is_object({"npcId": Number.isFinite, "name": is_string, "type": is_any_of(one_of_5, is_null), "lvl": is_any_of(Number.isFinite, is_null), "icon": is_any_of(is_string, is_null), "count": Number.isFinite, "byRarity": is_object({}, {}, Number.isFinite)})), "legends": is_array_of(is_object({"itemId": Number.isFinite, "name": is_string, "icon": is_string, "stat": is_string, "type": is_any_of(is_string, is_null), "world": is_string, "npc": is_object({"id": Number.isFinite, "name": is_string, "lvl": is_any_of(Number.isFinite, is_null), "icon": is_any_of(is_string, is_null)}), "count": Number.isFinite, "caught": Number.isFinite, "caughtBy": is_array_of(is_object({"characterId": is_string, "name": is_string, "caught": Number.isFinite})), "npcKills": Number.isFinite})), "monsters": is_array_of(is_object({"world": is_string, "npc": is_object({"id": Number.isFinite, "name": is_string, "lvl": is_any_of(Number.isFinite, is_null), "icon": is_any_of(is_string, is_null)}), "kills": Number.isFinite, "legends": Number.isFinite, "caught": Number.isFinite}))}));
 const matches_UserWrappedResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"year": Number.isInteger, "character": is_any_of(is_object({"name": is_string, "icon": is_any_of(is_string, is_null), "world": is_string}), is_null), "loots": is_object({"total": Number.isInteger, "unique": Number.isInteger, "heroic": Number.isInteger, "legends": Number.isInteger, "bestDay": is_any_of(is_object({"date": is_string, "legends": Number.isInteger, "heroic": Number.isInteger}), is_null), "bestMonth": is_any_of(is_object({"month": Number.isInteger, "legends": Number.isInteger, "heroic": Number.isInteger}), is_null), "luckyWeekday": is_any_of(is_object({"weekday": Number.isInteger, "legends": Number.isInteger}), is_null), "luckyHour": is_any_of(is_object({"hour": Number.isInteger, "legends": Number.isInteger}), is_null), "firstLegend": is_any_of(is_object({"itemName": is_string, "itemIcon": is_string, "npcName": is_any_of(is_string, is_null), "world": is_string, "droppedAt": is_string}), is_null), "lastLegend": is_any_of(is_object({"itemName": is_string, "itemIcon": is_string, "npcName": is_any_of(is_string, is_null), "world": is_string, "droppedAt": is_string}), is_null), "richestFight": is_any_of(is_object({"legends": Number.isInteger, "npcName": is_any_of(is_string, is_null), "npcIcon": is_any_of(is_string, is_null), "droppedAt": is_string}), is_null), "longestDrought": is_any_of(is_object({"days": Number.isInteger, "from": is_string, "to": is_string}), is_null), "luckyNpc": is_any_of(is_object({"name": is_string, "icon": is_any_of(is_string, is_null), "world": is_string, "legends": Number.isInteger}), is_null), "luckyMap": is_any_of(is_object({"name": is_string, "legends": Number.isInteger}), is_null), "legendsCaught": Number.isInteger, "legendsToOthers": Number.isInteger, "topTaker": is_any_of(is_object({"name": is_string, "legends": Number.isInteger}), is_null), "rarestLegends": is_array_of(is_object({"itemName": is_string, "itemIcon": is_string, "npcName": is_any_of(is_string, is_null), "npcIcon": is_any_of(is_string, is_null), "npcType": is_any_of(one_of_5, is_null), "world": is_string, "location": is_string, "droppedAt": is_string, "partySize": Number.isInteger, "lootlogDrops": Number.isInteger, "character": is_any_of(is_string, is_null)})), "legendRank": is_any_of(is_object({"players": Number.isInteger, "ahead": Number.isInteger}), is_null), "lootlogLegends": Number.isInteger, "organizationLegendRank": is_any_of(is_object({"organization": is_string, "members": Number.isInteger, "place": Number.isInteger, "legends": Number.isInteger, "leaders": is_array_of(is_object({"name": is_string, "legends": Number.isInteger}))}), is_null)}), "roster": is_object({"characterCount": Number.isInteger, "characters": is_array_of(is_object({"name": is_string, "icon": is_any_of(is_string, is_null), "world": is_string, "loots": Number.isInteger, "legendsCaught": Number.isInteger})), "forgotten": is_any_of(is_object({"name": is_string, "icon": is_any_of(is_string, is_null), "world": is_string, "loots": Number.isInteger}), is_null), "worlds": is_array_of(is_object({"world": is_string, "loots": Number.isInteger, "legends": Number.isInteger}))}), "kills": is_object({"trackedSince": is_any_of(is_string, is_null), "total": Number.isInteger, "byType": is_array_of(is_object({"type": one_of_5, "kills": Number.isInteger})), "distinctNpcs": Number.isInteger, "months": is_array_of(is_object({"month": Number.isInteger, "kills": Number.isInteger})), "recordDay": is_any_of(is_object({"date": is_string, "kills": Number.isInteger}), is_null), "recordHour": is_any_of(is_object({"start": is_string, "kills": Number.isInteger}), is_null), "longestMarathonHours": Number.isInteger, "longestDayStreak": Number.isInteger, "unluckiestNpc": is_any_of(is_object({"name": is_string, "icon": is_any_of(is_string, is_null), "world": is_string, "kills": Number.isInteger, "lootlogLegends": Number.isInteger}), is_null), "topNpcs": is_array_of(is_object({"world": is_string, "name": is_string, "type": one_of_5, "icon": is_any_of(is_string, is_null), "kills": Number.isInteger})), "characters": is_array_of(is_object({"world": is_string, "characterId": is_string, "name": is_any_of(is_string, is_null), "icon": is_any_of(is_string, is_null), "kills": Number.isInteger}))}), "people": is_object({"distinct": Number.isInteger, "crew": is_array_of(is_object({"name": is_string, "profession": is_any_of(is_string, is_null), "icon": is_any_of(is_string, is_null), "loots": Number.isInteger, "legends": Number.isInteger})), "bestDuo": is_any_of(is_object({"name": is_string, "profession": is_any_of(is_string, is_null), "icon": is_any_of(is_string, is_null), "loots": Number.isInteger, "legends": Number.isInteger}), is_null)}), "pvp": is_any_of(matches_WrappedPvpDto, is_null), "online": is_any_of(matches_WrappedOnlineDto, is_null), "style": is_any_of(one_of_28, is_null), "shareToken": is_any_of(is_string, is_null), "title": one_of_29, "titleShownInGame": is_boolean, "computedAt": is_string}));
 const matches_WrappedPvpDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"battles": Number.isInteger, "wins": Number.isInteger, "losses": Number.isInteger, "longestWinStreak": Number.isInteger, "damageDealt": Number.isInteger, "criticalHits": Number.isInteger, "evasions": Number.isInteger, "blocks": Number.isInteger, "nemesis": is_any_of(is_object({"name": is_string, "losses": Number.isInteger}), is_null), "favouriteVictim": is_any_of(is_object({"name": is_string, "wins": Number.isInteger}), is_null), "giantSlain": is_any_of(is_object({"name": is_string, "levelGap": Number.isInteger}), is_null), "legendaryBonuses": is_array_of(is_object({"bonus": one_of_27, "count": Number.isInteger}))}));
 const matches_WrappedOnlineDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"trackedSince": is_any_of(is_string, is_null), "minutes": Number.isInteger, "activeDays": Number.isInteger, "longestDayStreak": Number.isInteger, "longestSessionMinutes": Number.isInteger, "latestLogout": is_any_of(is_string, is_null), "minutesByHour": is_array_of(Number.isInteger), "minutesByWeekday": is_array_of(Number.isInteger), "worlds": is_array_of(is_object({"world": is_string, "minutes": Number.isInteger}))}));

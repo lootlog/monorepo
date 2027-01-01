@@ -13,13 +13,13 @@ const STATE_TEXT_CLASS: Record<MapOccupancy["state"], string> = {
 type MapOccupancyLabelProps = {
   occupancy: MapOccupancy;
   now: number;
-  signedUp: boolean;
+  maxSpawnTime?: string;
 };
 
 export function MapOccupancyLabel({
   occupancy,
   now,
-  signedUp,
+  maxSpawnTime,
 }: MapOccupancyLabelProps) {
   const { t } = useTranslation();
 
@@ -40,16 +40,29 @@ export function MapOccupancyLabel({
 
     if (occupancy.state === "UNKNOWN") return null;
 
-    if (occupancy.afk)
-      return t("events.occupancy.afk", { name: occupancy.afk });
-
-    if (occupancy.at)
-      return t("events.occupancy.lastVisit", { time: ago(occupancy.at) });
-
-    return signedUp ? null : t("events.occupancy.noSignups");
+    return [
+      occupancy.afk && t("events.occupancy.afk", { name: occupancy.afk }),
+      occupancy.at &&
+        t("events.occupancy.lastVisit", {
+          name: occupancy.name,
+          time: ago(occupancy.at),
+        }),
+    ]
+      .filter(Boolean)
+      .join(" · ");
   };
 
   const detail = describe();
+
+  const at =
+    occupancy.state === "GUARDED"
+      ? now
+      : "at" in occupancy && occupancy.at
+        ? Date.parse(occupancy.at)
+        : undefined;
+
+  const afterMax =
+    maxSpawnTime && at !== undefined && at >= Date.parse(maxSpawnTime);
 
   return (
     <span className="min-w-0 text-xs wrap-anywhere">
@@ -57,6 +70,12 @@ export function MapOccupancyLabel({
         {t(`events.occupancy.${occupancy.state}`)}
       </span>
       {detail && <span className="text-muted-foreground"> · {detail}</span>}
+      {afterMax && (
+        <span className="text-signal-timer">
+          {" "}
+          · {t("events.occupancy.afterMax")}
+        </span>
+      )}
     </span>
   );
 }

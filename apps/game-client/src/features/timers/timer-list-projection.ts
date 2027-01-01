@@ -191,6 +191,7 @@ const filterTimers = (
     }
 
     if (
+      !filters.showHiddenTimers &&
       timer.npc.lvl !== 0 &&
       (timer.npc.lvl < filters.minLvl || timer.npc.lvl > filters.maxLvl)
     ) {
@@ -278,8 +279,9 @@ const areTimerFiltersActive = (
   }
 
   if (
-    filters.minLvl !== DEFAULT_TIMERS_FILTERS.minLvl ||
-    filters.maxLvl !== DEFAULT_TIMERS_FILTERS.maxLvl
+    !filters.showHiddenTimers &&
+    (filters.minLvl !== DEFAULT_TIMERS_FILTERS.minLvl ||
+      filters.maxLvl !== DEFAULT_TIMERS_FILTERS.maxLvl)
   ) {
     return true;
   }

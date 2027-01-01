@@ -3,7 +3,8 @@ import { practiceRivals } from "@/lib/fight/practice-rivals";
 import type { QueryClient } from "@tanstack/react-query";
 import { getGetItemsQueryOptions } from "@lootlog/client/catalog";
 import { socketItemsQuery } from "@/hooks/use-socket-items";
-import { type BuildSettings, setForBuildFight } from "./build-settings";
+import { setForFight } from "@/lib/fight/fight-conditions";
+import type { BuildSettings } from "./build-settings";
 import type { EquipmentSet } from "@lootlog/domain/equipment-set";
 import { startFightScorer } from "@/lib/fight/fight-scorer";
 import { setFighterProfile } from "@/lib/fight/fighter-profile";
@@ -219,7 +220,7 @@ export const runBuildSearch = async (
 
       if (known) return known;
 
-      const set = setForBuildFight(build, settings);
+      const set = setForFight(build, settings);
 
       const profile = setFighterProfile(
         set,

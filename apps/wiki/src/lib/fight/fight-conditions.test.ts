@@ -11,8 +11,14 @@ describe("fight conditions link", () => {
         runs: 2500,
         starter: "opponent",
         levelAdvantage: false,
+        withoutBlessings: true,
       }),
-    ).toStrictEqual({ runs: 2500, starter: "opponent", levelAdvantage: false });
+    ).toStrictEqual({
+      runs: 2500,
+      starter: "opponent",
+      levelAdvantage: false,
+      withoutBlessings: true,
+    });
   });
 
   it("falls back to the defaults for values the simulator does not offer", () => {

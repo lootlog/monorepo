@@ -84,13 +84,23 @@ export const TimersView = ({ isOpen, isUnderBag }: TimersViewProps) => {
   );
 
   const timersLoad = useTimersLoadState(desiredWorld);
-  const [showHiddenTimers, setShowHiddenTimers] = useState(false);
 
   const settingsKey = generalConfig.timersGrouping
     ? GLOBAL_TIMER_SETTINGS_KEY
     : guildId;
 
-  const { filters, setFilters } = useTimerFilters(settingsKey, desiredWorld);
+  const { filterKey, filters, setFilters } = useTimerFilters(
+    settingsKey,
+    desiredWorld,
+  );
+
+  const [preview, setPreview] = useState<{
+    filterKey: typeof filterKey;
+    filters: typeof filters;
+  }>();
+
+  const showHiddenTimers =
+    preview?.filters === filters && preview.filterKey === filterKey;
 
   const hiddenTimersForSettings = forSettings(hiddenTimers, settingsKey);
 
@@ -140,13 +150,16 @@ export const TimersView = ({ isOpen, isUnderBag }: TimersViewProps) => {
 
   const handleResetFilters = () => {
     setTimerFiltersSearchText("");
-    setFilters({
+
+    const defaults = {
       ...DEFAULT_TIMERS_FILTERS,
       selectedColors: [...DEFAULT_TIMERS_FILTERS.selectedColors],
       selectedLists: [...DEFAULT_TIMERS_FILTERS.selectedLists],
       selectedNpcTypes: [...DEFAULT_TIMERS_FILTERS.selectedNpcTypes],
-    });
-    setShowHiddenTimers(true);
+    };
+
+    setFilters(defaults);
+    setPreview({ filterKey, filters: defaults });
   };
 
   const effectiveCompactView = !isMobile && generalConfig.compactView;
@@ -160,7 +173,9 @@ export const TimersView = ({ isOpen, isUnderBag }: TimersViewProps) => {
       timersSortOrder={timersSortOrder}
       setTimersSortOrder={setTimersSortOrder}
       showHiddenTimers={showHiddenTimers}
-      setShowHiddenTimers={setShowHiddenTimers}
+      setShowHiddenTimers={(show) =>
+        setPreview(show ? { filterKey, filters } : undefined)
+      }
       guildId={guildId}
       world={desiredWorld}
       isGrouping={generalConfig.timersGrouping}

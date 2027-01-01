@@ -20,6 +20,8 @@ import {
   useSoundSettings,
   useTimerSoundSettings,
   useUpdateSoundSettings,
+  toggleCategoryVolume,
+  UNMUTED_VOLUME,
 } from "@/lib/settings-persistence/use-sound-settings";
 import { useSoundPlayback } from "@/hooks/use-sound-playback";
 import { useGameStore } from "@/store/game.store";
@@ -28,8 +30,6 @@ import { useState, type ReactNode } from "react";
 import { getFixedT } from "@/i18n/translation";
 
 const t = getFixedT();
-
-const UNMUTED_VOLUME = 0.5;
 
 const isValidUrl = (url: string): boolean => {
   if (url.trim() === "") return true;
@@ -73,7 +73,7 @@ export function SoundsSettingsTab() {
     updateSettings({ [`${category}Volume`]: value });
 
   const toggleMuted = (category: SoundCategory) =>
-    commitVolume(category, volumes[category] === 0 ? UNMUTED_VOLUME : 0);
+    commitVolume(category, toggleCategoryVolume(volumes[category]));
 
   const notificationFields = [
     ...DETECTOR_NPC_TYPES.map((npcType) => ({

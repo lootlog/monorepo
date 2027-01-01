@@ -45,6 +45,11 @@ import {
 } from "@lootlog/client/main";
 import { buildChatCharacterData } from "@/lib/api/generated-helpers";
 import { useGameStore } from "@/store/game.store";
+import {
+  readSoundSettings,
+  toggleCategoryVolume,
+  useUpdateSoundSettings,
+} from "@/lib/settings-persistence/use-sound-settings";
 import { useChatStore } from "@/store/chat.store";
 import { getDefaultComposeDraft } from "@/features/chat/chat-command-prefix";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -120,6 +125,7 @@ export function useChatInputController({
     useNotificationChatOrchestration();
 
   const { handlePartyCommand } = usePartyCommand();
+  const { mutate: updateSoundSettings } = useUpdateSoundSettings();
 
   const defaultDraft = useChatStore((state) =>
     getDefaultComposeDraft(state.defaultComposeMode),
@@ -450,6 +456,28 @@ export function useChatInputController({
       canClearChat,
       messageValue,
     });
+
+    if (submitAction.kind === "mute") {
+      const settings = readSoundSettings();
+
+      if (!settings) {
+        showRuntimeMessage(tCommand("mute.unavailable"));
+
+        return;
+      }
+
+      const notificationsVolume = toggleCategoryVolume(
+        settings.notificationsVolume,
+      );
+
+      updateSoundSettings({ notificationsVolume });
+      showRuntimeMessage(
+        tCommand(notificationsVolume === 0 ? "mute.muted" : "mute.unmuted"),
+      );
+      completeSubmission();
+
+      return;
+    }
 
     if (submitAction.kind === "clear") {
       setIsClearConfirmOpen(true);

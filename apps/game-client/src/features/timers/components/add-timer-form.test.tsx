@@ -153,6 +153,10 @@ it("searches the displayed world and creates its timer with custom spawn dates",
   expect(
     searchRequest && new URL(searchRequest.url).searchParams.get("world"),
   ).toBe("gefion");
+  expect(
+    searchRequest &&
+      new URL(searchRequest.url).searchParams.get("includeDeleted"),
+  ).toBe("true");
   expect(screen.getByLabelText("Minimalny czas (maks. 300 h)")).toHaveValue(
     "0h 1m 20s",
   );
@@ -178,6 +182,22 @@ it("searches the displayed world and creates its timer with custom spawn dates",
     type: "HERO",
     customMinSpawnTime: new Date("2026-04-22T10:00").toISOString(),
     customMaxSpawnTime: new Date("2026-04-22T10:15").toISOString(),
+  });
+});
+
+it("uses the picked NPC's respawn when only a custom start is supplied", async () => {
+  const user = userEvent.setup();
+  const fixture = mountForm("guild-1", [npc]);
+  await selectNpc(user);
+  await user.click(
+    screen.getByRole("switch", { name: "Własne daty odrodzenia" }),
+  );
+  fireEvent.change(screen.getByLabelText("Data startu"), {
+    target: { value: "2026-04-22T10:00" },
+  });
+  expect(await submit(user, fixture)).toMatchObject({
+    customMinSpawnTime: new Date("2026-04-22T10:00").toISOString(),
+    customMaxSpawnTime: new Date("2026-04-22T10:02").toISOString(),
   });
 });
 

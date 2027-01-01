@@ -8,7 +8,7 @@ import {
   type StoredNotification,
 } from "@/store/notifications.store";
 import { getFixedT } from "@/i18n/translation";
-import { NotificationGoingList } from "@/features/notifications/components/notification-going-list";
+import { NotificationGoingList } from "@/components/common/notification-going-list";
 import { getNotificationGoingScope } from "@/store/notification-going.store";
 
 const t = getFixedT("notifications");

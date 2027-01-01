@@ -88,6 +88,44 @@ describe("useHotkeys", () => {
     },
   );
 
+  it("toggles events with Shift+E unless a saved shortcut already owns it", () => {
+    useWindowsStore.getState().setOpen("events", false);
+    renderHook(() => useHotkeys());
+
+    const press = () =>
+      act(() => {
+        window.dispatchEvent(
+          new KeyboardEvent("keydown", { key: "E", shiftKey: true }),
+        );
+      });
+
+    press();
+    expect(useWindowsStore.getState().events.open).toBe(true);
+    press();
+    expect(useWindowsStore.getState().events.open).toBe(false);
+
+    const custom = {
+      type: "keyboard",
+      key: "E",
+      shift: true,
+      ctrl: false,
+      alt: false,
+    } as const;
+
+    const { bindings } = migrateHotkeysState(
+      { bindings: { "toggle-quick-access": custom } },
+      9,
+    );
+
+    act(() => useHotkeysStore.getState().applyBindings(bindings));
+    press();
+    expect(useWindowsStore.getState()["quick-access"].open).toBe(false);
+    expect(bindings["toggle-events"]).toMatchObject({
+      type: "keyboard",
+      key: "",
+    });
+  });
+
   it("toggles quick access with the configured binding", () => {
     renderHook(() => useHotkeys());
 

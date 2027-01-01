@@ -380,6 +380,9 @@
       "toggle-timers": {
         "label": "Timery"
       },
+      "toggle-events": {
+        "label": "Eventy"
+      },
       "toggle-online-players": {
         "label": "Gracze online"
       },

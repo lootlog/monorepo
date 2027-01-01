@@ -3,7 +3,10 @@ import {
   type EventMapsResponseDto,
   type EventTimerResponseDto,
 } from "@lootlog/client/main";
-import { getMapAssignmentAvailability } from "@lootlog/domain/event-map-assignment";
+import {
+  getMapAssignmentAvailability,
+  type MapAssignmentAvailability,
+} from "@lootlog/domain/event-map-assignment";
 import { PRODUCT_LOCALE } from "@lootlog/domain/locale";
 import { useNowSelector } from "@/hooks/ui/use-now";
 import { getFixedT } from "@/i18n/translation";
@@ -44,14 +47,19 @@ export function useEventSignup(
 
   const event = events?.find((item) => item.id === targetRef.eventId);
 
-  const availabilityAt = (epoch: number) =>
+  const availabilityAt = (
+    epoch: number,
+    window:
+      | Pick<EventTimerResponseDto, "minSpawnTime" | "maxSpawnTime">
+      | undefined = timer,
+  ) =>
     event?.assignmentTimeoutMinutes !== undefined
       ? getMapAssignmentAvailability({
           assignmentTimeoutMinutes: event.assignmentTimeoutMinutes ?? 5,
           signupOpensAt: event.signupOpensAt,
           unscoredAfterMax: hero.expiryPolicy === "RESTART",
           now: new Date(epoch),
-          timer,
+          timer: window,
         })
       : undefined;
 
@@ -63,12 +71,29 @@ export function useEventSignup(
   const enabledAt =
     status === "TOO_EARLY" ? availabilityAt(now)?.enabledAt : undefined;
 
-  const signupNotice =
-    status === "OPEN"
-      ? undefined
-      : enabledAt
-        ? t("signupOpensAt", { at: formatSignupTime(enabledAt, now) })
-        : t(EVENT_ERROR_LABELS[status]);
+  const blockedNotice = (
+    reason: NonNullable<MapAssignmentAvailability["reason"]>,
+    at: number | null = null,
+  ) =>
+    at !== null
+      ? t("signupOpensAt", { at: formatSignupTime(at, now) })
+      : t(EVENT_ERROR_LABELS[reason]);
 
-  return { signupNotice, assignmentCap: event?.mapAssignmentCap ?? 0 };
+  const previewSignup = (minSpawnTime: string, maxSpawnTime: string) => {
+    const preview = availabilityAt(now, { minSpawnTime, maxSpawnTime });
+
+    if (!preview) return undefined;
+
+    if (preview.allowed) return t("signupImmediate");
+
+    return blockedNotice(preview.reason, preview.enabledAt);
+  };
+
+  return {
+    signupNotice:
+      status === "OPEN" ? undefined : blockedNotice(status, enabledAt),
+    status,
+    previewSignup,
+    assignmentCap: event?.mapAssignmentCap ?? 0,
+  };
 }

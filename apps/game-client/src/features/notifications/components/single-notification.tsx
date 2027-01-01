@@ -22,7 +22,8 @@ import {
   getNotificationColors,
 } from "@/utils/notifications-and-detector/background";
 import { format } from "@/utils/local-date";
-import { Skull, Swords, XIcon } from "lucide-react";
+import { Swords, XIcon } from "lucide-react";
+import { NpcKilledBadge } from "@/components/common/npc-killed-badge";
 import {
   type FocusEvent,
   memo,
@@ -425,15 +426,7 @@ export const SingleNotification = memo(function SingleNotification({
         </div>
         <div className="ll:relative ll:flex ll:shrink-0 ll:items-center">
           {isKilled ? (
-            <span
-              className={cn(
-                "ll:mr-1 ll:flex ll:items-center ll:gap-0.5 ll:text-xs ll:font-semibold ll:text-red-400",
-                animationEffectsEnabled && "ll-pop-in",
-              )}
-            >
-              <Skull aria-hidden className="ll:size-3" />
-              {t("content.killed")}
-            </span>
+            <NpcKilledBadge animate={animationEffectsEnabled} />
           ) : null}
           {showGoingAction && isRegularNotification(notification) ? (
             <NotificationGoingButton notification={notification} />

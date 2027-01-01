@@ -12,6 +12,10 @@ import {
   type GameNpcWithLocation,
 } from "@/store/npc-detector.store";
 import { useSettingsStore } from "@/store/settings.store";
+import { useNotificationGoingStore } from "@/store/notification-going.store";
+import { getNpcWorldKey } from "@/store/notifications.store";
+import { useGameStore } from "@/store/game.store";
+import { useGlobalStore } from "@/store/global.store";
 import {
   captureRuntimeMessages,
   setTestRuntimeGame,
@@ -88,6 +92,36 @@ const mountNpcs = (
 
   return { viewport };
 };
+
+it("tracks arrivals and withdrawals only at the matching detector target", () => {
+  const world = useGameStore.getState().game?.world ?? "unknown";
+  const { setGuildGoing } = useNotificationGoingStore.getState();
+  const { socketState, setSocketState } = useGlobalStore.getState();
+  setSocketState({ joinedGuilds: ["guild"] });
+  onTestFinished(() => setSocketState(socketState));
+
+  const player = {
+    userId: "a",
+    characterId: "1",
+    nick: "Mira",
+    lvl: 150,
+    prof: "w",
+    icon: "hero.gif",
+  };
+
+  onTestFinished(() =>
+    useNotificationGoingStore.setState({ byNotification: {} }),
+  );
+  mountNpcs([createNpc(1), createNpc(2)]);
+  act(() => {
+    setGuildGoing("other", "guild", [player], getNpcWorldKey(1, "other"));
+    setGuildGoing("expired", "left-guild", [player], getNpcWorldKey(1, world));
+    setGuildGoing("report", "guild", [player], getNpcWorldKey(2, world));
+  });
+  expect(screen.getByText(/Mira/).closest("li")).toHaveTextContent("NPC 2");
+  act(() => setGuildGoing("report", "guild", []));
+  expect(screen.queryByText(/Mira/)).not.toBeInTheDocument();
+});
 
 it("bounds mounted rows for five hundred NPCs and mounts rows reached by scrolling", () => {
   const { viewport } = mountNpcs(

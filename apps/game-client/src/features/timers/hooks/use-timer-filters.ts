@@ -16,10 +16,14 @@ export const useTimerFilters = (
 
   const setTimersFilters = useTimersStore((state) => state.setTimersFilters);
 
-  const filters = useTimersStore((state) =>
+  const filterKey =
     scopeKey && settingsKey
-      ? (state.timersFilters[getCharacterFilterKey(scopeKey, settingsKey)] ??
-        DEFAULT_TIMERS_FILTERS)
+      ? getCharacterFilterKey(scopeKey, settingsKey)
+      : undefined;
+
+  const filters = useTimersStore((state) =>
+    filterKey
+      ? (state.timersFilters[filterKey] ?? DEFAULT_TIMERS_FILTERS)
       : DEFAULT_TIMERS_FILTERS,
   );
 
@@ -27,5 +31,5 @@ export const useTimerFilters = (
     if (scopeKey && settingsKey) setTimersFilters(scopeKey, settingsKey, next);
   };
 
-  return { filters, setFilters };
+  return { filterKey, filters, setFilters };
 };

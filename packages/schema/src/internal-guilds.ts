@@ -13,6 +13,9 @@ export type InternalUserPermissionsQuery =
 export const InternalMemberIdentityResponse = Schema.Struct({
   userId: Schema.String,
   memberId: FiniteNumber,
+  reservationTimeGranularityMinutes: Schema.optionalKey(
+    Schema.Int.check(Schema.isGreaterThan(0)),
+  ),
 }).annotate({ identifier: "InternalMemberIdentityDto" });
 
 export type InternalMemberIdentityResponse =

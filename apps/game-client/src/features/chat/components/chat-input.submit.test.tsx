@@ -3,6 +3,13 @@ import userEvent from "@testing-library/user-event";
 import { Capability } from "@lootlog/schema/permissions";
 import { expect, it } from "vitest";
 import { useChatStore } from "@/store/chat.store";
+import { createGuildPreferencesTest } from "@/test/guild-preferences-test";
+import {
+  seedSettingsDocumentValues,
+  soundSettingValues,
+} from "@/test/settings-documents-fixtures";
+import { createSoundSettings } from "@/test/sound-settings-fixtures";
+import { readSoundSettings } from "@/lib/settings-persistence/use-sound-settings";
 import {
   chatInputFixture,
   sendRequest,
@@ -16,6 +23,36 @@ import {
 import { ChatInput } from "./chat-input";
 
 describe("ChatInput submission", () => {
+  it("toggles only notification sounds locally instead of broadcasting /mute", async () => {
+    const harness = createGuildPreferencesTest();
+    harness.request.mockImplementation(harness.respondWithSettings);
+    seedSettingsDocumentValues(
+      harness.queryClient,
+      soundSettingValues(
+        createSoundSettings({ notificationsVolume: 0.7, detectorVolume: 0.4 }),
+      ),
+    );
+    const user = userEvent.setup();
+    render(<ChatInput selectedGuildId="guild-1" />);
+    const editor = getEditor();
+    await user.click(editor);
+    await user.paste("/mute");
+    await user.keyboard("{Enter}");
+    expect(readSoundSettings()).toMatchObject({
+      notificationsVolume: 0,
+      detectorVolume: 0.4,
+    });
+    expect(editor.value).toBe("");
+    await user.paste("/mute");
+    await user.keyboard("{Enter}");
+    expect(readSoundSettings()?.notificationsVolume).toBeGreaterThan(0);
+    expect(
+      harness.request.mock.calls.some(([url]) =>
+        String(url).includes("chat-messages"),
+      ),
+    ).toBe(false);
+  });
+
   it("ignores repeated notification submits until orchestration finishes", async () => {
     const deferred = Promise.withResolvers<Response>();
     notificationRequest.mockReturnValue(deferred.promise);

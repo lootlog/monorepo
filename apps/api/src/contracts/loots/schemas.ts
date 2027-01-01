@@ -24,6 +24,7 @@ import {
   NpcTypes,
   Period,
   WorldParam,
+  ExcludedLootCharacters,
   SearchText,
 } from "@lootlog/schema/http-scalars";
 import { GameVersionSchema } from "@lootlog/schema/game-version";
@@ -151,11 +152,19 @@ export const UserLootStatsQuery = Schema.Struct({
   days: Schema.optionalKey(UserStatsDays),
   world: Schema.optionalKey(WorldParam),
   characterId: CharacterIdQuery,
+  excludedCharacters: Schema.optionalKey(ExcludedLootCharacters),
 }).check(characterNeedsWorld);
 
 export type UserLootStatsResponse = typeof UserLootStatsResponse.Type;
 
 export const UserLootStatsResponse = Schema.Struct({
+  characters: Schema.Array(
+    Schema.Struct({
+      world: Schema.String,
+      characterId: Schema.String,
+      name: Schema.String,
+    }),
+  ),
   overview: Schema.Struct({
     ...LootStatsOverview.fields,
     caughtLegendaryItems: FiniteNumber,

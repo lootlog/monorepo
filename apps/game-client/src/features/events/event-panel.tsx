@@ -13,7 +13,7 @@ import { DraggableWindow } from "@/components/draggable-window/draggable-window"
 import { IconButton } from "@/components/ui/icon-button";
 import { Button } from "@/components/ui/button";
 import { getFixedT } from "@/i18n/translation";
-import { useEventSelection, type Monster } from "./event-selection";
+import type { Monster } from "./event-selection";
 import { EventSelect } from "./event-select";
 import { EventAlertOptions } from "./event-alert-options";
 import { EventDisplayOptions } from "./event-display-options";
@@ -32,7 +32,7 @@ type PanelProps = {
   connected: boolean;
   shared: boolean;
   onClose: () => void;
-  onMerge: () => void;
+  onSelect: (targetId: string, secondaryId?: string) => void;
   guildPicker: ReactNode;
   children: ReactNode;
 };
@@ -47,7 +47,7 @@ export function EventPanel({
   connected,
   shared,
   onClose,
-  onMerge,
+  onSelect,
   guildPicker,
   children,
 }: PanelProps) {
@@ -66,9 +66,8 @@ export function EventPanel({
     : t("title");
 
   const select = (id: string) => {
-    useEventSelection.setState(
-      secondary ? { secondaryId: id } : { targetId: id },
-    );
+    if (secondary && other) onSelect(other.id, id);
+    else onSelect(id, other?.id);
     setSheet(null);
   };
 
@@ -105,7 +104,8 @@ export function EventPanel({
             variant="outline"
             size="xs"
             onClick={(e) => {
-              splitEventWindow(target, next, e.currentTarget);
+              splitEventWindow(e.currentTarget);
+              onSelect(target.id, next.id);
               setSheet(null);
             }}
           >
@@ -208,7 +208,7 @@ export function EventPanel({
                 other={other}
                 multipleEvents={multipleEvents}
                 choice={choice}
-                onMerge={onMerge}
+                onMerge={() => onSelect(target.id)}
                 guildName={guildName}
                 select={select}
               />

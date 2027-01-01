@@ -4,7 +4,6 @@ import { formatNumber } from "@lootlog/domain/locale";
 import { Button } from "@lootlog/ui/components/button";
 import { Progress } from "@lootlog/ui/components/progress";
 import { RunToolbar } from "@/components/common/run-toolbar";
-import { SwitchRow } from "@/components/common/switch-row";
 import { FightConditions } from "@/components/fight/fight-conditions";
 import { t } from "@/i18n/messages";
 import {
@@ -73,16 +72,7 @@ export function BuildSearchToolbar({
         conditions={settings}
         onChange={(change) => onSettingsChange({ ...settings, ...change })}
         disabled={isRunning}
-      >
-        <SwitchRow
-          label={t("buildFinder.withoutBlessings")}
-          checked={settings.withoutBlessings}
-          onChange={(withoutBlessings) =>
-            onSettingsChange({ ...settings, withoutBlessings })
-          }
-          disabled={isRunning}
-        />
-      </FightConditions>
+      />
       {running ? (
         <>
           <Button

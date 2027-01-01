@@ -27,6 +27,7 @@ const ACTION_TO_WINDOW = new Map<string, WindowId>([
   ["toggle-chat", "chat"],
   ["toggle-settings", "settings"],
   ["toggle-timers", "timers"],
+  ["toggle-events", "events"],
   ["toggle-online-players", "online-players"],
   ["toggle-quick-access", "quick-access"],
 ]);

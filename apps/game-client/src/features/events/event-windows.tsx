@@ -14,7 +14,7 @@ import { useSelectedLootlogGuildId } from "@/hooks/use-selected-lootlog-guild";
 import { useWindowsStore } from "@/store/windows.store";
 import { useGameStore } from "@/store/game.store";
 import { useMobileMode } from "@/hooks/ui/use-mobile-mode";
-import { useEventSelection, type EventTargetRef } from "./event-selection";
+import type { EventTargetRef } from "./event-selection";
 import { GuildSwitcherStrip } from "@/components/guild-switcher-strip";
 import { EventTarget } from "./event-target";
 import { EventPanel } from "./event-panel";
@@ -23,8 +23,7 @@ import { useEventUpdates } from "./use-event-updates";
 const t = getFixedT("events");
 
 export function EventWindows({ open }: { open: boolean }) {
-  const { targetId, secondaryId } = useEventSelection();
-  const { values } = useEventPreferences();
+  const { values, update } = useEventPreferences();
   const { isMobile } = useMobileMode();
 
   const {
@@ -39,11 +38,25 @@ export function EventWindows({ open }: { open: boolean }) {
     world,
   } = useEventOptions(open);
 
-  const first = targets.find((item) => item.id === targetId) ?? targets[0];
+  const selection = values.selectionByGuild?.[guildId];
+
+  const first =
+    targets.find((item) => item.id === selection?.targetId) ?? targets[0];
 
   const second = !isMobile
-    ? targets.find((item) => item.id === secondaryId && item !== first)
+    ? targets.find(
+        (item) => item.id === selection?.secondaryId && item !== first,
+      )
     : undefined;
+
+  function select(targetId: string, secondaryId?: string) {
+    update({
+      selectionByGuild: {
+        ...values.selectionByGuild,
+        [guildId]: secondaryId ? { targetId, secondaryId } : { targetId },
+      },
+    });
+  }
 
   const frames = second ? [first, second] : [first];
   const visible = frames.filter((item) => item !== undefined);
@@ -106,13 +119,6 @@ export function EventWindows({ open }: { open: boolean }) {
           const other = index === 0 ? second : first;
           const secondary = index === 1;
 
-          function merge(id?: string) {
-            useEventSelection.setState({
-              targetId: id,
-              secondaryId: undefined,
-            });
-          }
-
           return (
             <EventPanel
               key={secondary ? "second" : "first"}
@@ -125,10 +131,10 @@ export function EventWindows({ open }: { open: boolean }) {
               connected={connected}
               shared={target ? shared(target) : false}
               onClose={() => {
-                if (other) merge(other.id);
+                if (other) select(other.id);
                 else useWindowsStore.getState().setOpen("events", false);
               }}
-              onMerge={() => merge(target?.id)}
+              onSelect={select}
               guildPicker=<GuildSwitcherStrip value={guildId} />
             >
               {!target && status}

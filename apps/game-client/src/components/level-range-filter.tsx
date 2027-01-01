@@ -1,6 +1,6 @@
 import { clamp } from "es-toolkit";
 import { cn } from "cn";
-import type { ChangeEvent, FC } from "react";
+import { useState, type FC } from "react";
 import { getFixedT } from "@/i18n/translation";
 import { Input } from "@/components/ui/input";
 import { toolbarStripLightDividerClassName } from "@/components/ui/toolbar-strip";
@@ -25,16 +25,13 @@ export const LevelRangeFilter: FC<LevelRangeFilterProps> = ({
   max,
   onChange,
 }) => {
-  const handleChange = (
-    field: keyof LevelRange,
-    event: ChangeEvent<HTMLInputElement>,
-  ) => {
-    const level = Number(event.target.value);
+  const [draft, setDraft] = useState<{
+    field: keyof LevelRange;
+    text: string;
+    range: LevelRange;
+  }>();
 
-    if (Number.isNaN(level)) return;
-
-    const bound = clamp(level, min, max);
-
+  const commit = (field: keyof LevelRange, bound: number) => {
     onChange(
       field === "minLvl"
         ? { minLvl: bound, maxLvl: Math.max(bound, value.maxLvl) }
@@ -51,8 +48,40 @@ export const LevelRangeFilter: FC<LevelRangeFilterProps> = ({
     <Input
       key={field}
       aria-label={label}
-      value={value[field].toString()}
-      onChange={(event) => handleChange(field, event)}
+      value={
+        draft?.range === value && draft.field === field
+          ? draft.text
+          : value[field].toString()
+      }
+      onChange={({ currentTarget: input }) => {
+        const bound = clamp(input.valueAsNumber, min, max);
+
+        const crossed =
+          field === "minLvl" ? bound > value.maxLvl : bound < value.minLvl;
+
+        if (input.value === "" || (crossed && input.matches(":focus"))) {
+          setDraft({ field, text: input.value, range: value });
+
+          return;
+        }
+
+        setDraft(undefined);
+        commit(field, bound);
+      }}
+      onBlur={() => {
+        if (
+          draft?.range === value &&
+          draft.field === field &&
+          draft.text !== ""
+        ) {
+          commit(field, clamp(Number(draft.text), min, max));
+        }
+
+        setDraft(undefined);
+      }}
+      onKeyDown={(event) => {
+        if (event.key === "Enter") event.currentTarget.blur();
+      }}
       className={cn(
         toolbarStripLightDividerClassName,
         "ll:w-8 ll:mobile:w-11 ll:shrink-0 input-no-spinner ll:px-0.5 ll:text-center",

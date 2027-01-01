@@ -7,6 +7,10 @@ export const useStatisticsLootStats = (search: StatisticsSearch) =>
       days: search.days,
       world: search.world,
       characterId: search.characterId,
+      excludedCharacters:
+        search.tab === "loots" || search.tab === "legends"
+          ? search.excludedCharacters
+          : undefined,
     },
     { query: { staleTime: 30_000 } },
   );

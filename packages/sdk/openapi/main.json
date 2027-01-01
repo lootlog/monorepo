@@ -2468,6 +2468,15 @@
             "required": true
           },
           {
+            "name": "includeDeleted",
+            "in": "query",
+            "schema": {
+              "type": "boolean",
+              "description": "Include NPCs whose automatic timer was deleted. Defaults to false."
+            },
+            "required": false
+          },
+          {
             "name": "search",
             "in": "query",
             "schema": {
@@ -32412,7 +32421,8 @@
                                   "presentAtDetection",
                                   "eligible",
                                   "memberPresentAtKill",
-                                  "wasPresent"
+                                  "wasPresent",
+                                  "respawnDelayServed"
                                 ]
                               },
                               "value": {
@@ -32802,7 +32812,8 @@
                                             "presentAtDetection",
                                             "eligible",
                                             "memberPresentAtKill",
-                                            "wasPresent"
+                                            "wasPresent",
+                                            "respawnDelayServed"
                                           ]
                                         },
                                         "value": {
@@ -33636,7 +33647,8 @@
                                             "presentAtDetection",
                                             "eligible",
                                             "memberPresentAtKill",
-                                            "wasPresent"
+                                            "wasPresent",
+                                            "respawnDelayServed"
                                           ]
                                         },
                                         "value": {
@@ -34015,7 +34027,8 @@
                                   "presentAtDetection",
                                   "eligible",
                                   "memberPresentAtKill",
-                                  "wasPresent"
+                                  "wasPresent",
+                                  "respawnDelayServed"
                                 ]
                               },
                               "value": {
@@ -35685,7 +35698,8 @@
                                       "presentAtDetection",
                                       "eligible",
                                       "memberPresentAtKill",
-                                      "wasPresent"
+                                      "wasPresent",
+                                      "respawnDelayServed"
                                     ]
                                   },
                                   "value": {
@@ -36081,7 +36095,8 @@
                                       "presentAtDetection",
                                       "eligible",
                                       "memberPresentAtKill",
-                                      "wasPresent"
+                                      "wasPresent",
+                                      "respawnDelayServed"
                                     ]
                                   },
                                   "value": {

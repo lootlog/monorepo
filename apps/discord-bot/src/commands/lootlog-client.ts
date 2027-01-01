@@ -96,7 +96,8 @@ const makeClient = Effect.gen(function* () {
     guildId: string,
     discordId: string,
   ) {
-    const { userId, memberId } = yield* resolveMember(guildId, discordId);
+    const { userId, memberId, reservationTimeGranularityMinutes } =
+      yield* resolveMember(guildId, discordId);
 
     const actor = { userId, discordId };
     const guildActor = { userId, discordId, guildId };
@@ -104,6 +105,7 @@ const makeClient = Effect.gen(function* () {
     return {
       guildId,
       memberId,
+      reservationTimeGranularityMinutes,
       userId,
       api: {
         listGuildEvents: retryable(() => apiRpc.listGuildEvents(guildActor)),

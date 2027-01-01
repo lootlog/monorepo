@@ -14,6 +14,7 @@ export type HotkeyAction =
   | "toggle-chat"
   | "toggle-settings"
   | "toggle-timers"
+  | "toggle-events"
   | "toggle-online-players"
   | "toggle-quick-access"
   | "invite-all"
@@ -93,6 +94,7 @@ export const HOTKEY_ACTIONS: HotkeyActionConfig[] = [
       { action: "toggle-chat", category: "communication", key: "C" },
       { action: "toggle-settings", category: "windows", key: "O" },
       { action: "toggle-timers", category: "windows", key: "T" },
+      { action: "toggle-events", category: "windows", key: "E" },
       { action: "toggle-online-players", category: "windows", key: "P" },
       { action: "toggle-quick-access", category: "windows", key: "Q" },
       {
@@ -199,7 +201,7 @@ export const migrateHotkeysState = (persisted: unknown, version = 0) => {
     if (!needsDefault) continue;
 
     const occupied =
-      isQuickAction &&
+      (isQuickAction || action === "toggle-events") &&
       Object.entries(bindings).some(
         ([otherAction, otherBinding]) =>
           otherAction !== action && bindingsEqual(otherBinding, binding),
@@ -303,7 +305,7 @@ export const useHotkeysStore = create<HotkeysState>()(
       name: STORAGE_KEY,
       partialize: (state) => ({ bindings: state.bindings }),
       storage: createChangedOnlyStorage(createJSONStorage(() => localStorage)),
-      version: 9,
+      version: 10,
       migrate: migrateHotkeysState,
     },
   ),

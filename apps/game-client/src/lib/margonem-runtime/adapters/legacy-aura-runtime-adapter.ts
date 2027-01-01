@@ -86,7 +86,24 @@ function readFrame(element: HTMLElement) {
     Number.isFinite(frame.dx) &&
     Number.isFinite(frame.dy);
 
-  return valid ? frame : null;
+  if (!valid) return null;
+  const parent = element.offsetParent;
+
+  if (!parent) return frame;
+  const sprite = element.getBoundingClientRect();
+
+  if (!sprite.width || !sprite.height) return null;
+  const origin = parent.getBoundingClientRect();
+  frame.dx =
+    ((sprite.left - origin.left) * frame.sw) / sprite.width +
+    parent.scrollLeft -
+    parent.clientLeft;
+  frame.dy =
+    ((sprite.top - origin.top) * frame.sh) / sprite.height +
+    parent.scrollTop -
+    parent.clientTop;
+
+  return frame;
 }
 
 function toAuraCharacter(

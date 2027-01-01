@@ -82,12 +82,14 @@ export function BuildResultChanges({
               {generated ? null : (
                 <BuildDoll
                   set={from}
+                  itemsById={itemsById}
                   label={t("buildFinder.before")}
                   changed={new Set()}
                 />
               )}
               <BuildDoll
                 set={to}
+                itemsById={itemsById}
                 label={t(
                   generated ? "buildFinder.generatedSet" : "buildFinder.after",
                 )}

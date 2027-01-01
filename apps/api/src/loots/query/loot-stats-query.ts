@@ -386,7 +386,13 @@ export const buildUserLootIdsQuery = (
 
   return database
     .with(characters)
-    .selectDistinct({ lootId: lootPlayer.lootId })
+    .select({
+      lootId: lootPlayer.lootId,
+      world: player.world,
+      characterId: player.characterId,
+      name: player.name,
+      createdAt: loot.createdAt,
+    })
     .from(characters)
     .innerJoin(player, ownPlayer)
     .innerJoin(lootPlayer, eq(lootPlayer.playerSnapshotId, player.id))
@@ -466,6 +472,7 @@ export const buildUserCaughtItemsQueries = (
   const sharedItems = database
     .select({
       lootId: loot.id,
+      world: loot.world,
       share: sql<
         [shareKey: string, hid: string]
       >`jsonb_array_elements(${sharedArray})`.as("share"),

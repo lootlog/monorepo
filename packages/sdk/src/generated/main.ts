@@ -5745,7 +5745,7 @@ export type CreateEventDtoScoringRulesRulesItemConditionsItem = {
   value: number;
 } | {
   type: 'BOOLEAN';
-  factor: 'confirmedFinder' | 'winningFight' | 'guardedWithoutFight' | 'presentAtDetection' | 'eligible' | 'memberPresentAtKill' | 'wasPresent';
+  factor: 'confirmedFinder' | 'winningFight' | 'guardedWithoutFight' | 'presentAtDetection' | 'eligible' | 'memberPresentAtKill' | 'wasPresent' | 'respawnDelayServed';
   value: boolean;
 } | {
   type: 'KILL_TIME_IN_WINDOW';
@@ -5919,7 +5919,7 @@ export type CreateEventDtoHeroNpcsItemScoringRulesRulesItemConditionsItem = {
   value: number;
 } | {
   type: 'BOOLEAN';
-  factor: 'confirmedFinder' | 'winningFight' | 'guardedWithoutFight' | 'presentAtDetection' | 'eligible' | 'memberPresentAtKill' | 'wasPresent';
+  factor: 'confirmedFinder' | 'winningFight' | 'guardedWithoutFight' | 'presentAtDetection' | 'eligible' | 'memberPresentAtKill' | 'wasPresent' | 'respawnDelayServed';
   value: boolean;
 } | {
   type: 'KILL_TIME_IN_WINDOW';
@@ -6344,7 +6344,7 @@ export type UpdateEventDtoHeroNpcsItemScoringRulesRulesItemConditionsItem = {
   value: number;
 } | {
   type: 'BOOLEAN';
-  factor: 'confirmedFinder' | 'winningFight' | 'guardedWithoutFight' | 'presentAtDetection' | 'eligible' | 'memberPresentAtKill' | 'wasPresent';
+  factor: 'confirmedFinder' | 'winningFight' | 'guardedWithoutFight' | 'presentAtDetection' | 'eligible' | 'memberPresentAtKill' | 'wasPresent' | 'respawnDelayServed';
   value: boolean;
 } | {
   type: 'KILL_TIME_IN_WINDOW';
@@ -6505,7 +6505,7 @@ export type UpdateEventDtoScoringRulesRulesItemConditionsItem = {
   value: number;
 } | {
   type: 'BOOLEAN';
-  factor: 'confirmedFinder' | 'winningFight' | 'guardedWithoutFight' | 'presentAtDetection' | 'eligible' | 'memberPresentAtKill' | 'wasPresent';
+  factor: 'confirmedFinder' | 'winningFight' | 'guardedWithoutFight' | 'presentAtDetection' | 'eligible' | 'memberPresentAtKill' | 'wasPresent' | 'respawnDelayServed';
   value: boolean;
 } | {
   type: 'KILL_TIME_IN_WINDOW';
@@ -7131,7 +7131,7 @@ export type CreateHeroDtoScoringRulesRulesItemConditionsItem = {
   value: number;
 } | {
   type: 'BOOLEAN';
-  factor: 'confirmedFinder' | 'winningFight' | 'guardedWithoutFight' | 'presentAtDetection' | 'eligible' | 'memberPresentAtKill' | 'wasPresent';
+  factor: 'confirmedFinder' | 'winningFight' | 'guardedWithoutFight' | 'presentAtDetection' | 'eligible' | 'memberPresentAtKill' | 'wasPresent' | 'respawnDelayServed';
   value: boolean;
 } | {
   type: 'KILL_TIME_IN_WINDOW';
@@ -7325,7 +7325,7 @@ export type UpdateHeroDtoScoringRulesRulesItemConditionsItem = {
   value: number;
 } | {
   type: 'BOOLEAN';
-  factor: 'confirmedFinder' | 'winningFight' | 'guardedWithoutFight' | 'presentAtDetection' | 'eligible' | 'memberPresentAtKill' | 'wasPresent';
+  factor: 'confirmedFinder' | 'winningFight' | 'guardedWithoutFight' | 'presentAtDetection' | 'eligible' | 'memberPresentAtKill' | 'wasPresent' | 'respawnDelayServed';
   value: boolean;
 } | {
   type: 'KILL_TIME_IN_WINDOW';
@@ -9353,6 +9353,8 @@ export type SearchNpcsWithTimerDataPathParameters = {
  guildId: string,
  }
 export type SearchNpcsWithTimerDataParams = {
+  /** Include NPCs whose automatic timer was deleted. Defaults to false. */
+  includeDeleted?: boolean;
   /**
    * Case-insensitive substring of the NPC name.
    * @maxLength 100

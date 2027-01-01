@@ -2,6 +2,7 @@ import type { NotificationSent } from "@lootlog/protocol/realtime/organization-e
 import type { PartyGatheringCharacterBase } from "@/types/party-gathering";
 import { getHeroTrackerGroupKeySuffix } from "@/utils/notifications-and-detector/hero-tracker-notification";
 import { getTimerNpcId } from "@lootlog/domain/npc-identity";
+import { CHAT_MESSAGE_LIMIT } from "@lootlog/schema/chat";
 import { create } from "zustand";
 
 export type NotificationWithServers = NotificationSent & {
@@ -79,6 +80,7 @@ const MAX_NOTIFICATIONS = 50;
 const MAX_RECENT_REPORT_IDS = 32;
 
 interface NotificationsState {
+  recentNpcKills: ReadonlyMap<string, number>;
   notifications: StoredNotification[];
   notificationAutoHideByListKey: Record<string, NotificationAutoHideState>;
   latestNotificationAnimationCycle: number;
@@ -114,6 +116,9 @@ const getMergedServers = (
 
 export const getNpcWorldKey = (npcId: number | string, world: string) =>
   `${npcId}:${world}`;
+
+export const getNpcKillKey = (guildId: string, world: string, npcId: number) =>
+  `${guildId}:${getNpcWorldKey(npcId, world)}`;
 
 const getNpcGroupKey = (
   notification: PresentableNotification | StoredNotification,
@@ -274,6 +279,7 @@ const upsertNotificationBatch = (
 
 export const useNotificationsStore = create<NotificationsState>()(
   (set, get) => ({
+    recentNpcKills: new Map(),
     notifications: [],
     notificationAutoHideByListKey: {},
     latestNotificationAnimationCycle: 0,
@@ -471,6 +477,7 @@ export const useNotificationsStore = create<NotificationsState>()(
       }),
     markNpcKilled: (kill) =>
       set((state) => {
+        const key = getNpcKillKey(kill.guildId, kill.world, kill.npcId);
         let markedAnyNotification = false;
 
         const notifications = state.notifications.map((notification) => {
@@ -481,7 +488,27 @@ export const useNotificationsStore = create<NotificationsState>()(
           return { ...notification, killedAtMs: kill.killedAtMs };
         });
 
-        return markedAnyNotification ? { notifications } : state;
+        const previous = state.recentNpcKills.get(key);
+
+        if (previous !== undefined && previous >= kill.killedAtMs)
+          return markedAnyNotification ? { notifications } : state;
+
+        const recentNpcKills = new Map(state.recentNpcKills);
+        recentNpcKills.delete(key);
+        recentNpcKills.set(key, kill.killedAtMs);
+
+        if (recentNpcKills.size > CHAT_MESSAGE_LIMIT) {
+          const oldest = recentNpcKills.keys().next().value;
+
+          if (oldest !== undefined) recentNpcKills.delete(oldest);
+        }
+
+        return {
+          recentNpcKills,
+          notifications: markedAnyNotification
+            ? notifications
+            : state.notifications,
+        };
       }),
     pauseNotificationAutoHide: (listKey, derivedCountdown) =>
       set((state) => {

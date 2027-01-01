@@ -14,7 +14,7 @@ import { ItemNameLink } from "@/components/catalog/item-name-link";
 import { EquipmentSlotIcon } from "@/components/equipment/equipment-slot-icon";
 import { t } from "@/i18n/messages";
 import type { BuildItemSide } from "@/lib/build-finder/build-item-side";
-import type { BuildSlotId, ExcludedItem } from "@/lib/build-finder/build-pool";
+import type { BuildSlotId, BuildItemRef } from "@/lib/build-finder/build-pool";
 import { ITEM_TILE_LABELS, itemTileItem } from "@/lib/item-options";
 import { formatOfferChance, upgradeBonusName } from "@/lib/upgrade-bonus-text";
 import { Hint } from "@/components/common/hint";
@@ -29,7 +29,7 @@ type BuildItemChangeProps = {
 export type BuildChangeRerun = {
   isAvailable: boolean;
   onKeep: ((slotId: BuildSlotId) => void) | undefined;
-  onExclude: (item: ExcludedItem) => void;
+  onExclude: (item: BuildItemRef) => void;
 };
 
 const tileItem = (item: CatalogItemDto, upgrade: ItemUpgrade) =>

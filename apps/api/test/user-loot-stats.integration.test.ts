@@ -74,6 +74,7 @@ const loot = async (options: {
   world?: string;
   archived?: boolean;
   party?: boolean;
+  partnerId?: number;
   shared?: boolean;
   legacy?: boolean;
   dialog?: boolean;
@@ -135,7 +136,12 @@ const loot = async (options: {
     await client.query(
       `WITH player AS (INSERT INTO "PlayerSnapshot" (world,"accountId","characterId","snapshotHash",name) VALUES ($2,2,$3,$4,'Partner') RETURNING id)
       INSERT INTO "LootPlayer" ("lootId","playerSnapshotId") SELECT $1,id FROM player`,
-      [lootId, world, nextCharacterId++, crypto.randomUUID()],
+      [
+        lootId,
+        world,
+        options.partnerId ?? nextCharacterId++,
+        crypto.randomUUID(),
+      ],
     );
 
   if (options.shared)
@@ -149,15 +155,19 @@ const loot = async (options: {
 
 let nextCharacterId = 1000;
 
-const registerCharacter = (user: string, characterId: number) =>
+const registerCharacter = (user: string, characterId: number, accountId = 1) =>
   client.query(
-    `INSERT INTO "UserCharactersLootlogSettings" ("userId","accountId","characterId","updatedAt") VALUES ($1,'1',$2,now())`,
-    [user, String(characterId)],
+    `INSERT INTO "UserCharactersLootlogSettings" ("userId","accountId","characterId","updatedAt") VALUES ($1,$3,$2,now())`,
+    [user, String(characterId), String(accountId)],
   );
 
 const stats = (
   user: string,
-  query: { world?: string; characterId?: string } = {},
+  query: {
+    world?: string;
+    characterId?: string;
+    excludedCharacters?: string;
+  } = {},
 ) =>
   runtime.runPromise(makeUserLootStats(database)(user, { days: 7, ...query }));
 
@@ -253,6 +263,43 @@ describe("personal loot statistics", () => {
         start,
       ]);
     }
+  });
+
+  it("excludes a substitute's solo fights and catches but keeps shared fights and the same ID on another world", async () => {
+    const user = crypto.randomUUID();
+    const substitute = nextCharacterId++;
+    const main = nextCharacterId++;
+    const guildIds = [await organization(user)];
+    await registerCharacter(user, substitute);
+    await registerCharacter(user, main, 2);
+    const fight = { guildIds, characterId: substitute };
+    await loot(fight);
+    await loot({ ...fight, world: "aldous" });
+    await loot({ ...fight, party: true, partnerId: main, shared: true });
+    await client.query(
+      `INSERT INTO "UserCharacterKillBucket" ("periodStart","discordUserId",world,"characterId","npcId","npcName","npcType","npcLvl",kills,"lastKilledAt") VALUES (now(),$1,'tempest',$2,77,'Hero','HERO',100,3,now()), (now(),$1,'tempest',$3,77,'Hero','HERO',100,7,now())`,
+      [user, String(main), String(substitute)],
+    );
+
+    const filtered = await stats(user, {
+      excludedCharacters: `tempest:${substitute}`,
+    });
+
+    expect(filtered.overview).toMatchObject({
+      totalLoots: 2,
+      caughtLegendaryItems: 1,
+    });
+    expect(
+      filtered.legends.find((row) => row.world === "tempest"),
+    ).toMatchObject({ count: 1, caught: 0, caughtBy: [], npcKills: 3 });
+    expect(filtered.legends.find((row) => row.world === "aldous")?.caught).toBe(
+      1,
+    );
+    expect(filtered.characters).toContainEqual({
+      world: "tempest",
+      characterId: String(substitute),
+      name: "Hunter",
+    });
   });
 
   it("narrows to one character on its world", async () => {

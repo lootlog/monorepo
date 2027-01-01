@@ -560,6 +560,7 @@
       "presentAtDetection": "Był na mapie przy wykryciu",
       "memberPresentAtKill": "Był na mapie przy biciu",
       "wasPresent": "Pojawił się na mapie",
+      "respawnDelayServed": "Minął czas kary za spóźnienie",
       "respawnJoinDelaySeconds": "Spóźnienie od początku respu"
     },
     "booleanValue": {
@@ -636,6 +637,7 @@
       "presentAtDetection": "Czy gracz był na mapie w chwili wykrycia potwora",
       "memberPresentAtKill": "Czy gracz był na mapie gdy padł potwór",
       "wasPresent": "Czy gracz w ogóle pojawił się na mapie",
+      "respawnDelayServed": "Od pierwszego dołączenia musi minąć tyle czasu, ile gracz spóźnił się na resp, maksymalnie 30 minut. Punktualni nie czekają.",
       "respawnJoinDelaySeconds": "Ile sekund minęło od początku respu do pierwszego dołączenia gracza. Gdy nie da się tego ustalić, warunek nie jest spełniony."
     },
     "template": {
@@ -1221,7 +1223,8 @@
     "present": "{{name}} stoi teraz",
     "visited": "{{name}}, {{time}}",
     "afk": "{{name}} jest AFK",
-    "lastVisit": "ostatnio ktoś był {{time}}",
+    "lastVisit": "ostatnia wizyta: {{name}}, {{time}}",
+    "afterMax": "po max",
     "noSignups": "brak zapisów",
     "justNow": "przed chwilą"
   },

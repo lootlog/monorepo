@@ -49,7 +49,7 @@ export const makeTimerSearch = (database: typeof ApiDatabase.Service) => {
           and(
             eq(timerTable.guildId, access.guild.id),
             query.world ? eq(timerTable.world, query.world) : undefined,
-            isNull(timerTable.deletedAt),
+            query.includeDeleted ? undefined : isNull(timerTable.deletedAt),
             query.search
               ? sql`${timerTable.npc}->>'name' ILIKE ${containsPattern(query.search)}`
               : undefined,

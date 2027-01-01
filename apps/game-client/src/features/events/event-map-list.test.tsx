@@ -135,6 +135,64 @@ it("leaves recently visited maps out of the gaps and only counts an unassigned p
   expect(screen.getByRole("button", { name: "Wizyta" })).toBeDisabled();
 });
 
+it("shows a live visitor instead of a stale visit without assigning the free map", async () => {
+  const test = createOnlinePlayersTest();
+  const visitor = createOnlinePresence({ location: { map: "Las", mapId: 8 } });
+  test.fetchPresence.mockResolvedValue(createPresenceSnapshot([visitor]));
+  test.queryClient.setQueryData(
+    getListEventMapVisitsQueryKey(props.targetRef),
+    [
+      {
+        mapId: "woods",
+        memberId: 2,
+        memberName: "Kora",
+        at: new Date(now - 13 * 3_600_000).toISOString(),
+      },
+    ],
+  );
+  render(
+    <EventMapList
+      {...props}
+      locations={maps.slice(1)}
+      timer={{
+        npcId: 1,
+        npc: { name: props.hero.npcName, icon: null },
+        world: props.targetRef.world,
+        minSpawnTime: new Date(now - 120_000).toISOString(),
+        maxSpawnTime: new Date(now - 60_000).toISOString(),
+      }}
+      submit={vi.fn()}
+      presenceEnabled
+    />,
+    { wrapper: test.wrapper },
+  );
+  test.open();
+  await test.join();
+  const row = await screen.findByRole("button", { name: /Las.*Wolna.*Teraz/ });
+  fireEvent.click(row);
+  expect(screen.getByText(/Na mapie.*Hero/)).toBeVisible();
+  expect(
+    screen.getByRole("button", { name: "Zapisz się · Las" }),
+  ).toBeEnabled();
+  test.wire.receive({
+    v: 1,
+    type: "presence.delta",
+    data: {
+      organizationId: props.targetRef.guildId,
+      revision: 2,
+      changes: [
+        {
+          action: "upsert",
+          presence: { ...visitor, location: { map: "Gaj", mapId: 7 } },
+        },
+      ],
+    },
+  });
+  expect(
+    await screen.findByText(/Ostatnia wizyta.*Hero.*po max/),
+  ).toBeVisible();
+});
+
 it("does not report signed-up guards as missing before min and locks signups that have not opened", async () => {
   const test = createOnlinePlayersTest();
   test.fetchPresence.mockResolvedValue(createPresenceSnapshot([]));

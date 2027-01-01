@@ -4,6 +4,7 @@ import {
   toUtcDateFromLocal,
 } from "@lootlog/datetime";
 import type { RpcReservationSpot } from "@lootlog/rpc/api";
+import { DEFAULT_RESERVATION_SETTINGS } from "@lootlog/domain/reservations";
 import {
   ActionRowBuilder,
   StringSelectMenuBuilder,
@@ -52,22 +53,24 @@ const spotState = (spot: Spot) => {
     : state;
 };
 
-const parseStartTime = (raw: string | null, nowMs: number): Date | null => {
-  if (!raw || raw.trim().toLowerCase() === "teraz") {
-    const step = 15 * 60_000;
-
-    return new Date(Math.ceil(nowMs / step) * step);
-  }
-
-  const trimmed = raw.trim();
+const parseStartTime = (
+  raw: string | null,
+  nowMs: number,
+  stepMinutes: number = DEFAULT_RESERVATION_SETTINGS.reservationTimeGranularityMinutes,
+): Date | null => {
+  const trimmed = raw?.trim() ?? "";
   const offsetMatch = /^\+(\d+)(m|h)$/i.exec(trimmed);
 
-  if (offsetMatch) {
-    const amount = Number(offsetMatch[1]);
-    const unit = offsetMatch[2]?.toLowerCase() === "h" ? 60 : 1;
-    const step = 15 * 60_000;
+  if (!trimmed || trimmed.toLowerCase() === "teraz" || offsetMatch) {
+    const amount = Number(offsetMatch?.[1] ?? 0);
+    const unit = offsetMatch?.[2]?.toLowerCase() === "h" ? 60 : 1;
+    const step = stepMinutes * 60_000;
 
-    return new Date(Math.ceil((nowMs + amount * unit * 60_000) / step) * step);
+    const start = new Date(
+      Math.ceil((nowMs + amount * unit * 60_000) / step) * step,
+    );
+
+    return Number.isNaN(start.getTime()) ? null : start;
   }
 
   const clockMatch = /^(\d{1,2}):(\d{2})$/.exec(trimmed);
@@ -184,7 +187,13 @@ export const reservationsCommand: SlashCommand = {
         const spotId = invocation.options.string("miejsce") ?? "";
         const durationMinutes = invocation.options.integer?.("czas") ?? 60;
         const nowMs = yield* Clock.currentTimeMillis;
-        const start = parseStartTime(invocation.options.string("start"), nowMs);
+
+        const start = parseStartTime(
+          invocation.options.string("start"),
+          nowMs,
+          session.reservationTimeGranularityMinutes,
+        );
+
         const comment = invocation.options.string("komentarz") ?? undefined;
 
         if (!spotId || !start) {

@@ -142,7 +142,6 @@ export const NpcsList: FC<NpcsListProps> = ({
                 hasMultipleNpcs={hasMultipleNpcs}
                 orchestration={orchestration}
                 removeNpc={removeNpc}
-                setNpcStates={setNpcStates}
                 setOpen={setOpen}
               />
             </li>
@@ -176,7 +175,6 @@ export const NpcsList: FC<NpcsListProps> = ({
               hasMultipleNpcs={hasMultipleNpcs}
               orchestration={orchestration}
               removeNpc={removeNpc}
-              setNpcStates={setNpcStates}
               setOpen={setOpen}
             />
           </li>

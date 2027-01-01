@@ -1,4 +1,4 @@
-import { formatLevel } from "@lootlog/domain/profession";
+import { TimerNpcSearch } from "./timer-npc-search";
 import { WindowFooter } from "@/components/draggable-window/window-footer";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
@@ -12,9 +12,6 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import type { SearchTimersNpcResponseDto } from "@lootlog/client/main";
-import { AutocompleteSuggestions } from "@/components/ui/autocomplete-suggestions";
-import { getNpcTypeNames } from "@/constants/margonem";
 import { FormFieldError } from "@/components/form-field-error";
 import {
   formFieldLabelClassName,
@@ -26,6 +23,7 @@ import {
   type AddTimerFormProps,
 } from "./use-add-timer-form";
 import {
+  fiveMinutesAgo,
   MANUAL_TIMER_MAX_LEVEL,
   MANUAL_TIMER_MIN_LEVEL,
   MANUAL_TIMER_NAME_MAX_LENGTH,
@@ -46,34 +44,25 @@ const getSpawnWindowLabel = (
 };
 
 export function AddTimerForm(props: AddTimerFormProps) {
+  const form = useAddTimerForm(props);
+
   const {
     t,
     isPending,
-    searchQuery,
-    setSearchQuery,
-    showSuggestions,
-    suggestions,
     customDatesEnabled,
-    selectedNpcRef,
+    forgetNpc,
+    hasNpcMaximum,
     selectedGuildId,
-    npcResults,
-    npcSearchFailed,
-    npcSearchLoading,
-    retryNpcSearch,
     field,
     handleSubmit,
     setValues,
     errors,
-    handleNpcSelect,
     handleCustomDatesToggle,
-    handleSearchKeyDown,
     onSubmit,
     startDate,
     endDate,
     selectedNpcType,
-    hasSearchResults,
-    showNoResults,
-  } = useAddTimerForm(props);
+  } = form;
 
   const nameField = field("name");
 
@@ -88,63 +77,7 @@ export function AddTimerForm(props: AddTimerFormProps) {
         className="ll:min-h-0 ll:w-full ll:flex-1"
       >
         <div className="ll:flex ll:w-full ll:flex-col ll:gap-2 ll:px-3 ll:py-2">
-          <div className="ll:relative ll:w-full">
-            <Label htmlFor="npcSearch" className={formFieldLabelClassName}>
-              {t("addForm.searchNpcLabel")}
-            </Label>
-            <Input
-              id="npcSearch"
-              autoComplete="off"
-              autoFocus
-              placeholder={t("addForm.searchNpcPlaceholder")}
-              value={searchQuery}
-              onChange={(e) => {
-                setSearchQuery(e.target.value);
-                selectedNpcRef.current = null;
-                suggestions.open();
-              }}
-              onKeyDown={handleSearchKeyDown}
-              onBlur={suggestions.closeAfterBlur}
-            />
-            <AutocompleteSuggestions<SearchTimersNpcResponseDto>
-              items={npcResults ?? []}
-              errorMessage={
-                showSuggestions && npcSearchFailed
-                  ? t("addForm.npcSearchError")
-                  : undefined
-              }
-              isLoading={showSuggestions && npcSearchLoading}
-              isOpen={showSuggestions && !!hasSearchResults}
-              loadingMessage={t("addForm.npcSearching")}
-              onRetry={() => {
-                void retryNpcSearch();
-              }}
-              onSelect={handleNpcSelect}
-              selectedIndex={suggestions.selectedIndex}
-              keyExtractor={(npc) => npc.npcId}
-              renderItem={(npc) => {
-                const longname = getNpcTypeNames(npc.type)
-                  ? t(`npcType:${npc.type}`)
-                  : t("addForm.mobFallback");
-
-                const npcDetails =
-                  npc.lvl > 0 && npc.prof ? formatLevel(npc.lvl, npc.prof) : "";
-
-                return (
-                  <>
-                    <span className="ll:block ll:font-semibold">
-                      {npc.name}
-                    </span>
-                    <span className="ll:block ll:text-[10px] ll:text-muted-foreground">
-                      {[longname, npcDetails].filter(Boolean).join(" • ")}
-                    </span>
-                  </>
-                );
-              }}
-              noResultsMessage={t("addForm.npcNotFound")}
-              showNoResults={showNoResults}
-            />
-          </div>
+          <TimerNpcSearch form={form} />
 
           <div className="ll:w-full">
             <Label htmlFor="name" className={formFieldLabelClassName}>
@@ -157,7 +90,7 @@ export function AddTimerForm(props: AddTimerFormProps) {
               maxLength={MANUAL_TIMER_NAME_MAX_LENGTH}
               {...nameField}
               onChange={(event) => {
-                selectedNpcRef.current = null;
+                forgetNpc();
                 nameField.onChange(event);
               }}
             />
@@ -244,6 +177,37 @@ export function AddTimerForm(props: AddTimerFormProps) {
             </div>
           </div>
 
+          {!customDatesEnabled && (
+            <div>
+              <Label htmlFor="killedAt" className={formFieldLabelClassName}>
+                {t("addForm.killedAt")}
+              </Label>
+              <div className="ll:flex ll:items-center ll:gap-1">
+                <Input
+                  id="killedAt"
+                  type="datetime-local"
+                  className="ll:min-w-0 ll:text-xs"
+                  {...field("killedAt")}
+                />
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="xs"
+                  onClick={() => {
+                    const date = fiveMinutesAgo();
+
+                    const local = new Date(
+                      date.getTime() - date.getTimezoneOffset() * 60_000,
+                    );
+
+                    setValues({ killedAt: local.toISOString().slice(0, 16) });
+                  }}
+                >
+                  {t("addForm.fiveMinutesAgo")}
+                </Button>
+              </div>
+            </div>
+          )}
           <div className="ll:flex ll:items-center ll:gap-2 ll:pt-1">
             <Switch
               id="customDates"
@@ -283,6 +247,11 @@ export function AddTimerForm(props: AddTimerFormProps) {
                   className="ll:text-xs"
                 />
                 <FormFieldError message={errors.endDate} />
+                {hasNpcMaximum && !endDate && (
+                  <p className="ll:text-[11px] ll:text-muted-foreground">
+                    {t("addForm.endDateHint")}
+                  </p>
+                )}
               </div>
               {startDate && endDate && (
                 <p className="ll:text-[11px] ll:text-muted-foreground">

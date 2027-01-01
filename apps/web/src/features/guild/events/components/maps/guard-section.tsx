@@ -110,7 +110,7 @@ export function GuardSection({
       </div>
       <EventMapGrid
         accessPolicy={accessPolicy}
-        policy={hero}
+        policy={{ ...hero, maxSpawnTime: timer?.maxSpawnTime }}
         locations={hero.locations}
         maps={hero.maps}
         currentMemberId={currentMemberId}

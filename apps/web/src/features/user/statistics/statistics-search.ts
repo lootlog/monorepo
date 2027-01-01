@@ -1,4 +1,5 @@
 import { Schema, SchemaTransformation } from "effect";
+import { ExcludedLootCharacters } from "@lootlog/schema/http-scalars";
 import {
   optionalOrUndefined,
   requiredWithFallback,
@@ -41,6 +42,7 @@ export type StatisticsSearch = {
   days: StatisticsDays;
   world?: string;
   characterId?: string;
+  excludedCharacters?: string;
   npcType?: StatisticsNpcType;
   sort?: StatisticsSort;
   asc?: true;
@@ -97,6 +99,7 @@ const StatisticsSearchSchema = Schema.Struct({
   ),
   world: searchText((world) => world.trim()),
   characterId: searchText((id) => id.trim()),
+  excludedCharacters: optionalOrUndefined(ExcludedLootCharacters),
   npcType: optionalSearchValue(Schema.Literals(TRACKABLE_NPC_TYPES), toNpcType),
   sort: optionalOrUndefined(Schema.Literals(STATISTICS_SORTS)),
   q: searchText((q) => q),

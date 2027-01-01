@@ -1,6 +1,9 @@
 import { useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
-import { createdItemValue } from "@lootlog/domain/item-creation";
+import {
+  CREATED_ITEM_TYPES,
+  createdItemValue,
+} from "@lootlog/domain/item-creation";
 import {
   type ItemUpgrade,
   NO_UPGRADE,
@@ -23,7 +26,7 @@ import {
   type TestItem,
   toCatalogItem,
 } from "@/lib/test-items";
-import { BaseItemPicker } from "./base-item-picker";
+import { CatalogItemPicker } from "@/components/common/catalog-item-picker";
 import { ItemBonusControls } from "./item-bonus-controls";
 import { ItemBonusEditor } from "./item-bonus-editor";
 import { ItemCreatorToolbar } from "./item-creator-toolbar";
@@ -178,7 +181,10 @@ export function ItemCreator({ edited, based }: ItemCreatorProps) {
         ) : null}
       </div>
 
-      <BaseItemPicker
+      <CatalogItemPicker
+        types={CREATED_ITEM_TYPES}
+        title={t("itemCreator.basePickerTitle")}
+        description={t("itemCreator.basePickerDescription")}
         open={isBasePickerOpen}
         onOpenChange={setBasePickerOpen}
         onPick={(item) => {

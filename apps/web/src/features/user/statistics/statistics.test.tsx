@@ -200,6 +200,36 @@ it("restores URL filters, keeps them while changing tabs, narrows only the monst
   );
 });
 
+it("keeps world-specific exclusions between loot and legend statistics and clears them", async () => {
+  const { lootRequests, router } = renderStatistics(
+    "/@me/statistics?tab=loots&excludedCharacters=tempest:7",
+  );
+
+  await waitFor(() =>
+    expect(
+      lootRequests[lootRequests.length - 1]?.searchParams.get(
+        "excludedCharacters",
+      ),
+    ).toBe("tempest:7"),
+  );
+  fireEvent.click(await screen.findByRole("link", { name: "Legendy" }));
+  await waitFor(() =>
+    expect(router.state.location.search).toMatchObject({
+      tab: "legends",
+      excludedCharacters: "tempest:7",
+    }),
+  );
+  fireEvent.click(screen.getByRole("button", { name: /^Filtry/ }));
+  fireEvent.click(await screen.findByRole("button", { name: "Wyczyść" }));
+  await waitFor(() =>
+    expect(
+      lootRequests[lootRequests.length - 1]?.searchParams.has(
+        "excludedCharacters",
+      ),
+    ).toBe(false),
+  );
+});
+
 const emptyAnalytics: UserKillAnalyticsResponseDto = {
   meta: {
     characterId: null,

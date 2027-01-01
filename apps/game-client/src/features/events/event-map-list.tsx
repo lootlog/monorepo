@@ -15,7 +15,7 @@ import { getFixedT } from "@/i18n/translation";
 import { useEventPreferences } from "./event-preferences";
 import type { EventTargetRef } from "./event-selection";
 import { useEventMapVisits } from "./use-event-map-visits";
-import { lacksGuard, useGuardPresence } from "./event-guard-presence";
+import { lacksGuard } from "./event-guard-presence";
 import { EventMapRow } from "./event-map-row";
 
 const t = getFixedT("events");
@@ -73,16 +73,16 @@ export function EventMapList({
 
   const automatic = hero.guardMode === "AUTOMATIC";
 
-  const presence = useGuardPresence(
+  const { presence, visits, visitFor, canSort } = useEventMapVisits(
     targetRef,
     hero,
     locations,
     presenceEnabled,
+    now,
   );
 
-  const visits = useEventMapVisits(targetRef, presenceEnabled);
+  const max = timer && Date.parse(timer.maxSpawnTime);
   const freshMs = eventMapCheckMs(hero.patrolFreshMinutes);
-  const asOf = visits ? now : 0;
   const selectedFilter = automatic && filter === "onlyMine" ? "all" : filter;
 
   const isFull = (map: EventMapResponseDto) =>
@@ -112,8 +112,9 @@ export function EventMapList({
               : !item.toMemberId || item.toMemberId === memberId),
         ) ?? []);
 
-    const visited = visits?.get(map.id);
-    const confirmed = visited !== undefined && now - visited < freshMs;
+    const visit = visitFor(map, max);
+    const last = visits.get(map.id);
+    const confirmed = last !== undefined && now - last.at < freshMs;
 
     const gap =
       lacksGuard(guard) && !confirmed && (guard === "vacant" || !beforeMin);
@@ -139,8 +140,8 @@ export function EventMapList({
       guard,
       gap,
       requests,
-      visited,
-      confirmed,
+      ...visit,
+      confirmed: confirmed || visit.live,
       rank: priority(),
       deadline,
     };
@@ -192,7 +193,7 @@ export function EventMapList({
       size="xs"
       variant="quiet"
       aria-pressed={sort === key}
-      disabled={key === "visitColumn" && !asOf}
+      disabled={key === "visitColumn" && !canSort}
       title={t(key === "map" ? "sortMaps" : "sortByAge")}
       className="ll:h-full ll:gap-0.5 ll:px-0 ll:justify-self-start ll:text-[11px]"
       onClick={() => {
@@ -201,7 +202,7 @@ export function EventMapList({
       }}
     >
       {t(key)}
-      {(key === "map" || Boolean(asOf)) &&
+      {(key === "map" || canSort) &&
         (sort === key ? (
           <ArrowUp className="ll:size-2.5" />
         ) : (
@@ -268,7 +269,7 @@ export function EventMapList({
         )}
       >
         {sortButton("map")}
-        <span>{t("guardColumn")}</span>
+        <span>{t(automatic ? "guardColumn" : "signupColumn")}</span>
         {sortButton("visitColumn")}
       </div>
 
@@ -301,7 +302,6 @@ export function EventMapList({
             showCount={values.showCount}
             automatic={automatic}
             now={now}
-            asOf={asOf}
             freshMs={freshMs}
             manage={manage && !automatic}
             submit={submit}

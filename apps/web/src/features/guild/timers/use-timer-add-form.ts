@@ -28,6 +28,7 @@ const FormSchema = Schema.Struct({
   type: Schema.Literals([...MANUAL_TIMER_NPC_TYPES, ""]),
   minDuration: Schema.String,
   maxDuration: Schema.String,
+  killedAt: Schema.String,
   startDate: Schema.String,
   endDate: Schema.String,
   useDates: Schema.Boolean,
@@ -42,17 +43,22 @@ const DEFAULT_VALUES: TimerAddFormValues = {
   type: "",
   minDuration: "",
   maxDuration: "",
+  killedAt: "",
   startDate: "",
   endDate: "",
   useDates: false,
 };
 
-const createResolver = (t: TFunction, asksForWorld: boolean) =>
+const createResolver = (
+  t: TFunction,
+  world: string | null,
+  pickedNpc: SearchTimersNpcResponseDto | null,
+) =>
   standardSchemaResolver(
     Schema.toStandardSchemaV1(
       FormSchema.check(
         Schema.makeFilter((values) => [
-          ...(asksForWorld && values.world === ""
+          ...(world === null && values.world === ""
             ? [
                 {
                   path: ["world"],
@@ -60,7 +66,12 @@ const createResolver = (t: TFunction, asksForWorld: boolean) =>
                 },
               ]
             : []),
-          ...validateManualTimerForm(values).map(({ field, code, params }) => ({
+          ...validateManualTimerForm(
+            values,
+            pickedNpc?.world === (world ?? values.world)
+              ? pickedNpc
+              : undefined,
+          ).map(({ field, code, params }) => ({
             path: [field],
             issue: t(`timers.add.validation.${code}`, params),
           })),
@@ -78,7 +89,7 @@ export const useTimerAddForm = (onClose: () => void) => {
   );
 
   const form = useForm<TimerAddFormValues>({
-    resolver: createResolver(t, world === null),
+    resolver: createResolver(t, world, pickedNpc),
     defaultValues: DEFAULT_VALUES,
   });
 
@@ -88,19 +99,20 @@ export const useTimerAddForm = (onClose: () => void) => {
   });
 
   const targetWorld = world ?? chosenWorld;
+  const selectedNpc = pickedNpc?.world === targetWorld ? pickedNpc : undefined;
   const search = useDebounce(name.trim(), 300);
 
   const npcSearch = useSearchNpcsWithTimerData(
     { guildId: guildId ?? "" },
-    { world: targetWorld, search, limit: 10 },
+    { world: targetWorld, search, limit: 10, includeDeleted: true },
     {
       query: {
         enabled:
           Boolean(guildId) &&
           targetWorld !== "" &&
           search.length >= NPC_SEARCH_MIN_LENGTH &&
-          search !== pickedNpc?.name,
-        staleTime: 60_000,
+          search !== selectedNpc?.name,
+        staleTime: 0,
       },
     },
   );
@@ -122,9 +134,6 @@ export const useTimerAddForm = (onClose: () => void) => {
         lvl: npc.lvl > 0 ? String(npc.lvl) : "",
         type: resolveManualTimerNpcType(npc.type),
         ...manualTimerDurationsFromRespawn(npc),
-        startDate: "",
-        endDate: "",
-        useDates: false,
       },
       { keepDefaultValues: true },
     );
@@ -132,11 +141,6 @@ export const useTimerAddForm = (onClose: () => void) => {
 
   const toggleDates = (enabled: boolean) => {
     form.setValue("useDates", enabled);
-
-    for (const field of enabled
-      ? (["minDuration", "maxDuration"] as const)
-      : (["startDate", "endDate"] as const))
-      form.setValue(field, "");
 
     form.clearErrors();
   };
@@ -150,7 +154,8 @@ export const useTimerAddForm = (onClose: () => void) => {
         data: {
           ...buildManualTimerRequest(values, {
             useDates: values.useDates,
-            prof: pickedNpc?.name === values.name ? pickedNpc.prof : undefined,
+            prof: selectedNpc?.prof,
+            npc: selectedNpc,
           }),
           world: world ?? values.world,
         },
@@ -163,7 +168,8 @@ export const useTimerAddForm = (onClose: () => void) => {
     form,
     asksForWorld: world === null,
     worlds: worlds ?? [],
-    npcs: npcSearch.data ?? [],
+    npcs: search === name.trim() ? (npcSearch.data ?? []) : [],
+    hasNpcMaximum: (selectedNpc?.latestRespBaseSeconds ?? 0) > 0,
     usesDates,
     isPending,
     close,

@@ -3,7 +3,7 @@ import { groupBy } from "es-toolkit";
 import { DateTime, Effect } from "effect";
 import type { AnyPgColumn } from "drizzle-orm/pg-core";
 import type { ApiDatabase } from "#src/database/drizzle/database";
-import { and, desc, eq, gte, inArray, or, sql } from "drizzle-orm";
+import { and, desc, eq, gte, inArray, notInArray, or, sql } from "drizzle-orm";
 import {
   lootPlayerTable,
   playerSnapshotTable,
@@ -38,6 +38,7 @@ import { comparePolish } from "@lootlog/domain/locale";
 import { inIntArray } from "#src/shared/sql-array";
 
 const empty: UserLootStatsResponse = {
+  characters: [],
   overview: {
     totalLoots: 0,
     totalItems: 0,
@@ -137,6 +138,56 @@ const readCharacterNames = (
     );
   });
 
+const selectLootParticipants = (
+  rows: Effect.Success<ReturnType<typeof buildUserLootIdsQuery>>,
+  excluded: ReadonlySet<string>,
+) => {
+  const roster = new Map<string, (typeof rows)[number]>();
+  const included = new Set<number>();
+
+  for (const row of rows) {
+    const key = `${row.world}:${row.characterId}`;
+    const previous = roster.get(key);
+
+    if (!previous || previous.createdAt < row.createdAt) roster.set(key, row);
+
+    if (!excluded.has(key)) included.add(row.lootId);
+  }
+
+  return {
+    lootIds: [...included],
+    characters: [...roster.values()].map(({ world, characterId, name }) => ({
+      world,
+      characterId: String(characterId),
+      name,
+    })),
+  };
+};
+
+const killScope = (
+  characterId: number | undefined,
+  excluded: ReadonlySet<string>,
+) => {
+  if (characterId === undefined && !excluded.size)
+    return { killBuckets: userKillBucketTable };
+
+  const table = userCharacterKillBucketTable;
+
+  return {
+    killBuckets: table,
+    characterCondition: and(
+      characterId === undefined
+        ? undefined
+        : eq(table.characterId, String(characterId)),
+      excluded.size
+        ? notInArray(sql`${table.world} || ':' || ${table.characterId}`, [
+            ...excluded,
+          ])
+        : undefined,
+    ),
+  };
+};
+
 export const makeUserLootStats = (database: typeof ApiDatabase.Service) =>
   Effect.fn("loots.user-stats")(function* (
     discordId: string,
@@ -168,7 +219,12 @@ export const makeUserLootStats = (database: typeof ApiDatabase.Service) =>
       }),
     );
 
-    const lootIds = loots.map(({ lootId }) => lootId);
+    const excluded = new Set(query.excludedCharacters?.split(","));
+
+    const { lootIds, characters: roster } = selectLootParticipants(
+      loots,
+      excluded,
+    );
 
     const readLoots = Effect.gen(function* () {
       const characters = yield* database
@@ -203,7 +259,7 @@ export const makeUserLootStats = (database: typeof ApiDatabase.Service) =>
         shareKeys,
       });
 
-      const [soloLoots, sharedItems] = yield* Effect.all(
+      const [soloLoots, shares] = yield* Effect.all(
         [
           runLootStatsQuery(
             "loot-stats.user-solo-loots",
@@ -217,6 +273,13 @@ export const makeUserLootStats = (database: typeof ApiDatabase.Service) =>
             : Effect.succeed([]),
         ] as const,
         { concurrency: "unbounded" },
+      );
+
+      const sharedItems = shares.filter(
+        ({ world, share: [key] }) =>
+          !excluded.has(
+            `${world}:${charactersByShareKey.get(key)?.characterId}`,
+          ),
       );
 
       const queries = buildUserLootStatsQueries(database, {
@@ -281,10 +344,10 @@ export const makeUserLootStats = (database: typeof ApiDatabase.Service) =>
       groupBy(legendRows, legendMonsterKey),
     ).flatMap(([row]) => (row ? [row] : []));
 
-    const killBuckets =
-      characterId === undefined
-        ? userKillBucketTable
-        : userCharacterKillBucketTable;
+    const { killBuckets, characterCondition } = killScope(
+      characterId,
+      excluded,
+    );
 
     const latest = <T>(column: AnyPgColumn) =>
       sql<T>`(array_agg(${column} order by ${killBuckets.periodStart} desc))[1]`;
@@ -316,12 +379,7 @@ export const makeUserLootStats = (database: typeof ApiDatabase.Service) =>
                 eq(killBuckets.discordUserId, discordId),
                 gte(killBuckets.periodStart, sql`${range.start}::timestamptz`),
                 query.world ? eq(killBuckets.world, query.world) : undefined,
-                characterId === undefined
-                  ? undefined
-                  : eq(
-                      userCharacterKillBucketTable.characterId,
-                      String(characterId),
-                    ),
+                characterCondition,
                 or(
                   inArray(killBuckets.npcType, [...DROP_SOURCE_BOSS_TYPES]),
                   legendMonsters.length
@@ -457,6 +515,7 @@ export const makeUserLootStats = (database: typeof ApiDatabase.Service) =>
       );
 
     return {
+      characters: roster,
       overview: lootStats?.overview ?? empty.overview,
       timeline: lootStats?.timeline ?? [],
       topNpcs: lootStats?.topNpcs ?? [],

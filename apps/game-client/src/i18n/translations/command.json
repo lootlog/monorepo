@@ -5,7 +5,14 @@
   "target": {
     "label": "Lootlog, do którego wysyłasz"
   },
+  "mute": {
+    "muted": "Dźwięki powiadomień wyciszone.",
+    "unmuted": "Głośność powiadomień ustawiona na 50%.",
+    "unavailable": "Nie udało się odczytać ustawień dźwięku. Spróbuj ponownie."
+  },
   "suggestions": {
+    "muteLabel": "Dźwięki powiadomień",
+    "muteDescription": "/mute – wycisz lub włącz dźwięki powiadomień",
     "partySearchLabel": "Utwórz zbiórkę",
     "partySearchDescription": "/grp [opis] – utwórz zbiórkę",
     "clearChatLabel": "Wyczyść czat",

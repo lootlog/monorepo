@@ -53,7 +53,7 @@ export const TimerNpcNameField = ({
       <ComboboxContent>
         <ComboboxList aria-label={suggestionsLabel}>
           {npcs.map((npc) => (
-            <ComboboxItem key={npc.npcId} value={npc}>
+            <ComboboxItem key={npc.timerKey} value={npc}>
               <span className="flex min-w-0 flex-1 flex-col">
                 <span className="truncate">{npc.name}</span>
                 {npc.location && (

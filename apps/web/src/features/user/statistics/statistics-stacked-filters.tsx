@@ -6,6 +6,7 @@ import { useTranslation } from "react-i18next";
 import type { StatisticsFiltersProps } from "./statistics-filters";
 import { toNpcType } from "./statistics-search";
 import { StatisticsPeriodSelect } from "./statistics-period-select";
+import { StatisticsExcludedCharacters } from "./statistics-excluded-characters";
 import { StatisticsSortSelect } from "./statistics-sort-select";
 
 export function StatisticsStackedFilters({
@@ -15,6 +16,7 @@ export function StatisticsStackedFilters({
   days,
   onDaysChange,
   npcType,
+  lootSearch,
   sort,
 }: StatisticsFiltersProps) {
   const { t } = useTranslation();
@@ -37,6 +39,11 @@ export function StatisticsStackedFilters({
           width="w-full"
         />
       </FilterPanelField>
+      {lootSearch && (
+        <FilterPanelField label={t("statistics.excludeCharacters")}>
+          <StatisticsExcludedCharacters search={lootSearch} width="w-full" />
+        </FilterPanelField>
+      )}
       {npcType && (
         <FilterPanelField label={t("kills.filters.npcType")}>
           <KillStatsNpcTypeSelect

@@ -23,6 +23,11 @@ export const getCommandSuggestions = (
       label: t("suggestions.partySearchLabel"),
       description: t("suggestions.partySearchDescription"),
     },
+    {
+      prefix: "/mute",
+      label: t("suggestions.muteLabel"),
+      description: t("suggestions.muteDescription"),
+    },
   ];
 
   if (options?.includeClearChatCommand) {

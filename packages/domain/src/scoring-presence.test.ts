@@ -134,6 +134,37 @@ const joinRule = (toleranceSeconds: number): EventScoringRules => ({
 });
 
 describe("respawn join tolerance", () => {
+  it.each([
+    ["08:00:00", "08:00:01", 1],
+    ["08:05:00", "08:09:59", 0],
+    ["08:05:00", "08:10:00", 1],
+    ["08:45:00", "09:14:59", 0],
+    ["08:45:00", "09:15:00", 1],
+  ] as const)(
+    "delays points for a %s arrival until the wait expires (kill at %s)",
+    (arrival, kill, expected) => {
+      const result = score({
+        window: { start: WINDOW.start, end: at(kill) },
+        intervals: [presence("A", arrival, null)],
+        participantId: "A",
+        rules: {
+          ...RULEBOOK,
+          rules: [
+            {
+              id: "delay",
+              conditions: [
+                { type: "BOOLEAN", factor: "respawnDelayServed", value: true },
+              ],
+              action: { type: "SET_BASE", points: 1 },
+            },
+          ],
+        },
+      });
+
+      expect(result.basePoints).toBe(expected);
+    },
+  );
+
   it("accepts a join exactly at the tolerance and rejects one second later", () => {
     expect(
       score({

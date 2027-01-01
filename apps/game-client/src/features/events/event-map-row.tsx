@@ -29,6 +29,9 @@ type Props = AssignmentProps & {
   grid: string;
   guard: GuardPresence;
   visited: number | undefined;
+  visitorName?: string;
+  live: boolean;
+  afterMax: boolean;
   confirmed: boolean;
   current: boolean;
   expanded: boolean;
@@ -67,12 +70,26 @@ function elapsed(ms: number) {
   return t("elapsedHours", { hours: Math.floor(ms / 3_600_000) });
 }
 
-function visitLabel(when: number | undefined, asOf: number) {
+function visitLabel({
+  visited,
+  asOf,
+  live,
+  visitorName,
+  showNames,
+  afterMax,
+}: Props) {
+  const details = (label: string) =>
+    [label, showNames && visitorName, afterMax && t("afterMax")]
+      .filter(Boolean)
+      .join(" · ");
+
+  if (live) return details(t("assignedGuard"));
+
   if (!asOf) return t("unknownVisit");
 
-  return when === undefined
+  return visited === undefined
     ? t("noVisit")
-    : t("visitDetails", { elapsed: elapsed(asOf - when) });
+    : details(t("visitDetails", { elapsed: elapsed(asOf - visited) }));
 }
 
 function guardLabel({
@@ -123,6 +140,8 @@ export function EventMapRow(props: Props) {
     grid,
     asOf,
     visited,
+    live,
+    afterMax,
     freshMs,
     current,
     confirmed,
@@ -146,7 +165,7 @@ export function EventMapRow(props: Props) {
 
   const count = map.assignedMembers.length;
   const name = map.mapName;
-  const visit = visitLabel(visited, asOf);
+  const visit = visitLabel(props);
   const label = guardLabel(props);
 
   function quickAction() {
@@ -248,15 +267,20 @@ export function EventMapRow(props: Props) {
     return (
       <span
         className={cn(
-          "ll:text-left ll:text-[11px] ll:tabular-nums ll:truncate",
-          asOf && visited !== undefined && asOf - visited >= freshMs
-            ? "ll:text-amber-300"
-            : "ll:text-muted-foreground",
+          "ll:text-left ll:text-[11px] ll:tabular-nums",
+          live
+            ? "ll:text-emerald-300"
+            : asOf && visited !== undefined && asOf - visited >= freshMs
+              ? "ll:text-amber-300"
+              : "ll:text-muted-foreground",
         )}
       >
-        {asOf && visited !== undefined
-          ? elapsed(asOf - visited)
-          : t("emptyTime")}
+        {live
+          ? t("liveVisit")
+          : asOf && visited !== undefined
+            ? elapsed(asOf - visited)
+            : t("emptyTime")}
+        {afterMax && <span className="ll:block">{t("afterMax")}</span>}
       </span>
     );
   }
@@ -315,10 +339,11 @@ export function EventMapRow(props: Props) {
                 : t(status)}
               {current && " · " + t("here")}
             </span>
-            <span className="ll:grow" />
+          </div>
+          <div className="ll:flex ll:items-center ll:gap-1 ll:leading-4 ll:text-muted-foreground">
             <span
               className={cn(
-                "ll:flex ll:shrink-0 ll:items-center ll:gap-1",
+                "ll:flex ll:items-center ll:gap-1 ll:wrap-anywhere",
                 asOf && !confirmed && "ll:text-amber-300",
               )}
               title={
@@ -329,12 +354,8 @@ export function EventMapRow(props: Props) {
                   : visit
               }
             >
-              <Clock3 className="ll:size-3" />
-              {asOf && visited !== undefined
-                ? elapsed(asOf - visited)
-                : asOf
-                  ? t("noVisit")
-                  : t("noVisitData")}
+              <Clock3 className="ll:size-3 ll:shrink-0" />
+              {visit}
             </span>
           </div>
           <EventAssignmentActions {...props} />

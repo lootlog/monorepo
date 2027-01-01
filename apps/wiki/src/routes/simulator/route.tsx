@@ -8,6 +8,7 @@ import { FightSimulationProvider } from "@/components/fight/fight-simulation-pro
 import { WORKBENCH_LAYOUT } from "@/components/layout/wiki-layout-options";
 import {
   DEFAULT_FIGHT_CONDITIONS,
+  FIGHT_RULE_KEYS,
   validateFightConditions,
 } from "@/lib/fight/fight-conditions";
 
@@ -18,7 +19,7 @@ export const Route = createFileRoute("/simulator")({
   search: {
     middlewares: [
       stripSearchParams(DEFAULT_FIGHT_CONDITIONS),
-      retainSearchParams(["runs", "starter", "levelAdvantage"]),
+      retainSearchParams(["runs", ...FIGHT_RULE_KEYS]),
     ],
   },
 });

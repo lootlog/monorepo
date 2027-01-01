@@ -175,18 +175,26 @@ export function BuildFinderOptions({
           description={t("buildFinder.masteryHint")}
           checked={settings.mastery}
           onChange={(mastery) =>
-            onChange({ ...settings, mastery, ai: !mastery && settings.ai })
+            onChange({
+              ...settings,
+              mastery,
+              ai: !mastery && (fromScratch || settings.ai),
+            })
           }
-          disabled={isRunning || (fromScratch && settings.mastery)}
+          disabled={isRunning}
         />
         <SwitchRow
           label={t("buildFinder.ai")}
           description={t("buildFinder.aiHint")}
           checked={settings.ai}
           onChange={(ai) =>
-            onChange({ ...settings, ai, mastery: !ai && settings.mastery })
+            onChange({
+              ...settings,
+              ai,
+              mastery: !ai && (fromScratch || settings.mastery),
+            })
           }
-          disabled={isRunning || (fromScratch && settings.ai)}
+          disabled={isRunning}
         />
       </SettingGroup>
       {settings.equipment ? (
