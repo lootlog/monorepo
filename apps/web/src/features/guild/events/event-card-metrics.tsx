@@ -1,39 +1,78 @@
 import type { EventListItemResponseDto } from "@lootlog/client/main";
+import { ChevronLink } from "@lootlog/ui/components/chevron-link";
+import { Link } from "@tanstack/react-router";
 import { cn } from "cn";
 import { useTranslation } from "react-i18next";
 
-export function EventCardMetrics({
-  event,
-}: {
+type Props = {
   event: EventListItemResponseDto;
-}) {
+  active: boolean;
+  spawning: number | undefined;
+  gaps: number | undefined;
+};
+
+export function EventCardMetrics({ event, active, spawning, gaps }: Props) {
   const { t } = useTranslation();
   const { memberCount, myPlace } = event;
+  const gapCount = gaps ?? event.gapCount;
+  const hasGaps = (gapCount ?? 0) > 0;
 
-  if (memberCount === undefined && myPlace === undefined) return null;
+  const metrics = [
+    [t("events.list.members"), memberCount],
+    [
+      t("events.list.place"),
+      myPlace === undefined || myPlace === null ? myPlace : `#${myPlace}`,
+      "text-primary",
+    ],
+    [t("events.list.gaps"), gapCount, hasGaps && "text-primary"],
+    [t("events.list.respawning"), spawning ?? event.activeWindows],
+  ] as const;
+
+  if (!active && metrics.every(([, value]) => value === undefined)) return null;
 
   return (
-    <dl className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted-foreground tabular-nums">
-      {memberCount !== undefined && (
-        <div className="flex items-center gap-1.5">
-          <dt>{t("events.list.members")}</dt>
-          <dd className="text-sm font-semibold text-foreground">
-            {memberCount}
-          </dd>
-        </div>
+    <div className="flex flex-wrap items-center gap-x-5 gap-y-1">
+      <dl className="flex flex-wrap gap-x-3 gap-y-1 text-xs text-muted-foreground tabular-nums @min-[32rem]/tile:gap-x-4">
+        {metrics.map(
+          ([label, value, tone]) =>
+            value !== undefined && (
+              <div key={label} className="flex items-center gap-1.5">
+                <dt>{label}</dt>
+                <dd
+                  className={cn(
+                    value !== null && "text-sm font-semibold text-foreground",
+                    value !== null && tone,
+                  )}
+                >
+                  {value ?? t("events.list.unranked")}
+                </dd>
+              </div>
+            ),
+        )}
+      </dl>
+      {active && gapCount === undefined && (
+        <span className="text-xs text-muted-foreground">
+          {t("events.list.unknownCoverage")}
+        </span>
       )}
-      {myPlace !== undefined && (
-        <div className="flex items-center gap-1.5">
-          <dt>{t("events.list.place")}</dt>
-          <dd
-            className={cn(
-              myPlace !== null && "text-sm font-semibold text-primary",
-            )}
-          >
-            {myPlace === null ? t("events.list.unranked") : `#${myPlace}`}
-          </dd>
-        </div>
+      {active && (
+        <ChevronLink
+          className="pointer-events-auto relative ms-auto"
+          aria-label={t(
+            hasGaps ? "events.list.showGaps" : "events.list.guard",
+            { name: event.name },
+          )}
+          render={
+            <Link
+              to="/$guildId/events/$eventId/respawn-watch"
+              params={{ guildId: event.guildId, eventId: event.id }}
+              search={hasGaps ? { filter: "gaps" } : {}}
+            />
+          }
+        >
+          {t(hasGaps ? "events.list.showEmpty" : "events.tabs.guard")}
+        </ChevronLink>
       )}
-    </dl>
+    </div>
   );
 }

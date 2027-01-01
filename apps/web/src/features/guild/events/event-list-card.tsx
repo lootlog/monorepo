@@ -1,7 +1,6 @@
 import { EventCardTargets } from "./event-card-targets";
 import { useEventCardTimers } from "./use-event-card-timers";
 import { EventListDelete } from "./event-list-delete";
-import { EventCardWatch } from "./event-card-watch";
 import { EventCardMetrics } from "./event-card-metrics";
 import { WorkspaceListTile } from "@/components/common/workspace-list-tile";
 import { upperFirst } from "es-toolkit";
@@ -62,16 +61,6 @@ export const EventListCard = ({
   return (
     <WorkspaceListTile
       title={event.name}
-      summary={
-        isEventActive && (
-          <EventCardWatch
-            guildId={guildId ?? ""}
-            event={event}
-            spawning={spawning}
-            gaps={gaps}
-          />
-        )
-      }
       link={{
         to: "/$guildId/events/$eventId",
         params: { guildId: guildId ?? "", eventId: event.id },
@@ -131,7 +120,14 @@ export const EventListCard = ({
       {showStats && event.heroNpcs.length > 0 && (
         <EventCardTargets heroes={event.heroNpcs} timers={timers} />
       )}
-      {showStats && <EventCardMetrics event={event} />}
+      {showStats && (
+        <EventCardMetrics
+          event={event}
+          active={isEventActive}
+          spawning={spawning}
+          gaps={gaps}
+        />
+      )}
     </WorkspaceListTile>
   );
 };

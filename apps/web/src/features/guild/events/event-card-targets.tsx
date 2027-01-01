@@ -35,7 +35,7 @@ export function EventCardTargets({ heroes, timers }: Props) {
           <div
             key={hero.id}
             className={cn(
-              "flex min-w-0 items-center gap-1 rounded-md px-1.5 py-1 text-xs @min-[34rem]/tile:gap-2 @min-[34rem]/tile:px-2",
+              "flex min-w-0 items-center gap-1 rounded-md py-1 ps-1 pe-2.5 text-xs @min-[34rem]/tile:gap-2 @min-[34rem]/tile:ps-2 @min-[34rem]/tile:pe-4",
               respawning ? "bg-signal-ready/10" : "bg-muted/50",
             )}
           >
@@ -53,7 +53,11 @@ export function EventCardTargets({ heroes, timers }: Props) {
                 >
                   {respawning && (
                     <span className="font-semibold">
-                      {t("events.list.spawning")} ·
+                      {t("events.list.spawning")}
+                      <span className="hidden @min-[26rem]/tile:inline">
+                        {" "}
+                        ·
+                      </span>
                     </span>
                   )}
                   {!timer ? (
