@@ -26,7 +26,7 @@ export function EventGapsLink({ guildId, eventId, rows }: EventGapsLinkProps) {
   return (
     <div className={cn("flex", LIST_TILE_RULE_CLASS, LIST_TILE_HOVER_CLASS)}>
       <Link
-        to="/$guildId/events/$eventId/guard"
+        to="/$guildId/events/$eventId/respawn-watch"
         params={{ guildId, eventId }}
         search={{ filter: "gaps" }}
         className={cn(

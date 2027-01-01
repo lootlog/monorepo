@@ -78,6 +78,7 @@ import { Route as AuthenticatedGuildIdEventsEventIdEditRouteImport } from './rou
 import { Route as AuthenticatedGuildIdEventsEventIdGuardRouteImport } from './routes/_authenticated/$guildId/events_.$eventId_.guard'
 import { Route as AuthenticatedGuildIdEventsEventIdKillsRouteImport } from './routes/_authenticated/$guildId/events_.$eventId_.kills'
 import { Route as AuthenticatedGuildIdEventsEventIdRankingRouteImport } from './routes/_authenticated/$guildId/events_.$eventId_.ranking'
+import { Route as AuthenticatedGuildIdEventsEventIdRespawnWatchRouteImport } from './routes/_authenticated/$guildId/events_.$eventId_.respawn-watch'
 import { Route as AuthenticatedGuildIdEventsEventIdRulesRouteImport } from './routes/_authenticated/$guildId/events_.$eventId_.rules'
 import { Route as AuthenticatedGuildIdEventsEventIdStatisticsRouteImport } from './routes/_authenticated/$guildId/events_.$eventId_.statistics'
 import { Route as AuthenticatedGuildIdSettingsMembersMemberIdRouteImport } from './routes/_authenticated/$guildId/settings/members_.$memberId'
@@ -510,6 +511,12 @@ const AuthenticatedGuildIdEventsEventIdRankingRoute =
     path: '/ranking',
     getParentRoute: () => AuthenticatedGuildIdEventsEventIdRoute,
   } as any)
+const AuthenticatedGuildIdEventsEventIdRespawnWatchRoute =
+  AuthenticatedGuildIdEventsEventIdRespawnWatchRouteImport.update({
+    id: '/respawn-watch',
+    path: '/respawn-watch',
+    getParentRoute: () => AuthenticatedGuildIdEventsEventIdRoute,
+  } as any)
 const AuthenticatedGuildIdEventsEventIdRulesRoute =
   AuthenticatedGuildIdEventsEventIdRulesRouteImport.update({
     id: '/rules',
@@ -750,6 +757,7 @@ export interface FileRoutesByFullPath {
   '/$guildId/events/$eventId/guard': typeof AuthenticatedGuildIdEventsEventIdGuardRoute
   '/$guildId/events/$eventId/kills': typeof AuthenticatedGuildIdEventsEventIdKillsRoute
   '/$guildId/events/$eventId/ranking': typeof AuthenticatedGuildIdEventsEventIdRankingRoute
+  '/$guildId/events/$eventId/respawn-watch': typeof AuthenticatedGuildIdEventsEventIdRespawnWatchRoute
   '/$guildId/events/$eventId/rules': typeof AuthenticatedGuildIdEventsEventIdRulesRoute
   '/$guildId/events/$eventId/statistics': typeof AuthenticatedGuildIdEventsEventIdStatisticsRoute
   '/$guildId/settings/members/$memberId': typeof AuthenticatedGuildIdSettingsMembersMemberIdRoute
@@ -837,6 +845,7 @@ export interface FileRoutesByTo {
   '/$guildId/events/$eventId/guard': typeof AuthenticatedGuildIdEventsEventIdGuardRoute
   '/$guildId/events/$eventId/kills': typeof AuthenticatedGuildIdEventsEventIdKillsRoute
   '/$guildId/events/$eventId/ranking': typeof AuthenticatedGuildIdEventsEventIdRankingRoute
+  '/$guildId/events/$eventId/respawn-watch': typeof AuthenticatedGuildIdEventsEventIdRespawnWatchRoute
   '/$guildId/events/$eventId/rules': typeof AuthenticatedGuildIdEventsEventIdRulesRoute
   '/$guildId/events/$eventId/statistics': typeof AuthenticatedGuildIdEventsEventIdStatisticsRoute
   '/$guildId/settings/members/$memberId': typeof AuthenticatedGuildIdSettingsMembersMemberIdRoute
@@ -936,6 +945,7 @@ export interface FileRoutesById {
   '/_authenticated/$guildId/events_/$eventId_/guard': typeof AuthenticatedGuildIdEventsEventIdGuardRoute
   '/_authenticated/$guildId/events_/$eventId_/kills': typeof AuthenticatedGuildIdEventsEventIdKillsRoute
   '/_authenticated/$guildId/events_/$eventId_/ranking': typeof AuthenticatedGuildIdEventsEventIdRankingRoute
+  '/_authenticated/$guildId/events_/$eventId_/respawn-watch': typeof AuthenticatedGuildIdEventsEventIdRespawnWatchRoute
   '/_authenticated/$guildId/events_/$eventId_/rules': typeof AuthenticatedGuildIdEventsEventIdRulesRoute
   '/_authenticated/$guildId/events_/$eventId_/statistics': typeof AuthenticatedGuildIdEventsEventIdStatisticsRoute
   '/_authenticated/$guildId/settings/members_/$memberId': typeof AuthenticatedGuildIdSettingsMembersMemberIdRoute
@@ -1037,6 +1047,7 @@ export interface FileRouteTypes {
     | '/$guildId/events/$eventId/guard'
     | '/$guildId/events/$eventId/kills'
     | '/$guildId/events/$eventId/ranking'
+    | '/$guildId/events/$eventId/respawn-watch'
     | '/$guildId/events/$eventId/rules'
     | '/$guildId/events/$eventId/statistics'
     | '/$guildId/settings/members/$memberId'
@@ -1124,6 +1135,7 @@ export interface FileRouteTypes {
     | '/$guildId/events/$eventId/guard'
     | '/$guildId/events/$eventId/kills'
     | '/$guildId/events/$eventId/ranking'
+    | '/$guildId/events/$eventId/respawn-watch'
     | '/$guildId/events/$eventId/rules'
     | '/$guildId/events/$eventId/statistics'
     | '/$guildId/settings/members/$memberId'
@@ -1222,6 +1234,7 @@ export interface FileRouteTypes {
     | '/_authenticated/$guildId/events_/$eventId_/guard'
     | '/_authenticated/$guildId/events_/$eventId_/kills'
     | '/_authenticated/$guildId/events_/$eventId_/ranking'
+    | '/_authenticated/$guildId/events_/$eventId_/respawn-watch'
     | '/_authenticated/$guildId/events_/$eventId_/rules'
     | '/_authenticated/$guildId/events_/$eventId_/statistics'
     | '/_authenticated/$guildId/settings/members_/$memberId'
@@ -1747,6 +1760,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedGuildIdEventsEventIdRankingRouteImport
       parentRoute: typeof AuthenticatedGuildIdEventsEventIdRoute
     }
+    '/_authenticated/$guildId/events_/$eventId_/respawn-watch': {
+      id: '/_authenticated/$guildId/events_/$eventId_/respawn-watch'
+      path: '/respawn-watch'
+      fullPath: '/$guildId/events/$eventId/respawn-watch'
+      preLoaderRoute: typeof AuthenticatedGuildIdEventsEventIdRespawnWatchRouteImport
+      parentRoute: typeof AuthenticatedGuildIdEventsEventIdRoute
+    }
     '/_authenticated/$guildId/events_/$eventId_/rules': {
       id: '/_authenticated/$guildId/events_/$eventId_/rules'
       path: '/rules'
@@ -2129,6 +2149,7 @@ interface AuthenticatedGuildIdEventsEventIdRouteChildren {
   AuthenticatedGuildIdEventsEventIdGuardRoute: typeof AuthenticatedGuildIdEventsEventIdGuardRoute
   AuthenticatedGuildIdEventsEventIdKillsRoute: typeof AuthenticatedGuildIdEventsEventIdKillsRoute
   AuthenticatedGuildIdEventsEventIdRankingRoute: typeof AuthenticatedGuildIdEventsEventIdRankingRoute
+  AuthenticatedGuildIdEventsEventIdRespawnWatchRoute: typeof AuthenticatedGuildIdEventsEventIdRespawnWatchRoute
   AuthenticatedGuildIdEventsEventIdRulesRoute: typeof AuthenticatedGuildIdEventsEventIdRulesRoute
   AuthenticatedGuildIdEventsEventIdStatisticsRoute: typeof AuthenticatedGuildIdEventsEventIdStatisticsRoute
   AuthenticatedGuildIdEventsEventIdIndexRoute: typeof AuthenticatedGuildIdEventsEventIdIndexRoute
@@ -2148,6 +2169,8 @@ const AuthenticatedGuildIdEventsEventIdRouteChildren: AuthenticatedGuildIdEvents
       AuthenticatedGuildIdEventsEventIdKillsRoute,
     AuthenticatedGuildIdEventsEventIdRankingRoute:
       AuthenticatedGuildIdEventsEventIdRankingRoute,
+    AuthenticatedGuildIdEventsEventIdRespawnWatchRoute:
+      AuthenticatedGuildIdEventsEventIdRespawnWatchRoute,
     AuthenticatedGuildIdEventsEventIdRulesRoute:
       AuthenticatedGuildIdEventsEventIdRulesRoute,
     AuthenticatedGuildIdEventsEventIdStatisticsRoute:

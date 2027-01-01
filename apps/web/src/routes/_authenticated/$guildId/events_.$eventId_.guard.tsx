@@ -1,15 +1,15 @@
-import { createFileRoute } from "@tanstack/react-router";
-import { EventGuardPage } from "@/features/guild/events/event-guard-page";
-import { eventGuardSearchParams } from "@/features/guild/events/event-guard-search";
-import { EventGuardSkeleton } from "@/features/guild/events/event-guard-skeleton";
+import { createFileRoute, redirect } from "@tanstack/react-router";
 
 export const Route = createFileRoute(
   "/_authenticated/$guildId/events_/$eventId_/guard",
 )({
-  validateSearch: eventGuardSearchParams.decode,
-  staticData: {
-    navigation: ({ t }) => ({ label: t("events.tabs.guard") }),
+  beforeLoad: ({ params, location }) => {
+    throw redirect({
+      to: "/$guildId/events/$eventId/respawn-watch",
+      params,
+      search: true,
+      hash: location.hash,
+      replace: true,
+    });
   },
-  component: EventGuardPage,
-  pendingComponent: EventGuardSkeleton,
 });

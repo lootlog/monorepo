@@ -103,7 +103,7 @@ export const EventListCard = ({
                 size="icon-sm"
                 render={
                   <Link
-                    to="/$guildId/events/$eventId/guard"
+                    to="/$guildId/events/$eventId/respawn-watch"
                     params={{ guildId: guildId ?? "", eventId: event.id }}
                   />
                 }
