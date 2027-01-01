@@ -9,11 +9,14 @@ import {
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { Schema } from "effect";
+import { renderBudgetViolations } from "./render-budgets";
 
 const HELP = `Usage:
+  bun run render-metrics check [file.json]
   bun run render-metrics run [--out <file>] [--runs <n>]
   bun run render-metrics compare <before.json> <after.json> [--top <n>]
 
+check    Checks one run or a saved report against the game client budgets.
 run      Runs the game client render scenarios (src/**/*.renders.tsx through
          vitest.renders.config.ts) and prints or writes
          { scenario: { commits, renders, components } }. Fails unless all
@@ -221,7 +224,17 @@ if (import.meta.main) {
   const [beforeFile, afterFile] = args;
 
   if (command === "run") run(args);
-  else if (command === "compare" && beforeFile && afterFile)
+  else if (command === "check") {
+    const metrics = beforeFile ? readMetrics(beforeFile) : runScenarios();
+    const violations = renderBudgetViolations(metrics);
+
+    if (violations.length) {
+      process.stderr.write(
+        `Render budget violations:\n${violations.join("\n")}\n`,
+      );
+      process.exitCode = 1;
+    } else process.stdout.write("Render budgets passed.\n");
+  } else if (command === "compare" && beforeFile && afterFile)
     process.stdout.write(
       `${formatRenderComparison(
         readMetrics(beforeFile),

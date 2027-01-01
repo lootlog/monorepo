@@ -32,24 +32,29 @@ export const resolveChatReplyNames = (
   messagesByGuildId: Record<string, ChatMessageResponseDto[]>,
   membersByGuildId: Record<string, Record<string, { name: string }>>,
 ): ChatMessageResponseDto[] => {
-  const namesByGuild = new Map(
-    Object.entries(messagesByGuildId).map(([guildId, history]) => [
-      guildId,
-      new Map(
-        history.map((message) => [
-          message.id,
-          membersByGuildId[guildId]?.[message.senderId]?.name,
-        ]),
-      ),
-    ]),
-  );
+  if (!messages.some((message) => message.replyTo)) return messages;
+  const namesByGuild = new Map<string, Map<string, string | undefined>>();
 
   return messages.map((message) => {
     if (!message.replyTo) return message;
 
-    const name = namesByGuild
-      .get(message.guildId)
-      ?.get(message.replyTo.messageId);
+    const { guildId } = message;
+    let names = namesByGuild.get(guildId);
+
+    if (!names) {
+      const members = membersByGuildId[guildId];
+      const history = messagesByGuildId[guildId];
+
+      if (!members || !history) return message;
+
+      names = new Map();
+
+      for (const source of history)
+        names.set(source.id, members[source.senderId]?.name);
+      namesByGuild.set(guildId, names);
+    }
+
+    const name = names.get(message.replyTo.messageId);
 
     if (!name || name === message.replyTo.senderNick) return message;
     const cached = resolvedReplies.get(message);

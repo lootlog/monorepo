@@ -1,6 +1,5 @@
 import { useEffect } from "react";
 import { useUserPreferences } from "@/hooks/api/use-user-preferences";
-import { useShallow } from "zustand/react/shallow";
 import {
   getVisibleLootlogGuilds,
   getSelectedLootlogGuildId,
@@ -11,15 +10,10 @@ import { useGameStore } from "@/store/game.store";
 import { useAccessibleGuilds } from "@/hooks/api/use-accessible-guilds";
 
 export function useCurrentCharacter() {
-  return useGameStore(
-    useShallow(({ game }) => {
-      const hero = game?.hero;
+  const accountId = useGameStore((state) => state.game?.hero.accountId);
+  const characterId = useGameStore((state) => state.game?.hero.characterId);
 
-      return hero?.accountId && hero.characterId
-        ? { accountId: hero.accountId, characterId: hero.characterId }
-        : undefined;
-    }),
-  );
+  return accountId && characterId ? { accountId, characterId } : undefined;
 }
 
 export function useSelectedLootlogGuildId(): string | undefined {

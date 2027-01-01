@@ -472,34 +472,29 @@ const npcs = listDecoder(
 
 const deletions = decodeRows({ id: number }, { respBaseSeconds: number });
 
-const otherFields = {
-  account: number,
-  nick: string,
-  icon: string,
-  x: number,
-  y: number,
-  lvl: number,
-  prof: string,
-  relation: number,
-};
-
-const otherDetails = {
-  dir: number,
-  stasis: number,
-  clan: fields({ id: number, name: string }),
-};
-
-const create = fields(otherFields, otherDetails);
-
 const optionalClan = (
   value: unknown,
 ): value is { id: number; name: string } | undefined =>
-  value === undefined || otherDetails.clan(value);
+  value === undefined ||
+  (isGamePacket(value) && number(value.id) && string(value.name));
+
+const validOtherCreate = (entry: PacketRow) =>
+  number(entry.account) &&
+  string(entry.nick) &&
+  string(entry.icon) &&
+  number(entry.x) &&
+  number(entry.y) &&
+  number(entry.lvl) &&
+  string(entry.prof) &&
+  number(entry.relation) &&
+  optionalNumber(entry.dir) &&
+  optionalNumber(entry.stasis) &&
+  optionalClan(entry.clan);
 
 const other = (entry: unknown): entry is OtherEntry => {
   if (!isGamePacket(entry)) return false;
 
-  if (entry.action === "CREATE") return create(entry);
+  if (entry.action === "CREATE") return validOtherCreate(entry);
 
   if (entry.action === "REMOVE") return true;
 

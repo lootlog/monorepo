@@ -18,7 +18,7 @@ function drawKoiFish(
   heading: number,
   jade: boolean,
 ) {
-  const ctx = b.dim();
+  const ctx = b.dim("transformed");
   const patch = jade ? "#0e918f" : "#f43b15";
   const fin = jade ? "#50ffde" : "#ffad38";
   const phase = b.time * TAU * 1.5 + (jade ? Math.PI : 0);

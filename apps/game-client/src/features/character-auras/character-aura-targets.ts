@@ -36,44 +36,36 @@ export type CharacterAuraTargets = {
   byCharacter: ReadonlyMap<string, CharacterAuraId>;
 };
 
-export function resolveCharacterAuraTargets({
-  listed,
-  hero,
-  heroAura,
-  othersById,
-}: {
-  listed: readonly CharacterAuraResponseDto[];
-  hero: HeroAuraCharacter | undefined;
-  heroAura: CharacterAuraId | null;
-  othersById: Readonly<Record<string, RuntimeOther>>;
-}): CharacterAuraTargets {
-  const byKey = new Map(
-    listed.flatMap(({ gameVersion, gameAccountId, characterId, auraId }) =>
-      gameVersion === hero?.gameVersion
-        ? [
-            [
-              characterAuraKey({ accountId: gameAccountId, characterId }),
-              auraId,
-            ],
-          ]
-        : [],
-    ),
-  );
+export function indexCharacterAuras(
+  listed: readonly CharacterAuraResponseDto[],
+  hero: HeroAuraCharacter | undefined,
+  heroAura: CharacterAuraId | null,
+) {
+  const byKey = new Map<string, CharacterAuraId>();
+
+  for (const { gameVersion, gameAccountId, characterId, auraId } of listed) {
+    if (gameVersion === hero?.gameVersion)
+      byKey.set(getCharacterIdentityKey(gameAccountId, characterId), auraId);
+  }
 
   if (hero) {
     if (heroAura) byKey.set(characterAuraKey(hero), heroAura);
     else byKey.delete(characterAuraKey(hero));
   }
 
-  const byCharacter = new Map<string, CharacterAuraId>();
+  const byCharacter = (othersById: Readonly<Record<string, RuntimeOther>>) => {
+    const targets = new Map<string, CharacterAuraId>();
 
-  if (heroAura) byCharacter.set(HERO_AURA_KEY, heroAura);
+    if (heroAura) targets.set(HERO_AURA_KEY, heroAura);
 
-  for (const other of Object.values(othersById)) {
-    const auraId = byKey.get(characterAuraKey(other));
+    for (const other of Object.values(othersById)) {
+      const auraId = byKey.get(characterAuraKey(other));
 
-    if (auraId) byCharacter.set(other.characterId, auraId);
-  }
+      if (auraId) targets.set(other.characterId, auraId);
+    }
+
+    return targets;
+  };
 
   return { byKey, byCharacter };
 }

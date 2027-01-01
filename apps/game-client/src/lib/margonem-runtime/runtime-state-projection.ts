@@ -6,7 +6,11 @@ import { useGameStore } from "@/store/game.store";
 import { useNpcsStore } from "@/store/npcs.store";
 import { useOthersStore } from "@/store/others.store";
 import { usePartyStore } from "@/store/party.store";
-import type { GameEvent, OtherCreate } from "@lootlog/margonem/game-events";
+import type {
+  GameEvent,
+  OtherCreate,
+  OtherEntry,
+} from "@lootlog/margonem/game-events";
 import {
   createRuntimeAdapter,
   isMargonemRuntimeReady,
@@ -262,7 +266,7 @@ export class RuntimeStateProjection {
       runtimeOtherHandles.replace(otherHandles);
       useOthersStore.getState().replaceOthers(snapshot.others);
       usePartyStore.getState().replaceParty(snapshot.party);
-      observeOthers(otherHandles);
+      observeOthers(Object.entries(otherHandles));
 
       return true;
     } catch {
@@ -332,9 +336,10 @@ export class RuntimeStateProjection {
       reloaded ||
       (event.other && Object.values(event.other).some(changesOtherProjection))
     ) {
-      this.applyOthers(event.other ?? {}, mapChanged, reloaded);
+      const entries = Object.entries(event.other ?? {});
+      this.applyOthers(entries, mapChanged, reloaded);
 
-      if (event.other) observeOthers(event.other);
+      if (entries.length) observeOthers(entries);
     }
 
     if (event.npcs || event.npcs_del || mapChanged) {
@@ -432,7 +437,7 @@ export class RuntimeStateProjection {
   }
 
   private applyOthers(
-    others: NonNullable<GameEvent["other"]>,
+    others: readonly [string, OtherEntry][],
     mapChanged: boolean,
     reloaded: boolean,
   ): void {
@@ -446,7 +451,7 @@ export class RuntimeStateProjection {
 
     const pendingHandleIds: string[] = [];
 
-    for (const [characterId, entry] of Object.entries(others)) {
+    for (const [characterId, entry] of others) {
       if (deletesOther(entry)) {
         removeIds.push(characterId);
         continue;
@@ -470,7 +475,7 @@ export class RuntimeStateProjection {
     };
 
     if (mapChanged || reloaded) {
-      runtimeOtherHandles.replace(handleUpserts, pending);
+      runtimeOtherHandles.replace(Object.freeze(handleUpserts), pending);
       useOthersStore.getState().replaceOthers(upserts, mapChanged);
 
       return;

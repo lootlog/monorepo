@@ -7,6 +7,7 @@ import {
   type ReactNode,
 } from "react";
 import { uniqBy } from "es-toolkit";
+import { useShallow } from "zustand/react/shallow";
 import {
   getHeroSightingKey,
   HERO_SIGHTING_STALE_AFTER_MS,
@@ -27,6 +28,7 @@ import {
   type MapThreat,
 } from "@/lib/map-threat-source";
 import type { MapOccupancy } from "@/lib/presence-map-index";
+import { createScopedSourceRegistry } from "@/lib/scoped-source";
 import type { AppSocket } from "@/lib/socket";
 import type { TimerWithTimeLeft } from "../utils/timers-utils";
 
@@ -168,6 +170,8 @@ function createTimerMapSources(
   };
 }
 
+const getTimerMapSources = createScopedSourceRegistry(createTimerMapSources);
+
 function resolveTimerSources(
   socket: AppSocket | null,
   timers: readonly PresenceTimer[],
@@ -184,7 +188,7 @@ function resolveTimerSources(
       const key = scopeKey(guildId, timer.world);
 
       if (!sources.has(key))
-        sources.set(key, createTimerMapSources(socket, guildId, timer.world));
+        sources.set(key, getTimerMapSources(socket, guildId, timer.world));
     }
   }
 
@@ -259,22 +263,20 @@ export function TimerMapPresenceProvider({
   const loadedHeroSightings = useLoadedHeroSightings(worlds);
   const now = useHeroSightingsStaleClock(timers, loadedHeroSightings);
   const heroSightings = indexOpenHeroSightings(loadedHeroSightings);
-  const sources = resolveTimerSources(socket, timers, heroSightings, now);
+
+  const selectSources = useShallow((entries: readonly PresenceTimer[]) =>
+    resolveTimerSources(socket, entries, heroSightings, now),
+  );
+
+  const sources = selectSources(timers);
   // oxlint-disable-next-line lootlog/no-unreasoned-state-sync -- retains the presence sources of the shown timers
   useEffect(() => {
-    const releases = [
-      ...resolveTimerSources(
-        socket,
-        timers,
-        indexOpenHeroSightings(loadedHeroSightings),
-        now,
-      ).values(),
-    ].map((source) => source.retain());
+    const releases = [...sources.values()].map((source) => source.retain());
 
     return () => {
       for (const release of releases) release();
     };
-  }, [socket, timers, loadedHeroSightings, now]);
+  }, [sources]);
 
   return (
     <TimerMapPresenceContext.Provider value={{ sources, heroSightings, now }}>
@@ -302,21 +304,11 @@ function createMergedReader<Value>(merge: (values: readonly Value[]) => Value) {
 }
 
 function useTimerMapProjection<Value>(
-  timer: PresenceTimer,
-  select: (sources: TimerMapSources) => MapProjection<Value>,
+  mapName: string | undefined,
+  matching: readonly MapProjection<Value>[],
   merge: (values: readonly Value[]) => Value,
 ): Value | undefined {
-  const { sources, heroSightings, now } = useContext(TimerMapPresenceContext);
   const [readMerged] = useState(() => createMergedReader(merge));
-  const mapName = getTimerMapName(timer, heroSightings, now);
-
-  const matching = mapName
-    ? timerGuildIds(timer).flatMap((guildId) => {
-        const source = sources.get(scopeKey(guildId, timer.world));
-
-        return source ? [select(source)] : [];
-      })
-    : [];
 
   const subscribe = (listener: () => void) => {
     if (!mapName) return () => {};
@@ -357,36 +349,35 @@ const mergeThreats = (values: readonly MapThreat[]): MapThreat =>
     Date.now(),
   );
 
-export function useTimerMapPresence(
-  timer: PresenceTimer,
-): MapOccupancy | undefined {
-  return useTimerMapProjection(
-    timer,
-    (sources) => sources.occupancy,
-    mergeOccupancy,
-  );
-}
-
-export function useTimerMapThreat(timer: PresenceTimer): MapThreat | undefined {
-  return useTimerMapProjection(
-    timer,
-    (sources) => sources.threat,
-    mergeThreats,
-  );
-}
-
 export type TimerHeroSighting = {
   readonly sighting: HeroSightingResponseDto;
   readonly unconfirmed: boolean;
 };
 
-export function useTimerHeroSighting(
-  timer: PresenceTimer,
-): TimerHeroSighting | undefined {
-  const { heroSightings, now } = useContext(TimerMapPresenceContext);
+export function useTimerMapStatus(timer: PresenceTimer) {
+  const { sources, heroSightings, now } = useContext(TimerMapPresenceContext);
+  const mapName = getTimerMapName(timer, heroSightings, now);
+  const occupancies: MapProjection<MapOccupancy>[] = [];
+  const threats: MapProjection<MapThreat>[] = [];
+
+  if (mapName) {
+    for (const guildId of timerGuildIds(timer)) {
+      const source = sources.get(scopeKey(guildId, timer.world));
+
+      if (!source) continue;
+      occupancies.push(source.occupancy);
+      threats.push(source.threat);
+    }
+  }
+
+  const occupancy = useTimerMapProjection(mapName, occupancies, mergeOccupancy);
+  const threat = useTimerMapProjection(mapName, threats, mergeThreats);
+
   const sighting = findTimerHeroSighting(timer, heroSightings, now, true);
 
-  return sighting
+  const heroSighting: TimerHeroSighting | undefined = sighting
     ? { sighting, unconfirmed: isHeroSightingStale(sighting, now) }
     : undefined;
+
+  return { occupancy, threat, heroSighting };
 }

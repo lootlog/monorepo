@@ -2,7 +2,6 @@ import {
   getTimerIdentityKey,
   getTimerSortTimeLeft,
   isTimerListed,
-  type TimerTimeLeft,
 } from "@lootlog/domain/timers";
 import type { CustomTimerList } from "@lootlog/schema/timer-settings";
 import { NpcType } from "@/api/npcs.api";
@@ -108,23 +107,12 @@ const mergeTimers = (timers: Timer[]): TimerWithTimeLeft[] => {
   );
 };
 
-type TimedTimer = TimerWithTimeLeft & TimerTimeLeft;
-
-const calculateTimerTimes = (
-  timers: TimerWithTimeLeft[],
-  epoch: number,
-): TimedTimer[] =>
-  timers.map((timer) => ({
-    ...timer,
-    ...getTimerTimeLeft(timer, epoch),
-  }));
-
 const filterExpiredTimers = (
-  timers: TimedTimer[],
+  timers: TimerWithTimeLeft[],
   epoch: number,
   removeTimerAfterMs: number,
   alwaysVisibleExpiredTimers: Record<string, string[]>,
-): TimedTimer[] => {
+): TimerWithTimeLeft[] => {
   const alwaysVisibleTimerKeysByWorld = new Map(
     Object.entries(alwaysVisibleExpiredTimers).map(([world, timerKeys]) => [
       world,
@@ -157,12 +145,12 @@ const getSelectedListNpcNames = (
 };
 
 const filterTimers = (
-  timers: TimedTimer[],
+  timers: TimerWithTimeLeft[],
   context: ProjectTimerListInput["context"],
   filters: TimerListFilters,
   preferences: TimerListPreferences,
   listNpcNames: Set<string> | null,
-): TimedTimer[] => {
+): TimerWithTimeLeft[] => {
   const hiddenTimerNames = new Set(preferences.hiddenTimers);
   const selectedNpcTypes = new Set<string>(filters.selectedNpcTypes);
   const selectedColors = new Set(filters.selectedColors);
@@ -210,53 +198,34 @@ const filterTimers = (
 };
 
 const sortTimers = (
-  timers: TimedTimer[],
+  timers: TimerWithTimeLeft[],
   preferences: TimerListPreferences,
-): TimedTimer[] => {
+  epoch: number,
+): TimerWithTimeLeft[] => {
   const pinnedTimerNames = new Set(preferences.pinnedTimers);
   const expiredAtBottomThreshold = -preferences.removeTimerAfterMs;
+  const direction = preferences.sortOrder === "asc" ? 1 : -1;
 
-  const sortByTime =
-    (order: "asc" | "desc") =>
-    (firstTimer: TimedTimer, secondTimer: TimedTimer) => {
-      const firstTime = getTimerSortTimeLeft(firstTimer);
-      const secondTime = getTimerSortTimeLeft(secondTimer);
+  return timers
+    .map((timer) => {
+      const timeLeft = getTimerTimeLeft(timer, epoch);
+      const expired = timeLeft.maxTimeLeft <= expiredAtBottomThreshold;
 
-      return order === "asc" ? firstTime - secondTime : secondTime - firstTime;
-    };
-
-  const projectGroup = (group: TimedTimer[]): TimedTimer[] => {
-    const activeTimers: TimedTimer[] = [];
-    const expiredTimers: TimedTimer[] = [];
-
-    for (const timer of group) {
-      if (timer.maxTimeLeft <= expiredAtBottomThreshold) {
-        expiredTimers.push(timer);
-      } else {
-        activeTimers.push(timer);
-      }
-    }
-
-    const expiredSortOrder = preferences.sortOrder === "asc" ? "desc" : "asc";
-
-    return [
-      ...activeTimers.sort(sortByTime(preferences.sortOrder)),
-      ...expiredTimers.sort(sortByTime(expiredSortOrder)),
-    ];
-  };
-
-  const pinnedTimers: TimedTimer[] = [];
-  const unpinnedTimers: TimedTimer[] = [];
-
-  for (const timer of timers) {
-    if (pinnedTimerNames.has(timer.npc.name)) {
-      pinnedTimers.push(timer);
-    } else {
-      unpinnedTimers.push(timer);
-    }
-  }
-
-  return [...projectGroup(pinnedTimers), ...projectGroup(unpinnedTimers)];
+      return {
+        timer,
+        pinned: pinnedTimerNames.has(timer.npc.name),
+        expired,
+        order:
+          getTimerSortTimeLeft(timeLeft) * (expired ? -direction : direction),
+      };
+    })
+    .sort(
+      (a, b) =>
+        Number(b.pinned) - Number(a.pinned) ||
+        Number(a.expired) - Number(b.expired) ||
+        a.order - b.order,
+    )
+    .map(({ timer }) => timer);
 };
 
 const hasCustomNpcTypes = (selectedNpcTypes: NpcType[]): boolean => {
@@ -318,7 +287,7 @@ export const projectTimerList = ({
   timers,
 }: ProjectTimerListInput) => {
   const activeTimers = filterExpiredTimers(
-    calculateTimerTimes(timers, epoch),
+    timers,
     epoch,
     preferences.removeTimerAfterMs,
     preferences.alwaysVisibleExpiredTimers,
@@ -332,6 +301,7 @@ export const projectTimerList = ({
   const sortedTimers = sortTimers(
     filterTimers(activeTimers, context, filters, preferences, listNpcNames),
     preferences,
+    epoch,
   );
 
   return {

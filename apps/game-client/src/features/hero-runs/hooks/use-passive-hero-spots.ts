@@ -105,8 +105,12 @@ export const usePassiveHeroSpots = () => {
 
   const enabled = !!guildId && allowed.has(guildId);
   const world = useGameStore((state) => state.game?.world);
-  const mapId = useGameStore((state) => state.game?.map.id);
-  const ready = useNpcsStore((state) => state.status === "ready");
+
+  const mapId = useGameStore((state) =>
+    enabled ? state.game?.map.id : undefined,
+  );
+
+  const ready = useNpcsStore((state) => enabled && state.status === "ready");
 
   const observed = useObservedWorldMap((state) =>
     state.map?.mapId === mapId ? state.map?.spawns : undefined,

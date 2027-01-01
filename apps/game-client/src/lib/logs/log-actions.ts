@@ -6,6 +6,7 @@ import {
   type SerializableValue,
 } from "@/store/logs.store";
 import { getFixedT } from "@/i18n/translation";
+import { getUtf8ByteLength } from "@/lib/utf8-byte-length";
 
 export const LOG_VALUE_BYTE_CAP = 256 * 1024;
 
@@ -21,8 +22,6 @@ type SerializationContext = {
 };
 
 class LogValueBudgetExceeded extends Error {}
-
-const textEncoder = new TextEncoder();
 
 type StartLoggedActionInput = {
   actionType: LogActionType;
@@ -78,9 +77,6 @@ type RunSingleLoggedActionInput<TResponse> = {
   retry?: LoggedActionRetryOptions;
 };
 
-const getUtf8ByteLength = (value: string): number =>
-  textEncoder.encode(value).byteLength;
-
 const consumeSerializationBudget = (
   context: SerializationContext,
   bytes: number,
@@ -125,10 +121,7 @@ const serializeLogValueWithinBudget = (
     typeof value === "number" ||
     typeof value === "boolean"
   ) {
-    consumeSerializationBudget(
-      context,
-      getUtf8ByteLength(JSON.stringify(value)),
-    );
+    consumeSerializationBudget(context, JSON.stringify(value).length);
 
     return value;
   }
@@ -160,27 +153,30 @@ const serializeLogValueWithinBudget = (
     return serializedDate;
   }
 
-  if (depth >= LOG_VALUE_MAX_DEPTH && isRecord(value)) {
+  if (!isRecord(value))
+    return serializeLogValueWithinBudget(String(value), context, depth);
+
+  if (depth >= LOG_VALUE_MAX_DEPTH) {
     return serializeTruncationMarker(context, "max-depth");
   }
 
-  if (Array.isArray(value)) {
-    if (context.ancestors.has(value)) {
-      return serializeTruncationMarker(context, "circular-reference");
-    }
+  if (context.ancestors.has(value)) {
+    return serializeTruncationMarker(context, "circular-reference");
+  }
 
-    context.ancestors.add(value);
-    consumeSerializationBudget(context, 2);
+  context.ancestors.add(value);
+  consumeSerializationBudget(context, 2);
 
-    const hasOverflow = value.length > LOG_VALUE_MAX_ARRAY_ITEMS;
+  try {
+    if (Array.isArray(value)) {
+      const hasOverflow = value.length > LOG_VALUE_MAX_ARRAY_ITEMS;
 
-    const itemLimit = hasOverflow
-      ? LOG_VALUE_MAX_ARRAY_ITEMS - 1
-      : value.length;
+      const itemLimit = hasOverflow
+        ? LOG_VALUE_MAX_ARRAY_ITEMS - 1
+        : value.length;
 
-    const serializedItems: SerializableValue[] = [];
+      const serializedItems: SerializableValue[] = [];
 
-    try {
       for (let index = 0; index < itemLimit; index += 1) {
         if (index > 0) {
           consumeSerializationBudget(context, 1);
@@ -202,50 +198,35 @@ const serializeLogValueWithinBudget = (
           }),
         );
       }
-    } finally {
-      context.ancestors.delete(value);
+
+      return serializedItems;
     }
 
-    return serializedItems;
-  }
-
-  if (isRecord(value)) {
-    if (context.ancestors.has(value)) {
-      return serializeTruncationMarker(context, "circular-reference");
-    }
-
-    context.ancestors.add(value);
-    consumeSerializationBudget(context, 2);
     const serializedRecord: Record<string, SerializableValue> = {};
 
-    const serializableEntries = Object.entries(value).filter(
-      ([, nestedValue]) => nestedValue !== undefined,
-    );
+    let first = true;
 
-    try {
-      for (const [index, [key, nestedValue]] of serializableEntries.entries()) {
-        if (index > 0) {
-          consumeSerializationBudget(context, 1);
-        }
+    for (const [key, nestedValue] of Object.entries(value)) {
+      if (nestedValue === undefined) continue;
 
-        consumeSerializationBudget(
-          context,
-          getUtf8ByteLength(JSON.stringify(key)) + 1,
-        );
-        serializedRecord[key] = serializeLogValueWithinBudget(
-          nestedValue,
-          context,
-          depth + 1,
-        );
-      }
-    } finally {
-      context.ancestors.delete(value);
+      if (!first) consumeSerializationBudget(context, 1);
+      first = false;
+
+      consumeSerializationBudget(
+        context,
+        getUtf8ByteLength(JSON.stringify(key)) + 1,
+      );
+      serializedRecord[key] = serializeLogValueWithinBudget(
+        nestedValue,
+        context,
+        depth + 1,
+      );
     }
 
     return serializedRecord;
+  } finally {
+    context.ancestors.delete(value);
   }
-
-  return serializeLogValueWithinBudget(String(value), context, depth);
 };
 
 export const serializeLogValue = (value: unknown): SerializableValue => {

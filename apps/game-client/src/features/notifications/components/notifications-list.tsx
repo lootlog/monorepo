@@ -42,6 +42,53 @@ const EMPTY_NOTIFICATION_SETTINGS: Partial<NotificationsSettings> = {};
 
 const INITIAL_BULK_RENDER_COUNT = 2;
 
+function animateMovedNotifications(
+  listContent: HTMLElement,
+  viewport: HTMLElement,
+  previousRowTops: ReadonlyMap<string, number>,
+) {
+  const nextRowTops = new Map<string, number>();
+  const movements: { row: HTMLElement; offset: number }[] = [];
+  const viewportTop = viewport.scrollTop;
+  const viewportBottom = viewportTop + viewport.clientHeight;
+
+  for (const row of listContent.children) {
+    if (!(row instanceof HTMLElement)) continue;
+    const listKey = row.dataset.lootlogNotificationListKey;
+
+    if (listKey === undefined) continue;
+    const top = row.offsetTop;
+    nextRowTops.set(listKey, top);
+    const previousTop = previousRowTops.get(listKey);
+
+    if (
+      previousTop === undefined ||
+      previousTop === top ||
+      top >= viewportBottom ||
+      top + row.offsetHeight <= viewportTop
+    ) {
+      continue;
+    }
+
+    movements.push({ row, offset: previousTop - top });
+  }
+
+  for (const { row, offset } of movements) {
+    row.animate(
+      [
+        { transform: `translateY(${offset}px)` },
+        { transform: "translateY(0)" },
+      ],
+      {
+        duration: MOTION_DURATION_MS.medium,
+        easing: MOTION_EASING.enter,
+      },
+    );
+  }
+
+  return nextRowTops;
+}
+
 export const NotificationsList: FC<NotificationsListProps> = ({
   notifications,
   npcTypeColors,
@@ -105,54 +152,30 @@ export const NotificationsList: FC<NotificationsListProps> = ({
     ? notifications.slice(0, INITIAL_BULK_RENDER_COUNT)
     : notifications;
 
-  const renderedListKeys = renderedNotifications
-    .map((notification) => notification.listKey)
-    .join("\n");
+  const renderedListKeys = motionEnabled
+    ? renderedNotifications
+        .map((notification) => notification.listKey)
+        .join("\n")
+    : "";
 
   // oxlint-disable-next-line lootlog/no-unreasoned-state-sync -- animates rows in the DOM from their previous positions after layout
   useLayoutEffect(() => {
+    if (!motionEnabled) {
+      previousRowTopsRef.current.clear();
+
+      return;
+    }
+
     const listContent = listContentRef.current;
     const viewport = scrollViewportRef.current;
 
     if (!listContent || !viewport) return;
 
-    const previousRowTops = previousRowTopsRef.current;
-    const nextRowTops = new Map<string, number>();
-    const viewportTop = viewport.scrollTop;
-    const viewportBottom = viewportTop + viewport.clientHeight;
-
-    for (const row of listContent.children) {
-      if (!(row instanceof HTMLElement)) continue;
-      const listKey = row.dataset.lootlogNotificationListKey;
-
-      if (listKey === undefined) continue;
-      const top = row.offsetTop;
-      nextRowTops.set(listKey, top);
-      const previousTop = previousRowTops.get(listKey);
-
-      if (
-        !motionEnabled ||
-        previousTop === undefined ||
-        previousTop === top ||
-        top >= viewportBottom ||
-        top + row.offsetHeight <= viewportTop
-      ) {
-        continue;
-      }
-
-      row.animate(
-        [
-          { transform: `translateY(${previousTop - top}px)` },
-          { transform: "translateY(0)" },
-        ],
-        {
-          duration: MOTION_DURATION_MS.medium,
-          easing: MOTION_EASING.enter,
-        },
-      );
-    }
-
-    previousRowTopsRef.current = nextRowTops;
+    previousRowTopsRef.current = animateMovedNotifications(
+      listContent,
+      viewport,
+      previousRowTopsRef.current,
+    );
   }, [motionEnabled, renderedListKeys]);
 
   // oxlint-disable-next-line lootlog/no-unreasoned-state-sync -- scrolls the list to the top when a new notification animates in

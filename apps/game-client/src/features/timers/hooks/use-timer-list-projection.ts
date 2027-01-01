@@ -1,16 +1,11 @@
-import type { Timer } from "@/api/timers.api";
-import {
-  getListedTimers,
-  projectTimerList,
-} from "@/features/timers/timer-list-projection";
+import { projectTimerList } from "@/features/timers/timer-list-projection";
 import { useTimerRemovalBoundary } from "@/features/timers/hooks/use-timer-removal-boundary";
 
 type UseTimerListProjectionInput = Omit<
   Parameters<typeof projectTimerList>[0],
-  "epoch" | "timers"
+  "epoch"
 > & {
   enabled: boolean;
-  timers: Timer[];
 };
 
 export const useTimerListProjection = ({
@@ -20,10 +15,8 @@ export const useTimerListProjection = ({
   preferences,
   timers,
 }: UseTimerListProjectionInput) => {
-  const listedTimers = getListedTimers(timers, context.isGrouping);
-
   const epoch = useTimerRemovalBoundary(
-    listedTimers,
+    timers,
     preferences.removeTimerAfterMs,
     enabled,
   );
@@ -33,6 +26,6 @@ export const useTimerListProjection = ({
     epoch,
     filters,
     preferences,
-    timers: listedTimers,
+    timers,
   });
 };

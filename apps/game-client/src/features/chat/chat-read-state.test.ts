@@ -9,10 +9,8 @@ import { createChatMessage } from "@/test/chat-fixtures";
 import {
   getChatUnreadSummary,
   markChatMessagesRead,
-  prioritizeChatMessage,
   receiveChatMessage,
   reconcileChatReadState,
-  retainChatReadEntries,
 } from "./chat-read-state";
 import { NpcTypeEnum } from "@lootlog/schema/npc-type";
 
@@ -21,10 +19,15 @@ describe("chat read state", () => {
     const first = createChatMessage({ id: "first" });
     const second = createChatMessage({ id: "second", type: "NOTIFICATION" });
 
-    const received = prioritizeChatMessage(
+    const received = reconcileChatReadState(
       receiveChatMessage(receiveChatMessage({}, first), second),
-      second.guildId,
-      second.id,
+      {
+        allowedGuildIds: new Set([first.guildId]),
+        failedGuildIds: new Set(),
+        hiddenNpcTypes: new Set(),
+        messagesByGuildId: { [first.guildId]: [second, first] },
+        hasAttention: (_, message) => message.id === second.id,
+      },
     );
 
     const read = markChatMessagesRead(received, [first.id]);
@@ -66,12 +69,18 @@ describe("chat read state", () => {
   it("removes unread metadata when history is deleted or evicted", () => {
     const message = createChatMessage();
     const state = receiveChatMessage({}, message);
-    expect(
-      getChatUnreadSummary(
-        retainChatReadEntries(state, message.guildId, new Set()),
-        "all",
-      ).ids.size,
-    ).toBe(0);
+
+    const remaining = reconcileChatReadState(state, {
+      allowedGuildIds: new Set([message.guildId]),
+      failedGuildIds: new Set(),
+      hiddenNpcTypes: new Set(),
+      messagesByGuildId: {
+        [message.guildId]: [createChatMessage({ id: "older" })],
+      },
+      hasAttention: () => true,
+    });
+
+    expect(getChatUnreadSummary(remaining, "all").ids.size).toBe(0);
   });
 
   it("drops unread entries for NPC ranks hidden after the message was received", () => {

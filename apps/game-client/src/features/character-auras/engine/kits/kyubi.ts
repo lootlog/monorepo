@@ -80,7 +80,7 @@ function tail(
   width: number,
   glow: number,
 ) {
-  const ctx = b.dim();
+  const ctx = b.dim("transformed");
   const h = Math.hypot(dx, dy);
   const mid = h * 0.65;
   ctx.save();

@@ -6,8 +6,7 @@ import { useGameStore } from "@/store/game.store";
 import { HeroRunsWindow } from "./hero-runs-window";
 import { useHeroRunsStore } from "./hero-runs.store";
 import { useHeroRunTracker } from "./hooks/use-hero-run-tracker";
-import { useAutomaticHeroSearch } from "./hooks/use-automatic-hero-search";
-import { usePassiveHeroSpots } from "./hooks/use-passive-hero-spots";
+import { HeroSpotObserver } from "./hero-spot-observer";
 import { useHeroRunsSocket } from "./hooks/use-hero-runs-socket";
 
 const EMPTY_TIMERS = [] as const;
@@ -21,12 +20,22 @@ export const HeroRuns = () => {
   const { shouldRender } = useWindowPresence(open);
   const { query, runs } = useHeroRuns(world, open || hasPicks);
 
-  const timers = useLoadedTimers(world ?? "") ?? EMPTY_TIMERS;
-  const active = useHeroRunTracker(runs, timers);
-  const nearby = usePassiveHeroSpots();
-  useAutomaticHeroSearch(nearby, runs, timers, active, query.isSuccess);
+  const timers =
+    useLoadedTimers(world ?? "", hasPicks || runs.length > 0) ?? EMPTY_TIMERS;
 
-  return shouldRender && world ? (
-    <HeroRunsWindow isOpen={open} world={world} query={query} runs={runs} />
-  ) : null;
+  const active = useHeroRunTracker(runs, timers);
+
+  return (
+    <>
+      <HeroSpotObserver
+        runs={runs}
+        timers={timers}
+        active={active}
+        loaded={query.isSuccess}
+      />
+      {shouldRender && world ? (
+        <HeroRunsWindow isOpen={open} world={world} query={query} runs={runs} />
+      ) : null}
+    </>
+  );
 };

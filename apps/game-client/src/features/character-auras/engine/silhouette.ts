@@ -1,5 +1,5 @@
 import type { EdgeSite } from "./particles";
-import { bandOf, distanceField } from "./pixel";
+import { bandOf, distanceField, OUTLINE_PAD } from "./pixel";
 
 export interface AuraSilhouette {
   pad: number;
@@ -26,6 +26,8 @@ interface SilhouettePixels {
 }
 
 const PAD = 38;
+
+export const OUTLINE_OFFSET = PAD - OUTLINE_PAD;
 
 const MAX_EDGE_SITES = 90;
 
@@ -89,7 +91,7 @@ function drawBlurred(
 }
 
 function pixelSilhouette(
-  alpha: Uint8Array,
+  pixels: SilhouettePixels,
   width: number,
   height: number,
   edge: EdgeSite[],
@@ -100,7 +102,7 @@ function pixelSilhouette(
     pad: PAD,
     width,
     height,
-    pixels: silhouettePixels(alpha, width + PAD * 2, height + PAD * 2),
+    pixels,
     glow: null,
     edge,
     bounds,
@@ -132,7 +134,13 @@ function silhouettePixels(
   for (let y = 0; y < height; y++) {
     for (let x = 0; x < width; x++) {
       const i = y * width + x;
-      const band = bandOf(distance[i] ?? 0, x, y);
+
+      const band = bandOf(
+        distance[i] ?? 0,
+        x + OUTLINE_OFFSET,
+        y + OUTLINE_OFFSET,
+      );
+
       bands[i] = band;
 
       if (band >= 0) outlineCount++;
@@ -146,19 +154,28 @@ function silhouettePixels(
     bodyAlpha: new Uint8Array(bodyCount),
   };
 
-  for (let i = 0, o = 0, b = 0; i < size; i++) {
-    const band = bands[i] ?? -1;
+  const stride = width + OUTLINE_OFFSET * 2;
+  let outlineIndex = 0;
+  let bodyIndex = 0;
 
-    if (band >= 0) {
-      pixels.outline[o] = i;
-      pixels.band[o++] = band;
-    }
+  for (let y = 0; y < height; y++) {
+    const row = (y + OUTLINE_OFFSET) * stride + OUTLINE_OFFSET;
 
-    const a = alpha[i] ?? 0;
+    for (let x = 0; x < width; x++) {
+      const i = y * width + x;
+      const band = bands[i] ?? -1;
 
-    if (a > 0) {
-      pixels.body[b] = i;
-      pixels.bodyAlpha[b++] = a;
+      if (band >= 0) {
+        pixels.outline[outlineIndex] = row + x;
+        pixels.band[outlineIndex++] = band;
+      }
+
+      const a = alpha[i] ?? 0;
+
+      if (a > 0) {
+        pixels.body[bodyIndex] = row + x;
+        pixels.bodyAlpha[bodyIndex++] = a;
+      }
     }
   }
 
@@ -216,8 +233,9 @@ function sheetSilhouette(
   sw: number,
   sh: number,
 ): AuraSilhouette {
-  const width = sw + PAD * 2;
-  const alpha = new Uint8Array(width * (sh + PAD * 2));
+  const width = sw + OUTLINE_PAD * 2;
+  const height = sh + OUTLINE_PAD * 2;
+  const alpha = new Uint8Array(width * height);
   const left = Math.round(sx);
   const top = Math.round(sy);
 
@@ -230,7 +248,7 @@ function sheetSilhouette(
       const column = left + x;
 
       if (column < 0 || column >= sheet.width) continue;
-      alpha[(y + PAD) * width + x + PAD] =
+      alpha[(y + OUTLINE_PAD) * width + x + OUTLINE_PAD] =
         sheet.alpha[row * sheet.width + column] ?? 0;
     }
   }
@@ -239,10 +257,17 @@ function sheetSilhouette(
   const bounds = outline?.bounds ?? fallbackBounds(sw, sh);
   const edge = outline?.edge.length ? outline.edge : ellipseSites(bounds);
 
-  return pixelSilhouette(alpha, sw, sh, edge, bounds, {
-    x: bounds.x + bounds.w / 2,
-    y: bounds.y,
-  });
+  return pixelSilhouette(
+    silhouettePixels(alpha, width, height),
+    sw,
+    sh,
+    edge,
+    bounds,
+    {
+      x: bounds.x + bounds.w / 2,
+      y: bounds.y,
+    },
+  );
 }
 
 function fallbackBounds(sw: number, sh: number): AuraSilhouette["bounds"] {
@@ -285,17 +310,46 @@ function glowSilhouette(
   };
 }
 
+function boxOutline(width: number, height: number): SilhouettePixels {
+  const stride = width + PAD * 2;
+  const outline: number[] = [];
+  const band: number[] = [];
+
+  const addRow = (y: number, dy: number, from: number, to: number) => {
+    for (let x = from; x < to; x++) {
+      const dx = Math.max(-x, x - width + 1, 0);
+      const diagonal = Math.min(dx, dy);
+      const distance = Math.max(dx, dy) - diagonal + diagonal * Math.SQRT2;
+      const tone = bandOf(distance, x + PAD, y + PAD);
+
+      if (tone < 0) continue;
+      outline.push((y + PAD) * stride + x + PAD);
+      band.push(tone);
+    }
+  };
+
+  for (let y = -OUTLINE_PAD; y < height + OUTLINE_PAD; y++) {
+    const dy = Math.max(-y, y - height + 1, 0);
+
+    if (dy > 0) addRow(y, dy, -OUTLINE_PAD, width + OUTLINE_PAD);
+    else {
+      addRow(y, dy, -OUTLINE_PAD, 0);
+      addRow(y, dy, width, width + OUTLINE_PAD);
+    }
+  }
+
+  return {
+    outline: new Uint32Array(outline),
+    band: new Uint8Array(band),
+    body: new Uint32Array(0),
+    bodyAlpha: new Uint8Array(0),
+  };
+}
+
 export function buildBoxSilhouette(
   width: number,
   height: number,
 ): AuraSilhouette {
-  const sil = createCanvas(width + PAD * 2, height + PAD * 2);
-  const ctx = context2d(sil, { willReadFrequently: true });
-  ctx.fillStyle = "#fff";
-  ctx.beginPath();
-  ctx.roundRect(PAD, PAD, width, height, 1);
-  ctx.fill();
-  const alpha = alphaOf(ctx.getImageData(0, 0, sil.width, sil.height).data);
   const edge: EdgeSite[] = [];
   const perimeter = 2 * (width + height);
   const step = Math.max(6, perimeter / MAX_EDGE_SITES);
@@ -310,7 +364,7 @@ export function buildBoxSilhouette(
   }
 
   return pixelSilhouette(
-    alpha,
+    boxOutline(width, height),
     width,
     height,
     edge,
@@ -328,7 +382,7 @@ function traceOutline(
   const alpha = (x: number, y: number) =>
     x < 0 || y < 0 || x >= width || y >= height
       ? 0
-      : (data[(y + PAD) * stride + x + PAD] ?? 0);
+      : (data[(y + OUTLINE_PAD) * stride + x + OUTLINE_PAD] ?? 0);
 
   const solid = (x: number, y: number) => alpha(x, y) > 96;
   const sites: EdgeSite[] = [];

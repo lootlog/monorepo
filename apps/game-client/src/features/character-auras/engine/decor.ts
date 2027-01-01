@@ -21,7 +21,7 @@ import type { TipDeco } from "./presets/preset";
 
 export interface Brush {
   lit: () => CanvasRenderingContext2D;
-  dim: () => CanvasRenderingContext2D;
+  dim: (mode?: "transformed") => CanvasRenderingContext2D;
   time: number;
   tick: number;
   tones: readonly [Rgb, Rgb, Rgb];

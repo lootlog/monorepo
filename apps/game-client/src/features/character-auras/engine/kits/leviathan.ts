@@ -70,7 +70,7 @@ function maw(
   gape: number,
   alpha: number,
 ) {
-  const ctx = b.dim();
+  const ctx = b.dim("transformed");
   const lit = b.lit();
   ctx.save();
   ctx.translate(Math.round(x), Math.round(y));

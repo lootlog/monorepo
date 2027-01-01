@@ -56,7 +56,7 @@ const sword = spritePose(
 );
 
 function blade(b: Brush, x: number, y: number, angle: number, gleam: number) {
-  const ctx = b.dim();
+  const ctx = b.dim("transformed");
   const dx = Math.sin(angle);
   const dy = Math.cos(angle);
   ctx.save();

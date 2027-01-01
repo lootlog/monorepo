@@ -162,7 +162,11 @@ export const useLootSplitSync = () => {
     );
 
     const unsubscribeParty = usePartyStore.subscribe((party, previous) => {
-      if (party.members === previous.members) return;
+      if (
+        party.members === previous.members ||
+        !lootSplitStore.getSnapshot().state.splits.length
+      )
+        return;
 
       const context = readContext();
 

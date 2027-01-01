@@ -11,9 +11,13 @@ import {
 } from "@lootlog/client/main";
 import { useChatStore } from "@/store/chat.store";
 import { useWindowsStore } from "@/store/windows.store";
-import { createChatMember, createChatMessage } from "@/test/chat-fixtures";
+import {
+  createChatCharacter,
+  createChatMember,
+  createChatMessage,
+} from "@/test/chat-fixtures";
 import { createRealtimeTest } from "@/test/realtime-test";
-import { measureRenders, waitForQuietTree } from "@/test/render-scenario";
+import { measureRenders } from "@/test/render-scenario";
 import { setTestRuntimeGame } from "@/test/test-runtime-window";
 import { CHAT_VISIBLE_MESSAGE_LIMIT } from "./chat.helpers";
 import { Chat } from "./chat";
@@ -29,7 +33,9 @@ const historyMessage = (index: number) =>
   createChatMessage({
     id: `history-${index}`,
     senderId: `sender-${index % 7}`,
-    message: `Historia ${index}`,
+    characterData: createChatCharacter({ nick: `Hero ${index % 7}` }),
+    message:
+      index % 5 === 0 ? `@Hero 2 Historia ${index}` : `Historia ${index}`,
     timestamp: new Date(HISTORY_START_MS + index * 1_000).toISOString(),
   });
 
@@ -88,7 +94,6 @@ it("chat transcript receives another unread message on a full history", async ()
     });
 
   await receive(CHAT_VISIBLE_MESSAGE_LIMIT);
-  await waitForQuietTree();
 
   await measureRenders("chat-transcript-append", () =>
     receive(CHAT_VISIBLE_MESSAGE_LIMIT + 1),

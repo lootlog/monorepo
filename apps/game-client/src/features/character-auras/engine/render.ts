@@ -38,7 +38,6 @@ import {
   pushOutOfBox,
   type Point3,
 } from "./dragon";
-import { posterizeAlpha } from "./pixel";
 import {
   drawCloud,
   drawDustSwirl,
@@ -104,10 +103,6 @@ import {
 
 const TICK = 0.1;
 
-const ALPHA_LEVELS = 4;
-
-const COLOR_LEVELS = 7;
-
 const LITE_STEP = 0.2;
 
 const HAKI_CORE: Rgb = [14, 0, 4];
@@ -170,9 +165,9 @@ export class Aura {
   private readonly outline = createComposite();
   private readonly inner = createComposite();
   private readonly lightPixels = new LightPixels();
+  private readonly litBounds = new PixelCoverage();
   private readonly dimBounds = new PixelCoverage();
-  private litCtx!: CanvasRenderingContext2D;
-  private dim!: CanvasRenderingContext2D;
+  private layerBox!: Box;
   private dimLayer!: Layer;
   private litLayer!: Layer;
 
@@ -580,25 +575,17 @@ export class Aura {
       snap.bodyBox = box;
       snap.x = Math.round(place.x);
       snap.y = Math.round(place.y);
-      this.prepare(snap.bodyLit, snap.bodyDim, box);
-
-      if (this.preset.lite) {
-        snap.bodyLit.soft = false;
-        snap.bodyDim.soft = false;
-      }
-
+      this.prepare(snap.bodyLit, snap.bodyDim, box, !this.preset.lite);
       body();
-      this.finish(snap.bodyLit, snap.bodyDim, box);
+      this.finish(snap.bodyLit, snap.bodyDim);
     }
 
     snap.viewX = Math.round(place.viewX);
     snap.viewY = Math.round(place.viewY);
-    this.prepare(snap.worldLit, snap.worldDim, box);
-    snap.worldLit.soft = false;
-    snap.worldDim.soft = false;
+    this.prepare(snap.worldLit, snap.worldDim, box, false);
     this.drawParticles(place, front);
     this.drawDragonWorld(place, front, intensity);
-    this.finish(snap.worldLit, snap.worldDim, box);
+    this.finish(snap.worldLit, snap.worldDim);
   }
 
   private bodyKey(
@@ -661,80 +648,62 @@ export class Aura {
       );
   }
 
-  private prepare(lit: Layer, dim: Layer, box: Box): void {
-    for (const layer of [lit, dim]) {
-      const { canvas, ctx } = layer;
-
-      if (canvas.width < box.w || canvas.height < box.h) {
-        canvas.width = Math.max(canvas.width, box.w);
-        canvas.height = Math.max(canvas.height, box.h);
-      }
-
-      ctx.setTransform(1, 0, 0, 1, 0, 0);
-      ctx.globalAlpha = 1;
-      ctx.globalCompositeOperation = "source-over";
-      ctx.clearRect(0, 0, box.w, box.h);
-      ctx.setTransform(1, 0, 0, 1, -box.ox, -box.oy);
-
-      if (layer === lit) ctx.globalCompositeOperation = "lighter";
-      layer.used = false;
-      layer.soft = true;
-    }
-
+  private prepare(lit: Layer, dim: Layer, box: Box, soft: boolean): void {
+    lit.used = dim.used = false;
+    lit.soft = dim.soft = soft;
     this.lightPixels.reset(box.ox, box.oy, box.w, box.h);
+    this.litBounds.begin(box);
     this.dimBounds.begin(box);
-    bindPixels(lit.ctx, dim.ctx, this.lightPixels, this.dimBounds);
-
-    this.litCtx = lit.ctx;
-    this.dim = dim.ctx;
+    bindPixels(
+      lit.ctx,
+      dim.ctx,
+      this.lightPixels,
+      this.litBounds,
+      this.dimBounds,
+    );
+    this.layerBox = box;
     this.litLayer = lit;
     this.dimLayer = dim;
   }
 
-  private finish(lit: Layer, dim: Layer, box: Box): void {
-    const light = this.lightPixels;
-    const plotted = !light.empty;
+  private layerContext(layer: Layer): CanvasRenderingContext2D {
+    if (layer.used) return layer.ctx;
+    const box = this.layerBox;
+    const { canvas, ctx } = layer;
 
-    if (plotted) lit.used = true;
+    if (canvas.width < box.w) canvas.width = box.w;
 
-    for (const layer of [lit, dim]) {
-      layer.bounds = null;
+    if (canvas.height < box.h) canvas.height = box.h;
 
-      if (!layer.used) continue;
+    ctx.setTransform(1, 0, 0, 1, -box.ox, -box.oy);
+    ctx.globalAlpha = 1;
+    ctx.globalCompositeOperation =
+      layer === this.litLayer ? "lighter" : "source-over";
+    ctx.clearRect(box.ox, box.oy, box.w, box.h);
+    layer.used = true;
 
-      if (!layer.soft) {
-        layer.bounds =
-          layer === lit ? light.paint(layer.ctx) : this.dimBounds.result();
-        continue;
-      }
+    return ctx;
+  }
 
-      const image = layer.ctx.getImageData(0, 0, box.w, box.h);
-
-      if (layer === lit && plotted) light.addInto(image.data);
-      layer.bounds = posterizeAlpha(
-        image.data,
-        box.w,
-        box.h,
-        ALPHA_LEVELS,
-        0.07,
-        box.ox,
-        box.oy,
-        COLOR_LEVELS,
-      );
-      layer.ctx.putImageData(image, 0, 0);
-    }
+  private finish(lit: Layer, dim: Layer): void {
+    lit.bounds = !lit.used
+      ? null
+      : lit.soft
+        ? this.litBounds.finishSoft(lit.ctx, this.lightPixels)
+        : this.lightPixels.paint(lit.ctx);
+    dim.bounds = !dim.used
+      ? null
+      : dim.soft
+        ? this.dimBounds.finishSoft(dim.ctx)
+        : this.dimBounds.result();
   }
 
   private get lit(): CanvasRenderingContext2D {
-    this.litLayer.used = true;
-
-    return this.litCtx;
+    return this.layerContext(this.litLayer);
   }
 
-  private useDim(): CanvasRenderingContext2D {
-    this.dimLayer.used = true;
-
-    return this.dim;
+  private get dim(): CanvasRenderingContext2D {
+    return this.layerContext(this.dimLayer);
   }
 
   private drawOutline(
@@ -748,26 +717,27 @@ export class Aura {
 
     if (silhouette.pixels) {
       const { outline, band } = silhouette.pixels;
-      const prism = p.fx.includes("prism");
-
-      const bandAlpha = BAND_ALPHAS.map((alpha, index) => {
-        const a =
-          index === 3
-            ? smoothstep(0.75, 1.05, glow) * alpha
-            : clamp(alpha * glow, 0, 1);
-
-        return a > 0.02 ? a : 0;
-      });
-
-      const bandColors = BAND_TONES.map((tone, index) =>
-        prism ? this.rainbowStops(index) : [this.rgb.tones[tone]],
-      );
-
-      const flash = this.flash > 0.05 ? this.flash * 0.7 : 0;
-      const flashColors = prism ? (bandColors[0] ?? []) : [WHITE];
 
       const composite = compositeCanvas(this.outline, silhouette, key, (octx) =>
         paintPixels(octx, this.outline, (data, width, height) => {
+          const prism = p.fx.includes("prism");
+
+          const bandAlpha = BAND_ALPHAS.map((alpha, index) => {
+            const a =
+              index === 3
+                ? smoothstep(0.75, 1.05, glow) * alpha
+                : clamp(alpha * glow, 0, 1);
+
+            return a > 0.02 ? a : 0;
+          });
+
+          const bandColors = BAND_TONES.map((tone, index) =>
+            prism ? this.rainbowStops(index) : [this.rgb.tones[tone]],
+          );
+
+          const flash = this.flash > 0.05 ? this.flash * 0.7 : 0;
+          const flashColors = prism ? (bandColors[0] ?? []) : [WHITE];
+
           for (let n = 0; n < outline.length; n++) {
             const b = band[n] ?? 0;
             const a = bandAlpha[b] ?? 0;
@@ -825,10 +795,6 @@ export class Aura {
 
     const { pixels } = place.silhouette;
 
-    const colors = this.preset.fx.includes("prism")
-      ? this.rainbowStops(0)
-      : [this.rgb.tones[0]];
-
     const composite = compositeCanvas(
       this.inner,
       place.silhouette,
@@ -841,6 +807,10 @@ export class Aura {
 
           return;
         }
+
+        const colors = this.preset.fx.includes("prism")
+          ? this.rainbowStops(0)
+          : [this.rgb.tones[0]];
 
         const { body, bodyAlpha } = pixels;
         paintPixels(octx, this.inner, (data, width, height) => {
@@ -928,7 +898,11 @@ export class Aura {
   private brush(intensity: number): Brush {
     return {
       lit: () => this.lit,
-      dim: () => this.useDim(),
+      dim: (mode) => {
+        if (mode === "transformed") this.dimBounds.coverLayer();
+
+        return this.dim;
+      },
       time: this.time + this.phase * (this.preset.cycle ?? 0),
       tick: this.tick,
       tones: this.rgb.tones,
@@ -1719,7 +1693,7 @@ export class Aura {
   }
 
   private drawHakiBolt(place: AuraPlacement, bolt: Bolt, alpha: number): void {
-    const dim = this.useDim();
+    const dim = this.dim;
     const [light, mid] = this.rgb.tones;
     const points = bolt.points;
 
@@ -1783,11 +1757,19 @@ export class Aura {
       ctx.lineCap = "round";
       ctx.strokeStyle = rgba(mid, 0.6 * fade * intensity);
       ctx.lineWidth = bolt.heavy ? 5 : 3;
+      const radius = ctx.lineWidth / 2;
       ctx.beginPath();
 
       for (let i = 0; i < bolt.points.length; i += 2) {
         const x = place.x + (bolt.points[i] ?? 0);
         const y = place.y + (bolt.points[i + 1] ?? 0);
+
+        this.litBounds.includeRect(
+          x - radius,
+          y - radius,
+          ctx.lineWidth,
+          ctx.lineWidth,
+        );
 
         if (i === 0) ctx.moveTo(x, y);
         else ctx.lineTo(x, y);
@@ -1855,7 +1837,7 @@ export class Aura {
 
       PARTICLE_PAINTERS[p.kind](
         this.lit,
-        covering ? this.useDim() : this.dim,
+        covering ? this.dim : this.dimLayer.ctx,
         p,
         x,
         y,

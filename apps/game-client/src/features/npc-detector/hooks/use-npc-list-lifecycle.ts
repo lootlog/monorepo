@@ -10,7 +10,7 @@ const NPC_DETECTION_ANIMATION_DURATION_MS = 1050;
 
 type UseNpcListLifecycleOptions = {
   activeDetectionAnimations: Record<number, number>;
-  clearDetectionAnimation: NpcDetectorState["clearDetectionAnimation"];
+  clearDetectionAnimations: NpcDetectorState["clearDetectionAnimations"];
   npcs: GameNpcWithLocation[];
   setNpcStates: NpcDetectorState["setNpcStates"];
 };
@@ -22,7 +22,7 @@ type DetectionAnimationDeadline = {
 
 export const useNpcListLifecycle = ({
   activeDetectionAnimations,
-  clearDetectionAnimation,
+  clearDetectionAnimations,
   npcs,
   setNpcStates,
 }: UseNpcListLifecycleOptions) => {
@@ -33,81 +33,65 @@ export const useNpcListLifecycle = ({
   // oxlint-disable-next-line lootlog/no-unreasoned-state-sync -- timer that expires NPC cooldowns and detection animations at their deadlines
   useEffect(() => {
     const startedAt = Date.now();
-    const activeNpcIds = new Set<number>();
+    const deadlines = detectionDeadlineByNpcIdRef.current;
 
     for (const [npcIdText, cycle] of Object.entries(
       activeDetectionAnimations,
     )) {
       const npcId = Number(npcIdText);
-      activeNpcIds.add(npcId);
-      const currentDeadline = detectionDeadlineByNpcIdRef.current.get(npcId);
+      const currentDeadline = deadlines.get(npcId);
 
       if (currentDeadline?.cycle === cycle) continue;
 
-      detectionDeadlineByNpcIdRef.current.set(npcId, {
+      deadlines.set(npcId, {
         cycle,
         endsAt: startedAt + NPC_DETECTION_ANIMATION_DURATION_MS,
       });
     }
 
-    for (const npcId of detectionDeadlineByNpcIdRef.current.keys()) {
-      if (!activeNpcIds.has(npcId)) {
-        detectionDeadlineByNpcIdRef.current.delete(npcId);
-      }
+    for (const npcId of deadlines.keys()) {
+      if (activeDetectionAnimations[npcId] === undefined)
+        deadlines.delete(npcId);
     }
 
     let timeoutId: number | undefined;
 
-    const scheduleNearestExpiry = (now: number) => {
-      let nearestDeadline = Infinity;
-
-      for (const npc of npcs) {
-        if (npc.notificationSentAt === null) continue;
-        const deadline = npc.notificationSentAt + NPC_NOTIFICATION_COOLDOWN_MS;
-
-        if (deadline > now)
-          nearestDeadline = Math.min(nearestDeadline, deadline);
-      }
-
-      detectionDeadlineByNpcIdRef.current.forEach(({ endsAt }) => {
-        if (endsAt > now) nearestDeadline = Math.min(nearestDeadline, endsAt);
-      });
-
-      if (nearestDeadline === Infinity) return;
-
-      timeoutId = window.setTimeout(expireDue, nearestDeadline - now);
+    const scheduleExpiry = (delay: number) => {
+      timeoutId = window.setTimeout(expireDue, delay);
     };
 
     const expireDue = () => {
       timeoutId = undefined;
       const now = Date.now();
+      let nearestDeadline = Infinity;
+      const cooldowns = [];
 
-      const expiredCooldownNpcIds = npcs.flatMap((npc) =>
-        npc.notificationSentAt !== null &&
-        npc.notificationSentAt + NPC_NOTIFICATION_COOLDOWN_MS <= now
-          ? [npc.id]
-          : [],
-      );
+      for (const npc of npcs) {
+        if (npc.notificationSentAt === null) continue;
+        const deadline = npc.notificationSentAt + NPC_NOTIFICATION_COOLDOWN_MS;
 
-      if (expiredCooldownNpcIds.length > 0) {
-        setNpcStates(
-          expiredCooldownNpcIds.map((npcId) => ({
-            npcId,
-            npc: { notificationSentAt: null },
-          })),
-        );
+        if (deadline <= now)
+          cooldowns.push({ npcId: npc.id, npc: { notificationSentAt: null } });
+        else if (deadline > now)
+          nearestDeadline = Math.min(nearestDeadline, deadline);
       }
 
-      detectionDeadlineByNpcIdRef.current.forEach(
-        ({ cycle, endsAt }, npcId) => {
-          if (endsAt <= now) {
-            clearDetectionAnimation(npcId, cycle);
-            detectionDeadlineByNpcIdRef.current.delete(npcId);
-          }
-        },
-      );
+      const expired = [];
 
-      scheduleNearestExpiry(now);
+      for (const [npcId, deadline] of deadlines) {
+        const { cycle, endsAt } = deadline;
+
+        if (endsAt <= now) {
+          expired.push({ npcId, cycle });
+          deadlines.delete(npcId);
+        } else nearestDeadline = Math.min(nearestDeadline, endsAt);
+      }
+
+      if (nearestDeadline !== Infinity) scheduleExpiry(nearestDeadline - now);
+
+      if (cooldowns.length > 0) setNpcStates(cooldowns);
+
+      if (expired.length > 0) clearDetectionAnimations(expired);
     };
 
     expireDue();
@@ -115,5 +99,5 @@ export const useNpcListLifecycle = ({
     return () => {
       if (timeoutId !== undefined) window.clearTimeout(timeoutId);
     };
-  }, [activeDetectionAnimations, clearDetectionAnimation, npcs, setNpcStates]);
+  }, [activeDetectionAnimations, clearDetectionAnimations, npcs, setNpcStates]);
 };

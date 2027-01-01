@@ -6,7 +6,7 @@ import {
 import { AURAS } from "./presets";
 import type { AuraPlacement } from "./placement";
 import { Aura } from "./render";
-import { buildBoxSilhouette, type AuraSilhouette } from "./silhouette";
+import { buildBoxSilhouette } from "./silhouette";
 
 const isCharacterAuraId = Schema.is(CharacterAuraIdSchema);
 
@@ -25,7 +25,8 @@ export class CharacterAuraTooltip {
   private readonly canvas: HTMLCanvasElement;
   private tip: HTMLElement | null = null;
   private aura: Aura | null = null;
-  private silhouette: AuraSilhouette | null = null;
+  private place: AuraPlacement | null = null;
+  private paintedRevision: number | null = null;
   private frame = 0;
   private last = 0;
 
@@ -33,6 +34,8 @@ export class CharacterAuraTooltip {
     this.canvas = document.createElement("canvas");
     this.canvas.className = "ll-aura-tip-canvas";
     this.canvas.hidden = true;
+    this.canvas.style.left = "0px";
+    this.canvas.style.top = "0px";
     this.observer = new MutationObserver(() => this.check());
     this.observer.observe(layer, { childList: true, subtree: true });
     this.check();
@@ -84,6 +87,7 @@ export class CharacterAuraTooltip {
     this.unmarkTip();
     this.tip = null;
     this.aura = null;
+    this.paintedRevision = null;
     this.canvas.hidden = true;
   }
 
@@ -116,47 +120,48 @@ export class CharacterAuraTooltip {
 
     const width = tipW + FRAME * 2;
     const height = tipH + FRAME * 2;
+    const canvas = this.canvas;
 
     if (
-      !this.silhouette ||
-      this.silhouette.width !== width ||
-      this.silhouette.height !== height
+      !this.place ||
+      this.place.silhouette.width !== width ||
+      this.place.silhouette.height !== height
     ) {
-      this.silhouette = buildBoxSilhouette(width, height);
+      this.place = {
+        silhouette: buildBoxSilhouette(width, height),
+        x: MARGIN,
+        y: MARGIN,
+        viewX: 0,
+        viewY: 0,
+        ground: false,
+        feetX: MARGIN + width / 2,
+        feetY: MARGIN + height,
+      };
+      canvas.width = width + MARGIN * 2;
+      canvas.height = height + MARGIN * 2;
+      this.paintedRevision = null;
     }
 
-    const place: AuraPlacement = {
-      silhouette: this.silhouette,
-      x: MARGIN,
-      y: MARGIN,
-      viewX: 0,
-      viewY: 0,
-      ground: false,
-      feetX: MARGIN + width / 2,
-      feetY: MARGIN + height,
-    };
-
+    const place = this.place;
     aura.update(dt, place, 1);
+    const left = Math.round(rect.left) - FRAME - MARGIN;
+    const top = Math.round(rect.top) - FRAME - MARGIN;
+    canvas.style.transform = `translate(${left}px, ${top}px)`;
 
-    const canvas = this.canvas;
-    const w = width + MARGIN * 2;
-    const h = height + MARGIN * 2;
+    if (canvas.hidden) canvas.hidden = false;
 
-    if (canvas.width !== w || canvas.height !== h) {
-      canvas.width = w;
-      canvas.height = h;
-    }
+    const revision = aura.paintRevision();
 
-    canvas.style.left = `${Math.round(rect.left) - FRAME - MARGIN}px`;
-    canvas.style.top = `${Math.round(rect.top) - FRAME - MARGIN}px`;
-    canvas.hidden = false;
-    const ctx = canvas.getContext("2d");
+    if (revision === null || revision !== this.paintedRevision) {
+      const ctx = canvas.getContext("2d");
 
-    if (ctx) {
-      ctx.clearRect(0, 0, w, h);
-      aura.drawBack(ctx, place, 1);
-      ctx.clearRect(MARGIN, MARGIN, width, height);
-      aura.drawFront(ctx, place, 1);
+      if (ctx) {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        aura.drawBack(ctx, place, 1);
+        ctx.clearRect(MARGIN, MARGIN, width, height);
+        aura.drawFront(ctx, place, 1);
+        this.paintedRevision = revision;
+      }
     }
 
     this.frame = requestAnimationFrame(this.render);

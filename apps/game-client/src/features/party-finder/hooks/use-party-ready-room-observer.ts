@@ -87,22 +87,33 @@ export function usePartyReadyRoomObserver(): void {
   const readyRoomsSynchronized = useReadyRoomsSynchronized();
   const { connected, joined } = useGlobalStore((state) => state.socketState);
 
+  const observing =
+    ownedReadyRoom !== null && connected && joined && readyRoomsSynchronized;
+
   const reportedPartyMembers = usePartyStore((state) =>
-    JSON.stringify(
-      state.members.map(({ characterId, name, icon, profession }) => [
-        characterId,
-        name,
-        icon,
-        profession,
-      ]),
-    ),
+    observing
+      ? JSON.stringify(
+          state.members.map(({ characterId, name, icon, profession }) => [
+            characterId,
+            name,
+            icon,
+            profession,
+          ]),
+        )
+      : null,
   );
 
-  const partyStatus = usePartyStore((state) => state.status);
+  const partyStatus = usePartyStore((state) =>
+    observing ? state.status : null,
+  );
+
   const accountId = useGameStore((state) => state.game?.hero.accountId);
   const characterId = useGameStore((state) => state.game?.hero.characterId);
   const world = useGameStore((state) => state.game?.world);
-  const mapName = useGameStore((state) => state.game?.map.name);
+
+  const mapName = useGameStore((state) =>
+    observing ? state.game?.map.name : undefined,
+  );
 
   const reporter = useRef<ReturnType<
     typeof createReadyRoomPartyReporter

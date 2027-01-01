@@ -28,7 +28,9 @@ export interface NpcDetectorState {
       npc: Partial<GameNpcWithLocation>;
     }[],
   ) => void;
-  clearDetectionAnimation: (npcId: number, cycle: number) => void;
+  clearDetectionAnimations: (
+    expired: readonly { npcId: number; cycle: number }[],
+  ) => void;
 }
 
 const hasNpcFieldChange = (
@@ -146,7 +148,13 @@ export const useNpcDetectorStore = create<NpcDetectorState>()((set) => ({
         activeDetectionAnimations,
       };
     }),
-  clearNpcs: () => set({ npcs: [], activeDetectionAnimations: {} }),
+  clearNpcs: () =>
+    set((state) =>
+      state.npcs.length === 0 &&
+      Object.keys(state.activeDetectionAnimations).length === 0
+        ? state
+        : { npcs: [], activeDetectionAnimations: {} },
+    ),
   setNpcStates: (updates) =>
     set((state) => {
       if (updates.length === 0) return state;
@@ -169,18 +177,17 @@ export const useNpcDetectorStore = create<NpcDetectorState>()((set) => ({
 
       return changed ? { npcs } : state;
     }),
-  clearDetectionAnimation: (npcId, cycle) =>
+  clearDetectionAnimations: (expired) =>
     set((state) => {
-      if (state.activeDetectionAnimations[npcId] !== cycle) {
-        return state;
+      let activeDetectionAnimations: Record<number, number> | undefined;
+
+      for (const { npcId, cycle } of expired) {
+        if (state.activeDetectionAnimations[npcId] !== cycle) continue;
+
+        activeDetectionAnimations ??= { ...state.activeDetectionAnimations };
+        delete activeDetectionAnimations[npcId];
       }
 
-      const activeDetectionAnimations = {
-        ...state.activeDetectionAnimations,
-      };
-
-      delete activeDetectionAnimations[npcId];
-
-      return { activeDetectionAnimations };
+      return activeDetectionAnimations ? { activeDetectionAnimations } : state;
     }),
 }));

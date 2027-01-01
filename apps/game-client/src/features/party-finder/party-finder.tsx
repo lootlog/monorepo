@@ -34,8 +34,12 @@ export const PartyFinder = () => {
 
   const currentCharacterIdentity = getCurrentReadyRoomCharacterIdentity();
   const readyRoom = useAccountOwnedReadyRoom();
-  const partyMembers = usePartyStore((s) => s.members);
-  const partyFull = partyMembers.length >= PARTY_SIZE_LIMIT;
+
+  const partySize = usePartyStore((state) =>
+    readyRoom ? state.members.length : 0,
+  );
+
+  const partyFull = partySize >= PARTY_SIZE_LIMIT;
 
   const { mutate: cancelPartyGathering, isPending: isCancelling } =
     useCancelPartyGathering();
@@ -89,7 +93,7 @@ export const PartyFinder = () => {
                 {partyFull ? (
                   <Lock aria-hidden="true" className="ll:size-3" />
                 ) : null}
-                {partyMembers.length}/{PARTY_SIZE_LIMIT}
+                {partySize}/{PARTY_SIZE_LIMIT}
                 {partyFull ? <span>{t("header.partyFull")}</span> : null}
               </span>
             </span>

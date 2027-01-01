@@ -33,6 +33,16 @@ function quantizeColor(
   for (let c = i; c < i + 3; c++) data[c] = table[bayer | (data[c] ?? 0)] ?? 0;
 }
 
+function isBlankBlock(words: Uint32Array, p: number): boolean {
+  const rgba =
+    (words[p] ?? 0) |
+    (words[p + 1] ?? 0) |
+    (words[p + 2] ?? 0) |
+    (words[p + 3] ?? 0);
+
+  return rgba === 0;
+}
+
 export function posterizeAlpha(
   data: Uint8ClampedArray,
   width: number,
@@ -49,31 +59,33 @@ export function posterizeAlpha(
   const words = new Uint32Array(data.buffer, data.byteOffset, width * height);
   const bounds = new BoundsBuilder();
 
-  for (let y = 0; y < height; y++) {
-    const row = ((y + originY) & 3) * 4;
-    let p = y * width;
-
-    for (let x = 0; x < width; x++, p++) {
-      if (words[p] === 0) continue;
-      const i = p * 4 + 3;
-      const a = data[i] ?? 0;
-
-      if (a === 0) continue;
-
-      if (a < cut) {
-        data[i] = 0;
-        continue;
-      }
-
-      const bayer = (BAYER4[row + ((x + originX) & 3)] ?? 0) << 8;
-      const quantized = alphaTable[bayer | a] ?? 0;
-      data[i] = quantized;
-
-      if (quantized === 0) continue;
-      bounds.include(x, y);
-
-      if (colorTable) quantizeColor(data, i - 3, colorTable, bayer);
+  for (let p = 0; p < words.length; p++) {
+    if (p + 4 <= words.length && isBlankBlock(words, p)) {
+      p += 3;
+      continue;
     }
+
+    const i = p * 4 + 3;
+    const a = data[i] ?? 0;
+
+    if (a === 0) continue;
+
+    if (a < cut) {
+      data[i] = 0;
+      continue;
+    }
+
+    const y = Math.floor(p / width);
+    const x = p - y * width;
+    const row = ((y + originY) & 3) * 4;
+    const bayer = (BAYER4[row + ((x + originX) & 3)] ?? 0) << 8;
+    const quantized = alphaTable[bayer | a] ?? 0;
+    data[i] = quantized;
+
+    if (quantized === 0) continue;
+    bounds.include(x, y);
+
+    if (colorTable) quantizeColor(data, i - 3, colorTable, bayer);
   }
 
   return bounds.result();
@@ -169,7 +181,9 @@ export function distanceField(
   return d;
 }
 
-export const OUTLINE_RADIUS = 7.2;
+const OUTLINE_RADIUS = 7.2;
+
+export const OUTLINE_PAD = Math.ceil(OUTLINE_RADIUS);
 
 export function bandOf(d: number, x: number, y: number): number {
   if (d <= 0) return -1;

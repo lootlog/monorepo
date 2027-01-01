@@ -1,3 +1,4 @@
+import { renderBudgetViolations } from "./render-budgets";
 import { describe, expect, it } from "vitest";
 import {
   findUnstableScenarios,
@@ -23,6 +24,23 @@ describe("render metrics", () => {
     };
 
     expect(findUnstableScenarios([first, first, second])).toEqual(["chat"]);
+  });
+
+  it("rejects repeated rows even when the total drops and reports missing measurements", () => {
+    const violations = renderBudgetViolations({
+      "chat-transcript-append": report(4, { ChatTranscriptRow: 3, Chat: 1 }),
+      "timers-update": report(2, { SingleTimer: 1, Timers: 1 }),
+    });
+
+    expect(violations).toContainEqual(
+      expect.stringContaining("ChatTranscriptRow"),
+    );
+    expect(violations).toContainEqual(
+      expect.stringContaining("timers-clock-tick"),
+    );
+    expect(violations).not.toContainEqual(
+      expect.stringContaining("timers-update"),
+    );
   });
 
   it("lists every scenario and ranks the components whose renders moved most", () => {

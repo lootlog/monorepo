@@ -22,9 +22,7 @@ import { createTimerFixture } from "@/test/timer-fixtures";
 import type { TimerWithTimeLeft } from "../utils/timers-utils";
 import {
   TimerMapPresenceProvider,
-  useTimerHeroSighting,
-  useTimerMapPresence,
-  useTimerMapThreat,
+  useTimerMapStatus,
 } from "./timer-map-presence-provider";
 import { TimerHeroSightingIndicator } from "./timer-hero-sighting-indicator";
 import { TimerMapPresenceIndicator } from "./timer-map-presence-indicator";
@@ -36,13 +34,13 @@ const occupiedLabel = (count = 1) =>
 const afkLabel = (count = 1) => translate("timers:tooltip.mapAfk", { count });
 
 function Presence({ timer }: { timer: TimerWithTimeLeft }) {
-  const occupancy = useTimerMapPresence(timer);
+  const { occupancy } = useTimerMapStatus(timer);
 
   return occupancy ? <TimerMapPresenceIndicator occupancy={occupancy} /> : null;
 }
 
 function Threat({ timer }: { timer: TimerWithTimeLeft }) {
-  const threat = useTimerMapThreat(timer);
+  const { threat } = useTimerMapStatus(timer);
 
   return threat ? <TimerMapThreatIndicator threat={threat} /> : null;
 }
@@ -401,7 +399,7 @@ it("places a hero timer on the map its current sighting names, in the timer's or
 });
 
 function HeroSightingMark({ timer }: { timer: TimerWithTimeLeft }) {
-  const heroSighting = useTimerHeroSighting(timer);
+  const { heroSighting } = useTimerMapStatus(timer);
 
   return heroSighting ? (
     <TimerHeroSightingIndicator

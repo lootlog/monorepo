@@ -198,15 +198,10 @@ function setSelectedGuild(): void {
 function installMutationObserverMock() {
   const disconnect = vi.fn<MutationObserver["disconnect"]>();
   const observe = vi.fn<MutationObserver["observe"]>();
-  let callback: MutationCallback | undefined;
 
   class MutationObserverMock {
     disconnect = disconnect;
     observe = observe;
-
-    constructor(nextCallback: MutationCallback) {
-      callback = nextCallback;
-    }
 
     takeRecords(): MutationRecord[] {
       return [];
@@ -217,17 +212,6 @@ function installMutationObserverMock() {
 
   return {
     disconnect,
-    emit: () => {
-      if (!callback) {
-        throw new Error("MutationObserver has not been created");
-      }
-
-      callback([], {
-        disconnect,
-        observe,
-        takeRecords: () => [],
-      } satisfies MutationObserver);
-    },
     observe,
   };
 }
@@ -405,7 +389,7 @@ describe("useWhoIsHereLootlogHighlight", () => {
     vi.useRealTimers();
   });
 
-  it("refreshes mutated rows without rerendering the hook", () => {
+  it("refreshes rows added in a group and restores replaced row content without rerendering", async () => {
     const row = appendWhoIsHereRow();
     const other = createOther();
     seedRuntimeOthers({ "617": other });
@@ -414,13 +398,6 @@ describe("useWhoIsHereLootlogHighlight", () => {
     setOnlineOwner();
     setSuccess();
     useCharacterTooltipCatchingGuildsStore.getState().setShiftPressed(true);
-    const { emit } = installMutationObserverMock();
-    vi.stubGlobal("requestAnimationFrame", (callback: FrameRequestCallback) => {
-      callback(0);
-
-      return 1;
-    });
-    vi.stubGlobal("cancelAnimationFrame", vi.fn<typeof cancelAnimationFrame>());
     let renderCount = 0;
 
     const { unmount } = renderHook(() => {
@@ -432,11 +409,15 @@ describe("useWhoIsHereLootlogHighlight", () => {
     row.classList.remove("ll-who-is-here-lootlog-highlight");
     row.style.removeProperty("--ll-who-is-here-lootlog-color");
 
-    act(() => {
-      emit();
+    const group = document.createElement("section");
+    const replacement = row.cloneNode(true);
+    group.append(replacement);
+    row.after(group);
+    row.replaceChildren(document.createElement("div"));
+    await waitFor(() => {
+      expect(row).toHaveClass("ll-who-is-here-lootlog-highlight");
+      expect(replacement).toHaveClass("ll-who-is-here-lootlog-highlight");
     });
-
-    expect(row).toHaveClass("ll-who-is-here-lootlog-highlight");
     expect(renderCount).toBe(renderCountBeforeMutation);
 
     unmount();

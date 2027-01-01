@@ -223,10 +223,10 @@ it("retains a removed visible row until its exit animation finishes", () => {
   expect(screen.getByText("NPC 2")).toBeVisible();
 });
 
-it("expires cooldowns and detection animations while their row is offscreen", () => {
+it("expires offscreen highlights together at each deadline and keeps later cooldowns", () => {
   vi.useFakeTimers();
   vi.setSystemTime(new Date("2026-07-20T12:00:00.000Z"));
-  useNpcDetectorStore.setState({ activeDetectionAnimations: { 0: 7 } });
+  useNpcDetectorStore.setState({ activeDetectionAnimations: { 0: 7, 1: 7 } });
 
   const { viewport } = mountNpcs(
     Array.from({ length: 500 }, (_, id) => ({
@@ -238,12 +238,33 @@ it("expires cooldowns and detection animations while their row is offscreen", ()
   viewport.scrollTop = 100 * 40;
   fireEvent.scroll(viewport);
   expect(screen.queryByText("NPC 0")).not.toBeInTheDocument();
-  act(() => vi.advanceTimersByTime(5500));
+  act(() => vi.advanceTimersByTime(600));
+  act(() =>
+    useNpcDetectorStore.setState({
+      activeDetectionAnimations: { 0: 7, 1: 7, 2: 8 },
+    }),
+  );
+  const highlights: Record<number, number>[] = [];
+
+  const unsubscribe = useNpcDetectorStore.subscribe((current, previous) => {
+    if (
+      current.activeDetectionAnimations !== previous.activeDetectionAnimations
+    )
+      highlights.push(current.activeDetectionAnimations);
+  });
+
+  onTestFinished(unsubscribe);
+  act(() => vi.advanceTimersByTime(600));
+  expect(highlights).toEqual([{ 2: 8 }]);
+  expect(
+    useNpcDetectorStore.getState().npcs[0]?.notificationSentAt,
+  ).not.toBeNull();
+  act(() => vi.advanceTimersByTime(4300));
+  expect(highlights).toEqual([{ 2: 8 }, {}]);
   expect(
     useNpcDetectorStore.getState().npcs.find((npc) => npc.id === 0)
       ?.notificationSentAt,
   ).toBeNull();
-  expect(useNpcDetectorStore.getState().activeDetectionAnimations).toEqual({});
   viewport.scrollTop = 0;
   fireEvent.scroll(viewport);
   expect(screen.getByText("NPC 0")).toBeVisible();

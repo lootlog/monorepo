@@ -83,7 +83,11 @@ export const TimersView = ({ isOpen, isUnderBag }: TimersViewProps) => {
     })),
   );
 
-  const timersLoad = useTimersLoadState(desiredWorld);
+  const timersLoad = useTimersLoadState(
+    desiredWorld,
+    generalConfig.timersGrouping,
+  );
+
   const [showHiddenTimers, setShowHiddenTimers] = useState(false);
 
   const settingsKey = generalConfig.timersGrouping

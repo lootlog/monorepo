@@ -21,7 +21,6 @@ export const useHeroRunTracker = (
   const userId = useSession().data?.user.id;
   const selectedGuildId = useSelectedLootlogGuildId();
   const now = useNow(15_000, runs.length > 0);
-  const mapId = useGameStore((state) => state.game?.map.id);
   const { reportCheckedMap, reportFound } = useHeroRunActions();
 
   const run = findTrackedHeroRun(runs, {
@@ -30,6 +29,8 @@ export const useHeroRunTracker = (
     timers,
     now,
   });
+
+  const mapId = useGameStore((state) => (run ? state.game?.map.id : undefined));
 
   const checking =
     run &&

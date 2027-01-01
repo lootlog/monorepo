@@ -7,7 +7,7 @@ import type { TimerWithTimeLeft } from "../utils/timers-utils";
 import { cn } from "cn";
 import { useTimersStore } from "@/store/timers.store";
 import { Loader2 } from "lucide-react";
-import { useState, type FC } from "react";
+import { memo, useState } from "react";
 import { ListRowArrival } from "@/components/list-row-arrival";
 import { useAnimationEffects } from "@/hooks/use-animation-effects";
 import { getArrivalStrength } from "@/utils/notifications-and-detector/background";
@@ -22,12 +22,7 @@ import { useSharedContextMenuTarget } from "@/components/common/shared-context-m
 import { useTimerTooltipHandle } from "./timer-tooltip-context";
 import { TimerLiveTile } from "./timer-live-tile";
 import { useShallow } from "zustand/react/shallow";
-import { TimerMapPlayersAdornment } from "./timer-map-players-adornment";
-import {
-  useTimerHeroSighting,
-  useTimerMapPresence,
-  useTimerMapThreat,
-} from "./timer-map-presence-provider";
+import { TimerLiveAdornment } from "./timer-live-adornment";
 
 type SingleTimerProps = {
   popupKey: string;
@@ -40,7 +35,7 @@ type SingleTimerProps = {
   arrives?: boolean;
 };
 
-export const SingleTimer: FC<SingleTimerProps> = ({
+export const SingleTimer = memo(function SingleTimer({
   popupKey,
   guildIds,
   guildNamesById,
@@ -49,7 +44,7 @@ export const SingleTimer: FC<SingleTimerProps> = ({
   settingsKey,
   isHidden = false,
   arrives = false,
-}) => {
+}: SingleTimerProps) {
   const {
     customColors,
     defaultColorNames,
@@ -118,9 +113,6 @@ export const SingleTimer: FC<SingleTimerProps> = ({
   const playsArrival = animationEffectsEnabled && arrival.count > 0;
 
   const tooltipHandle = useTimerTooltipHandle();
-  const occupancy = useTimerMapPresence(timer);
-  const threat = useTimerMapThreat(timer);
-  const heroSighting = useTimerHeroSighting(timer);
   const isStanding = useTimerNpcPresence(timer) !== undefined;
 
   const menuProps: TimerContextMenuContentProps = {
@@ -198,14 +190,10 @@ export const SingleTimer: FC<SingleTimerProps> = ({
                 />
               ) : undefined
             }
-            timeAdornment=<TimerMapPlayersAdornment
-              occupancy={occupancy}
-              threat={threat}
-              heroSighting={heroSighting}
-            />
+            timeAdornment=<TimerLiveAdornment timer={timer} />
           />
         </div>
       </div>
     </TooltipTrigger>
   );
-};
+});

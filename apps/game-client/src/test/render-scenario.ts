@@ -5,9 +5,10 @@ import {
   type RenderReport,
 } from "@/scripts/render-metrics";
 import { expect, vi } from "vitest";
+import { waitFor } from "@testing-library/react";
 import { commitsSoFar, startCounting, stopCounting } from "./render-counter";
 
-export const waitForQuietTree = async () => {
+const waitForQuietTree = async () => {
   let seen = -1;
 
   await vi.waitFor(
@@ -17,7 +18,7 @@ export const waitForQuietTree = async () => {
       seen = now;
       expect(settled).toBe(true);
     },
-    { interval: 100, timeout: 10_000 },
+    { interval: 100 },
   );
 };
 
@@ -36,7 +37,16 @@ export const measureRenders = async (
   scenario: string,
   drive: () => Promise<void> | void,
 ) => {
+  await waitFor(() => {
+    expect(
+      document.querySelector(".ll-window-enter, .ll-window-preparing"),
+    ).toBeNull();
+  });
   await waitForQuietTree();
+  expect(
+    commitsSoFar(),
+    "React commit instrumentation is inactive",
+  ).toBeGreaterThan(0);
   startCounting();
 
   try {
