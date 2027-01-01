@@ -477,8 +477,8 @@ describe("durable loot item and participant snapshots", () => {
       expect(secondLinks[0]?.playerSnapshotId).toBe(
         participant.playerSnapshotId,
       );
-      expect(firstLinks[0]?.organizationLootRecordId).not.toBe(
-        secondLinks[0]?.organizationLootRecordId,
+      expect(firstLinks[0]?.guildLootRecordId).not.toBe(
+        secondLinks[0]?.guildLootRecordId,
       );
       expect(
         await runtime.runPromise(

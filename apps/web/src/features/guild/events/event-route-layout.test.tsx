@@ -74,7 +74,7 @@ it.each(["guild-1", "guild-alias"])(
         v: 1,
         type: "event.map-status-updated",
         data: {
-          organizationId: "guild-1",
+          guildId: "guild-1",
           payload: { guildId: "guild-1", eventId: "event-1", mapId: "map-1" },
         },
       }),

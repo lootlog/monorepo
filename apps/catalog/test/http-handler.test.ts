@@ -198,7 +198,7 @@ test("reads need the service token or an identity from the edge, and keys stay s
     "x-auth-discord-id": "discord",
     "x-auth-api-key-access": JSON.stringify({
       keyId: "key",
-      organizationIds: ["123"],
+      guildIds: ["123"],
       mode: "read",
       personalData: false,
       expiresAt: null,
@@ -284,7 +284,7 @@ test("reports come from the signed-in User the edge names, never a service or an
         ...user,
         "x-auth-api-key-access": JSON.stringify({
           keyId: "key",
-          organizationIds: [],
+          guildIds: [],
           mode: "read-write",
           personalData: true,
           expiresAt: null,
@@ -420,7 +420,7 @@ test("an item classification comes from the signed-in User the edge names, never
             ...moderator,
             "x-auth-api-key-access": JSON.stringify({
               keyId: "key",
-              organizationIds: [],
+              guildIds: [],
               mode: "read-write",
               personalData: true,
               expiresAt: null,

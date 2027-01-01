@@ -147,7 +147,7 @@ it("a scoped key cannot suppress later personal or other-guild kill records", as
         discordId: "discord-1",
         apiKey: {
           keyId: "key",
-          organizationIds: ["123"],
+          guildIds: ["123"],
           mode: "read-write",
           personalData: false,
           expiresAt: null,

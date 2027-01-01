@@ -47,7 +47,7 @@ describe("PresenceStore", () => {
 
     const publication = Effect.runPromiseExit(
       store.publish(publisher, {
-        organizationIds: joinedGuilds(publisher),
+        guildIds: joinedGuilds(publisher),
         isAfk: true,
       }),
       { signal: controller.signal },

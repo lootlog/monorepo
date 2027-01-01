@@ -529,12 +529,12 @@ const threatMapsKey = (guildId: string, world: string): string =>
   `air-tag:threat-maps:${guildId}:${world}`;
 
 export const interestKeyFor = (scope: SubscriptionScope): string => {
-  const guildId = scope.organizationId ?? "";
+  const guildId = scope.guildId ?? "";
 
   return scope.world === undefined || scope.mapId === undefined
     ? anyMapInterestKey(guildId)
     : interestKey({
-        guildId: guildId,
+        guildId,
         world: scope.world,
         mapId: scope.mapId,
       });

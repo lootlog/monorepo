@@ -191,7 +191,7 @@ export const makeLootQueryOperations = (
 
     fetchGuildLoot: (guildId, lootId) =>
       attempt(
-        "loots.query.organizationLoot",
+        "loots.query.guildLoot",
         persistence.findOne({
           guildId,
           permissions: [Capability.OWNER],

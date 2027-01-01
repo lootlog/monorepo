@@ -105,7 +105,7 @@ export class NpcPresenceReporter {
 
     const reported = {
       world: context.world,
-      organizationIds: [...context.guildIds].sort(),
+      guildIds: [...context.guildIds].sort(),
       npcs: toReportedNpcs(),
     };
 

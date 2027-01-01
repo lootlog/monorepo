@@ -224,7 +224,7 @@ it("patches observer rosters without HTTP and preserves pushes over delayed disc
       v: 1 as const,
       type: "party-gathering.state-updated" as const,
       data: {
-        organizationId: "guild-1",
+        guildId: "guild-1",
         payload: { type: "UPSERT", gathering },
       },
     });
@@ -287,7 +287,7 @@ it("patches observer rosters without HTTP and preserves pushes over delayed disc
         v: 1,
         type: "notification.sent",
         data: {
-          organizationId: "guild-1",
+          guildId: "guild-1",
           payload: {
             notificationId: "next",
             guildId: "guild-1",
@@ -302,7 +302,7 @@ it("patches observer rosters without HTTP and preserves pushes over delayed disc
         v: 1,
         type: "chat.updated",
         data: {
-          organizationId: "guild-1",
+          guildId: "guild-1",
           payload: {
             guildId: "guild-1",
             messageId: "message",
@@ -316,7 +316,7 @@ it("patches observer rosters without HTTP and preserves pushes over delayed disc
         type: "permissions.updated",
         data: {
           changes: [],
-          organizationIds: ["guild-1"],
+          guildIds: ["guild-1"],
           subscriptionScopes: [],
           accessPolicy: policy([
             Capability.LOOTLOG_CHAT_READ,
@@ -343,7 +343,7 @@ it("patches observer rosters without HTTP and preserves pushes over delayed disc
       v: 1,
       type: "party-gathering.state-updated",
       data: {
-        organizationId: "guild-1",
+        guildId: "guild-1",
         payload: {
           type: "REMOVE",
           notificationId: room.notificationId,
@@ -431,7 +431,7 @@ it("patches observer rosters without HTTP and preserves pushes over delayed disc
       data: {
         accessPolicy: ownerAccessPolicy([]),
         changes: [],
-        organizationIds: [],
+        guildIds: [],
         subscriptionScopes: [],
       },
     });

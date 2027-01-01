@@ -180,7 +180,7 @@ test("presence facts retry in place, in order, then dead-letter without blocking
         discordId: "discord-1",
         world: "tempest",
         characterId,
-        organizationIds: ["guild-1"],
+        guildIds: ["guild-1"],
         disconnectedAt: 1,
       }),
     );

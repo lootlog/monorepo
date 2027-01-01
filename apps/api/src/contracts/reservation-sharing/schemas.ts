@@ -38,9 +38,9 @@ export const CreatedReservationShareInvitationResponse = Schema.Struct({
 }).annotate({ identifier: "CreateReservationShareInvitationResponseDto" });
 
 export const ReservationShareInvitationPreviewResponse = Schema.Struct({
-  sourceOrganization: PartnerGuild,
+  sourceGuild: PartnerGuild,
   expiresAt: DateTimeString,
-  eligibleTargetOrganizations: Schema.Array(
+  eligibleTargetGuilds: Schema.Array(
     Schema.Struct({
       ...PartnerGuild.fields,
       id: Schema.String,

@@ -5,6 +5,6 @@ export const listUserGuilds = (discordId: string) =>
   asOperator(({ auth, api }, session) =>
     Effect.andThen(
       auth.getOperator(session),
-      api.listUserOrganizations({ discordId }),
+      api.listUserGuilds({ discordId }),
     ),
   );

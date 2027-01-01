@@ -186,7 +186,7 @@ test("suspension removes only that Guild from member access until it is resumed"
 
   const suspended = await boundary.run(data.getGuild("guild-1"));
 
-  expect(suspended.organization.status).toBe("suspended");
+  expect(suspended.guild.status).toBe("suspended");
   expect(suspended.suspension?.reason).toBe("Spam");
 
   await boundary.run(data.resume(operator));
@@ -232,9 +232,9 @@ test("search filters Guilds by status", async () => {
     data.searchGuilds({ status: "active", limit: 25, offset: 0 }),
   );
 
-  expect(page.organizations.map(({ id }) => id)).toEqual(["guild-2"]);
+  expect(page.guilds.map(({ id }) => id)).toEqual(["guild-2"]);
   expect(page.total).toBe(1);
-  expect(page.organizations[0]?.activeMembers).toBe(1);
+  expect(page.guilds[0]?.activeMembers).toBe(1);
 });
 
 test("a resume whose notification restore fails leaves the Guild suspended so it can be retried", async () => {
@@ -247,9 +247,9 @@ test("a resume whose notification restore fails leaves the Guild suspended so it
   const failure = await boundary.run(Effect.flip(data.resume(operator)));
 
   expect(failure._tag).toBe("GuildOperatorError");
-  expect(
-    (await boundary.run(data.getGuild("guild-1"))).organization.status,
-  ).toBe("suspended");
+  expect((await boundary.run(data.getGuild("guild-1"))).guild.status).toBe(
+    "suspended",
+  );
   expect(
     (await boundary.run(data.listAudit(10, 0))).entries.map(
       ({ action }) => action,

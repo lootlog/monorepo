@@ -24,7 +24,7 @@ type TimerRecord =
   | { guildId: string; hero: { lvl: number } };
 
 const canReadRecord = (
-  guild: AccessPolicySnapshot["organizations"][number],
+  guild: AccessPolicySnapshot["guilds"][number],
   row: TimerRecord,
 ) =>
   "npc" in row
@@ -97,10 +97,7 @@ export const isGuildMetadataMissing = (
 ): boolean => {
   const ids = new Set(guilds.map((guild) => guild.id));
 
-  return (
-    policy?.organizations.some((guild) => !ids.has(guild.organizationId)) ??
-    false
-  );
+  return policy?.guilds.some((guild) => !ids.has(guild.guildId)) ?? false;
 };
 
 const getTimerQueryScope = ({ queryKey }: Query) => {
@@ -131,14 +128,12 @@ const reconcileTimers = (
 
   const restricted = new Set(
     timerChanges.flatMap((change) =>
-      change.restricted ? [change.organizationId] : [],
+      change.restricted ? [change.guildId] : [],
     ),
   );
 
   const expanded = new Set(
-    timerChanges.flatMap((change) =>
-      change.expanded ? [change.organizationId] : [],
-    ),
+    timerChanges.flatMap((change) => (change.expanded ? [change.guildId] : [])),
   );
 
   for (const query of queryClient.getQueryCache().getAll()) {
@@ -148,9 +143,9 @@ const reconcileTimers = (
 
     const { guildId: scope, permission: readPermission } = target;
 
-    const canReadScope = policy.organizations.some(
+    const canReadScope = policy.guilds.some(
       (guild) =>
-        (scope === null || scope === guild.organizationId) &&
+        (scope === null || scope === guild.guildId) &&
         guild.permissions.includes(readPermission),
     );
 
@@ -201,11 +196,10 @@ const reconcilePermissions = (
 ) => {
   const byGuildId = indexPolicyGuilds(policy);
 
-  const changedIds = new Set(changes.map((change) => change.organizationId));
+  const changedIds = new Set(changes.map((change) => change.guildId));
 
   if (initial) {
-    for (const guild of policy.organizations)
-      changedIds.add(guild.organizationId);
+    for (const guild of policy.guilds) changedIds.add(guild.guildId);
 
     for (const query of queryClient.getQueryCache().getAll()) {
       const path = query.queryKey[0];
@@ -240,7 +234,7 @@ const reconcileGuilds = (
   const guildsKey = queryKeys.guilds();
 
   const membershipChanged = changes.some((change) =>
-    change.areas.includes("organization"),
+    change.areas.includes("guild"),
   );
 
   if (initial || membershipChanged) {
@@ -266,7 +260,7 @@ const reconcileGuilds = (
         )) ||
       (!initial &&
         changes.some(
-          (change) => change.expanded && change.areas.includes("organization"),
+          (change) => change.expanded && change.areas.includes("guild"),
         ))
     ) {
       if (activeQuery) pendingQueries.add(activeQuery);
@@ -303,7 +297,7 @@ export const createGameAccessCache = (queryClient: QueryClient) => {
       const initial = currentPolicy === undefined;
 
       const changes = diffAccessPolicies(
-        currentPolicy ?? { version: "", organizations: [] },
+        currentPolicy ?? { version: "", guilds: [] },
         policy,
       );
 
@@ -313,17 +307,17 @@ export const createGameAccessCache = (queryClient: QueryClient) => {
       reconcilePermissions(queryClient, policy, changes, initial);
 
       for (const change of changes) {
-        const guild = change.areas.includes("organization");
+        const guild = change.areas.includes("guild");
         const wholeEvents = guild || change.areas.includes("events");
         const presence = change.areas.includes("presence");
 
         const heroVisits = guild || presence || change.areas.includes("timers");
 
         if (!wholeEvents && !heroVisits) continue;
-        const prefix = `/guilds/${change.organizationId}/events`;
+        const prefix = `/guilds/${change.guildId}/events`;
 
         const [spotVisits] = getGetHeroSpotVisitsQueryKey({
-          guildId: change.organizationId,
+          guildId: change.guildId,
         });
 
         const predicate = (query: Query) => {

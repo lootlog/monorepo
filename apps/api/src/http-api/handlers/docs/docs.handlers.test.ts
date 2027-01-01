@@ -196,7 +196,7 @@ describe("Docs HttpApi handlers", () => {
   it("does not cross the requested Guild boundary", async () => {
     const denied = new DocsAccessDenied({
       status: 403,
-      code: "ORGANIZATION_ACCESS_DENIED",
+      code: "GUILD_ACCESS_DENIED",
     });
 
     const requestedGuilds: string[] = [];

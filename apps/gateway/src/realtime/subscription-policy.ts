@@ -22,18 +22,18 @@ export const publishesPresenceTo = (
   guildId: string,
 ): boolean =>
   viewer.platform !== "game" ||
-  (viewer.presence?.organizationIds.includes(guildId) ?? false);
+  (viewer.presence?.guildIds.includes(guildId) ?? false);
 
 const TOPIC_PERMISSIONS = new Map<RealtimeLogicalTopic, readonly Capability[]>([
-  ["organization.activity", [Capability.LOOTLOG_ACCESS]],
-  ["organization.chat", [Capability.LOOTLOG_CHAT_READ]],
-  ["organization.loots", [Capability.LOOTLOG_LOOTS_READ]],
-  ["organization.members", [Capability.ADMIN]],
-  ["organization.notifications", [Capability.LOOTLOG_NOTIFICATIONS_READ]],
-  ["organization.presence", [Capability.LOOTLOG_ONLINE_PLAYERS_READ]],
-  ["organization.reservations", [Capability.LOOTLOG_RESERVATIONS_READ]],
+  ["guild.activity", [Capability.LOOTLOG_ACCESS]],
+  ["guild.chat", [Capability.LOOTLOG_CHAT_READ]],
+  ["guild.loots", [Capability.LOOTLOG_LOOTS_READ]],
+  ["guild.members", [Capability.ADMIN]],
+  ["guild.notifications", [Capability.LOOTLOG_NOTIFICATIONS_READ]],
+  ["guild.presence", [Capability.LOOTLOG_ONLINE_PLAYERS_READ]],
+  ["guild.reservations", [Capability.LOOTLOG_RESERVATIONS_READ]],
   [
-    "organization.timers",
+    "guild.timers",
     [Capability.LOOTLOG_TIMERS_READ, Capability.LOOTLOG_HERO_SIGHTINGS_READ],
   ],
   ["event.coordination", AccessRequirement.READ_EVENTS],
@@ -98,7 +98,7 @@ export const canSubscribe = (
   scope: SubscriptionScope,
 ): boolean => {
   if (!session.joined) return false;
-  const guildId = scope.organizationId;
+  const guildId = scope.guildId;
 
   if (!guildId) {
     if (session.apiKeyAccess) return false;
@@ -109,10 +109,7 @@ export const canSubscribe = (
     return scope.topic === "party.ready-room";
   }
 
-  if (
-    session.apiKeyAccess &&
-    !session.apiKeyAccess.organizationIds.includes(guildId)
-  )
+  if (session.apiKeyAccess && !session.apiKeyAccess.guildIds.includes(guildId))
     return false;
 
   const permissions = TOPIC_PERMISSIONS.get(scope.topic) ?? [
@@ -134,7 +131,7 @@ export const canReadEventTarget = (
   return (
     canSubscribe(session, {
       topic: "event.coordination",
-      organizationId: guildId,
+      guildId,
     }) &&
     (hasPermission(session, guildId, Capability.ADMIN) ||
       canViewEventHero({ npcLvl }, membership.roles, []))
@@ -150,8 +147,8 @@ export const receivesLootSettings = (
   session.features?.includes(LOOT_SETTINGS_FEATURE) === true &&
   hasPermission(session, guildId, Capability.LOOTLOG_LOOTS_WRITE) &&
   canSubscribe(session, {
-    topic: "organization.activity",
-    organizationId: guildId,
+    topic: "guild.activity",
+    guildId,
   });
 
 export const canReadPreciseLocation = (
@@ -180,7 +177,7 @@ export const defaultScopes = (session: SessionData): SubscriptionScope[] => {
 
       const scope = {
         topic,
-        organizationId: guildId,
+        guildId,
       } satisfies SubscriptionScope;
 
       if (canSubscribe(session, scope)) scopes.push(scope);

@@ -19,7 +19,7 @@ import {
   listGuilds,
 } from "@/server/guilds";
 
-export const Route = createFileRoute("/organizations/")({
+export const Route = createFileRoute("/guilds/")({
   validateSearch: validateGuildsSearch,
   loaderDeps: ({ search }) => search,
   loader: async ({ deps }) => {
@@ -60,7 +60,7 @@ function GuildsPage() {
       <PageHeader
         icon={Building2}
         title={text.navGuilds}
-        description={text.guildsCount(page.organizations.length, page.total)}
+        description={text.guildsCount(page.guilds.length, page.total)}
       />
       <StatsTileGrid framed className="sm:grid-cols-2 xl:grid-cols-4">
         {overviewTiles(overview).map((tile) => (
@@ -74,7 +74,7 @@ function GuildsPage() {
       <SectionCard>
         <GuildsFilter search={search} />
         <GuildsTable
-          guilds={page.organizations}
+          guilds={page.guilds}
           empty={
             <EmptyState
               icon={filtered ? SearchX : Building2}
@@ -84,7 +84,7 @@ function GuildsPage() {
                   <Button
                     variant="outline"
                     nativeButton={false}
-                    render={<Link to="/organizations" />}
+                    render={<Link to="/guilds" />}
                   >
                     {text.filterClear}
                   </Button>
@@ -99,7 +99,7 @@ function GuildsPage() {
           total={page.total}
           renderLink={(target, className, label) => (
             <Link
-              to="/organizations"
+              to="/guilds"
               search={{ ...search, page: target }}
               className={className}
               key={label}

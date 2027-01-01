@@ -33,7 +33,7 @@ export const reservation = {
   comment: null,
   createdAt: new Date("2026-09-02T10:00:00.000Z"),
   author: { userId: "user-1", displayName: "Owner", avatarUrl: null },
-  sourceOrganization: {
+  sourceGuild: {
     name: "Guild A",
     iconUrl: null,
     isCurrent: true,
@@ -114,9 +114,9 @@ export const makeSharingData = (
     revokeShare: () => Effect.undefined,
     previewInvitation: () =>
       Effect.succeed({
-        sourceOrganization: share.partner,
+        sourceGuild: share.partner,
         expiresAt: share.createdAt,
-        eligibleTargetOrganizations: [],
+        eligibleTargetGuilds: [],
       }),
     acceptInvitation: () => Effect.succeed(share),
     ...overrides,

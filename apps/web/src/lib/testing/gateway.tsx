@@ -94,7 +94,7 @@ export const deliverGatewayLifecycleEvent = (
       type: "session.joined",
       data: {
         connectionId: "connection-1",
-        organizationIds: guildIds,
+        guildIds,
         subscriptionScopes: [],
         accessPolicy: createTestAccessPolicy(guildIds),
       },
@@ -109,7 +109,7 @@ export const deliverGatewayLifecycleEvent = (
       type: "permissions.updated",
       data: {
         changes: [],
-        organizationIds: guildIds,
+        guildIds,
         subscriptionScopes: [],
         accessPolicy: createTestAccessPolicy(guildIds),
       },

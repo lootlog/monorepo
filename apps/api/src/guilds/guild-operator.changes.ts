@@ -123,64 +123,62 @@ export const guildChangeCommands = (
       );
     });
 
-  const setEntitlement = Effect.fn("organizationOperator.setEntitlement")(
-    function* (
-      operator: GuildOperator & { readonly guildId: string },
-      change: GuildEntitlementChange,
-    ) {
-      yield* audited(operator, "limits.set", (transaction, now) =>
-        writeGuildEntitlement(
-          transaction,
-          operator.guildId,
-          change,
-          operator.operatorUserId,
-          now,
-        ).pipe(
-          Effect.as({
-            plan: change.grant.plan,
-            validUntil: change.grant.validUntil,
-            ...change.overrides,
-          }),
-        ),
-      );
-    },
-  );
+  const setEntitlement = Effect.fn("guildOperator.setEntitlement")(function* (
+    operator: GuildOperator & { readonly guildId: string },
+    change: GuildEntitlementChange,
+  ) {
+    yield* audited(operator, "limits.set", (transaction, now) =>
+      writeGuildEntitlement(
+        transaction,
+        operator.guildId,
+        change,
+        operator.operatorUserId,
+        now,
+      ).pipe(
+        Effect.as({
+          plan: change.grant.plan,
+          validUntil: change.grant.validUntil,
+          ...change.overrides,
+        }),
+      ),
+    );
+  });
 
-  const clearVanityUrl = Effect.fn("organizationOperator.clearVanityUrl")(
-    function* (operator: GuildOperator & { readonly guildId: string }) {
-      yield* audited(
-        operator,
-        "vanity-url.clear",
-        (transaction, now) =>
-          transaction
-            .select({ vanityUrl: guildTable.vanityUrl })
-            .from(guildTable)
-            .where(eq(guildTable.id, operator.guildId))
-            .pipe(
-              Effect.tap(() =>
-                transaction
-                  .update(guildTable)
-                  .set({ vanityUrl: null, updatedAt: now })
-                  .where(eq(guildTable.id, operator.guildId)),
-              ),
-              Effect.map((rows) => ({ previous: rows[0]?.vanityUrl ?? null })),
+  const clearVanityUrl = Effect.fn("guildOperator.clearVanityUrl")(function* (
+    operator: GuildOperator & { readonly guildId: string },
+  ) {
+    yield* audited(
+      operator,
+      "vanity-url.clear",
+      (transaction, now) =>
+        transaction
+          .select({ vanityUrl: guildTable.vanityUrl })
+          .from(guildTable)
+          .where(eq(guildTable.id, operator.guildId))
+          .pipe(
+            Effect.tap(() =>
+              transaction
+                .update(guildTable)
+                .set({ vanityUrl: null, updatedAt: now })
+                .where(eq(guildTable.id, operator.guildId)),
             ),
-        { accessChanged: true },
-      );
-    },
-  );
+            Effect.map((rows) => ({ previous: rows[0]?.vanityUrl ?? null })),
+          ),
+      { accessChanged: true },
+    );
+  });
 
-  const refreshDiscordSync = Effect.fn("organizationOperator.refreshSync")(
-    function* (operator: GuildOperator & { readonly guildId: string }) {
-      yield* requireGuild(database, operator.guildId);
-      yield* ports.refreshDiscordSync(operator.guildId);
-      yield* audited(operator, "discord-sync.refresh", () =>
-        Effect.succeed(null),
-      );
-    },
-  );
+  const refreshDiscordSync = Effect.fn("guildOperator.refreshSync")(function* (
+    operator: GuildOperator & { readonly guildId: string },
+  ) {
+    yield* requireGuild(database, operator.guildId);
+    yield* ports.refreshDiscordSync(operator.guildId);
+    yield* audited(operator, "discord-sync.refresh", () =>
+      Effect.succeed(null),
+    );
+  });
 
-  const suspend = Effect.fn("organizationOperator.suspend")(function* (
+  const suspend = Effect.fn("guildOperator.suspend")(function* (
     operator: GuildOperator & { readonly guildId: string },
     reason: string,
   ) {
@@ -202,7 +200,7 @@ export const guildChangeCommands = (
     );
   });
 
-  const resume = Effect.fn("organizationOperator.resume")(function* (
+  const resume = Effect.fn("guildOperator.resume")(function* (
     operator: GuildOperator & { readonly guildId: string },
   ) {
     yield* requireGuild(database, operator.guildId);

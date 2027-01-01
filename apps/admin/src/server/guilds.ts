@@ -82,7 +82,7 @@ export const getGuildsOverview = createServerFn({
   method: "GET",
 }).handler(() =>
   asOperator(({ auth, api }, session) =>
-    Effect.andThen(auth.getOperator(session), api.getOrganizationsOverview()),
+    Effect.andThen(auth.getOperator(session), api.getGuildsOverview()),
   ),
 );
 
@@ -92,7 +92,7 @@ export const listGuilds = createServerFn({ method: "GET" })
     asOperator(({ auth, api }, session) =>
       Effect.andThen(
         auth.getOperator(session),
-        api.searchOrganizations(searchQuery(filters, page)),
+        api.searchGuilds(searchQuery(filters, page)),
       ),
     ),
   );
@@ -106,8 +106,8 @@ export const getGuild = createServerFn({ method: "GET" })
           auth.getOperator(session),
           Effect.all(
             {
-              details: api.getOrganization({ guildId }),
-              members: api.listOrganizationMembers(
+              details: api.getGuild({ guildId }),
+              members: api.listGuildMembers(
                 membersQuery(guildId, memberSearch, memberPage),
               ),
             },
@@ -128,7 +128,7 @@ export const listGuildAudit = createServerFn({ method: "GET" })
     asOperator(({ auth, api }, session) =>
       Effect.andThen(
         auth.getOperator(session),
-        api.listOrganizationAudit({
+        api.listGuildAudit({
           limit: GUILD_AUDIT_PAGE_SIZE,
           offset: pageOffset(page, GUILD_AUDIT_PAGE_SIZE),
         }),
@@ -147,18 +147,18 @@ const runGuildAction = (guildId: string, action: GuildAction) =>
 
       switch (action.action) {
         case "plan":
-          return api.setOrganizationEntitlement({
+          return api.setGuildEntitlement({
             ...target,
             change: action.change,
           });
         case "clear-vanity-url":
-          return api.clearOrganizationVanityUrl(target);
+          return api.clearGuildVanityUrl(target);
         case "refresh-discord-sync":
-          return api.refreshOrganizationDiscordSync(target);
+          return api.refreshGuildDiscordSync(target);
         case "suspend":
-          return api.suspendOrganization({ ...target, reason: action.reason });
+          return api.suspendGuild({ ...target, reason: action.reason });
         case "resume":
-          return api.resumeOrganization(target);
+          return api.resumeGuild(target);
       }
     }),
   );

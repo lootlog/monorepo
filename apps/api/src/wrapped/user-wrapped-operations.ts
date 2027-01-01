@@ -64,7 +64,7 @@ const SharedWrappedPayload = Schema.Struct({
     legendRank: lootFields.legendRank.pipe(
       Schema.withDecodingDefaultKey(Effect.succeed(null)),
     ),
-    organizationLegendRank: lootFields.organizationLegendRank.pipe(
+    guildLegendRank: lootFields.guildLegendRank.pipe(
       Schema.withDecodingDefaultKey(Effect.succeed(null)),
     ),
   }),
@@ -344,9 +344,9 @@ export const toPublicWrapped = ({
     topTaker: payload.loots.topTaker && {
       legends: payload.loots.topTaker.legends,
     },
-    organizationLegendRank: payload.loots.organizationLegendRank && {
-      members: payload.loots.organizationLegendRank.members,
-      place: payload.loots.organizationLegendRank.place,
+    guildLegendRank: payload.loots.guildLegendRank && {
+      members: payload.loots.guildLegendRank.members,
+      place: payload.loots.guildLegendRank.place,
     },
   },
   roster: payload.roster,

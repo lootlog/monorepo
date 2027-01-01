@@ -12,14 +12,14 @@ import type { SessionData } from "./session.js";
 
 describe("RealtimeHub federation", () => {
   test.each([
-    ["organization.chat", "chat.cleared"],
-    ["organization.notifications", "party-gathering.updated"],
+    ["guild.chat", "chat.cleared"],
+    ["guild.notifications", "party-gathering.updated"],
     ["event.coordination", "event.ranking-updated"],
   ] as const)(
     "rechecks %s grants for stale audiences on every instance",
     async (topic, type) => {
       const [local, remote] = await startPair();
-      const scope = { topic, organizationId: "guild-1" };
+      const scope = { topic, guildId: "guild-1" };
 
       const targets = [local, remote].map((hub, index) => {
         const target = makeTestSocket(makeAdminSession(`revoked-${index}`));
@@ -32,7 +32,7 @@ describe("RealtimeHub federation", () => {
       const event = {
         v: 1,
         type,
-        data: { organizationId: scope.organizationId, payload: {} },
+        data: { guildId: scope.guildId, payload: {} },
       } as const;
 
       await local.publishToScope(scope, event);
@@ -40,7 +40,7 @@ describe("RealtimeHub federation", () => {
       for (const target of targets) {
         expect(target.sent).toHaveLength(1);
         target.socket.data.guilds = [
-          { guild: { id: scope.organizationId, ownerId: "owner" }, roles: [] },
+          { guild: { id: scope.guildId, ownerId: "owner" }, roles: [] },
         ];
       }
 
@@ -180,7 +180,7 @@ describe("RealtimeHub federation", () => {
     const event = {
       v: 1,
       type: "chat.cleared",
-      data: { organizationId: "guild-1", payload: {} },
+      data: { guildId: "guild-1", payload: {} },
     } as const;
 
     const sharedReservation = {
@@ -220,7 +220,7 @@ describe("RealtimeHub federation", () => {
           v: 1,
           type: "presence.snapshot",
           data: {
-            organizationId: "guild-1",
+            guildId: "guild-1",
             revision: 1,
             presences: [],
           },
@@ -236,7 +236,7 @@ describe("RealtimeHub federation", () => {
       const [local, remote] = await startPair();
 
       const scopes = ["guild-1", "guild-2"].map(
-        (guildId) => ({ topic: "map.pings", organizationId: guildId }) as const,
+        (guildId) => ({ topic: "map.pings", guildId }) as const,
       );
 
       const scenarios = [
@@ -383,7 +383,7 @@ describe("RealtimeHub federation", () => {
             guildIds.map((guildId) => {
               const scope = {
                 topic: "map.pings",
-                organizationId: guildId,
+                guildId,
               } as const;
 
               return subscription === "exact"
@@ -404,7 +404,7 @@ describe("RealtimeHub federation", () => {
         await local.publishToScopes(
           guildIds.map((guildId) => ({
             topic: "map.pings",
-            organizationId: guildId,
+            guildId,
             world,
             mapId,
           })),

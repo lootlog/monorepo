@@ -46,7 +46,7 @@ const record = Schema.decodeUnknownSync(
 );
 
 type GuildEvent = Exclude<
-  Extract<ServerEvent, { data: { organizationId: string; payload: unknown } }>,
+  Extract<ServerEvent, { data: { guildId: string; payload: unknown } }>,
   { type: "party-gathering.state-updated" }
 >;
 
@@ -55,8 +55,8 @@ const guildEvent = <Payload>(
   guildId: string,
   payload: Payload,
 ): GuildEvent & {
-  data: { organizationId: string; payload: Payload };
-} => ({ v: 1, type, data: { organizationId: guildId, payload } });
+  data: { guildId: string; payload: Payload };
+} => ({ v: 1, type, data: { guildId, payload } });
 
 type GatheringUpdateEnvelope = CanonicalRabbitEvent<
   typeof RabbitRoutingKey.GUILDS_PARTY_GATHERING_UPDATED
@@ -128,14 +128,14 @@ const publishGatheringUpdate = (
   return hubCall("publishToScope", () =>
     hub.publishToScope(
       {
-        topic: "organization.chat",
-        organizationId: data.guildId,
+        topic: "guild.chat",
+        guildId: data.guildId,
         world: data.world,
       },
       {
         v: 1,
         type: "party-gathering.state-updated",
-        data: { organizationId: data.guildId, payload: clientUpdate },
+        data: { guildId: data.guildId, payload: clientUpdate },
       },
       messageId ?? `${data.notificationId}:${data.revision}`,
       {
@@ -192,15 +192,13 @@ export const gatewayBridgeRoutes = ({
     (payload) => {
       const data = record(payload);
 
-      const guildId =
-        Option.getOrUndefined(decodeString(data.guildId)) ??
-        Option.getOrUndefined(decodeString(data.organizationId));
+      const guildId = Option.getOrUndefined(decodeString(data.guildId));
 
       if (!guildId) return Effect.void;
 
       const scope: Types.Mutable<SubscriptionScope> = {
         topic,
-        organizationId: guildId,
+        guildId,
       };
 
       const eventId = Option.getOrUndefined(decodeString(data.eventId));
@@ -253,8 +251,8 @@ export const gatewayBridgeRoutes = ({
       }),
     [RabbitRoutingKey.GUILDS_KILLS_ACCEPTED_V1]: (data, messageId) => {
       const scope = {
-        topic: "organization.loots" as const,
-        organizationId: data.guildId,
+        topic: "guild.loots" as const,
+        guildId: data.guildId,
       };
 
       const audience = {
@@ -294,8 +292,8 @@ export const gatewayBridgeRoutes = ({
       messageId,
     ) => {
       const scope = {
-        topic: "organization.loots" as const,
-        organizationId: data.guildId,
+        topic: "guild.loots" as const,
+        guildId: data.guildId,
       };
 
       const lootFeedEntry =
@@ -338,7 +336,7 @@ export const gatewayBridgeRoutes = ({
     },
     [RabbitRoutingKey.GUILDS_LOOTS_SHARE_UPDATE]: (data) =>
       publish(
-        { topic: "organization.loots", organizationId: data.guildId },
+        { topic: "guild.loots", guildId: data.guildId },
         { v: 1, type: "loot.share-updated", data },
       ),
     [RabbitRoutingKey.GUILDS_RESERVATIONS_CHANGED_V2]: (data) =>
@@ -346,7 +344,7 @@ export const gatewayBridgeRoutes = ({
         new Set(data.audienceGuildIds),
         (guildId) =>
           publish(
-            { topic: "organization.reservations", organizationId: guildId },
+            { topic: "guild.reservations", guildId },
             { v: 1, type: "reservation.changed", data },
           ),
         { concurrency: "unbounded", discard: true },
@@ -393,24 +391,24 @@ export const gatewayBridgeRoutes = ({
     [RabbitRoutingKey.GUILDS_PARTY_GATHERING_UPDATED]: (data, messageId) =>
       publishGatheringUpdate(hub, data, messageId),
     [RabbitRoutingKey.GUILDS_TIMERS_UPDATE]: guildRoute(
-      "organization.timers",
+      "guild.timers",
       "timer.created",
     ),
     [RabbitRoutingKey.GUILDS_TIMERS_DELETE]: guildRoute(
-      "organization.timers",
+      "guild.timers",
       "timer.deleted",
     ),
     [RabbitRoutingKey.GUILDS_HERO_RUNS_UPDATE]: guildRoute(
-      "organization.timers",
+      "guild.timers",
       "hero-run.updated",
     ),
     [RabbitRoutingKey.GUILDS_HERO_SIGHTINGS_UPDATE]: guildRoute(
-      "organization.timers",
+      "guild.timers",
       "hero-sighting.updated",
     ),
     [RabbitRoutingKey.GUILDS_LOOT_SETTINGS_CHANGED_V1]: (data, messageId) =>
       publish(
-        { topic: "organization.activity", organizationId: data.guildId },
+        { topic: "guild.activity", guildId: data.guildId },
         {
           v: 1,
           type: "loot-settings.changed",
@@ -420,44 +418,44 @@ export const gatewayBridgeRoutes = ({
       ),
     [RabbitRoutingKey.GUILDS_BINGO_UPDATED]: (data, messageId) =>
       publish(
-        { topic: "organization.activity", organizationId: data.guildId },
+        { topic: "guild.activity", guildId: data.guildId },
         { v: 1, type: "bingo.updated", data },
         messageId,
       ),
     [RabbitRoutingKey.GUILDS_SEND_MESSAGE]: guildRoute(
-      "organization.chat",
+      "guild.chat",
       "chat.created",
     ),
     [RabbitRoutingKey.GUILDS_UPDATE_MESSAGE]: guildRoute(
-      "organization.chat",
+      "guild.chat",
       "chat.updated",
     ),
     [RabbitRoutingKey.GUILDS_DELETE_MESSAGE]: guildRoute(
-      "organization.chat",
+      "guild.chat",
       "chat.deleted",
     ),
     [RabbitRoutingKey.GUILDS_CLEAR_MESSAGES]: guildRoute(
-      "organization.chat",
+      "guild.chat",
       "chat.cleared",
     ),
     [RabbitRoutingKey.GUILDS_NOTIFICATIONS_SEND]: guildRoute(
-      "organization.notifications",
+      "guild.notifications",
       "notification.sent",
     ),
     [RabbitRoutingKey.GUILDS_NOTIFICATIONS_GOING]: guildRoute(
-      "organization.notifications",
+      "guild.notifications",
       "notification.going",
     ),
     [RabbitRoutingKey.GUILDS_PARTY_GATHERING]: guildRoute(
-      "organization.notifications",
+      "guild.notifications",
       "party-gathering.updated",
     ),
     [RabbitRoutingKey.GUILDS_PARTY_GATHERING_CANCEL]: guildRoute(
-      "organization.notifications",
+      "guild.notifications",
       "party-gathering.cancelled",
     ),
     [RabbitRoutingKey.GUILDS_MEMBERS_REFRESH_JOB_UPDATE]: guildRoute(
-      "organization.members",
+      "guild.members",
       "member-refresh.updated",
     ),
     [RabbitRoutingKey.EVENT_MAP_STATUS_UPDATE]: guildRoute(

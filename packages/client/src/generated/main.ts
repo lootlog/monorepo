@@ -1920,7 +1920,7 @@ export type PublicWrappedResponseDtoLootsLegendRank = {
   ahead: number;
 } | null;
 
-export type PublicWrappedResponseDtoLootsOrganizationLegendRank = {
+export type PublicWrappedResponseDtoLootsGuildLegendRank = {
   /**
      * @minimum 0
      * @maximum 9007199254740991
@@ -1982,7 +1982,7 @@ export type PublicWrappedResponseDtoLoots = {
      * @maximum 9007199254740991
      */
   lootlogLegends: number;
-  organizationLegendRank: PublicWrappedResponseDtoLootsOrganizationLegendRank;
+  guildLegendRank: PublicWrappedResponseDtoLootsGuildLegendRank;
 };
 
 export type PublicWrappedResponseDtoRosterCharactersItem = {
@@ -9629,22 +9629,22 @@ export interface AcceptReservationShareInvitationDto {
   targetGuildId: string;
 }
 
-export type ReservationShareInvitationPreviewResponseDtoSourceOrganization = {
+export type ReservationShareInvitationPreviewResponseDtoSourceGuild = {
   name: string;
   iconUrl: string | null;
 };
 
-export type ReservationShareInvitationPreviewResponseDtoEligibleTargetOrganizationsItem = {
+export type ReservationShareInvitationPreviewResponseDtoEligibleTargetGuildsItem = {
   name: string;
   iconUrl: string | null;
   id: string;
 };
 
 export interface ReservationShareInvitationPreviewResponseDto {
-  sourceOrganization: ReservationShareInvitationPreviewResponseDtoSourceOrganization;
+  sourceGuild: ReservationShareInvitationPreviewResponseDtoSourceGuild;
   /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$ */
   expiresAt: string;
-  eligibleTargetOrganizations: ReservationShareInvitationPreviewResponseDtoEligibleTargetOrganizationsItem[];
+  eligibleTargetGuilds: ReservationShareInvitationPreviewResponseDtoEligibleTargetGuildsItem[];
 }
 
 export interface CreateReservationShareInvitationResponseDto {
@@ -9688,7 +9688,7 @@ export type ReservationResponseDtoAuthor = {
   avatarUrl: string | null;
 };
 
-export type ReservationResponseDtoSourceOrganization = {
+export type ReservationResponseDtoSourceGuild = {
   name: string;
   iconUrl: string | null;
   isCurrent: boolean;
@@ -9745,7 +9745,7 @@ export interface ReservationResponseDto {
   /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$ */
   createdAt: string;
   author: ReservationResponseDtoAuthor;
-  sourceOrganization: ReservationResponseDtoSourceOrganization;
+  sourceGuild: ReservationResponseDtoSourceGuild;
   isMine: boolean;
   canEdit: boolean;
   canCancel: boolean;
@@ -9778,7 +9778,7 @@ export type MyReservationsResponseDtoItemsItemAuthor = {
   avatarUrl: string | null;
 };
 
-export type MyReservationsResponseDtoItemsItemSourceOrganization = {
+export type MyReservationsResponseDtoItemsItemSourceGuild = {
   name: string;
   iconUrl: string | null;
   isCurrent: boolean;
@@ -9835,7 +9835,7 @@ export type MyReservationsResponseDtoItemsItem = {
   /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$ */
   createdAt: string;
   author: MyReservationsResponseDtoItemsItemAuthor;
-  sourceOrganization: MyReservationsResponseDtoItemsItemSourceOrganization;
+  sourceGuild: MyReservationsResponseDtoItemsItemSourceGuild;
   isMine: boolean;
   canEdit: boolean;
   canCancel: boolean;
@@ -9873,7 +9873,7 @@ export type ReservationWindowResponseDtoItemsItemAuthor = {
   avatarUrl: string | null;
 };
 
-export type ReservationWindowResponseDtoItemsItemSourceOrganization = {
+export type ReservationWindowResponseDtoItemsItemSourceGuild = {
   name: string;
   iconUrl: string | null;
   isCurrent: boolean;
@@ -9930,7 +9930,7 @@ export type ReservationWindowResponseDtoItemsItem = {
   /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$ */
   createdAt: string;
   author: ReservationWindowResponseDtoItemsItemAuthor;
-  sourceOrganization: ReservationWindowResponseDtoItemsItemSourceOrganization;
+  sourceGuild: ReservationWindowResponseDtoItemsItemSourceGuild;
   isMine: boolean;
   canEdit: boolean;
   canCancel: boolean;
@@ -9956,7 +9956,7 @@ export type ReservationSpotsResponseDtoItemCurrentReservationAuthor = {
   avatarUrl: string | null;
 };
 
-export type ReservationSpotsResponseDtoItemCurrentReservationSourceOrganization = {
+export type ReservationSpotsResponseDtoItemCurrentReservationSourceGuild = {
   name: string;
   iconUrl: string | null;
   isCurrent: boolean;
@@ -10013,7 +10013,7 @@ export type ReservationSpotsResponseDtoItemCurrentReservation = {
   /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$ */
   createdAt: string;
   author: ReservationSpotsResponseDtoItemCurrentReservationAuthor;
-  sourceOrganization: ReservationSpotsResponseDtoItemCurrentReservationSourceOrganization;
+  sourceGuild: ReservationSpotsResponseDtoItemCurrentReservationSourceGuild;
   isMine: boolean;
   canEdit: boolean;
   canCancel: boolean;
@@ -10027,7 +10027,7 @@ export type ReservationSpotsResponseDtoItemNextReservationAuthor = {
   avatarUrl: string | null;
 };
 
-export type ReservationSpotsResponseDtoItemNextReservationSourceOrganization = {
+export type ReservationSpotsResponseDtoItemNextReservationSourceGuild = {
   name: string;
   iconUrl: string | null;
   isCurrent: boolean;
@@ -10084,7 +10084,7 @@ export type ReservationSpotsResponseDtoItemNextReservation = {
   /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$ */
   createdAt: string;
   author: ReservationSpotsResponseDtoItemNextReservationAuthor;
-  sourceOrganization: ReservationSpotsResponseDtoItemNextReservationSourceOrganization;
+  sourceGuild: ReservationSpotsResponseDtoItemNextReservationSourceGuild;
   isMine: boolean;
   canEdit: boolean;
   canCancel: boolean;
@@ -11068,7 +11068,7 @@ export type GuildWrappedResponseDtoStanding = {
      * @minimum 0
      * @maximum 9007199254740991
      */
-  organizations: number;
+  guilds: number;
 } | null;
 
 export interface GuildWrappedResponseDto {
@@ -11487,7 +11487,7 @@ export type UserWrappedResponseDtoLootsLegendRank = {
   ahead: number;
 } | null;
 
-export type UserWrappedResponseDtoLootsOrganizationLegendRankLeadersItem = {
+export type UserWrappedResponseDtoLootsGuildLegendRankLeadersItem = {
   name: string;
   /**
      * @minimum 0
@@ -11496,8 +11496,8 @@ export type UserWrappedResponseDtoLootsOrganizationLegendRankLeadersItem = {
   legends: number;
 };
 
-export type UserWrappedResponseDtoLootsOrganizationLegendRank = {
-  organization: string;
+export type UserWrappedResponseDtoLootsGuildLegendRank = {
+  guild: string;
   /**
      * @minimum 0
      * @maximum 9007199254740991
@@ -11513,7 +11513,7 @@ export type UserWrappedResponseDtoLootsOrganizationLegendRank = {
      * @maximum 9007199254740991
      */
   legends: number;
-  leaders: UserWrappedResponseDtoLootsOrganizationLegendRankLeadersItem[];
+  leaders: UserWrappedResponseDtoLootsGuildLegendRankLeadersItem[];
 } | null;
 
 export type UserWrappedResponseDtoLoots = {
@@ -11565,7 +11565,7 @@ export type UserWrappedResponseDtoLoots = {
      * @maximum 9007199254740991
      */
   lootlogLegends: number;
-  organizationLegendRank: UserWrappedResponseDtoLootsOrganizationLegendRank;
+  guildLegendRank: UserWrappedResponseDtoLootsGuildLegendRank;
 };
 
 export type UserWrappedResponseDtoRosterCharactersItem = {
@@ -13537,7 +13537,7 @@ export interface UpdateRolePermissionsDto {
   lvlRangeTo: number;
 }
 
-export interface OrganizationAnnouncementDto {
+export interface GuildAnnouncementDto {
   /**
      * @minLength 1
      * @maxLength 500
@@ -13549,9 +13549,9 @@ export interface OrganizationAnnouncementDto {
   updatedAt: string;
 }
 
-export type OrganizationAnnouncementResponseDto = OrganizationAnnouncementDto | null;
+export type GuildAnnouncementResponseDto = GuildAnnouncementDto | null;
 
-export interface UpdateOrganizationAnnouncementDto {
+export interface UpdateGuildAnnouncementDto {
   /**
      * @maxLength 500
      * @pattern ^\S[\s\S]*\S$|^\S$|^$
@@ -13640,7 +13640,7 @@ export interface UpdateGuildConfigDto {
   lootDrawExcludedNpcTypes?: UpdateGuildConfigDtoLootDrawExcludedNpcTypesItem[];
 }
 
-export interface ManageableOrganizationResponse {
+export interface ManageableGuildResponse {
   id: string;
   name: string;
   icon?: string | null;
@@ -13919,7 +13919,7 @@ export type GameClientBootstrapResponseDtoLootlogConfig = {[key: string]: {
 
 export type GameClientBootstrapResponseDtoGuildPermissions = {[key: string]: ('OWNER' | 'ADMIN' | 'LOOTLOG_MANAGE' | 'LOOTLOG_ACCESS' | 'LOOTLOG_LOOTS_READ' | 'LOOTLOG_LOOTS_WRITE' | 'LOOTLOG_LOOTS_ARCHIVE' | 'LOOTLOG_LOOTS_DRAW' | 'LOOTLOG_LOOTS_TITANS_READ' | 'LOOTLOG_LOOTS_HEROES_READ' | 'LOOTLOG_TIMERS_READ' | 'LOOTLOG_TIMERS_WRITE' | 'LOOTLOG_TIMERS_RESET' | 'LOOTLOG_TIMERS_DELETE' | 'LOOTLOG_TIMERS_TITANS_READ' | 'LOOTLOG_TIMERS_HEROES_READ' | 'LOOTLOG_HERO_SIGHTINGS_READ' | 'LOOTLOG_HERO_SIGHTINGS_WRITE' | 'LOOTLOG_RESERVATIONS_READ' | 'LOOTLOG_RESERVATIONS_WRITE' | 'LOOTLOG_ONLINE_PLAYERS_READ' | 'LOOTLOG_PRESENCE_LOCATION_READ' | 'LOOTLOG_CHAT_READ' | 'LOOTLOG_CHAT_WRITE' | 'LOOTLOG_CHAT_TITANS_READ' | 'LOOTLOG_CHAT_HEROES_READ' | 'LOOTLOG_NOTIFICATIONS_READ' | 'LOOTLOG_NOTIFICATIONS_SEND' | 'LOOTLOG_NOTIFICATIONS_TITANS_READ' | 'LOOTLOG_NOTIFICATIONS_HEROES_READ' | 'LOOTLOG_EVENTS_MANAGE_ASSIGNMENTS' | 'LOOTLOG_EVENTS_MANAGE_WINDOWS' | 'LOOTLOG_EVENTS_SETTLE_WINDOWS' | 'LOOTLOG_EVENTS_MANAGE_POINTS' | 'LOOTLOG_EVENTS_MANAGE_SCORING' | 'LOOTLOG_EVENTS_DELETE' | 'LOOTLOG_EVENTS_MANAGE' | 'LOOTLOG_EVENTS_READ' | 'LOOTLOG_EVENTS_WRITE' | 'LOOTLOG_DOCS_READ' | 'LOOTLOG_DOCS_WRITE')[]} | null;
 
-export type GameClientBootstrapResponseDtoOrganizationAnnouncements = {[key: string]: OrganizationAnnouncementResponseDto | null} | null;
+export type GameClientBootstrapResponseDtoGuildAnnouncements = {[key: string]: GuildAnnouncementResponseDto | null} | null;
 
 export interface UserCurrentGuildResponseDto {
   id: string;
@@ -14019,7 +14019,7 @@ export interface GameClientBootstrapResponseDto {
   settingsDocuments: SettingsDocumentsResponseDto | null;
   guildTimerDocuments: GuildSettingsDocumentsResponseDto | null;
   guildPermissions: GameClientBootstrapResponseDtoGuildPermissions;
-  organizationAnnouncements: GameClientBootstrapResponseDtoOrganizationAnnouncements;
+  guildAnnouncements: GameClientBootstrapResponseDtoGuildAnnouncements;
   characterAura: OwnCharacterAuraResponseDto | null;
   characterAuras: CharacterAurasResponseDto | null;
 }
@@ -18843,16 +18843,16 @@ export const getGetManageableUserGuildsUrl = () => {
  * Retrieve guilds where the authenticated user has Discord administrator permissions
  * @summary Get manageable user guilds
  */
-export const getManageableUserGuilds = async ( options?: Parameters<typeof mainFetch>[1]): Promise<ManageableOrganizationResponse[]> => {
+export const getManageableUserGuilds = async ( options?: Parameters<typeof mainFetch>[1]): Promise<ManageableGuildResponse[]> => {
 
-  return mainFetch<ManageableOrganizationResponse[]>(getGetManageableUserGuildsUrl(),
+  return mainFetch<ManageableGuildResponse[]>(getGetManageableUserGuildsUrl(),
   {
     ...options,
     method: 'GET'
 
 
   },
-  (v): v is ManageableOrganizationResponse[] => responds_GetManageableUserGuilds(v)
+  (v): v is ManageableGuildResponse[] => responds_GetManageableUserGuilds(v)
 );}
 
 
@@ -19725,16 +19725,16 @@ export const getGetGuildAnnouncementUrl = ({ guildId }: GetGuildAnnouncementPath
  * Returns the announcement the guild's administrators show to its members in game, or null when none is set.
  * @summary Get the guild announcement
  */
-export const getGuildAnnouncement = async ({ guildId }: GetGuildAnnouncementPathParameters, options?: Parameters<typeof mainFetch>[1]): Promise<OrganizationAnnouncementResponseDto | null> => {
+export const getGuildAnnouncement = async ({ guildId }: GetGuildAnnouncementPathParameters, options?: Parameters<typeof mainFetch>[1]): Promise<GuildAnnouncementResponseDto | null> => {
 
-  return mainFetch<OrganizationAnnouncementResponseDto | null>(getGetGuildAnnouncementUrl({ guildId }),
+  return mainFetch<GuildAnnouncementResponseDto | null>(getGetGuildAnnouncementUrl({ guildId }),
   {
     ...options,
     method: 'GET'
 
 
   },
-  (v): v is OrganizationAnnouncementResponseDto | null => matches_OrganizationAnnouncementResponseDto(v)
+  (v): v is GuildAnnouncementResponseDto | null => matches_GuildAnnouncementResponseDto(v)
 );}
 
 
@@ -19887,16 +19887,16 @@ export const getUpdateGuildAnnouncementUrl = ({ guildId }: UpdateGuildAnnounceme
  * @summary Set or clear the guild announcement
  */
 export const updateGuildAnnouncement = async ({ guildId }: UpdateGuildAnnouncementPathParameters,
-    updateOrganizationAnnouncementDto: UpdateOrganizationAnnouncementDto, options?: Parameters<typeof mainFetch>[1]): Promise<OrganizationAnnouncementResponseDto | null> => {
+    updateGuildAnnouncementDto: UpdateGuildAnnouncementDto, options?: Parameters<typeof mainFetch>[1]): Promise<GuildAnnouncementResponseDto | null> => {
 
-  return mainFetch<OrganizationAnnouncementResponseDto | null>(getUpdateGuildAnnouncementUrl({ guildId }),
+  return mainFetch<GuildAnnouncementResponseDto | null>(getUpdateGuildAnnouncementUrl({ guildId }),
   {
     ...options,
     method: 'PUT',
     headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
-    body: JSON.stringify(updateOrganizationAnnouncementDto)
+    body: JSON.stringify(updateGuildAnnouncementDto)
   },
-  (v): v is OrganizationAnnouncementResponseDto | null => matches_OrganizationAnnouncementResponseDto(v)
+  (v): v is GuildAnnouncementResponseDto | null => matches_GuildAnnouncementResponseDto(v)
 );}
 
 
@@ -19933,9 +19933,9 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
   return  { mutationFn, ...mutationOptions }}
 
     export type UpdateGuildAnnouncementMutationResult = NonNullable<Awaited<ReturnType<typeof updateGuildAnnouncement>>>
-    export type UpdateGuildAnnouncementMutationBody = BodyType<UpdateOrganizationAnnouncementDto>
+    export type UpdateGuildAnnouncementMutationBody = BodyType<UpdateGuildAnnouncementDto>
     export type UpdateGuildAnnouncementMutationError = ErrorType<HttpErrorResponse | RequestValidationError | ReauthenticationRequiredEncoded>
-    export type UpdateGuildAnnouncementMutationVariables = {pathParams: UpdateGuildAnnouncementPathParameters;data: BodyType<UpdateOrganizationAnnouncementDto>}
+    export type UpdateGuildAnnouncementMutationVariables = {pathParams: UpdateGuildAnnouncementPathParameters;data: BodyType<UpdateGuildAnnouncementDto>}
 
     /**
  * Replaces the guild announcement; a null text removes it. Requires the administrator capability.
@@ -45955,11 +45955,11 @@ const matches_UserCurrentGuildResponseDto: ResponseCheck = /*#__PURE__*/ lazy_ch
 const responds_GetCurrentUserGuilds: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_array_of(matches_UserCurrentGuildResponseDto));
 const responds_RefreshCurrentUserGuilds: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_array_of(matches_UserCurrentGuildResponseDto));
 const responds_GetCurrentUserAccessibleGuilds: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_array_of(matches_UserCurrentGuildResponseDto));
-const matches_GameClientBootstrapResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"accessibleGuilds": is_any_of(is_array_of(matches_UserCurrentGuildResponseDto), is_null), "userPreferences": is_any_of(matches_UserPreferencesResponseDto, is_null), "lootlogConfig": is_any_of(is_object({}, {}, is_object({"userId": is_string, "accountId": is_string, "characterId": is_string, "catchingGuildIds": is_array_of(is_string)})), is_null), "settingsDocuments": is_any_of(matches_SettingsDocumentsResponseDto, is_null), "guildTimerDocuments": is_any_of(matches_GuildSettingsDocumentsResponseDto, is_null), "guildPermissions": is_any_of(is_object({}, {}, is_array_of(one_of_12)), is_null), "organizationAnnouncements": is_any_of(is_object({}, {}, matches_OrganizationAnnouncementResponseDto), is_null), "characterAura": is_any_of(matches_OwnCharacterAuraResponseDto, is_null), "characterAuras": is_any_of(matches_CharacterAurasResponseDto, is_null)}));
+const matches_GameClientBootstrapResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"accessibleGuilds": is_any_of(is_array_of(matches_UserCurrentGuildResponseDto), is_null), "userPreferences": is_any_of(matches_UserPreferencesResponseDto, is_null), "lootlogConfig": is_any_of(is_object({}, {}, is_object({"userId": is_string, "accountId": is_string, "characterId": is_string, "catchingGuildIds": is_array_of(is_string)})), is_null), "settingsDocuments": is_any_of(matches_SettingsDocumentsResponseDto, is_null), "guildTimerDocuments": is_any_of(matches_GuildSettingsDocumentsResponseDto, is_null), "guildPermissions": is_any_of(is_object({}, {}, is_array_of(one_of_12)), is_null), "guildAnnouncements": is_any_of(is_object({}, {}, matches_GuildAnnouncementResponseDto), is_null), "characterAura": is_any_of(matches_OwnCharacterAuraResponseDto, is_null), "characterAuras": is_any_of(matches_CharacterAurasResponseDto, is_null)}));
 const matches_SettingsDocumentsResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"domains": is_object({}, {}, is_object({"effective": is_object({}), "layers": is_array_of(is_object({"scope": is_object({"type": one_of_10, "id": is_string}), "overrides": is_object({})}, {"schemaVersion": Number.isInteger, "updatedAt": is_string})), "sources": is_object({}, {}, is_any_of(one_of_11, is_object({"type": one_of_10, "id": is_string}))), "schemaVersion": Number.isInteger}, {"updatedAt": is_string}))}));
 const matches_GuildSettingsDocumentsResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"guilds": is_object({}, {}, matches_SettingsDocumentsResponseDto)}));
-const matches_OrganizationAnnouncementResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_any_of(matches_OrganizationAnnouncementDto, is_null));
-const matches_OrganizationAnnouncementDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"text": is_string, "enabled": is_boolean, "updatedAt": is_string}));
+const matches_GuildAnnouncementResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_any_of(matches_GuildAnnouncementDto, is_null));
+const matches_GuildAnnouncementDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"text": is_string, "enabled": is_boolean, "updatedAt": is_string}));
 const matches_OwnCharacterAuraResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"auras": is_array_of(matches_CharacterAuraResponseDto), "canChange": is_boolean, "personalAuraIds": is_array_of(one_of_15), "canGrant": is_boolean}));
 const matches_CharacterAuraResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"gameVersion": one_of_13, "gameAccountId": is_string, "characterId": is_string, "auraId": one_of_14}));
 const matches_CharacterAurasResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"auras": is_array_of(matches_CharacterAuraResponseDto)}));
@@ -45973,8 +45973,8 @@ const matches_MemberSummaryResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check
 const responds_GetGuildMembersSummary: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_array_of(matches_MemberSummaryResponseDto));
 const matches_MemberRefreshJobResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"id": Number.isFinite, "guildId": is_string, "status": one_of_18, "totalMembers": Number.isFinite, "processedMembers": Number.isFinite, "failedMembers": Number.isFinite, "createdAt": is_string, "nextAvailableAt": is_string}, {"completedAt": is_any_of(is_string, is_null)}));
 const matches_NullableMemberRefreshJobResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_any_of(matches_MemberRefreshJobResponseDto, is_null));
-const matches_ManageableOrganizationResponse: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"id": is_string, "name": is_string}, {"icon": is_any_of(is_string, is_null)}));
-const responds_GetManageableUserGuilds: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_array_of(matches_ManageableOrganizationResponse));
+const matches_ManageableGuildResponse: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"id": is_string, "name": is_string}, {"icon": is_any_of(is_string, is_null)}));
+const responds_GetManageableUserGuilds: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_array_of(matches_ManageableGuildResponse));
 const matches_GuildResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"id": is_string, "name": is_string, "ownerId": is_string, "publicStatsCardEnabled": is_boolean, "reservationMaxDurationMinutes": Number.isFinite, "reservationMinDurationMinutes": Number.isFinite, "reservationTimeGranularityMinutes": Number.isFinite, "reservationMaxAdvanceDays": Number.isFinite, "reservationActiveLimitPerSpot": Number.isFinite, "lootDrawExcludedNpcTypes": is_array_of(one_of_5)}, {"icon": is_any_of(is_string, is_null), "vanityUrl": is_any_of(is_string, is_null), "banner": is_any_of(is_string, is_null)}));
 const responds_GetWorldsByGuildId: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_array_of(is_string));
 const responds_GetGuildPermissions: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_array_of(one_of_12));
@@ -46013,14 +46013,14 @@ const matches_MemberSummary: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_o
 const matches_LootStandingDrawDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"drawId": Number.isFinite, "itemHid": is_string, "winner": is_object({"name": is_string, "prof": is_any_of(one_of_4, is_null), "lvl": is_any_of(Number.isFinite, is_null)})}));
 const matches_LootStatsResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"overview": is_object({"totalLoots": Number.isFinite, "totalItems": Number.isFinite, "legendaryItems": Number.isFinite, "heroicItems": Number.isFinite, "avgItemLevel": Number.isFinite}), "byRarity": is_object({}, {}, is_object({"count": Number.isFinite, "percentage": Number.isFinite})), "timeline": is_array_of(is_object({"date": is_string, "total": Number.isFinite, "byRarity": is_object({}, {}, Number.isFinite)})), "topNpcs": is_array_of(is_object({"npcId": Number.isFinite, "name": is_string, "type": is_any_of(one_of_5, is_null), "lvl": is_any_of(Number.isFinite, is_null), "icon": is_any_of(is_string, is_null), "count": Number.isFinite, "byRarity": is_object({}, {}, Number.isFinite)})), "topContributors": is_array_of(is_object({"memberId": Number.isFinite, "name": is_string, "avatar": is_any_of(is_string, is_null), "userId": is_string, "count": Number.isFinite, "byRarity": is_object({}, {}, Number.isFinite)})), "topItems": is_array_of(is_object({"itemId": Number.isFinite, "hid": is_string, "name": is_string, "icon": is_string, "rarity": one_of_3, "lvl": Number.isFinite, "count": Number.isFinite})), "computedAt": is_string}));
 const matches_UserLootStatsResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"characters": is_array_of(is_object({"world": is_string, "characterId": is_string, "name": is_string})), "overview": is_object({"totalLoots": Number.isFinite, "totalItems": Number.isFinite, "legendaryItems": Number.isFinite, "heroicItems": Number.isFinite, "avgItemLevel": Number.isFinite, "caughtLegendaryItems": Number.isFinite}), "timeline": is_array_of(is_object({"date": is_string, "total": Number.isFinite, "byRarity": is_object({}, {}, Number.isFinite)})), "topNpcs": is_array_of(is_object({"npcId": Number.isFinite, "name": is_string, "type": is_any_of(one_of_5, is_null), "lvl": is_any_of(Number.isFinite, is_null), "icon": is_any_of(is_string, is_null), "count": Number.isFinite, "byRarity": is_object({}, {}, Number.isFinite)})), "legends": is_array_of(is_object({"itemId": Number.isFinite, "name": is_string, "icon": is_string, "stat": is_string, "type": is_any_of(is_string, is_null), "world": is_string, "npc": is_object({"id": Number.isFinite, "name": is_string, "lvl": is_any_of(Number.isFinite, is_null), "icon": is_any_of(is_string, is_null)}), "count": Number.isFinite, "caught": Number.isFinite, "caughtBy": is_array_of(is_object({"characterId": is_string, "name": is_string, "caught": Number.isFinite})), "npcKills": Number.isFinite})), "monsters": is_array_of(is_object({"world": is_string, "npc": is_object({"id": Number.isFinite, "name": is_string, "lvl": is_any_of(Number.isFinite, is_null), "icon": is_any_of(is_string, is_null)}), "kills": Number.isFinite, "legends": Number.isFinite, "caught": Number.isFinite}))}));
-const matches_UserWrappedResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"year": Number.isInteger, "character": is_any_of(is_object({"name": is_string, "icon": is_any_of(is_string, is_null), "world": is_string}), is_null), "loots": is_object({"total": Number.isInteger, "unique": Number.isInteger, "heroic": Number.isInteger, "legends": Number.isInteger, "bestDay": is_any_of(is_object({"date": is_string, "legends": Number.isInteger, "heroic": Number.isInteger}), is_null), "bestMonth": is_any_of(is_object({"month": Number.isInteger, "legends": Number.isInteger, "heroic": Number.isInteger}), is_null), "luckyWeekday": is_any_of(is_object({"weekday": Number.isInteger, "legends": Number.isInteger}), is_null), "luckyHour": is_any_of(is_object({"hour": Number.isInteger, "legends": Number.isInteger}), is_null), "firstLegend": is_any_of(is_object({"itemName": is_string, "itemIcon": is_string, "npcName": is_any_of(is_string, is_null), "world": is_string, "droppedAt": is_string}), is_null), "lastLegend": is_any_of(is_object({"itemName": is_string, "itemIcon": is_string, "npcName": is_any_of(is_string, is_null), "world": is_string, "droppedAt": is_string}), is_null), "richestFight": is_any_of(is_object({"legends": Number.isInteger, "npcName": is_any_of(is_string, is_null), "npcIcon": is_any_of(is_string, is_null), "droppedAt": is_string}), is_null), "longestDrought": is_any_of(is_object({"days": Number.isInteger, "from": is_string, "to": is_string}), is_null), "luckyNpc": is_any_of(is_object({"name": is_string, "icon": is_any_of(is_string, is_null), "world": is_string, "legends": Number.isInteger}), is_null), "luckyMap": is_any_of(is_object({"name": is_string, "legends": Number.isInteger}), is_null), "legendsCaught": Number.isInteger, "legendsToOthers": Number.isInteger, "topTaker": is_any_of(is_object({"name": is_string, "legends": Number.isInteger}), is_null), "rarestLegends": is_array_of(is_object({"itemName": is_string, "itemIcon": is_string, "npcName": is_any_of(is_string, is_null), "npcIcon": is_any_of(is_string, is_null), "npcType": is_any_of(one_of_5, is_null), "world": is_string, "location": is_string, "droppedAt": is_string, "partySize": Number.isInteger, "lootlogDrops": Number.isInteger, "character": is_any_of(is_string, is_null)})), "legendRank": is_any_of(is_object({"players": Number.isInteger, "ahead": Number.isInteger}), is_null), "lootlogLegends": Number.isInteger, "organizationLegendRank": is_any_of(is_object({"organization": is_string, "members": Number.isInteger, "place": Number.isInteger, "legends": Number.isInteger, "leaders": is_array_of(is_object({"name": is_string, "legends": Number.isInteger}))}), is_null)}), "roster": is_object({"characterCount": Number.isInteger, "characters": is_array_of(is_object({"name": is_string, "icon": is_any_of(is_string, is_null), "world": is_string, "loots": Number.isInteger, "legendsCaught": Number.isInteger})), "forgotten": is_any_of(is_object({"name": is_string, "icon": is_any_of(is_string, is_null), "world": is_string, "loots": Number.isInteger}), is_null), "worlds": is_array_of(is_object({"world": is_string, "loots": Number.isInteger, "legends": Number.isInteger}))}), "kills": is_object({"trackedSince": is_any_of(is_string, is_null), "total": Number.isInteger, "byType": is_array_of(is_object({"type": one_of_5, "kills": Number.isInteger})), "distinctNpcs": Number.isInteger, "months": is_array_of(is_object({"month": Number.isInteger, "kills": Number.isInteger})), "recordDay": is_any_of(is_object({"date": is_string, "kills": Number.isInteger}), is_null), "recordHour": is_any_of(is_object({"start": is_string, "kills": Number.isInteger}), is_null), "longestMarathonHours": Number.isInteger, "longestDayStreak": Number.isInteger, "unluckiestNpc": is_any_of(is_object({"name": is_string, "icon": is_any_of(is_string, is_null), "world": is_string, "kills": Number.isInteger, "lootlogLegends": Number.isInteger}), is_null), "topNpcs": is_array_of(is_object({"world": is_string, "name": is_string, "type": one_of_5, "icon": is_any_of(is_string, is_null), "kills": Number.isInteger})), "characters": is_array_of(is_object({"world": is_string, "characterId": is_string, "name": is_any_of(is_string, is_null), "icon": is_any_of(is_string, is_null), "kills": Number.isInteger}))}), "people": is_object({"distinct": Number.isInteger, "crew": is_array_of(is_object({"name": is_string, "profession": is_any_of(is_string, is_null), "icon": is_any_of(is_string, is_null), "loots": Number.isInteger, "legends": Number.isInteger})), "bestDuo": is_any_of(is_object({"name": is_string, "profession": is_any_of(is_string, is_null), "icon": is_any_of(is_string, is_null), "loots": Number.isInteger, "legends": Number.isInteger}), is_null)}), "pvp": is_any_of(matches_WrappedPvpDto, is_null), "online": is_any_of(matches_WrappedOnlineDto, is_null), "style": is_any_of(one_of_28, is_null), "shareToken": is_any_of(is_string, is_null), "title": one_of_29, "titleShownInGame": is_boolean, "computedAt": is_string}));
+const matches_UserWrappedResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"year": Number.isInteger, "character": is_any_of(is_object({"name": is_string, "icon": is_any_of(is_string, is_null), "world": is_string}), is_null), "loots": is_object({"total": Number.isInteger, "unique": Number.isInteger, "heroic": Number.isInteger, "legends": Number.isInteger, "bestDay": is_any_of(is_object({"date": is_string, "legends": Number.isInteger, "heroic": Number.isInteger}), is_null), "bestMonth": is_any_of(is_object({"month": Number.isInteger, "legends": Number.isInteger, "heroic": Number.isInteger}), is_null), "luckyWeekday": is_any_of(is_object({"weekday": Number.isInteger, "legends": Number.isInteger}), is_null), "luckyHour": is_any_of(is_object({"hour": Number.isInteger, "legends": Number.isInteger}), is_null), "firstLegend": is_any_of(is_object({"itemName": is_string, "itemIcon": is_string, "npcName": is_any_of(is_string, is_null), "world": is_string, "droppedAt": is_string}), is_null), "lastLegend": is_any_of(is_object({"itemName": is_string, "itemIcon": is_string, "npcName": is_any_of(is_string, is_null), "world": is_string, "droppedAt": is_string}), is_null), "richestFight": is_any_of(is_object({"legends": Number.isInteger, "npcName": is_any_of(is_string, is_null), "npcIcon": is_any_of(is_string, is_null), "droppedAt": is_string}), is_null), "longestDrought": is_any_of(is_object({"days": Number.isInteger, "from": is_string, "to": is_string}), is_null), "luckyNpc": is_any_of(is_object({"name": is_string, "icon": is_any_of(is_string, is_null), "world": is_string, "legends": Number.isInteger}), is_null), "luckyMap": is_any_of(is_object({"name": is_string, "legends": Number.isInteger}), is_null), "legendsCaught": Number.isInteger, "legendsToOthers": Number.isInteger, "topTaker": is_any_of(is_object({"name": is_string, "legends": Number.isInteger}), is_null), "rarestLegends": is_array_of(is_object({"itemName": is_string, "itemIcon": is_string, "npcName": is_any_of(is_string, is_null), "npcIcon": is_any_of(is_string, is_null), "npcType": is_any_of(one_of_5, is_null), "world": is_string, "location": is_string, "droppedAt": is_string, "partySize": Number.isInteger, "lootlogDrops": Number.isInteger, "character": is_any_of(is_string, is_null)})), "legendRank": is_any_of(is_object({"players": Number.isInteger, "ahead": Number.isInteger}), is_null), "lootlogLegends": Number.isInteger, "guildLegendRank": is_any_of(is_object({"guild": is_string, "members": Number.isInteger, "place": Number.isInteger, "legends": Number.isInteger, "leaders": is_array_of(is_object({"name": is_string, "legends": Number.isInteger}))}), is_null)}), "roster": is_object({"characterCount": Number.isInteger, "characters": is_array_of(is_object({"name": is_string, "icon": is_any_of(is_string, is_null), "world": is_string, "loots": Number.isInteger, "legendsCaught": Number.isInteger})), "forgotten": is_any_of(is_object({"name": is_string, "icon": is_any_of(is_string, is_null), "world": is_string, "loots": Number.isInteger}), is_null), "worlds": is_array_of(is_object({"world": is_string, "loots": Number.isInteger, "legends": Number.isInteger}))}), "kills": is_object({"trackedSince": is_any_of(is_string, is_null), "total": Number.isInteger, "byType": is_array_of(is_object({"type": one_of_5, "kills": Number.isInteger})), "distinctNpcs": Number.isInteger, "months": is_array_of(is_object({"month": Number.isInteger, "kills": Number.isInteger})), "recordDay": is_any_of(is_object({"date": is_string, "kills": Number.isInteger}), is_null), "recordHour": is_any_of(is_object({"start": is_string, "kills": Number.isInteger}), is_null), "longestMarathonHours": Number.isInteger, "longestDayStreak": Number.isInteger, "unluckiestNpc": is_any_of(is_object({"name": is_string, "icon": is_any_of(is_string, is_null), "world": is_string, "kills": Number.isInteger, "lootlogLegends": Number.isInteger}), is_null), "topNpcs": is_array_of(is_object({"world": is_string, "name": is_string, "type": one_of_5, "icon": is_any_of(is_string, is_null), "kills": Number.isInteger})), "characters": is_array_of(is_object({"world": is_string, "characterId": is_string, "name": is_any_of(is_string, is_null), "icon": is_any_of(is_string, is_null), "kills": Number.isInteger}))}), "people": is_object({"distinct": Number.isInteger, "crew": is_array_of(is_object({"name": is_string, "profession": is_any_of(is_string, is_null), "icon": is_any_of(is_string, is_null), "loots": Number.isInteger, "legends": Number.isInteger})), "bestDuo": is_any_of(is_object({"name": is_string, "profession": is_any_of(is_string, is_null), "icon": is_any_of(is_string, is_null), "loots": Number.isInteger, "legends": Number.isInteger}), is_null)}), "pvp": is_any_of(matches_WrappedPvpDto, is_null), "online": is_any_of(matches_WrappedOnlineDto, is_null), "style": is_any_of(one_of_28, is_null), "shareToken": is_any_of(is_string, is_null), "title": one_of_29, "titleShownInGame": is_boolean, "computedAt": is_string}));
 const matches_WrappedPvpDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"battles": Number.isInteger, "wins": Number.isInteger, "losses": Number.isInteger, "longestWinStreak": Number.isInteger, "damageDealt": Number.isInteger, "criticalHits": Number.isInteger, "evasions": Number.isInteger, "blocks": Number.isInteger, "nemesis": is_any_of(is_object({"name": is_string, "losses": Number.isInteger}), is_null), "favouriteVictim": is_any_of(is_object({"name": is_string, "wins": Number.isInteger}), is_null), "giantSlain": is_any_of(is_object({"name": is_string, "levelGap": Number.isInteger}), is_null), "legendaryBonuses": is_array_of(is_object({"bonus": one_of_27, "count": Number.isInteger}))}));
 const matches_WrappedOnlineDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"trackedSince": is_any_of(is_string, is_null), "minutes": Number.isInteger, "activeDays": Number.isInteger, "longestDayStreak": Number.isInteger, "longestSessionMinutes": Number.isInteger, "latestLogout": is_any_of(is_string, is_null), "minutesByHour": is_array_of(Number.isInteger), "minutesByWeekday": is_array_of(Number.isInteger), "worlds": is_array_of(is_object({"world": is_string, "minutes": Number.isInteger}))}));
 const matches_UserWrappedTitleResponseDto_Output: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"title": is_any_of(one_of_29, is_null)}));
 const matches_UserWrappedShareResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"style": is_any_of(one_of_28, is_null), "shareToken": is_any_of(is_string, is_null)}));
 const matches_UserWrappedGameTitleResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"titleShownInGame": is_boolean}));
 const matches_WrappedTitlesResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"titles": is_array_of(is_object({"gameVersion": one_of_13, "gameAccountId": is_string, "title": one_of_29}))}));
-const matches_GuildWrappedResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"year": Number.isInteger, "loots": is_object({"total": Number.isInteger, "unique": Number.isInteger, "heroic": Number.isInteger, "legends": Number.isInteger, "bestDay": is_any_of(is_object({"date": is_string, "legends": Number.isInteger, "heroic": Number.isInteger}), is_null), "bestMonth": is_any_of(is_object({"month": Number.isInteger, "legends": Number.isInteger, "heroic": Number.isInteger}), is_null), "firstLegend": is_any_of(is_object({"itemName": is_string, "itemIcon": is_string, "npcName": is_any_of(is_string, is_null), "world": is_string, "droppedAt": is_string}), is_null), "luckyNpc": is_any_of(is_object({"name": is_string, "icon": is_any_of(is_string, is_null), "world": is_string, "legends": Number.isInteger}), is_null), "luckyMap": is_any_of(is_object({"name": is_string, "legends": Number.isInteger}), is_null), "rarestLegends": is_array_of(is_object({"itemName": is_string, "itemIcon": is_string, "npcName": is_any_of(is_string, is_null), "npcIcon": is_any_of(is_string, is_null), "npcType": is_any_of(one_of_5, is_null), "world": is_string, "location": is_string, "droppedAt": is_string, "partySize": Number.isInteger, "lootlogDrops": Number.isInteger, "ownerName": is_any_of(is_string, is_null)}))}), "kills": is_object({"trackedSince": is_any_of(is_string, is_null), "total": Number.isInteger, "byType": is_array_of(is_object({"type": one_of_5, "kills": Number.isInteger})), "months": is_array_of(is_object({"month": Number.isInteger, "kills": Number.isInteger})), "recordDay": is_any_of(is_object({"date": is_string, "kills": Number.isInteger}), is_null)}), "awards": is_object({"luckiest": is_any_of(is_object({"name": is_string, "legends": Number.isInteger}), is_null), "unluckiest": is_any_of(is_object({"name": is_string, "missed": Number.isInteger, "caught": Number.isInteger}), is_null), "hardestWorker": is_any_of(is_object({"name": is_string, "kills": Number.isInteger}), is_null), "nightOwl": is_any_of(is_object({"name": is_string, "kills": Number.isInteger}), is_null), "socialite": is_any_of(is_object({"name": is_string, "teammates": Number.isInteger}), is_null), "bestDuo": is_any_of(is_object({"names": is_array_of(is_string), "legends": Number.isInteger}), is_null)}), "standing": is_any_of(is_object({"percentile": Number.isInteger, "organizations": Number.isInteger}), is_null), "computedAt": is_string}));
+const matches_GuildWrappedResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"year": Number.isInteger, "loots": is_object({"total": Number.isInteger, "unique": Number.isInteger, "heroic": Number.isInteger, "legends": Number.isInteger, "bestDay": is_any_of(is_object({"date": is_string, "legends": Number.isInteger, "heroic": Number.isInteger}), is_null), "bestMonth": is_any_of(is_object({"month": Number.isInteger, "legends": Number.isInteger, "heroic": Number.isInteger}), is_null), "firstLegend": is_any_of(is_object({"itemName": is_string, "itemIcon": is_string, "npcName": is_any_of(is_string, is_null), "world": is_string, "droppedAt": is_string}), is_null), "luckyNpc": is_any_of(is_object({"name": is_string, "icon": is_any_of(is_string, is_null), "world": is_string, "legends": Number.isInteger}), is_null), "luckyMap": is_any_of(is_object({"name": is_string, "legends": Number.isInteger}), is_null), "rarestLegends": is_array_of(is_object({"itemName": is_string, "itemIcon": is_string, "npcName": is_any_of(is_string, is_null), "npcIcon": is_any_of(is_string, is_null), "npcType": is_any_of(one_of_5, is_null), "world": is_string, "location": is_string, "droppedAt": is_string, "partySize": Number.isInteger, "lootlogDrops": Number.isInteger, "ownerName": is_any_of(is_string, is_null)}))}), "kills": is_object({"trackedSince": is_any_of(is_string, is_null), "total": Number.isInteger, "byType": is_array_of(is_object({"type": one_of_5, "kills": Number.isInteger})), "months": is_array_of(is_object({"month": Number.isInteger, "kills": Number.isInteger})), "recordDay": is_any_of(is_object({"date": is_string, "kills": Number.isInteger}), is_null)}), "awards": is_object({"luckiest": is_any_of(is_object({"name": is_string, "legends": Number.isInteger}), is_null), "unluckiest": is_any_of(is_object({"name": is_string, "missed": Number.isInteger, "caught": Number.isInteger}), is_null), "hardestWorker": is_any_of(is_object({"name": is_string, "kills": Number.isInteger}), is_null), "nightOwl": is_any_of(is_object({"name": is_string, "kills": Number.isInteger}), is_null), "socialite": is_any_of(is_object({"name": is_string, "teammates": Number.isInteger}), is_null), "bestDuo": is_any_of(is_object({"names": is_array_of(is_string), "legends": Number.isInteger}), is_null)}), "standing": is_any_of(is_object({"percentile": Number.isInteger, "guilds": Number.isInteger}), is_null), "computedAt": is_string}));
 const matches_NullableLootItemResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_any_of(matches_LootItemResponseDto, is_null));
 const matches_NullableLootResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_any_of(is_object({"id": Number.isFinite, "uniqueId": is_string, "world": is_string, "source": one_of_26, "location": is_string, "items": is_array_of(matches_LootItemResponseDto), "players": is_array_of(matches_LootPlayerResponseDto), "mapPlayersSnapshot": is_any_of(is_array_of(is_object({"accountId": Number.isInteger, "characterId": Number.isInteger, "name": is_string, "prof": is_any_of(one_of_4, is_null), "icon": is_any_of(is_string, is_null)}, {"lvl": is_any_of(Number.isInteger, is_null)})), is_null), "npcs": is_array_of(matches_LootNpcResponseDto), "lootShare": is_object({}, {}, is_array_of(is_string)), "createdAt": is_string, "updatedAt": is_string, "commentsCount": Number.isFinite, "likes": is_array_of(matches_MemberSummary), "standingDraws": is_array_of(matches_LootStandingDrawDto)}, {"submissions": is_array_of(is_object({"guildId": is_string, "memberId": Number.isFinite, "lootId": Number.isFinite, "member": matches_MemberSummary}))}), is_null));
 const matches_CreateLootResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"id": Number.isFinite, "submittedGuilds": is_array_of(is_object({"guildId": is_string, "guildName": is_string})), "rejectedGuilds": is_array_of(is_object({"guildId": is_string, "guildName": is_string, "reason": one_of_30}))}));
@@ -46035,13 +46035,13 @@ const matches_LootlogConfigNpcResponseDto: ResponseCheck = /*#__PURE__*/ lazy_ch
 const matches_ChatMessageResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"id": is_string, "guildId": is_string, "message": is_string, "senderId": is_string, "timestamp": is_string, "type": one_of_32, "characterData": is_object({"nick": is_string, "id": Number.isFinite, "acc": Number.isFinite, "lvl": Number.isFinite, "prof": is_string, "icon": is_string}), "canDelete": is_boolean}, {"npc": is_object({"id": Number.isFinite, "name": is_string, "location": is_string, "lvl": Number.isFinite, "wt": Number.isFinite, "icon": is_string, "type": Number.isFinite}, {"world": is_string, "prof": is_string, "hpp": Number.isFinite, "isHeroFromEvent": is_boolean, "x": Number.isFinite, "y": Number.isFinite}), "partyGathering": is_object({"notificationId": is_string, "discordId": is_string, "world": is_string}, {"description": is_string, "minLvl": Number.isFinite, "maxLvl": Number.isFinite}), "replyTo": is_object({"messageId": is_string, "senderNick": is_string, "message": is_string, "type": one_of_33})}));
 const responds_GetChatMessages: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_array_of(matches_ChatMessageResponseDto));
 const matches_ChatMessageActionResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"success": is_boolean}));
-const matches_ReservationSpotsResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_array_of(is_object({"id": is_string, "name": is_string, "level": Number.isInteger, "images": is_array_of(is_string), "maps": is_array_of(is_string), "isPinned": is_boolean, "isAvailableNow": is_boolean, "availableUntil": is_any_of(is_string, is_null), "activeReservationCount": Number.isInteger, "hasPartnerReservations": is_boolean, "currentReservation": is_any_of(is_object({"id": Number.isInteger, "spotId": is_string, "spotName": is_string, "startsAt": is_string, "endsAt": is_string, "comment": is_any_of(is_string, is_null), "createdAt": is_string, "author": is_object({"userId": is_any_of(is_string, is_null), "displayName": is_string, "avatarUrl": is_any_of(is_string, is_null)}), "sourceOrganization": is_object({"name": is_string, "iconUrl": is_any_of(is_string, is_null), "isCurrent": is_boolean, "calendarPath": is_string}), "isMine": is_boolean, "canEdit": is_boolean, "canCancel": is_boolean, "editingConstraints": is_any_of(is_object({"reservationMaxDurationMinutes": Number.isInteger, "reservationMinDurationMinutes": Number.isInteger, "reservationTimeGranularityMinutes": Number.isInteger, "reservationMaxAdvanceDays": Number.isInteger}), is_null), "reminderMinutesBefore": is_any_of(one_of_34, is_null)}), is_null), "nextReservation": is_any_of(is_object({"id": Number.isInteger, "spotId": is_string, "spotName": is_string, "startsAt": is_string, "endsAt": is_string, "comment": is_any_of(is_string, is_null), "createdAt": is_string, "author": is_object({"userId": is_any_of(is_string, is_null), "displayName": is_string, "avatarUrl": is_any_of(is_string, is_null)}), "sourceOrganization": is_object({"name": is_string, "iconUrl": is_any_of(is_string, is_null), "isCurrent": is_boolean, "calendarPath": is_string}), "isMine": is_boolean, "canEdit": is_boolean, "canCancel": is_boolean, "editingConstraints": is_any_of(is_object({"reservationMaxDurationMinutes": Number.isInteger, "reservationMinDurationMinutes": Number.isInteger, "reservationTimeGranularityMinutes": Number.isInteger, "reservationMaxAdvanceDays": Number.isInteger}), is_null), "reminderMinutesBefore": is_any_of(one_of_34, is_null)}), is_null)})));
-const matches_ReservationWindowResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"items": is_array_of(is_object({"id": Number.isInteger, "spotId": is_string, "spotName": is_string, "startsAt": is_string, "endsAt": is_string, "comment": is_any_of(is_string, is_null), "createdAt": is_string, "author": is_object({"userId": is_any_of(is_string, is_null), "displayName": is_string, "avatarUrl": is_any_of(is_string, is_null)}), "sourceOrganization": is_object({"name": is_string, "iconUrl": is_any_of(is_string, is_null), "isCurrent": is_boolean, "calendarPath": is_string}), "isMine": is_boolean, "canEdit": is_boolean, "canCancel": is_boolean, "editingConstraints": is_any_of(is_object({"reservationMaxDurationMinutes": Number.isInteger, "reservationMinDurationMinutes": Number.isInteger, "reservationTimeGranularityMinutes": Number.isInteger, "reservationMaxAdvanceDays": Number.isInteger}), is_null), "reminderMinutesBefore": is_any_of(one_of_34, is_null)})), "window": is_object({"from": is_string, "to": is_string})}));
-const matches_ReservationResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"id": Number.isInteger, "spotId": is_string, "spotName": is_string, "startsAt": is_string, "endsAt": is_string, "comment": is_any_of(is_string, is_null), "createdAt": is_string, "author": is_object({"userId": is_any_of(is_string, is_null), "displayName": is_string, "avatarUrl": is_any_of(is_string, is_null)}), "sourceOrganization": is_object({"name": is_string, "iconUrl": is_any_of(is_string, is_null), "isCurrent": is_boolean, "calendarPath": is_string}), "isMine": is_boolean, "canEdit": is_boolean, "canCancel": is_boolean, "editingConstraints": is_any_of(is_object({"reservationMaxDurationMinutes": Number.isInteger, "reservationMinDurationMinutes": Number.isInteger, "reservationTimeGranularityMinutes": Number.isInteger, "reservationMaxAdvanceDays": Number.isInteger}), is_null), "reminderMinutesBefore": is_any_of(one_of_34, is_null)}));
-const matches_MyReservationsResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"items": is_array_of(is_object({"id": Number.isInteger, "spotId": is_string, "spotName": is_string, "startsAt": is_string, "endsAt": is_string, "comment": is_any_of(is_string, is_null), "createdAt": is_string, "author": is_object({"userId": is_any_of(is_string, is_null), "displayName": is_string, "avatarUrl": is_any_of(is_string, is_null)}), "sourceOrganization": is_object({"name": is_string, "iconUrl": is_any_of(is_string, is_null), "isCurrent": is_boolean, "calendarPath": is_string}), "isMine": is_boolean, "canEdit": is_boolean, "canCancel": is_boolean, "editingConstraints": is_any_of(is_object({"reservationMaxDurationMinutes": Number.isInteger, "reservationMinDurationMinutes": Number.isInteger, "reservationTimeGranularityMinutes": Number.isInteger, "reservationMaxAdvanceDays": Number.isInteger}), is_null), "reminderMinutesBefore": is_any_of(one_of_34, is_null)}))}));
+const matches_ReservationSpotsResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_array_of(is_object({"id": is_string, "name": is_string, "level": Number.isInteger, "images": is_array_of(is_string), "maps": is_array_of(is_string), "isPinned": is_boolean, "isAvailableNow": is_boolean, "availableUntil": is_any_of(is_string, is_null), "activeReservationCount": Number.isInteger, "hasPartnerReservations": is_boolean, "currentReservation": is_any_of(is_object({"id": Number.isInteger, "spotId": is_string, "spotName": is_string, "startsAt": is_string, "endsAt": is_string, "comment": is_any_of(is_string, is_null), "createdAt": is_string, "author": is_object({"userId": is_any_of(is_string, is_null), "displayName": is_string, "avatarUrl": is_any_of(is_string, is_null)}), "sourceGuild": is_object({"name": is_string, "iconUrl": is_any_of(is_string, is_null), "isCurrent": is_boolean, "calendarPath": is_string}), "isMine": is_boolean, "canEdit": is_boolean, "canCancel": is_boolean, "editingConstraints": is_any_of(is_object({"reservationMaxDurationMinutes": Number.isInteger, "reservationMinDurationMinutes": Number.isInteger, "reservationTimeGranularityMinutes": Number.isInteger, "reservationMaxAdvanceDays": Number.isInteger}), is_null), "reminderMinutesBefore": is_any_of(one_of_34, is_null)}), is_null), "nextReservation": is_any_of(is_object({"id": Number.isInteger, "spotId": is_string, "spotName": is_string, "startsAt": is_string, "endsAt": is_string, "comment": is_any_of(is_string, is_null), "createdAt": is_string, "author": is_object({"userId": is_any_of(is_string, is_null), "displayName": is_string, "avatarUrl": is_any_of(is_string, is_null)}), "sourceGuild": is_object({"name": is_string, "iconUrl": is_any_of(is_string, is_null), "isCurrent": is_boolean, "calendarPath": is_string}), "isMine": is_boolean, "canEdit": is_boolean, "canCancel": is_boolean, "editingConstraints": is_any_of(is_object({"reservationMaxDurationMinutes": Number.isInteger, "reservationMinDurationMinutes": Number.isInteger, "reservationTimeGranularityMinutes": Number.isInteger, "reservationMaxAdvanceDays": Number.isInteger}), is_null), "reminderMinutesBefore": is_any_of(one_of_34, is_null)}), is_null)})));
+const matches_ReservationWindowResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"items": is_array_of(is_object({"id": Number.isInteger, "spotId": is_string, "spotName": is_string, "startsAt": is_string, "endsAt": is_string, "comment": is_any_of(is_string, is_null), "createdAt": is_string, "author": is_object({"userId": is_any_of(is_string, is_null), "displayName": is_string, "avatarUrl": is_any_of(is_string, is_null)}), "sourceGuild": is_object({"name": is_string, "iconUrl": is_any_of(is_string, is_null), "isCurrent": is_boolean, "calendarPath": is_string}), "isMine": is_boolean, "canEdit": is_boolean, "canCancel": is_boolean, "editingConstraints": is_any_of(is_object({"reservationMaxDurationMinutes": Number.isInteger, "reservationMinDurationMinutes": Number.isInteger, "reservationTimeGranularityMinutes": Number.isInteger, "reservationMaxAdvanceDays": Number.isInteger}), is_null), "reminderMinutesBefore": is_any_of(one_of_34, is_null)})), "window": is_object({"from": is_string, "to": is_string})}));
+const matches_ReservationResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"id": Number.isInteger, "spotId": is_string, "spotName": is_string, "startsAt": is_string, "endsAt": is_string, "comment": is_any_of(is_string, is_null), "createdAt": is_string, "author": is_object({"userId": is_any_of(is_string, is_null), "displayName": is_string, "avatarUrl": is_any_of(is_string, is_null)}), "sourceGuild": is_object({"name": is_string, "iconUrl": is_any_of(is_string, is_null), "isCurrent": is_boolean, "calendarPath": is_string}), "isMine": is_boolean, "canEdit": is_boolean, "canCancel": is_boolean, "editingConstraints": is_any_of(is_object({"reservationMaxDurationMinutes": Number.isInteger, "reservationMinDurationMinutes": Number.isInteger, "reservationTimeGranularityMinutes": Number.isInteger, "reservationMaxAdvanceDays": Number.isInteger}), is_null), "reminderMinutesBefore": is_any_of(one_of_34, is_null)}));
+const matches_MyReservationsResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"items": is_array_of(is_object({"id": Number.isInteger, "spotId": is_string, "spotName": is_string, "startsAt": is_string, "endsAt": is_string, "comment": is_any_of(is_string, is_null), "createdAt": is_string, "author": is_object({"userId": is_any_of(is_string, is_null), "displayName": is_string, "avatarUrl": is_any_of(is_string, is_null)}), "sourceGuild": is_object({"name": is_string, "iconUrl": is_any_of(is_string, is_null), "isCurrent": is_boolean, "calendarPath": is_string}), "isMine": is_boolean, "canEdit": is_boolean, "canCancel": is_boolean, "editingConstraints": is_any_of(is_object({"reservationMaxDurationMinutes": Number.isInteger, "reservationMinDurationMinutes": Number.isInteger, "reservationTimeGranularityMinutes": Number.isInteger, "reservationMaxAdvanceDays": Number.isInteger}), is_null), "reminderMinutesBefore": is_any_of(one_of_34, is_null)}))}));
 const matches_ReservationSharesResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"shares": is_array_of(is_object({"id": is_string, "partner": is_object({"name": is_string, "iconUrl": is_any_of(is_string, is_null)}), "createdAt": is_string})), "pendingInvitations": is_array_of(is_object({"id": is_string, "expiresAt": is_string, "createdAt": is_string}))}));
 const matches_CreateReservationShareInvitationResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"id": is_string, "expiresAt": is_string, "createdAt": is_string, "invitePath": is_string}));
-const matches_ReservationShareInvitationPreviewResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"sourceOrganization": is_object({"name": is_string, "iconUrl": is_any_of(is_string, is_null)}), "expiresAt": is_string, "eligibleTargetOrganizations": is_array_of(is_object({"name": is_string, "iconUrl": is_any_of(is_string, is_null), "id": is_string}))}));
+const matches_ReservationShareInvitationPreviewResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"sourceGuild": is_object({"name": is_string, "iconUrl": is_any_of(is_string, is_null)}), "expiresAt": is_string, "eligibleTargetGuilds": is_array_of(is_object({"name": is_string, "iconUrl": is_any_of(is_string, is_null), "id": is_string}))}));
 const matches_AcceptReservationShareInvitationResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"id": is_string, "partner": is_object({"name": is_string, "iconUrl": is_any_of(is_string, is_null)}), "createdAt": is_string}));
 const matches_NotificationTargetResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"id": Number.isInteger, "ownerType": one_of_35, "ownerId": is_string, "provider": one_of_36, "targetType": one_of_37, "externalId": is_string, "displayName": is_any_of(is_string, is_null), "guildName": is_any_of(is_string, is_null), "metadata": matches_JsonValue, "active": is_boolean, "canSend": is_boolean, "lastSyncedAt": is_any_of(is_string, is_null), "lastDeliveryAt": is_any_of(is_string, is_null), "lastDeliveryError": is_any_of(is_string, is_null), "createdAt": is_string, "updatedAt": is_string}));
 const matches_JsonValue: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_any_of(is_string, Number.isFinite, is_boolean, is_null, is_array_of(matches_JsonValue), is_object({}, {}, matches_JsonValue)));
@@ -46127,7 +46127,7 @@ const matches_GuildTopNpcsResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(
 const matches_NpcKillersResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"npc": is_any_of(is_object({"npcId": Number.isFinite, "npcName": is_string, "npcType": is_string, "npcLvl": Number.isFinite, "npcProf": is_any_of(is_string, is_null), "npcIcon": is_any_of(is_string, is_null), "uniqueGuildKills": Number.isFinite, "totalMemberParticipations": Number.isFinite}), is_null), "killers": is_array_of(is_object({"member": matches_MemberSummary, "participationCount": Number.isFinite}))}));
 const matches_MemberKillsResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"member": is_any_of(matches_MemberSummary, is_null), "overview": is_any_of(is_object({"totalParticipations": Number.isFinite, "participationsByType": is_object({}, {}, Number.isFinite)}), is_null), "npcs": is_array_of(is_object({"npcId": Number.isFinite, "npcName": is_string, "npcType": is_string, "npcLvl": Number.isFinite, "npcProf": is_any_of(is_string, is_null), "npcIcon": is_any_of(is_string, is_null), "totalKills": Number.isFinite})), "total": Number.isFinite, "nextCursor": is_any_of(is_string, is_null)}));
 const matches_RefreshStatsCardResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"nextRefreshAt": is_string}));
-const matches_PublicWrappedResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"year": Number.isInteger, "character": is_any_of(is_object({"name": is_string, "icon": is_any_of(is_string, is_null), "world": is_string}), is_null), "loots": is_object({"total": Number.isInteger, "unique": Number.isInteger, "heroic": Number.isInteger, "legends": Number.isInteger, "bestDay": is_any_of(is_object({"date": is_string, "legends": Number.isInteger, "heroic": Number.isInteger}), is_null), "bestMonth": is_any_of(is_object({"month": Number.isInteger, "legends": Number.isInteger, "heroic": Number.isInteger}), is_null), "luckyWeekday": is_any_of(is_object({"weekday": Number.isInteger, "legends": Number.isInteger}), is_null), "luckyHour": is_any_of(is_object({"hour": Number.isInteger, "legends": Number.isInteger}), is_null), "firstLegend": is_any_of(is_object({"itemName": is_string, "itemIcon": is_string, "npcName": is_any_of(is_string, is_null), "world": is_string, "droppedAt": is_string}), is_null), "lastLegend": is_any_of(is_object({"itemName": is_string, "itemIcon": is_string, "npcName": is_any_of(is_string, is_null), "world": is_string, "droppedAt": is_string}), is_null), "richestFight": is_any_of(is_object({"legends": Number.isInteger, "npcName": is_any_of(is_string, is_null), "npcIcon": is_any_of(is_string, is_null), "droppedAt": is_string}), is_null), "longestDrought": is_any_of(is_object({"days": Number.isInteger, "from": is_string, "to": is_string}), is_null), "luckyNpc": is_any_of(is_object({"name": is_string, "icon": is_any_of(is_string, is_null), "world": is_string, "legends": Number.isInteger}), is_null), "luckyMap": is_any_of(is_object({"name": is_string, "legends": Number.isInteger}), is_null), "legendsCaught": Number.isInteger, "legendsToOthers": Number.isInteger, "topTaker": is_any_of(is_object({"legends": Number.isInteger}), is_null), "rarestLegends": is_array_of(is_object({"itemName": is_string, "itemIcon": is_string, "npcName": is_any_of(is_string, is_null), "npcIcon": is_any_of(is_string, is_null), "npcType": is_any_of(one_of_5, is_null), "world": is_string, "location": is_string, "droppedAt": is_string, "partySize": Number.isInteger, "lootlogDrops": Number.isInteger, "character": is_any_of(is_string, is_null)})), "legendRank": is_any_of(is_object({"players": Number.isInteger, "ahead": Number.isInteger}), is_null), "lootlogLegends": Number.isInteger, "organizationLegendRank": is_any_of(is_object({"members": Number.isInteger, "place": Number.isInteger}), is_null)}), "roster": is_object({"characterCount": Number.isInteger, "characters": is_array_of(is_object({"name": is_string, "icon": is_any_of(is_string, is_null), "world": is_string, "loots": Number.isInteger, "legendsCaught": Number.isInteger})), "forgotten": is_any_of(is_object({"name": is_string, "icon": is_any_of(is_string, is_null), "world": is_string, "loots": Number.isInteger}), is_null), "worlds": is_array_of(is_object({"world": is_string, "loots": Number.isInteger, "legends": Number.isInteger}))}), "kills": is_object({"trackedSince": is_any_of(is_string, is_null), "total": Number.isInteger, "byType": is_array_of(is_object({"type": one_of_5, "kills": Number.isInteger})), "distinctNpcs": Number.isInteger, "months": is_array_of(is_object({"month": Number.isInteger, "kills": Number.isInteger})), "recordDay": is_any_of(is_object({"date": is_string, "kills": Number.isInteger}), is_null), "recordHour": is_any_of(is_object({"start": is_string, "kills": Number.isInteger}), is_null), "longestMarathonHours": Number.isInteger, "longestDayStreak": Number.isInteger, "unluckiestNpc": is_any_of(is_object({"name": is_string, "icon": is_any_of(is_string, is_null), "world": is_string, "kills": Number.isInteger, "lootlogLegends": Number.isInteger}), is_null), "topNpcs": is_array_of(is_object({"world": is_string, "name": is_string, "type": one_of_5, "icon": is_any_of(is_string, is_null), "kills": Number.isInteger})), "characters": is_array_of(is_object({"world": is_string, "name": is_any_of(is_string, is_null), "icon": is_any_of(is_string, is_null), "kills": Number.isInteger}))}), "people": is_object({"distinct": Number.isInteger, "crew": is_array_of(is_object({"name": is_string, "profession": is_any_of(is_string, is_null), "icon": is_any_of(is_string, is_null), "loots": Number.isInteger, "legends": Number.isInteger})), "bestDuo": is_any_of(is_object({"name": is_string, "profession": is_any_of(is_string, is_null), "icon": is_any_of(is_string, is_null), "loots": Number.isInteger, "legends": Number.isInteger}), is_null)}), "pvp": is_any_of(matches_PublicWrappedPvpDto, is_null), "online": is_any_of(matches_WrappedOnlineDto, is_null), "title": one_of_29, "style": is_any_of(one_of_28, is_null)}));
+const matches_PublicWrappedResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"year": Number.isInteger, "character": is_any_of(is_object({"name": is_string, "icon": is_any_of(is_string, is_null), "world": is_string}), is_null), "loots": is_object({"total": Number.isInteger, "unique": Number.isInteger, "heroic": Number.isInteger, "legends": Number.isInteger, "bestDay": is_any_of(is_object({"date": is_string, "legends": Number.isInteger, "heroic": Number.isInteger}), is_null), "bestMonth": is_any_of(is_object({"month": Number.isInteger, "legends": Number.isInteger, "heroic": Number.isInteger}), is_null), "luckyWeekday": is_any_of(is_object({"weekday": Number.isInteger, "legends": Number.isInteger}), is_null), "luckyHour": is_any_of(is_object({"hour": Number.isInteger, "legends": Number.isInteger}), is_null), "firstLegend": is_any_of(is_object({"itemName": is_string, "itemIcon": is_string, "npcName": is_any_of(is_string, is_null), "world": is_string, "droppedAt": is_string}), is_null), "lastLegend": is_any_of(is_object({"itemName": is_string, "itemIcon": is_string, "npcName": is_any_of(is_string, is_null), "world": is_string, "droppedAt": is_string}), is_null), "richestFight": is_any_of(is_object({"legends": Number.isInteger, "npcName": is_any_of(is_string, is_null), "npcIcon": is_any_of(is_string, is_null), "droppedAt": is_string}), is_null), "longestDrought": is_any_of(is_object({"days": Number.isInteger, "from": is_string, "to": is_string}), is_null), "luckyNpc": is_any_of(is_object({"name": is_string, "icon": is_any_of(is_string, is_null), "world": is_string, "legends": Number.isInteger}), is_null), "luckyMap": is_any_of(is_object({"name": is_string, "legends": Number.isInteger}), is_null), "legendsCaught": Number.isInteger, "legendsToOthers": Number.isInteger, "topTaker": is_any_of(is_object({"legends": Number.isInteger}), is_null), "rarestLegends": is_array_of(is_object({"itemName": is_string, "itemIcon": is_string, "npcName": is_any_of(is_string, is_null), "npcIcon": is_any_of(is_string, is_null), "npcType": is_any_of(one_of_5, is_null), "world": is_string, "location": is_string, "droppedAt": is_string, "partySize": Number.isInteger, "lootlogDrops": Number.isInteger, "character": is_any_of(is_string, is_null)})), "legendRank": is_any_of(is_object({"players": Number.isInteger, "ahead": Number.isInteger}), is_null), "lootlogLegends": Number.isInteger, "guildLegendRank": is_any_of(is_object({"members": Number.isInteger, "place": Number.isInteger}), is_null)}), "roster": is_object({"characterCount": Number.isInteger, "characters": is_array_of(is_object({"name": is_string, "icon": is_any_of(is_string, is_null), "world": is_string, "loots": Number.isInteger, "legendsCaught": Number.isInteger})), "forgotten": is_any_of(is_object({"name": is_string, "icon": is_any_of(is_string, is_null), "world": is_string, "loots": Number.isInteger}), is_null), "worlds": is_array_of(is_object({"world": is_string, "loots": Number.isInteger, "legends": Number.isInteger}))}), "kills": is_object({"trackedSince": is_any_of(is_string, is_null), "total": Number.isInteger, "byType": is_array_of(is_object({"type": one_of_5, "kills": Number.isInteger})), "distinctNpcs": Number.isInteger, "months": is_array_of(is_object({"month": Number.isInteger, "kills": Number.isInteger})), "recordDay": is_any_of(is_object({"date": is_string, "kills": Number.isInteger}), is_null), "recordHour": is_any_of(is_object({"start": is_string, "kills": Number.isInteger}), is_null), "longestMarathonHours": Number.isInteger, "longestDayStreak": Number.isInteger, "unluckiestNpc": is_any_of(is_object({"name": is_string, "icon": is_any_of(is_string, is_null), "world": is_string, "kills": Number.isInteger, "lootlogLegends": Number.isInteger}), is_null), "topNpcs": is_array_of(is_object({"world": is_string, "name": is_string, "type": one_of_5, "icon": is_any_of(is_string, is_null), "kills": Number.isInteger})), "characters": is_array_of(is_object({"world": is_string, "name": is_any_of(is_string, is_null), "icon": is_any_of(is_string, is_null), "kills": Number.isInteger}))}), "people": is_object({"distinct": Number.isInteger, "crew": is_array_of(is_object({"name": is_string, "profession": is_any_of(is_string, is_null), "icon": is_any_of(is_string, is_null), "loots": Number.isInteger, "legends": Number.isInteger})), "bestDuo": is_any_of(is_object({"name": is_string, "profession": is_any_of(is_string, is_null), "icon": is_any_of(is_string, is_null), "loots": Number.isInteger, "legends": Number.isInteger}), is_null)}), "pvp": is_any_of(matches_PublicWrappedPvpDto, is_null), "online": is_any_of(matches_WrappedOnlineDto, is_null), "title": one_of_29, "style": is_any_of(one_of_28, is_null)}));
 const matches_PublicWrappedPvpDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"battles": Number.isInteger, "wins": Number.isInteger, "losses": Number.isInteger, "longestWinStreak": Number.isInteger, "damageDealt": Number.isInteger, "criticalHits": Number.isInteger, "evasions": Number.isInteger, "blocks": Number.isInteger, "nemesis": is_any_of(is_object({"losses": Number.isInteger}), is_null), "favouriteVictim": is_any_of(is_object({"wins": Number.isInteger}), is_null), "giantSlain": is_any_of(is_object({"levelGap": Number.isInteger}), is_null), "legendaryBonuses": is_array_of(is_object({"bonus": one_of_27, "count": Number.isInteger}))}));
 const matches_GuildDocumentListResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"items": is_array_of(is_object({"id": is_string, "guildId": is_string, "title": is_string, "version": Number.isFinite, "createdByMemberId": is_string, "createdBy": is_object({"memberId": is_string, "name": is_any_of(is_string, is_null)}), "updatedByMemberId": is_string, "updatedBy": is_object({"memberId": is_string, "name": is_any_of(is_string, is_null)}), "createdAt": is_string, "updatedAt": is_string})), "limit": is_object({"canCreate": is_boolean, "max": Number.isFinite, "trashed": Number.isFinite, "used": Number.isFinite})}));
 const matches_GuildDocumentResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"id": is_string, "guildId": is_string, "title": is_string, "version": Number.isFinite, "createdByMemberId": is_string, "createdBy": is_object({"memberId": is_string, "name": is_any_of(is_string, is_null)}), "updatedByMemberId": is_string, "updatedBy": is_object({"memberId": is_string, "name": is_any_of(is_string, is_null)}), "createdAt": is_string, "updatedAt": is_string, "content": matches_JsonValue}));

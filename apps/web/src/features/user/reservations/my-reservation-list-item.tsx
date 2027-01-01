@@ -46,7 +46,7 @@ export function MyReservationListItem({
 }: MyReservationListItemProps) {
   const { t } = useTranslation();
 
-  const guildIconUrl = useReservationGuildIcon(reservation.sourceOrganization);
+  const guildIconUrl = useReservationGuildIcon(reservation.sourceGuild);
 
   const canEdit = showEdit && reservation.canEdit;
   const canCancel = showCancel && reservation.canCancel;
@@ -56,29 +56,25 @@ export function MyReservationListItem({
     <li data-list-tile className={LIST_TILE_RULE_CLASS}>
       <div className={cn("flex h-full items-center", LIST_TILE_HOVER_CLASS)}>
         <Link
-          to={reservation.sourceOrganization.calendarPath}
+          to={reservation.sourceGuild.calendarPath}
           className={getListTileLinkClassName(hasActions)}
-          aria-label={`${t("reservations.my.open", { spot: reservation.spotName })} — ${reservation.sourceOrganization.name}`}
+          aria-label={`${t("reservations.my.open", { spot: reservation.spotName })} — ${reservation.sourceGuild.name}`}
         >
           <Tooltip>
             <TooltipTrigger
               render=<span
                 className="shrink-0 rounded-lg"
-                aria-label={reservation.sourceOrganization.name}
+                aria-label={reservation.sourceGuild.name}
               />
             >
               <Avatar className="size-9 rounded-lg" aria-hidden>
                 <AvatarImage src={guildIconUrl ?? undefined} alt="" />
                 <AvatarFallback className="rounded-none text-sm font-semibold">
-                  {reservation.sourceOrganization.name
-                    .charAt(0)
-                    .toUpperCase() || "?"}
+                  {reservation.sourceGuild.name.charAt(0).toUpperCase() || "?"}
                 </AvatarFallback>
               </Avatar>
             </TooltipTrigger>
-            <TooltipContent>
-              {reservation.sourceOrganization.name}
-            </TooltipContent>
+            <TooltipContent>{reservation.sourceGuild.name}</TooltipContent>
           </Tooltip>
           <span className="flex min-w-0 flex-1 flex-col gap-1">
             <span className="truncate text-sm font-semibold">

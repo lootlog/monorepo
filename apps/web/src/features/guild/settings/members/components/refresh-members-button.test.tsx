@@ -82,7 +82,7 @@ const progress = (
     v: 1,
     type: "member-refresh.updated",
     data: {
-      organizationId: "guild-1",
+      guildId: "guild-1",
       payload: {
         guildId: "guild-1",
         jobId,
@@ -204,7 +204,7 @@ it("replaces progress missed during a disconnect with the job state after rejoin
       type: "session.joined",
       data: {
         connectionId: "connection-2",
-        organizationIds: ["guild-1"],
+        guildIds: ["guild-1"],
         subscriptionScopes: [],
         accessPolicy: createTestAccessPolicy(["guild-1"]),
       },

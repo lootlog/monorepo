@@ -80,7 +80,7 @@ catalog service token and edge-caches its answers.
 - **`useGuildWorld`** (`apps/web/src/hooks/context/use-guild-world.ts`): the world comes from the router's own search and from storage read synchronously with `useSyncExternalStore`, so one Guild's world is never paired with another's, even for one render. `toGuildWorld` reads an empty stored world as all worlds, which keeps preferences from when a world had to be picked readable.
 - **`StatsCardSettingsSection`** (`apps/web/src/features/guild/settings/general/stats-card-settings-section.tsx`): the refresh cooldown (`nextRefresh`) is stored per Guild id, so one server's cooldown never shows on another's settings.
 - **`useChangelogUnread`** (`packages/ui/src/hooks/use-changelog-unread.ts`): marking entries seen is a functional update that rereads storage, so seen ids written by another tab are merged.
-- **`forgetLastGuild`** (`apps/web/src/lib/last-guild.ts`): the stored Guild is removed only if it still equals the forgotten one, because another tab may have selected a different one meanwhile.
+- **`forgetLastGuild`** (`apps/web/src/lib/last-guild.ts`): the stored Guild is removed only if it still equals the forgotten one, because another tab may have selected a different one meanwhile. Startup restores the previous per-user key only when the new key is absent and removes the old key after saving the selection.
 - **`Reservations`** (`apps/web/src/features/guild/reservations/reservations.tsx`): the status filter is deliberately not persisted, because a narrowing filter left from an earlier visit hid occupied spots whose future slots were still open.
 
 ### Links and browser history

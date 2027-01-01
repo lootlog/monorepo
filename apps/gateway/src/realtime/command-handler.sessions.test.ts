@@ -416,7 +416,7 @@ describe("CommandHandler session lifecycle", () => {
       mapId: 1,
       subscription: {
         topic: "map.air-tags" as const,
-        organizationId: guildId,
+        guildId,
         world: "fobos",
         mapId: 1,
       },
@@ -484,8 +484,8 @@ describe("CommandHandler session lifecycle", () => {
         target.socket.data.joined = true;
         target.socket.data.guilds = [guild()];
         target.socket.data.subscriptions.set("old-scope", {
-          topic: "organization.presence",
-          organizationId: "guild-1",
+          topic: "guild.presence",
+          guildId: "guild-1",
         });
         target.socket.data.airTagScopes = [
           {
@@ -494,7 +494,7 @@ describe("CommandHandler session lifecycle", () => {
             mapId: 1,
             subscription: {
               topic: "map.air-tags",
-              organizationId: "guild-1",
+              guildId: "guild-1",
               world: "fobos",
               mapId: 1,
             },
@@ -516,9 +516,9 @@ describe("CommandHandler session lifecycle", () => {
       expect(event).toMatchObject({
         type: "permissions.updated",
         data: {
-          organizationIds: [],
+          guildIds: [],
           subscriptionScopes: [],
-          accessPolicy: { organizations: [] },
+          accessPolicy: { guilds: [] },
         },
       });
 
@@ -532,7 +532,7 @@ describe("CommandHandler session lifecycle", () => {
           status: "error",
           error: {
             code: "COMMAND_REJECTED",
-            reason: "no-authorized-organizations",
+            reason: "no-authorized-guilds",
             message: "no authorized guilds",
             retryable: false,
           },

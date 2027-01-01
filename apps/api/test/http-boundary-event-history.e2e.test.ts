@@ -315,7 +315,7 @@ describe("API HTTP boundary event history", () => {
     const apiKeyHeaders = (guildIds: string[]) => ({
       "x-auth-api-key-access": JSON.stringify({
         keyId: "history-key",
-        organizationIds: guildIds,
+        guildIds,
         mode: "read",
         personalData: false,
         expiresAt: null,

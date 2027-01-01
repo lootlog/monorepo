@@ -26,7 +26,7 @@ const ownReport = (
   v: 1 as const,
   type: "notification.sent" as const,
   data: {
-    organizationId: "guild-1",
+    guildId: "guild-1",
     payload: {
       notificationId,
       guildId: "guild-1",
@@ -69,7 +69,7 @@ describe("useNotifications", () => {
       v: 1,
       type: "notification.sent",
       data: {
-        organizationId: "guild-1",
+        guildId: "guild-1",
         payload: {
           notificationId: "notification-1",
           guildId: "guild-1",
@@ -106,7 +106,7 @@ describe("useNotifications", () => {
       v: 1,
       type: "notification.sent",
       data: {
-        organizationId: "guild-1",
+        guildId: "guild-1",
         payload: {
           notificationId: "tracker-open",
           guildId: "guild-1",

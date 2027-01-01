@@ -52,8 +52,8 @@ const stopState = client.subscribeState((state) => console.log(state));
 // Store the session and subscription before connecting so they can be restored.
 await client.join({});
 await client.subscribeScope({
-  topic: "organization.timers",
-  organizationId: guildId,
+  topic: "guild.timers",
+  guildId,
   world: "fobos",
 });
 client.connect();
@@ -74,18 +74,19 @@ the integration.
 ## Topics and events
 
 Subscribe to a topic for one Guild with `subscribeScope`. Each topic
-needs the matching read permission in that Guild. Use the Guild ID as
-`organizationId` and keep the exact topic names below for protocol v1.
+needs the matching read permission in that Guild. Send `guildId` in the
+scope. SDK 0.6.0 uses the topic names below with the same v1 framing.
 
-| Topic                        | Needs permission to read | Events                                                                                                         |
-| ---------------------------- | ------------------------ | -------------------------------------------------------------------------------------------------------------- |
-| `organization.timers`        | Timers or hero sightings | `timer.created` (also sent when a timer changes), `timer.deleted`, `hero-sighting.updated`, `hero-run.updated` |
-| `organization.loots`         | Loot                     | `loot.created`, `loot.share-updated`, `feed.entry`, `kills.changed`                                            |
-| `organization.chat`          | Chat                     | `chat.created`, `chat.updated`, `chat.deleted`, `chat.cleared`                                                 |
-| `organization.reservations`  | Reservations             | `reservation.changed`                                                                                          |
-| `organization.notifications` | Notifications            | `notification.sent`, `notification.going`, `party-gathering.updated`, `party-gathering.cancelled`              |
-| `organization.presence`      | Online players           | `presence.snapshot`, `presence.delta`                                                                          |
-| `organization.members`       | Administration           | `member-refresh.updated`                                                                                       |
+| Topic                 | Needs permission to read | Events                                                                                                         |
+| --------------------- | ------------------------ | -------------------------------------------------------------------------------------------------------------- |
+| `guild.activity`      | Guild access             | `bingo.updated` (join with the `bingo` feature)                                                                |
+| `guild.timers`        | Timers or hero sightings | `timer.created` (also sent when a timer changes), `timer.deleted`, `hero-sighting.updated`, `hero-run.updated` |
+| `guild.loots`         | Loot                     | `loot.created`, `loot.share-updated`, `feed.entry`, `kills.changed`                                            |
+| `guild.chat`          | Chat                     | `chat.created`, `chat.updated`, `chat.deleted`, `chat.cleared`                                                 |
+| `guild.reservations`  | Reservations             | `reservation.changed`                                                                                          |
+| `guild.notifications` | Notifications            | `notification.sent`, `notification.going`, `party-gathering.updated`, `party-gathering.cancelled`              |
+| `guild.presence`      | Online players           | `presence.snapshot`, `presence.delta`                                                                          |
+| `guild.members`       | Administration           | `member-refresh.updated`                                                                                       |
 
 Timer events need the timer permissions and `hero-sighting.updated` needs
 `LOOTLOG_HERO_SIGHTINGS_READ` for the hero's level, so a subscriber with only
@@ -137,8 +138,8 @@ A busy gateway rejects `session.join` with a retryable error that carries
 SDK applies this delay to its next reconnect.
 
 A rejected command answers with `code` `COMMAND_REJECTED` and a `reason` that
-names why, such as `organization-access-denied`, `character-required`,
-`subscription-limit`, `no-authorized-organizations`, `gateway-busy` or
+names why, such as `guild-access-denied`, `character-required`,
+`subscription-limit`, `no-authorized-guilds`, `gateway-busy` or
 `temporarily-unavailable`. The SDK exposes it as `RealtimeRequestError.reason`.
 Branch on `reason`; the `message` is for logs and may change wording. Treat a
 `reason` you do not recognize as a generic rejection, because new reasons may be

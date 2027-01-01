@@ -163,7 +163,7 @@ export class NpcsDeleteProcessor {
       const npcName = npcType === NpcType.ELITE2 ? elite2Name : data.name;
 
       if (context.catchingGuildIds?.length === 0) {
-        skip("no-catching-organization");
+        skip("no-catching-guild");
 
         return;
       }

@@ -45,8 +45,8 @@ describe("realtime Dragonfly integration: realtime federation", () => {
     ]);
 
     const timers = {
-      topic: "organization.timers",
-      organizationId: "guild-1",
+      topic: "guild.timers",
+      guildId: "guild-1",
     } as const;
 
     const timerTargets = [first.hub, second.hub].flatMap((hub, index) =>
@@ -88,7 +88,7 @@ describe("realtime Dragonfly integration: realtime federation", () => {
         v: 1,
         type: "timer.created",
         data: {
-          organizationId: "guild-1",
+          guildId: "guild-1",
           payload: { guildId: "guild-1", npc: { type: "TITAN", lvl } },
         },
       });
@@ -105,7 +105,7 @@ describe("realtime Dragonfly integration: realtime federation", () => {
       v: 1,
       type: "timer.deleted",
       data: {
-        organizationId: "guild-1",
+        guildId: "guild-1",
         payload: {
           guildId: "guild-1",
           routing: { tier: "titans", npcLevel: 250 },
@@ -136,7 +136,7 @@ describe("realtime Dragonfly integration: realtime federation", () => {
     for (const guildId of ["guild-1", "guild-2"]) {
       second.hub.subscribe(recipient.socket, {
         topic: "map.pings",
-        organizationId: guildId,
+        guildId,
         world: "classic",
         mapId: 7,
       });
@@ -155,7 +155,7 @@ describe("realtime Dragonfly integration: realtime federation", () => {
       for (const guildId of ["guild-1", "guild-2"])
         hub.subscribe(target.socket, {
           topic: "map.pings",
-          organizationId: guildId,
+          guildId,
         });
     }
 
@@ -231,7 +231,7 @@ describe("realtime Dragonfly integration: realtime federation", () => {
       second.hub.register(target.socket);
       second.hub.subscribe(target.socket, {
         topic: "map.pings",
-        organizationId: "guild-1",
+        guildId: "guild-1",
         world: "classic",
         mapId: 7,
       });

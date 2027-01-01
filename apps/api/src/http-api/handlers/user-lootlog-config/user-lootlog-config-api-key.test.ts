@@ -77,7 +77,7 @@ test("key config updates preserve other guilds and never reuse the unrestricted 
           discordId: "discord-1",
           apiKey: {
             keyId: "key-1",
-            organizationIds: ["1"],
+            guildIds: ["1"],
             mode: "read-write",
             personalData: true,
             expiresAt: null,

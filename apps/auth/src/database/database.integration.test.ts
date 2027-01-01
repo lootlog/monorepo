@@ -380,7 +380,7 @@ describe("Better Auth and Effect PostgreSQL interoperability", () => {
           keysRuntime.runPromise(
             keys.create(user.id, {
               name: "Future membership",
-              organizationIds: ["123"],
+              guildIds: ["123"],
               mode: "read",
               personalData: false,
               expiresIn: null,
@@ -394,7 +394,7 @@ describe("Better Auth and Effect PostgreSQL interoperability", () => {
           keysRuntime.runPromise(
             keys.create(user.id, {
               name: "Stale membership",
-              organizationIds: ["123"],
+              guildIds: ["123"],
               mode: "read",
               personalData: false,
               expiresIn: null,
@@ -405,10 +405,42 @@ describe("Better Auth and Effect PostgreSQL interoperability", () => {
           { id: "123", hasLootlogAccess: true, isAccessDataStale: false },
         ];
 
+        const previousKey = await auth.api.createApiKey({
+          body: {
+            userId: user.id,
+            name: "Existing grant",
+            metadata: {
+              organizationIds: ["123", "456"],
+              mode: "read",
+              personalData: false,
+            },
+          },
+        });
+
+        await pool.query(
+          await Bun.file(
+            new URL(
+              "../../drizzle/20270101225142_guild-api-key-grants/migration.sql",
+              import.meta.url,
+            ),
+          ).text(),
+        );
+        expect(
+          await keysRuntime.runPromise(keys.verify(previousKey.key)),
+        ).toMatchObject({
+          userId: user.id,
+          apiKeyAccess: {
+            guildIds: ["123", "456"],
+            mode: "read",
+            personalData: false,
+          },
+        });
+        await keysRuntime.runPromise(keys.remove(user.id, previousKey.id));
+
         const key = await keysRuntime.runPromise(
           keys.create(user.id, {
             name: "Integration",
-            organizationIds: ["123"],
+            guildIds: ["123"],
             mode: "read",
             personalData: false,
             expiresIn: null,
@@ -423,7 +455,7 @@ describe("Better Auth and Effect PostgreSQL interoperability", () => {
           await keysRuntime.runPromise(keys.verify(key.key)),
         ).toMatchObject({
           userId: user.id,
-          apiKeyAccess: { organizationIds: ["123"], mode: "read" },
+          apiKeyAccess: { guildIds: ["123"], mode: "read" },
         });
         expect(
           await auth.api.getSession({
@@ -548,7 +580,7 @@ describe("Better Auth and Effect PostgreSQL interoperability", () => {
                 userId: user.id,
                 name: `Concurrent ${index}`,
                 metadata: {
-                  organizationIds: ["123"],
+                  guildIds: ["123"],
                   mode: "read",
                   personalData: false,
                 },
@@ -564,7 +596,7 @@ describe("Better Auth and Effect PostgreSQL interoperability", () => {
         const planKey = (name: string) =>
           keys.create(user.id, {
             name,
-            organizationIds: ["123"],
+            guildIds: ["123"],
             mode: "read",
             personalData: false,
             expiresIn: null,
@@ -604,7 +636,7 @@ describe("Better Auth and Effect PostgreSQL interoperability", () => {
             disabledRuntime.runPromise(
               disabled.create(removedOwner.id, {
                 name: "Disabled",
-                organizationIds: ["123"],
+                guildIds: ["123"],
                 mode: "read",
                 personalData: false,
                 expiresIn: null,
@@ -621,7 +653,7 @@ describe("Better Auth and Effect PostgreSQL interoperability", () => {
         const removedKey = await keysRuntime.runPromise(
           keys.create(removedOwner.id, {
             name: "Removed owner",
-            organizationIds: ["123"],
+            guildIds: ["123"],
             mode: "read",
             personalData: false,
             expiresIn: null,

@@ -13,7 +13,7 @@ export function GuildTiles({ guilds }: { guilds: ReadonlyArray<AdminGuild> }) {
       {guilds.map((guild) => (
         <li key={guild.id}>
           <Link
-            to="/organizations/$guildId"
+            to="/guilds/$guildId"
             params={{ guildId: guild.id }}
             className={RESULT_TILE_LINK_CLASS}
           >

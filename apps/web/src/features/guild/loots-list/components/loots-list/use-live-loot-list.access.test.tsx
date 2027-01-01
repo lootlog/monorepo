@@ -29,7 +29,7 @@ it("drops a waiting snapshot when loot access is restricted", async () => {
       type: "session.joined",
       data: {
         connectionId: "connection",
-        organizationIds: ["one"],
+        guildIds: ["one"],
         subscriptionScopes: [],
         accessPolicy: createAccessPolicySnapshot(
           [
@@ -108,7 +108,7 @@ it.each(["permissions", "reconnect"] as const)(
           type: "permissions.updated",
           data: {
             changes: [],
-            organizationIds: [],
+            guildIds: [],
             subscriptionScopes: [],
             accessPolicy: createTestAccessPolicy([]),
           },
@@ -121,7 +121,7 @@ it.each(["permissions", "reconnect"] as const)(
           type: "session.joined",
           data: {
             connectionId: "reconnected",
-            organizationIds: [],
+            guildIds: [],
             subscriptionScopes: [],
             accessPolicy: createTestAccessPolicy([]),
           },
@@ -166,7 +166,7 @@ it.each([
         type: "session.joined",
         data: {
           connectionId: "connection",
-          organizationIds: ["one"],
+          guildIds: ["one"],
           subscriptionScopes: [],
           accessPolicy: createAccessPolicySnapshot(
             [
@@ -217,7 +217,7 @@ it("reports a fetched empty page as empty but a policy clear as pending", async 
       type: "permissions.updated",
       data: {
         changes: [],
-        organizationIds: ["one"],
+        guildIds: ["one"],
         subscriptionScopes: [],
         accessPolicy: createAccessPolicySnapshot(
           [
@@ -267,7 +267,7 @@ it.each(["reconnect", "permissions"] as const)(
 
     const baseline = {
       connectionId: "connection",
-      organizationIds: ["one", "two"],
+      guildIds: ["one", "two"],
       subscriptionScopes: [],
       accessPolicy: policy(false),
     };
@@ -300,7 +300,7 @@ it.each(["reconnect", "permissions"] as const)(
           type: "permissions.updated",
           data: {
             changes: [],
-            organizationIds: ["one", "two"],
+            guildIds: ["one", "two"],
             subscriptionScopes: [],
             accessPolicy: policy(true),
           },

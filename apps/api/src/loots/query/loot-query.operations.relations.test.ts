@@ -238,7 +238,7 @@ describe("filtered loot reads", () => {
       await run(
         database.insert(lootCommentTable).values(
           [101, 101, 200, 200, 200, 108].map((guildLootRecordId) => ({
-            organizationLootRecordId: guildLootRecordId,
+            guildLootRecordId,
             memberId: guildLootRecordId === 200 ? 2 : 1,
             content: "Guild comment",
             updatedAt: now,

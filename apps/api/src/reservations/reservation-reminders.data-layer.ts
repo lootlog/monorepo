@@ -237,7 +237,7 @@ export const scheduleReminder = (
         source: "reservation-reminder",
         reservationId: options.reservationId,
         spotName: options.spotName,
-        organizationName: options.guildName,
+        guildName: options.guildName,
         startsAt: options.startsAt.toISOString(),
       },
       blockedReason: null,

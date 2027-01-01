@@ -107,9 +107,9 @@ const WrappedLoots = Schema.Struct({
   rarestLegends: Schema.Array(UserRarestLegend),
   legendRank: Schema.NullOr(Schema.Struct({ players: Count, ahead: Count })),
   lootlogLegends: Count,
-  organizationLegendRank: Schema.NullOr(
+  guildLegendRank: Schema.NullOr(
     Schema.Struct({
-      organization: Schema.String,
+      guild: Schema.String,
       ...guildLegendRankFields,
       legends: Count,
       leaders: Schema.Array(
@@ -282,7 +282,7 @@ export const PublicWrappedResponse = Schema.Struct({
   loots: Schema.Struct({
     ...WrappedLoots.fields,
     topTaker: Schema.NullOr(Schema.Struct({ legends: Count })),
-    organizationLegendRank: Schema.NullOr(Schema.Struct(guildLegendRankFields)),
+    guildLegendRank: Schema.NullOr(Schema.Struct(guildLegendRankFields)),
   }),
   kills: Schema.Struct({
     ...WrappedKills.fields,
@@ -353,9 +353,7 @@ export const GuildWrappedPayload = Schema.Struct({
       Schema.Struct({ names: Schema.Array(Schema.String), legends: Count }),
     ),
   }),
-  standing: Schema.NullOr(
-    Schema.Struct({ percentile: Count, organizations: Count }),
-  ),
+  standing: Schema.NullOr(Schema.Struct({ percentile: Count, guilds: Count })),
 });
 
 export type GuildWrappedResponse = typeof GuildWrappedResponse.Type;

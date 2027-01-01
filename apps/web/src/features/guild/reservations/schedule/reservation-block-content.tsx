@@ -15,7 +15,7 @@ export function ReservationBlockContent({
   const showStackedTime = durationMinutes >= 45;
   const showInlineTime = durationMinutes < 45 && segment.laneCount === 1;
 
-  const isPartner = !reservation.sourceOrganization.isCurrent;
+  const isPartner = !reservation.sourceGuild.isCurrent;
 
   const OwnerIcon = isPartner
     ? Handshake
@@ -66,7 +66,7 @@ export function ReservationBlockContent({
         )}
         {showGuild && (
           <span className="mt-0.5 block truncate text-2xs leading-tight text-muted-foreground">
-            {reservation.sourceOrganization.name}
+            {reservation.sourceGuild.name}
           </span>
         )}
       </div>

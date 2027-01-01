@@ -13,9 +13,7 @@ export const permissionEvent = (
   type: "permissions.updated",
   data: {
     changes: [],
-    organizationIds: accessPolicy.organizations.map(
-      (row) => row.organizationId,
-    ),
+    guildIds: accessPolicy.guilds.map((row) => row.guildId),
     subscriptionScopes: [],
     accessPolicy,
   },

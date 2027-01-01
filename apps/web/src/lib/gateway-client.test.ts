@@ -13,7 +13,7 @@ const presence: BasicPresence = {
   userId: "internal-user",
   discordId: "discord-member",
   sessionId: "session-1",
-  organizationIds: ["guild-1"],
+  guildIds: ["guild-1"],
   platform: "web-app",
   status: "online",
   confidence: "reported",
@@ -43,7 +43,7 @@ it("publishes each live frame atomically under the Discord identity and ignores 
   } satisfies BasicPresence;
 
   const snapshot = {
-    organizationId: "guild-1",
+    guildId: "guild-1",
     revision: 1,
     presences: [presence, game],
   };
@@ -61,7 +61,7 @@ it("publishes each live frame atomically under the Discord identity and ignores 
     v: 1,
     type: "presence.delta",
     data: {
-      organizationId: "guild-1",
+      guildId: "guild-1",
       revision: 2,
       changes: [
         { action: "upsert", presence },
@@ -78,7 +78,7 @@ it("publishes each live frame atomically under the Discord identity and ignores 
     v: 1,
     type: "presence.delta",
     data: {
-      organizationId: "guild-1",
+      guildId: "guild-1",
       revision: 3,
       changes: snapshot.presences.map(({ userId, discordId, sessionId }) => ({
         action: "remove",
@@ -135,7 +135,7 @@ it("treats the first access policy as the page's baseline and reports later revo
       type: "session.joined",
       data: {
         connectionId: "connection-1",
-        organizationIds: ["guild-1"],
+        guildIds: ["guild-1"],
         subscriptionScopes: [],
         accessPolicy: createTestAccessPolicy(["guild-1"], permissions),
       },
@@ -151,7 +151,7 @@ it("treats the first access policy as the page's baseline and reports later revo
     expect.objectContaining({
       accessPolicyChanges: [
         expect.objectContaining({
-          organizationId: "guild-1",
+          guildId: "guild-1",
           restricted: true,
         }),
       ],
@@ -171,7 +171,7 @@ it("keeps a permissions update without a baseline unknown so stale caches are cl
     type: "permissions.updated",
     data: {
       changes: [],
-      organizationIds: [],
+      guildIds: [],
       subscriptionScopes: [],
       accessPolicy: createAccessPolicySnapshot([], "discord-member"),
     },
@@ -208,7 +208,7 @@ it.each([
         type: "session.joined",
         data: {
           connectionId: "connection-1",
-          organizationIds: ["guild-1"],
+          guildIds: ["guild-1"],
           subscriptionScopes: [],
           accessPolicy: createAccessPolicySnapshot([], "discord-member"),
         },

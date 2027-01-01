@@ -21,7 +21,7 @@ describe("getKeyErrorMessage", () => {
     expect(
       getKeyErrorMessage(
         failure(503, {
-          code: "ORGANIZATION_SERVICE_UNAVAILABLE",
+          code: "GUILD_SERVICE_UNAVAILABLE",
           message: "Service unavailable",
         }),
       ),
@@ -56,7 +56,7 @@ it("sends a time-limited key for both selected guilds without personal data", as
           name: "Dashboard",
           mode: "read-write",
           personalData: false,
-          organizationIds: ["101", "202"],
+          guildIds: ["101", "202"],
           start: null,
           createdAt: "2026-09-01T00:00:00.000Z",
           expiresAt: "2026-10-01T00:00:00.000Z",
@@ -74,7 +74,7 @@ it("sends a time-limited key for both selected guilds without personal data", as
         body: {
           name: "Dashboard",
           mode: "read-write",
-          organizationIds: ["101", "202"],
+          guildIds: ["101", "202"],
           personalData: false,
           expiresIn: 2592000,
         },

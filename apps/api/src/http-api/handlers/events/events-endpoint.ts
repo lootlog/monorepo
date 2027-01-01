@@ -118,7 +118,7 @@ export const eventEndpointBuilders = (
         : Effect.fail(
             new EventsAccessDenied({
               status: 403,
-              code: "ORGANIZATION_SCOPE_REQUIRED",
+              code: "GUILD_SCOPE_REQUIRED",
             }),
           );
 

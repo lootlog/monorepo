@@ -309,7 +309,7 @@ describe("API RPC boundary", () => {
         await request(path, {
           headers: {
             "x-auth-api-key-access": JSON.stringify({
-              organizationIds: [],
+              guildIds: [],
               keyId: "key",
               mode: "read-write",
               personalData: true,

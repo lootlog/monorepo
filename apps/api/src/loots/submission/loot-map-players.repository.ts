@@ -57,11 +57,11 @@ export const captureLootMapPlayers = Effect.fnUntraced(function* (
   if (records.length === 0) return [];
 
   const captured = yield* transaction
-    .selectDistinct({ recordId: lootMapPlayerTable.organizationLootRecordId })
+    .selectDistinct({ recordId: lootMapPlayerTable.guildLootRecordId })
     .from(lootMapPlayerTable)
     .where(
       inArray(
-        lootMapPlayerTable.organizationLootRecordId,
+        lootMapPlayerTable.guildLootRecordId,
         records.map(({ id }) => id),
       ),
     );
@@ -87,7 +87,7 @@ export const captureLootMapPlayers = Effect.fnUntraced(function* (
   yield* transaction.insert(lootMapPlayerTable).values(
     missing.flatMap(({ id }) =>
       snapshots.map((snapshot, index) => ({
-        organizationLootRecordId: id,
+        guildLootRecordId: id,
         playerSnapshotId: snapshot.id,
         lvl: inputs[index]?.lvl ?? null,
       })),

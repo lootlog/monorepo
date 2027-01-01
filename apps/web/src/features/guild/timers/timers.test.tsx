@@ -506,13 +506,13 @@ const deliverTimerThenDeletion = (
   gateway.deliver({
     v: 1,
     type: "timer.created",
-    data: { organizationId: guildId, payload: created },
+    data: { guildId, payload: created },
   });
   gateway.deliver({
     v: 1,
     type: "timer.deleted",
     data: {
-      organizationId: guildId,
+      guildId,
       payload: { guildId, world, timerKey, npcId, routing: { tier: "base" } },
     },
   });
@@ -711,7 +711,7 @@ it.each(["unchanged", "restricted", "deleted"] as const)(
       type: "session.joined",
       data: {
         connectionId: "joined",
-        organizationIds: ["one"],
+        guildIds: ["one"],
         subscriptionScopes: [],
         accessPolicy: createTestAccessPolicy(
           ["one"],

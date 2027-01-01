@@ -261,7 +261,7 @@ it("shows passive visits separately and moves an early start from running to rec
     gateway.deliver({
       v: 1,
       type: "hero-run.updated",
-      data: { organizationId: "one", payload: run },
+      data: { guildId: "one", payload: run },
     }),
   );
 
@@ -277,7 +277,7 @@ it("shows passive visits separately and moves an early start from running to rec
     gateway.deliver({
       v: 1,
       type: "hero-run.updated",
-      data: { organizationId: "one", payload: finished },
+      data: { guildId: "one", payload: finished },
     }),
   );
 
@@ -308,7 +308,7 @@ it("recovers a missed final map and history entry when reconnecting with unchang
         type: "session.joined",
         data: {
           connectionId,
-          organizationIds: ["one"],
+          guildIds: ["one"],
           subscriptionScopes: [],
           accessPolicy: createTestAccessPolicy(
             ["one"],
@@ -375,7 +375,7 @@ it("drops runs from the screen when access changes, before the API answers again
       type: "permissions.updated",
       data: {
         changes: [],
-        organizationIds: ["one"],
+        guildIds: ["one"],
         subscriptionScopes: [],
         accessPolicy: createTestAccessPolicy(["one"]),
       },
@@ -397,7 +397,7 @@ it("purges cached spawn visits under the guild alias when only location access i
         type: "permissions.updated",
         data: {
           changes: [],
-          organizationIds: ["one"],
+          guildIds: ["one"],
           subscriptionScopes: [],
           accessPolicy: createTestAccessPolicy(["one"], permissions),
         },
@@ -618,7 +618,7 @@ it("removes a resumed search from history and ignores delayed updates after a la
       gateway.deliver({
         v: 1,
         type: "hero-run.updated",
-        data: { organizationId: "one", payload },
+        data: { guildId: "one", payload },
       }),
     );
 

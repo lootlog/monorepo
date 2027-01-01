@@ -46,7 +46,7 @@ export const acceptAppJoin = async (wire: RealtimeWire) => {
       status: "success",
       data: {
         connectionId: "test",
-        organizationIds: ["guild-1"],
+        guildIds: ["guild-1"],
         subscriptionScopes: [],
         accessPolicy: ownerAccessPolicy(["guild-1"]),
       },
@@ -236,7 +236,7 @@ export const createRealtimeTest = () => {
         status: "success",
         data: {
           connectionId: "connection-1",
-          organizationIds: guildIds,
+          guildIds,
           subscriptionScopes: [],
           lootSettingsGuildIds,
           accessPolicy: accessPolicy ?? ownerAccessPolicy(guildIds),

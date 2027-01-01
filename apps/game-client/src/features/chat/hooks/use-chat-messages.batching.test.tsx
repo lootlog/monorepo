@@ -31,7 +31,7 @@ describe("useChatMessagesListener frame batching", () => {
       v: 1,
       type: "chat.deleted",
       data: {
-        organizationId: "guild-1",
+        guildId: "guild-1",
         payload: {
           guildId: "guild-1",
           messageId: "deleted",
@@ -109,7 +109,7 @@ describe("useChatMessagesListener frame batching", () => {
         v: 1,
         type: "chat.updated",
         data: {
-          organizationId: "guild-1",
+          guildId: "guild-1",
           payload: {
             guildId: "guild-1",
             messageId: "created",
@@ -122,7 +122,7 @@ describe("useChatMessagesListener frame batching", () => {
         v: 1,
         type: "chat.deleted",
         data: {
-          organizationId: "guild-1",
+          guildId: "guild-1",
           payload: {
             guildId: "guild-1",
             messageId: "created",
@@ -133,7 +133,7 @@ describe("useChatMessagesListener frame batching", () => {
       {
         v: 1,
         type: "chat.cleared",
-        data: { organizationId: "guild-1", payload: { guildId: "guild-1" } },
+        data: { guildId: "guild-1", payload: { guildId: "guild-1" } },
       },
       created(message("after-clear")),
     );

@@ -136,7 +136,7 @@ const decodeSnapshot = Schema.decodeUnknownSync(
 );
 
 type Operation = {
-  organizationId: string;
+  guildId: string;
   world: string;
   npcs: NpcPresenceNpc[];
   map: string | undefined;
@@ -161,7 +161,7 @@ const presenceEvent = (
 ): ServerEvent => ({
   v: 1,
   type: "npc-presence.updated",
-  data: { organizationId: guildId, world, ...change },
+  data: { guildId, world, ...change },
 });
 
 const operation = (
@@ -169,7 +169,7 @@ const operation = (
   state: NpcPresenceState,
   npcs: readonly NpcPresenceNpc[] = [...state.npcs.values()],
 ): Operation => ({
-  organizationId: guildId,
+  guildId,
   world: state.world,
   npcs: [...npcs],
   map: state.map,
@@ -190,10 +190,10 @@ const planOperations = (
     previous?.characterId === next?.characterId;
 
   const kept = (guildId: string) =>
-    sameScope && Boolean(next?.organizationIds.includes(guildId));
+    sameScope && Boolean(next?.guildIds.includes(guildId));
 
   const withdrawals = previous
-    ? previous.organizationIds
+    ? previous.guildIds
         .filter((guildId) => !kept(guildId))
         .map((guildId) => operation(guildId, previous, []))
     : [];
@@ -203,13 +203,13 @@ const planOperations = (
   const unchanged = (guildId: string) =>
     Boolean(
       sameScope &&
-      previous?.organizationIds.includes(guildId) &&
+      previous?.guildIds.includes(guildId) &&
       sameNpcs(previous.npcs, next.npcs),
     );
 
   return [
     ...withdrawals,
-    ...next.organizationIds
+    ...next.guildIds
       .filter((guildId) => !unchanged(guildId))
       .map((guildId) => operation(guildId, next)),
   ];
@@ -240,11 +240,11 @@ export class NpcPresenceService {
 
         if (!state) return Effect.void;
 
-        const allowed = this.reportableGuilds(socket, state.organizationIds);
+        const allowed = this.reportableGuilds(socket, state.guildIds);
 
         return this.apply(
           socket,
-          state.organizationIds.map((guildId) =>
+          state.guildIds.map((guildId) =>
             allowed.includes(guildId)
               ? operation(guildId, state)
               : operation(guildId, state, []),
@@ -257,7 +257,7 @@ export class NpcPresenceService {
             Effect.sync(() => {
               socket.data.npcPresence =
                 allowed.length > 0
-                  ? { ...state, organizationIds: allowed }
+                  ? { ...state, guildIds: allowed }
                   : undefined;
             }),
           ),
@@ -279,7 +279,7 @@ export class NpcPresenceService {
 
         return this.apply(
           socket,
-          state.organizationIds.map((guildId) => operation(guildId, state, [])),
+          state.guildIds.map((guildId) => operation(guildId, state, [])),
         );
       }),
     );
@@ -292,8 +292,8 @@ export class NpcPresenceService {
   ): Effect.Effect<NpcPresenceSnapshot | null, RealtimeStoreError> {
     if (
       !canSubscribe(socket.data, {
-        topic: "organization.timers",
-        organizationId: guildId,
+        topic: "guild.timers",
+        guildId,
       }) ||
       !hasPermission(socket.data, guildId, Capability.LOOTLOG_TIMERS_READ)
     )
@@ -375,16 +375,14 @@ export class NpcPresenceService {
           .map((npc) => [npc.id, npc]),
       );
 
-      const guildIds = reportableGuilds(socket, [
-        ...new Set(payload.organizationIds),
-      ]);
+      const guildIds = reportableGuilds(socket, [...new Set(payload.guildIds)]);
 
       const next: NpcPresenceState | undefined =
         npcs.size > 0 && guildIds.length > 0
           ? {
               world: payload.world,
               characterId: character.characterId,
-              organizationIds: guildIds,
+              guildIds,
               npcs,
               map: payload.map,
             }
@@ -393,7 +391,7 @@ export class NpcPresenceService {
       const operations = previous
         ? planOperations(previous, next)
         : guildIds.map((guildId) => ({
-            organizationId: guildId,
+            guildId,
             world: payload.world,
             npcs: [...npcs.values()],
             map: payload.map,
@@ -438,7 +436,7 @@ export class NpcPresenceService {
 
     return Effect.forEach(
       operations,
-      ({ organizationId: guildId, world, npcs, map }) =>
+      ({ guildId, world, npcs, map }) =>
         storeCall("npc-presence.apply", async () =>
           decodeChanges(
             String(
@@ -461,7 +459,7 @@ export class NpcPresenceService {
               (change) =>
                 Effect.tryPromise(() =>
                   hub.publishToScopes(
-                    [{ topic: "organization.timers", organizationId: guildId }],
+                    [{ topic: "guild.timers", guildId }],
                     presenceEvent(guildId, world, change),
                     { recipientPlatform: "game" },
                   ),
@@ -522,7 +520,7 @@ export const npcPresenceRoutes = (
     },
     "npc-presence.fetch": {
       joined: true,
-      run: (socket, { organizationId: guildId, world }) =>
+      run: (socket, { guildId, world }) =>
         orAccessDenied(npcPresence.fetch(socket, guildId, world)),
     },
   }) satisfies Pick<

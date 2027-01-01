@@ -37,7 +37,7 @@ const reservation: MyReservationsResponseDtoItemsItem = {
   comment: "Pierwszy komentarz",
   createdAt: "2026-08-25T12:00:00.000Z",
   author: { userId: null, displayName: "Wild", avatarUrl: null },
-  sourceOrganization: {
+  sourceGuild: {
     name: "ZGARBIENI",
     iconUrl: null,
     isCurrent: true,

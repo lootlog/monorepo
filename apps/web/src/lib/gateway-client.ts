@@ -87,7 +87,7 @@ export type GatewayJoin = {
 };
 
 export type GatewayAccessUpdate = {
-  readonly organizationIds: readonly string[];
+  readonly guildIds: readonly string[];
   readonly accessPolicyChanges?: readonly AccessPolicyChange[];
 };
 
@@ -190,7 +190,7 @@ export class GatewayClient {
   async fetchPresence(guildId: string): Promise<GuildPresenceResponse> {
     try {
       const { presences } = await this.realtime.request("presence.fetch", {
-        organizationId: guildId,
+        guildId,
         delivery: "response",
       });
 
@@ -213,7 +213,7 @@ export class GatewayClient {
 
     void this.realtime
       .request("presence.publish", {
-        organizationIds: [...guildIds],
+        guildIds: [...guildIds],
         isAfk: false,
       })
       .catch(() => undefined);
@@ -238,10 +238,10 @@ export class GatewayClient {
 
       this.hasJoined = true;
 
-      this.publishPresence(event.data.organizationIds);
+      this.publishPresence(event.data.guildIds);
 
       this.listeners.emit("join", {
-        guildIds: [...event.data.organizationIds],
+        guildIds: [...event.data.guildIds],
         accessPolicyChanges,
         recover,
       } satisfies GatewayJoin);
@@ -254,10 +254,10 @@ export class GatewayClient {
         event.data.accessPolicy,
       );
 
-      this.publishPresence(event.data.organizationIds);
+      this.publishPresence(event.data.guildIds);
 
       this.listeners.emit("access.updated", {
-        organizationIds: [...event.data.organizationIds],
+        guildIds: [...event.data.guildIds],
         accessPolicyChanges,
       } satisfies GatewayAccessUpdate);
 

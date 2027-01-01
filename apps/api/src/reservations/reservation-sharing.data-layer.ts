@@ -323,12 +323,12 @@ export const makeReservationSharingDataLayer = (
               );
 
               return {
-                sourceOrganization: {
+                sourceGuild: {
                   name: invitation.sourceGuild.name,
                   iconUrl: getGuildIconUrl(invitation.sourceGuild),
                 },
                 expiresAt: invitation.expiresAt,
-                eligibleTargetOrganizations: guilds
+                eligibleTargetGuilds: guilds
                   .filter((guild) => !existingPartnerIds.has(guild.id))
                   .map((guild) => ({
                     id: guild.id,
@@ -350,7 +350,7 @@ export const makeReservationSharingDataLayer = (
 
               if (!targetGuild) {
                 return yield* new ResourceNotFoundError({
-                  code: "TARGET_ORGANIZATION_NOT_FOUND",
+                  code: "TARGET_GUILD_NOT_FOUND",
                 });
               }
 

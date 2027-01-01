@@ -3,6 +3,27 @@ title: Contract changelog
 description: Every change to the HTTP, realtime and game client contracts, by the date it reached production.
 ---
 
+## Unreleased — SDK 0.6.0, Guild contracts (breaking)
+
+Deploy the new client when the target environment switches to the Guild
+contract. Update to `@lootlog/sdk@0.6.0`, regenerate any custom clients and
+recompile before reconnecting. The Guild ID is still the Discord server ID.
+
+- **Realtime.** Replace the `organization.` topic prefix with `guild.` and
+  use `guildId` and `guildIds` in place of `organizationId` and
+  `organizationIds`. This includes subscriptions, commands, responses and
+  events. Read grants from `accessPolicy.guilds` and handle `guild` as an
+  access change area. Handle `guild-access-denied` and `no-authorized-guilds`
+  on rejection. The endpoint and `lootlog.realtime.json.v1` framing stay the
+  same. Discard old subscription state, join again and refresh HTTP snapshots
+  after the maintenance window. See the [Bun example](/docs/realtime#bun-example).
+- **HTTP.** Reservation responses use `sourceGuild` and
+  `eligibleTargetGuilds`. Update imported types, including
+  `ManageableGuildResponse`, `GuildAnnouncementDto`,
+  `GuildAnnouncementResponseDto` and `UpdateGuildAnnouncementDto`.
+  Code that reads the OpenAPI extension `x-lootlog-data` should match `guild`.
+  Check for `TARGET_GUILD_NOT_FOUND` and `GUILD_SCOPE_REQUIRED` in error handlers.
+
 ## Unreleased — Timer NPC search
 
 `GET /guilds/{guildId}/timers/npcs/search` accepts `includeDeleted=true` to
@@ -203,7 +224,7 @@ call and discard the result. Use `await card.arrayBuffer()` to read the PNG.
 In realtime subscribers, check `event.type` to narrow the payload to the
 fields for that event. The WebSocket message format is unchanged.
 
-The `organization.reservations` topic no longer sends `reservation.created`
+The reservations topic no longer sends `reservation.created`
 or `reservation.deleted`. Listen to `reservation.changed`: its `action` is
 `created`, `updated`, `deleted` or `sharing-changed`, and
 `audienceGuildIds` lists the Guilds that show the reservation.
@@ -582,7 +603,7 @@ The realtime gateway closes the connection on a command without a
 `permissions.updated` always carry `accessPolicy`, and `permissions.updated`
 always carries `changes`.
 
-An API key connection on an `organization.loots` subscription now also receives
+An API key connection subscribed to loot events now also receives
 `feed.entry` and `kills.changed`.
 
 A loot's `mapPlayersSnapshot` entries carry an optional `lvl`, the player's

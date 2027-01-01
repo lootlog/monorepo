@@ -317,7 +317,7 @@ describe("HTTP server metrics", () => {
             [AUTH_DISCORD_ID_HEADER]: "discord-1",
             [API_KEY_ACCESS_HEADER]: JSON.stringify({
               keyId: "key-1",
-              organizationIds: [],
+              guildIds: [],
               mode: "read",
               personalData: false,
               expiresAt: null,

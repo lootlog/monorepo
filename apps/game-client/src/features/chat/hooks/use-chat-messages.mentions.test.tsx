@@ -73,7 +73,7 @@ describe("useChatMessagesListener mentions", () => {
       type: "permissions.updated",
       data: {
         changes: [],
-        organizationIds: ["guild-1", "guild-2"],
+        guildIds: ["guild-1", "guild-2"],
         subscriptionScopes: [],
         accessPolicy: policy,
       },
@@ -89,7 +89,7 @@ describe("useChatMessagesListener mentions", () => {
       type: "permissions.updated",
       data: {
         changes: [],
-        organizationIds: ["guild-1", "guild-2"],
+        guildIds: ["guild-1", "guild-2"],
         subscriptionScopes: [],
         accessPolicy: createAccessPolicySnapshot(
           [

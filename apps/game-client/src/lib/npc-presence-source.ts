@@ -110,8 +110,7 @@ export class NpcPresenceSource {
   };
 
   private readonly apply = (event: NpcPresenceEvent): void => {
-    if (event.organizationId !== this.guildId || event.world !== this.world)
-      return;
+    if (event.guildId !== this.guildId || event.world !== this.world) return;
     const npcId = event.npc.id;
 
     if (

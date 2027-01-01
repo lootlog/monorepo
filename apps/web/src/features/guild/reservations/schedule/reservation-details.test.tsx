@@ -44,7 +44,7 @@ const reservation: NormalizedReservation = {
   createdAt: new Date("2026-08-25T10:00:00.000Z"),
   comment: null,
   author: { userId: null, displayName: "Wild", avatarUrl: null },
-  sourceOrganization: {
+  sourceGuild: {
     name: "ZGARBIENI - EVENTOWY",
     iconUrl: null,
     isCurrent: true,

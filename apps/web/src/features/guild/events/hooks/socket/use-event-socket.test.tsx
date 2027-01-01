@@ -130,7 +130,7 @@ describe("useEventSocket", () => {
         gateway.deliver({
           v: 1,
           type,
-          data: { organizationId: "guild-1", payload },
+          data: { guildId: "guild-1", payload },
         }),
       );
 
@@ -160,7 +160,7 @@ describe("useEventSocket", () => {
           v: 1,
           type: "event.map-status-updated",
           data: {
-            organizationId: payload.guildId,
+            guildId: payload.guildId,
             payload: { ...payload, mapId: "map-1" },
           },
         }),
@@ -196,7 +196,7 @@ describe("useEventSocket", () => {
         v: 1,
         type: "event.map-status-updated",
         data: {
-          organizationId: "guild-1",
+          guildId: "guild-1",
           payload: {
             guildId: "guild-1",
             eventId: "event-1",
@@ -237,7 +237,7 @@ describe("useEventSocket", () => {
         v: 1,
         type: "event.hero-killed",
         data: {
-          organizationId: "guild-1",
+          guildId: "guild-1",
           payload: { guildId: "guild-1", eventId: "event-1", killId: "kill-1" },
         },
       });
@@ -249,7 +249,7 @@ describe("useEventSocket", () => {
         v: 1,
         type: "event.hero-killed",
         data: {
-          organizationId: "guild-1",
+          guildId: "guild-1",
           payload: { guildId: "guild-1", eventId: "event-1", killId: "kill-1" },
         },
       });
@@ -298,7 +298,7 @@ describe("useEventSocket", () => {
         v: 1,
         type: "event.ranking-updated",
         data: {
-          organizationId: "guild-1",
+          guildId: "guild-1",
           payload: { guildId: "guild-1", eventId: "event-1" },
         },
       }),
@@ -330,7 +330,7 @@ describe("useEventSocket", () => {
       v: 1,
       type: "event.hero-killed",
       data: {
-        organizationId: "guild-1",
+        guildId: "guild-1",
         payload: { guildId: "guild-1", eventId: "event-1", killId: "kill-1" },
       },
     } as const;

@@ -67,8 +67,6 @@ const canReadLootSource = (
 };
 
 export const eventGuildId = (event: ServerEvent): string | undefined => {
-  if ("organizationId" in event.data) return event.data.organizationId;
-
   if ("guildId" in event.data) return event.data.guildId;
 
   if (event.type === "feed.entry") return event.data.guild.id;

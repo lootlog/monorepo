@@ -38,8 +38,8 @@ test("routes a hero run revision only to compatible readers in its guild and wor
 
     hub.register(target.socket);
     hub.subscribe(target.socket, {
-      topic: "organization.timers",
-      organizationId: guildId,
+      topic: "guild.timers",
+      guildId,
       world,
     });
 
@@ -80,7 +80,7 @@ test("routes a hero run revision only to compatible readers in its guild and wor
     [payload, resumed].map((run) => ({
       v: 1 as const,
       type: "hero-run.updated" as const,
-      data: { organizationId: "one", payload: run },
+      data: { guildId: "one", payload: run },
     })),
   );
   expect(foreign).toEqual([]);

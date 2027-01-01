@@ -27,7 +27,7 @@ export interface AirTagScope {
 export interface NpcPresenceState {
   readonly world: string;
   readonly characterId: string;
-  readonly organizationIds: readonly string[];
+  readonly guildIds: readonly string[];
   readonly npcs: ReadonlyMap<number, NpcPresenceNpc>;
   readonly map: string | undefined;
 }

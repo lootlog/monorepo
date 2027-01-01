@@ -83,7 +83,7 @@ describe("game realtime verification and presence selection", () => {
     mocks.request.mockReset();
     mocks.join.mockResolvedValue({
       connectionId: "connection-1",
-      organizationIds: ["guild-1"],
+      guildIds: ["guild-1"],
       subscriptionScopes: [],
       accessPolicy: ownerAccessPolicy([]),
     });
@@ -156,7 +156,7 @@ describe("game realtime verification and presence selection", () => {
       confidence: "reported" as const,
       isAfk: false,
       lastSeen: 1,
-      organizationIds: ["guild-1"],
+      guildIds: ["guild-1"],
       character: {
         world: "alpha",
         name: "Hero",
@@ -169,7 +169,7 @@ describe("game realtime verification and presence selection", () => {
     };
 
     mocks.request.mockResolvedValueOnce({
-      organizationId: "guild-1",
+      guildId: "guild-1",
       revision: 1,
       presences: [presence],
     });
@@ -182,7 +182,7 @@ describe("game realtime verification and presence selection", () => {
       },
     });
     expect(mocks.request).toHaveBeenCalledWith("presence.fetch", {
-      organizationId: "guild-1",
+      guildId: "guild-1",
       world: "alpha",
       delivery: "response",
     });
@@ -192,7 +192,7 @@ describe("game realtime verification and presence selection", () => {
         v: 1,
         type: "presence.delta",
         data: {
-          organizationId: "guild-1",
+          guildId: "guild-1",
           revision: 1,
           changes: [{ action: "upsert", presence }],
         },
@@ -201,7 +201,7 @@ describe("game realtime verification and presence selection", () => {
         v: 1,
         type: "presence.delta",
         data: {
-          organizationId: "guild-1",
+          guildId: "guild-1",
           revision: 1,
           changes: [
             {
@@ -282,7 +282,7 @@ describe("game realtime verification and presence selection", () => {
           hello("connection-2");
           mocks.join.mockResolvedValue({
             connectionId: "connection-2",
-            organizationIds: ["guild-1"],
+            guildIds: ["guild-1"],
             subscriptionScopes: [],
             accessPolicy: ownerAccessPolicy([]),
           });
@@ -373,7 +373,7 @@ describe("game realtime verification and presence selection", () => {
 
     await expect(socket.join(joinData)).resolves.toMatchObject({
       connectionId: "connection-1",
-      organizationIds: ["guild-1"],
+      guildIds: ["guild-1"],
     });
 
     expect(mocks.join).toHaveBeenCalledTimes(1);
@@ -395,9 +395,7 @@ describe("game realtime verification and presence selection", () => {
     },
     {
       scopes: [["guild-2"]],
-      publishedAtJoin: [
-        expect.objectContaining({ organizationIds: ["guild-2"] }),
-      ],
+      publishedAtJoin: [expect.objectContaining({ guildIds: ["guild-2"] })],
       publications: 2,
     },
   ])(
@@ -412,7 +410,7 @@ describe("game realtime verification and presence selection", () => {
       for (const scope of scopes) socket.setPresenceGuilds(scope);
       mocks.join.mockResolvedValue({
         connectionId: "connection-1",
-        organizationIds: ["guild-1", "guild-2"],
+        guildIds: ["guild-1", "guild-2"],
         subscriptionScopes: [],
         accessPolicy: ownerAccessPolicy([]),
       });

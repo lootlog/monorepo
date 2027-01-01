@@ -34,7 +34,7 @@ const ManageableGuildResponse = Schema.Struct({
   id: Schema.String,
   name: Schema.String,
   icon: Schema.optionalKey(Schema.NullOr(Schema.String)),
-}).annotate({ identifier: "ManageableOrganizationResponse" });
+}).annotate({ identifier: "ManageableGuildResponse" });
 
 export type UpdateGuildConfigRequest = typeof UpdateGuildConfigRequest.Type;
 
@@ -115,11 +115,11 @@ export const GuildAnnouncement = Schema.Struct({
   text: GuildAnnouncementText,
   enabled: Schema.Boolean,
   updatedAt: DateTimeString,
-}).annotate({ identifier: "OrganizationAnnouncementDto" });
+}).annotate({ identifier: "GuildAnnouncementDto" });
 
 export const GuildAnnouncementResponse = Schema.NullOr(
   GuildAnnouncement,
-).annotate({ identifier: "OrganizationAnnouncementResponseDto" });
+).annotate({ identifier: "GuildAnnouncementResponseDto" });
 
 export type UpdateGuildAnnouncementRequest =
   typeof UpdateGuildAnnouncementRequest.Type;
@@ -136,4 +136,4 @@ export const UpdateGuildAnnouncementRequest = Schema.Struct({
       message: "An enabled announcement needs text",
     }),
   )
-  .annotate({ identifier: "UpdateOrganizationAnnouncementDto" });
+  .annotate({ identifier: "UpdateGuildAnnouncementDto" });

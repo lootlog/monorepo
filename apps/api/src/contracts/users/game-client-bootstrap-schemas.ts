@@ -40,7 +40,7 @@ export const GameClientBootstrapResponse = Schema.Struct({
   guildPermissions: Schema.NullOr(
     Schema.Record(Schema.String, GuildCapabilitiesResponse),
   ),
-  organizationAnnouncements: Schema.NullOr(
+  guildAnnouncements: Schema.NullOr(
     Schema.Record(Schema.String, GuildAnnouncementResponse),
   ),
   characterAura: Schema.NullOr(OwnCharacterAuraResponse),

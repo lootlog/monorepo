@@ -112,7 +112,7 @@ describe("CommandHandler session lifecycle", () => {
       target.socket,
       {
         type: "subscription.subscribe",
-        data: { topic: "map.air-tags", organizationId: "guild-1" },
+        data: { topic: "map.air-tags", guildId: "guild-1" },
       },
       "request-air-tags",
     );
@@ -158,7 +158,7 @@ test("client NPC policy decisions match gateway source filtering across roles an
       });
 
       const policy = createAccessPolicySnapshot(session.guilds, viewer)
-        .organizations[0];
+        .guilds[0];
 
       if (!policy) throw new Error("Missing fixture policy");
 
@@ -173,14 +173,14 @@ test("client NPC policy decisions match gateway source filtering across roles an
               event = {
                 v: 1,
                 type: "timer.created",
-                data: { organizationId: "guild-1", payload: { npc } },
+                data: { guildId: "guild-1", payload: { npc } },
               };
             else if (feature === "chat")
               event = {
                 v: 1,
                 type: "chat.created",
                 data: {
-                  organizationId: "guild-1",
+                  guildId: "guild-1",
                   payload: { type: "NPC", npc },
                 },
               };
@@ -188,7 +188,7 @@ test("client NPC policy decisions match gateway source filtering across roles an
               event = {
                 v: 1,
                 type: "notification.sent",
-                data: { organizationId: "guild-1", payload: { npc } },
+                data: { guildId: "guild-1", payload: { npc } },
               };
             expect(canReadPolicyNpc(policy, feature, npc)).toBe(
               canReadSourceEvent(session, event),
@@ -224,7 +224,7 @@ test("API key joins and rebalances preserve each key's guild scope without creat
   expect(other.data.guilds.map(({ guild }) => guild.id)).toEqual(["guild-2"]);
   expect(
     [...socket.data.subscriptions.values()].every(
-      (scope) => scope.organizationId === "guild-1",
+      (scope) => scope.guildId === "guild-1",
     ),
   ).toBe(true);
   await Effect.runPromise(
@@ -260,7 +260,7 @@ test("API key sockets reject presence writes and expired leases before dispatch"
       status: "error",
       error: {
         code: "COMMAND_REJECTED",
-        reason: "organization-access-denied",
+        reason: "guild-access-denied",
         message: "guild access denied",
         retryable: false,
       },

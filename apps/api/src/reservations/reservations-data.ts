@@ -207,9 +207,9 @@ export class ReservationSharingData extends Context.Service<
       token: string,
       discordId: string,
     ) => DataEffect<{
-      readonly sourceOrganization: PartnerGuild;
+      readonly sourceGuild: PartnerGuild;
       readonly expiresAt: Date;
-      readonly eligibleTargetOrganizations: ReadonlyArray<
+      readonly eligibleTargetGuilds: ReadonlyArray<
         PartnerGuild & { readonly id: string }
       >;
     }>;

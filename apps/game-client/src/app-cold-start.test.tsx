@@ -84,7 +84,7 @@ it("starts an initialized character with one bootstrap request, without repeatin
         guildTimerDocuments: {
           guilds: { "guild-1": createSettingsDocuments() },
         },
-        organizationAnnouncements: { "guild-1": null },
+        guildAnnouncements: { "guild-1": null },
         characterAura: {
           auras: [],
           canChange: false,
@@ -178,13 +178,13 @@ it("starts an initialized character with one bootstrap request, without repeatin
         case "session.join":
           return {
             connectionId: "cold-start",
-            organizationIds: ["guild-1"],
+            guildIds: ["guild-1"],
             subscriptionScopes: [],
             accessPolicy,
           };
         case "presence.fetch":
           return {
-            organizationId: frame.data.organizationId,
+            guildId: frame.data.guildId,
             revision: 1,
             presences: [],
           };

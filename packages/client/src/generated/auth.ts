@@ -97,7 +97,7 @@ export type ApiKeysListApiKeys200KeysItem = {
      * @maxItems 100
      * @items.pattern ^\d{1,20}$
      */
-  organizationIds: string[];
+  guildIds: string[];
   mode: ApiKeysListApiKeys200KeysItemMode;
   personalData: boolean;
   id: string;
@@ -133,7 +133,7 @@ export type ApiKeysCreateApiKeyBody = {
      * @maxItems 100
      * @items.pattern ^\d{1,20}$
      */
-  organizationIds: string[];
+  guildIds: string[];
   mode: ApiKeysCreateApiKeyBodyMode;
   personalData: boolean;
   name: string;
@@ -153,7 +153,7 @@ export type ApiKeysCreateApiKey200 = {
      * @maxItems 100
      * @items.pattern ^\d{1,20}$
      */
-  organizationIds: string[];
+  guildIds: string[];
   mode: ApiKeysCreateApiKey200Mode;
   personalData: boolean;
   id: string;
@@ -184,7 +184,7 @@ export type ApiKeysRenameApiKey200 = {
      * @maxItems 100
      * @items.pattern ^\d{1,20}$
      */
-  organizationIds: string[];
+  guildIds: string[];
   mode: ApiKeysRenameApiKey200Mode;
   personalData: boolean;
   id: string;
@@ -1016,7 +1016,7 @@ const one_of_2: ResponseCheck = /*#__PURE__*/ is_one_of("read", "read-write");
 const one_of_3: ResponseCheck = /*#__PURE__*/ is_one_of(true);
 const responds_VerifySession: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"status": one_of_1}));
 const responds_GetMyScopes: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_array_of(is_string));
-const responds_ApiKeysListApiKeys: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"keys": is_array_of(is_object({"organizationIds": is_array_of(is_string), "mode": one_of_2, "personalData": is_boolean, "id": is_string, "name": is_string, "start": is_any_of(is_string, is_null), "createdAt": is_string, "expiresAt": is_any_of(is_string, is_null)}))}));
-const responds_ApiKeysCreateApiKey: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"organizationIds": is_array_of(is_string), "mode": one_of_2, "personalData": is_boolean, "id": is_string, "name": is_string, "start": is_any_of(is_string, is_null), "createdAt": is_string, "expiresAt": is_any_of(is_string, is_null), "key": is_string}));
-const responds_ApiKeysRenameApiKey: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"organizationIds": is_array_of(is_string), "mode": one_of_2, "personalData": is_boolean, "id": is_string, "name": is_string, "start": is_any_of(is_string, is_null), "createdAt": is_string, "expiresAt": is_any_of(is_string, is_null)}));
+const responds_ApiKeysListApiKeys: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"keys": is_array_of(is_object({"guildIds": is_array_of(is_string), "mode": one_of_2, "personalData": is_boolean, "id": is_string, "name": is_string, "start": is_any_of(is_string, is_null), "createdAt": is_string, "expiresAt": is_any_of(is_string, is_null)}))}));
+const responds_ApiKeysCreateApiKey: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"guildIds": is_array_of(is_string), "mode": one_of_2, "personalData": is_boolean, "id": is_string, "name": is_string, "start": is_any_of(is_string, is_null), "createdAt": is_string, "expiresAt": is_any_of(is_string, is_null), "key": is_string}));
+const responds_ApiKeysRenameApiKey: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"guildIds": is_array_of(is_string), "mode": one_of_2, "personalData": is_boolean, "id": is_string, "name": is_string, "start": is_any_of(is_string, is_null), "createdAt": is_string, "expiresAt": is_any_of(is_string, is_null)}));
 const responds_ApiKeysDeleteApiKey: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"success": one_of_3}));

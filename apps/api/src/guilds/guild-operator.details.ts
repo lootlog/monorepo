@@ -75,7 +75,7 @@ export const guildDetailQueries = (
       .offset(offset)
       .pipe(Effect.map((rows) => rows.map(auditEntry)));
 
-  const listAudit = Effect.fn("organizationOperator.audit")(function* (
+  const listAudit = Effect.fn("guildOperator.audit")(function* (
     limit: number,
     offset: number,
   ) {
@@ -90,9 +90,7 @@ export const guildDetailQueries = (
     return { entries, total: totals[0]?.total ?? 0 };
   });
 
-  const getGuild = Effect.fn("organizationOperator.get")(function* (
-    guildId: string,
-  ) {
+  const getGuild = Effect.fn("guildOperator.get")(function* (guildId: string) {
     const rows = yield* selectGuilds(eq(guildTable.id, guildId)).query;
     const row = rows[0];
 
@@ -202,7 +200,7 @@ export const guildDetailQueries = (
     const { guild } = row;
 
     return {
-      organization: toGuild(row),
+      guild: toGuild(row),
       banner: guild.banner,
       suspension:
         guild.suspendedAt === null
@@ -251,7 +249,7 @@ export const guildDetailQueries = (
     } satisfies AdminGuildDetails;
   });
 
-  const listMembers = Effect.fn("organizationOperator.members")(function* (
+  const listMembers = Effect.fn("guildOperator.members")(function* (
     query: AdminGuildMembersSearch,
   ) {
     yield* requireGuild(database, query.guildId);
@@ -301,7 +299,7 @@ export const guildDetailQueries = (
     } satisfies AdminGuildMembersPage;
   });
 
-  const listUserGuilds = Effect.fn("organizationOperator.userOrgs")(function* (
+  const listUserGuilds = Effect.fn("guildOperator.userOrgs")(function* (
     discordId: string,
   ) {
     const rows = yield* database

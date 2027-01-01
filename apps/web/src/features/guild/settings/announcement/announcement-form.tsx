@@ -15,7 +15,7 @@ import { GUILD_ANNOUNCEMENT_MAX_LENGTH } from "@lootlog/schema/guild-announcemen
 import {
   getGetGuildAnnouncementQueryKey,
   useUpdateGuildAnnouncement,
-  type OrganizationAnnouncementResponseDto,
+  type GuildAnnouncementResponseDto,
 } from "@lootlog/client/main";
 import { useQueryClient } from "@tanstack/react-query";
 import { useForm } from "react-hook-form";
@@ -33,11 +33,11 @@ type AnnouncementFormValues = { text: string; enabled: boolean };
 
 type AnnouncementFormProps = {
   guildId: string;
-  announcement: OrganizationAnnouncementResponseDto;
+  announcement: GuildAnnouncementResponseDto;
 };
 
 const toFormValues = (
-  announcement: OrganizationAnnouncementResponseDto,
+  announcement: GuildAnnouncementResponseDto,
 ): AnnouncementFormValues => ({
   text: announcement?.text ?? "",
   enabled: announcement?.enabled ?? false,

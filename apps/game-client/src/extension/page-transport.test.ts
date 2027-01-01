@@ -298,7 +298,7 @@ describe("page transport", () => {
       data: {
         accessPolicy: ownerAccessPolicy([]),
         changes: [],
-        organizationIds: [],
+        guildIds: [],
         subscriptionScopes: [],
       },
     };
@@ -321,7 +321,7 @@ describe("page transport", () => {
 
     const joined = {
       connectionId: "connection",
-      organizationIds: [],
+      guildIds: [],
       subscriptionScopes: [],
       accessPolicy: ownerAccessPolicy([]),
     };
@@ -385,7 +385,7 @@ describe("page transport", () => {
             ? { connectionId: "connection" }
             : {
                 connectionId: "connection",
-                organizationIds: [],
+                guildIds: [],
                 subscriptionScopes: [],
                 accessPolicy: ownerAccessPolicy([]),
               },

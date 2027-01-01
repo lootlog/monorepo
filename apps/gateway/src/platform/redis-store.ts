@@ -48,7 +48,7 @@ export interface FederatedRealtimeMessage {
   readonly recipientMapId?: number;
   readonly recipientCharacterIds?: ReadonlyArray<string>;
   readonly presenceAudience?: "precise";
-  readonly organizationId?: string;
+  readonly guildId?: string;
   readonly frameSchema?: string;
   readonly event?: Schema.Json;
   readonly preciseEvent?: Schema.Json;
@@ -88,7 +88,7 @@ const FederatedRealtimeMessageSchema = Schema.Struct({
   recipientMapId: Schema.optional(Schema.Finite),
   recipientCharacterIds: Schema.optional(Schema.Array(Schema.String)),
   presenceAudience: Schema.optional(Schema.Literal("precise")),
-  organizationId: Schema.optional(Schema.String),
+  guildId: Schema.optional(Schema.String),
   frameSchema: Schema.optional(Schema.String),
   event: Schema.optional(Schema.Unknown),
   preciseEvent: Schema.optional(Schema.Unknown),

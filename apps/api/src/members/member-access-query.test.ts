@@ -191,7 +191,7 @@ test("an API key reaches only the Guilds granted to both the key and its User", 
             discordId: "discord-1",
             apiKey: {
               keyId: "key",
-              organizationIds: ["keyed-writer", "keyed-reader"],
+              guildIds: ["keyed-writer", "keyed-reader"],
               mode: "read-write",
               personalData: true,
               expiresAt: null,

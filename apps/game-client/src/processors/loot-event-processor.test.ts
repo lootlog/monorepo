@@ -322,7 +322,7 @@ it.each([
   "missing-fight-data",
   "empty-parsed-loots",
   "npc-wt-too-low",
-  "no-catching-organization",
+  "no-catching-guild",
   "unknown-game-version",
 ])("reports why battle loot was skipped: %s", (reason) => {
   const fixture = createFixture();
@@ -345,7 +345,7 @@ it.each([
   if (reason === "unknown-game-version")
     setTestRuntimeGame({ ...useGameStore.getState().game, gameVersion: null });
 
-  if (reason === "no-catching-organization") seedCatchingGuildIds([]);
+  if (reason === "no-catching-guild") seedCatchingGuildIds([]);
 
   if (reason === "npc-wt-too-low")
     useBattleStore.setState({
@@ -533,7 +533,7 @@ it.each([
     expect(useLogsStore.getState().actions.at(-1)).toMatchObject({
       actionType: "create_loot",
       status: "skipped",
-      details: { reason: "no-catching-organization" },
+      details: { reason: "no-catching-guild" },
     });
     setDialogNpcContext(501, createRuntimeNpc());
     fixture.processor.handleDialogLoot(createLootEvent("dialog"));

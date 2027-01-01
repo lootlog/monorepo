@@ -12,7 +12,7 @@ export type GuildAnnouncementEntry = {
 
 export const useGuildAnnouncements = () => {
   const { areVisibleGuildsResolved, visibleGuilds } = useLootlogGuilds();
-  const setting = useSettingField("chat.showOrganizationAnnouncements");
+  const setting = useSettingField("chat.showGuildAnnouncements");
 
   const guilds =
     setting.ready && setting.value && areVisibleGuildsResolved

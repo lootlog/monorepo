@@ -53,7 +53,7 @@ export function readKeyForm(data: FormData): ApiKeysCreateApiKeyBody {
 
   return {
     name: form.name,
-    organizationIds: [...form.guildIds],
+    guildIds: [...form.guildIds],
     personalData: form.personalData,
     mode: form.mode,
     expiresIn: EXPIRY_BY_DAYS[form.expiresIn],

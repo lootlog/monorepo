@@ -56,7 +56,7 @@ const interval = (startsAt: Date, endsAt: Date, isCurrent = true, id = 1) => ({
   endsAt: endsAt.toISOString(),
   createdAt: now.toISOString(),
   comment: null,
-  sourceOrganization: {
+  sourceGuild: {
     isCurrent,
     name: "Guild",
     iconUrl: null,
@@ -556,7 +556,7 @@ it.each(["guild-1", "guild-alias"])(
         type: "session.joined",
         data: {
           connectionId: "reconnected",
-          organizationIds: ["guild-1"],
+          guildIds: ["guild-1"],
           subscriptionScopes: [],
           accessPolicy: createTestAccessPolicy(["guild-1"]),
         },

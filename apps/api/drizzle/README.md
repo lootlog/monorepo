@@ -14,6 +14,28 @@ adoption markers may remain in existing databases but are no longer read or
 written. An existing database without a Drizzle journal must be restored with
 its migration history before using this runner.
 
+## Guild identifiers
+
+Apply `20270101225146_guild_identifiers` during the coordinated maintenance
+window. Stop API writers, readers and workers before migrating. Take a
+recoverable database backup and record row counts for loot records,
+submissions and pending publications. The migration takes exclusive table
+locks to rename objects in place, including the serial sequences. It keeps
+loot IDs, submission references, publication IDs and destination arrays.
+The JSON updates move the Guild rank in stored user summaries, the Guild
+count in group standings and the name in reservation reminders. Allow time
+for those updates when estimating downtime.
+
+Before reopening traffic, compare counts against the backup and check
+a saved share link, a Guild announcement and the pending outbox destinations.
+Start only the matching services. For rollback before reopening traffic,
+restore the pre-migration backup and matching service versions together.
+After new writes, preserve those records and use a forward repair.
+
+Earlier migration notes and pre-deploy SQL below use the object names at
+the time of each migration. On the current schema the loot table and its
+index names start with `GuildLootRecord`.
+
 ## Test databases
 
 `test/database-fixtures.ts` runs the complete migration history in a private
@@ -50,7 +72,7 @@ Pending notification jobs can be re-enqueued, while terminal jobs stay terminal.
 Inspect pending work without exposing event bodies:
 
 ```sql
-SELECT "id", "lootId", "organizationIds", "createdAt", "lastAttemptAt"
+SELECT "id", "lootId", "guildIds", "createdAt", "lastAttemptAt"
 FROM "LootPublicationOutbox"
 ORDER BY "createdAt";
 ```
@@ -99,7 +121,7 @@ requires loot read access, and applies existing NPC visibility rules before
 aggregation or limiting. Kills use the existing administrative bypass; loots use
 the existing owner bypass and require visibility of every associated NPC. A
 kill entry groups one Guild, world, NPC, and fixed UTC minute, with a
-count and stable identifier. Each nonarchived `OrganizationLootRecord` remains
+count and stable identifier. Each nonarchived `GuildLootRecord` remains
 a separate loot entry, even when another Guild captured the same loot.
 Ties use the same stable identifier ordering in both source queries and the
 final combined limit.

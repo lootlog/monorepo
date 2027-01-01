@@ -71,7 +71,7 @@ const decodeExpiryMember = Schema.decodeUnknownEffect(
 );
 
 type ExpiryCandidate = {
-  readonly organizationId: string;
+  readonly guildId: string;
   readonly sessionId: string;
   readonly value: string | null;
   readonly metadataValue: string | null;
@@ -86,11 +86,11 @@ export class PresenceExpiry {
       "prepareExpiryDeparture"
     >,
     private readonly onRemoved: (
-      organizationId: string,
+      guildId: string,
       change: PresenceChange,
     ) => void,
     private readonly onExpired?: (
-      organizationId: string,
+      guildId: string,
       presence: Precise,
     ) => Effect.Effect<void, unknown>,
   ) {}
@@ -169,7 +169,7 @@ export class PresenceExpiry {
     ).pipe(
       Effect.map((values) =>
         coordinates.map(([guildId, sessionId], index) => ({
-          organizationId: guildId,
+          guildId,
           sessionId,
           value: values[index * 2] ?? null,
           metadataValue: values[index * 2 + 1] ?? null,
@@ -199,7 +199,7 @@ export class PresenceExpiry {
       metadata?.presence,
     );
 
-    const { organizationId: guildId, sessionId } = candidate;
+    const { guildId, sessionId } = candidate;
     const member = JSON.stringify([guildId, sessionId]);
 
     const keys = [

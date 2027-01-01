@@ -101,14 +101,14 @@ const Revision = NonNegativeInt;
 const Timestamp = NonNegativeInt;
 
 export const RealtimeLogicalTopic = Schema.Literals([
-  "organization.activity",
-  "organization.chat",
-  "organization.loots",
-  "organization.members",
-  "organization.notifications",
-  "organization.presence",
-  "organization.reservations",
-  "organization.timers",
+  "guild.activity",
+  "guild.chat",
+  "guild.loots",
+  "guild.members",
+  "guild.notifications",
+  "guild.presence",
+  "guild.reservations",
+  "guild.timers",
   "event.coordination",
   "map.air-tags",
   "map.pings",
@@ -120,7 +120,7 @@ export type RealtimeLogicalTopic = typeof RealtimeLogicalTopic.Type;
 
 export const SubscriptionScope = Schema.Struct({
   topic: RealtimeLogicalTopic,
-  organizationId: Schema.optional(Schema.NonEmptyString),
+  guildId: Schema.optional(Schema.NonEmptyString),
   eventId: Schema.optional(Schema.NonEmptyString),
   world: Schema.optional(Schema.NonEmptyString),
   mapId: Schema.optional(NonNegativeInt),
@@ -163,7 +163,7 @@ export const BasicPresence = Schema.Struct({
   userId: Schema.NonEmptyString,
   discordId: Schema.optional(Schema.NonEmptyString),
   sessionId: Schema.NonEmptyString,
-  organizationIds: Schema.Array(Schema.NonEmptyString),
+  guildIds: Schema.Array(Schema.NonEmptyString),
   platform: PresencePlatform,
   status: PresenceStatus,
   confidence: PresenceConfidence,
@@ -182,7 +182,7 @@ export const PresenceWithLocation = Schema.Struct({
 export type PresenceWithLocation = typeof PresenceWithLocation.Type;
 
 export const PublishedPresence = Schema.Struct({
-  organizationIds: Schema.Array(Schema.NonEmptyString),
+  guildIds: Schema.Array(Schema.NonEmptyString),
   isAfk: Schema.optional(Schema.Boolean),
   character: Schema.optional(PresenceCharacter),
   location: Schema.optional(PrecisePresenceLocation),
@@ -190,14 +190,14 @@ export const PublishedPresence = Schema.Struct({
 });
 
 export const PresenceSnapshot = Schema.Struct({
-  organizationId: Schema.NonEmptyString,
+  guildId: Schema.NonEmptyString,
   world: Schema.optional(Schema.NonEmptyString),
   revision: Revision,
   presences: Schema.Array(Schema.Union([PresenceWithLocation, BasicPresence])),
 });
 
 const PresenceDelta = Schema.Struct({
-  organizationId: Schema.NonEmptyString,
+  guildId: Schema.NonEmptyString,
   revision: Revision,
   changes: Schema.Array(
     Schema.Union([
@@ -274,7 +274,7 @@ const PingCommand = command("connection.ping", Schema.Struct({}));
 const PresenceFetchCommand = command(
   "presence.fetch",
   Schema.Struct({
-    organizationId: Schema.NonEmptyString,
+    guildId: Schema.NonEmptyString,
     world: Schema.optional(Schema.NonEmptyString),
     delivery: Schema.optional(Schema.Literal("response")),
   }),
@@ -318,7 +318,7 @@ const AirTagObservationCommand = command(
 const AirTagMapThreatsFetchCommand = command(
   "air-tag.map-threats.fetch",
   Schema.Struct({
-    organizationId: Schema.NonEmptyString,
+    guildId: Schema.NonEmptyString,
     world: Schema.NonEmptyString,
   }),
 );
@@ -335,7 +335,7 @@ const NpcPresenceReportCommand = command(
 const NpcPresenceFetchCommand = command(
   "npc-presence.fetch",
   Schema.Struct({
-    organizationId: Schema.NonEmptyString,
+    guildId: Schema.NonEmptyString,
     world: Schema.NonEmptyString,
   }),
 );
@@ -403,7 +403,7 @@ export type ClientCommand = typeof ClientCommand.Type;
 export const SessionJoined = Schema.Struct({
   lootSettingsGuildIds: Schema.optionalKey(Schema.Array(Schema.NonEmptyString)),
   connectionId: Schema.NonEmptyString,
-  organizationIds: Schema.Array(Schema.NonEmptyString),
+  guildIds: Schema.Array(Schema.NonEmptyString),
   subscriptionScopes: Schema.Array(SubscriptionScope),
   accessPolicy: AccessPolicySnapshot,
 });
@@ -442,9 +442,9 @@ export const REALTIME_ERROR_REASONS = {
   gatewayBusy: "gateway-busy",
   subscriptionLimit: "subscription-limit",
   sessionNotJoined: "session-not-joined",
-  guildAccessDenied: "organization-access-denied",
+  guildAccessDenied: "guild-access-denied",
   characterRequired: "character-required",
-  noAuthorizedGuilds: "no-authorized-organizations",
+  noAuthorizedGuilds: "no-authorized-guilds",
   presenceSessionMismatch: "presence-session-mismatch",
   presenceNotPublished: "presence-not-published",
   temporarilyUnavailable: "temporarily-unavailable",
@@ -494,7 +494,7 @@ const serverEvent = <
   });
 
 const GuildEvent = Schema.Struct({
-  organizationId: Schema.NonEmptyString,
+  guildId: Schema.NonEmptyString,
   payload: Schema.Unknown,
 });
 
@@ -511,7 +511,7 @@ export const ServerEvent = Schema.Union([
         Schema.Array(Schema.NonEmptyString),
       ),
       changes: Schema.Array(AccessPolicyChange),
-      organizationIds: Schema.Array(Schema.NonEmptyString),
+      guildIds: Schema.Array(Schema.NonEmptyString),
       subscriptionScopes: Schema.Array(SubscriptionScope),
       accessPolicy: AccessPolicySnapshot,
     }),
@@ -554,7 +554,7 @@ export const ServerEvent = Schema.Union([
   serverEvent(
     "party-gathering.state-updated",
     Schema.Struct({
-      organizationId: Schema.NonEmptyString,
+      guildId: Schema.NonEmptyString,
       payload: PartyGatheringClientUpdateSchema,
     }),
   ),

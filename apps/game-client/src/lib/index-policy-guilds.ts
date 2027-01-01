@@ -1,6 +1,4 @@
 import type { AccessPolicySnapshot } from "@lootlog/protocol/realtime/access-policy";
 
-export const indexPolicyGuilds = ({
-  organizations: guilds,
-}: AccessPolicySnapshot) =>
-  new Map(guilds.map((guild) => [guild.organizationId, guild]));
+export const indexPolicyGuilds = ({ guilds }: AccessPolicySnapshot) =>
+  new Map(guilds.map((guild) => [guild.guildId, guild]));

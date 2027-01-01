@@ -101,7 +101,7 @@ export function presentReservation(
       displayName: reservation.authorDisplayName,
       avatarUrl: reservation.authorAvatarUrl,
     },
-    sourceOrganization: {
+    sourceGuild: {
       name: reservation.guild.name,
       iconUrl: getGuildIconUrl(reservation.guild),
       isCurrent: sourceIsCurrent,

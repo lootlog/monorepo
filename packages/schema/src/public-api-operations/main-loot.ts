@@ -7,7 +7,7 @@ export const MAIN_LOOT_OPERATIONS = [
     path: "/guilds/{guildId}/loots",
     operationId: "fetchLootsByGuildId",
     access: "read",
-    data: "organization",
+    data: "guild",
   },
   {
     service: "main",
@@ -15,7 +15,7 @@ export const MAIN_LOOT_OPERATIONS = [
     path: "/guilds/{guildId}/loots/stats",
     operationId: "getLootStats",
     access: "read",
-    data: "organization",
+    data: "guild",
   },
   {
     service: "main",
@@ -23,7 +23,7 @@ export const MAIN_LOOT_OPERATIONS = [
     path: "/guilds/{guildId}/loots/items/resolve",
     operationId: "resolveLootItemByHid",
     access: "read",
-    data: "organization",
+    data: "guild",
   },
   {
     service: "main",
@@ -31,7 +31,7 @@ export const MAIN_LOOT_OPERATIONS = [
     path: "/guilds/{guildId}/loots/{lootId}",
     operationId: "fetchLootById",
     access: "read",
-    data: "organization",
+    data: "guild",
   },
   {
     service: "main",
@@ -39,7 +39,7 @@ export const MAIN_LOOT_OPERATIONS = [
     path: "/guilds/{guildId}/loots/{lootId}",
     operationId: "deleteLoot",
     access: "write",
-    data: "organization",
+    data: "guild",
   },
   {
     service: "main",
@@ -55,7 +55,7 @@ export const MAIN_LOOT_OPERATIONS = [
     path: "/guilds/{guildId}/loots/{lootId}/comments",
     operationId: "getLootComments",
     access: "read",
-    data: "organization",
+    data: "guild",
   },
   {
     service: "main",
@@ -63,7 +63,7 @@ export const MAIN_LOOT_OPERATIONS = [
     path: "/guilds/{guildId}/loots/{lootId}/comments",
     operationId: "createLootComment",
     access: "write",
-    data: "organization",
+    data: "guild",
   },
   {
     service: "main",
@@ -79,7 +79,7 @@ export const MAIN_LOOT_OPERATIONS = [
     path: "/guilds/{guildId}/lootlog-config",
     operationId: "getLootlogConfig",
     access: "read",
-    data: "organization",
+    data: "guild",
   },
   {
     service: "main",
@@ -87,7 +87,7 @@ export const MAIN_LOOT_OPERATIONS = [
     path: "/guilds/{guildId}/lootlog-config/{npcId}",
     operationId: "updateLootlogConfigNpc",
     access: "write",
-    data: "organization",
+    data: "guild",
   },
   {
     service: "main",
@@ -95,7 +95,7 @@ export const MAIN_LOOT_OPERATIONS = [
     path: "/healthz",
     operationId: "healthCheck",
     access: "session-only",
-    data: "organization",
+    data: "guild",
   },
   {
     service: "main",
@@ -103,7 +103,7 @@ export const MAIN_LOOT_OPERATIONS = [
     path: "/guilds/{guildId}/chat-messages",
     operationId: "getChatMessages",
     access: "read",
-    data: "organization",
+    data: "guild",
   },
   {
     service: "main",
@@ -111,7 +111,7 @@ export const MAIN_LOOT_OPERATIONS = [
     path: "/guilds/{guildId}/chat-messages",
     operationId: "sendChatMessage",
     access: "write",
-    data: "organization",
+    data: "guild",
   },
   {
     service: "main",
@@ -119,7 +119,7 @@ export const MAIN_LOOT_OPERATIONS = [
     path: "/guilds/{guildId}/chat-messages",
     operationId: "clearChatMessages",
     access: "write",
-    data: "organization",
+    data: "guild",
   },
   {
     service: "main",
@@ -127,6 +127,6 @@ export const MAIN_LOOT_OPERATIONS = [
     path: "/guilds/{guildId}/chat-messages/{messageId}",
     operationId: "deleteChatMessage",
     access: "write",
-    data: "organization",
+    data: "guild",
   },
 ] as const satisfies readonly PublicApiOperation[];

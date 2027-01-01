@@ -48,7 +48,7 @@ const reservationFields = {
   comment: Schema.NullOr(Schema.String),
   createdAt: DateTimeString,
   author: ReservationAuthor,
-  sourceOrganization: ReservationSourceGuild,
+  sourceGuild: ReservationSourceGuild,
   isMine: Schema.Boolean,
   canEdit: Schema.Boolean,
   canCancel: Schema.Boolean,

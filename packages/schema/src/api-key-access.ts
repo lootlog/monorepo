@@ -1,7 +1,7 @@
 import { Schema } from "effect";
 
 export const ApiKeyGrant = Schema.Struct({
-  organizationIds: Schema.Array(
+  guildIds: Schema.Array(
     Schema.String.check(Schema.isPattern(/^\d{1,20}$/u)),
   ).check(Schema.isMaxLength(100)),
   mode: Schema.Literals(["read", "read-write"]),
@@ -31,11 +31,11 @@ export const API_KEY_LEASE_MS = 60_000;
 export const API_KEY_ERRORS = {
   disabled: { code: "API_KEYS_DISABLED", message: "API keys are disabled" },
   guildServiceUnavailable: {
-    code: "ORGANIZATION_SERVICE_UNAVAILABLE",
+    code: "GUILD_SERVICE_UNAVAILABLE",
     message: "Guild service unavailable",
   },
   guildAccessRequired: {
-    code: "ORGANIZATION_ACCESS_REQUIRED",
+    code: "GUILD_ACCESS_REQUIRED",
     message: "Guild access required",
   },
   limitReached: {

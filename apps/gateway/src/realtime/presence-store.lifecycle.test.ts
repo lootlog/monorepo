@@ -197,26 +197,26 @@ describe("PresenceStore", () => {
     });
   });
 
-  test.each<{ organizationIds: string[]; published: string[] }>([
-    { organizationIds: [], published: [] },
-    { organizationIds: ["guild-2"], published: ["guild-2"] },
+  test.each<{ guildIds: string[]; published: string[] }>([
+    { guildIds: [], published: [] },
+    { guildIds: ["guild-2"], published: ["guild-2"] },
     {
-      organizationIds: ["guild-2", "unauthorized-guild"],
+      guildIds: ["guild-2", "unauthorized-guild"],
       published: ["guild-2"],
     },
   ])(
     "publishes only to the selected Lootlogs the session belongs to: %j",
-    async ({ organizationIds: guildIds, published }) => {
+    async ({ guildIds, published }) => {
       const coverage = new RecordingCoverage();
       const { store } = makeStore({ coverage });
       const publisher = socket(session([READ]));
       publisher.data.guilds.push(secondGuild([READ]));
       await publish(store, publisher, {
-        organizationIds: guildIds,
+        guildIds,
         location: { map: "Kwieciste Przejście" },
       });
 
-      expect(publisher.data.presence?.organizationIds ?? []).toEqual(published);
+      expect(publisher.data.presence?.guildIds ?? []).toEqual(published);
 
       for (const guildId of ["guild-1", "guild-2", "unauthorized-guild"]) {
         const snapshot = await readSnapshot(store, session([READ]), guildId);
@@ -240,19 +240,15 @@ describe("PresenceStore", () => {
     });
     await Effect.runPromise(store.heartbeat(publisher, "session-1"));
     await flush(store);
-    expect(publisher.data.presence?.organizationIds).toEqual([
-      "guild-1",
-      "guild-2",
-    ]);
+    expect(publisher.data.presence?.guildIds).toEqual(["guild-1", "guild-2"]);
 
     for (const [index, guildId] of ["guild-1", "guild-2"].entries()) {
       for (const audience of ["basic", "precise"]) {
         const change = `${audience}.data.changes.0.presence`;
 
-        expect(hub.presenceEvents[index]).toHaveProperty(
-          `${change}.organizationIds`,
-          [guildId],
-        );
+        expect(hub.presenceEvents[index]).toHaveProperty(`${change}.guildIds`, [
+          guildId,
+        ]);
         expect(hub.presenceEvents[index]).toHaveProperty(
           `${change}.lastSeen`,
           10_000,
@@ -266,7 +262,7 @@ describe("PresenceStore", () => {
 
         const snapshot = await readSnapshot(store, viewer, guildId);
 
-        expect(snapshot.presences[0]?.organizationIds).toEqual([guildId]);
+        expect(snapshot.presences[0]?.guildIds).toEqual([guildId]);
       }
     }
   });
@@ -310,7 +306,7 @@ describe("PresenceStore", () => {
     publisher.data.guilds = session([READ]).guilds;
     await Effect.runPromise(store.heartbeat(publisher, "session-1"));
 
-    expect(publisher.data.presence?.organizationIds).toEqual(["guild-1"]);
+    expect(publisher.data.presence?.guildIds).toEqual(["guild-1"]);
 
     const revokedSnapshot = await readSnapshot(
       store,

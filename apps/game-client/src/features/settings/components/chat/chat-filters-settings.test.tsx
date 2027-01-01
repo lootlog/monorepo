@@ -86,7 +86,7 @@ describe("ChatFiltersSettings", () => {
             {
               domain: "chat",
               scope: { type: "USER", id: "user-1" },
-              set: { showOrganizationAnnouncements: false },
+              set: { showGuildAnnouncements: false },
               unset: [],
             },
           ],

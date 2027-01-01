@@ -660,7 +660,7 @@ export interface MemberRefreshJobResponseDto {
 
 export type NullableMemberRefreshJobResponseDto = MemberRefreshJobResponseDto | null;
 
-export interface ManageableOrganizationResponse {
+export interface ManageableGuildResponse {
   id: string;
   name: string;
   icon?: string | null;
@@ -746,7 +746,7 @@ export interface UpdateGuildConfigDto {
   lootDrawExcludedNpcTypes?: UpdateGuildConfigDtoLootDrawExcludedNpcTypesItem[];
 }
 
-export interface OrganizationAnnouncementDto {
+export interface GuildAnnouncementDto {
   /**
      * @minLength 1
      * @maxLength 500
@@ -758,9 +758,9 @@ export interface OrganizationAnnouncementDto {
   updatedAt: string;
 }
 
-export type OrganizationAnnouncementResponseDto = OrganizationAnnouncementDto | null;
+export type GuildAnnouncementResponseDto = GuildAnnouncementDto | null;
 
-export interface UpdateOrganizationAnnouncementDto {
+export interface UpdateGuildAnnouncementDto {
   /**
      * @maxLength 500
      * @pattern ^\S[\s\S]*\S$|^\S$|^$
@@ -2251,7 +2251,7 @@ export type ReservationSpotsResponseDtoItemCurrentReservationAuthor = {
   avatarUrl: string | null;
 };
 
-export type ReservationSpotsResponseDtoItemCurrentReservationSourceOrganization = {
+export type ReservationSpotsResponseDtoItemCurrentReservationSourceGuild = {
   name: string;
   iconUrl: string | null;
   isCurrent: boolean;
@@ -2308,7 +2308,7 @@ export type ReservationSpotsResponseDtoItemCurrentReservation = {
   /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$ */
   createdAt: string;
   author: ReservationSpotsResponseDtoItemCurrentReservationAuthor;
-  sourceOrganization: ReservationSpotsResponseDtoItemCurrentReservationSourceOrganization;
+  sourceGuild: ReservationSpotsResponseDtoItemCurrentReservationSourceGuild;
   isMine: boolean;
   canEdit: boolean;
   canCancel: boolean;
@@ -2322,7 +2322,7 @@ export type ReservationSpotsResponseDtoItemNextReservationAuthor = {
   avatarUrl: string | null;
 };
 
-export type ReservationSpotsResponseDtoItemNextReservationSourceOrganization = {
+export type ReservationSpotsResponseDtoItemNextReservationSourceGuild = {
   name: string;
   iconUrl: string | null;
   isCurrent: boolean;
@@ -2379,7 +2379,7 @@ export type ReservationSpotsResponseDtoItemNextReservation = {
   /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$ */
   createdAt: string;
   author: ReservationSpotsResponseDtoItemNextReservationAuthor;
-  sourceOrganization: ReservationSpotsResponseDtoItemNextReservationSourceOrganization;
+  sourceGuild: ReservationSpotsResponseDtoItemNextReservationSourceGuild;
   isMine: boolean;
   canEdit: boolean;
   canCancel: boolean;
@@ -2418,7 +2418,7 @@ export type ReservationWindowResponseDtoItemsItemAuthor = {
   avatarUrl: string | null;
 };
 
-export type ReservationWindowResponseDtoItemsItemSourceOrganization = {
+export type ReservationWindowResponseDtoItemsItemSourceGuild = {
   name: string;
   iconUrl: string | null;
   isCurrent: boolean;
@@ -2475,7 +2475,7 @@ export type ReservationWindowResponseDtoItemsItem = {
   /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$ */
   createdAt: string;
   author: ReservationWindowResponseDtoItemsItemAuthor;
-  sourceOrganization: ReservationWindowResponseDtoItemsItemSourceOrganization;
+  sourceGuild: ReservationWindowResponseDtoItemsItemSourceGuild;
   isMine: boolean;
   canEdit: boolean;
   canCancel: boolean;
@@ -2501,7 +2501,7 @@ export type ReservationResponseDtoAuthor = {
   avatarUrl: string | null;
 };
 
-export type ReservationResponseDtoSourceOrganization = {
+export type ReservationResponseDtoSourceGuild = {
   name: string;
   iconUrl: string | null;
   isCurrent: boolean;
@@ -2558,7 +2558,7 @@ export interface ReservationResponseDto {
   /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$ */
   createdAt: string;
   author: ReservationResponseDtoAuthor;
-  sourceOrganization: ReservationResponseDtoSourceOrganization;
+  sourceGuild: ReservationResponseDtoSourceGuild;
   isMine: boolean;
   canEdit: boolean;
   canCancel: boolean;
@@ -2592,7 +2592,7 @@ export type MyReservationsResponseDtoItemsItemAuthor = {
   avatarUrl: string | null;
 };
 
-export type MyReservationsResponseDtoItemsItemSourceOrganization = {
+export type MyReservationsResponseDtoItemsItemSourceGuild = {
   name: string;
   iconUrl: string | null;
   isCurrent: boolean;
@@ -2649,7 +2649,7 @@ export type MyReservationsResponseDtoItemsItem = {
   /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$ */
   createdAt: string;
   author: MyReservationsResponseDtoItemsItemAuthor;
-  sourceOrganization: MyReservationsResponseDtoItemsItemSourceOrganization;
+  sourceGuild: MyReservationsResponseDtoItemsItemSourceGuild;
   isMine: boolean;
   canEdit: boolean;
   canCancel: boolean;
@@ -2715,22 +2715,22 @@ export interface CreateReservationShareInvitationResponseDto {
   invitePath: string;
 }
 
-export type ReservationShareInvitationPreviewResponseDtoSourceOrganization = {
+export type ReservationShareInvitationPreviewResponseDtoSourceGuild = {
   name: string;
   iconUrl: string | null;
 };
 
-export type ReservationShareInvitationPreviewResponseDtoEligibleTargetOrganizationsItem = {
+export type ReservationShareInvitationPreviewResponseDtoEligibleTargetGuildsItem = {
   name: string;
   iconUrl: string | null;
   id: string;
 };
 
 export interface ReservationShareInvitationPreviewResponseDto {
-  sourceOrganization: ReservationShareInvitationPreviewResponseDtoSourceOrganization;
+  sourceGuild: ReservationShareInvitationPreviewResponseDtoSourceGuild;
   /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z))$ */
   expiresAt: string;
-  eligibleTargetOrganizations: ReservationShareInvitationPreviewResponseDtoEligibleTargetOrganizationsItem[];
+  eligibleTargetGuilds: ReservationShareInvitationPreviewResponseDtoEligibleTargetGuildsItem[];
 }
 
 export type AcceptReservationShareInvitationResponseDtoPartner = {
@@ -10846,16 +10846,16 @@ export const getGetManageableUserGuildsUrl = () => {
  * Retrieve guilds where the authenticated user has Discord administrator permissions
  * @summary Get manageable user guilds
  */
-export const getManageableUserGuilds = async ( options?: Parameters<typeof mainFetch>[1]): Promise<ManageableOrganizationResponse[]> => {
+export const getManageableUserGuilds = async ( options?: Parameters<typeof mainFetch>[1]): Promise<ManageableGuildResponse[]> => {
 
-  return mainFetch<ManageableOrganizationResponse[]>(getGetManageableUserGuildsUrl(),
+  return mainFetch<ManageableGuildResponse[]>(getGetManageableUserGuildsUrl(),
   {
     ...options,
     method: 'GET'
 
 
   },
-  (v): v is ManageableOrganizationResponse[] => responds_GetManageableUserGuilds(v)
+  (v): v is ManageableGuildResponse[] => responds_GetManageableUserGuilds(v)
 );}
 
 
@@ -10969,16 +10969,16 @@ export const getGetGuildAnnouncementUrl = ({ guildId }: GetGuildAnnouncementPath
  * Returns the announcement the guild's administrators show to its members in game, or null when none is set.
  * @summary Get the guild announcement
  */
-export const getGuildAnnouncement = async ({ guildId }: GetGuildAnnouncementPathParameters, options?: Parameters<typeof mainFetch>[1]): Promise<OrganizationAnnouncementResponseDto | null> => {
+export const getGuildAnnouncement = async ({ guildId }: GetGuildAnnouncementPathParameters, options?: Parameters<typeof mainFetch>[1]): Promise<GuildAnnouncementResponseDto | null> => {
 
-  return mainFetch<OrganizationAnnouncementResponseDto | null>(getGetGuildAnnouncementUrl({ guildId }),
+  return mainFetch<GuildAnnouncementResponseDto | null>(getGetGuildAnnouncementUrl({ guildId }),
   {
     ...options,
     method: 'GET'
 
 
   },
-  (v): v is OrganizationAnnouncementResponseDto | null => matches_OrganizationAnnouncementResponseDto(v)
+  (v): v is GuildAnnouncementResponseDto | null => matches_GuildAnnouncementResponseDto(v)
 );}
 
 
@@ -10996,14 +10996,14 @@ export const getUpdateGuildAnnouncementUrl = ({ guildId }: UpdateGuildAnnounceme
  * @summary Set or clear the guild announcement
  */
 export const updateGuildAnnouncement = async ({ guildId }: UpdateGuildAnnouncementPathParameters,
-    updateOrganizationAnnouncementDto: UpdateOrganizationAnnouncementDto, options?: Parameters<typeof mainFetch>[1]): Promise<OrganizationAnnouncementResponseDto | null> => {
+    updateGuildAnnouncementDto: UpdateGuildAnnouncementDto, options?: Parameters<typeof mainFetch>[1]): Promise<GuildAnnouncementResponseDto | null> => {
 
-  return mainFetch<OrganizationAnnouncementResponseDto | null>(getUpdateGuildAnnouncementUrl({ guildId }),
+  return mainFetch<GuildAnnouncementResponseDto | null>(getUpdateGuildAnnouncementUrl({ guildId }),
   {
     ...options,
-    ...jsonRequestOptions('PUT', updateOrganizationAnnouncementDto, options?.headers)
+    ...jsonRequestOptions('PUT', updateGuildAnnouncementDto, options?.headers)
   },
-  (v): v is OrganizationAnnouncementResponseDto | null => matches_OrganizationAnnouncementResponseDto(v)
+  (v): v is GuildAnnouncementResponseDto | null => matches_GuildAnnouncementResponseDto(v)
 );}
 
 
@@ -15146,13 +15146,13 @@ const matches_MemberSummaryResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check
 const responds_GetGuildMembersSummary: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_array_of(matches_MemberSummaryResponseDto));
 const matches_NullableMemberRefreshJobResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_any_of(matches_MemberRefreshJobResponseDto, is_null));
 const matches_MemberRefreshJobResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"id": Number.isFinite, "guildId": is_string, "status": one_of_11, "totalMembers": Number.isFinite, "processedMembers": Number.isFinite, "failedMembers": Number.isFinite, "createdAt": is_string, "nextAvailableAt": is_string}, {"completedAt": is_any_of(is_string, is_null)}));
-const matches_ManageableOrganizationResponse: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"id": is_string, "name": is_string}, {"icon": is_any_of(is_string, is_null)}));
-const responds_GetManageableUserGuilds: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_array_of(matches_ManageableOrganizationResponse));
+const matches_ManageableGuildResponse: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"id": is_string, "name": is_string}, {"icon": is_any_of(is_string, is_null)}));
+const responds_GetManageableUserGuilds: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_array_of(matches_ManageableGuildResponse));
 const matches_GuildResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"id": is_string, "name": is_string, "ownerId": is_string, "publicStatsCardEnabled": is_boolean, "reservationMaxDurationMinutes": Number.isFinite, "reservationMinDurationMinutes": Number.isFinite, "reservationTimeGranularityMinutes": Number.isFinite, "reservationMaxAdvanceDays": Number.isFinite, "reservationActiveLimitPerSpot": Number.isFinite, "lootDrawExcludedNpcTypes": is_array_of(one_of_5)}, {"icon": is_any_of(is_string, is_null), "vanityUrl": is_any_of(is_string, is_null), "banner": is_any_of(is_string, is_null)}));
 const responds_GetWorldsByGuildId: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_array_of(is_string));
 const responds_GetGuildPermissions: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_array_of(one_of_9));
-const matches_OrganizationAnnouncementResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_any_of(matches_OrganizationAnnouncementDto, is_null));
-const matches_OrganizationAnnouncementDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"text": is_string, "enabled": is_boolean, "updatedAt": is_string}));
+const matches_GuildAnnouncementResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_any_of(matches_GuildAnnouncementDto, is_null));
+const matches_GuildAnnouncementDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"text": is_string, "enabled": is_boolean, "updatedAt": is_string}));
 const matches_RoleResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"id": is_string, "guildId": is_string, "name": is_string, "color": is_any_of(Number.isFinite, is_null), "permissions": is_array_of(one_of_9)}, {"position": is_any_of(Number.isFinite, is_null), "lvlRangeFrom": is_any_of(Number.isFinite, is_null), "lvlRangeTo": is_any_of(Number.isFinite, is_null)}));
 const responds_GetGuildRoles: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_array_of(matches_RoleResponseDto));
 const matches_TimerResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"guildId": is_string, "npcId": Number.isFinite, "timerKey": is_string, "world": is_string, "minSpawnTime": is_string, "maxSpawnTime": is_string, "npc": is_object({"id": Number.isFinite, "templateId": is_any_of(Number.isInteger, is_null), "name": is_string, "prof": is_string, "location": is_string, "wt": is_string, "lvl": Number.isFinite, "type": one_of_5, "icon": is_any_of(is_string, is_null), "margonemType": is_string}), "wasReset": is_boolean, "updatedAt": is_string}, {"member": is_object({"id": Number.isFinite, "userId": is_string, "guildId": is_string, "type": one_of_8, "name": is_string, "active": is_boolean, "roles": is_array_of(is_object({"id": is_string, "guildId": is_string, "name": is_string, "color": is_any_of(Number.isFinite, is_null), "permissions": is_array_of(one_of_9)}, {"position": is_any_of(Number.isFinite, is_null), "lvlRangeFrom": is_any_of(Number.isFinite, is_null), "lvlRangeTo": is_any_of(Number.isFinite, is_null)})), "updatedAt": is_string}, {"avatar": is_any_of(is_string, is_null), "banner": is_any_of(is_string, is_null), "globalUserId": is_any_of(is_string, is_null), "lastDiscordSyncAt": is_any_of(is_string, is_null), "lastDiscordAttemptAt": is_any_of(is_string, is_null), "lastDiscordStatus": is_any_of(is_string, is_null), "isStale": is_boolean, "staleWarning": is_string, "refreshQueued": is_boolean, "nextRefreshAt": is_any_of(is_string, is_null)}), "actorCharacter": is_object({"name": is_string, "prof": is_any_of(one_of_4, is_null), "icon": is_any_of(is_string, is_null), "lvl": is_any_of(Number.isFinite, is_null), "characterId": Number.isFinite, "accountId": Number.isFinite}), "deletedAt": is_any_of(is_string, is_null), "entranceClosesAt": is_any_of(is_string, is_null)}));
@@ -15183,13 +15183,13 @@ const matches_LootlogConfigNpcResponseDto: ResponseCheck = /*#__PURE__*/ lazy_ch
 const matches_ChatMessageResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"id": is_string, "guildId": is_string, "message": is_string, "senderId": is_string, "timestamp": is_string, "type": one_of_16, "characterData": is_object({"nick": is_string, "id": Number.isFinite, "acc": Number.isFinite, "lvl": Number.isFinite, "prof": is_string, "icon": is_string}), "canDelete": is_boolean}, {"npc": is_object({"id": Number.isFinite, "name": is_string, "location": is_string, "lvl": Number.isFinite, "wt": Number.isFinite, "icon": is_string, "type": Number.isFinite}, {"world": is_string, "prof": is_string, "hpp": Number.isFinite, "isHeroFromEvent": is_boolean, "x": Number.isFinite, "y": Number.isFinite}), "partyGathering": is_object({"notificationId": is_string, "discordId": is_string, "world": is_string}, {"description": is_string, "minLvl": Number.isFinite, "maxLvl": Number.isFinite}), "replyTo": is_object({"messageId": is_string, "senderNick": is_string, "message": is_string, "type": one_of_17})}));
 const responds_GetChatMessages: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_array_of(matches_ChatMessageResponseDto));
 const matches_ChatMessageActionResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"success": is_boolean}));
-const matches_ReservationSpotsResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_array_of(is_object({"id": is_string, "name": is_string, "level": Number.isInteger, "images": is_array_of(is_string), "maps": is_array_of(is_string), "isPinned": is_boolean, "isAvailableNow": is_boolean, "availableUntil": is_any_of(is_string, is_null), "activeReservationCount": Number.isInteger, "hasPartnerReservations": is_boolean, "currentReservation": is_any_of(is_object({"id": Number.isInteger, "spotId": is_string, "spotName": is_string, "startsAt": is_string, "endsAt": is_string, "comment": is_any_of(is_string, is_null), "createdAt": is_string, "author": is_object({"userId": is_any_of(is_string, is_null), "displayName": is_string, "avatarUrl": is_any_of(is_string, is_null)}), "sourceOrganization": is_object({"name": is_string, "iconUrl": is_any_of(is_string, is_null), "isCurrent": is_boolean, "calendarPath": is_string}), "isMine": is_boolean, "canEdit": is_boolean, "canCancel": is_boolean, "editingConstraints": is_any_of(is_object({"reservationMaxDurationMinutes": Number.isInteger, "reservationMinDurationMinutes": Number.isInteger, "reservationTimeGranularityMinutes": Number.isInteger, "reservationMaxAdvanceDays": Number.isInteger}), is_null), "reminderMinutesBefore": is_any_of(one_of_18, is_null)}), is_null), "nextReservation": is_any_of(is_object({"id": Number.isInteger, "spotId": is_string, "spotName": is_string, "startsAt": is_string, "endsAt": is_string, "comment": is_any_of(is_string, is_null), "createdAt": is_string, "author": is_object({"userId": is_any_of(is_string, is_null), "displayName": is_string, "avatarUrl": is_any_of(is_string, is_null)}), "sourceOrganization": is_object({"name": is_string, "iconUrl": is_any_of(is_string, is_null), "isCurrent": is_boolean, "calendarPath": is_string}), "isMine": is_boolean, "canEdit": is_boolean, "canCancel": is_boolean, "editingConstraints": is_any_of(is_object({"reservationMaxDurationMinutes": Number.isInteger, "reservationMinDurationMinutes": Number.isInteger, "reservationTimeGranularityMinutes": Number.isInteger, "reservationMaxAdvanceDays": Number.isInteger}), is_null), "reminderMinutesBefore": is_any_of(one_of_18, is_null)}), is_null)})));
-const matches_ReservationWindowResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"items": is_array_of(is_object({"id": Number.isInteger, "spotId": is_string, "spotName": is_string, "startsAt": is_string, "endsAt": is_string, "comment": is_any_of(is_string, is_null), "createdAt": is_string, "author": is_object({"userId": is_any_of(is_string, is_null), "displayName": is_string, "avatarUrl": is_any_of(is_string, is_null)}), "sourceOrganization": is_object({"name": is_string, "iconUrl": is_any_of(is_string, is_null), "isCurrent": is_boolean, "calendarPath": is_string}), "isMine": is_boolean, "canEdit": is_boolean, "canCancel": is_boolean, "editingConstraints": is_any_of(is_object({"reservationMaxDurationMinutes": Number.isInteger, "reservationMinDurationMinutes": Number.isInteger, "reservationTimeGranularityMinutes": Number.isInteger, "reservationMaxAdvanceDays": Number.isInteger}), is_null), "reminderMinutesBefore": is_any_of(one_of_18, is_null)})), "window": is_object({"from": is_string, "to": is_string})}));
-const matches_ReservationResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"id": Number.isInteger, "spotId": is_string, "spotName": is_string, "startsAt": is_string, "endsAt": is_string, "comment": is_any_of(is_string, is_null), "createdAt": is_string, "author": is_object({"userId": is_any_of(is_string, is_null), "displayName": is_string, "avatarUrl": is_any_of(is_string, is_null)}), "sourceOrganization": is_object({"name": is_string, "iconUrl": is_any_of(is_string, is_null), "isCurrent": is_boolean, "calendarPath": is_string}), "isMine": is_boolean, "canEdit": is_boolean, "canCancel": is_boolean, "editingConstraints": is_any_of(is_object({"reservationMaxDurationMinutes": Number.isInteger, "reservationMinDurationMinutes": Number.isInteger, "reservationTimeGranularityMinutes": Number.isInteger, "reservationMaxAdvanceDays": Number.isInteger}), is_null), "reminderMinutesBefore": is_any_of(one_of_18, is_null)}));
-const matches_MyReservationsResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"items": is_array_of(is_object({"id": Number.isInteger, "spotId": is_string, "spotName": is_string, "startsAt": is_string, "endsAt": is_string, "comment": is_any_of(is_string, is_null), "createdAt": is_string, "author": is_object({"userId": is_any_of(is_string, is_null), "displayName": is_string, "avatarUrl": is_any_of(is_string, is_null)}), "sourceOrganization": is_object({"name": is_string, "iconUrl": is_any_of(is_string, is_null), "isCurrent": is_boolean, "calendarPath": is_string}), "isMine": is_boolean, "canEdit": is_boolean, "canCancel": is_boolean, "editingConstraints": is_any_of(is_object({"reservationMaxDurationMinutes": Number.isInteger, "reservationMinDurationMinutes": Number.isInteger, "reservationTimeGranularityMinutes": Number.isInteger, "reservationMaxAdvanceDays": Number.isInteger}), is_null), "reminderMinutesBefore": is_any_of(one_of_18, is_null)}))}));
+const matches_ReservationSpotsResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_array_of(is_object({"id": is_string, "name": is_string, "level": Number.isInteger, "images": is_array_of(is_string), "maps": is_array_of(is_string), "isPinned": is_boolean, "isAvailableNow": is_boolean, "availableUntil": is_any_of(is_string, is_null), "activeReservationCount": Number.isInteger, "hasPartnerReservations": is_boolean, "currentReservation": is_any_of(is_object({"id": Number.isInteger, "spotId": is_string, "spotName": is_string, "startsAt": is_string, "endsAt": is_string, "comment": is_any_of(is_string, is_null), "createdAt": is_string, "author": is_object({"userId": is_any_of(is_string, is_null), "displayName": is_string, "avatarUrl": is_any_of(is_string, is_null)}), "sourceGuild": is_object({"name": is_string, "iconUrl": is_any_of(is_string, is_null), "isCurrent": is_boolean, "calendarPath": is_string}), "isMine": is_boolean, "canEdit": is_boolean, "canCancel": is_boolean, "editingConstraints": is_any_of(is_object({"reservationMaxDurationMinutes": Number.isInteger, "reservationMinDurationMinutes": Number.isInteger, "reservationTimeGranularityMinutes": Number.isInteger, "reservationMaxAdvanceDays": Number.isInteger}), is_null), "reminderMinutesBefore": is_any_of(one_of_18, is_null)}), is_null), "nextReservation": is_any_of(is_object({"id": Number.isInteger, "spotId": is_string, "spotName": is_string, "startsAt": is_string, "endsAt": is_string, "comment": is_any_of(is_string, is_null), "createdAt": is_string, "author": is_object({"userId": is_any_of(is_string, is_null), "displayName": is_string, "avatarUrl": is_any_of(is_string, is_null)}), "sourceGuild": is_object({"name": is_string, "iconUrl": is_any_of(is_string, is_null), "isCurrent": is_boolean, "calendarPath": is_string}), "isMine": is_boolean, "canEdit": is_boolean, "canCancel": is_boolean, "editingConstraints": is_any_of(is_object({"reservationMaxDurationMinutes": Number.isInteger, "reservationMinDurationMinutes": Number.isInteger, "reservationTimeGranularityMinutes": Number.isInteger, "reservationMaxAdvanceDays": Number.isInteger}), is_null), "reminderMinutesBefore": is_any_of(one_of_18, is_null)}), is_null)})));
+const matches_ReservationWindowResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"items": is_array_of(is_object({"id": Number.isInteger, "spotId": is_string, "spotName": is_string, "startsAt": is_string, "endsAt": is_string, "comment": is_any_of(is_string, is_null), "createdAt": is_string, "author": is_object({"userId": is_any_of(is_string, is_null), "displayName": is_string, "avatarUrl": is_any_of(is_string, is_null)}), "sourceGuild": is_object({"name": is_string, "iconUrl": is_any_of(is_string, is_null), "isCurrent": is_boolean, "calendarPath": is_string}), "isMine": is_boolean, "canEdit": is_boolean, "canCancel": is_boolean, "editingConstraints": is_any_of(is_object({"reservationMaxDurationMinutes": Number.isInteger, "reservationMinDurationMinutes": Number.isInteger, "reservationTimeGranularityMinutes": Number.isInteger, "reservationMaxAdvanceDays": Number.isInteger}), is_null), "reminderMinutesBefore": is_any_of(one_of_18, is_null)})), "window": is_object({"from": is_string, "to": is_string})}));
+const matches_ReservationResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"id": Number.isInteger, "spotId": is_string, "spotName": is_string, "startsAt": is_string, "endsAt": is_string, "comment": is_any_of(is_string, is_null), "createdAt": is_string, "author": is_object({"userId": is_any_of(is_string, is_null), "displayName": is_string, "avatarUrl": is_any_of(is_string, is_null)}), "sourceGuild": is_object({"name": is_string, "iconUrl": is_any_of(is_string, is_null), "isCurrent": is_boolean, "calendarPath": is_string}), "isMine": is_boolean, "canEdit": is_boolean, "canCancel": is_boolean, "editingConstraints": is_any_of(is_object({"reservationMaxDurationMinutes": Number.isInteger, "reservationMinDurationMinutes": Number.isInteger, "reservationTimeGranularityMinutes": Number.isInteger, "reservationMaxAdvanceDays": Number.isInteger}), is_null), "reminderMinutesBefore": is_any_of(one_of_18, is_null)}));
+const matches_MyReservationsResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"items": is_array_of(is_object({"id": Number.isInteger, "spotId": is_string, "spotName": is_string, "startsAt": is_string, "endsAt": is_string, "comment": is_any_of(is_string, is_null), "createdAt": is_string, "author": is_object({"userId": is_any_of(is_string, is_null), "displayName": is_string, "avatarUrl": is_any_of(is_string, is_null)}), "sourceGuild": is_object({"name": is_string, "iconUrl": is_any_of(is_string, is_null), "isCurrent": is_boolean, "calendarPath": is_string}), "isMine": is_boolean, "canEdit": is_boolean, "canCancel": is_boolean, "editingConstraints": is_any_of(is_object({"reservationMaxDurationMinutes": Number.isInteger, "reservationMinDurationMinutes": Number.isInteger, "reservationTimeGranularityMinutes": Number.isInteger, "reservationMaxAdvanceDays": Number.isInteger}), is_null), "reminderMinutesBefore": is_any_of(one_of_18, is_null)}))}));
 const matches_ReservationSharesResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"shares": is_array_of(is_object({"id": is_string, "partner": is_object({"name": is_string, "iconUrl": is_any_of(is_string, is_null)}), "createdAt": is_string})), "pendingInvitations": is_array_of(is_object({"id": is_string, "expiresAt": is_string, "createdAt": is_string}))}));
 const matches_CreateReservationShareInvitationResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"id": is_string, "expiresAt": is_string, "createdAt": is_string, "invitePath": is_string}));
-const matches_ReservationShareInvitationPreviewResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"sourceOrganization": is_object({"name": is_string, "iconUrl": is_any_of(is_string, is_null)}), "expiresAt": is_string, "eligibleTargetOrganizations": is_array_of(is_object({"name": is_string, "iconUrl": is_any_of(is_string, is_null), "id": is_string}))}));
+const matches_ReservationShareInvitationPreviewResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"sourceGuild": is_object({"name": is_string, "iconUrl": is_any_of(is_string, is_null)}), "expiresAt": is_string, "eligibleTargetGuilds": is_array_of(is_object({"name": is_string, "iconUrl": is_any_of(is_string, is_null), "id": is_string}))}));
 const matches_AcceptReservationShareInvitationResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"id": is_string, "partner": is_object({"name": is_string, "iconUrl": is_any_of(is_string, is_null)}), "createdAt": is_string}));
 const matches_NotificationTargetResponseDto: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_object({"id": Number.isInteger, "ownerType": one_of_19, "ownerId": is_string, "provider": one_of_20, "targetType": one_of_21, "externalId": is_string, "displayName": is_any_of(is_string, is_null), "guildName": is_any_of(is_string, is_null), "metadata": matches_JsonValue, "active": is_boolean, "canSend": is_boolean, "lastSyncedAt": is_any_of(is_string, is_null), "lastDeliveryAt": is_any_of(is_string, is_null), "lastDeliveryError": is_any_of(is_string, is_null), "createdAt": is_string, "updatedAt": is_string}));
 const matches_JsonValue: ResponseCheck = /*#__PURE__*/ lazy_check(() => is_any_of(is_string, Number.isFinite, is_boolean, is_null, is_array_of(matches_JsonValue), is_object({}, {}, matches_JsonValue)));

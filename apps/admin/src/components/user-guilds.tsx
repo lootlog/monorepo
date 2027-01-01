@@ -20,7 +20,7 @@ export function UserGuilds({
       {guilds.map((guild) => (
         <li key={guild.id}>
           <Link
-            to="/organizations/$guildId"
+            to="/guilds/$guildId"
             params={{ guildId: guild.id }}
             className="flex min-w-0 items-center gap-3 rounded-lg border border-border p-3 focus-ring hover:bg-secondary/40"
           >

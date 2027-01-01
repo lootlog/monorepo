@@ -47,7 +47,7 @@ export const GameCharacterOffline = Schema.Struct({
   discordId: Schema.NonEmptyString,
   world: Schema.NonEmptyString,
   characterId: Schema.NonEmptyString,
-  organizationIds: Schema.Array(Schema.NonEmptyString),
+  guildIds: Schema.Array(Schema.NonEmptyString),
   disconnectedAt: NonNegativeInt,
 });
 
@@ -192,10 +192,7 @@ const DiscordGuildSyncStateUpdated = Schema.Struct({
   syncState: DiscordGuildSyncState,
 });
 
-const GuildScopedEvent = Schema.Union([
-  Schema.Struct({ guildId: Schema.NonEmptyString }),
-  Schema.Struct({ organizationId: Schema.NonEmptyString }),
-]);
+const GuildScopedEvent = Schema.Struct({ guildId: Schema.NonEmptyString });
 
 const GuildHeroUpdated = Schema.Struct({
   guildId: Schema.NonEmptyString,

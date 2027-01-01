@@ -63,7 +63,7 @@ describe("ReservationCard", () => {
         endsAt: "2026-08-29T20:00:00.000Z",
         comment: null,
         createdAt: "2026-08-29T17:00:00.000Z",
-        sourceOrganization: {
+        sourceGuild: {
           name: "ZGARBIENI",
           iconUrl: null,
           isCurrent: true,
@@ -88,7 +88,7 @@ describe("ReservationCard", () => {
         endsAt: "2026-08-30T20:00:00.000Z",
         comment: null,
         createdAt: "2026-08-29T17:00:00.000Z",
-        sourceOrganization: {
+        sourceGuild: {
           name: "ZGARBIENI",
           iconUrl: null,
           isCurrent: true,

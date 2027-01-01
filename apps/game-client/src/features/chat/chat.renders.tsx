@@ -84,7 +84,7 @@ it("chat transcript receives another unread message on a full history", async ()
     harness.receive({
       v: 1,
       type: "chat.created",
-      data: { organizationId: "guild-1", payload: historyMessage(index) },
+      data: { guildId: "guild-1", payload: historyMessage(index) },
     });
 
   await receive(CHAT_VISIBLE_MESSAGE_LIMIT);

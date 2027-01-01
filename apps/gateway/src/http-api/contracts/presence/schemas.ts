@@ -14,10 +14,10 @@ export const GuildPresence = Schema.Struct({
       Schema.Struct(Struct.omit(BasicPresence.fields, ["discordId"])),
     ]),
   ),
-}).annotate({ identifier: "OrganizationPresence" });
+}).annotate({ identifier: "GuildPresence" });
 
 export const GuildPresencePath = Schema.Struct({
-  organizationId: Schema.NonEmptyString,
+  guildId: Schema.NonEmptyString,
 });
 
 export const GuildPresenceQuery = Schema.Struct({

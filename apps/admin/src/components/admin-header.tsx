@@ -8,9 +8,9 @@ import { text } from "@/lib/messages";
 const sections = [
   { to: "/", label: text.navUsers, matches: ["/", "/users"] },
   {
-    to: "/organizations",
+    to: "/guilds",
     label: text.navGuilds,
-    matches: ["/organizations"],
+    matches: ["/guilds"],
   },
   { to: "/features", label: text.navFeatures, matches: ["/features"] },
   { to: "/audit", label: text.navAudit, matches: ["/audit"] },

@@ -192,7 +192,7 @@ export class GuildPresence {
       changes === undefined ||
       changes.some(
         (change) =>
-          change.organizationId === this.guildId &&
+          change.guildId === this.guildId &&
           change.restricted &&
           change.areas.includes("presence"),
       )
@@ -203,10 +203,7 @@ export class GuildPresence {
     this.refetch();
   };
 
-  private handleDelta = ({
-    organizationId: guildId,
-    changes,
-  }: PresenceDelta) => {
+  private handleDelta = ({ guildId, changes }: PresenceDelta) => {
     if (guildId !== this.guildId) return;
     this.pendingUpdates?.push(...changes);
 

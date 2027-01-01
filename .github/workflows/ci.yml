@@ -108,7 +108,7 @@ jobs:
       - run: bun run --cwd tools/oxlint/anti-slop test
       - name: Check Polish Lootlog terminology
         run: |
-          if git grep -inI -E '(^|[^[:alpha:]])organizacj(a|ą|ach|ami|e|ę|i|o|om)([^[:alpha:]]|$)' -- apps packages; then
+          if git grep -inI -E '(^|[^[:alpha:]-])organizacj(a|ą|ach|ami|e|ę|i|o|om)([^[:alpha:]]|$)' -- apps packages; then
             echo "Use Lootlog for a group's workspace and serwer Discord for its Discord server."
             exit 1
           fi

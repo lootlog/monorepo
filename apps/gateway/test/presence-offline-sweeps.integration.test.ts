@@ -34,7 +34,7 @@ const departure = (
   discordId: `discord-${name}`,
   characterId: `character-${name}`,
   world: "classic",
-  organizationIds: ["guild-1"],
+  guildIds: ["guild-1"],
   disconnectedAt,
 });
 

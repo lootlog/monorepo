@@ -32,7 +32,7 @@ type BootstrapPartData = {
   guildTimerDocuments: GuildSettingsDocuments;
   guildPermissions: NonNullable<BootstrapResponse["guildPermissions"]>[string];
   guildAnnouncements: NonNullable<
-    BootstrapResponse["organizationAnnouncements"]
+    BootstrapResponse["guildAnnouncements"]
   >[string];
   userPreferences: NonNullable<BootstrapResponse["userPreferences"]>;
   lootlogConfig: NonNullable<BootstrapResponse["lootlogConfig"]>;
@@ -164,9 +164,9 @@ const load = async (
         capabilities,
       );
 
-  if (response.organizationAnnouncements)
+  if (response.guildAnnouncements)
     for (const [guildId, announcement] of Object.entries(
-      response.organizationAnnouncements,
+      response.guildAnnouncements,
     ))
       seed(
         "guildAnnouncements",

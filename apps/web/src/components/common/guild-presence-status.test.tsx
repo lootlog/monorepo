@@ -27,12 +27,12 @@ it.each([
     "guild access denied",
     false,
     undefined,
-    "organization-access-denied",
+    "guild-access-denied",
   ),
 ])("allows presence recovery after %s", async (error) => {
   const gateway = createTestGateway();
   gateway.request.mockRejectedValueOnce(error).mockResolvedValueOnce({
-    organizationId: "guild",
+    guildId: "guild",
     revision: 1,
     presences: [],
   });
@@ -56,7 +56,7 @@ it("offers manual fetch recovery only after the gateway is connected and joined"
   gateway.request
     .mockRejectedValueOnce(new Error("timeout"))
     .mockResolvedValueOnce({
-      organizationId: "guild",
+      guildId: "guild",
       revision: 1,
       presences: [],
     });

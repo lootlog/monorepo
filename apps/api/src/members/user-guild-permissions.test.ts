@@ -33,7 +33,7 @@ const scopedIdentity = (
   ...identity,
   apiKey: {
     keyId,
-    organizationIds: guildIds,
+    guildIds,
     personalData: false,
     mode: "read",
     expiresAt: null,

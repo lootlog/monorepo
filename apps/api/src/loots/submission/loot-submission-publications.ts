@@ -61,9 +61,9 @@ export function createdPublications(
   npcs: GuildLootEventNpc[],
 ): LootPublication[] {
   return guildIds.flatMap((guildId): LootPublication[] => [
-    { organizationIds: [guildId], payload: { kind: "cache" } },
+    { guildIds: [guildId], payload: { kind: "cache" } },
     {
-      organizationIds: [guildId],
+      guildIds: [guildId],
       payload: {
         kind: "rabbit",
         routingKey: RabbitRoutingKey.GUILDS_LOOTS_CREATE,
@@ -104,7 +104,7 @@ export function newLootPublications(options: {
     data: CanonicalRabbitEvent<Key>,
   ) => {
     intents.push({
-      organizationIds: guildIds,
+      guildIds,
       payload: Schema.decodeUnknownSync(LootPublicationPayload)({
         kind: "rabbit",
         routingKey,
@@ -191,7 +191,7 @@ export function newLootPublications(options: {
     version: 2,
     lootId: options.lootId,
     world: options.submission.world,
-    guildIds: guildIds,
+    guildIds,
     itemIds: items.map((item) => item.id),
     itemNames: items.map((item) => item.name),
     itemRarities: items.map((item) => item.rarity ?? null),

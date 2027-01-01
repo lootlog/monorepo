@@ -54,7 +54,7 @@ export function KeyRow({
   const expired = !isApiKeyActive(apiKey, observedAt);
 
   const scope = [
-    ...apiKey.organizationIds.map(
+    ...apiKey.guildIds.map(
       (id) => guilds.find((guild) => guild.id === id)?.name ?? id,
     ),
     ...(apiKey.personalData ? [t.personal] : []),

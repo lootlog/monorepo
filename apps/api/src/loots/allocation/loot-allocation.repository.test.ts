@@ -114,7 +114,7 @@ test("the submitting Guild's NPC visibility decides the allocation, not other Gu
 
     await run(
       database.insert(lootSubmissionTable).values({
-        organizationLootRecordId: 1,
+        guildLootRecordId: 1,
         memberId: 1,
         updatedAt: now,
       }),
@@ -137,7 +137,7 @@ test("the submitting Guild's NPC visibility decides the allocation, not other Gu
               discordId: "reader",
               apiKey: {
                 keyId: guildIds.join(","),
-                organizationIds: guildIds,
+                guildIds,
                 mode: "read-write",
                 personalData: true,
                 expiresAt: null,
@@ -241,7 +241,7 @@ test("allocation requires a recent actor submission at the atomic update", async
     await run(
       database
         .insert(lootSubmissionTable)
-        .values({ organizationLootRecordId: 1, memberId: 1, updatedAt: now }),
+        .values({ guildLootRecordId: 1, memberId: 1, updatedAt: now }),
     );
     const persistence = makeLootAllocationPersistence(database);
 
@@ -259,7 +259,7 @@ test("allocation requires a recent actor submission at the atomic update", async
             discordId: "discord-1",
             apiKey: {
               keyId: "key",
-              organizationIds: ["1"],
+              guildIds: ["1"],
               mode: "read-write",
               personalData: true,
               expiresAt: null,

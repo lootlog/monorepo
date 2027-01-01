@@ -269,8 +269,8 @@ describe("PresenceStore", () => {
     expect(hidden?.presences[0]).not.toHaveProperty("location");
     expect(visible?.presences[0]).toHaveProperty("location.mapId", 42);
     expect(otherWorld?.presences).toEqual([]);
-    expect(visible?.presences[0]?.organizationIds).toEqual(["guild-1"]);
-    expect(otherGuild?.presences[0]?.organizationIds).toEqual(["guild-2"]);
+    expect(visible?.presences[0]?.guildIds).toEqual(["guild-1"]);
+    expect(otherGuild?.presences[0]?.guildIds).toEqual(["guild-2"]);
     expect(smembers).toHaveBeenCalledTimes(2);
     expect(read.spy).toHaveBeenCalledTimes(2);
     await readSnapshot(store, basic);
@@ -504,9 +504,7 @@ describe("PresenceStore", () => {
     );
     expect(
       new Set(
-        precise.snapshot.presences.flatMap(
-          (presence) => presence.organizationIds,
-        ),
+        precise.snapshot.presences.flatMap((presence) => presence.guildIds),
       ),
     ).toEqual(new Set([guildId]));
     expect(precise.bytes).toBeLessThanOrEqual(PRECISE_SNAPSHOT_BYTE_BUDGET);

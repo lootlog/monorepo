@@ -179,7 +179,7 @@ const toLootSubmissionRows = (
     }
 
     return {
-      organizationLootRecordId: guildLootRecordId,
+      guildLootRecordId,
       memberId: submission.memberId,
       updatedAt: now,
     };
@@ -304,17 +304,13 @@ export const makeLootSubmissionAcceptancePersistence = (
         records: selectLootRecords(database, lootId, guildIds),
         submissions: database
           .select({
-            organizationLootRecordId:
-              lootSubmissionTable.organizationLootRecordId,
+            guildLootRecordId: lootSubmissionTable.guildLootRecordId,
             memberId: lootSubmissionTable.memberId,
           })
           .from(lootSubmissionTable)
           .innerJoin(
             guildLootRecordTable,
-            eq(
-              guildLootRecordTable.id,
-              lootSubmissionTable.organizationLootRecordId,
-            ),
+            eq(guildLootRecordTable.id, lootSubmissionTable.guildLootRecordId),
           )
           .where(
             and(
@@ -328,8 +324,7 @@ export const makeLootSubmissionAcceptancePersistence = (
       Effect.map(({ records, submissions }) => {
         const submissionsByRecordId = Map.groupBy(
           submissions,
-          ({ organizationLootRecordId: guildLootRecordId }) =>
-            guildLootRecordId,
+          ({ guildLootRecordId }) => guildLootRecordId,
         );
 
         return records.map((record) => ({
@@ -403,7 +398,7 @@ export const makeLootSubmissionAcceptancePersistence = (
             .values(rows)
             .onConflictDoNothing({
               target: [
-                lootSubmissionTable.organizationLootRecordId,
+                lootSubmissionTable.guildLootRecordId,
                 lootSubmissionTable.memberId,
               ],
             });

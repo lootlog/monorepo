@@ -242,7 +242,7 @@
     "INVITATION_NOT_FOUND": "Zaproszenie nie istnieje lub jest niedostępne.",
     "INVITATION_ALREADY_USED": "To zaproszenie zostało już wykorzystane.",
     "RESERVATION_SHARE_NOT_FOUND": "To połączenie kalendarzy już nie istnieje.",
-    "TARGET_ORGANIZATION_NOT_FOUND": "Docelowy Lootlog jest niedostępny.",
+    "TARGET_GUILD_NOT_FOUND": "Docelowy Lootlog jest niedostępny.",
     "ACTIVE_LIMIT_REACHED_detailed": "Osiągnięto limit aktywnych i przyszłych rezerwacji na tym expowisku ({{value}}). Anuluj istniejącą rezerwację lub poczekaj na jej zakończenie.",
     "RESERVATION_TOO_SHORT_detailed": "Rezerwacja musi trwać co najmniej {{value}} minut.",
     "RESERVATION_TOO_LONG_detailed": "Rezerwacja może trwać maksymalnie {{value}} minut.",

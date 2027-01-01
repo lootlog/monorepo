@@ -76,7 +76,7 @@ it("keeps authorized air targets while coalescing grants and excludes revoked ta
       accessPolicy: initial,
       changes: [
         {
-          organizationId: "guild-1",
+          guildId: "guild-1",
           areas: ["timers"],
           expanded: true,
           restricted: false,

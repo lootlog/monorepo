@@ -19,7 +19,7 @@ export type PublicApiOperation = {
   readonly path: string;
   readonly operationId: string;
   readonly access: "read" | "write" | "session-only";
-  readonly data: "organization" | "personal" | "mixed" | "public";
+  readonly data: "guild" | "personal" | "mixed" | "public";
   readonly sessionOnlyParameters?: ReadonlyArray<string>;
 };
 

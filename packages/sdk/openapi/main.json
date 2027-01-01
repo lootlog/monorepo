@@ -508,7 +508,7 @@
         },
         "summary": "Get current member",
         "x-lootlog-access": "read",
-        "x-lootlog-data": "organization"
+        "x-lootlog-data": "guild"
       }
     },
     "/guilds/{guildId}/members/{discordId}/lootlog-config-summary": {
@@ -619,7 +619,7 @@
         "description": "Retrieve a member's character configuration summary for this Lootlog (admin only). Lists only characters set up to submit loot to this Lootlog; characters set up only for other Lootlogs are never included.",
         "summary": "Get member lootlog config summary",
         "x-lootlog-access": "read",
-        "x-lootlog-data": "organization"
+        "x-lootlog-data": "guild"
       }
     },
     "/guilds/{guildId}/members": {
@@ -731,7 +731,7 @@
         },
         "summary": "Get guild members",
         "x-lootlog-access": "read",
-        "x-lootlog-data": "organization"
+        "x-lootlog-data": "guild"
       }
     },
     "/guilds/{guildId}/members/references": {
@@ -844,7 +844,7 @@
         "description": "Retrieve limited member reference data for guild-scoped historical views",
         "summary": "Get guild member references",
         "x-lootlog-access": "read",
-        "x-lootlog-data": "organization"
+        "x-lootlog-data": "guild"
       }
     },
     "/guilds/{guildId}/members/summary": {
@@ -949,7 +949,7 @@
         "description": "Retrieve lightweight active member data for game-client member lookups",
         "summary": "Get guild members summary",
         "x-lootlog-access": "read",
-        "x-lootlog-data": "organization"
+        "x-lootlog-data": "guild"
       }
     },
     "/guilds/{guildId}/members/refresh-jobs/latest": {
@@ -1050,7 +1050,7 @@
         },
         "summary": "Get latest refresh job",
         "x-lootlog-access": "read",
-        "x-lootlog-data": "organization"
+        "x-lootlog-data": "guild"
       }
     },
     "/guilds/{guildId}/members/refresh-jobs/{jobId}": {
@@ -1159,7 +1159,7 @@
         },
         "summary": "Get refresh job status",
         "x-lootlog-access": "read",
-        "x-lootlog-data": "organization"
+        "x-lootlog-data": "guild"
       }
     },
     "/guilds/@me/manageable": {
@@ -1180,7 +1180,7 @@
                 "schema": {
                   "type": "array",
                   "items": {
-                    "$ref": "#/components/schemas/ManageableOrganizationResponse"
+                    "$ref": "#/components/schemas/ManageableGuildResponse"
                   }
                 }
               }
@@ -1337,7 +1337,7 @@
         },
         "summary": "Get guild by ID",
         "x-lootlog-access": "read",
-        "x-lootlog-data": "organization"
+        "x-lootlog-data": "guild"
       }
     },
     "/guilds/{guildId}/config": {
@@ -1463,7 +1463,7 @@
           "required": true
         },
         "x-lootlog-access": "write",
-        "x-lootlog-data": "organization"
+        "x-lootlog-data": "guild"
       }
     },
     "/guilds/{guildId}/worlds": {
@@ -1566,7 +1566,7 @@
         },
         "summary": "Get guild worlds",
         "x-lootlog-access": "read",
-        "x-lootlog-data": "organization"
+        "x-lootlog-data": "guild"
       }
     },
     "/guilds/{guildId}/permissions": {
@@ -1713,7 +1713,7 @@
         "description": "Resolved for the current member.",
         "summary": "Get guild permissions",
         "x-lootlog-access": "read",
-        "x-lootlog-data": "organization"
+        "x-lootlog-data": "guild"
       }
     },
     "/guilds/{guildId}/announcement": {
@@ -1737,11 +1737,11 @@
         ],
         "responses": {
           "200": {
-            "description": "OrganizationAnnouncementResponseDto",
+            "description": "GuildAnnouncementResponseDto",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/OrganizationAnnouncementResponseDto"
+                  "$ref": "#/components/schemas/GuildAnnouncementResponseDto"
                 }
               }
             }
@@ -1817,7 +1817,7 @@
         "description": "Returns the announcement the guild's administrators show to its members in game, or null when none is set.",
         "summary": "Get the guild announcement",
         "x-lootlog-access": "read",
-        "x-lootlog-data": "organization"
+        "x-lootlog-data": "guild"
       },
       "put": {
         "tags": ["guilds"],
@@ -1839,11 +1839,11 @@
         ],
         "responses": {
           "200": {
-            "description": "OrganizationAnnouncementResponseDto",
+            "description": "GuildAnnouncementResponseDto",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/OrganizationAnnouncementResponseDto"
+                  "$ref": "#/components/schemas/GuildAnnouncementResponseDto"
                 }
               }
             }
@@ -1929,14 +1929,14 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/UpdateOrganizationAnnouncementDto"
+                "$ref": "#/components/schemas/UpdateGuildAnnouncementDto"
               }
             }
           },
           "required": true
         },
         "x-lootlog-access": "write",
-        "x-lootlog-data": "organization"
+        "x-lootlog-data": "guild"
       }
     },
     "/guilds/{guildId}/roles": {
@@ -2030,7 +2030,7 @@
         },
         "summary": "Get guild roles",
         "x-lootlog-access": "read",
-        "x-lootlog-data": "organization"
+        "x-lootlog-data": "guild"
       }
     },
     "/guilds/{guildId}/roles/{roleId}/permissions": {
@@ -2150,7 +2150,7 @@
           "required": true
         },
         "x-lootlog-access": "write",
-        "x-lootlog-data": "organization"
+        "x-lootlog-data": "guild"
       }
     },
     "/timers": {
@@ -2450,7 +2450,7 @@
         },
         "summary": "Get guild timers",
         "x-lootlog-access": "read",
-        "x-lootlog-data": "organization"
+        "x-lootlog-data": "guild"
       }
     },
     "/guilds/{guildId}/timers/npcs/search": {
@@ -2614,7 +2614,7 @@
         "description": "Search the Guild's timed NPCs by name, runtime NPC id or template id, returning their latest respawn configuration. Results omit timers the caller's roles cannot view and cover every Guild world when `world` is omitted.",
         "summary": "Search NPCs with timer data",
         "x-lootlog-access": "read",
-        "x-lootlog-data": "organization"
+        "x-lootlog-data": "guild"
       }
     },
     "/timers/auto": {
@@ -2850,7 +2850,7 @@
           "required": true
         },
         "x-lootlog-access": "write",
-        "x-lootlog-data": "organization"
+        "x-lootlog-data": "guild"
       }
     },
     "/guilds/{guildId}/timers/{timerIdentifier}": {
@@ -2970,7 +2970,7 @@
         },
         "summary": "Delete timer",
         "x-lootlog-access": "write",
-        "x-lootlog-data": "organization"
+        "x-lootlog-data": "guild"
       }
     },
     "/guilds/{guildId}/timers/{timerIdentifier}/history": {
@@ -3112,7 +3112,7 @@
         },
         "summary": "Get timer action history",
         "x-lootlog-access": "read",
-        "x-lootlog-data": "organization"
+        "x-lootlog-data": "guild"
       }
     },
     "/guilds/{guildId}/timers/history/{historyEntryId}/restore": {
@@ -3239,7 +3239,7 @@
         "description": "Restore a deleted timer from a DELETE history entry, or undo the latest RESET using its previous saved state. Reset rollback rejects later timer changes. Timers owned by an active event cannot be restored.",
         "summary": "Restore timer from history",
         "x-lootlog-access": "write",
-        "x-lootlog-data": "organization"
+        "x-lootlog-data": "guild"
       }
     },
     "/guilds/{guildId}/timers/manual": {
@@ -3357,7 +3357,7 @@
           "required": true
         },
         "x-lootlog-access": "write",
-        "x-lootlog-data": "organization"
+        "x-lootlog-data": "guild"
       }
     },
     "/users/@me/lootlog-config/accounts/{accountId}": {
@@ -3935,7 +3935,7 @@
         "description": "Retrieve one page of a guild's loots, newest first, with optional filters. Pass the `nextCursor` of a page as `cursor` to read the next page with the same filters; `nextCursor` is null on the last page. A cursor replayed with different filters, or one that cannot be decoded, is rejected with 400 `INVALID_CURSOR`.",
         "summary": "Get guild loots",
         "x-lootlog-access": "read",
-        "x-lootlog-data": "organization"
+        "x-lootlog-data": "guild"
       }
     },
     "/guilds/{guildId}/loots/stats": {
@@ -4087,7 +4087,7 @@
         "description": "Retrieve aggregated loot statistics for a guild with optional time period and filters. A period starts its length before now, rounded down to the whole UTC hour, as kill statistics do. Timeline hours are UTC instants; days and weeks are calendar ones in Europe/Warsaw, given as their local midnight written in UTC. The strongest NPC of a loot names it: by type, then weight, level and id. legendaryItems counts every item of legendary rarity; topItems lists legends, which leave out blessings, upgrades and consumables.",
         "summary": "Get guild loot statistics",
         "x-lootlog-access": "read",
-        "x-lootlog-data": "organization"
+        "x-lootlog-data": "guild"
       }
     },
     "/guilds/{guildId}/loots/items/resolve": {
@@ -4207,7 +4207,7 @@
         "description": "Returns the item without its full loot.",
         "summary": "Resolve loot item by HID",
         "x-lootlog-access": "read",
-        "x-lootlog-data": "organization"
+        "x-lootlog-data": "guild"
       }
     },
     "/guilds/{guildId}/loots/{lootId}": {
@@ -4315,7 +4315,7 @@
         },
         "summary": "Get a loot",
         "x-lootlog-access": "read",
-        "x-lootlog-data": "organization"
+        "x-lootlog-data": "guild"
       },
       "delete": {
         "tags": ["loots"],
@@ -4414,7 +4414,7 @@
         },
         "summary": "Archive loot",
         "x-lootlog-access": "write",
-        "x-lootlog-data": "organization"
+        "x-lootlog-data": "guild"
       }
     },
     "/loots": {
@@ -4633,7 +4633,7 @@
         },
         "summary": "Get loot comments",
         "x-lootlog-access": "read",
-        "x-lootlog-data": "organization"
+        "x-lootlog-data": "guild"
       },
       "post": {
         "tags": ["loots"],
@@ -4749,7 +4749,7 @@
           "required": true
         },
         "x-lootlog-access": "write",
-        "x-lootlog-data": "organization"
+        "x-lootlog-data": "guild"
       }
     },
     "/loots/{id}": {
@@ -4989,7 +4989,7 @@
         },
         "summary": "Get lootlog configuration",
         "x-lootlog-access": "read",
-        "x-lootlog-data": "organization"
+        "x-lootlog-data": "guild"
       }
     },
     "/guilds/{guildId}/lootlog-config/{npcId}": {
@@ -5114,7 +5114,7 @@
           "required": true
         },
         "x-lootlog-access": "write",
-        "x-lootlog-data": "organization"
+        "x-lootlog-data": "guild"
       }
     },
     "/guilds/{guildId}/chat-messages": {
@@ -5217,7 +5217,7 @@
         },
         "summary": "Get chat messages",
         "x-lootlog-access": "read",
-        "x-lootlog-data": "organization"
+        "x-lootlog-data": "guild"
       },
       "post": {
         "tags": ["chat"],
@@ -5325,7 +5325,7 @@
           "required": true
         },
         "x-lootlog-access": "write",
-        "x-lootlog-data": "organization"
+        "x-lootlog-data": "guild"
       },
       "delete": {
         "tags": ["chat"],
@@ -5423,7 +5423,7 @@
         },
         "summary": "Clear chat messages",
         "x-lootlog-access": "write",
-        "x-lootlog-data": "organization"
+        "x-lootlog-data": "guild"
       }
     },
     "/guilds/{guildId}/chat-messages/{messageId}": {
@@ -5532,7 +5532,7 @@
         },
         "summary": "Delete chat message",
         "x-lootlog-access": "write",
-        "x-lootlog-data": "organization"
+        "x-lootlog-data": "guild"
       }
     },
     "/guilds/{guildId}/reservation-spots": {
@@ -5645,7 +5645,7 @@
         },
         "summary": "List reservation spots with current availability",
         "x-lootlog-access": "read",
-        "x-lootlog-data": "organization"
+        "x-lootlog-data": "guild"
       }
     },
     "/guilds/{guildId}/reservation-spots/{spotId}/reservations": {
@@ -5793,7 +5793,7 @@
         },
         "summary": "List reservations for one spot and time window",
         "x-lootlog-access": "read",
-        "x-lootlog-data": "organization"
+        "x-lootlog-data": "guild"
       },
       "post": {
         "tags": ["reservations"],
@@ -5942,7 +5942,7 @@
           "required": true
         },
         "x-lootlog-access": "write",
-        "x-lootlog-data": "organization"
+        "x-lootlog-data": "guild"
       }
     },
     "/guilds/{guildId}/reservations/{reservationId}": {
@@ -6046,7 +6046,7 @@
         },
         "summary": "Cancel an owned or locally moderated reservation",
         "x-lootlog-access": "write",
-        "x-lootlog-data": "organization"
+        "x-lootlog-data": "guild"
       }
     },
     "/guilds/{guildId}/reservation-spot-pins/{spotId}": {
@@ -6160,7 +6160,7 @@
         },
         "summary": "Pin a reservation spot for the current user",
         "x-lootlog-access": "write",
-        "x-lootlog-data": "organization"
+        "x-lootlog-data": "guild"
       },
       "delete": {
         "tags": ["reservations"],
@@ -6262,7 +6262,7 @@
         },
         "summary": "Unpin a reservation spot for the current user",
         "x-lootlog-access": "write",
-        "x-lootlog-data": "organization"
+        "x-lootlog-data": "guild"
       }
     },
     "/users/@me/reservations": {
@@ -6666,7 +6666,7 @@
         },
         "summary": "List reservation calendar partners and pending invitations",
         "x-lootlog-access": "read",
-        "x-lootlog-data": "organization"
+        "x-lootlog-data": "guild"
       }
     },
     "/guilds/{guildId}/reservation-share-invitations": {
@@ -6769,7 +6769,7 @@
         },
         "summary": "Create a single-use reservation sharing invitation",
         "x-lootlog-access": "write",
-        "x-lootlog-data": "organization"
+        "x-lootlog-data": "guild"
       }
     },
     "/guilds/{guildId}/reservation-share-invitations/{invitationId}": {
@@ -6873,7 +6873,7 @@
         },
         "summary": "Revoke a pending reservation sharing invitation",
         "x-lootlog-access": "write",
-        "x-lootlog-data": "organization"
+        "x-lootlog-data": "guild"
       }
     },
     "/guilds/{guildId}/reservation-shares/{shareId}": {
@@ -6977,7 +6977,7 @@
         },
         "summary": "Stop sharing reservation calendars",
         "x-lootlog-access": "write",
-        "x-lootlog-data": "organization"
+        "x-lootlog-data": "guild"
       }
     },
     "/reservation-share-invitations/{token}": {
@@ -7303,7 +7303,7 @@
         },
         "summary": "Get guild notification targets",
         "x-lootlog-access": "read",
-        "x-lootlog-data": "organization"
+        "x-lootlog-data": "guild"
       },
       "post": {
         "tags": ["notifications"],
@@ -7401,7 +7401,7 @@
           "required": true
         },
         "x-lootlog-access": "write",
-        "x-lootlog-data": "organization"
+        "x-lootlog-data": "guild"
       }
     },
     "/guilds/{guildId}/notifications/targets/available": {
@@ -7485,7 +7485,7 @@
         "description": "Discord channels that can be chosen as targets.",
         "summary": "Get available guild notification targets",
         "x-lootlog-access": "read",
-        "x-lootlog-data": "organization"
+        "x-lootlog-data": "guild"
       }
     },
     "/guilds/{guildId}/notifications/targets/{targetId}": {
@@ -7586,7 +7586,7 @@
         },
         "summary": "Delete guild notification target",
         "x-lootlog-access": "write",
-        "x-lootlog-data": "organization"
+        "x-lootlog-data": "guild"
       },
       "patch": {
         "tags": ["notifications"],
@@ -7695,7 +7695,7 @@
           "required": true
         },
         "x-lootlog-access": "write",
-        "x-lootlog-data": "organization"
+        "x-lootlog-data": "guild"
       }
     },
     "/guilds/{guildId}/notifications/rules": {
@@ -7778,7 +7778,7 @@
         },
         "summary": "Get guild notification rules",
         "x-lootlog-access": "read",
-        "x-lootlog-data": "organization"
+        "x-lootlog-data": "guild"
       },
       "post": {
         "tags": ["notifications"],
@@ -7896,7 +7896,7 @@
           "required": true
         },
         "x-lootlog-access": "write",
-        "x-lootlog-data": "organization"
+        "x-lootlog-data": "guild"
       }
     },
     "/guilds/{guildId}/notifications/rules/{ruleId}": {
@@ -7997,7 +7997,7 @@
         },
         "summary": "Delete guild notification rule",
         "x-lootlog-access": "write",
-        "x-lootlog-data": "organization"
+        "x-lootlog-data": "guild"
       },
       "patch": {
         "tags": ["notifications"],
@@ -8113,7 +8113,7 @@
           "required": true
         },
         "x-lootlog-access": "write",
-        "x-lootlog-data": "organization"
+        "x-lootlog-data": "guild"
       }
     },
     "/guilds/{guildId}/notifications/rules/{ruleId}/rebuild-jobs": {
@@ -8215,7 +8215,7 @@
         "description": "Rebuilds the pending jobs of one rule.",
         "summary": "Rebuild guild notification jobs",
         "x-lootlog-access": "write",
-        "x-lootlog-data": "organization"
+        "x-lootlog-data": "guild"
       }
     },
     "/guilds/{guildId}/notifications/rules/{ruleId}/test": {
@@ -8333,7 +8333,7 @@
         },
         "summary": "Trigger guild notification rule test",
         "x-lootlog-access": "write",
-        "x-lootlog-data": "organization"
+        "x-lootlog-data": "guild"
       }
     },
     "/guilds/{guildId}/notifications/jobs": {
@@ -8417,7 +8417,7 @@
         "description": "Pending and recent jobs.",
         "summary": "Get guild notification jobs",
         "x-lootlog-access": "read",
-        "x-lootlog-data": "organization"
+        "x-lootlog-data": "guild"
       }
     },
     "/guilds/{guildId}/notifications/jobs/{jobId}": {
@@ -8527,7 +8527,7 @@
         "description": "Only a pending or blocked job can be cancelled.",
         "summary": "Cancel guild notification job",
         "x-lootlog-access": "write",
-        "x-lootlog-data": "organization"
+        "x-lootlog-data": "guild"
       }
     },
     "/users/@me/notifications/targets": {
@@ -11241,7 +11241,7 @@
         },
         "summary": "List guild events",
         "x-lootlog-access": "read",
-        "x-lootlog-data": "organization"
+        "x-lootlog-data": "guild"
       },
       "post": {
         "tags": ["events"],
@@ -11346,7 +11346,7 @@
           "required": true
         },
         "x-lootlog-access": "write",
-        "x-lootlog-data": "organization"
+        "x-lootlog-data": "guild"
       }
     },
     "/guilds/{guildId}/events/{eventId}": {
@@ -11447,7 +11447,7 @@
         },
         "summary": "Get event details",
         "x-lootlog-access": "read",
-        "x-lootlog-data": "organization"
+        "x-lootlog-data": "guild"
       },
       "delete": {
         "tags": ["events"],
@@ -11546,7 +11546,7 @@
         },
         "summary": "Delete event",
         "x-lootlog-access": "write",
-        "x-lootlog-data": "organization"
+        "x-lootlog-data": "guild"
       },
       "patch": {
         "tags": ["events"],
@@ -11663,7 +11663,7 @@
           "required": true
         },
         "x-lootlog-access": "write",
-        "x-lootlog-data": "organization"
+        "x-lootlog-data": "guild"
       }
     },
     "/guilds/{guildId}/events/{eventId}/statistics": {
@@ -11765,7 +11765,7 @@
         "description": "Get cached event analytics summary with loot, coverage and member highlights",
         "summary": "Get event analytics summary",
         "x-lootlog-access": "read",
-        "x-lootlog-data": "organization"
+        "x-lootlog-data": "guild"
       }
     },
     "/guilds/{guildId}/events/{eventId}/maps": {
@@ -11877,7 +11877,7 @@
         "description": "Map assignments grouped by target. Supply heroId to fetch one visible target.",
         "summary": "Get event maps",
         "x-lootlog-access": "read",
-        "x-lootlog-data": "organization"
+        "x-lootlog-data": "guild"
       }
     },
     "/guilds/{guildId}/events/{eventId}/recalculate-points": {
@@ -12073,7 +12073,7 @@
         "description": "Preview changed scores or apply current scoring rules to a target, a half-open date interval, or the whole event. Confirm a preview using its ID and the same filters.",
         "summary": "Recalculate event points",
         "x-lootlog-access": "write",
-        "x-lootlog-data": "organization"
+        "x-lootlog-data": "guild"
       }
     },
     "/guilds/{guildId}/events/{eventId}/maps/{mapId}/assign": {
@@ -12185,7 +12185,7 @@
           "required": true
         },
         "x-lootlog-access": "write",
-        "x-lootlog-data": "organization"
+        "x-lootlog-data": "guild"
       },
       "delete": {
         "tags": ["events"],
@@ -12296,7 +12296,7 @@
         "description": "Removes the member given by `memberId`, or every assigned member when it is omitted.",
         "summary": "Unassign member from map",
         "x-lootlog-access": "write",
-        "x-lootlog-data": "organization"
+        "x-lootlog-data": "guild"
       }
     },
     "/guilds/{guildId}/events/{eventId}/maps/{mapId}/self-assign": {
@@ -12398,7 +12398,7 @@
         },
         "summary": "Self-assign to map",
         "x-lootlog-access": "write",
-        "x-lootlog-data": "organization"
+        "x-lootlog-data": "guild"
       },
       "delete": {
         "tags": ["events"],
@@ -12498,7 +12498,7 @@
         },
         "summary": "Self-unassign from map",
         "x-lootlog-access": "write",
-        "x-lootlog-data": "organization"
+        "x-lootlog-data": "guild"
       }
     },
     "/guilds/{guildId}/events/{eventId}/heroes": {
@@ -12613,7 +12613,7 @@
           "required": true
         },
         "x-lootlog-access": "write",
-        "x-lootlog-data": "organization"
+        "x-lootlog-data": "guild"
       }
     },
     "/guilds/{guildId}/events/{eventId}/heroes/{heroId}": {
@@ -12706,7 +12706,7 @@
         "description": "Remove a hero from the event together with its maps, kills, kill points, tracking history and ranking entries",
         "summary": "Delete hero",
         "x-lootlog-access": "write",
-        "x-lootlog-data": "organization"
+        "x-lootlog-data": "guild"
       },
       "patch": {
         "tags": ["events"],
@@ -12827,7 +12827,7 @@
           "required": true
         },
         "x-lootlog-access": "write",
-        "x-lootlog-data": "organization"
+        "x-lootlog-data": "guild"
       }
     },
     "/guilds/{guildId}/events/{eventId}/heroes/{heroId}/maps": {
@@ -12936,7 +12936,7 @@
           "required": true
         },
         "x-lootlog-access": "write",
-        "x-lootlog-data": "organization"
+        "x-lootlog-data": "guild"
       }
     },
     "/guilds/{guildId}/events/{eventId}/heroes/{heroId}/maps/{mapId}": {
@@ -13036,7 +13036,7 @@
         },
         "summary": "Delete map",
         "x-lootlog-access": "write",
-        "x-lootlog-data": "organization"
+        "x-lootlog-data": "guild"
       }
     },
     "/guilds/{guildId}/events/{eventId}/heroes/{heroId}/locations": {
@@ -13316,7 +13316,7 @@
         "description": "Each location includes its maps.",
         "summary": "Get hero locations",
         "x-lootlog-access": "read",
-        "x-lootlog-data": "organization"
+        "x-lootlog-data": "guild"
       },
       "post": {
         "tags": ["events"],
@@ -13424,7 +13424,7 @@
           "required": true
         },
         "x-lootlog-access": "write",
-        "x-lootlog-data": "organization"
+        "x-lootlog-data": "guild"
       }
     },
     "/guilds/{guildId}/events/{eventId}/heroes/{heroId}/locations/{locationId}": {
@@ -13535,7 +13535,7 @@
         "description": "Its maps become ungrouped.",
         "summary": "Delete location",
         "x-lootlog-access": "write",
-        "x-lootlog-data": "organization"
+        "x-lootlog-data": "guild"
       },
       "patch": {
         "tags": ["events"],
@@ -13653,7 +13653,7 @@
           "required": true
         },
         "x-lootlog-access": "write",
-        "x-lootlog-data": "organization"
+        "x-lootlog-data": "guild"
       }
     },
     "/guilds/{guildId}/events/{eventId}/heroes/{heroId}/locations/reorder": {
@@ -13755,7 +13755,7 @@
           "required": true
         },
         "x-lootlog-access": "write",
-        "x-lootlog-data": "organization"
+        "x-lootlog-data": "guild"
       }
     },
     "/guilds/{guildId}/events/{eventId}/heroes/{heroId}/maps/{mapId}/location": {
@@ -13876,7 +13876,7 @@
           "required": true
         },
         "x-lootlog-access": "write",
-        "x-lootlog-data": "organization"
+        "x-lootlog-data": "guild"
       }
     },
     "/guilds/{guildId}/events/{eventId}/participation-confirmations/pending": {
@@ -13968,7 +13968,7 @@
         "description": "Pending and expired confirmations of the authenticated member.",
         "summary": "Get participation confirmations",
         "x-lootlog-access": "read",
-        "x-lootlog-data": "organization"
+        "x-lootlog-data": "guild"
       }
     },
     "/guilds/{guildId}/events/{eventId}/participation-confirmations/expired/acknowledge": {
@@ -14069,7 +14069,7 @@
           "required": true
         },
         "x-lootlog-access": "write",
-        "x-lootlog-data": "organization"
+        "x-lootlog-data": "guild"
       }
     },
     "/guilds/{guildId}/events/{eventId}/kills/{killId}/confirm-participation": {
@@ -14169,7 +14169,7 @@
         "description": "Only within the configured confirmation window.",
         "summary": "Confirm participation in kill tracking",
         "x-lootlog-access": "write",
-        "x-lootlog-data": "organization"
+        "x-lootlog-data": "guild"
       }
     },
     "/guilds/{guildId}/events/{eventId}/ranking": {
@@ -14293,7 +14293,7 @@
         },
         "summary": "Get event ranking",
         "x-lootlog-access": "read",
-        "x-lootlog-data": "organization"
+        "x-lootlog-data": "guild"
       }
     },
     "/guilds/{guildId}/events/{eventId}/ranking/{rankingId}": {
@@ -14406,7 +14406,7 @@
           "required": true
         },
         "x-lootlog-access": "write",
-        "x-lootlog-data": "organization"
+        "x-lootlog-data": "guild"
       }
     },
     "/guilds/{guildId}/events/{eventId}/timers": {
@@ -14510,7 +14510,7 @@
         },
         "summary": "Get event hero timers",
         "x-lootlog-access": "read",
-        "x-lootlog-data": "organization"
+        "x-lootlog-data": "guild"
       }
     },
     "/guilds/{guildId}/events/{eventId}/hero-stats": {
@@ -14614,7 +14614,7 @@
         },
         "summary": "Get event hero stats",
         "x-lootlog-access": "read",
-        "x-lootlog-data": "organization"
+        "x-lootlog-data": "guild"
       }
     },
     "/guilds/{guildId}/events/{eventId}/kill-history": {
@@ -14764,7 +14764,7 @@
         "description": "Read visible kills in descending (killedAt, id) order. Filter by hero or member. Cursors are opaque and scoped to the Guild, event and filters. Continuation reads current data, not a frozen snapshot. Full participants and map data are available from kill detail and timeline endpoints.",
         "summary": "List event kill history summaries",
         "x-lootlog-access": "read",
-        "x-lootlog-data": "organization"
+        "x-lootlog-data": "guild"
       }
     },
     "/guilds/{guildId}/events/{eventId}/heroes/{heroId}/kills/{killId}": {
@@ -14882,7 +14882,7 @@
         "description": "Includes participants, the scoring breakdown and matching loots.",
         "summary": "Get kill details",
         "x-lootlog-access": "read",
-        "x-lootlog-data": "organization"
+        "x-lootlog-data": "guild"
       }
     },
     "/guilds/{guildId}/events/{eventId}/kills/{killId}/points/{killPointId}": {
@@ -15003,7 +15003,7 @@
           "required": true
         },
         "x-lootlog-access": "write",
-        "x-lootlog-data": "organization"
+        "x-lootlog-data": "guild"
       }
     },
     "/guilds/{guildId}/events/{eventId}/heroes/{heroId}/kills/{killId}/timeline": {
@@ -15124,7 +15124,7 @@
         "description": "Includes map assignments and coverage gaps.",
         "summary": "Get kill timeline data",
         "x-lootlog-access": "read",
-        "x-lootlog-data": "organization"
+        "x-lootlog-data": "guild"
       }
     },
     "/guilds/{guildId}/events/{eventId}/heroes/{heroId}/coverage-gaps": {
@@ -15227,7 +15227,7 @@
         "description": "Periods when the hero's maps were unassigned or uncovered.",
         "summary": "Get hero coverage gaps",
         "x-lootlog-access": "read",
-        "x-lootlog-data": "organization"
+        "x-lootlog-data": "guild"
       }
     },
     "/guilds/{guildId}/events/{eventId}/maps/{mapId}/coverage-gaps": {
@@ -15330,7 +15330,7 @@
         "description": "Periods when the map was unassigned or uncovered.",
         "summary": "Get map coverage gaps",
         "x-lootlog-access": "read",
-        "x-lootlog-data": "organization"
+        "x-lootlog-data": "guild"
       }
     },
     "/guilds/{guildId}/events/{eventId}/maps/{mapId}/active-gap": {
@@ -15430,7 +15430,7 @@
         "description": "Null when the map has no ongoing gap.",
         "summary": "Get active coverage gap for map",
         "x-lootlog-access": "read",
-        "x-lootlog-data": "organization"
+        "x-lootlog-data": "guild"
       }
     },
     "/guilds/{guildId}/events/{eventId}/heroes/{heroId}/active-gaps": {
@@ -15532,7 +15532,7 @@
         },
         "summary": "Get all active coverage gaps for hero",
         "x-lootlog-access": "read",
-        "x-lootlog-data": "organization"
+        "x-lootlog-data": "guild"
       }
     },
     "/guilds/{guildId}/events/{eventId}/heroes/{heroId}/presence-stats": {
@@ -15632,7 +15632,7 @@
         "description": "Aggregated over the members assigned to the hero's maps.",
         "summary": "Get presence statistics for hero",
         "x-lootlog-access": "read",
-        "x-lootlog-data": "organization"
+        "x-lootlog-data": "guild"
       }
     },
     "/guilds/{guildId}/events/{eventId}/heroes/{heroId}/respawn-config": {
@@ -15732,7 +15732,7 @@
         "description": "Includes the current respawn window and the default respawn times.",
         "summary": "Get hero respawn configuration",
         "x-lootlog-access": "read",
-        "x-lootlog-data": "organization"
+        "x-lootlog-data": "guild"
       }
     },
     "/guilds/{guildId}/events/{eventId}/heroes/{heroId}/close-respawn-window": {
@@ -15862,7 +15862,7 @@
           "required": true
         },
         "x-lootlog-access": "write",
-        "x-lootlog-data": "organization"
+        "x-lootlog-data": "guild"
       }
     },
     "/guilds/{guildId}/events/{eventId}/heroes/{heroId}/open-respawn-window": {
@@ -15992,7 +15992,7 @@
           "required": true
         },
         "x-lootlog-access": "write",
-        "x-lootlog-data": "organization"
+        "x-lootlog-data": "guild"
       }
     },
     "/guilds/{guildId}/pinned-events": {
@@ -16078,7 +16078,7 @@
         },
         "summary": "List active pinned events",
         "x-lootlog-access": "read",
-        "x-lootlog-data": "organization"
+        "x-lootlog-data": "guild"
       }
     },
     "/guilds/{guildId}/events/{eventId}/pin": {
@@ -16189,7 +16189,7 @@
         },
         "summary": "Pin an active event",
         "x-lootlog-access": "write",
-        "x-lootlog-data": "organization"
+        "x-lootlog-data": "guild"
       },
       "delete": {
         "tags": ["events"],
@@ -16271,7 +16271,7 @@
         },
         "summary": "Unpin an event",
         "x-lootlog-access": "write",
-        "x-lootlog-data": "organization"
+        "x-lootlog-data": "guild"
       }
     },
     "/maps": {
@@ -16428,7 +16428,7 @@
         },
         "summary": "Get map templates",
         "x-lootlog-access": "read",
-        "x-lootlog-data": "organization"
+        "x-lootlog-data": "guild"
       },
       "post": {
         "tags": ["map-templates"],
@@ -16519,7 +16519,7 @@
           "required": true
         },
         "x-lootlog-access": "write",
-        "x-lootlog-data": "organization"
+        "x-lootlog-data": "guild"
       }
     },
     "/guilds/{guildId}/map-templates/{templateId}": {
@@ -16620,7 +16620,7 @@
           "required": true
         },
         "x-lootlog-access": "write",
-        "x-lootlog-data": "organization"
+        "x-lootlog-data": "guild"
       },
       "delete": {
         "tags": ["map-templates"],
@@ -16709,7 +16709,7 @@
         },
         "summary": "Delete map template",
         "x-lootlog-access": "write",
-        "x-lootlog-data": "organization"
+        "x-lootlog-data": "guild"
       }
     },
     "/kills": {
@@ -16965,7 +16965,7 @@
         "description": "Includes an overview and a member ranking.",
         "summary": "Get guild kill statistics",
         "x-lootlog-access": "read",
-        "x-lootlog-data": "organization"
+        "x-lootlog-data": "guild"
       }
     },
     "/users/@me/stats/kills": {
@@ -17613,7 +17613,7 @@
         },
         "summary": "Get top killed NPCs in guild",
         "x-lootlog-access": "read",
-        "x-lootlog-data": "organization"
+        "x-lootlog-data": "guild"
       }
     },
     "/guilds/{guildId}/stats/kills/npcs/{npcId}/killers": {
@@ -17754,7 +17754,7 @@
         "description": "Members sorted by kill count.",
         "summary": "Get the killers ranking of an NPC",
         "x-lootlog-access": "read",
-        "x-lootlog-data": "organization"
+        "x-lootlog-data": "guild"
       }
     },
     "/guilds/{guildId}/stats/kills/members/{memberId}": {
@@ -17956,7 +17956,7 @@
         "description": "Includes an overview and the NPCs the member killed.",
         "summary": "Get a guild member's kill statistics",
         "x-lootlog-access": "read",
-        "x-lootlog-data": "organization"
+        "x-lootlog-data": "guild"
       }
     },
     "/public/guilds/{guildId}/stats-card.png": {
@@ -18131,7 +18131,7 @@
         "description": "Summaries without document content.",
         "summary": "Get guild documents",
         "x-lootlog-access": "read",
-        "x-lootlog-data": "organization"
+        "x-lootlog-data": "guild"
       },
       "post": {
         "tags": ["docs"],
@@ -18233,7 +18233,7 @@
           "required": true
         },
         "x-lootlog-access": "write",
-        "x-lootlog-data": "organization"
+        "x-lootlog-data": "guild"
       }
     },
     "/guilds/{guildId}/docs/trash": {
@@ -18316,7 +18316,7 @@
         },
         "summary": "Get deleted guild documents",
         "x-lootlog-access": "read",
-        "x-lootlog-data": "organization"
+        "x-lootlog-data": "guild"
       }
     },
     "/guilds/{guildId}/docs/{docId}/history": {
@@ -18408,7 +18408,7 @@
         "description": "Version metadata only; read a snapshot for its content.",
         "summary": "Get guild document history",
         "x-lootlog-access": "read",
-        "x-lootlog-data": "organization"
+        "x-lootlog-data": "guild"
       }
     },
     "/guilds/{guildId}/docs/{docId}/history/{historyId}": {
@@ -18507,7 +18507,7 @@
         },
         "summary": "Get guild document history snapshot",
         "x-lootlog-access": "read",
-        "x-lootlog-data": "organization"
+        "x-lootlog-data": "guild"
       }
     },
     "/guilds/{guildId}/docs/{docId}": {
@@ -18599,7 +18599,7 @@
         "description": "Includes its current Lexical state.",
         "summary": "Get guild document",
         "x-lootlog-access": "read",
-        "x-lootlog-data": "organization"
+        "x-lootlog-data": "guild"
       },
       "put": {
         "tags": ["docs"],
@@ -18709,7 +18709,7 @@
           "required": true
         },
         "x-lootlog-access": "write",
-        "x-lootlog-data": "organization"
+        "x-lootlog-data": "guild"
       },
       "delete": {
         "tags": ["docs"],
@@ -18799,7 +18799,7 @@
         "description": "Soft delete: the document can be restored until it is permanently deleted.",
         "summary": "Move guild document to trash",
         "x-lootlog-access": "write",
-        "x-lootlog-data": "organization"
+        "x-lootlog-data": "guild"
       }
     },
     "/guilds/{guildId}/docs/{docId}/restore": {
@@ -18890,7 +18890,7 @@
         },
         "summary": "Restore guild document",
         "x-lootlog-access": "write",
-        "x-lootlog-data": "organization"
+        "x-lootlog-data": "guild"
       }
     },
     "/guilds/{guildId}/docs/{docId}/purge": {
@@ -18982,7 +18982,7 @@
         "description": "Fails with 409 when the document is not in trash.",
         "summary": "Permanently delete guild document",
         "x-lootlog-access": "write",
-        "x-lootlog-data": "organization"
+        "x-lootlog-data": "guild"
       }
     }
   },
@@ -20966,7 +20966,7 @@
         ],
         "additionalProperties": false
       },
-      "ManageableOrganizationResponse": {
+      "ManageableGuildResponse": {
         "type": "object",
         "properties": {
           "id": {
@@ -21146,17 +21146,17 @@
         },
         "additionalProperties": false
       },
-      "OrganizationAnnouncementResponseDto": {
+      "GuildAnnouncementResponseDto": {
         "anyOf": [
           {
-            "$ref": "#/components/schemas/OrganizationAnnouncementDto"
+            "$ref": "#/components/schemas/GuildAnnouncementDto"
           },
           {
             "type": "null"
           }
         ]
       },
-      "OrganizationAnnouncementDto": {
+      "GuildAnnouncementDto": {
         "type": "object",
         "properties": {
           "text": {
@@ -21177,7 +21177,7 @@
         "required": ["text", "enabled", "updatedAt"],
         "additionalProperties": false
       },
-      "UpdateOrganizationAnnouncementDto": {
+      "UpdateGuildAnnouncementDto": {
         "type": "object",
         "properties": {
           "text": {
@@ -24574,7 +24574,7 @@
                       "required": ["userId", "displayName", "avatarUrl"],
                       "additionalProperties": false
                     },
-                    "sourceOrganization": {
+                    "sourceGuild": {
                       "type": "object",
                       "properties": {
                         "name": {
@@ -24675,7 +24675,7 @@
                     "comment",
                     "createdAt",
                     "author",
-                    "sourceOrganization",
+                    "sourceGuild",
                     "isMine",
                     "canEdit",
                     "canCancel",
@@ -24760,7 +24760,7 @@
                       "required": ["userId", "displayName", "avatarUrl"],
                       "additionalProperties": false
                     },
-                    "sourceOrganization": {
+                    "sourceGuild": {
                       "type": "object",
                       "properties": {
                         "name": {
@@ -24861,7 +24861,7 @@
                     "comment",
                     "createdAt",
                     "author",
-                    "sourceOrganization",
+                    "sourceGuild",
                     "isMine",
                     "canEdit",
                     "canCancel",
@@ -24967,7 +24967,7 @@
                   "required": ["userId", "displayName", "avatarUrl"],
                   "additionalProperties": false
                 },
-                "sourceOrganization": {
+                "sourceGuild": {
                   "type": "object",
                   "properties": {
                     "name": {
@@ -25063,7 +25063,7 @@
                 "comment",
                 "createdAt",
                 "author",
-                "sourceOrganization",
+                "sourceGuild",
                 "isMine",
                 "canEdit",
                 "canCancel",
@@ -25163,7 +25163,7 @@
             "required": ["userId", "displayName", "avatarUrl"],
             "additionalProperties": false
           },
-          "sourceOrganization": {
+          "sourceGuild": {
             "type": "object",
             "properties": {
               "name": {
@@ -25259,7 +25259,7 @@
           "comment",
           "createdAt",
           "author",
-          "sourceOrganization",
+          "sourceGuild",
           "isMine",
           "canEdit",
           "canCancel",
@@ -25374,7 +25374,7 @@
                   "required": ["userId", "displayName", "avatarUrl"],
                   "additionalProperties": false
                 },
-                "sourceOrganization": {
+                "sourceGuild": {
                   "type": "object",
                   "properties": {
                     "name": {
@@ -25470,7 +25470,7 @@
                 "comment",
                 "createdAt",
                 "author",
-                "sourceOrganization",
+                "sourceGuild",
                 "isMine",
                 "canEdit",
                 "canCancel",
@@ -25617,7 +25617,7 @@
       "ReservationShareInvitationPreviewResponseDto": {
         "type": "object",
         "properties": {
-          "sourceOrganization": {
+          "sourceGuild": {
             "type": "object",
             "properties": {
               "name": {
@@ -25642,7 +25642,7 @@
             "format": "date-time",
             "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$"
           },
-          "eligibleTargetOrganizations": {
+          "eligibleTargetGuilds": {
             "type": "array",
             "items": {
               "type": "object",
@@ -25669,11 +25669,7 @@
             }
           }
         },
-        "required": [
-          "sourceOrganization",
-          "expiresAt",
-          "eligibleTargetOrganizations"
-        ],
+        "required": ["sourceGuild", "expiresAt", "eligibleTargetGuilds"],
         "additionalProperties": false
       },
       "AcceptReservationShareInvitationResponseDto": {

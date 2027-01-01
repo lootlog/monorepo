@@ -29,7 +29,7 @@ export const payloadWith = (
     rarestLegends: [],
     legendRank: null,
     lootlogLegends: 0,
-    organizationLegendRank: null,
+    guildLegendRank: null,
   },
   roster: { characterCount: 0, characters: [], forgotten: null, worlds: [] },
   kills: {

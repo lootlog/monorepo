@@ -218,16 +218,14 @@ export const applyChatAccessPolicy = (
   const initial = state.policy === undefined;
 
   const changes = diffAccessPolicies(
-    state.policy ?? { version: "", organizations: [] },
+    state.policy ?? { version: "", guilds: [] },
     policy,
   ).filter((change) => change.areas.includes("chat"));
 
   state.policy = policy;
 
   const restrictedGuilds = new Set(
-    changes.flatMap((change) =>
-      change.restricted ? [change.organizationId] : [],
-    ),
+    changes.flatMap((change) => (change.restricted ? [change.guildId] : [])),
   );
 
   const guilds = indexPolicyGuilds(policy);
@@ -292,8 +290,7 @@ export const applyChatAccessPolicy = (
   retainReadableRefreshes(state, restrictedGuilds, guilds);
 
   for (const change of changes) {
-    if (change.expanded && !initial)
-      state.pendingGuilds.add(change.organizationId);
+    if (change.expanded && !initial) state.pendingGuilds.add(change.guildId);
   }
 
   for (const guildId of interruptedUnloadedGuilds)

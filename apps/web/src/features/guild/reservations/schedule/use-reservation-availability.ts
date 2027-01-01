@@ -45,9 +45,7 @@ export function useReservationAvailability({
       ? []
       : findFreeReservationRanges({
           intervals: availability.data.items
-            .filter(
-              ({ sourceOrganization: sourceGuild }) => sourceGuild.isCurrent,
-            )
+            .filter(({ sourceGuild }) => sourceGuild.isCurrent)
             .map(normalizeReservation),
           now,
           settings,

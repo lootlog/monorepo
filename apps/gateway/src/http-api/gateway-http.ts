@@ -17,10 +17,10 @@ export interface GatewayHttpDependencies {
   readonly presence: Pick<PresenceStore, "snapshot">;
 }
 
-export const GUILD_PRESENCE_ROUTE = "/organizations/:organizationId/presence";
+export const GUILD_PRESENCE_ROUTE = "/guilds/:guildId/presence";
 
 export const isGuildPresencePath = (pathname: string) =>
-  /^\/organizations\/[^/]+\/presence$/.test(pathname);
+  /^\/guilds\/[^/]+\/presence$/.test(pathname);
 
 const unauthorized = { code: "UNAUTHORIZED" } as const;
 
@@ -28,7 +28,7 @@ const forbidden = { code: "FORBIDDEN" } as const;
 
 const unavailable = { code: "UNAVAILABLE" } as const;
 
-const readGuildPresence = Effect.fn("GatewayOrganizationPresence")(function* (
+const readGuildPresence = Effect.fn("GatewayGuildPresence")(function* (
   dependencies: GatewayHttpDependencies,
   guildId: string,
   world: string | undefined,
@@ -80,8 +80,8 @@ const makeGatewayHandlers = (dependencies: GatewayHttpDependencies) =>
         }),
     ),
     HttpApiBuilder.group(GatewayApi, "presence", (handlers) =>
-      handlers.handle("GatewayOrganizationPresence", ({ params, query }) =>
-        readGuildPresence(dependencies, params.organizationId, query.world),
+      handlers.handle("GatewayGuildPresence", ({ params, query }) =>
+        readGuildPresence(dependencies, params.guildId, query.world),
       ),
     ),
   );

@@ -258,7 +258,7 @@ export const buildLootStatsQueries = (
       upgraded: submissionsWith("UPGRADED"),
     })
     .from(record)
-    .innerJoin(submission, eq(submission.organizationLootRecordId, record.id))
+    .innerJoin(submission, eq(submission.guildLootRecordId, record.id))
     .innerJoin(member, eq(member.id, submission.memberId))
     .where(
       and(
@@ -411,7 +411,7 @@ export const buildUserLootPresenceQuery = (
       .selectDistinct({ lootId: record.lootId })
       .from(member)
       .innerJoin(submission, eq(submission.memberId, member.id))
-      .innerJoin(record, eq(record.id, submission.organizationLootRecordId))
+      .innerJoin(record, eq(record.id, submission.guildLootRecordId))
       .where(
         and(
           eq(member.userId, options.discordId),

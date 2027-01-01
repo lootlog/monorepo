@@ -23,7 +23,7 @@ export const ownerAccessPolicy = (
 export const publishedPresence = (sessionId: string): BasicPresence => ({
   userId: "user-1",
   sessionId,
-  organizationIds: ["guild-1"],
+  guildIds: ["guild-1"],
   platform: "game",
   status: "online",
   confidence: "reported",

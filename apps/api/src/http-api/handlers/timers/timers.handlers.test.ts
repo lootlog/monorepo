@@ -143,7 +143,7 @@ const makeAuthorization = (
         : Effect.fail(
             new TimersAccessDenied({
               status: 403,
-              code: "ORGANIZATION_ACCESS_DENIED",
+              code: "GUILD_ACCESS_DENIED",
             }),
           ),
     ...overrides,

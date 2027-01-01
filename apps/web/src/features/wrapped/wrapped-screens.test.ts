@@ -30,7 +30,7 @@ const emptyYear: WrappedStats = {
     topTaker: null,
     rarestLegends: [],
     legendRank: null,
-    organizationLegendRank: null,
+    guildLegendRank: null,
   },
   roster: { characterCount: 0, characters: [], forgotten: null, worlds: [] },
   kills: {
@@ -292,7 +292,7 @@ describe("a shared Wrapped without other players' names", () => {
       legends: 9,
       legendsToOthers: 7,
       topTaker: { legends: 7 },
-      organizationLegendRank: { members: 40, place: 3 },
+      guildLegendRank: { members: 40, place: 3 },
     },
     kills: {
       ...emptyYear.kills,
@@ -356,8 +356,8 @@ describe("a shared Wrapped without other players' names", () => {
       ...sharedSponsor,
       loots: {
         ...sharedSponsor.loots,
-        organizationLegendRank: {
-          organization: "Wilki",
+        guildLegendRank: {
+          guild: "Wilki",
           members: 40,
           place: 2,
           legends: 9,

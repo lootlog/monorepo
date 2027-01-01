@@ -23,6 +23,18 @@ it("uses the guild's permitted landing section after restoration", async () => {
   expect(router.state.location.pathname).toBe("/42/timers");
 });
 
+it("moves the signed-in user's previous guild to the new storage key", async () => {
+  const legacyKey = "lootlog:user:user-1:last-organization";
+  localStorage.setItem(legacyKey, "42");
+
+  const { router } = createNavigation();
+  await router.load();
+
+  expect(router.state.location.pathname).toBe("/42");
+  expect(localStorage.getItem("lootlog:user:user-1:last-guild")).toBe("42");
+  expect(localStorage.getItem(legacyKey)).toBeNull();
+});
+
 it.each([403, 404])(
   "forgets inaccessible guilds after HTTP %s without retrying",
   async (status) => {
@@ -147,7 +159,7 @@ it.each([null, "not-an-id", "../../signin"])(
   "keeps the dashboard usable with a missing or invalid preference: %s",
   async (stored) => {
     if (stored !== null)
-      localStorage.setItem("lootlog:user:user-1:last-organization", stored);
+      localStorage.setItem("lootlog:user:user-1:last-guild", stored);
     const { router, requestCount } = createNavigation();
     await router.load();
     expect(router.state.location.pathname).toBe("/@me");

@@ -51,7 +51,7 @@ export function ReservationDetails({
   const displayedReservation = reservation ?? lastReservation;
 
   const guildIconUrl = useReservationGuildIcon(
-    displayedReservation?.sourceOrganization ?? {
+    displayedReservation?.sourceGuild ?? {
       calendarPath: "",
       iconUrl: null,
     },
@@ -114,7 +114,7 @@ export function ReservationDetails({
             />
           </div>
           <ReservationGuildBadge
-            name={displayedReservation.sourceOrganization.name}
+            name={displayedReservation.sourceGuild.name}
             iconUrl={guildIconUrl}
             className="mt-1"
           />

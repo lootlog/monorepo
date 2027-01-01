@@ -260,7 +260,7 @@ describe("saving preferences from the game", () => {
           userPreferences: null,
           lootlogConfig: null,
           guildTimerDocuments: null,
-          organizationAnnouncements: null,
+          guildAnnouncements: null,
           characterAura: null,
           characterAuras: null,
           settingsDocuments: createSettingsDocuments({

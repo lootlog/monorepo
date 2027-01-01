@@ -71,5 +71,5 @@ export function apiKeyAllowsGuild(
   access: ApiKeyAccess | undefined,
   guildId: string,
 ): boolean {
-  return access === undefined || access.organizationIds.includes(guildId);
+  return access === undefined || access.guildIds.includes(guildId);
 }

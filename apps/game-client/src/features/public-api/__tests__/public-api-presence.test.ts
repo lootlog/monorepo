@@ -46,7 +46,7 @@ const permissionEvent = (
   type: "permissions.updated",
   data: {
     changes: [],
-    organizationIds: ["guild-1"],
+    guildIds: ["guild-1"],
     subscriptionScopes: [],
     accessPolicy,
   },
@@ -59,7 +59,7 @@ const delta = (
   v: 1,
   type: "presence.delta",
   data: {
-    organizationId: guildId,
+    guildId,
     revision: 2,
     changes: presences.map((presence) => ({ action: "upsert", presence })),
   },
@@ -69,7 +69,7 @@ const remove = (sessionId: string, guildId = "guild-1"): ServerEvent => ({
   v: 1,
   type: "presence.delta",
   data: {
-    organizationId: guildId,
+    guildId,
     revision: 2,
     changes: [
       { action: "remove", userId: "user-1", discordId: "discord-1", sessionId },

@@ -87,7 +87,7 @@ describe("OnlinePlayersList", () => {
     harness.fetchPresence.mockImplementation((guildId) =>
       Promise.resolve({
         ...createPresenceSnapshot(initialPresences()),
-        organizationId: guildId,
+        guildId,
         world: "luvia",
       }),
     );
@@ -205,7 +205,7 @@ describe("OnlinePlayersList", () => {
       v: 1,
       type: "presence.delta",
       data: {
-        organizationId: "guild-1",
+        guildId: "guild-1",
         revision: 2,
         changes: [{ action: "upsert", presence: arrival }],
       },
@@ -218,7 +218,7 @@ describe("OnlinePlayersList", () => {
       v: 1,
       type: "presence.delta",
       data: {
-        organizationId: "guild-1",
+        guildId: "guild-1",
         revision: 3,
         changes: [
           {

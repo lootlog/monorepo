@@ -6,7 +6,7 @@ type Scope = SubscriptionScope;
 
 const scopeValues = (scope: Scope) => [
   scope.topic,
-  scope.organizationId,
+  scope.guildId,
   scope.eventId,
   scope.world,
   scope.mapId,

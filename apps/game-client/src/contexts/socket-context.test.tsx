@@ -93,7 +93,7 @@ describe("SocketProvider", () => {
         status: "success",
         data: {
           connectionId: "connection-1",
-          organizationIds: ["guild-1"],
+          guildIds: ["guild-1"],
           subscriptionScopes: [],
           accessPolicy: ownerAccessPolicy(["guild-1"]),
         },
@@ -138,7 +138,7 @@ describe("SocketProvider", () => {
             "type" in command && command.type === "session.join"
               ? {
                   connectionId: connection,
-                  organizationIds: ["guild-1"],
+                  guildIds: ["guild-1"],
                   subscriptionScopes: [],
                   accessPolicy: ownerAccessPolicy(["guild-1"]),
                 }
@@ -249,7 +249,7 @@ describe("SocketProvider", () => {
       data: {
         accessPolicy: ownerAccessPolicy(["guild-1", "guild-2"]),
         changes: [],
-        organizationIds: ["guild-1", "guild-2"],
+        guildIds: ["guild-1", "guild-2"],
         subscriptionScopes: [],
       },
     });
@@ -271,7 +271,7 @@ describe("SocketProvider", () => {
       data: {
         accessPolicy: ownerAccessPolicy([]),
         changes: [],
-        organizationIds: [],
+        guildIds: [],
         subscriptionScopes: [],
       },
     });
@@ -316,7 +316,7 @@ describe("SocketProvider", () => {
   it("tells the player why the gateway refused the session", async () => {
     const messages = captureRuntimeMessages();
     const test = setup();
-    await refuseJoin(test, "organization-access-denied");
+    await refuseJoin(test, "guild-access-denied");
 
     expect(messages).toEqual([
       "Serwer Lootloga odrzucił połączenie tej postaci. Nie masz już dostępu do tego Lootloga.",
@@ -326,7 +326,7 @@ describe("SocketProvider", () => {
   it("does not report a user without a Guild as a connection failure", async () => {
     const messages = captureRuntimeMessages();
     const test = setup();
-    await refuseJoin(test, "no-authorized-organizations");
+    await refuseJoin(test, "no-authorized-guilds");
 
     expect(messages).toEqual([]);
   });

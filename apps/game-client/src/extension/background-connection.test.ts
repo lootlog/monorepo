@@ -114,7 +114,7 @@ describe("background connection", () => {
         v: 1,
         requestId: "page-command",
         type: "presence.publish",
-        data: { organizationIds: ["guild"] },
+        data: { guildIds: ["guild"] },
       },
     });
 
@@ -162,7 +162,7 @@ describe("background connection", () => {
 
     bridge.socket.respond({
       connectionId: "connection-1",
-      organizationIds: ["guild"],
+      guildIds: ["guild"],
       subscriptionScopes: [],
       accessPolicy: ownerAccessPolicy(["guild"]),
     });
@@ -176,7 +176,7 @@ describe("background connection", () => {
         requestId: "page-command",
         type: "presence.fetch",
         data: {
-          organizationId: "guild",
+          guildId: "guild",
           world: "jaruna",
           delivery: "response",
         },
@@ -184,7 +184,7 @@ describe("background connection", () => {
     });
 
     const snapshot = {
-      organizationId: "guild",
+      guildId: "guild",
       world: "jaruna",
       revision: 1,
       presences: [],
@@ -215,7 +215,7 @@ describe("background connection", () => {
       expect.objectContaining({
         type: "presence.fetch",
         data: {
-          organizationId: "guild",
+          guildId: "guild",
           world: "jaruna",
           delivery: "response",
         },
@@ -229,7 +229,7 @@ describe("background connection", () => {
     {
       v: 1,
       type: "subscription.subscribe",
-      data: { topic: "organization.chat", organizationId: "guild" },
+      data: { topic: "guild.chat", guildId: "guild" },
     },
     {
       v: 1,
@@ -237,7 +237,7 @@ describe("background connection", () => {
       data: {
         accessPolicy: ownerAccessPolicy([]),
         changes: [],
-        organizationIds: [],
+        guildIds: [],
         subscriptionScopes: [],
       },
     },

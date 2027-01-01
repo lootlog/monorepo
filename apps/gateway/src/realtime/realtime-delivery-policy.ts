@@ -58,7 +58,7 @@ export const prepareScopeVisibility = (
   const scopeAudiences = scopes.map((scope) => ({
     scope: {
       ...scope,
-      organizationId: scope.organizationId ?? guildId,
+      guildId: scope.guildId ?? guildId,
     },
     audiences: audiences.scopeAudiences(scope),
   }));
@@ -84,13 +84,9 @@ export const prepareScopeVisibility = (
     if (socket.data.apiKeyAccess && isPingEvent(frame))
       return scopes.every(
         (scope) =>
-          scope.organizationId !== undefined &&
-          socket.data.apiKeyAccess?.organizationIds.includes(
-            scope.organizationId,
-          ) &&
-          socket.data.guilds.some(
-            ({ guild }) => guild.id === scope.organizationId,
-          ),
+          scope.guildId !== undefined &&
+          socket.data.apiKeyAccess?.guildIds.includes(scope.guildId) &&
+          socket.data.guilds.some(({ guild }) => guild.id === scope.guildId),
       );
 
     return true;
@@ -135,9 +131,11 @@ export const matchesPresenceAudience = (
   socket: GatewaySocket,
   message: FederatedRealtimeMessage,
 ): boolean => {
-  if (!message.presenceAudience || !message.organizationId) return true;
+  if (!message.presenceAudience) return true;
 
-  return canReadPreciseLocation(socket.data, message.organizationId);
+  return Boolean(
+    message.guildId && canReadPreciseLocation(socket.data, message.guildId),
+  );
 };
 
 export const encodeChatEvent = (

@@ -14,21 +14,21 @@ import { readPage } from "@/lib/search-params";
 import { GUILD_AUDIT_PAGE_SIZE, listGuildAudit } from "@/server/guilds";
 import { AUDIT_PAGE_SIZE, listAudit } from "@/server/queries";
 
-type AuditScope = "users" | "organizations";
+type AuditScope = "users" | "guilds";
 
 type AuditSearch = {
-  scope?: "organizations" | undefined;
+  scope?: "guilds" | undefined;
   page?: number | undefined;
 };
 
-const readScope = Schema.decodeUnknownOption(Schema.Literal("organizations"));
+const readScope = Schema.decodeUnknownOption(Schema.Literal("guilds"));
 
 const scopeTabs: ReadonlyArray<{
   readonly scope: AuditScope;
   readonly label: string;
 }> = [
   { scope: "users", label: text.auditScopeUsers },
-  { scope: "organizations", label: text.auditScopeGuilds },
+  { scope: "guilds", label: text.auditScopeGuilds },
 ];
 
 export const Route = createFileRoute("/audit")({
@@ -41,9 +41,9 @@ export const Route = createFileRoute("/audit")({
   }),
   loaderDeps: ({ search }) => search,
   loader: async ({ deps }) =>
-    deps.scope === "organizations"
+    deps.scope === "guilds"
       ? {
-          scope: "organizations" as const,
+          scope: "guilds" as const,
           ...(await listGuildAudit({ data: deps.page ?? 1 })),
         }
       : {
@@ -80,10 +80,7 @@ function AuditPage() {
                   <Link
                     to="/audit"
                     search={{
-                      scope:
-                        item.scope === "organizations"
-                          ? "organizations"
-                          : undefined,
+                      scope: item.scope === "guilds" ? "guilds" : undefined,
                     }}
                     activeOptions={{ explicitUndefined: true }}
                   />
@@ -94,7 +91,7 @@ function AuditPage() {
             </li>
           ))}
         </HorizontalMenu>
-        {audit.scope === "organizations" ? (
+        {audit.scope === "guilds" ? (
           <GuildAuditTable entries={audit.entries} showGuild empty={empty} />
         ) : (
           <AuditTable entries={audit.entries} showTarget empty={empty} />
@@ -102,9 +99,7 @@ function AuditPage() {
         <Pagination
           page={page}
           pageSize={
-            audit.scope === "organizations"
-              ? GUILD_AUDIT_PAGE_SIZE
-              : AUDIT_PAGE_SIZE
+            audit.scope === "guilds" ? GUILD_AUDIT_PAGE_SIZE : AUDIT_PAGE_SIZE
           }
           total={audit.total}
           renderLink={(target, className, label) => (

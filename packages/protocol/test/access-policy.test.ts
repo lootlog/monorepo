@@ -26,9 +26,9 @@ describe("realtime effective access policy", () => {
   test("a client keeps the capabilities it knows when the gateway names one it does not", () => {
     const decoded = Schema.decodeUnknownSync(AccessPolicySnapshot)({
       version: "v",
-      organizations: [
+      guilds: [
         {
-          organizationId: "one",
+          guildId: "one",
           owner: false,
           permissions: [Capability.LOOTLOG_TIMERS_READ, "LOOTLOG_FUTURE"],
           grants: [
@@ -42,8 +42,8 @@ describe("realtime effective access policy", () => {
       ],
     });
 
-    expect(decoded.organizations[0]).toEqual({
-      organizationId: "one",
+    expect(decoded.guilds[0]).toEqual({
+      guildId: "one",
       owner: false,
       permissions: [Capability.LOOTLOG_TIMERS_READ],
       grants: [
@@ -85,8 +85,8 @@ describe("realtime effective access policy", () => {
       ]),
     ]);
 
-    const previousGuild = previous.organizations[0];
-    const nextGuild = next.organizations[0];
+    const previousGuild = previous.guilds[0];
+    const nextGuild = next.guilds[0];
 
     if (!previousGuild || !nextGuild) throw new Error("Missing fixture policy");
     expect(
@@ -110,7 +110,7 @@ describe("realtime effective access policy", () => {
 
     expect(diffAccessPolicies(previous, next)).toEqual([
       {
-        organizationId: "one",
+        guildId: "one",
         areas: ["timers"],
         restricted: true,
         expanded: false,
@@ -142,13 +142,13 @@ describe("realtime effective access policy", () => {
 
     expect(diffAccessPolicies(previous, next)).toEqual([
       {
-        organizationId: "one",
+        guildId: "one",
         areas: ["timers"],
         restricted: true,
         expanded: false,
       },
     ]);
-    const policy = next.organizations[0];
+    const policy = next.guilds[0];
 
     if (!policy) throw new Error("Missing fixture policy");
     expect(
@@ -169,7 +169,7 @@ describe("realtime effective access policy", () => {
         role([Capability.LOOTLOG_NOTIFICATIONS_READ], 0, 100),
         role([Capability.LOOTLOG_NOTIFICATIONS_HEROES_READ], 0, 300),
       ]),
-    ]).organizations[0];
+    ]).guilds[0];
 
     if (!policy) throw new Error("Missing fixture policy");
     expect(
@@ -198,7 +198,7 @@ describe("realtime effective access policy", () => {
 
     expect(diffAccessPolicies(previous, expanded)).toEqual([
       {
-        organizationId: "one",
+        guildId: "one",
         areas: ["timers"],
         restricted: false,
         expanded: true,
@@ -206,7 +206,7 @@ describe("realtime effective access policy", () => {
     ]);
     expect(diffAccessPolicies(previous, shifted)).toEqual([
       {
-        organizationId: "one",
+        guildId: "one",
         areas: ["timers"],
         restricted: true,
         expanded: true,
@@ -220,7 +220,7 @@ describe("realtime effective access policy", () => {
     const changes = diffAccessPolicies(snapshot([one, two]), snapshot([two]));
     expect(changes).toHaveLength(1);
     expect(changes[0]).toMatchObject({
-      organizationId: "one",
+      guildId: "one",
       restricted: true,
       expanded: false,
     });
@@ -253,13 +253,13 @@ describe("realtime effective access policy", () => {
 
     expect(diffAccessPolicies(previous, withLoot)).toEqual([
       {
-        organizationId: "one",
+        guildId: "one",
         areas: ["loots"],
         restricted: false,
         expanded: true,
       },
     ]);
-    const policy = next.organizations[0];
+    const policy = next.guilds[0];
 
     if (!policy) throw new Error("Missing fixture policy");
     expect(
@@ -275,7 +275,7 @@ describe("realtime effective access policy", () => {
       guild([role([Capability.LOOTLOG_CHAT_TITANS_READ])]),
     ]);
 
-    const policy = previous.organizations[0];
+    const policy = previous.guilds[0];
 
     if (!policy) throw new Error("Missing fixture policy");
     expect(canReadPolicyNpc(policy, "chat", { type: "TITAN", lvl: 250 })).toBe(
@@ -304,7 +304,7 @@ test("loot tier coverage keeps the base grant on the same role", () => {
 
   expect(diffAccessPolicies(split, combined)).toEqual([
     {
-      organizationId: "one",
+      guildId: "one",
       areas: ["loots"],
       restricted: false,
       expanded: true,

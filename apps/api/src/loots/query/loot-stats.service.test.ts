@@ -144,7 +144,7 @@ describe("LootStatsService aggregates", () => {
             sql`insert into "LootItem" ("lootId", "itemSnapshotId", hid) values (1,1,'l-1'), (1,2,'h-1'), (1,3,'u-1'), (1,4,'p-1'), (2,1,'l-2'), (2,2,'h-2'), (2,4,'p-2'), (3,1,'l-3'), (4,1,'l-4'), (5,1,'l-5')`,
           );
           yield* db.execute(
-            sql`insert into "OrganizationLootRecord" ("lootId", "guildId", "archivedAt", "updatedAt", "lootWorld", "lootCreatedAt", "lootRarityMask", "npcTypeMask", "npcVisibility") select v."lootId", v."guildId", v."archivedAt", now(), "Loot".world, "Loot"."createdAt", ${facts.lootRarityMask}, ${facts.npcTypeMask}, ${facts.npcVisibility} from (values (1, 'guild-1', null::timestamp), (2, 'guild-1', null), (3, 'guild-1', null), (4, 'guild-1', now()::timestamp), (5, 'guild-2', null)) as v("lootId", "guildId", "archivedAt") join "Loot" on "Loot".id = v."lootId"`,
+            sql`insert into "GuildLootRecord" ("lootId", "guildId", "archivedAt", "updatedAt", "lootWorld", "lootCreatedAt", "lootRarityMask", "npcTypeMask", "npcVisibility") select v."lootId", v."guildId", v."archivedAt", now(), "Loot".world, "Loot"."createdAt", ${facts.lootRarityMask}, ${facts.npcTypeMask}, ${facts.npcVisibility} from (values (1, 'guild-1', null::timestamp), (2, 'guild-1', null), (3, 'guild-1', null), (4, 'guild-1', now()::timestamp), (5, 'guild-2', null)) as v("lootId", "guildId", "archivedAt") join "Loot" on "Loot".id = v."lootId"`,
           );
         }),
       );

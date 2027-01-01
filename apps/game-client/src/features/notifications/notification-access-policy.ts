@@ -21,8 +21,8 @@ export const canReadNotification = (
 ): boolean => {
   if (!policy) return true;
 
-  const guild = policy.organizations.find(
-    (entry) => entry.organizationId === notification.guildId,
+  const guild = policy.guilds.find(
+    (entry) => entry.guildId === notification.guildId,
   );
 
   if (!guild) return false;

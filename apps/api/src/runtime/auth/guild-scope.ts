@@ -11,9 +11,7 @@ import {
 
 export const apiKeyGuildFilter = (column: AnyPgColumn) =>
   Effect.map(requestApiKeyAccess, (access) =>
-    access === undefined
-      ? undefined
-      : inArray(column, [...access.organizationIds]),
+    access === undefined ? undefined : inArray(column, [...access.guildIds]),
   );
 
 export const apiKeyCacheSuffix = Effect.map(requestApiKeyAccess, (access) =>

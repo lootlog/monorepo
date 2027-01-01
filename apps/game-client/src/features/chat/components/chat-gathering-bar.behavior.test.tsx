@@ -1149,7 +1149,7 @@ it("updates the observed party count for an observer without refetching", async 
     v: 1,
     type: "party-gathering.state-updated",
     data: {
-      organizationId: "guild-1",
+      guildId: "guild-1",
       payload: {
         type: "UPSERT",
         gathering: {
@@ -1172,7 +1172,7 @@ it("updates the observed party count for an observer without refetching", async 
     v: 1,
     type: "party-gathering.state-updated",
     data: {
-      organizationId: "guild-1",
+      guildId: "guild-1",
       payload: {
         type: "UPSERT",
         gathering: {
@@ -1234,7 +1234,7 @@ it("shows the newer guild party state while the participant projection is still 
     v: 1,
     type: "party-gathering.state-updated",
     data: {
-      organizationId: "guild-1",
+      guildId: "guild-1",
       payload: {
         type: "UPSERT",
         gathering: {

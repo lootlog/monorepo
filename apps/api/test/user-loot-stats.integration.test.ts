@@ -94,7 +94,7 @@ const loot = async (options: {
 
   for (const guildId of options.guildIds)
     await client.query(
-      `INSERT INTO "OrganizationLootRecord" ("lootId","guildId","archivedAt","updatedAt","lootWorld","lootCreatedAt","lootRarityMask","npcTypeMask","npcVisibility")
+      `INSERT INTO "GuildLootRecord" ("lootId","guildId","archivedAt","updatedAt","lootWorld","lootCreatedAt","lootRarityMask","npcTypeMask","npcVisibility")
        SELECT $1,$2,$3,now(),world,"createdAt",0,0,'{[-1,0)}' FROM "Loot" WHERE id = $1`,
       [lootId, guildId, options.archived ? fixedNow : null],
     );

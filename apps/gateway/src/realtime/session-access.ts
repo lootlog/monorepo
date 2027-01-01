@@ -29,7 +29,7 @@ export const scopedGuilds = (
   const access = session.apiKeyAccess;
 
   return access
-    ? guilds.filter(({ guild }) => access.organizationIds.includes(guild.id))
+    ? guilds.filter(({ guild }) => access.guildIds.includes(guild.id))
     : guilds;
 };
 
@@ -48,10 +48,10 @@ export const sessionAccessPolicy = (session: PermissionViewer) => {
   const guilds = createAccessPolicySnapshot(
     session.guilds,
     session.discordId,
-  ).organizations.map((guild) => {
+  ).guilds.map((guild) => {
     const hidden = (capability: Capability) =>
       (PRESENCE_PERMISSIONS.has(capability) &&
-        !publishesPresenceTo(session, guild.organizationId)) ||
+        !publishesPresenceTo(session, guild.guildId)) ||
       !declaresFeatureFor(session, capability);
 
     return {
@@ -64,7 +64,7 @@ export const sessionAccessPolicy = (session: PermissionViewer) => {
   });
 
   return {
-    organizations: guilds,
+    guilds,
     version: new Bun.CryptoHasher("sha256")
       .update(JSON.stringify(guilds))
       .digest("hex"),
@@ -115,7 +115,7 @@ export const announceAccess = (
     data: {
       accessPolicy,
       changes,
-      organizationIds: guildIds(socket.data),
+      guildIds: guildIds(socket.data),
       subscriptionScopes: scopes,
       ...lootSettingsSubscription(socket.data),
     },

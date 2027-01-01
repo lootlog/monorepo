@@ -106,11 +106,11 @@ export const makeGuildWrapped = (
         runLootStatsQuery("wrapped.guild-kill-days", killQueries.days),
         runLootStatsQuery("wrapped.guild-kill-members", killQueries.members),
         redis.getOrSetJson({
-          key: `wrapped-organization-loots:v2:${year}`,
+          key: `wrapped-guild-loots:v2:${year}`,
           codec: makeJsonCodec(GuildLootCounts),
           ttlSeconds: GUILD_COUNTS_TTL_SECONDS,
           factory: runLootStatsQuery(
-            "wrapped.organization-loot-counts",
+            "wrapped.guild-loot-counts",
             buildGuildLootCountsQuery(database, range),
           ),
           onError: (error) =>

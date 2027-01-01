@@ -87,7 +87,7 @@ class Wire implements RealtimeWebSocket {
 
     const joined = {
       connectionId: "connection-1",
-      organizationIds: ["guild-1"],
+      guildIds: ["guild-1"],
       subscriptionScopes: [],
       accessPolicy: Wire.accessPolicy,
     };
@@ -271,7 +271,7 @@ it("refreshes accessible Guilds and disconnects when permissions remove the last
       type: "permissions.updated",
       data: {
         changes: [],
-        organizationIds: [],
+        guildIds: [],
         subscriptionScopes: [],
         accessPolicy: createAccessPolicySnapshot([], "discord-1"),
       },
@@ -312,7 +312,7 @@ it("refreshes full Guild DTOs after permissions change while keeping an authoriz
       type: "permissions.updated",
       data: {
         changes: [],
-        organizationIds: ["guild-1"],
+        guildIds: ["guild-1"],
         subscriptionScopes: [],
         accessPolicy: Wire.accessPolicy,
       },
@@ -426,13 +426,13 @@ it.each(["permissions", "restricted reconnect"] as const)(
           data: {
             changes: [
               {
-                organizationId: "guild-1",
+                guildId: "guild-1",
                 areas: ["events"],
                 restricted: true,
                 expanded: false,
               },
             ],
-            organizationIds: ["guild-1"],
+            guildIds: ["guild-1"],
             subscriptionScopes: [],
             accessPolicy: Wire.accessPolicy,
           },

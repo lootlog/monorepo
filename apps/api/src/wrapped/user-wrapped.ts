@@ -164,7 +164,7 @@ export const makeUserWrappedCompute = (
     if (!options.legends.length) return null;
 
     const [most] = yield* runLootStatsQuery(
-      "wrapped.user-loot-organization",
+      "wrapped.user-loot-guild",
       buildUserLootGuildQuery(database, {
         lootIds: options.lootIds,
         visibleRecord: buildUserLootRecordCondition(
@@ -181,7 +181,7 @@ export const makeUserWrappedCompute = (
     if (!scope) return null;
 
     const rows = yield* runLootStatsQuery(
-      "wrapped.user-organization-legend-loots",
+      "wrapped.user-guild-legend-loots",
       buildGuildLegendLootIdsQuery(database, {
         guildId: scope.guild.id,
         range: options.range,
@@ -199,7 +199,7 @@ export const makeUserWrappedCompute = (
     if (!legends) return null;
 
     const leaders = yield* runLootStatsQuery(
-      "wrapped.user-organization-legend-ranking",
+      "wrapped.user-guild-legend-ranking",
       buildGuildLegendRankingQuery(database, {
         selected: (id) => inIntArray(id, ids),
         withoutUserId: options.discordId,
@@ -209,7 +209,7 @@ export const makeUserWrappedCompute = (
     );
 
     return {
-      organization: scope.guild.name,
+      guild: scope.guild.name,
       members: (leaders[0]?.members ?? 0) + 1,
       place: (leaders[0]?.ahead ?? 0) + 1,
       legends,
@@ -383,7 +383,7 @@ export const makeUserWrappedCompute = (
           ? rankByLegends(totals.players, legendSummary.legends)
           : null,
         lootlogLegends: sumBy(totals.items, (entry) => entry.drops),
-        organizationLegendRank: guildLegendRank,
+        guildLegendRank,
       },
       roster,
       kills: {

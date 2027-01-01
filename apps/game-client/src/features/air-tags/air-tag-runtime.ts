@@ -22,13 +22,9 @@ interface AirTagRuntimeState {
   joined: boolean;
 }
 
-const readableGuilds = ({
-  organizations: guilds,
-}: AccessPolicySnapshot): Set<string> =>
+const readableGuilds = ({ guilds }: AccessPolicySnapshot): Set<string> =>
   new Set(
-    guilds.flatMap((guild) =>
-      canReadPresence(guild) ? [guild.organizationId] : [],
-    ),
+    guilds.flatMap((guild) => (canReadPresence(guild) ? [guild.guildId] : [])),
   );
 
 export class AirTagRuntime {
@@ -121,7 +117,7 @@ export class AirTagRuntime {
         ? !previous.has(guildId)
         : payload.changes.some(
             (change) =>
-              change.organizationId === guildId &&
+              change.guildId === guildId &&
               change.areas.includes("presence") &&
               change.expanded,
           );

@@ -128,7 +128,7 @@ export const guildListQueries = (database: Database) => {
     );
   };
 
-  const searchGuilds = Effect.fn("organizationOperator.search")(function* (
+  const searchGuilds = Effect.fn("guildOperator.search")(function* (
     search: AdminGuildsSearch,
   ) {
     const where = searchWhere(search);
@@ -158,12 +158,12 @@ export const guildListQueries = (database: Database) => {
     );
 
     return {
-      organizations: rows.map(toGuild),
+      guilds: rows.map(toGuild),
       total: totals[0]?.total ?? 0,
     } satisfies AdminGuildsPage;
   });
 
-  const getOverview = Effect.fn("organizationOperator.overview")(function* () {
+  const getOverview = Effect.fn("guildOperator.overview")(function* () {
     const [row] = yield* database
       .select({
         total: count(),

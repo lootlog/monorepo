@@ -138,10 +138,7 @@ export const makeLootDrawPersistence = (
             .from(lootDrawTable)
             .innerJoin(
               guildLootRecordTable,
-              eq(
-                guildLootRecordTable.id,
-                lootDrawTable.organizationLootRecordId,
-              ),
+              eq(guildLootRecordTable.id, lootDrawTable.guildLootRecordId),
             )
             .where(activeLootRecordCondition(guildId, lootId))
             .orderBy(desc(lootDrawTable.createdAt), desc(lootDrawTable.id));
@@ -187,7 +184,7 @@ export const makeLootDrawPersistence = (
                 .from(lootDrawTable)
                 .where(
                   and(
-                    eq(lootDrawTable.organizationLootRecordId, record.id),
+                    eq(lootDrawTable.guildLootRecordId, record.id),
                     eq(lootDrawTable.itemHid, options.itemHid),
                     isNull(lootDrawTable.voidedAt),
                   ),
@@ -203,7 +200,7 @@ export const makeLootDrawPersistence = (
               const [created] = yield* transaction
                 .insert(lootDrawTable)
                 .values({
-                  organizationLootRecordId: record.id,
+                  guildLootRecordId: record.id,
                   itemHid: options.itemHid,
                   entrants: [...options.entrants],
                   ticketOrder: [...options.ticketOrder],
@@ -258,10 +255,7 @@ export const makeLootDrawPersistence = (
                 .from(lootDrawTable)
                 .innerJoin(
                   guildLootRecordTable,
-                  eq(
-                    guildLootRecordTable.id,
-                    lootDrawTable.organizationLootRecordId,
-                  ),
+                  eq(guildLootRecordTable.id, lootDrawTable.guildLootRecordId),
                 )
                 .where(
                   and(

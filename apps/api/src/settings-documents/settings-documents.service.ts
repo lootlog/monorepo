@@ -187,7 +187,7 @@ const validateScopes = (
       }
 
       if (scope.type === "GUILD") {
-        if (access && !access.organizationIds.includes(scope.id)) {
+        if (access && !access.guildIds.includes(scope.id)) {
           return yield* requestError(
             403,
             "Guild settings are outside the API key scope",
@@ -280,7 +280,7 @@ export const makeSettingsDocuments = (
 
       if (
         access &&
-        guildIds.some((guildId) => !access.organizationIds.includes(guildId))
+        guildIds.some((guildId) => !access.guildIds.includes(guildId))
       ) {
         return yield* requestError(
           403,

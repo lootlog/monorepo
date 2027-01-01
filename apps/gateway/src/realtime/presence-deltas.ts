@@ -84,7 +84,7 @@ export class PresenceDeltas {
             type: "presence.delta",
             sequence: revision,
             data: {
-              organizationId: guildId,
+              guildId,
               revision,
               changes: changes.map((change) =>
                 change.action === "upsert"
@@ -94,7 +94,7 @@ export class PresenceDeltas {
                         ...(includeLocation
                           ? change.presence
                           : withoutLocation(change.presence)),
-                        organizationIds: [guildId],
+                        guildIds: [guildId],
                       },
                     }
                   : change,
@@ -113,7 +113,7 @@ export class PresenceDeltas {
 
         return storeCall("presence.publish-delta", () =>
           this.hub.publishPresence(
-            { topic: "organization.presence", organizationId: guildId },
+            { topic: "guild.presence", guildId },
             basicEvent,
             preciseEvent,
           ),

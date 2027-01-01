@@ -80,7 +80,7 @@ const joinData = {
 const publishedPresence = {
   userId: "user-1",
   sessionId: "presence-1",
-  organizationIds: ["org-1"],
+  guildIds: ["org-1"],
   platform: "game",
   status: "online",
   confidence: "reported",
@@ -95,9 +95,9 @@ const successData = (command: ClientCommand, fields?: SuccessFields) => {
     case "session.join":
       return {
         connectionId: "connection-1",
-        organizationIds: [],
+        guildIds: [],
         subscriptionScopes: [],
-        accessPolicy: { version: "policy-1", organizations: [] },
+        accessPolicy: { version: "policy-1", guilds: [] },
         ...fields,
       };
     case "presence.heartbeat":
@@ -200,7 +200,7 @@ const heartbeatSession = async () => {
   await joined;
 
   const published = client.request("presence.publish", {
-    organizationIds: ["org-1"],
+    guildIds: ["org-1"],
   });
 
   respondToLastRequest(socket, { sessionId: "presence-1" });
@@ -281,7 +281,7 @@ describe("RealtimeClient", () => {
     client.connect();
     socketAt(sockets, 0).open();
     const joined = client.join(joinData);
-    respondToLastRequest(socketAt(sockets, 0), { organizationIds: ["org-1"] });
+    respondToLastRequest(socketAt(sockets, 0), { guildIds: ["org-1"] });
     await flushMessages();
     await joined;
 
@@ -291,9 +291,9 @@ describe("RealtimeClient", () => {
         type: "permissions.updated",
         data: {
           changes: [],
-          organizationIds: ["org-1"],
+          guildIds: ["org-1"],
           subscriptionScopes: [],
-          accessPolicy: { version: "policy-1", organizations: [] },
+          accessPolicy: { version: "policy-1", guilds: [] },
         },
       }),
     );
@@ -304,7 +304,7 @@ describe("RealtimeClient", () => {
         v: 1,
         type: "presence.fetch",
         requestId: "server-command",
-        data: { organizationId: "org-1" },
+        data: { guildId: "org-1" },
       }),
     );
     await flushMessages();
@@ -515,9 +515,9 @@ describe("RealtimeClient", () => {
           type: "permissions.updated",
           data: {
             changes: [],
-            organizationIds: ["org-1"],
+            guildIds: ["org-1"],
             subscriptionScopes: [],
-            accessPolicy: { version: "policy-1", organizations: [] },
+            accessPolicy: { version: "policy-1", guilds: [] },
           },
         }),
       );
@@ -540,7 +540,7 @@ describe("RealtimeClient", () => {
       );
 
       const published = client.request("presence.publish", {
-        organizationIds: ["org-1"],
+        guildIds: ["org-1"],
       });
 
       respondToLastRequest(socket, { sessionId: "presence-1" });
@@ -616,8 +616,8 @@ describe("RealtimeClient", () => {
     await joined;
 
     const subscribed = client.subscribeScope({
-      topic: "organization.chat",
-      organizationId: "org-1",
+      topic: "guild.chat",
+      guildId: "org-1",
     });
 
     respondToLastRequest(socketAt(sockets, 0));
@@ -648,13 +648,13 @@ describe("RealtimeClient", () => {
     const { sockets, webSocketFactory } = captureSockets();
 
     const chat = {
-      topic: "organization.chat",
-      organizationId: "org-1",
+      topic: "guild.chat",
+      guildId: "org-1",
     } as const;
 
     const loots = {
-      topic: "organization.loots",
-      organizationId: "org-1",
+      topic: "guild.loots",
+      guildId: "org-1",
     } as const;
 
     const client = new RealtimeClient({
@@ -713,7 +713,7 @@ describe("RealtimeClient", () => {
 
     const restoreSession = async () => {
       await client.join(joinData);
-      await client.request("presence.publish", { organizationIds: ["org-1"] });
+      await client.request("presence.publish", { guildIds: ["org-1"] });
     };
 
     client.setReconnectHandler(restoreSession);
@@ -732,7 +732,7 @@ describe("RealtimeClient", () => {
     });
     client.setReconnectHandler(async () => {
       await observerJoin;
-      await client.request("presence.publish", { organizationIds: ["org-1"] });
+      await client.request("presence.publish", { guildIds: ["org-1"] });
     });
     first.close();
 
@@ -976,7 +976,7 @@ describe("RealtimeClient", () => {
     socket.open();
 
     await expect(
-      client.request("presence.publish", JSON.parse('{"organizationIds":1}')),
+      client.request("presence.publish", JSON.parse('{"guildIds":1}')),
     ).rejects.toThrow();
     expect(socket.sent).toEqual([]);
     expect(socket.readyState).toBe(1);
@@ -1059,7 +1059,7 @@ describe("RealtimeClient", () => {
       await advance(1_500);
 
       const publication = client.request("presence.publish", {
-        organizationIds: ["org-1"],
+        guildIds: ["org-1"],
       });
 
       const publish = frameAt(socket, socket.sent.length - 1);
@@ -1172,7 +1172,7 @@ describe("RealtimeClient", () => {
     const { advance, client, socket } = await heartbeatSession();
     respondToLastRequest(socket);
     await flushMessages();
-    const cleared = client.request("presence.publish", { organizationIds: [] });
+    const cleared = client.request("presence.publish", { guildIds: [] });
     respondToLastRequest(socket);
     await flushMessages();
     await cleared;

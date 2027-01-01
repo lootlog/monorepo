@@ -117,15 +117,13 @@ export const readGuild = (
   guildId: string,
   now: () => number,
 ): Effect.Effect<Array<Basic | Precise>, RealtimeStoreError> =>
-  storeCall("presence.list-organization", () =>
+  storeCall("presence.list-guild", () =>
     redis.command.smembers(indexKey(guildId)),
   ).pipe(
     Effect.flatMap((keys) =>
       keys.length === 0
         ? Effect.succeed([])
-        : storeCall("presence.read-organization", () =>
-            redis.command.mget(keys),
-          ).pipe(
+        : storeCall("presence.read-guild", () => redis.command.mget(keys)).pipe(
             Effect.map((values) =>
               values.flatMap((value) => {
                 const presence = value

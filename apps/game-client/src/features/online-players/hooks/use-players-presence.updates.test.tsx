@@ -164,7 +164,7 @@ describe("usePlayersPresence updates", () => {
       v: 1,
       type: "presence.delta",
       data: {
-        organizationId: guildId,
+        guildId,
         revision: 2,
         changes: [
           {
@@ -203,7 +203,7 @@ describe("usePlayersPresence updates", () => {
       v: 1,
       type: "presence.delta",
       data: {
-        organizationId: "guild-1",
+        guildId: "guild-1",
         revision: 3,
         changes: [
           {
@@ -239,7 +239,7 @@ describe("usePlayersPresence updates", () => {
         v: 1,
         type: "presence.delta",
         data: {
-          organizationId: "guild-1",
+          guildId: "guild-1",
           revision: 3,
           changes: [
             {

@@ -29,8 +29,8 @@ describe("logical subscription policy", () => {
     const viewer = makeSession([Capability.LOOTLOG_CHAT_READ]);
     expect(
       canSubscribe(viewer, {
-        topic: "organization.chat",
-        organizationId: "guild-1:admin",
+        topic: "guild.chat",
+        guildId: "guild-1:admin",
       }),
     ).toBe(false);
   });
@@ -44,8 +44,8 @@ describe("logical subscription policy", () => {
     ]);
 
     const scope = {
-      topic: "organization.presence",
-      organizationId: "guild-1",
+      topic: "guild.presence",
+      guildId: "guild-1",
     } as const;
 
     expect(canSubscribe(basic, scope)).toBe(true);

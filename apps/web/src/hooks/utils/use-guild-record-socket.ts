@@ -75,7 +75,7 @@ export const useGuildRecordSocket = <Record extends { guildId: string }>({
 
     const touchesHeroes = ({ areas }: AccessPolicyChange) =>
       areas.includes("timers") ||
-      areas.includes("organization") ||
+      areas.includes("guild") ||
       (feed.readsPresence && areas.includes("presence"));
 
     const onPolicyChanges = (changes?: readonly AccessPolicyChange[]) => {
@@ -91,12 +91,12 @@ export const useGuildRecordSocket = <Record extends { guildId: string }>({
 
       if (restricted.length > 0) {
         const allAliasesKnown = restricted.every((change) =>
-          guilds?.some((guild) => guild.id === change.organizationId),
+          guilds?.some((guild) => guild.id === change.guildId),
         );
 
         clearRestricted(
           allAliasesKnown
-            ? restricted.flatMap((change) => guildIds(change.organizationId))
+            ? restricted.flatMap((change) => guildIds(change.guildId))
             : undefined,
         );
       }

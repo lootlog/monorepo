@@ -284,7 +284,7 @@ const standingChapter: Chapter = ({ standing }, t) =>
           lead: t("wrapped.guild.story.standing.lead"),
           headline: textHeadline(standingText(standing, t)),
           unit: t("wrapped.guild.story.standing.unit", {
-            count: standing.organizations,
+            count: standing.guilds,
           }),
           figure: { kind: "crowd" },
           roast: t(standingRoast(standing.percentile)),

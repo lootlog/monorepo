@@ -58,7 +58,7 @@ describe("buildGuildWrappedScreens", () => {
         total: 40,
         bestDay: { date: "2026-03-14", legends: 0, heroic: 0 },
       },
-      standing: { percentile: 7, organizations: 812 },
+      standing: { percentile: 7, guilds: 812 },
     };
 
     expect(screensOf(stats).map(({ id }) => id)).toEqual([

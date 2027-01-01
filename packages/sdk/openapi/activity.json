@@ -203,7 +203,7 @@
         },
         "summary": "List a guild's activities",
         "x-lootlog-access": "read",
-        "x-lootlog-data": "organization"
+        "x-lootlog-data": "guild"
       }
     },
     "/guilds/{guildId}/activity-logs/actor-name-suggestions": {
@@ -323,7 +323,7 @@
         },
         "summary": "Get actor name suggestions for a guild",
         "x-lootlog-access": "read",
-        "x-lootlog-data": "organization"
+        "x-lootlog-data": "guild"
       }
     },
     "/guilds/{guildId}/activity-logs/world-suggestions": {
@@ -443,7 +443,7 @@
         },
         "summary": "Get world suggestions for a guild",
         "x-lootlog-access": "read",
-        "x-lootlog-data": "organization"
+        "x-lootlog-data": "guild"
       }
     },
     "/guilds/{guildId}/activity-logs/clan-name-suggestions": {
@@ -563,7 +563,7 @@
         },
         "summary": "Get clan name suggestions for a guild",
         "x-lootlog-access": "read",
-        "x-lootlog-data": "organization"
+        "x-lootlog-data": "guild"
       }
     },
     "/guilds/{guildId}/member-activity-stats": {
@@ -666,7 +666,7 @@
         },
         "summary": "Get activity stats for guild members by source",
         "x-lootlog-access": "read",
-        "x-lootlog-data": "organization"
+        "x-lootlog-data": "guild"
       }
     },
     "/guilds/{guildId}/activity-logs/{id}": {
@@ -784,7 +784,7 @@
         },
         "summary": "Get an activity",
         "x-lootlog-access": "read",
-        "x-lootlog-data": "organization"
+        "x-lootlog-data": "guild"
       },
       "delete": {
         "tags": ["guilds"],
@@ -900,7 +900,7 @@
         },
         "summary": "Delete an activity",
         "x-lootlog-access": "write",
-        "x-lootlog-data": "organization"
+        "x-lootlog-data": "guild"
       }
     },
     "/users/@me/activity/online": {

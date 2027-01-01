@@ -279,7 +279,7 @@ export class RealtimeHub {
       readonly recipientWorld?: string;
       readonly recipientMapId?: number;
       readonly recipientCharacterIds?: readonly string[];
-      readonly organizationId?: string;
+      readonly guildId?: string;
       readonly presenceAudience?: "precise";
       readonly localOnly?: boolean;
     } = {},
@@ -345,7 +345,7 @@ export class RealtimeHub {
     basicEvent: ServerEvent,
     preciseEvent: ServerEvent,
   ): Promise<void> {
-    const guildId = scope.organizationId;
+    const guildId = scope.guildId;
 
     if (!guildId) return;
 
@@ -361,7 +361,7 @@ export class RealtimeHub {
       this.createFederatedMessage({
         scopeKey,
         scope,
-        organizationId: guildId,
+        guildId,
         frame: basicEvent,
         preciseFrame: preciseEvent,
       });
@@ -465,7 +465,7 @@ export class RealtimeHub {
     readonly recipientWorld?: string;
     readonly recipientMapId?: number;
     readonly recipientCharacterIds?: readonly string[];
-    readonly organizationId?: string;
+    readonly guildId?: string;
     readonly presenceAudience?: "precise";
     readonly frame: ServerEvent;
     readonly preciseFrame?: ServerEvent;
@@ -493,7 +493,7 @@ export class RealtimeHub {
         recipientWorld: options.recipientWorld,
         recipientMapId: options.recipientMapId,
         recipientCharacterIds: options.recipientCharacterIds,
-        organizationId: options.organizationId,
+        guildId: options.guildId,
         presenceAudience: options.presenceAudience,
         frameSchema: FRAME_SCHEMA,
       },
@@ -608,7 +608,7 @@ export class RealtimeHub {
       }
 
       const variant =
-        precise && canReadPreciseLocation(socket.data, precise.organizationId)
+        precise && canReadPreciseLocation(socket.data, precise.guildId)
           ? precise.published
           : published;
 
@@ -622,7 +622,7 @@ export class RealtimeHub {
   ) {
     if (
       (local === undefined && message.preciseEvent === undefined) ||
-      !message.organizationId
+      !message.guildId
     )
       return;
 
@@ -632,9 +632,7 @@ export class RealtimeHub {
       local,
     );
 
-    return published
-      ? { organizationId: message.organizationId, published }
-      : null;
+    return published ? { guildId: message.guildId, published } : null;
   }
 
   private sendFrame(

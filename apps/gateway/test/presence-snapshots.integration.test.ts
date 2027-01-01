@@ -34,7 +34,7 @@ describe("realtime Dragonfly integration: presence snapshots", () => {
 
     await Effect.runPromise(
       presence.publish(source, {
-        organizationIds: ["guild-1"],
+        guildIds: ["guild-1"],
         location,
       }),
     );
@@ -44,7 +44,7 @@ describe("realtime Dragonfly integration: presence snapshots", () => {
     expect(published.presences).toEqual([
       expect.objectContaining({
         sessionId: source.data.connectionId,
-        organizationIds: ["guild-1"],
+        guildIds: ["guild-1"],
         location,
       }),
     ]);
@@ -53,7 +53,7 @@ describe("realtime Dragonfly integration: presence snapshots", () => {
 
     await Effect.runPromise(
       presence.publish(source, {
-        organizationIds: ["guild-1"],
+        guildIds: ["guild-1"],
         location: moved,
       }),
     );

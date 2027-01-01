@@ -273,7 +273,7 @@ export class PresenceOfflineOutbox {
       discordId: presence.discordId,
       world: presence.character.world,
       characterId: presence.character.characterId,
-      organizationIds: presence.organizationIds,
+      guildIds: presence.guildIds,
       disconnectedAt,
     };
   }
@@ -390,7 +390,7 @@ export class PresenceOfflineOutbox {
     const due = yield* this.readReady("due", token);
 
     const groups = Map.groupBy(due, ({ event }) =>
-      JSON.stringify([...new Set(event.organizationIds)].sort()),
+      JSON.stringify([...new Set(event.guildIds)].sort()),
     );
 
     for (const group of groups.values()) {
@@ -400,7 +400,7 @@ export class PresenceOfflineOutbox {
       const online = new Set<string>();
 
       const guilds = yield* Effect.forEach(
-        new Set(first.event.organizationIds),
+        new Set(first.event.guildIds),
         (guildId) => readGuild(this.redis, guildId, this.now),
         { concurrency: "unbounded" },
       );

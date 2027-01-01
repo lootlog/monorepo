@@ -346,7 +346,7 @@ export const useLiveLootList = () => {
     const restrictedGuilds = (changes: readonly AccessPolicyChange[]) =>
       changes.flatMap((change) =>
         change.restricted && change.areas.includes("loots")
-          ? [change.organizationId]
+          ? [change.guildId]
           : [],
       );
 

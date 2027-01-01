@@ -80,7 +80,7 @@ export class PlayersPresenceSource {
   private guildPolicy() {
     return this.socket
       .getAccessPolicy()
-      ?.organizations.find((guild) => guild.organizationId === this.guildId);
+      ?.guilds.find((guild) => guild.guildId === this.guildId);
   }
 
   private ready(): boolean {
@@ -414,8 +414,7 @@ export class PlayersPresenceSource {
 
     const changes = payload.changes.filter(
       (change) =>
-        change.organizationId === this.guildId &&
-        change.areas.includes("presence"),
+        change.guildId === this.guildId && change.areas.includes("presence"),
     );
 
     if (guild && changes.length === 0) return;

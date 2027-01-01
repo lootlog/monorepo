@@ -13,7 +13,7 @@ const AREAS = [
   "reservations",
   "loots",
   "events",
-  "organization",
+  "guild",
 ] as const;
 
 const AccessPolicyArea = Schema.Literals(AREAS);
@@ -55,7 +55,7 @@ const KnownCapabilityGrants = Schema.Array(
 );
 
 export const GuildAccessPolicy = Schema.Struct({
-  organizationId: Schema.NonEmptyString,
+  guildId: Schema.NonEmptyString,
   owner: Schema.Boolean,
   permissions: KnownCapabilities,
   grants: KnownCapabilityGrants,
@@ -65,13 +65,13 @@ export type GuildAccessPolicy = typeof GuildAccessPolicy.Type;
 
 export const AccessPolicySnapshot = Schema.Struct({
   version: Schema.NonEmptyString,
-  organizations: Schema.Array(GuildAccessPolicy),
+  guilds: Schema.Array(GuildAccessPolicy),
 });
 
 export type AccessPolicySnapshot = typeof AccessPolicySnapshot.Type;
 
 export const AccessPolicyChange = Schema.Struct({
-  organizationId: Schema.NonEmptyString,
+  guildId: Schema.NonEmptyString,
   areas: Schema.Array(AccessPolicyArea),
   restricted: Schema.Boolean,
   expanded: Schema.Boolean,
@@ -177,11 +177,11 @@ export const createAccessPolicySnapshot = (
         return ranges.length > 0 ? [{ permission, ranges }] : [];
       }).sort((a, b) => a.permission.localeCompare(b.permission));
 
-      return { organizationId: guild.id, owner, permissions, grants };
+      return { guildId: guild.id, owner, permissions, grants };
     })
-    .sort((a, b) => a.organizationId.localeCompare(b.organizationId));
+    .sort((a, b) => a.guildId.localeCompare(b.guildId));
 
-  return { version: JSON.stringify(guilds), organizations: guilds };
+  return { version: JSON.stringify(guilds), guilds };
 };
 
 const permissionArea = (permission: Capability): AccessPolicyArea => {
@@ -207,7 +207,7 @@ const permissionArea = (permission: Capability): AccessPolicyArea => {
   )
     return "presence";
 
-  return "organization";
+  return "guild";
 };
 
 const includesArea = (
@@ -240,12 +240,10 @@ export const diffAccessPolicies = (
   if (previous.version === next.version) return [];
 
   const before = new Map(
-    previous.organizations.map((guild) => [guild.organizationId, guild]),
+    previous.guilds.map((guild) => [guild.guildId, guild]),
   );
 
-  const after = new Map(
-    next.organizations.map((guild) => [guild.organizationId, guild]),
-  );
+  const after = new Map(next.guilds.map((guild) => [guild.guildId, guild]));
 
   const changes: AccessPolicyChange[] = [];
 
@@ -255,7 +253,7 @@ export const diffAccessPolicies = (
 
     if (!oldPolicy || !newPolicy) {
       changes.push({
-        organizationId: guildId,
+        guildId,
         areas: [...AREAS],
         restricted: !newPolicy,
         expanded: !oldPolicy,
@@ -269,7 +267,7 @@ export const diffAccessPolicies = (
 
       if (restricted || expanded)
         changes.push({
-          organizationId: guildId,
+          guildId,
           areas: [area],
           restricted,
           expanded,

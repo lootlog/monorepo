@@ -22,7 +22,7 @@ type GuildPageSearch = {
   page?: number | undefined;
 };
 
-export const Route = createFileRoute("/organizations/$guildId")({
+export const Route = createFileRoute("/guilds/$guildId")({
   validateSearch: (search: {
     members?: unknown;
     page?: unknown;
@@ -52,13 +52,11 @@ export const Route = createFileRoute("/organizations/$guildId")({
 function GuildPage() {
   const { details, members, webUrl } = Route.useLoaderData();
   const { members: memberSearch, page } = Route.useSearch();
-  const { organization: guild } = details;
+  const { guild } = details;
 
   return (
     <>
-      <BackLink render={<Link to="/organizations" />}>
-        {text.backToGuilds}
-      </BackLink>
+      <BackLink render={<Link to="/guilds" />}>{text.backToGuilds}</BackLink>
       <GuildSummary details={details} webUrl={webUrl} />
       <div className="grid gap-6 lg:grid-cols-2">
         <Section

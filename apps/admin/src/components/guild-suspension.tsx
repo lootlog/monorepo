@@ -9,7 +9,7 @@ import { text } from "@/lib/messages";
 import { useGuildAction } from "@/lib/use-guild-action";
 
 export function GuildSuspension({ details }: { details: AdminGuildDetails }) {
-  const { organization: guild, suspension } = details;
+  const { guild, suspension } = details;
   const [reason, setReason] = useState("");
   const { run, attempt } = useGuildAction(guild.id);
 

@@ -164,7 +164,7 @@ const setup = async ({
           status: "success",
           data: {
             connectionId: "test",
-            organizationIds: ["guild-1"],
+            guildIds: ["guild-1"],
             subscriptionScopes: [],
             accessPolicy: ownerAccessPolicy(["guild-1"]),
           },

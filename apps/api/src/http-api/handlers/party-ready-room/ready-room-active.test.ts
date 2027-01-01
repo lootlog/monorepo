@@ -156,7 +156,7 @@ it("keeps authorized gathering rosters current across discovery, observations, a
       ...state.caller,
       apiKey: {
         keyId: "visible-only",
-        organizationIds: ["visible"],
+        guildIds: ["visible"],
         mode: "read",
         personalData: false,
         expiresAt: null,

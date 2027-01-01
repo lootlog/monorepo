@@ -61,7 +61,7 @@ export function createLootAccessFingerprint(
     .sort((left, right) => left.id.localeCompare(right.id));
 
   return JSON.stringify({
-    organizationId: input.guildId,
+    guildId: input.guildId,
     permissions,
     roles,
   });

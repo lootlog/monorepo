@@ -65,7 +65,7 @@ const recordPresenceActivity = (
 ): Effect.Effect<void> => {
   if (socket.data.platform !== "game" || socket.data.apiKeyAccess)
     return Effect.void;
-  const published = socket.data.presence?.organizationIds ?? [];
+  const published = socket.data.presence?.guildIds ?? [];
 
   const hidden = (socket.data.activityGuildIds ?? []).filter(
     (id) => !published.includes(id),
@@ -88,9 +88,7 @@ const publishPresence = (
   Effect.suspend(() => {
     const previousPolicy = sessionAccessPolicy(socket.data);
 
-    const previouslyPublished = new Set(
-      socket.data.presence?.organizationIds ?? [],
-    );
+    const previouslyPublished = new Set(socket.data.presence?.guildIds ?? []);
 
     return presence.publish(socket, data).pipe(
       Effect.onExit((exit) =>
@@ -98,15 +96,13 @@ const publishPresence = (
           const current = socket.data.presence;
 
           if (Exit.isFailure(exit) && current) {
-            const kept = current.organizationIds.filter((id) =>
+            const kept = current.guildIds.filter((id) =>
               previouslyPublished.has(id),
             );
 
             hub.setPresence(
               socket,
-              kept.length === 0
-                ? undefined
-                : { ...current, organizationIds: kept },
+              kept.length === 0 ? undefined : { ...current, guildIds: kept },
             );
           }
 
@@ -190,29 +186,27 @@ export const sessionRoutes = (
       apiKey: true,
       run: (socket, data) => {
         const scope = {
-          topic: "organization.presence",
-          organizationId: data.organizationId,
+          topic: "guild.presence",
+          guildId: data.guildId,
         } satisfies SubscriptionScope;
 
         if (!canSubscribe(socket.data, scope))
           return Effect.fail(new GuildAccessDenied());
 
-        return presence
-          .snapshot(socket.data, data.organizationId, data.world)
-          .pipe(
-            Effect.tap((snapshot) =>
-              Effect.sync(() => {
-                if (data.delivery === "response") return;
+        return presence.snapshot(socket.data, data.guildId, data.world).pipe(
+          Effect.tap((snapshot) =>
+            Effect.sync(() => {
+              if (data.delivery === "response") return;
 
-                hub.sendEvent(socket, {
-                  v: 1,
-                  type: "presence.snapshot",
-                  sequence: snapshot.revision,
-                  data: snapshot,
-                });
-              }),
-            ),
-          );
+              hub.sendEvent(socket, {
+                v: 1,
+                type: "presence.snapshot",
+                sequence: snapshot.revision,
+                data: snapshot,
+              });
+            }),
+          ),
+        );
       },
     },
     "subscription.subscribe": {

@@ -46,7 +46,7 @@ export const LootPublicationPayload = Schema.Union([
 ]);
 
 export type LootPublication = {
-  readonly organizationIds: string[];
+  readonly guildIds: string[];
   readonly payload: typeof LootPublicationPayload.Type;
 };
 
@@ -92,7 +92,7 @@ export const makeLootPublicationDispatcher = (
           .where(
             and(
               eq(guildLootRecordTable.lootId, row.lootId),
-              inArray(guildLootRecordTable.guildId, row.organizationIds),
+              inArray(guildLootRecordTable.guildId, row.guildIds),
               isNull(guildLootRecordTable.archivedAt),
             ),
           );
@@ -105,7 +105,7 @@ export const makeLootPublicationDispatcher = (
           } else {
             let data =
               payload.routingKey === RabbitRoutingKey.NOTIFICATIONS_LOOT_CREATED
-                ? { ...payload.data, guildIds: guildIds }
+                ? { ...payload.data, guildIds }
                 : payload.data;
 
             if (payload.routingKey === RabbitRoutingKey.GUILDS_LOOTS_CREATE) {
@@ -155,7 +155,7 @@ export const makeLootPublicationDispatcher = (
               yield* publication.pipe(
                 Effect.withSpan("loots.publishCreated", {
                   attributes: {
-                    "organization.id": payload.data.guildId,
+                    "guild.id": payload.data.guildId,
                     "loot.id": row.lootId,
                     "messaging.message.id": `loot-publication:${row.id}`,
                     "loot.publication.age_ms": ageMs,

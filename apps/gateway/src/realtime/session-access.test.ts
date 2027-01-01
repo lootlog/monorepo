@@ -32,7 +32,7 @@ test.each([
       guilds: [
         membership("guild-1", [Capability.LOOTLOG_TIMERS_READ, ...GATED]),
       ],
-    }).organizations;
+    }).guilds;
 
     expect(
       guild?.permissions.filter((permission) => GATED.includes(permission)),

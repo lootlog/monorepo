@@ -44,7 +44,7 @@ export function GuildsFilter({ search }: { search: GuildsSearch }) {
 
   const update = (patch: Partial<GuildsSearch>) =>
     void navigate({
-      to: "/organizations",
+      to: "/guilds",
       search: { ...search, ...patch, page: undefined },
     });
 
@@ -103,7 +103,7 @@ export function GuildsFilter({ search }: { search: GuildsSearch }) {
           type="button"
           variant="ghost"
           size="xs"
-          onClick={() => void navigate({ to: "/organizations", search: {} })}
+          onClick={() => void navigate({ to: "/guilds", search: {} })}
         >
           {text.filterClear}
         </Button>

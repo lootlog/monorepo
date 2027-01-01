@@ -247,7 +247,7 @@ describe("getGameClientBootstrap", () => {
     const response = await run({ announcementQueries });
 
     expect(announcementQueries).toEqual([["guild-a"]]);
-    expect(response.organizationAnnouncements).toEqual({
+    expect(response.guildAnnouncements).toEqual({
       "guild-a": announcement,
     });
   });
@@ -272,7 +272,7 @@ describe("getGameClientBootstrap", () => {
     expect(response.accessibleGuilds).toBeNull();
     expect(response.guildTimerDocuments).toBeNull();
     expect(response.guildPermissions).toBeNull();
-    expect(response.organizationAnnouncements).toBeNull();
+    expect(response.guildAnnouncements).toBeNull();
     expect(guildPreferenceQueries).toEqual([]);
   });
 });

@@ -111,10 +111,7 @@ export const makeLootRowReads = (
       .from(lootSubmissionTable)
       .innerJoin(
         guildLootRecordTable,
-        eq(
-          guildLootRecordTable.id,
-          lootSubmissionTable.organizationLootRecordId,
-        ),
+        eq(guildLootRecordTable.id, lootSubmissionTable.guildLootRecordId),
       )
       .innerJoin(memberTable, eq(memberTable.id, lootSubmissionTable.memberId))
       .where(activeRecords(guildId, ids));
@@ -133,10 +130,7 @@ export const makeLootRowReads = (
       .from(guildLootRecordTable)
       .innerJoin(
         lootMapPlayerTable,
-        eq(
-          lootMapPlayerTable.organizationLootRecordId,
-          guildLootRecordTable.id,
-        ),
+        eq(lootMapPlayerTable.guildLootRecordId, guildLootRecordTable.id),
       )
       .innerJoin(
         playerSnapshotTable,
@@ -158,7 +152,7 @@ export const makeLootRowReads = (
       .from(guildLootRecordTable)
       .leftJoin(
         lootCommentTable,
-        eq(lootCommentTable.organizationLootRecordId, guildLootRecordTable.id),
+        eq(lootCommentTable.guildLootRecordId, guildLootRecordTable.id),
       )
       .where(activeRecords(guildId, ids))
       .groupBy(guildLootRecordTable.lootId);
@@ -175,7 +169,7 @@ export const makeLootRowReads = (
       .from(lootLikeTable)
       .innerJoin(
         guildLootRecordTable,
-        eq(guildLootRecordTable.id, lootLikeTable.organizationLootRecordId),
+        eq(guildLootRecordTable.id, lootLikeTable.guildLootRecordId),
       )
       .innerJoin(memberTable, eq(memberTable.id, lootLikeTable.memberId))
       .where(activeRecords(guildId, ids))
@@ -196,7 +190,7 @@ export const makeLootRowReads = (
       .from(lootDrawTable)
       .innerJoin(
         guildLootRecordTable,
-        eq(guildLootRecordTable.id, lootDrawTable.organizationLootRecordId),
+        eq(guildLootRecordTable.id, lootDrawTable.guildLootRecordId),
       )
       .where(and(activeRecords(guildId, ids), isNull(lootDrawTable.voidedAt)))
       .orderBy(asc(lootDrawTable.id));

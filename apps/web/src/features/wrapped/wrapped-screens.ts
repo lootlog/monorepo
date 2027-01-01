@@ -64,7 +64,7 @@ const sharedFact = (
 const MAX_LEADER_ROWS = 5;
 
 const guildRanking = (
-  place: NonNullable<WrappedStats["loots"]["organizationLegendRank"]>,
+  place: NonNullable<WrappedStats["loots"]["guildLegendRank"]>,
   t: TFunction,
 ): WrappedScreen | false => {
   if (!("leaders" in place) || place.leaders.length === 0) return false;
@@ -90,7 +90,7 @@ const guildRanking = (
     label: t("wrapped.story.guildRanking.label"),
     tone: "ember",
     title: t("wrapped.story.guildRanking.title", {
-      guild: place.organization,
+      guild: place.guild,
     }),
     isRanked: true,
     rows: isListed
@@ -172,7 +172,7 @@ const legendsChapter: Chapter = ({ loots }, t, say) => {
   if (loots.legends === 0) return [];
 
   const rank = loots.legendRank;
-  const place = loots.organizationLegendRank;
+  const place = loots.guildLegendRank;
 
   const caughtEvery = Math.round(
     loots.legends / Math.max(loots.legendsCaught, 1),
@@ -241,9 +241,9 @@ const legendsChapter: Chapter = ({ loots }, t, say) => {
       label: t("wrapped.story.guildRank.label"),
       tone: "ember",
       lead:
-        "organization" in place
+        "guild" in place
           ? t("wrapped.story.guildRank.lead", {
-              guild: place.organization,
+              guild: place.guild,
             })
           : t("wrapped.story.guildRank.lead_public"),
       headline: textHeadline(

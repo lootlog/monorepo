@@ -163,7 +163,7 @@ export const joinSession = (
         v: 1,
         type: "permissions.updated",
         data: {
-          organizationIds: [],
+          guildIds: [],
           subscriptionScopes: [],
           accessPolicy,
           changes: diffAccessPolicies(previousPolicy, accessPolicy),
@@ -174,9 +174,7 @@ export const joinSession = (
         yield* activity.publish(
           "DISCONNECT_EVENT",
           socket.data,
-          previousPolicy.organizations.map(
-            ({ organizationId: guildId }) => guildId,
-          ),
+          previousPolicy.guilds.map(({ guildId }) => guildId),
         );
       }
 
@@ -220,7 +218,7 @@ export const joinSession = (
       data: {
         connectionId: socket.data.connectionId,
         accessPolicy: sessionAccessPolicy(socket.data),
-        organizationIds: guildIds(socket.data),
+        guildIds: guildIds(socket.data),
         subscriptionScopes: scopes,
         ...lootSettingsSubscription(socket.data),
       },

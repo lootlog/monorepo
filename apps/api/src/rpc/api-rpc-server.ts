@@ -715,27 +715,23 @@ const makeApiRpcHandlers = <E, R>(routes: Layer.Layer<never, E, R>) =>
         getUserEntitlement: ({ userId }) => plansUnavailable(plans.get(userId)),
         setUserEntitlement: ({ operatorUserId, userId, change }) =>
           plansUnavailable(plans.set(operatorUserId, userId, change)),
-        getOrganizationsOverview: () => operatorRead(guilds.getOverview),
-        searchOrganizations: (search) =>
-          operatorRead(guilds.searchGuilds(search)),
-        getOrganization: ({ guildId }) =>
-          operatorTarget(guilds.getGuild(guildId)),
-        listOrganizationMembers: (query) =>
-          operatorTarget(guilds.listMembers(query)),
-        listUserOrganizations: ({ discordId }) =>
+        getGuildsOverview: () => operatorRead(guilds.getOverview),
+        searchGuilds: (search) => operatorRead(guilds.searchGuilds(search)),
+        getGuild: ({ guildId }) => operatorTarget(guilds.getGuild(guildId)),
+        listGuildMembers: (query) => operatorTarget(guilds.listMembers(query)),
+        listUserGuilds: ({ discordId }) =>
           operatorRead(guilds.listUserGuilds(discordId)),
-        listOrganizationAudit: ({ limit, offset }) =>
+        listGuildAudit: ({ limit, offset }) =>
           operatorRead(guilds.listAudit(limit, offset)),
-        setOrganizationEntitlement: ({ change, ...operator }) =>
+        setGuildEntitlement: ({ change, ...operator }) =>
           operatorTarget(guilds.setEntitlement(operator, change)),
-        clearOrganizationVanityUrl: (operator) =>
+        clearGuildVanityUrl: (operator) =>
           operatorTarget(guilds.clearVanityUrl(operator)),
-        refreshOrganizationDiscordSync: (operator) =>
+        refreshGuildDiscordSync: (operator) =>
           operatorRefresh(guilds.refreshDiscordSync(operator)),
-        suspendOrganization: ({ reason, ...operator }) =>
+        suspendGuild: ({ reason, ...operator }) =>
           operatorTarget(guilds.suspend(operator, reason)),
-        resumeOrganization: (operator) =>
-          operatorTarget(guilds.resume(operator)),
+        resumeGuild: (operator) => operatorTarget(guilds.resume(operator)),
         listPlatformFeatures: () => featuresUnavailable(features.states),
         setPlatformFeature: ({ change, ...operator }) =>
           featuresUnavailable(features.set(operator, change)),

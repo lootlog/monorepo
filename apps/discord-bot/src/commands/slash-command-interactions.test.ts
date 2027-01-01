@@ -308,10 +308,10 @@ const gatewayWeb = HttpRouter.toWebHandler(
       callerTokens: { "discord-bot": TEST_RPC_TOKEN },
       spanPrefix: "test.rpc",
       handlers: GatewayRpcGroup.toLayer({
-        getOrganizationPresence: record(
-          "gateway.getOrganizationPresence",
+        getGuildPresence: record(
+          "gateway.getGuildPresence",
           () => Effect.fail(new RpcUnavailableError()),
-          () => rpcOverrides.getOrganizationPresence,
+          () => rpcOverrides.getGuildPresence,
         ),
       }),
     }),
@@ -868,7 +868,7 @@ describe("slash commands", () => {
             endsAt,
             canCancel: true,
             author: { displayName: "Aria" },
-            sourceOrganization: { name: "One", isCurrent: true },
+            sourceGuild: { name: "One", isCurrent: true },
           }),
       };
 
@@ -1072,7 +1072,7 @@ describe("slash commands", () => {
 
     rpcOverrides = {
       getMemberIdentity: linkedMember,
-      getOrganizationPresence: () =>
+      getGuildPresence: () =>
         Effect.succeed({
           presences: [
             presence("game", { name: "Aria", world: "Aldous" }),
@@ -1094,13 +1094,12 @@ describe("slash commands", () => {
       COMMAND_TEXT.online.world("Aldous", 1, 0),
     ]);
     expect(
-      rpcCalls.find(
-        ({ method }) => method === "gateway.getOrganizationPresence",
-      )?.payload,
+      rpcCalls.find(({ method }) => method === "gateway.getGuildPresence")
+        ?.payload,
     ).toEqual({
       userId: "user-1",
       discordId,
-      organizationId: guildId,
+      guildId,
     });
   });
 

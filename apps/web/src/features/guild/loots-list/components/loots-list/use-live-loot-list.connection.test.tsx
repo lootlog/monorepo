@@ -33,7 +33,7 @@ it("retains visible loots through reconnect, background refresh and its failure"
       type: "session.joined",
       data: {
         connectionId: "reconnected",
-        organizationIds: ["one"],
+        guildIds: ["one"],
         subscriptionScopes: [],
         accessPolicy: createTestAccessPolicy(["one"]),
       },
@@ -71,7 +71,7 @@ it("does not refetch the list after the page's first join", async () => {
       type: "session.joined",
       data: {
         connectionId: "connection",
-        organizationIds: ["one", "two"],
+        guildIds: ["one", "two"],
         subscriptionScopes: [],
         accessPolicy: createTestAccessPolicy(["one", "two"]),
       },
@@ -99,7 +99,7 @@ it("keeps fetched loots when joining before the route alias is resolved", async 
       type: "session.joined",
       data: {
         connectionId: "connection",
-        organizationIds: ["one"],
+        guildIds: ["one"],
         subscriptionScopes: [],
         accessPolicy: createTestAccessPolicy(["one"]),
       },

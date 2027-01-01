@@ -28,14 +28,11 @@ export function GuildAuditTable({
         target: (
           <TextLink
             render={
-              <Link
-                to="/organizations/$guildId"
-                params={{ guildId: entry.organizationId }}
-              />
+              <Link to="/guilds/$guildId" params={{ guildId: entry.guildId }} />
             }
             className="text-sm"
           >
-            {entry.organizationName}
+            {entry.guildName}
           </TextLink>
         ),
         actor: entry.actor,

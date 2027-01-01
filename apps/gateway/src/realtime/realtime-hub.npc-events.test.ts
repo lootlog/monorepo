@@ -125,8 +125,8 @@ test("gathering rosters reach authorized observers across gateways without expos
 
       for (const guildId of guilds) {
         const scope = {
-          topic: "organization.chat",
-          organizationId: guildId,
+          topic: "guild.chat",
+          guildId,
           world: scenario.world,
         } as const;
 
@@ -220,7 +220,7 @@ test("gathering rosters reach authorized observers across gateways without expos
             {
               type: "party-gathering.state-updated",
               data: {
-                organizationId: sourceGuild,
+                guildId: sourceGuild,
                 payload: {
                   type: "UPSERT",
                   gathering: {
@@ -251,7 +251,7 @@ test("gathering rosters reach authorized observers across gateways without expos
           expect(target.sent).toHaveLength(2);
           expect(decodeRealtimeFrame(target.sent[1] ?? "")).toMatchObject({
             data: {
-              organizationId: sharedGuild,
+              guildId: sharedGuild,
               payload: { gathering: { guildIds: [sharedGuild] } },
             },
           });
@@ -396,22 +396,22 @@ test("gathering rosters reach authorized observers across gateways without expos
 });
 
 const npcTopicPermissions = {
-  "organization.timers": {
+  "guild.timers": {
     read: Capability.LOOTLOG_TIMERS_READ,
     heroes: Capability.LOOTLOG_TIMERS_HEROES_READ,
     titans: Capability.LOOTLOG_TIMERS_TITANS_READ,
   },
-  "organization.chat": {
+  "guild.chat": {
     read: Capability.LOOTLOG_CHAT_READ,
     heroes: Capability.LOOTLOG_CHAT_HEROES_READ,
     titans: Capability.LOOTLOG_CHAT_TITANS_READ,
   },
-  "organization.notifications": {
+  "guild.notifications": {
     read: Capability.LOOTLOG_NOTIFICATIONS_READ,
     heroes: Capability.LOOTLOG_NOTIFICATIONS_HEROES_READ,
     titans: Capability.LOOTLOG_NOTIFICATIONS_TITANS_READ,
   },
-  "organization.loots": {
+  "guild.loots": {
     read: Capability.LOOTLOG_LOOTS_READ,
     heroes: Capability.LOOTLOG_LOOTS_HEROES_READ,
     titans: Capability.LOOTLOG_LOOTS_TITANS_READ,
@@ -431,31 +431,31 @@ const npcDeliveryCases = (
     [
       "timers update",
       RabbitRoutingKey.GUILDS_TIMERS_UPDATE,
-      "organization.timers",
+      "guild.timers",
       { npc: { lvl: npcLevel, type: npcType } },
     ],
     [
       "timers delete",
       RabbitRoutingKey.GUILDS_TIMERS_DELETE,
-      "organization.timers",
+      "guild.timers",
       { npcId: 105, routing: { tier, npcLevel } },
     ],
     [
       "NPC chat",
       RabbitRoutingKey.GUILDS_SEND_MESSAGE,
-      "organization.chat",
+      "guild.chat",
       { type: "NPC", npc: { lvl: npcLevel, type: npcType } },
     ],
     [
       "NPC party chat",
       RabbitRoutingKey.GUILDS_SEND_MESSAGE,
-      "organization.chat",
+      "guild.chat",
       { type: "PARTY_GATHERING", npc: { lvl: npcLevel, type: npcType } },
     ],
     [
       "system party chat update",
       RabbitRoutingKey.GUILDS_UPDATE_MESSAGE,
-      "organization.chat",
+      "guild.chat",
       {
         messageId: "message",
         message: "changed",
@@ -465,19 +465,19 @@ const npcDeliveryCases = (
     [
       "chat delete",
       RabbitRoutingKey.GUILDS_DELETE_MESSAGE,
-      "organization.chat",
+      "guild.chat",
       { messageId: "message", routing: { tier, npcLevel } },
     ],
     [
       "NPC notification",
       RabbitRoutingKey.GUILDS_NOTIFICATIONS_SEND,
-      "organization.notifications",
+      "guild.notifications",
       { npc: { lvl: npcLevel, type: npcType } },
     ],
     [
       "loot share",
       RabbitRoutingKey.GUILDS_LOOTS_SHARE_UPDATE,
-      "organization.loots",
+      "guild.loots",
       {
         version: 2,
         lootId: 1,
@@ -517,7 +517,7 @@ for (const scenario of [
   )) {
     test(`${name} requires ${scenario.name} on game and web across gateways`, async () => {
       const { hubs } = await startHubs();
-      const scope = { topic, organizationId: "guild-1" };
+      const scope = { topic, guildId: "guild-1" };
       const topicPermissions = npcTopicPermissions[topic];
       const tierPermission = topicPermissions[scenario.tier];
 

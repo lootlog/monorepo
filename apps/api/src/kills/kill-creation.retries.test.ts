@@ -90,7 +90,7 @@ for (const { name, failingTable, failedTotalTable } of [
           discordId: "discord-1",
           apiKey: {
             keyId: "key",
-            organizationIds: ["123"],
+            guildIds: ["123"],
             mode: "read-write",
             personalData,
             expiresAt: null,

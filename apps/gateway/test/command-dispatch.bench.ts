@@ -90,8 +90,8 @@ const { handler } = makeCommandHandler({
 });
 
 const presenceScope = {
-  topic: "organization.presence",
-  organizationId: "guild-1",
+  topic: "guild.presence",
+  guildId: "guild-1",
 } as const;
 
 const scenarios = {
@@ -137,7 +137,7 @@ for (const [scenario, frames] of Object.entries(scenarios)) {
       mapId: 7,
       subscription: {
         topic: "map.air-tags",
-        organizationId: "guild-1",
+        guildId: "guild-1",
         world: "classic",
         mapId: 7,
       },

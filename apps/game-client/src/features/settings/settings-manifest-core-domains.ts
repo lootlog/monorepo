@@ -280,7 +280,7 @@ export const CORE_SETTINGS_DOMAINS = [
             descriptionKey:
               "settings.chatFilters.guildAnnouncements.description",
             aliases: ["ogłoszenie", "motd", "wiadomość dnia", "lootlog"],
-            settingKeys: ["chat.showOrganizationAnnouncements"],
+            settingKeys: ["chat.showGuildAnnouncements"],
           },
         ],
       },

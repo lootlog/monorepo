@@ -7,7 +7,7 @@ export const MAIN_RESERVATION_OPERATIONS = [
     path: "/guilds/{guildId}/reservation-spots",
     operationId: "listReservationSpots",
     access: "read",
-    data: "organization",
+    data: "guild",
   },
   {
     service: "main",
@@ -15,7 +15,7 @@ export const MAIN_RESERVATION_OPERATIONS = [
     path: "/guilds/{guildId}/reservation-spots/{spotId}/reservations",
     operationId: "listSpotReservations",
     access: "read",
-    data: "organization",
+    data: "guild",
   },
   {
     service: "main",
@@ -23,7 +23,7 @@ export const MAIN_RESERVATION_OPERATIONS = [
     path: "/guilds/{guildId}/reservation-spots/{spotId}/reservations",
     operationId: "createReservation",
     access: "write",
-    data: "organization",
+    data: "guild",
   },
   {
     service: "main",
@@ -31,7 +31,7 @@ export const MAIN_RESERVATION_OPERATIONS = [
     path: "/guilds/{guildId}/reservations/{reservationId}",
     operationId: "deleteReservation",
     access: "write",
-    data: "organization",
+    data: "guild",
   },
   {
     service: "main",
@@ -39,7 +39,7 @@ export const MAIN_RESERVATION_OPERATIONS = [
     path: "/guilds/{guildId}/reservation-spot-pins/{spotId}",
     operationId: "pinReservationSpot",
     access: "write",
-    data: "organization",
+    data: "guild",
   },
   {
     service: "main",
@@ -47,7 +47,7 @@ export const MAIN_RESERVATION_OPERATIONS = [
     path: "/guilds/{guildId}/reservation-spot-pins/{spotId}",
     operationId: "unpinReservationSpot",
     access: "write",
-    data: "organization",
+    data: "guild",
   },
   {
     service: "main",
@@ -79,7 +79,7 @@ export const MAIN_RESERVATION_OPERATIONS = [
     path: "/guilds/{guildId}/reservation-shares",
     operationId: "listReservationShares",
     access: "read",
-    data: "organization",
+    data: "guild",
   },
   {
     service: "main",
@@ -87,7 +87,7 @@ export const MAIN_RESERVATION_OPERATIONS = [
     path: "/guilds/{guildId}/reservation-share-invitations",
     operationId: "createReservationShareInvitation",
     access: "write",
-    data: "organization",
+    data: "guild",
   },
   {
     service: "main",
@@ -95,7 +95,7 @@ export const MAIN_RESERVATION_OPERATIONS = [
     path: "/guilds/{guildId}/reservation-share-invitations/{invitationId}",
     operationId: "revokeReservationShareInvitation",
     access: "write",
-    data: "organization",
+    data: "guild",
   },
   {
     service: "main",
@@ -103,7 +103,7 @@ export const MAIN_RESERVATION_OPERATIONS = [
     path: "/guilds/{guildId}/reservation-shares/{shareId}",
     operationId: "revokeReservationShare",
     access: "write",
-    data: "organization",
+    data: "guild",
   },
   {
     service: "main",

@@ -70,7 +70,7 @@ describe("AfkProcessor", () => {
       data: {
         accessPolicy: ownerAccessPolicy(["guild-1"]),
         changes: [],
-        organizationIds: ["guild-1"],
+        guildIds: ["guild-1"],
         subscriptionScopes: [],
       },
     });
@@ -154,7 +154,7 @@ describe("AfkProcessor", () => {
       data: {
         accessPolicy: ownerAccessPolicy(["guild-1", "guild-2"]),
         changes: [],
-        organizationIds: ["guild-1", "guild-2"],
+        guildIds: ["guild-1", "guild-2"],
         subscriptionScopes: [],
       },
     });

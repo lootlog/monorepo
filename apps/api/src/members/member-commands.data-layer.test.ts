@@ -171,7 +171,7 @@ test("an API key scoped to one Guild cannot read the owner's membership in anoth
             discordId: "discord-1",
             apiKey: {
               keyId: "key-1",
-              organizationIds: [...guildIds],
+              guildIds: [...guildIds],
               mode: "read",
               personalData: false,
               expiresAt: null,

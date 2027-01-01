@@ -346,7 +346,7 @@ export const memberToRoleTable = pgTable(
   ],
 );
 
-export const guildOperatorActionEnum = pgEnum("OrganizationOperatorAction", [
+export const guildOperatorActionEnum = pgEnum("GuildOperatorAction", [
   "limits.set",
   "vanity-url.clear",
   "discord-sync.refresh",
@@ -355,7 +355,7 @@ export const guildOperatorActionEnum = pgEnum("OrganizationOperatorAction", [
 ]);
 
 export const guildOperatorAuditTable = pgTable(
-  "OrganizationOperatorAudit",
+  "GuildOperatorAudit",
   {
     id: serial("id").notNull().primaryKey(),
     guildId: text("guildId").notNull(),
@@ -366,13 +366,13 @@ export const guildOperatorAuditTable = pgTable(
     createdAt: createdAt(),
   },
   (table) => [
-    index("OrganizationOperatorAudit_guildId_createdAt_idx").on(
+    index("GuildOperatorAudit_guildId_createdAt_idx").on(
       table.guildId,
       table.createdAt.desc(),
     ),
-    index("OrganizationOperatorAudit_createdAt_idx").on(table.createdAt.desc()),
+    index("GuildOperatorAudit_createdAt_idx").on(table.createdAt.desc()),
     namedForeignKey(
-      "OrganizationOperatorAudit_guildId_fkey",
+      "GuildOperatorAudit_guildId_fkey",
       table.guildId,
       guildTable.id,
       "cascade",

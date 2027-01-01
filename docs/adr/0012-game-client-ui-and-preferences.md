@@ -68,7 +68,7 @@ concurrent writers must not overwrite each other.
 
 ### Migrating stored preferences
 
-- **`settings-documents.ts`** (`packages/domain/src/settings-documents.ts`): the version 1 migration hides `EVENT_HERO` for players who hid `HERO`, and merges per-type notification lists into one `presentation.guildIds` union, so players keep every notification they received.
+- **`settings-documents.ts`** (`packages/domain/src/settings-documents.ts`): the version 1 migration hides `EVENT_HERO` for players who hid `HERO`, and merges per-type notification lists into one `presentation.guildIds` union, so players keep every notification they received. Chat version 3 moves the announcement toggle to `showGuildAnnouncements` on read and on the next settings write, preserving an explicit opt-out.
 - **`normalizeNotifications`** (`packages/domain/src/account-preferences.ts`): reads the version 2 document only, and unset `EVENT_HERO` notification and detector fields (and `HERO_TRACKER` detector fields) default to the `HERO` setting, because those NPCs used to behave as heroes.
 - **`withNewNpcTypes`** (`apps/game-client/src/store/timers.store.ts`): stored timer filters gain each NPC type once, in the version that introduced it; event heroes inherit the hero filter and Hero Tracker timers are shown.
 - **`settings-tabs.ts`** (`apps/game-client/src/constants/settings-tabs.ts`): retired tab ids stay in `LEGACY_SETTINGS_TAB_VALUES` and resolve to their old destination, and `SETTINGS_SUBSECTION_DOMAINS` resolves the domain from the subsection, because stored paths may name an earlier owner.

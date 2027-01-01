@@ -24,7 +24,7 @@ const presence: BasicPresence = {
   userId: "user-0",
   discordId: "discord-0",
   sessionId: "session-0",
-  organizationIds: ["guild-0"],
+  guildIds: ["guild-0"],
   platform: "game",
   status: "online",
   confidence: "reported",
@@ -46,7 +46,7 @@ const presenceEvent: ServerEvent = {
   type: "presence.delta",
   sequence: 1,
   data: {
-    organizationId: "guild-0",
+    guildId: "guild-0",
     revision: 1,
     changes: [{ action: "upsert", presence }],
   },
@@ -68,12 +68,12 @@ const pingEvent: ServerEvent = {
 };
 
 const presenceTopics = [
-  "organization.timers",
-  "organization.loots",
-  "organization.chat",
-  "organization.notifications",
-  "organization.members",
-  "organization.presence",
+  "guild.timers",
+  "guild.loots",
+  "guild.chat",
+  "guild.notifications",
+  "guild.members",
+  "guild.presence",
 ] as const;
 
 for (const scenario of [
@@ -92,15 +92,15 @@ for (const scenario of [
       scenario === "map.pings.exact"
         ? {
             topic: "map.pings",
-            organizationId: guildId,
+            guildId,
             world: "tempest",
             mapId: index % 100,
           }
-        : { topic: "map.pings", organizationId: guildId };
+        : { topic: "map.pings", guildId };
 
     const scopes: SubscriptionScope[] =
       scenario === "presence"
-        ? presenceTopics.map((topic) => ({ topic, organizationId: guildId }))
+        ? presenceTopics.map((topic) => ({ topic, guildId }))
         : [mapScope];
 
     const data: SessionData = {
@@ -148,8 +148,8 @@ for (const scenario of [
       ? () =>
           hub.publishPresence(
             {
-              topic: "organization.presence",
-              organizationId: "guild-0",
+              topic: "guild.presence",
+              guildId: "guild-0",
             },
             presenceEvent,
             presenceEvent,
@@ -159,7 +159,7 @@ for (const scenario of [
             [
               {
                 topic: "map.pings",
-                organizationId: "guild-0",
+                guildId: "guild-0",
                 world: "tempest",
                 mapId: 0,
               },

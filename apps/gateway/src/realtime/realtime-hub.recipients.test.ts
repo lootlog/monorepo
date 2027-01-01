@@ -15,8 +15,8 @@ test("chat capabilities and shared frames stay recipient-specific locally and re
   const [local, remote] = await startPair();
 
   const scope = {
-    topic: "organization.chat",
-    organizationId: "guild-1",
+    topic: "guild.chat",
+    guildId: "guild-1",
   } as const;
 
   const viewers = [
@@ -70,7 +70,7 @@ test("chat capabilities and shared frames stay recipient-specific locally and re
     v: 1,
     type: "chat.created",
     data: {
-      organizationId: "guild-1",
+      guildId: "guild-1",
       payload: {
         id: "message",
         guildId: "guild-1",
@@ -103,13 +103,13 @@ test("keeps basic and precise presence private for local and remote recipients",
   const [local, remote] = await startPair();
 
   const scope = {
-    topic: "organization.presence",
-    organizationId: "guild-1",
+    topic: "guild.presence",
+    guildId: "guild-1",
   } as const;
 
   const presenceMembership = (precise: boolean) =>
     membership(
-      scope.organizationId,
+      scope.guildId,
       precise
         ? [
             Capability.LOOTLOG_ONLINE_PLAYERS_READ,
@@ -137,7 +137,7 @@ test("keeps basic and precise presence private for local and remote recipients",
   const presence = {
     userId: "player",
     sessionId: "game-session",
-    organizationIds: [scope.organizationId],
+    guildIds: [scope.guildId],
     platform: "game",
     status: "online",
     confidence: "verified",
@@ -149,7 +149,7 @@ test("keeps basic and precise presence private for local and remote recipients",
     v: 1,
     type: "presence.delta",
     data: {
-      organizationId: scope.organizationId,
+      guildId: scope.guildId,
       revision: 1,
       changes: [{ action: "upsert", presence }],
     },
@@ -205,7 +205,7 @@ test("expired API key sockets cannot receive responses or user-targeted events",
   await hub.publishToUser(target.socket.data.userId, {
     v: 1,
     type: "chat.cleared",
-    data: { organizationId: "123", payload: {} },
+    data: { guildId: "123", payload: {} },
   });
   expect(target.sent).toHaveLength(0);
   expect(
@@ -237,13 +237,13 @@ test("API key user-targeted guild events stay inside selected current guilds", a
   await hub.publishToUser(target.socket.data.userId, {
     v: 1,
     type: "chat.cleared",
-    data: { organizationId: "456", payload: {} },
+    data: { guildId: "456", payload: {} },
   });
   expect(target.sent).toHaveLength(0);
   await hub.publishToUser(target.socket.data.userId, {
     v: 1,
     type: "chat.cleared",
-    data: { organizationId: "123", payload: {} },
+    data: { guildId: "123", payload: {} },
   });
   expect(target.sent).toHaveLength(1);
   await hub.publishToUser(target.socket.data.userId, {
@@ -268,8 +268,8 @@ test("resolves timer routing once while preserving recipient authorization acros
     const hub = makeHub();
 
     const scope = {
-      topic: "organization.timers",
-      organizationId: "guild-1",
+      topic: "guild.timers",
+      guildId: "guild-1",
     } as const;
 
     const targets = Array.from({ length: 300 }, (_, index) => {
@@ -277,7 +277,7 @@ test("resolves timer routing once while preserving recipient authorization acros
         makeAdminSession(String(index), {
           guilds: [
             membership(
-              scope.organizationId,
+              scope.guildId,
               [
                 Capability.LOOTLOG_TIMERS_READ,
                 Capability.LOOTLOG_TIMERS_HEROES_READ,
@@ -298,7 +298,7 @@ test("resolves timer routing once while preserving recipient authorization acros
       v: 1,
       type: "timer.created",
       data: {
-        organizationId: scope.organizationId,
+        guildId: scope.guildId,
         payload: { npc: { type: "HERO", lvl: 100 } },
       },
     });

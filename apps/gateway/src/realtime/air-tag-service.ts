@@ -439,8 +439,8 @@ export class AirTagService {
   > {
     if (
       !canSubscribe(socket.data, {
-        topic: "organization.presence",
-        organizationId: guildId,
+        topic: "guild.presence",
+        guildId,
       }) ||
       !canReadPreciseLocation(socket.data, guildId) ||
       !WORLD_PATTERN.test(world)
@@ -457,7 +457,7 @@ export class AirTagService {
             if (!Number.isInteger(mapId)) return Effect.succeed([]);
 
             return loadMapThreat(this.redis, {
-              guildId: guildId,
+              guildId,
               world,
               mapId,
             });
@@ -548,7 +548,7 @@ export class AirTagService {
     return socket.data.guilds.flatMap(({ guild }) => {
       const subscription = {
         topic: "map.air-tags" as const,
-        organizationId: guild.id,
+        guildId: guild.id,
         world,
         mapId,
       };
@@ -639,11 +639,11 @@ export class AirTagService {
       await Promise.all([
         recordThreatMap(this.redis, event),
         this.hub.publishToScopes(
-          [{ topic: "organization.presence", organizationId: event.guildId }],
+          [{ topic: "guild.presence", guildId: event.guildId }],
           { v: 1, type: "air-tag.map-threat-updated", data: event },
           {
             recipientPlatform: "game",
-            organizationId: event.guildId,
+            guildId: event.guildId,
             presenceAudience: "precise",
           },
         ),
@@ -680,7 +680,7 @@ export class AirTagService {
 
     const byGuild = Map.groupBy(
       this.hub.getLocalScopes("map.air-tags"),
-      (scope) => scope.organizationId ?? "",
+      (scope) => scope.guildId ?? "",
     );
 
     const batches = [...byGuild.values()].flatMap((scopes) =>
@@ -761,7 +761,7 @@ export const airTagRoutes = (
     },
     "air-tag.map-threats.fetch": {
       joined: true,
-      run: (socket, { organizationId: guildId, world }) =>
+      run: (socket, { guildId, world }) =>
         orAccessDenied(airTags.fetchMapThreats(socket, guildId, world)),
     },
   }) satisfies Pick<

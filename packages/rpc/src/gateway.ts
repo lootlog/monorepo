@@ -26,11 +26,11 @@ export const GatewayPresenceSnapshot = Schema.Struct({
 export type GatewayPresenceSnapshot = typeof GatewayPresenceSnapshot.Type;
 
 export class GatewayRpcGroup extends RpcGroup.make(
-  Rpc.make("getOrganizationPresence", {
+  Rpc.make("getGuildPresence", {
     payload: {
       userId: Schema.String,
       discordId: Schema.String,
-      organizationId: Schema.String,
+      guildId: Schema.String,
     },
     success: GatewayPresenceSnapshot,
     error: Schema.Union([

@@ -9,7 +9,7 @@ import { useGuildPresence } from "@/hooks/use-guild-presence";
 const presence: BasicPresence = {
   userId: "user-1",
   discordId: "discord-1",
-  organizationIds: ["guild-1"],
+  guildIds: ["guild-1"],
   sessionId: "session-1",
   platform: "web-app",
   status: "online",
@@ -26,7 +26,7 @@ afterEach(() => {
 it("applies online and offline web presence updates", async () => {
   const gateway = createTestGateway();
   gateway.request.mockResolvedValue({
-    organizationId: "guild-1",
+    guildId: "guild-1",
     revision: 1,
     presences: [],
   });
@@ -41,7 +41,7 @@ it("applies online and offline web presence updates", async () => {
       v: 1,
       type: "presence.delta",
       data: {
-        organizationId: "guild-1",
+        guildId: "guild-1",
         revision: 2,
         changes: [{ action: "upsert", presence }],
       },
@@ -53,7 +53,7 @@ it("applies online and offline web presence updates", async () => {
       v: 1,
       type: "presence.delta",
       data: {
-        organizationId: "guild-1",
+        guildId: "guild-1",
         revision: 3,
         changes: [
           {
@@ -73,7 +73,7 @@ it("hides the previous Guild presence immediately when switching or leaving it",
   const gateway = createTestGateway();
   gateway.request
     .mockResolvedValueOnce({
-      organizationId: "guild-1",
+      guildId: "guild-1",
       revision: 1,
       presences: [presence],
     })

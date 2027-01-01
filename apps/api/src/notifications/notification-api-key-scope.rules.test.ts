@@ -287,7 +287,7 @@ test("personal API keys cannot cancel Guild reservation reminders through rules 
 
     const personalIdentity = {
       ...identity,
-      apiKey: { ...identity.apiKey, organizationIds: [] },
+      apiKey: { ...identity.apiKey, guildIds: [] },
     };
 
     const run = <A, E>(effect: Effect.Effect<A, E>) =>

@@ -280,7 +280,7 @@ describe("Kills and Loots HttpApi handlers", () => {
   it("does not cross the requested Guild boundary", async () => {
     const denied = new RecordsAccessDenied({
       status: 403,
-      code: "ORGANIZATION_ACCESS_DENIED",
+      code: "GUILD_ACCESS_DENIED",
     });
 
     const requestedGuilds: string[] = [];

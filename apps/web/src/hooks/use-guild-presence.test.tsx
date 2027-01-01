@@ -20,7 +20,7 @@ it("shares presence across member and event views without refetching on rerender
   const presence: PresenceWithLocation = {
     userId: "user-1",
     discordId: "discord-1",
-    organizationIds: ["guild-1"],
+    guildIds: ["guild-1"],
     sessionId: "game-1",
     platform: "game",
     status: "online",
@@ -40,7 +40,7 @@ it("shares presence across member and event views without refetching on rerender
   };
 
   gateway.request.mockResolvedValueOnce({
-    organizationId: "guild-1",
+    guildId: "guild-1",
     revision: 1,
     presences: [
       presence,
@@ -77,7 +77,7 @@ it("shares presence across member and event views without refetching on rerender
       type: "permissions.updated",
       data: {
         changes: [],
-        organizationIds: [],
+        guildIds: [],
         subscriptionScopes: [],
         accessPolicy: createTestAccessPolicy([]),
       },
@@ -93,12 +93,12 @@ it("keeps the remaining subscriber live and isolates Guilds", async () => {
   const gateway = createTestGateway();
   gateway.request
     .mockResolvedValueOnce({
-      organizationId: "guild-1",
+      guildId: "guild-1",
       revision: 1,
       presences: [],
     })
     .mockResolvedValueOnce({
-      organizationId: "guild-2",
+      guildId: "guild-2",
       revision: 1,
       presences: [],
     })
@@ -128,7 +128,7 @@ it("keeps the remaining subscriber live and isolates Guilds", async () => {
       v: 1,
       type: "presence.delta",
       data: {
-        organizationId: "guild-1",
+        guildId: "guild-1",
         revision: 2,
         changes: [
           {
@@ -136,7 +136,7 @@ it("keeps the remaining subscriber live and isolates Guilds", async () => {
             presence: {
               userId: "user-1",
               discordId: "discord-1",
-              organizationIds: ["guild-1"],
+              guildIds: ["guild-1"],
               sessionId: "web-1",
               platform: "web-app",
               status: "online",
@@ -162,7 +162,7 @@ it("keeps the remaining subscriber live and isolates Guilds", async () => {
       type: "permissions.updated",
       data: {
         changes: [],
-        organizationIds: [],
+        guildIds: [],
         subscriptionScopes: [],
         accessPolicy: createTestAccessPolicy([]),
       },
@@ -170,7 +170,7 @@ it("keeps the remaining subscriber live and isolates Guilds", async () => {
   );
   expect(gateway.request).toHaveBeenCalledTimes(3);
   expect(gateway.request).toHaveBeenLastCalledWith("presence.fetch", {
-    organizationId: "guild-2",
+    guildId: "guild-2",
     delivery: "response",
   });
 });
@@ -178,7 +178,7 @@ it("keeps the remaining subscriber live and isolates Guilds", async () => {
 it("does not duplicate a fetch during React effect rehearsal", async () => {
   const gateway = createTestGateway();
   gateway.request.mockResolvedValue({
-    organizationId: "guild-1",
+    guildId: "guild-1",
     revision: 1,
     presences: [],
   });
@@ -195,7 +195,7 @@ it("does not duplicate a fetch during React effect rehearsal", async () => {
 it("reconciles a successful rejoin even when React keeps subscribers mounted", async () => {
   const gateway = createTestGateway();
   gateway.request.mockResolvedValue({
-    organizationId: "guild-1",
+    guildId: "guild-1",
     revision: 1,
     presences: [],
   });
@@ -214,7 +214,7 @@ it("reconciles a successful rejoin even when React keeps subscribers mounted", a
       type: "session.joined",
       data: {
         connectionId: "rejoined",
-        organizationIds: [],
+        guildIds: [],
         subscriptionScopes: [],
         accessPolicy: createTestAccessPolicy([]),
       },
@@ -247,7 +247,7 @@ it("keeps a newer live removal when an older snapshot resolves", async () => {
       v: 1,
       type: "presence.delta",
       data: {
-        organizationId: "guild-1",
+        guildId: "guild-1",
         revision: 2,
         changes: [
           {
@@ -262,13 +262,13 @@ it("keeps a newer live removal when an older snapshot resolves", async () => {
   );
   await act(async () =>
     resolveResponse({
-      organizationId: "guild-1",
+      guildId: "guild-1",
       revision: 2,
       presences: [
         {
           userId: "user-1",
           discordId: "discord-1",
-          organizationIds: ["guild-1"],
+          guildIds: ["guild-1"],
           sessionId: "web-1",
           platform: "web-app",
           status: "online",

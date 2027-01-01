@@ -270,7 +270,7 @@ it("receives one settlement with background alerts both while open and after clo
     v: 1,
     type: "event.hero-killed",
     data: {
-      organizationId: targetRef.guildId,
+      guildId: targetRef.guildId,
       payload: { ...targetRef, killId: "k" },
     },
   });
@@ -282,7 +282,7 @@ it("receives one settlement with background alerts both while open and after clo
     v: 1,
     type: "event.hero-killed",
     data: {
-      organizationId: targetRef.guildId,
+      guildId: targetRef.guildId,
       payload: { ...targetRef, killId: "k2" },
     },
   });
@@ -322,7 +322,7 @@ it("warns when an assigned guard goes AFK while a bystander remains", async () =
   };
 
   test.fetchPresence.mockResolvedValue({
-    organizationId: targetRef.guildId,
+    guildId: targetRef.guildId,
     world: targetRef.world,
     revision: 1,
     presences: [guard, visitor],
@@ -359,7 +359,7 @@ it("warns when an assigned guard goes AFK while a bystander remains", async () =
     v: 1,
     type: "presence.delta",
     data: {
-      organizationId: targetRef.guildId,
+      guildId: targetRef.guildId,
       revision: 2,
       changes: [{ action: "upsert", presence: { ...guard, isAfk: true } }],
     },

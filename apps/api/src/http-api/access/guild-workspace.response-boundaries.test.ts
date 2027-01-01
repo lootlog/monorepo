@@ -130,9 +130,9 @@ describe("guild workspace response boundaries", () => {
     );
 
     const preview = {
-      sourceOrganization: share.partner,
+      sourceGuild: share.partner,
       expiresAt: date,
-      eligibleTargetOrganizations: [],
+      eligibleTargetGuilds: [],
     };
 
     expect(

@@ -147,8 +147,8 @@ export class AccessRebalancer {
         if (changes.length === 0) continue;
         const updatedIds = new Set(allowedGuilds.map(({ guild }) => guild.id));
 
-        const removedIds = previousPolicy.organizations
-          .map(({ organizationId: guildId }) => guildId)
+        const removedIds = previousPolicy.guilds
+          .map(({ guildId }) => guildId)
           .filter((id) => !updatedIds.has(id));
 
         const announced = announceAccess(hub, socket, accessPolicy, changes);

@@ -103,8 +103,8 @@ describe("toPublicWrapped", () => {
         rarestLegends: [],
         legendRank: { players: 900, ahead: 12 },
         lootlogLegends: 0,
-        organizationLegendRank: {
-          organization: "Tajny Lootlog",
+        guildLegendRank: {
+          guild: "Tajny Lootlog",
           members: 40,
           place: 3,
           legends: 9,
@@ -180,7 +180,7 @@ describe("toPublicWrapped", () => {
     expect(published.pvp?.giantSlain).toEqual({ levelGap: 40 });
     expect(published.loots.topTaker).toEqual({ legends: 3 });
     expect(published.loots.legendRank).toEqual({ players: 900, ahead: 12 });
-    expect(published.loots.organizationLegendRank).toEqual({
+    expect(published.loots.guildLegendRank).toEqual({
       members: 40,
       place: 3,
     });

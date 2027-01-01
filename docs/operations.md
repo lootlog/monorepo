@@ -32,6 +32,55 @@ See the [development deployment](../.github/workflows/dev-deploy.yml),
 [production rollback](../.github/workflows/rollback.yml) workflows for the current
 inputs and deployment steps.
 
+## Guild contract cutover
+
+SDK 0.6.0 changes HTTP response shapes, key grants, RPC methods, event fields
+and realtime topics. The framing is still v1. A successful handshake does not
+prove compatibility. Use one maintenance window per environment. Rehearse on
+a populated copy and arrange the development window **before merging** because
+the merge triggers deployment.
+
+Check the first-party clients against the new private contracts. Auth grants
+carry `guildIds`, the game bootstrap returns `guildAnnouncements`, and Wrapped
+uses `guildLegendRank`. The session-only presence route is
+`GET /guilds/{guildId}/presence` on the gateway. API key clients must use the
+`presence.fetch` command instead. Update alert filters for renamed Guild spans.
+
+1. Record the current image references and Cloudflare deployment IDs. Prepare
+   matching Web, Admin, developer portal, userscript, extension and integration
+   updates. Notify SDK consumers of the cutover. Confirm that the previous
+   revision and database restore points can be recovered together.
+2. Block public traffic, new socket connections, Discord writes and scheduled
+   producers. Close active sockets gracefully. Keep the old dispatchers and
+   consumers running until affected transactional outboxes, retries and RabbitMQ
+   queues have no outstanding deliveries, including unacknowledged messages.
+   Check dead letters and resolve affected messages on the old contract before
+   proceeding. Do not purge queues. Let the old gateway finish expiry and
+   offline work, including `presence:expiry:due`, `presence:offline:due` and
+   `presence:offline:outbox`.
+3. Stop all old replicas. Recheck the drain and take consistent API and Auth
+   database backups. Apply both migrations before starting any new replicas.
+   Compare Guild memberships, grant scopes, loot counts and links to their
+   submissions against the pre-migration state. Let obsolete ephemeral presence
+   entries expire. Never flush Dragonfly or discard pending jobs.
+4. Promote all affected services and clients from the same commit. Keep
+   external traffic blocked while checking an existing key and a new key,
+   a permitted and a denied Guild read, a timer subscription, a presence
+   snapshot, the Discord commands and Admin access. Publish the matching SDK
+   separately through **Publish SDK** after verifying the service contract
+   and record the actual release date in the developer contract changelog.
+   Reopen traffic, resume producers, and have users update their installations
+   and reload open game tabs. Check error rates, reconnects and queue depths.
+
+Before accepting new writes, a failed cutover can return to the drained state.
+Stop the new services, restore both database backups and the recorded previous
+deployments, and verify the old clients before reopening. After writes resume,
+keep accepted records and pending messages. Pause traffic again and roll
+forward with a corrected release or migrate the new data and messages back
+before restoring old artifacts. The rollback workflow alone cannot reverse a
+schema migration. If the SDK was already published, tell integrators which
+compatible client version to pin before they reconnect.
+
 ## Backend artifacts and recovery
 
 Backend images contain the pruned workspace source, production dependencies,
@@ -81,7 +130,7 @@ development value.
 | discord-bot | api         | `getMemberIdentity`, the member reads, and `getGuildStatsCard`       |
 | api         | auth        | `getIdpToken`, `listPlatformRoleHolders`                             |
 | gateway     | auth        | `getApiKeyStatuses`                                                  |
-| discord-bot | gateway     | `getOrganizationPresence`                                            |
+| discord-bot | gateway     | `getGuildPresence`                                                   |
 | discord-bot | catalog     | `searchItems`                                                        |
 | api         | activity    | `userWrappedOnline`                                                  |
 | api         | battlelog   | `userWrappedPvp`                                                     |
@@ -124,15 +173,15 @@ to `admin_audit_log`. The panel refuses to start without `AUTH_RPC_URL` and
 `API_RPC_URL`, and the NetworkPolicy of both services must admit its pods on
 the RPC port.
 
-The **Lootlogi** page (`/organizations`) lists Guilds with search,
+The **Lootlogi** page (`/guilds`) lists Guilds with search,
 status, Discord sync, and permission filters, and opens each one at
-`/organizations/<guildId>`: owner, usage against limits, Discord sync state,
+`/guilds/<guildId>`: owner, usage against limits, Discord sync state,
 notification backlog, roles, and members. It reads only metadata and counts,
 never loot, documents, or comments. An operator can change the document and
 notification rule limits, remove a vanity URL, refresh the Discord sync, and
 suspend or resume the Guild. These calls go to the API's Guild
 procedures over internal RPC, again after the auth service authorizes the
-operator. The API writes each change and its `OrganizationOperatorAudit` entry
+operator. The API writes each change and its `GuildOperatorAudit` entry
 in one transaction; the audit page shows those entries under its Lootlogi tab.
 
 The **Funkcje** page (`/features`) switches platform features on and off.

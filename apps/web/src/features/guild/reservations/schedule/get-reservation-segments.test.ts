@@ -16,7 +16,7 @@ const createReservation = (
   createdAt: new Date(2026, 0, 1, 12),
   comment: null,
   author: { userId: null, displayName: `Gracz ${id}`, avatarUrl: null },
-  sourceOrganization: {
+  sourceGuild: {
     name: guild,
     iconUrl: null,
     isCurrent: guild === "Lootlog",

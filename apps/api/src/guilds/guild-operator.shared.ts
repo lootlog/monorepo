@@ -76,8 +76,8 @@ export const auditEntry = (row: {
   readonly createdAt: Date;
 }): GuildAuditEntry => ({
   id: String(row.id),
-  organizationId: row.guildId,
-  organizationName: row.guildName,
+  guildId: row.guildId,
+  guildName: row.guildName,
   actor: row.operatorName,
   action: row.action,
   details: row.details,

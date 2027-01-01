@@ -81,8 +81,8 @@ describe("realtime Dragonfly integration: air tag tracking", () => {
     for (const target of [watcher, locationBlind]) {
       second.hub.register(target.socket);
       second.hub.subscribe(target.socket, {
-        topic: "organization.presence",
-        organizationId: "guild-1",
+        topic: "guild.presence",
+        guildId: "guild-1",
       });
     }
 
@@ -207,8 +207,8 @@ describe("realtime Dragonfly integration: air tag tracking", () => {
     const watcher = threatWatcher("threat-watcher");
     second.hub.register(watcher.socket);
     second.hub.subscribe(watcher.socket, {
-      topic: "organization.presence",
-      organizationId: "guild-1",
+      topic: "guild.presence",
+      guildId: "guild-1",
     });
 
     const scopeRecipient = makeSocket("scope-recipient");
@@ -310,11 +310,11 @@ describe("realtime Dragonfly integration: air tag tracking", () => {
       [
         {
           topic: "map.air-tags",
-          organizationId: "guild-1",
+          guildId: "guild-1",
           world: "classic",
           mapId: 9,
         },
-        { topic: "organization.presence", organizationId: "guild-1" },
+        { topic: "guild.presence", guildId: "guild-1" },
       ],
       [scopeRecipient, watcher],
     );

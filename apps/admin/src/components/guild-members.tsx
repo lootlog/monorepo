@@ -41,7 +41,7 @@ export function GuildMembers({
             placeholder={text.membersSearchPlaceholder}
             onSearch={(members) =>
               void navigate({
-                to: "/organizations/$guildId",
+                to: "/guilds/$guildId",
                 params: { guildId },
                 search: { members },
                 hash: "members",
@@ -118,7 +118,7 @@ export function GuildMembers({
         total={members.total}
         renderLink={(target, className, label) => (
           <Link
-            to="/organizations/$guildId"
+            to="/guilds/$guildId"
             params={{ guildId }}
             search={{ members: search, page: target }}
             hash="members"

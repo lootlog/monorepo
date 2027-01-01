@@ -32,7 +32,7 @@ describe("guild announcement chat line", () => {
       seedSettingsDocuments(
         harness.queryClient,
         createSettingsDocuments({
-          "chat.showOrganizationAnnouncements": enabled,
+          "chat.showGuildAnnouncements": enabled,
         }),
       );
 

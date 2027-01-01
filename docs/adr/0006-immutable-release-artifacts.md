@@ -29,5 +29,7 @@ versioned, through its own publication workflow.
   exactly.
 - A fix for a bad release is either a rollback or a new promotion, never an
   edit in place.
-- Database migrations must stay compatible with the previous revision, since a
-  rollback does not undo them.
+- Database migrations normally stay compatible with the previous revision.
+  The [Guild cutover](../operations.md#guild-contract-cutover) requires
+  coordinated database and service recovery because rollback restores only
+  the deployed artifacts.

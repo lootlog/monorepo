@@ -74,7 +74,7 @@ describe("AirTagService batches with nothing to merge", () => {
         mapId: 7,
         subscription: {
           topic: "map.air-tags",
-          organizationId: "guild-1",
+          guildId: "guild-1",
           world: "classic",
           mapId: 7,
         },
@@ -188,7 +188,7 @@ describe("AirTagService map threats", () => {
         mapId: 7,
         subscription: {
           topic: "map.air-tags",
-          organizationId: "guild-1",
+          guildId: "guild-1",
           world: "classic",
           mapId: 7,
         },

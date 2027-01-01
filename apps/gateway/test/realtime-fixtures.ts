@@ -87,7 +87,7 @@ export const makeGamePingSocket = (): GatewaySocket => ({
     presence: {
       userId: "user-1",
       sessionId: "presence-1",
-      organizationIds: ["guild-1"],
+      guildIds: ["guild-1"],
       platform: "game",
       status: "online",
       confidence: "verified",
@@ -183,7 +183,7 @@ export const withApiKey = (
 ): SessionData => {
   session.apiKeyAccess = {
     keyId,
-    organizationIds: [...guildIds],
+    guildIds: [...guildIds],
     mode: "read",
     personalData,
     expiresAt: null,
@@ -326,15 +326,15 @@ export const makeGamePresence = (
   mapId = 1,
   {
     characterId = "123",
-    organizationIds: guildIds = session.guilds.map(({ guild }) => guild.id),
+    guildIds = session.guilds.map(({ guild }) => guild.id),
   }: {
     readonly characterId?: string;
-    readonly organizationIds?: string[];
+    readonly guildIds?: string[];
   } = {},
 ): NonNullable<SessionData["presence"]> => ({
   userId: session.userId,
   sessionId: session.connectionId,
-  organizationIds: guildIds,
+  guildIds,
   platform: "game",
   status: "online",
   confidence: "reported",

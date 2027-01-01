@@ -60,7 +60,7 @@ it("resolves the vanity route for refresh events and invalidates its member list
         v: 1,
         type: "member-refresh.updated",
         data: {
-          organizationId: guildId,
+          guildId,
           payload: {
             guildId,
             jobId: 1,

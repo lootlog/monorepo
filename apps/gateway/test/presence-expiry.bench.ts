@@ -10,10 +10,10 @@ import { PresenceStore } from "#src/realtime/presence-store";
 import type { GatewaySocket, SessionData } from "#src/realtime/session";
 
 const workloads = [
-  { organizations: 1, sessionsPerGuild: 100, replicas: 1 },
-  { organizations: 10, sessionsPerGuild: 100, replicas: 1 },
-  { organizations: 100, sessionsPerGuild: 10, replicas: 2 },
-  { organizations: 100, sessionsPerGuild: 50, replicas: 4 },
+  { guilds: 1, sessionsPerGuild: 100, replicas: 1 },
+  { guilds: 10, sessionsPerGuild: 100, replicas: 1 },
+  { guilds: 100, sessionsPerGuild: 10, replicas: 2 },
+  { guilds: 100, sessionsPerGuild: 50, replicas: 4 },
 ];
 
 const container = await new GenericContainer(
@@ -45,11 +45,7 @@ try {
     return count;
   };
 
-  for (const {
-    organizations: guilds,
-    sessionsPerGuild,
-    replicas,
-  } of workloads) {
+  for (const { guilds, sessionsPerGuild, replicas } of workloads) {
     const store = new RedisGatewayStore(
       redis,
       { keyPrefix: crypto.randomUUID() },
@@ -130,7 +126,7 @@ try {
         };
 
         await Effect.runPromise(
-          publisher.publish(socket, { organizationIds: [`o-${guild}`] }),
+          publisher.publish(socket, { guildIds: [`o-${guild}`] }),
         );
       }
     }
@@ -150,7 +146,7 @@ try {
 
     console.log(
       JSON.stringify({
-        organizations: guilds,
+        guilds,
         sessionsPerGuild,
         replicas,
         storeCommands,

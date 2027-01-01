@@ -140,7 +140,7 @@ export const useChatMessagesListener = ({
     const handlePermissionsUpdated = (data: AccessUpdate) => {
       const guildIds = data.changes.flatMap((change) =>
         change.restricted && change.areas.includes("chat")
-          ? [change.organizationId]
+          ? [change.guildId]
           : [],
       );
 

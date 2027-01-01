@@ -7,7 +7,7 @@ export const ACTIVITY_OPERATIONS = [
     path: "/healthz",
     operationId: "healthCheck",
     access: "session-only",
-    data: "organization",
+    data: "guild",
   },
   {
     service: "activity",
@@ -15,7 +15,7 @@ export const ACTIVITY_OPERATIONS = [
     path: "/readyz",
     operationId: "readinessCheck",
     access: "session-only",
-    data: "organization",
+    data: "guild",
   },
   {
     service: "activity",
@@ -23,7 +23,7 @@ export const ACTIVITY_OPERATIONS = [
     path: "/guilds/{guildId}/activity-logs",
     operationId: "listGuildActivityLogs",
     access: "read",
-    data: "organization",
+    data: "guild",
   },
   {
     service: "activity",
@@ -31,7 +31,7 @@ export const ACTIVITY_OPERATIONS = [
     path: "/guilds/{guildId}/activity-logs/actor-name-suggestions",
     operationId: "suggestActorNames",
     access: "read",
-    data: "organization",
+    data: "guild",
   },
   {
     service: "activity",
@@ -39,7 +39,7 @@ export const ACTIVITY_OPERATIONS = [
     path: "/guilds/{guildId}/activity-logs/world-suggestions",
     operationId: "suggestWorlds",
     access: "read",
-    data: "organization",
+    data: "guild",
   },
   {
     service: "activity",
@@ -47,7 +47,7 @@ export const ACTIVITY_OPERATIONS = [
     path: "/guilds/{guildId}/activity-logs/clan-name-suggestions",
     operationId: "suggestClanNames",
     access: "read",
-    data: "organization",
+    data: "guild",
   },
   {
     service: "activity",
@@ -55,7 +55,7 @@ export const ACTIVITY_OPERATIONS = [
     path: "/guilds/{guildId}/member-activity-stats",
     operationId: "getMemberActivityStats",
     access: "read",
-    data: "organization",
+    data: "guild",
   },
   {
     service: "activity",
@@ -63,7 +63,7 @@ export const ACTIVITY_OPERATIONS = [
     path: "/guilds/{guildId}/activity-logs/{id}",
     operationId: "getActivityLog",
     access: "read",
-    data: "organization",
+    data: "guild",
   },
   {
     service: "activity",
@@ -71,7 +71,7 @@ export const ACTIVITY_OPERATIONS = [
     path: "/guilds/{guildId}/activity-logs/{id}",
     operationId: "deleteActivityLog",
     access: "write",
-    data: "organization",
+    data: "guild",
   },
   {
     service: "activity",

@@ -63,7 +63,7 @@ export const AdminGuild = Schema.Struct({
 export type AdminGuild = typeof AdminGuild.Type;
 
 export const AdminGuildsPage = Schema.Struct({
-  organizations: Schema.Array(AdminGuild),
+  guilds: Schema.Array(AdminGuild),
   total: NonNegativeSafeInteger,
 });
 
@@ -125,8 +125,8 @@ export type GuildAuditDetails = typeof GuildAuditDetails.Type;
 
 export const GuildAuditEntry = Schema.Struct({
   id: Schema.String,
-  organizationId: Schema.String,
-  organizationName: Schema.String,
+  guildId: Schema.String,
+  guildName: Schema.String,
   actor: Schema.String,
   action: GuildOperatorAction,
   details: Schema.NullOr(GuildAuditDetails),
@@ -141,7 +141,7 @@ export const GuildAuditPage = Schema.Struct({
 });
 
 export const AdminGuildDetails = Schema.Struct({
-  organization: AdminGuild,
+  guild: AdminGuild,
   banner: Schema.NullOr(Schema.String),
   suspension: Schema.NullOr(
     Schema.Struct({

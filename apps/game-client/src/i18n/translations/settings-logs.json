@@ -30,7 +30,7 @@
       "missing-dialog-npc-context": "Dodatek nie wykrył rozmowy, z której pochodzi łup.",
       "missing-dialog-npc-snapshot": "Brakuje danych rozmówcy, który przekazał łup.",
       "npc-wt-too-low": "Lootlog zapisuje łupy z potworów od elity wzwyż.",
-      "no-catching-organization": "Ta postać nie zbiera danych dla żadnego Lootloga. Sprawdź Zakres zbierania w ustawieniach.",
+      "no-catching-guild": "Ta postać nie zbiera danych dla żadnego Lootloga. Sprawdź Zakres zbierania w ustawieniach.",
       "recently-rejected-by-lootlog-settings": "Ustawienia Twoich Lootlogów wykluczyły niedawno łup tej rzadkości z tego typu potwora.",
       "unknown-game-version": "Dodatek nie rozpoznał wersji gry na tym świecie.",
       "battle-start-not-seen": "Dodatek nie zarejestrował początku walki.",

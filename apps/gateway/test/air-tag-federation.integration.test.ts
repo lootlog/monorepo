@@ -248,7 +248,7 @@ describe("realtime Dragonfly integration: air tag federation", () => {
 
       const anyMap = {
         topic: "map.air-tags",
-        organizationId: "guild-1",
+        guildId: "guild-1",
       } as const;
 
       moveAirTagSocket(anyMapWatcher.socket, { mapId: 12, map: "Elsewhere" });

@@ -55,7 +55,7 @@ const createSegment = (
       createdAt: startsAt,
       comment: "Komentarz",
       author: { userId: null, displayName, avatarUrl: null },
-      sourceOrganization: {
+      sourceGuild: {
         name: isCurrent ? "Zgarbieni" : "Partnerski Lootlog",
         iconUrl: null,
         isCurrent,

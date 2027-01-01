@@ -196,6 +196,6 @@ export const rankGuild = (
 
   return {
     percentile: Math.max(1, Math.ceil((rank / counts.length) * 100)),
-    organizations: counts.length,
+    guilds: counts.length,
   };
 };

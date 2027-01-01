@@ -20,15 +20,13 @@ export function prepareApiKeyEventVisibility(event: ServerEvent) {
     if (!access) return true;
 
     const allowed = (id: string) =>
-      access.organizationIds.includes(id) &&
+      access.guildIds.includes(id) &&
       session.guilds.some(({ guild }) => guild.id === id);
 
     switch (event.type) {
       case "session.joined":
       case "permissions.updated":
-        return event.data.organizationIds.every((id) =>
-          access.organizationIds.includes(id),
-        );
+        return event.data.guildIds.every((id) => access.guildIds.includes(id));
       case "notification.volunteer":
       case "party-gathering.state-updated":
         return false;
@@ -39,7 +37,7 @@ export function prepareApiKeyEventVisibility(event: ServerEvent) {
         );
       case "party-ready-room.updated": {
         return (
-          allowed(event.data.organizationId) &&
+          allowed(event.data.guildId) &&
           Option.isSome(room) &&
           room.value.room.guildIds.every(allowed)
         );
@@ -53,12 +51,7 @@ export function prepareApiKeyEventVisibility(event: ServerEvent) {
       case "loot-split.auto-accepted":
         return true;
       default:
-        if ("organizationId" in event.data)
-          return allowed(event.data.organizationId);
-
-        if ("guildId" in event.data) return allowed(event.data.guildId);
-
-        return false;
+        return "guildId" in event.data && allowed(event.data.guildId);
     }
   };
 }

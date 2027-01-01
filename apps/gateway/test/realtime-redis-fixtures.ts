@@ -75,7 +75,7 @@ export const makeSession = (connectionId: string): SessionData => ({
   presence: {
     userId: `user-${connectionId}`,
     sessionId: `presence-${connectionId}`,
-    organizationIds: guilds.map(({ guild }) => guild.id),
+    guildIds: guilds.map(({ guild }) => guild.id),
     platform: "game",
     status: "online",
     confidence: "verified",
@@ -159,8 +159,8 @@ export const feedSocket = (connectionId: string, lvlRangeTo = 500) => {
 };
 
 export const lootFeed = {
-  topic: "organization.loots",
-  organizationId: "guild-1",
+  topic: "guild.loots",
+  guildId: "guild-1",
 } as const;
 
 export const OFFLINE_DUE_INDEX = "presence:offline:due";
@@ -305,7 +305,7 @@ export const connect = async (
   for (const socket of sockets)
     await Effect.runPromise(
       presence.publish(socket, {
-        organizationIds: joinedGuilds(socket),
+        guildIds: joinedGuilds(socket),
       }),
     );
 };

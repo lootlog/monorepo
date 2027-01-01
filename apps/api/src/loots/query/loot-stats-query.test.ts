@@ -45,10 +45,10 @@ describe("loot statistics at the PostgreSQL boundary", () => {
             sql`insert into "LootItem" ("lootId", "itemSnapshotId", hid) values (1,1,'legendary-b'), (1,1,'legendary-a'), (1,2,'heroic'), (2,1,'hidden'), (3,1,'archived')`,
           );
           yield* db.execute(
-            sql`insert into "OrganizationLootRecord" (id, "lootId", "guildId", "archivedAt", "updatedAt", "lootWorld", "lootCreatedAt", "lootRarityMask", "npcTypeMask", "npcVisibility") select v.id, v."lootId", v."guildId", v."archivedAt", now(), "Loot".world, "Loot"."createdAt", ${facts.lootRarityMask}, ${facts.npcTypeMask}, ${facts.npcVisibility} from (values (1, 1, 'stats-a', null::timestamp), (2, 1, 'stats-b', null), (3, 2, 'stats-a', null), (4, 3, 'stats-a', now()::timestamp)) as v(id, "lootId", "guildId", "archivedAt") join "Loot" on "Loot".id = v."lootId"`,
+            sql`insert into "GuildLootRecord" (id, "lootId", "guildId", "archivedAt", "updatedAt", "lootWorld", "lootCreatedAt", "lootRarityMask", "npcTypeMask", "npcVisibility") select v.id, v."lootId", v."guildId", v."archivedAt", now(), "Loot".world, "Loot"."createdAt", ${facts.lootRarityMask}, ${facts.npcTypeMask}, ${facts.npcVisibility} from (values (1, 1, 'stats-a', null::timestamp), (2, 1, 'stats-b', null), (3, 2, 'stats-a', null), (4, 3, 'stats-a', now()::timestamp)) as v(id, "lootId", "guildId", "archivedAt") join "Loot" on "Loot".id = v."lootId"`,
           );
           yield* db.execute(
-            sql`insert into "LootSubmission" ("organizationLootRecordId", "memberId", "updatedAt") values (1,1,now()), (2,2,now()), (3,1,now()), (4,1,now())`,
+            sql`insert into "LootSubmission" ("guildLootRecordId", "memberId", "updatedAt") values (1,1,now()), (2,2,now()), (3,1,now()), (4,1,now())`,
           );
         }),
       );
@@ -194,7 +194,7 @@ describe("loot statistics at the PostgreSQL boundary", () => {
             sql`insert into "LootItem" ("lootId", "itemSnapshotId", hid) values (1,1,'legendary')`,
           );
           yield* db.execute(
-            sql`insert into "OrganizationLootRecord" (id, "lootId", "guildId", "updatedAt", "lootWorld", "lootCreatedAt", "lootRarityMask", "npcTypeMask", "npcVisibility") select 1, 1, 'stats-day', now(), world, "createdAt", ${facts.lootRarityMask}, ${facts.npcTypeMask}, ${facts.npcVisibility} from "Loot" where id = 1`,
+            sql`insert into "GuildLootRecord" (id, "lootId", "guildId", "updatedAt", "lootWorld", "lootCreatedAt", "lootRarityMask", "npcTypeMask", "npcVisibility") select 1, 1, 'stats-day', now(), world, "createdAt", ${facts.lootRarityMask}, ${facts.npcTypeMask}, ${facts.npcVisibility} from "Loot" where id = 1`,
           );
         }),
       );

@@ -215,20 +215,20 @@ const setup = async () => {
     npc: Npc = { type: "HERO", lvl: 300 },
   ) => {
     await first.hub.publishToScope(
-      { topic: "organization.chat", organizationId: guildId },
+      { topic: "guild.chat", guildId },
       {
         v: 1,
         type: "chat.cleared",
-        data: { organizationId: guildId, payload: {} },
+        data: { guildId, payload: {} },
       },
     );
     await first.hub.publishToScope(
-      { topic: "organization.timers", organizationId: guildId },
+      { topic: "guild.timers", guildId },
       {
         v: 1,
         type: "timer.created",
         data: {
-          organizationId: guildId,
+          guildId,
           payload: { npc },
         },
       },
@@ -307,15 +307,15 @@ for (const change of ["role", "membership"] as const) {
 
     for (const target of system.targets) {
       const scopedToRevoked =
-        target.socket.data.apiKeyAccess?.organizationIds.includes("guild-1");
+        target.socket.data.apiKeyAccess?.guildIds.includes("guild-1");
 
       expect(target.frames).toHaveLength(scopedToRevoked ? 0 : 2);
       expect(
         target.frames.every(
           (frame) =>
             "type" in frame &&
-            "organizationId" in frame.data &&
-            frame.data.organizationId === "guild-2",
+            "guildId" in frame.data &&
+            frame.data.guildId === "guild-2",
         ),
       ).toBe(true);
       expect(target.closes).toEqual(
@@ -346,7 +346,7 @@ test("narrowing NPC levels and revoking a tier grant revokes those deliveries on
   for (const target of system.targets) {
     const canReadGuild =
       !target.socket.data.apiKeyAccess ||
-      target.socket.data.apiKeyAccess.organizationIds.includes("guild-1");
+      target.socket.data.apiKeyAccess.guildIds.includes("guild-1");
 
     expect(target.frames).toHaveLength(canReadGuild ? 4 : 0);
     target.frames.length = 0;
@@ -364,7 +364,7 @@ test("narrowing NPC levels and revoking a tier grant revokes those deliveries on
   await system.publish("guild-2", titan);
 
   for (const target of system.targets) {
-    const guildIds = target.socket.data.apiKeyAccess?.organizationIds ?? [
+    const guildIds = target.socket.data.apiKeyAccess?.guildIds ?? [
       "guild-1",
       "guild-2",
     ];
@@ -373,33 +373,33 @@ test("narrowing NPC levels and revoking a tier grant revokes those deliveries on
 
     if (guildIds.includes("guild-1")) {
       expected.push(
-        { type: "chat.cleared", data: { organizationId: "guild-1" } },
-        { type: "chat.cleared", data: { organizationId: "guild-1" } },
+        { type: "chat.cleared", data: { guildId: "guild-1" } },
+        { type: "chat.cleared", data: { guildId: "guild-1" } },
         {
           type: "timer.created",
           data: {
-            organizationId: "guild-1",
+            guildId: "guild-1",
             payload: { npc: { type: "HERO", lvl: 150 } },
           },
         },
-        { type: "chat.cleared", data: { organizationId: "guild-1" } },
+        { type: "chat.cleared", data: { guildId: "guild-1" } },
       );
     }
 
     if (guildIds.includes("guild-2")) {
       expected.push(
-        { type: "chat.cleared", data: { organizationId: "guild-2" } },
+        { type: "chat.cleared", data: { guildId: "guild-2" } },
         {
           type: "timer.created",
           data: {
-            organizationId: "guild-2",
+            guildId: "guild-2",
             payload: { npc: { type: "HERO", lvl: 300 } },
           },
         },
-        { type: "chat.cleared", data: { organizationId: "guild-2" } },
+        { type: "chat.cleared", data: { guildId: "guild-2" } },
         {
           type: "timer.created",
-          data: { organizationId: "guild-2", payload: { npc: titan } },
+          data: { guildId: "guild-2", payload: { npc: titan } },
         },
       );
     }

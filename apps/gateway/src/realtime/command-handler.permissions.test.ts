@@ -45,8 +45,8 @@ describe("CommandHandler session lifecycle", () => {
 
       for (const guildId of ["guild-1", "guild-2"])
         hub.subscribe(target.socket, {
-          topic: "organization.chat",
-          organizationId: guildId,
+          topic: "guild.chat",
+          guildId,
         });
 
       return target;
@@ -80,11 +80,11 @@ describe("CommandHandler session lifecycle", () => {
 
     const publish = (guildId: string) =>
       hub.publishToScope(
-        { topic: "organization.chat", organizationId: guildId },
+        { topic: "guild.chat", guildId },
         {
           v: 1,
           type: "chat.cleared",
-          data: { organizationId: guildId, payload: {} },
+          data: { guildId, payload: {} },
         },
       );
 
@@ -109,11 +109,11 @@ describe("CommandHandler session lifecycle", () => {
         expect(received).toHaveLength(3);
         expect(received[1]).toMatchObject({
           type: "permissions.updated",
-          data: { organizationIds: ["guild-2"] },
+          data: { guildIds: ["guild-2"] },
         });
         expect(received[2]).toMatchObject({
           type: "chat.cleared",
-          data: { organizationId: "guild-2" },
+          data: { guildId: "guild-2" },
         });
         expect(target.closes).toEqual([]);
       }
@@ -213,8 +213,8 @@ describe("CommandHandler session lifecycle", () => {
 
         hub.register(target.socket);
         hub.subscribe(target.socket, {
-          topic: "organization.presence",
-          organizationId: "guild-1",
+          topic: "guild.presence",
+          guildId: "guild-1",
         });
 
         return { hub, handler, target };
@@ -247,7 +247,7 @@ describe("CommandHandler session lifecycle", () => {
       expect(local.target.socket.data.guilds).toEqual([]);
       expect(
         [...local.target.socket.data.subscriptions.values()].some(
-          (scope) => scope.organizationId === "guild-1",
+          (scope) => scope.guildId === "guild-1",
         ),
       ).toBe(false);
       expect(local.target.closes).toEqual([1008]);
@@ -334,7 +334,7 @@ describe("CommandHandler session lifecycle", () => {
         ).toEqual(["guild-2"]);
         expect(
           [...target.socket.data.subscriptions.values()].some(
-            (scope) => scope.organizationId === "guild-1",
+            (scope) => scope.guildId === "guild-1",
           ),
         ).toBe(false);
         expect(hub.events).toMatchObject([{ type: "permissions.updated" }]);

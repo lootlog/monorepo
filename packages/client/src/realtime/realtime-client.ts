@@ -122,7 +122,7 @@ const MIN_HEARTBEAT_RETRY_BUDGET_MS = 2_000;
 const scopeKey = (scope: SubscriptionScope): string =>
   JSON.stringify([
     scope.topic,
-    scope.organizationId ?? null,
+    scope.guildId ?? null,
     scope.eventId ?? null,
     scope.world ?? null,
     scope.mapId ?? null,

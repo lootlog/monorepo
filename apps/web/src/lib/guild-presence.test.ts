@@ -13,7 +13,7 @@ import { GuildPresence } from "./guild-presence";
 const presence: BasicPresence = {
   userId: "member",
   sessionId: "session",
-  organizationIds: ["guild"],
+  guildIds: ["guild"],
   platform: "web-app",
   status: "online",
   confidence: "reported",
@@ -22,7 +22,7 @@ const presence: BasicPresence = {
 };
 
 const response = {
-  organizationId: "guild",
+  guildId: "guild",
   revision: 1,
   presences: [presence],
 };
@@ -65,7 +65,7 @@ it.each([
       v: 1,
       type: "presence.delta",
       data: {
-        organizationId: "guild",
+        guildId: "guild",
         revision: 2,
         changes: [{ action: "remove", userId: "member", sessionId: "session" }],
       },
@@ -95,7 +95,7 @@ it("clears denied data, ignores deltas and only restores it after authorized fet
       "guild access denied",
       false,
       undefined,
-      "organization-access-denied",
+      "guild-access-denied",
     ),
   );
   store.refetch();
@@ -104,7 +104,7 @@ it("clears denied data, ignores deltas and only restores it after authorized fet
     v: 1,
     type: "presence.delta",
     data: {
-      organizationId: "guild",
+      guildId: "guild",
       revision: 2,
       changes: [{ action: "upsert", presence }],
     },
@@ -149,7 +149,7 @@ it("discards a pending old response after a presence restriction and ignores del
     type: "permissions.updated",
     data: {
       changes: [],
-      organizationIds: [],
+      guildIds: [],
       subscriptionScopes: [],
       accessPolicy: createTestAccessPolicy([]),
     },
@@ -163,7 +163,7 @@ it("discards a pending old response after a presence restriction and ignores del
     v: 1,
     type: "presence.delta",
     data: {
-      organizationId: "guild",
+      guildId: "guild",
       revision: 2,
       changes: [{ action: "upsert", presence }],
     },
@@ -204,7 +204,7 @@ it("marks disconnects stale and replays in-flight deltas after a successful rejo
     type: "session.joined",
     data: {
       connectionId: "connection",
-      organizationIds: [],
+      guildIds: [],
       subscriptionScopes: [],
       accessPolicy: createTestAccessPolicy([]),
     },
@@ -213,7 +213,7 @@ it("marks disconnects stale and replays in-flight deltas after a successful rejo
     v: 1,
     type: "presence.delta",
     data: {
-      organizationId: "guild",
+      guildId: "guild",
       revision: 2,
       changes: [{ action: "remove", userId: "member", sessionId: "session" }],
     },
@@ -236,7 +236,7 @@ it("removes cached locations immediately when a known policy loses location acce
     type: "session.joined",
     data: {
       connectionId: "connection",
-      organizationIds: [],
+      guildIds: [],
       subscriptionScopes: [],
       accessPolicy: policy([
         Capability.LOOTLOG_ONLINE_PLAYERS_READ,
@@ -276,7 +276,7 @@ it("removes cached locations immediately when a known policy loses location acce
     type: "permissions.updated",
     data: {
       changes: [],
-      organizationIds: [],
+      guildIds: [],
       subscriptionScopes: [],
       accessPolicy: policy([Capability.LOOTLOG_ONLINE_PLAYERS_READ]),
     },

@@ -113,7 +113,7 @@ describe("AuthService", () => {
       discordId: "discord",
       apiKeyAccess: {
         keyId: "key",
-        organizationIds: ["123"],
+        guildIds: ["123"],
         mode: "read" as const,
         personalData: false,
         expiresAt: null,

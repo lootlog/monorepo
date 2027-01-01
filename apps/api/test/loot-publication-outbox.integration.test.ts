@@ -165,7 +165,7 @@ describe("durable loot publications", () => {
         database
           .select()
           .from(lootSubmissionTable)
-          .where(eq(lootSubmissionTable.organizationLootRecordId, record.id)),
+          .where(eq(lootSubmissionTable.guildLootRecordId, record.id)),
       ),
     ).toHaveLength(1);
   });
@@ -221,7 +221,7 @@ describe("durable loot publications", () => {
     for (const guildId of [first.id, second.id]) {
       expect(published.get(guildId)).toMatchObject({
         id: accepted.id,
-        submissions: [{ guildId: guildId, lootId: accepted.id }],
+        submissions: [{ guildId, lootId: accepted.id }],
       });
     }
 
@@ -281,10 +281,10 @@ describe("durable loot publications", () => {
     const observations: string[][] = [];
 
     const signal = database
-      .select({ organizationIds: lootPublicationOutboxTable.organizationIds })
+      .select({ guildIds: lootPublicationOutboxTable.guildIds })
       .from(lootPublicationOutboxTable)
       .where(
-        arrayOverlaps(lootPublicationOutboxTable.organizationIds, [
+        arrayOverlaps(lootPublicationOutboxTable.guildIds, [
           first.id,
           second.id,
         ]),
@@ -293,7 +293,7 @@ describe("durable loot publications", () => {
         Effect.tap((rows) =>
           Effect.sync(() => {
             observations.push([
-              ...new Set(rows.flatMap((row) => row.organizationIds)),
+              ...new Set(rows.flatMap((row) => row.guildIds)),
             ]);
           }),
         ),

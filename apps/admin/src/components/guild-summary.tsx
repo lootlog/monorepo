@@ -20,7 +20,7 @@ export function GuildSummary({
   details: AdminGuildDetails;
   webUrl: string;
 }) {
-  const { organization: guild, usage } = details;
+  const { guild, usage } = details;
   const limits = details.entitlement.effective;
   const ownerName = guild.owner.name ?? guild.owner.discordId;
 

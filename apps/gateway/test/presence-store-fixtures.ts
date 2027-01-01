@@ -399,7 +399,7 @@ export const publish = (
 ) =>
   Effect.runPromise(
     store.publish(target, {
-      organizationIds: joinedGuilds(target),
+      guildIds: joinedGuilds(target),
       ...data,
     }),
   );

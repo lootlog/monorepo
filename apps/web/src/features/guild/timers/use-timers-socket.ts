@@ -150,18 +150,17 @@ export const useTimersSocket = ({ socket, guilds }: Options) => {
       const restricted = changes.filter(
         (change) =>
           change.restricted &&
-          (change.areas.includes("timers") ||
-            change.areas.includes("organization")),
+          (change.areas.includes("timers") || change.areas.includes("guild")),
       );
 
       if (restricted.length > 0) {
         const allAliasesKnown = restricted.every((change) =>
-          guilds?.some((guild) => guild.id === change.organizationId),
+          guilds?.some((guild) => guild.id === change.guildId),
         );
 
         clearRestrictedTimers(
           allAliasesKnown
-            ? restricted.map((change) => change.organizationId)
+            ? restricted.map((change) => change.guildId)
             : undefined,
         );
       }
@@ -170,8 +169,7 @@ export const useTimersSocket = ({ socket, guilds }: Options) => {
         changes.some(
           (change) =>
             change.expanded &&
-            (change.areas.includes("timers") ||
-              change.areas.includes("organization")),
+            (change.areas.includes("timers") || change.areas.includes("guild")),
         )
       )
         reconcile();
@@ -184,8 +182,7 @@ export const useTimersSocket = ({ socket, guilds }: Options) => {
         payload.accessPolicyChanges.some(
           (change) =>
             change.restricted &&
-            (change.areas.includes("timers") ||
-              change.areas.includes("organization")),
+            (change.areas.includes("timers") || change.areas.includes("guild")),
         ) ||
         guilds?.some((guild) => !joinedGuilds.has(guild.id))
       ) {

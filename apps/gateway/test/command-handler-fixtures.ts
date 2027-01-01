@@ -216,7 +216,7 @@ export const onlinePresence = (
 ): NonNullable<SessionData["presence"]> => ({
   userId: "user-1",
   sessionId: "connection-1",
-  organizationIds: [...guildIds],
+  guildIds: [...guildIds],
   platform,
   status: "online",
   confidence: "reported",

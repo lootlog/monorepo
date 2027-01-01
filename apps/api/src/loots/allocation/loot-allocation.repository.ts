@@ -78,7 +78,7 @@ const authorizedSubmissionExists = (
       .from(allocationRecord)
       .innerJoin(
         allocationSubmission,
-        eq(allocationSubmission.organizationLootRecordId, allocationRecord.id),
+        eq(allocationSubmission.guildLootRecordId, allocationRecord.id),
       )
       .innerJoin(
         allocationMember,

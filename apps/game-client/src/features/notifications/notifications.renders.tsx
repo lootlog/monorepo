@@ -14,7 +14,7 @@ const npcReport = (index: number): ServerEvent => ({
   v: 1,
   type: "notification.sent",
   data: {
-    organizationId: "guild-1",
+    guildId: "guild-1",
     payload: {
       notificationId: `report-${index}`,
       guildId: "guild-1",

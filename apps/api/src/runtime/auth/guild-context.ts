@@ -78,7 +78,7 @@ const REFRESH_AHEAD_FRACTION = 2 / 3;
 const STALE_REFRESH_RETRY_SECONDS = 60;
 
 const refreshAheadKey = (userId: string, guildId: string) =>
-  `organization-context:refresh-ahead:${userId}:${guildId}`;
+  `guild-context:refresh-ahead:${userId}:${guildId}`;
 
 export class GuildNotFound extends TaggedErrorClass<
   GuildNotFound,
@@ -231,12 +231,12 @@ export class GuildContextLookup extends Context.Service<
               priority: MEMBER_REFRESH_PRIORITY.BACKGROUND,
               reason:
                 age <= softTtl
-                  ? "organization-context-refresh-ahead"
-                  : "organization-context-stale",
+                  ? "guild-context-refresh-ahead"
+                  : "guild-context-stale",
             }).pipe(Effect.tapError(() => cache.del(key).pipe(Effect.ignore)));
           }).pipe(
             Effect.ignore,
-            Effect.withSpan("organization-context.refresh-ahead"),
+            Effect.withSpan("guild-context.refresh-ahead"),
             Effect.forkDetach,
           );
 
@@ -335,10 +335,7 @@ export class GuildContextLookup extends Context.Service<
 
               return toGuildContext(guild, member, options.discordId);
             }).pipe(
-              withAdapterSpan(
-                "organization-context.lookup",
-                "drizzle-redis-discord",
-              ),
+              withAdapterSpan("guild-context.lookup", "drizzle-redis-discord"),
             ),
         });
       }),

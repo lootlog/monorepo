@@ -66,6 +66,15 @@ test("opening the list in an older build keeps what a newer build marked seen", 
   expect(markSeen(olderBuild, null)).toEqual(["old"]);
 });
 
+test("renamed Guild entries stay read after an upgrade", () => {
+  const previous = "2026-12-11-organization-announcements";
+  const current = "2026-12-11-guild-announcements";
+  const entries = [item(current, "2026-12-11")];
+
+  expect(getUnreadIds(entries, [previous])).toEqual([]);
+  expect(markSeen(entries, [previous])).toEqual([current]);
+});
+
 test("a filter keeps an entry met on any chosen surface and narrows by type", () => {
   const items = [
     item("both", "2026-11-18", { surfaces: ["game-client", "web"] }),

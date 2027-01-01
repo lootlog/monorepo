@@ -199,7 +199,7 @@ export class AppSocket {
     world: string,
   ): Promise<readonly AirTagMapThreatEvent[]> {
     const response = await this.realtime.request("air-tag.map-threats.fetch", {
-      organizationId: guildId,
+      guildId,
       world,
     });
 
@@ -215,7 +215,7 @@ export class AppSocket {
     world: string,
   ): Promise<NpcPresenceSnapshot> {
     return this.realtime.request("npc-presence.fetch", {
-      organizationId: guildId,
+      guildId,
       world,
     });
   }
@@ -374,7 +374,7 @@ export class AppSocket {
     if (!response) throw new Error("Invalid session.join response");
     this.id = response.connectionId;
 
-    this.joinedGuildIds = [...response.organizationIds];
+    this.joinedGuildIds = [...response.guildIds];
 
     this.applyAccessPolicy(response.accessPolicy);
     resetLootRejections(response.lootSettingsGuildIds);
@@ -435,7 +435,7 @@ export class AppSocket {
 
     try {
       await this.realtime.request("presence.publish", {
-        organizationIds: [...guildIds],
+        guildIds: [...guildIds],
         isAfk: game.hero.stasis,
         character: {
           world: game.world,
@@ -471,7 +471,7 @@ export class AppSocket {
     try {
       const response = await this.request(
         "presence.fetch",
-        { organizationId: guildId, world, delivery: "response" },
+        { guildId, world, delivery: "response" },
         timeoutMs,
       );
 
@@ -496,7 +496,7 @@ export class AppSocket {
 
     if (event.type === "session.joined") {
       this.id = event.data.connectionId;
-      this.joinedGuildIds = [...event.data.organizationIds];
+      this.joinedGuildIds = [...event.data.guildIds];
       this.applyAccessPolicy(event.data.accessPolicy);
 
       return;
@@ -509,11 +509,11 @@ export class AppSocket {
       resetLootRejections(event.data.lootSettingsGuildIds);
       const joinedGuilds = new Set(this.joinedGuildIds);
 
-      const addedGuild = event.data.organizationIds.some(
+      const addedGuild = event.data.guildIds.some(
         (id) => !joinedGuilds.has(id),
       );
 
-      this.joinedGuildIds = [...event.data.organizationIds];
+      this.joinedGuildIds = [...event.data.guildIds];
       this.applyAccessPolicy(event.data.accessPolicy);
 
       if (addedGuild) void this.publishPresence();
@@ -522,7 +522,7 @@ export class AppSocket {
     }
 
     if (event.type === "presence.delta") {
-      const { organizationId: guildId } = event.data;
+      const { guildId } = event.data;
 
       for (const change of event.data.changes)
         this.listeners.emit(
@@ -558,7 +558,7 @@ export class AppSocket {
   private dispatchJoin(result: SessionJoined, data: GameSessionJoinData): void {
     this.listeners.emit("join", {
       characterIdentity: getGameSessionIdentity(data),
-      guildIds: [...result.organizationIds],
+      guildIds: [...result.guildIds],
     } satisfies JoinResult);
   }
 }

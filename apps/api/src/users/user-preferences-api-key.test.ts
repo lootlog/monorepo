@@ -68,7 +68,7 @@ test("key preferences hide unselected guilds and reject Guild list replacements"
           discordId: "discord-1",
           apiKey: {
             keyId: "key",
-            organizationIds: ["1"],
+            guildIds: ["1"],
             personalData: true,
             mode: "read-write",
             expiresAt: null,

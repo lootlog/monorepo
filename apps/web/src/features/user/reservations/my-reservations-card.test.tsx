@@ -94,7 +94,7 @@ it("keeps cached reservations visible and marks them stale after a refresh failu
           reservationTimeGranularityMinutes: 15,
           reservationMaxAdvanceDays: 7,
         },
-        sourceOrganization: {
+        sourceGuild: {
           name: "Lootlog",
           iconUrl: null,
           isCurrent: true,

@@ -165,7 +165,7 @@ describe("filtered loot reads", () => {
         );
         await run(
           database.insert(lootSubmissionTable).values({
-            organizationLootRecordId: id,
+            guildLootRecordId: id,
             memberId: 1,
             updatedAt: now,
           }),

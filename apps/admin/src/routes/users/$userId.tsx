@@ -96,7 +96,7 @@ function UserPage() {
           </Alert>
         )}
       </Section>
-      <Section id="organizations" title={text.userGuildsHeading}>
+      <Section id="guilds" title={text.userGuildsHeading}>
         {guilds.status === "ok" ? (
           <UserGuilds guilds={guilds.value} />
         ) : (

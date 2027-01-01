@@ -113,7 +113,7 @@ it("shares presence with online rows without committing the timer subtree for sa
     v: 1,
     type: "presence.delta",
     data: {
-      organizationId: "guild-1",
+      guildId: "guild-1",
       revision: 2,
       changes: Array.from({ length: 1000 }, (_, index) => ({
         action: "upsert",
@@ -130,7 +130,7 @@ it("shares presence with online rows without committing the timer subtree for sa
     v: 1,
     type: "presence.delta",
     data: {
-      organizationId: "guild-1",
+      guildId: "guild-1",
       revision: 3,
       changes: [
         {

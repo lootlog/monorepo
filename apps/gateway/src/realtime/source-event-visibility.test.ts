@@ -37,7 +37,7 @@ const timer = (
   v: 1,
   type: "timer.created",
   data: {
-    organizationId: "guild",
+    guildId: "guild",
     payload: { guildId: "guild", npc },
   },
 });
@@ -48,7 +48,7 @@ const timerDeleted = (
   v: 1,
   type: "timer.deleted",
   data: {
-    organizationId: "guild",
+    guildId: "guild",
     payload: { guildId: "guild", routing },
   },
 });
@@ -111,7 +111,7 @@ describe("source visibility at delivery", () => {
         v: 1,
         type,
         data: {
-          organizationId: "guild",
+          guildId: "guild",
           payload: { guildId, heroNpcLvl },
         },
       });
@@ -260,7 +260,7 @@ describe("source visibility at delivery", () => {
         v: 1,
         type: "timer.created",
         data: {
-          organizationId: "guild",
+          guildId: "guild",
           payload: { guildId: "other", npc: { type: "HERO", lvl: 250 } },
         },
       }),
@@ -281,7 +281,7 @@ describe("source visibility at delivery", () => {
       v: 1,
       type: "hero-run.updated",
       data: {
-        organizationId: "guild",
+        guildId: "guild",
         payload: { guildId: "guild", world: "jaruna", hero: { lvl } },
       },
     });
@@ -302,7 +302,7 @@ describe("source visibility at delivery", () => {
       v: 1,
       type: "hero-sighting.updated",
       data: {
-        organizationId: "guild",
+        guildId: "guild",
         payload: { guildId, world: "jaruna", hero },
       },
     });
@@ -336,7 +336,7 @@ describe("source visibility at delivery", () => {
           v: 1,
           type,
           data: {
-            organizationId: "guild",
+            guildId: "guild",
             payload: { type: "NORMAL", message: "text" },
           },
         }),
@@ -348,7 +348,7 @@ describe("source visibility at delivery", () => {
           v: 1,
           type,
           data: {
-            organizationId: "guild",
+            guildId: "guild",
             payload: { routing: { tier: "base" } },
           },
         }),
@@ -356,15 +356,15 @@ describe("source visibility at delivery", () => {
   });
   test("restricts member refresh status and its subscription to administrators", () => {
     const scope = {
-      topic: "organization.members",
-      organizationId: "guild",
+      topic: "guild.members",
+      guildId: "guild",
     } as const;
 
     const event = {
       v: 1,
       type: "member-refresh.updated",
       data: {
-        organizationId: "guild",
+        guildId: "guild",
         payload: { failedIds: ["member-id"] },
       },
     } as const;
@@ -388,7 +388,7 @@ test("NPC gathering updates retain source tier and level restrictions after sign
     v: 1,
     type: "party-ready-room.updated",
     data: {
-      organizationId: "guild",
+      guildId: "guild",
       payload: { type: "UPSERT", projection: { npc: { type: "HERO", lvl } } },
     },
   });
@@ -420,7 +420,7 @@ test("gathering organizers retain their own NPC updates with sending permission"
     v: 1,
     type: "party-ready-room.updated",
     data: {
-      organizationId: "guild",
+      guildId: "guild",
       payload: {
         type: "UPSERT",
         projection: {

@@ -19,6 +19,11 @@ on paths that run for every connected Game client.
 
 ### Protocol and compatibility
 
+The [Guild cutover](../operations.md#guild-contract-cutover) keeps v1 framing
+but changes topic names and fields in both directions. Old and new clients
+and replicas cannot share this rollout. Drain the old connections and
+recreate subscriptions on the new contract.
+
 - **`features`** (`packages/protocol/src/realtime/protocol.ts`): `session.join` lists the events a client understands beyond the original set, and the gateway sends newer events only to clients that list them; old gateways ignore the field. `RealtimeClient` ignores unknown event types (`decodeInboundRealtimeFrame` in `packages/protocol/src/realtime/codec.ts`), but clients built before that close on them, so the flag is still required. `kill-stats.changed` and aura changes follow this rule (`apps/gateway/src/realtime/source-event-visibility.ts`, `apps/gateway/src/realtime/subscription-policy.ts`).
 - **`getPingScopes`** (`apps/gateway/src/realtime/ping-routing.ts`): loot split choices reuse ping scopes, because a new topic would appear in `session.joined` for older clients that cannot decode it.
 - **`CharacterAurasChangedSchema`** (`packages/schema/src/character-aura.ts`): aura ids are plain strings, so a client skips an unknown aura instead of rejecting the frame.

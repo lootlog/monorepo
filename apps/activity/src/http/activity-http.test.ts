@@ -371,7 +371,7 @@ it("restricts API keys after canonical guild resolution and before writes", asyn
 
   const access = {
     keyId: "key",
-    organizationIds: ["123"],
+    guildIds: ["123"],
     mode: "read",
     personalData: false,
     expiresAt: null,

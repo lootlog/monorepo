@@ -17,7 +17,7 @@ const presence = (
   v: 1,
   type: "npc-presence.updated",
   data: {
-    organizationId: "guild-1",
+    guildId: "guild-1",
     world,
     revision,
     npc,

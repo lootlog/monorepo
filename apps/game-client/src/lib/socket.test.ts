@@ -118,7 +118,7 @@ it.each(["success", "policy", "player"])(
           type: "permissions.updated",
           data: {
             changes: [],
-            organizationIds: ["guild-1"],
+            guildIds: ["guild-1"],
             subscriptionScopes: [],
             accessPolicy: createAccessPolicySnapshot(
               [
@@ -138,7 +138,7 @@ it.each(["success", "policy", "player"])(
       if (bytes === undefined) throw new Error("Expected presence publication");
       expect(decodeRealtimeFrame(bytes)).toMatchObject({
         type: "presence.publish",
-        data: { organizationIds: ["guild-1"] },
+        data: { guildIds: ["guild-1"] },
       });
 
       if (mode === "player") void activeFacade.publishPresence();
@@ -253,7 +253,7 @@ describe("access policy synchronization", () => {
               type: "permissions.updated",
               data: {
                 changes: [],
-                organizationIds: [],
+                guildIds: [],
                 subscriptionScopes: [],
                 accessPolicy: policy,
               },
@@ -284,7 +284,7 @@ describe("access policy synchronization", () => {
             status: "success",
             data: {
               connectionId: "connection",
-              organizationIds: ["guild-1"],
+              guildIds: ["guild-1"],
               subscriptionScopes: [],
               accessPolicy: policy,
             },
@@ -352,7 +352,7 @@ describe("access policy synchronization", () => {
             type: "permissions.updated",
             data: {
               changes: [],
-              organizationIds: ["guild-1"],
+              guildIds: ["guild-1"],
               subscriptionScopes: [],
               accessPolicy: policy,
             },
@@ -424,7 +424,7 @@ it("lets the provider rejoin the current world once after reconnect", async () =
             status: "success",
             data: {
               connectionId: "fixture",
-              organizationIds: [],
+              guildIds: [],
               subscriptionScopes: [],
               accessPolicy: ownerAccessPolicy([]),
             },

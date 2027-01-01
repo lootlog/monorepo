@@ -231,7 +231,7 @@ describe("guild context lookup", () => {
       guildId,
       userId: identity.userId,
       priority: MEMBER_REFRESH_PRIORITY.BACKGROUND,
-      reason: "organization-context-refresh-ahead",
+      reason: "guild-context-refresh-ahead",
     };
 
     expect(result.queueRefresh.mock.calls).toEqual([[refresh], [refresh]]);
@@ -363,7 +363,7 @@ describe("guild context lookup", () => {
 
     expect(await lookupWith(stored, true)).toEqual({
       permissions: [[Capability.LOOTLOG_ACCESS], [Capability.LOOTLOG_ACCESS]],
-      queued: ["organization-context-stale"],
+      queued: ["guild-context-stale"],
       cached: false,
       waitedForDiscord: 0,
     });

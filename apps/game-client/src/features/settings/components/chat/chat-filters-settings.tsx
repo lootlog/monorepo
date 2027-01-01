@@ -15,9 +15,7 @@ const t = getFixedT();
 export const ChatFiltersSettings = () => {
   const { hiddenNpcTypes, ready, setNpcTypeVisible } = useHiddenNpcTypes();
 
-  const showAnnouncements = useSettingField(
-    "chat.showOrganizationAnnouncements",
-  );
+  const showAnnouncements = useSettingField("chat.showGuildAnnouncements");
 
   return (
     <SettingsTabLayout>
@@ -57,7 +55,7 @@ export const ChatFiltersSettings = () => {
       >
         <SettingsRow
           htmlFor="chat-guild-announcements-toggle"
-          settingKeys={["chat.showOrganizationAnnouncements"]}
+          settingKeys={["chat.showGuildAnnouncements"]}
           label={t("settings.chatFilters.guildAnnouncements.label")}
         >
           <Switch

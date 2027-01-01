@@ -182,16 +182,13 @@ export const makeLootAcceptanceFixture = () => {
     runtime.runPromise(
       database
         .select({
-          organizationLootRecordId: lootMapPlayerTable.organizationLootRecordId,
+          guildLootRecordId: lootMapPlayerTable.guildLootRecordId,
           playerSnapshotId: lootMapPlayerTable.playerSnapshotId,
         })
         .from(lootMapPlayerTable)
         .innerJoin(
           guildLootRecordTable,
-          eq(
-            guildLootRecordTable.id,
-            lootMapPlayerTable.organizationLootRecordId,
-          ),
+          eq(guildLootRecordTable.id, lootMapPlayerTable.guildLootRecordId),
         )
         .where(
           and(

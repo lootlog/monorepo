@@ -29,7 +29,7 @@ it("delivers only updates for the current guild and stops after unmount", () => 
         v: 1,
         type: "member-refresh.updated",
         data: {
-          organizationId: guildId,
+          guildId,
           payload: {
             guildId,
             jobId: 1,

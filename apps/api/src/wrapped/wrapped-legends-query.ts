@@ -86,7 +86,7 @@ const legendsPerPlayer = (
       })
       .from(legendLoots)
       .innerJoin(record, eq(record.lootId, legendLoots.lootId))
-      .innerJoin(submission, eq(submission.organizationLootRecordId, record.id))
+      .innerJoin(submission, eq(submission.guildLootRecordId, record.id))
       .innerJoin(member, eq(member.id, submission.memberId))
       .where(
         withoutUserId === undefined

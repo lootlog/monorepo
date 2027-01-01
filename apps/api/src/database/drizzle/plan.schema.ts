@@ -12,7 +12,7 @@ import { guildTable } from "./guild.schema.js";
 export const planEnum = pgEnum("Plan", ["premium"]);
 
 export const guildEntitlementTable = pgTable(
-  "OrganizationEntitlement",
+  "GuildEntitlement",
   {
     guildId: text("guildId").notNull().primaryKey(),
     plan: planEnum("plan"),
@@ -24,7 +24,7 @@ export const guildEntitlementTable = pgTable(
   },
   (table) => [
     namedForeignKey(
-      "OrganizationEntitlement_guildId_fkey",
+      "GuildEntitlement_guildId_fkey",
       table.guildId,
       guildTable.id,
       "cascade",

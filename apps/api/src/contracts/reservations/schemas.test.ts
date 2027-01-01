@@ -15,7 +15,7 @@ const reservation = {
   comment: null,
   createdAt: "2026-09-04T11:00:00Z",
   author: { userId: "user-1", displayName: "Player", avatarUrl: null },
-  sourceOrganization: {
+  sourceGuild: {
     name: "Guild",
     iconUrl: null,
     isCurrent: true,

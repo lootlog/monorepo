@@ -125,10 +125,7 @@ export function ReservationShareInvitation({
     );
   }
 
-  const {
-    sourceOrganization: sourceGuild,
-    eligibleTargetOrganizations: guilds,
-  } = previewQuery.data;
+  const { sourceGuild, eligibleTargetGuilds: guilds } = previewQuery.data;
 
   return (
     <>

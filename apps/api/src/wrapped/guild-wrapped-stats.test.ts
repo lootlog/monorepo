@@ -116,7 +116,7 @@ describe("rankGuild", () => {
   it("places a Guild among the others without naming them", () => {
     expect(rankGuild(counts, "guild-0")).toEqual({
       percentile: 5,
-      organizations: 20,
+      guilds: 20,
     });
     expect(rankGuild(counts, "guild-9")?.percentile).toBe(50);
   });

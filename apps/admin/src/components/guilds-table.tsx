@@ -49,7 +49,7 @@ export function GuildsTable({
                   <TextLink
                     render={
                       <Link
-                        to="/organizations/$guildId"
+                        to="/guilds/$guildId"
                         params={{ guildId: guild.id }}
                       />
                     }

@@ -33,8 +33,8 @@ describe("realtime Dragonfly integration: npc presence", () => {
       created.socket.data.character = created.socket.data.presence?.character;
       hub.register(created.socket);
       hub.subscribe(created.socket, {
-        topic: "organization.timers",
-        organizationId: "guild-1",
+        topic: "guild.timers",
+        guildId: "guild-1",
       });
 
       return created;
@@ -51,7 +51,7 @@ describe("realtime Dragonfly integration: npc presence", () => {
 
     const report = (npcs: (typeof elite)[], world = "classic") => ({
       world,
-      organizationIds: ["guild-1"],
+      guildIds: ["guild-1"],
       npcs,
       map: "Mroczny Przesmyk",
     });
@@ -65,7 +65,7 @@ describe("realtime Dragonfly integration: npc presence", () => {
 
     expect(presenceUpdates(first.frames)).toEqual([
       expect.objectContaining({
-        organizationId: "guild-1",
+        guildId: "guild-1",
         world: "classic",
         npc: elite,
         standing: true,

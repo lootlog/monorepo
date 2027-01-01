@@ -330,7 +330,7 @@ export const makeBingoEvaluator = (
             .innerJoin(
               lootSubmissionTable,
               eq(
-                lootSubmissionTable.organizationLootRecordId,
+                lootSubmissionTable.guildLootRecordId,
                 guildLootRecordTable.id,
               ),
             )

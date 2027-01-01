@@ -49,13 +49,13 @@ const grantsByDiscordId = new Map<string, UserGuildData[]>([
   ],
 ]);
 
-const snapshotReads: Array<{ organizationId: string; world?: string }> = [];
+const snapshotReads: Array<{ guildId: string; world?: string }> = [];
 
 const onlinePresence = {
   userId: "user-2",
   discordId: "discord-2",
   sessionId: "session-2",
-  organizationIds: ["guild-1"],
+  guildIds: ["guild-1"],
   platform: "game" as const,
   status: "online" as const,
   confidence: "verified" as const,
@@ -71,10 +71,10 @@ const guilds: GatewayHttpDependencies["guilds"] = {
 const presence: GatewayHttpDependencies["presence"] = {
   snapshot: (_viewer, guildId, world) =>
     Effect.sync(() => {
-      snapshotReads.push({ organizationId: guildId, world });
+      snapshotReads.push({ guildId, world });
 
       return {
-        organizationId: guildId,
+        guildId,
         world,
         revision: 1,
         presences: [onlinePresence],
@@ -380,7 +380,7 @@ describe("gateway HTTP boundary", () => {
     const read = (discordId?: string) =>
       fetch(
         new Request(
-          "https://gateway.example/organizations/guild-1/presence?world=Aldous",
+          "https://gateway.example/guilds/guild-1/presence?world=Aldous",
           {
             headers: discordId
               ? { "x-auth-user-id": "user-1", "x-auth-discord-id": discordId }
@@ -401,14 +401,12 @@ describe("gateway HTTP boundary", () => {
 
     expect(allowed?.status).toBe(200);
     expect(await allowed?.json()).toEqual({
-      organizationId: "guild-1",
+      guildId: "guild-1",
       world: "Aldous",
       revision: 1,
       presences: [presenceWithoutDiscordId],
     });
-    expect(snapshotReads).toEqual([
-      { organizationId: "guild-1", world: "Aldous" },
-    ]);
+    expect(snapshotReads).toEqual([{ guildId: "guild-1", world: "Aldous" }]);
   });
 
   test("rejects credentials in websocket URLs before upgrade", async () => {
@@ -504,7 +502,7 @@ test("server API key upgrades allow absent Origin while preserving session and a
     "x-auth-discord-id": "d",
     "x-auth-api-key-access": JSON.stringify({
       keyId: "key",
-      organizationIds: ["123"],
+      guildIds: ["123"],
       mode: "read",
       personalData: false,
       expiresAt: null,
@@ -517,7 +515,7 @@ test("server API key upgrades allow absent Origin while preserving session and a
       upgrade: (_request, options) => {
         upgraded = true;
         expect(options.data.platform).toBe("web-app");
-        expect(options.data.apiKeyAccess?.organizationIds).toEqual(["123"]);
+        expect(options.data.apiKeyAccess?.guildIds).toEqual(["123"]);
 
         return true;
       },

@@ -131,10 +131,7 @@ export const makeLootPersistence = (
             .from(lootCommentTable)
             .innerJoin(
               guildLootRecordTable,
-              eq(
-                guildLootRecordTable.id,
-                lootCommentTable.organizationLootRecordId,
-              ),
+              eq(guildLootRecordTable.id, lootCommentTable.guildLootRecordId),
             )
             .innerJoin(
               memberTable,
@@ -195,7 +192,7 @@ export const makeLootPersistence = (
               const comments = yield* transaction
                 .insert(lootCommentTable)
                 .values({
-                  organizationLootRecordId: record.id,
+                  guildLootRecordId: record.id,
                   memberId: member.id,
                   content: options.body.content,
                   updatedAt: new Date(yield* Clock.currentTimeMillis),
@@ -269,7 +266,7 @@ export const makeLootPersistence = (
               yield* transaction
                 .insert(lootLikeTable)
                 .values({
-                  organizationLootRecordId: record.id,
+                  guildLootRecordId: record.id,
                   memberId: member.id,
                 })
                 .onConflictDoNothing();
@@ -278,7 +275,7 @@ export const makeLootPersistence = (
                 .delete(lootLikeTable)
                 .where(
                   and(
-                    eq(lootLikeTable.organizationLootRecordId, record.id),
+                    eq(lootLikeTable.guildLootRecordId, record.id),
                     eq(lootLikeTable.memberId, member.id),
                   ),
                 );
@@ -296,7 +293,7 @@ export const makeLootPersistence = (
                 memberTable,
                 eq(memberTable.id, lootLikeTable.memberId),
               )
-              .where(eq(lootLikeTable.organizationLootRecordId, record.id))
+              .where(eq(lootLikeTable.guildLootRecordId, record.id))
               .orderBy(
                 asc(lootLikeTable.createdAt),
                 asc(lootLikeTable.memberId),

@@ -163,7 +163,7 @@ it("updates world cache only while joined and subscribed, including listener cle
   const created = {
     v: 1,
     type: "timer.created",
-    data: { organizationId: "guild-1", payload: event },
+    data: { guildId: "guild-1", payload: event },
   } as const;
 
   try {
@@ -180,7 +180,7 @@ it("updates world cache only while joined and subscribed, including listener cle
       v: 1,
       type: "timer.deleted",
       data: {
-        organizationId: "guild-1",
+        guildId: "guild-1",
         payload: createTimerDeletedEventFixture(event),
       },
     });
@@ -224,7 +224,7 @@ it("stores a socket timer in the same shape as a loaded one, keeping who reset i
       v: 1,
       type: "timer.created",
       data: {
-        organizationId: "guild-1",
+        guildId: "guild-1",
         payload: {
           ...createTimerResponseFixture(),
           member: {
@@ -310,7 +310,7 @@ it("refreshes an active timer snapshot after a socket reconnect with unchanged p
       v: 1,
       type: "timer.deleted",
       data: {
-        organizationId: "guild-1",
+        guildId: "guild-1",
         payload: createTimerDeletedEventFixture(event),
       },
     });
@@ -319,7 +319,7 @@ it("refreshes an active timer snapshot after a socket reconnect with unchanged p
     await gateway.receive({
       v: 1,
       type: "timer.created",
-      data: { organizationId: "guild-1", payload: event },
+      data: { guildId: "guild-1", payload: event },
     });
     expect(fixture.queryClient.getQueryData(key)).toEqual([
       { ...timer, isPending: false },

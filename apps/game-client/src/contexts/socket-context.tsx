@@ -306,11 +306,7 @@ export const SocketProvider = ({
       for (const observer of accessPolicyObservers)
         observer.update?.(queryClient, data.accessPolicy);
 
-      setJoinedGuilds(
-        data.accessPolicy.organizations.map(
-          ({ organizationId: guildId }) => guildId,
-        ),
-      );
+      setJoinedGuilds(data.accessPolicy.guilds.map(({ guildId }) => guildId));
     };
 
     const rememberReconnecting = () => {

@@ -43,7 +43,7 @@ const reservation: MyReservationsResponseDtoItemsItem = {
   comment: null,
   createdAt: "2026-08-01T12:00:00.000Z",
   author: { userId: null, displayName: "Wild", avatarUrl: null },
-  sourceOrganization: {
+  sourceGuild: {
     name: "ZGARBIENI",
     iconUrl: null,
     isCurrent: false,
@@ -122,7 +122,7 @@ describe("MyReservationListItem", () => {
     });
 
     expect(link.getAttribute("href")).toBe(
-      reservation.sourceOrganization.calendarPath,
+      reservation.sourceGuild.calendarPath,
     );
   });
 

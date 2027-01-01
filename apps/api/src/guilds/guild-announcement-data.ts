@@ -59,7 +59,7 @@ export class GuildAnnouncementData extends Context.Service<
 
       const getMany = (guildIds: ReadonlyArray<string>) =>
         operation(
-          "organization-announcement.read",
+          "guild-announcement.read",
           guildIds.length === 0
             ? Effect.succeed([])
             : database
@@ -88,7 +88,7 @@ export class GuildAnnouncementData extends Context.Service<
           Effect.gen(function* () {
             if (text.length === 0) {
               yield* operation(
-                "organization-announcement.delete",
+                "guild-announcement.delete",
                 database
                   .delete(guildAnnouncementTable)
                   .where(eq(guildAnnouncementTable.guildId, guildId)),
@@ -100,7 +100,7 @@ export class GuildAnnouncementData extends Context.Service<
             const updatedAt = new Date(yield* Clock.currentTimeMillis);
 
             const rows = yield* operation(
-              "organization-announcement.upsert",
+              "guild-announcement.upsert",
               database
                 .insert(guildAnnouncementTable)
                 .values({

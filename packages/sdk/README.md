@@ -18,6 +18,14 @@ bun add @lootlog/sdk
 The package uses ES modules and includes TypeScript declarations. Use a runtime
 with built-in `fetch`, such as Node.js 22+ or Bun.
 
+## Upgrading to 0.6.0
+
+Upgrade with the Guild contract in your target environment. Recompile imports,
+update reservation fields and recreate subscriptions using `guildId` and topics
+such as `guild.timers`. Refresh HTTP state after reconnecting. See the
+[contract changelog](https://developer.lootlog.pl/docs/changelog) for the
+breaking changes and the [realtime example](https://developer.lootlog.pl/docs/realtime#bun-example).
+
 ## Set up your API key
 
 Create a key at [developer.lootlog.pl/keys](https://developer.lootlog.pl/keys).

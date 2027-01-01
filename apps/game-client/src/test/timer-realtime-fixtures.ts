@@ -89,7 +89,7 @@ export const createTimerRealtimeFixture = () => {
           status: "success",
           data: {
             connectionId: "connection-1",
-            organizationIds: guildIds,
+            guildIds,
             subscriptionScopes: [],
             accessPolicy: accessPolicy ?? ownerAccessPolicy(guildIds),
           },

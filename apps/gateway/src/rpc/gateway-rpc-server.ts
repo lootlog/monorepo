@@ -14,11 +14,7 @@ const GatewayRpcHandlers = GatewayRpcGroup.toLayer(
     const presence = yield* Presence;
 
     return GatewayRpcGroup.of({
-      getOrganizationPresence: ({
-        userId,
-        discordId,
-        organizationId: guildId,
-      }) =>
+      getGuildPresence: ({ userId, discordId, guildId }) =>
         Effect.gen(function* () {
           const userGuilds = yield* guilds
             .getUserGuilds({ discordId, userId })

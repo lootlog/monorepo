@@ -236,7 +236,7 @@ describe("Reservations and Roles HttpApi handlers", () => {
 
   it("keeps an unauthorized target Guild hidden during invitation acceptance", async () => {
     const targetHidden = new ResourceNotFoundError({
-      code: "TARGET_ORGANIZATION_NOT_FOUND",
+      code: "TARGET_GUILD_NOT_FOUND",
     });
 
     const failure = new GuildWorkspaceOperationError({

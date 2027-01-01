@@ -245,7 +245,7 @@ it("keeps owner access, API-key scope, worlds and selected expired timers fresh 
           ...identity,
           apiKey: {
             keyId: "key",
-            organizationIds: guildIds,
+            guildIds,
             mode: "read",
             personalData: false,
             expiresAt: null,
@@ -287,7 +287,7 @@ it("keeps owner access, API-key scope, worlds and selected expired timers fresh 
             ...identity,
             apiKey: {
               keyId: "key",
-              organizationIds: guildIds,
+              guildIds,
               mode: "read",
               personalData: false,
               expiresAt: null,

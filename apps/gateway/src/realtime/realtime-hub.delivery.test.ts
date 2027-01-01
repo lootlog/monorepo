@@ -34,8 +34,8 @@ describe("RealtimeHub federation", () => {
 
       for (const guildId of ["guild-1", "guild-2"])
         hub.subscribe(target.socket, {
-          topic: "organization.loots",
-          organizationId: guildId,
+          topic: "guild.loots",
+          guildId,
         });
 
       return target;
@@ -150,7 +150,7 @@ describe("RealtimeHub federation", () => {
       await first.publishToDiscord(target.socket.data.discordId, {
         v: 1,
         type: "party-ready-room.updated",
-        data: { organizationId: "guild-3", payload },
+        data: { guildId: "guild-3", payload },
       });
     }
 
@@ -221,8 +221,8 @@ describe("RealtimeHub federation", () => {
     if (!hub) throw new Error("Missing hub");
 
     const scope = {
-      topic: "organization.chat",
-      organizationId: "guild-1",
+      topic: "guild.chat",
+      guildId: "guild-1",
     } as const;
 
     const target = makeTestSocket(makeAdminSession("slow"), 10);
@@ -239,7 +239,7 @@ describe("RealtimeHub federation", () => {
     const event = {
       v: 1,
       type: "chat.cleared",
-      data: { organizationId: "guild-1", payload: {} },
+      data: { guildId: "guild-1", payload: {} },
     } as const;
 
     await hub.publishToScope(scope, event);
@@ -265,14 +265,14 @@ describe("RealtimeHub federation", () => {
     hub.register(target.socket);
 
     const scope = {
-      topic: "organization.chat",
-      organizationId: "guild-1",
+      topic: "guild.chat",
+      guildId: "guild-1",
     } as const;
 
     const event = {
       v: 1,
       type: "chat.cleared",
-      data: { organizationId: scope.organizationId, payload: {} },
+      data: { guildId: scope.guildId, payload: {} },
     } as const;
 
     const message = {
@@ -319,7 +319,7 @@ describe("RealtimeHub federation", () => {
     const event = {
       v: 1,
       type: "chat.created",
-      data: { organizationId: "guild-1", payload: { id: "message-1" } },
+      data: { guildId: "guild-1", payload: { id: "message-1" } },
     } as const;
 
     expect(hub.sendEvent(target.socket, event)).toBe(true);
