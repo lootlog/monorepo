@@ -47,7 +47,7 @@ export const WindowTitleBar: FC<WindowTitleBarProps> = ({
 
   return (
     <div
-      className="ll:grid ll:h-6 ll:shrink-0 ll:grid-cols-[1fr_auto_1fr] ll:items-center ll:gap-1 ll:px-0.5"
+      className="ll:grid ll:h-full ll:shrink-0 ll:grid-cols-[1fr_auto_1fr] ll:items-center ll:gap-1 ll:px-0.5"
       onPointerDown={onPointerDown}
       style={{ touchAction: "none" }}
     >

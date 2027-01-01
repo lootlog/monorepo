@@ -1,16 +1,13 @@
 import type { FC, ReactNode } from "react";
 import { ScrollArea } from "@/components/ui/scroll-area";
-import { GuildSwitcher } from "@/components/guild-switcher";
+import { GuildSwitcherStrip } from "@/components/guild-switcher-strip";
 import { WorldSelector } from "@/components/world-selector";
 import { TimersFilters } from "./timers-filters";
 import { TimersGrid } from "./timers-grid";
 import { TimersEmptyState } from "./timers-empty-state";
 import type { TimerWithTimeLeft } from "../utils/timers-utils";
 import { cn } from "cn";
-import {
-  toolbarStripBleedClassName,
-  toolbarStripClassName,
-} from "@/components/ui/toolbar-strip";
+import { toolbarStripBleedClassName } from "@/components/ui/toolbar-strip";
 import { AsyncContent } from "@/components/async-content";
 import { getFixedT } from "@/i18n/translation";
 import { ConnectionStatusStrip } from "@/components/connection-status-strip";
@@ -65,26 +62,21 @@ export const TimersContent: FC<TimersContentProps> = ({
   return (
     <span
       className={cn(
-        "ll:relative ll:h-full ll:flex ll:flex-1 ll:flex-col ll:pt-1 ll:w-full",
+        "ll:relative ll:h-full ll:flex ll:flex-1 ll:flex-col ll:w-full",
         {
-          "ll:pt-0! ll:h-auto ll:min-h-0 ll:-mx-1 ll:w-auto": isUnderBag,
+          "ll:pt-1": compactView && !isUnderBag,
+          "ll:h-auto ll:min-h-0 ll:-mx-1 ll:w-auto": isUnderBag,
         },
       )}
     >
+      {!compactView && !isGrouping && <GuildSwitcherStrip />}
+      {!compactView && allowWorldSelection && (
+        <WorldSelector
+          className={isGrouping ? undefined : "ll:border-t-0"}
+          variant="strip"
+        />
+      )}
       <div className="ll:flex ll:flex-col ll:px-1">
-        {!compactView && !isGrouping && (
-          <div
-            className={cn(toolbarStripBleedClassName, toolbarStripClassName)}
-          >
-            <GuildSwitcher />
-          </div>
-        )}
-        {!compactView && allowWorldSelection && (
-          <WorldSelector
-            className={toolbarStripBleedClassName}
-            variant="strip"
-          />
-        )}
         {!compactView && timerFiltersEnabled && (
           <TimersFilters filtersKey={settingsKey} world={world} />
         )}
