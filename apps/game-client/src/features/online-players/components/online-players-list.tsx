@@ -1,4 +1,4 @@
-import { GuildSwitcher } from "@/components/guild-switcher";
+import { GuildSwitcherStrip } from "@/components/guild-switcher-strip";
 import { WorldSelector } from "@/components/world-selector";
 import { OnlinePlayersListContent } from "@/features/online-players/components/online-players-list-content";
 import { useOnlinePlayersFilters } from "@/features/online-players/hooks/use-online-players-filters";
@@ -14,7 +14,6 @@ import { useGameStore } from "@/store/game.store";
 import { getFixedT } from "@/i18n/translation";
 import { AsyncContent } from "@/components/async-content";
 import { ConnectionStatusStrip } from "@/components/connection-status-strip";
-import { toolbarStripClassName } from "@/components/ui/toolbar-strip";
 import { useLootlogGuilds } from "@/hooks/use-lootlog-guilds";
 import { EmptyState } from "@/components/empty-state";
 import { NoLootlogEmptyState } from "@/components/no-lootlog-empty-state";
@@ -176,14 +175,12 @@ export const OnlinePlayersList: FC<OnlinePlayersListProps> = ({
 
   return (
     <div className="ll:relative ll:h-full ll:w-full">
-      <div className="ll:flex ll:flex-col ll:h-full ll:overflow-hidden ll:pt-1">
+      <div className="ll:flex ll:flex-col ll:h-full ll:overflow-hidden">
         {filtersVisible && (
           <>
-            <div className={toolbarStripClassName}>
-              <GuildSwitcher />
-            </div>
+            <GuildSwitcherStrip />
             {allowWorldSelection && (
-              <WorldSelector className="ll:-mt-px" variant="strip" />
+              <WorldSelector className="ll:border-t-0" variant="strip" />
             )}
 
             <OnlinePlayersFilters

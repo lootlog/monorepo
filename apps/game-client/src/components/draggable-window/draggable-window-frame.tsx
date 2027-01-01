@@ -57,10 +57,12 @@ const RESIZE_HIDDEN_PHASES: ReadonlySet<WindowAnimationPhase> = new Set([
 
 const getWindowSurfaceClassName = ({
   collapsed,
+  disableTitle,
   animationPhase,
   opacity,
   isMaxHeightAdjustmentArmed,
 }: {
+  disableTitle: boolean | undefined;
   collapsed: boolean | undefined;
   animationPhase: WindowAnimationPhase;
   opacity: WindowOpacity;
@@ -70,6 +72,7 @@ const getWindowSurfaceClassName = ({
     "ll:w-full ll:h-full ll:overflow-hidden ll:rounded-lg ll:shadow-[2px_2px_3px_3px_rgba(12,13,13,0.4)] ll:border ll:border-white/50 ll:relative ll:text-foreground ll:flex ll:flex-col",
     collapsed ? "ll:p-0.5" : "ll:p-1",
     {
+      "ll:pt-0": !collapsed && !disableTitle,
       "ll-window-preparing": animationPhase === "preparing",
       "ll-window-enter": animationPhase === "enter",
       "ll-window-exit": animationPhase === "exit",
@@ -172,6 +175,7 @@ export function DraggableWindowFrame(props: DraggableWindowFrameProps) {
       <div
         className={getWindowSurfaceClassName({
           collapsed,
+          disableTitle,
           animationPhase,
           opacity,
           isMaxHeightAdjustmentArmed,
@@ -185,7 +189,7 @@ export function DraggableWindowFrame(props: DraggableWindowFrameProps) {
         }}
       >
         {!disableTitle && (
-          <div ref={titleBarRef}>
+          <div ref={titleBarRef} className={collapsed ? "ll:h-6" : "ll:h-7"}>
             <WindowTitleBar
               title={title}
               titleId={titleId}
