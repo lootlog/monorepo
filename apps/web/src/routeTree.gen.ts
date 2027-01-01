@@ -75,7 +75,6 @@ import { Route as AuthenticatedReservationSharingInvitationsTokenRouteImport } f
 import { Route as AuthenticatedGuildIdBingoBoardIdEditRouteImport } from './routes/_authenticated/$guildId/bingo_.$boardId_.edit'
 import { Route as AuthenticatedGuildIdEventsEventIdIndexRouteImport } from './routes/_authenticated/$guildId/events_.$eventId_/index'
 import { Route as AuthenticatedGuildIdEventsEventIdEditRouteImport } from './routes/_authenticated/$guildId/events_.$eventId_.edit'
-import { Route as AuthenticatedGuildIdEventsEventIdGuardRouteImport } from './routes/_authenticated/$guildId/events_.$eventId_.guard'
 import { Route as AuthenticatedGuildIdEventsEventIdKillsRouteImport } from './routes/_authenticated/$guildId/events_.$eventId_.kills'
 import { Route as AuthenticatedGuildIdEventsEventIdRankingRouteImport } from './routes/_authenticated/$guildId/events_.$eventId_.ranking'
 import { Route as AuthenticatedGuildIdEventsEventIdRespawnWatchRouteImport } from './routes/_authenticated/$guildId/events_.$eventId_.respawn-watch'
@@ -493,12 +492,6 @@ const AuthenticatedGuildIdEventsEventIdEditRoute =
     path: '/edit',
     getParentRoute: () => AuthenticatedGuildIdEventsEventIdRoute,
   } as any)
-const AuthenticatedGuildIdEventsEventIdGuardRoute =
-  AuthenticatedGuildIdEventsEventIdGuardRouteImport.update({
-    id: '/guard',
-    path: '/guard',
-    getParentRoute: () => AuthenticatedGuildIdEventsEventIdRoute,
-  } as any)
 const AuthenticatedGuildIdEventsEventIdKillsRoute =
   AuthenticatedGuildIdEventsEventIdKillsRouteImport.update({
     id: '/kills',
@@ -754,7 +747,6 @@ export interface FileRoutesByFullPath {
   '/@me/settings/': typeof AuthenticatedAtmeSettingsIndexRoute
   '/$guildId/bingo/$boardId/edit': typeof AuthenticatedGuildIdBingoBoardIdEditRoute
   '/$guildId/events/$eventId/edit': typeof AuthenticatedGuildIdEventsEventIdEditRouteWithChildren
-  '/$guildId/events/$eventId/guard': typeof AuthenticatedGuildIdEventsEventIdGuardRoute
   '/$guildId/events/$eventId/kills': typeof AuthenticatedGuildIdEventsEventIdKillsRoute
   '/$guildId/events/$eventId/ranking': typeof AuthenticatedGuildIdEventsEventIdRankingRoute
   '/$guildId/events/$eventId/respawn-watch': typeof AuthenticatedGuildIdEventsEventIdRespawnWatchRoute
@@ -842,7 +834,6 @@ export interface FileRoutesByTo {
   '/@me/battle-panel': typeof AuthenticatedAtmeBattlePanelIndexRoute
   '/@me/settings': typeof AuthenticatedAtmeSettingsIndexRoute
   '/$guildId/bingo/$boardId/edit': typeof AuthenticatedGuildIdBingoBoardIdEditRoute
-  '/$guildId/events/$eventId/guard': typeof AuthenticatedGuildIdEventsEventIdGuardRoute
   '/$guildId/events/$eventId/kills': typeof AuthenticatedGuildIdEventsEventIdKillsRoute
   '/$guildId/events/$eventId/ranking': typeof AuthenticatedGuildIdEventsEventIdRankingRoute
   '/$guildId/events/$eventId/respawn-watch': typeof AuthenticatedGuildIdEventsEventIdRespawnWatchRoute
@@ -942,7 +933,6 @@ export interface FileRoutesById {
   '/_authenticated/@me/settings/': typeof AuthenticatedAtmeSettingsIndexRoute
   '/_authenticated/$guildId/bingo_/$boardId_/edit': typeof AuthenticatedGuildIdBingoBoardIdEditRoute
   '/_authenticated/$guildId/events_/$eventId_/edit': typeof AuthenticatedGuildIdEventsEventIdEditRouteWithChildren
-  '/_authenticated/$guildId/events_/$eventId_/guard': typeof AuthenticatedGuildIdEventsEventIdGuardRoute
   '/_authenticated/$guildId/events_/$eventId_/kills': typeof AuthenticatedGuildIdEventsEventIdKillsRoute
   '/_authenticated/$guildId/events_/$eventId_/ranking': typeof AuthenticatedGuildIdEventsEventIdRankingRoute
   '/_authenticated/$guildId/events_/$eventId_/respawn-watch': typeof AuthenticatedGuildIdEventsEventIdRespawnWatchRoute
@@ -1044,7 +1034,6 @@ export interface FileRouteTypes {
     | '/@me/settings/'
     | '/$guildId/bingo/$boardId/edit'
     | '/$guildId/events/$eventId/edit'
-    | '/$guildId/events/$eventId/guard'
     | '/$guildId/events/$eventId/kills'
     | '/$guildId/events/$eventId/ranking'
     | '/$guildId/events/$eventId/respawn-watch'
@@ -1132,7 +1121,6 @@ export interface FileRouteTypes {
     | '/@me/battle-panel'
     | '/@me/settings'
     | '/$guildId/bingo/$boardId/edit'
-    | '/$guildId/events/$eventId/guard'
     | '/$guildId/events/$eventId/kills'
     | '/$guildId/events/$eventId/ranking'
     | '/$guildId/events/$eventId/respawn-watch'
@@ -1231,7 +1219,6 @@ export interface FileRouteTypes {
     | '/_authenticated/@me/settings/'
     | '/_authenticated/$guildId/bingo_/$boardId_/edit'
     | '/_authenticated/$guildId/events_/$eventId_/edit'
-    | '/_authenticated/$guildId/events_/$eventId_/guard'
     | '/_authenticated/$guildId/events_/$eventId_/kills'
     | '/_authenticated/$guildId/events_/$eventId_/ranking'
     | '/_authenticated/$guildId/events_/$eventId_/respawn-watch'
@@ -1739,13 +1726,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedGuildIdEventsEventIdEditRouteImport
       parentRoute: typeof AuthenticatedGuildIdEventsEventIdRoute
     }
-    '/_authenticated/$guildId/events_/$eventId_/guard': {
-      id: '/_authenticated/$guildId/events_/$eventId_/guard'
-      path: '/guard'
-      fullPath: '/$guildId/events/$eventId/guard'
-      preLoaderRoute: typeof AuthenticatedGuildIdEventsEventIdGuardRouteImport
-      parentRoute: typeof AuthenticatedGuildIdEventsEventIdRoute
-    }
     '/_authenticated/$guildId/events_/$eventId_/kills': {
       id: '/_authenticated/$guildId/events_/$eventId_/kills'
       path: '/kills'
@@ -2146,7 +2126,6 @@ const AuthenticatedGuildIdEventsEventIdEditRouteWithChildren =
 
 interface AuthenticatedGuildIdEventsEventIdRouteChildren {
   AuthenticatedGuildIdEventsEventIdEditRoute: typeof AuthenticatedGuildIdEventsEventIdEditRouteWithChildren
-  AuthenticatedGuildIdEventsEventIdGuardRoute: typeof AuthenticatedGuildIdEventsEventIdGuardRoute
   AuthenticatedGuildIdEventsEventIdKillsRoute: typeof AuthenticatedGuildIdEventsEventIdKillsRoute
   AuthenticatedGuildIdEventsEventIdRankingRoute: typeof AuthenticatedGuildIdEventsEventIdRankingRoute
   AuthenticatedGuildIdEventsEventIdRespawnWatchRoute: typeof AuthenticatedGuildIdEventsEventIdRespawnWatchRoute
@@ -2163,8 +2142,6 @@ const AuthenticatedGuildIdEventsEventIdRouteChildren: AuthenticatedGuildIdEvents
   {
     AuthenticatedGuildIdEventsEventIdEditRoute:
       AuthenticatedGuildIdEventsEventIdEditRouteWithChildren,
-    AuthenticatedGuildIdEventsEventIdGuardRoute:
-      AuthenticatedGuildIdEventsEventIdGuardRoute,
     AuthenticatedGuildIdEventsEventIdKillsRoute:
       AuthenticatedGuildIdEventsEventIdKillsRoute,
     AuthenticatedGuildIdEventsEventIdRankingRoute:
