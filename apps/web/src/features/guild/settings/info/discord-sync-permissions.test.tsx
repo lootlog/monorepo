@@ -8,7 +8,7 @@ import {
 import { NotificationsChannelsPage } from "@/features/guild/notifications/notifications-channels-page";
 import { NotificationsSettings } from "@/features/guild/notifications/notifications-settings";
 import { initializeTestTranslations } from "@/lib/testing/i18n";
-import { createOrganizationTestRouter } from "@/lib/testing/router";
+import { createGuildTestRouter } from "@/lib/testing/router";
 import {
   getGetGuildDiscordSyncStatusQueryKey,
   type DiscordGuildSyncStateResponseDto,
@@ -113,7 +113,7 @@ const renderSettings = async (
   });
 
   onTestFinished(() => client.clear());
-  const router = createOrganizationTestRouter(<Component />);
+  const router = createGuildTestRouter(<Component />);
   await router.load();
 
   render(
@@ -137,7 +137,7 @@ const refreshSync = () =>
 
 describe.each([
   { page: "notifications", Component: NotificationsSettings },
-  { page: "Organization info", Component: InfoSettings },
+  { page: "Guild info", Component: InfoSettings },
 ])("$page Discord permissions", ({ Component }) => {
   it("waits for permission evidence before offering a bot reinstall", async () => {
     let finishResponse: ((value: Response) => void) | undefined;
@@ -256,11 +256,11 @@ describe.each([
   });
 
   it.each(["SYNCED", "NOT_FOUND"] as const)(
-    "does not reuse %s permission evidence when switching Organizations",
+    "does not reuse %s permission evidence when switching Guilds",
     async (status) => {
       let finishResponse: ((value: Response) => void) | undefined;
 
-      const nextOrganization = new Promise<Response>((resolve) => {
+      const nextGuild = new Promise<Response>((resolve) => {
         finishResponse = resolve;
       });
 
@@ -269,7 +269,7 @@ describe.each([
         .mockResolvedValueOnce(
           Response.json({ ...confirmedPermissions, status }),
         )
-        .mockImplementation(() => nextOrganization);
+        .mockImplementation(() => nextGuild);
 
       const { client, router } = await renderSettings(Component, getSync);
 
@@ -289,7 +289,7 @@ describe.each([
     },
   );
 
-  it("does not carry a failed refresh into another Organization", async () => {
+  it("does not carry a failed refresh into another Guild", async () => {
     const getSync = vi
       .fn<() => Promise<Response>>()
       .mockResolvedValueOnce(
@@ -528,7 +528,7 @@ it("withholds channel actions until a failed rule lookup recovers", async () => 
   expect(screen.getByRole("button", menu)).toBeTruthy();
 });
 
-it("keeps the Organization info refresh action mounted while a refresh runs", async () => {
+it("keeps the Guild info refresh action mounted while a refresh runs", async () => {
   let finishRefresh: ((value: Response) => void) | undefined;
 
   const refresh = new Promise<Response>((resolve) => {

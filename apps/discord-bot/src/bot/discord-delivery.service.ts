@@ -216,7 +216,7 @@ export const makeDiscordDelivery = (
     ) {
       return yield* deliveryFailure(
         "resolve-channel",
-        new Error("Discord channel is not sendable for this organization"),
+        new Error("Discord channel is not sendable for this guild"),
         { errorCode: "CHANNEL_NOT_SENDABLE", retryable: false },
       );
     }

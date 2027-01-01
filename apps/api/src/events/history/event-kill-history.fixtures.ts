@@ -6,7 +6,7 @@ import { createDatabaseBoundary } from "../../../test/database-fixtures.js";
 import {
   createGuildFixture,
   createMemberFixture,
-} from "../../../test/organization-fixtures.js";
+} from "../../../test/guild-fixtures.js";
 import {
   eventHeroKillTable,
   eventHeroNpcTable,
@@ -17,7 +17,7 @@ import {
   guildTable,
   memberTable,
   type roleTable,
-} from "#src/database/drizzle/organization.schema";
+} from "#src/database/drizzle/guild.schema";
 import { makeEventReadCache } from "#src/events/catalog/event-read-cache.service";
 import { makeEventAccess } from "#src/events/event-access";
 import { makeEventEmitter } from "#src/events/event-emitter";
@@ -156,7 +156,7 @@ export const fixture = async () => {
           {
             id: "event-3",
             guildId: "guild-2",
-            name: "Other Organization",
+            name: "Other Guild",
             world: "Aldous",
             updatedAt: time("00:00"),
           },

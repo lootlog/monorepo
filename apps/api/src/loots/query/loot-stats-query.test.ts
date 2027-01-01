@@ -4,19 +4,19 @@ import { buildLootNpcVisibilityCondition } from "#src/loots/loot-visibility";
 import { describe, expect, it } from "bun:test";
 import { sql } from "drizzle-orm";
 import { Effect } from "effect";
-import { organizationLootRecordTable } from "#src/database/drizzle/loot.schema";
+import { guildLootRecordTable } from "#src/database/drizzle/loot.schema";
 import { createDatabaseBoundary } from "../../../test/database-fixtures.js";
 import {
   buildLootStatsQueries,
   buildUserLootStatsQueries,
 } from "#src/loots/query/loot-stats-query";
 import { buildMemberLootSummaryQueries } from "#src/loots/query/member-loot-summary-query";
-import { organizationLootRecordFactsOf } from "#src/loots/loot-record-facts";
+import { guildLootRecordFactsOf } from "#src/loots/loot-record-facts";
 
-const facts = organizationLootRecordFactsOf(sql`"Loot".id`);
+const facts = guildLootRecordFactsOf(sql`"Loot".id`);
 
 describe("loot statistics at the PostgreSQL boundary", () => {
-  it("keeps Organization visibility and distinct counts with enum NPC filters and multi-item joins", async () => {
+  it("keeps Guild visibility and distinct counts with enum NPC filters and multi-item joins", async () => {
     const boundary = await createDatabaseBoundary();
 
     try {
@@ -59,7 +59,7 @@ describe("loot statistics at the PostgreSQL boundary", () => {
       ];
 
       const visibility = buildLootNpcVisibilityCondition(
-        organizationLootRecordTable.npcVisibility,
+        guildLootRecordTable.npcVisibility,
         permissions,
         [{ permissions, lvlRangeFrom: 1, lvlRangeTo: 500 }],
       );

@@ -9,7 +9,7 @@ import { eventTable } from "../src/database/drizzle/event.schema.js";
 import {
   guildTable,
   memberTable,
-} from "../src/database/drizzle/organization.schema.js";
+} from "../src/database/drizzle/guild.schema.js";
 import {
   memberKillBucketTable,
   memberKillTotalTable,

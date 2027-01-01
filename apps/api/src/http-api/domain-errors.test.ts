@@ -3,7 +3,7 @@ import { apiKeyEndpointPolicyLayer } from "@lootlog/protocol/http/api-key-http";
 import {
   createGuildFixture,
   createMemberFixture,
-} from "../../test/organization-fixtures.js";
+} from "../../test/guild-fixtures.js";
 import { describe, expect, it } from "bun:test";
 import { Effect, FileSystem, Layer, Path } from "effect";
 import { Etag, HttpPlatform, HttpRouter } from "effect/http";
@@ -214,8 +214,7 @@ describe("domain errors across the HTTP boundary", () => {
           NotificationsAuthorization,
           NotificationsAuthorization.of({
             requireCaller: Effect.succeed(identity),
-            requireGuild: () =>
-              Effect.die("unexpected organization authorization"),
+            requireGuild: () => Effect.die("unexpected guild authorization"),
           }),
         ),
         Effect.provideService(NotificationOperations, {

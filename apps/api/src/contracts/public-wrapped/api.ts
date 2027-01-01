@@ -15,7 +15,7 @@ export class PublicWrappedGroup extends apiGroup("public-wrapped").add(
     .annotate(OpenApi.Summary, "Get a shared year in review")
     .annotate(
       OpenApi.Description,
-      "The year in review its owner shared, read by share token without signing in. It names no Organization and carries no User, account or character identifier.",
+      "The year in review its owner shared, read by share token without signing in. It names no Guild and carries no User, account or character identifier.",
     ),
   HttpApiEndpoint.get(
     "getSharedWrappedCard",

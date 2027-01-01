@@ -2,22 +2,22 @@ import { EmptyState } from "@lootlog/ui/components/empty-state";
 import { Link, createFileRoute } from "@tanstack/react-router";
 import { ScrollText } from "lucide-react";
 import { BackLink } from "@/components/back-link";
-import { OrganizationAuditTable } from "@/components/organization-audit-table";
-import { OrganizationDiscord } from "@/components/organization-discord";
-import { OrganizationMembers } from "@/components/organization-members";
-import { OrganizationNotifications } from "@/components/organization-notifications";
-import { OrganizationPlanForm } from "@/components/organization-plan-form";
-import { OrganizationRoles } from "@/components/organization-roles";
-import { OrganizationSummary } from "@/components/organization-summary";
-import { OrganizationSuspension } from "@/components/organization-suspension";
-import { OrganizationVanityUrl } from "@/components/organization-vanity-url";
+import { GuildAuditTable } from "@/components/guild-audit-table";
+import { GuildDiscord } from "@/components/guild-discord";
+import { GuildMembers } from "@/components/guild-members";
+import { GuildNotifications } from "@/components/guild-notifications";
+import { GuildPlanForm } from "@/components/guild-plan-form";
+import { GuildRoles } from "@/components/guild-roles";
+import { GuildSummary } from "@/components/guild-summary";
+import { GuildSuspension } from "@/components/guild-suspension";
+import { GuildVanityUrl } from "@/components/guild-vanity-url";
 import { Section } from "@/components/section";
 import { text } from "@/lib/messages";
 import { readPage, readText } from "@/lib/search-params";
-import { getOrganization } from "@/server/organizations";
+import { getGuild } from "@/server/guilds";
 import { getWebUrl } from "@/server/queries";
 
-type OrganizationPageSearch = {
+type GuildPageSearch = {
   members?: string | undefined;
   page?: number | undefined;
 };
@@ -26,14 +26,14 @@ export const Route = createFileRoute("/organizations/$guildId")({
   validateSearch: (search: {
     members?: unknown;
     page?: unknown;
-  }): OrganizationPageSearch => ({
+  }): GuildPageSearch => ({
     members: readText(search.members),
     page: readPage(search.page),
   }),
   loaderDeps: ({ search }) => ({ members: search.members, page: search.page }),
   loader: async ({ params, deps }) => {
-    const [organization, webUrl] = await Promise.all([
-      getOrganization({
+    const [guild, webUrl] = await Promise.all([
+      getGuild({
         data: {
           guildId: params.guildId,
           memberSearch: deps.members,
@@ -43,30 +43,30 @@ export const Route = createFileRoute("/organizations/$guildId")({
       getWebUrl(),
     ]);
 
-    return { ...organization, webUrl };
+    return { ...guild, webUrl };
   },
   remountDeps: ({ params }) => params.guildId,
-  component: OrganizationPage,
+  component: GuildPage,
 });
 
-function OrganizationPage() {
+function GuildPage() {
   const { details, members, webUrl } = Route.useLoaderData();
   const { members: memberSearch, page } = Route.useSearch();
-  const { organization } = details;
+  const { organization: guild } = details;
 
   return (
     <>
       <BackLink render={<Link to="/organizations" />}>
-        {text.backToOrganizations}
+        {text.backToGuilds}
       </BackLink>
-      <OrganizationSummary details={details} webUrl={webUrl} />
+      <GuildSummary details={details} webUrl={webUrl} />
       <div className="grid gap-6 lg:grid-cols-2">
         <Section
           id="suspension"
           title={text.suspensionHeading}
           description={text.suspensionDescription}
         >
-          <OrganizationSuspension
+          <GuildSuspension
             key={details.suspension?.at ?? "active"}
             details={details}
           />
@@ -74,11 +74,11 @@ function OrganizationPage() {
         <Section
           id="plan"
           title={text.planHeading}
-          description={text.planOrganizationDescription}
+          description={text.planGuildDescription}
         >
-          <OrganizationPlanForm
+          <GuildPlanForm
             key={details.entitlement.changed?.at ?? "default"}
-            guildId={organization.id}
+            guildId={guild.id}
             entitlement={details.entitlement}
           />
         </Section>
@@ -89,10 +89,7 @@ function OrganizationPage() {
           title={text.discordHeading}
           description={text.discordDescription}
         >
-          <OrganizationDiscord
-            guildId={organization.id}
-            discord={details.discord}
-          />
+          <GuildDiscord guildId={guild.id} discord={details.discord} />
         </Section>
         <div className="flex flex-col gap-6">
           <Section
@@ -100,13 +97,10 @@ function OrganizationPage() {
             title={text.vanityHeading}
             description={text.vanityDescription}
           >
-            <OrganizationVanityUrl
-              guildId={organization.id}
-              vanityUrl={organization.vanityUrl}
-            />
+            <GuildVanityUrl guildId={guild.id} vanityUrl={guild.vanityUrl} />
           </Section>
           <Section id="notifications" title={text.notificationsHeading}>
-            <OrganizationNotifications notifications={details.notifications} />
+            <GuildNotifications notifications={details.notifications} />
           </Section>
         </div>
       </div>
@@ -116,20 +110,20 @@ function OrganizationPage() {
         description={text.rolesListDescription}
         flush
       >
-        <OrganizationRoles roles={details.roles} />
+        <GuildRoles roles={details.roles} />
       </Section>
       <Section id="members" title={text.membersHeading} flush>
-        <OrganizationMembers
-          guildId={organization.id}
+        <GuildMembers
+          guildId={guild.id}
           members={members}
           search={memberSearch}
           page={page ?? 1}
         />
       </Section>
-      <Section id="history" title={text.organizationAuditHeading} flush>
-        <OrganizationAuditTable
+      <Section id="history" title={text.guildAuditHeading} flush>
+        <GuildAuditTable
           entries={details.audit}
-          showOrganization={false}
+          showGuild={false}
           empty={
             <EmptyState compact icon={ScrollText} title={text.auditEmpty} />
           }

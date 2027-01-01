@@ -22,7 +22,7 @@ import {
 import type { FederatedRealtimeMessage } from "#src/platform/redis-store";
 
 describe("CommandHandler session lifecycle", () => {
-  test("revokes every local socket before failed activity and presence I/O can deliver organization frames", async () => {
+  test("revokes every local socket before failed activity and presence I/O can deliver guild frames", async () => {
     const gate = Promise.withResolvers<void>();
     const entered = Promise.withResolvers<void>();
 
@@ -31,10 +31,7 @@ describe("CommandHandler session lifecycle", () => {
       { ...unusedFederationStore, publish: async () => {} },
     );
 
-    const retainedGuild = guild(
-      [Capability.LOOTLOG_CHAT_READ],
-      "organization-2",
-    );
+    const retainedGuild = guild([Capability.LOOTLOG_CHAT_READ], "guild-2");
 
     const targets = ["one", "two"].map((connectionId) => {
       const target = makeTestSocket(
@@ -46,10 +43,10 @@ describe("CommandHandler session lifecycle", () => {
 
       hub.register(target.socket);
 
-      for (const organizationId of ["organization-1", "organization-2"])
+      for (const guildId of ["guild-1", "guild-2"])
         hub.subscribe(target.socket, {
           topic: "organization.chat",
-          organizationId,
+          organizationId: guildId,
         });
 
       return target;
@@ -81,16 +78,20 @@ describe("CommandHandler session lifecycle", () => {
       },
     });
 
-    const publish = (organizationId: string) =>
+    const publish = (guildId: string) =>
       hub.publishToScope(
-        { topic: "organization.chat", organizationId },
-        { v: 1, type: "chat.cleared", data: { organizationId, payload: {} } },
+        { topic: "organization.chat", organizationId: guildId },
+        {
+          v: 1,
+          type: "chat.cleared",
+          data: { organizationId: guildId, payload: {} },
+        },
       );
 
     const frames = (target: (typeof targets)[number]) =>
       target.sent.map((frame) => JSON.parse(frame));
 
-    await publish("organization-1");
+    await publish("guild-1");
 
     const rebalance = Effect.runPromise(
       handler.rebalanceUser("discord-1", "user-1"),
@@ -99,8 +100,8 @@ describe("CommandHandler session lifecycle", () => {
     await entered.promise;
 
     try {
-      await publish("organization-1");
-      await publish("organization-2");
+      await publish("guild-1");
+      await publish("guild-2");
 
       for (const target of targets) {
         const received = frames(target);
@@ -108,11 +109,11 @@ describe("CommandHandler session lifecycle", () => {
         expect(received).toHaveLength(3);
         expect(received[1]).toMatchObject({
           type: "permissions.updated",
-          data: { organizationIds: ["organization-2"] },
+          data: { organizationIds: ["guild-2"] },
         });
         expect(received[2]).toMatchObject({
           type: "chat.cleared",
-          data: { organizationId: "organization-2" },
+          data: { organizationId: "guild-2" },
         });
         expect(target.closes).toEqual([]);
       }
@@ -123,7 +124,7 @@ describe("CommandHandler session lifecycle", () => {
 
     expect(presenceAttempts.sort()).toEqual(["one", "two"]);
     await Effect.runPromise(handler.rebalanceUser("discord-1", "user-1"));
-    await publish("organization-1");
+    await publish("guild-1");
 
     for (const target of targets) expect(frames(target)).toHaveLength(3);
   });
@@ -213,7 +214,7 @@ describe("CommandHandler session lifecycle", () => {
         hub.register(target.socket);
         hub.subscribe(target.socket, {
           topic: "organization.presence",
-          organizationId: "organization-1",
+          organizationId: "guild-1",
         });
 
         return { hub, handler, target };
@@ -246,7 +247,7 @@ describe("CommandHandler session lifecycle", () => {
       expect(local.target.socket.data.guilds).toEqual([]);
       expect(
         [...local.target.socket.data.subscriptions.values()].some(
-          (scope) => scope.organizationId === "organization-1",
+          (scope) => scope.organizationId === "guild-1",
         ),
       ).toBe(false);
       expect(local.target.closes).toEqual([1008]);
@@ -310,13 +311,13 @@ describe("CommandHandler session lifecycle", () => {
     expect(hub.getLocalSockets()).toEqual([unrelated.socket]);
   });
 
-  test("a confirmed membership removal revokes the Organization before the permission refresh", async () => {
+  test("a confirmed membership removal revokes the Guild before the permission refresh", async () => {
     const { handler, hub } = makeCommandHandler({
       guilds: unavailablePermissions().store,
     });
 
     const target = makeTestSocket(
-      makeSession({ guilds: [guild(), guild(undefined, "organization-2")] }),
+      makeSession({ guilds: [guild(), guild(undefined, "guild-2")] }),
     );
 
     hub.sockets.push(target.socket);
@@ -324,16 +325,16 @@ describe("CommandHandler session lifecycle", () => {
     await Effect.runPromise(
       Effect.gen(function* () {
         const rebalance = yield* handler
-          .rebalanceAcrossInstances("discord-1", "user-1", "organization-1")
+          .rebalanceAcrossInstances("discord-1", "user-1", "guild-1")
           .pipe(Effect.forkChild);
 
         yield* Effect.yieldNow;
         expect(
           target.socket.data.guilds.map(({ guild: entry }) => entry.id),
-        ).toEqual(["organization-2"]);
+        ).toEqual(["guild-2"]);
         expect(
           [...target.socket.data.subscriptions.values()].some(
-            (scope) => scope.organizationId === "organization-1",
+            (scope) => scope.organizationId === "guild-1",
           ),
         ).toBe(false);
         expect(hub.events).toMatchObject([{ type: "permissions.updated" }]);
@@ -399,14 +400,14 @@ describe("CommandHandler session lifecycle", () => {
     },
   );
 
-  test("rebalances permissions and disconnects sessions with no organizations", async () => {
+  test("rebalances permissions and disconnects sessions with no guilds", async () => {
     const { handler, guilds, hub, activity, presence } = makeCommandHandler();
     const target = makeTestSocket(makeSession({ guilds: [guild()] }));
     hub.sockets.push(target.socket);
     guilds.guilds = [];
     await Effect.runPromise(handler.rebalanceUser("discord-1", "user-1"));
     expect(activity.calls).toEqual([
-      { type: "DISCONNECT_EVENT", ids: ["organization-1"] },
+      { type: "DISCONNECT_EVENT", ids: ["guild-1"] },
     ]);
     expect(target.closes).toEqual([1008]);
     expect(presence.reconciled).toEqual([target.socket]);

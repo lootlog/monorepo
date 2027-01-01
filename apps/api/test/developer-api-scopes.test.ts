@@ -26,14 +26,11 @@ import {
   memberTable,
   memberToRoleTable,
   roleTable,
-} from "#src/database/drizzle/organization.schema";
+} from "#src/database/drizzle/guild.schema";
 import { timerTable } from "#src/database/drizzle/timer.schema";
 import { guildKillActivityTable } from "#src/database/drizzle/kill-statistics.schema";
 import { createDatabaseBoundary } from "./database-fixtures.js";
-import {
-  createGuildFixture,
-  createMemberFixture,
-} from "./organization-fixtures.js";
+import { createGuildFixture, createMemberFixture } from "./guild-fixtures.js";
 
 const fixedNow = new Date("2026-12-01T12:00:00.000Z");
 

@@ -1,4 +1,4 @@
-import { createOrganizationTestWrapper } from "@/lib/testing/router";
+import { createGuildTestWrapper } from "@/lib/testing/router";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { getGetCurrentUserGuildsQueryKey } from "@lootlog/client/main";
 // @vitest-environment happy-dom
@@ -12,7 +12,7 @@ import type { NormalizedReservation } from "./normalize-reservation";
 
 await initializeTestTranslations();
 
-const RouterWrapper = await createOrganizationTestWrapper();
+const RouterWrapper = await createGuildTestWrapper();
 
 const client = new QueryClient({
   defaultOptions: {

@@ -43,7 +43,7 @@ import {
   memberTable,
   memberToRoleTable,
   roleTable,
-} from "../src/database/drizzle/organization.schema.js";
+} from "../src/database/drizzle/guild.schema.js";
 import { timerTable } from "../src/database/drizzle/timer.schema.js";
 
 export const caller = {
@@ -321,13 +321,13 @@ export const makeHttpBoundaryFixture = (live?: {
         yield* database.insert(guildTable).values([
           {
             id: authorizedGuildId,
-            name: "Authorized Organization",
+            name: "Authorized Guild",
             ownerId: "different-owner",
             updatedAt,
           },
           {
             id: forbiddenGuildId,
-            name: "Forbidden Organization",
+            name: "Forbidden Guild",
             ownerId: "different-owner",
             updatedAt,
           },

@@ -63,7 +63,7 @@ export function ReservationBlock({
       aria-label={t("reservations.schedule.block.open", {
         name: reservation.author.displayName,
         time,
-        organization: reservation.sourceOrganization.name,
+        guild: reservation.sourceOrganization.name,
       })}
       className={cn(
         "reservation-card @container group flex min-w-0 cursor-pointer overflow-hidden rounded-md border px-1.5 py-1 text-left focus-ring-inset transition-colors motion-reduce:transition-none",
@@ -79,7 +79,7 @@ export function ReservationBlock({
       {isPartner && (
         <span className="sr-only">
           {t("reservations.schedule.block.partner", {
-            organization: reservation.sourceOrganization.name,
+            guild: reservation.sourceOrganization.name,
           })}
         </span>
       )}

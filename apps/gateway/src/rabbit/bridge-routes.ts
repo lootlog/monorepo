@@ -45,18 +45,18 @@ const record = Schema.decodeUnknownSync(
   Schema.Record(Schema.String, Schema.Unknown),
 );
 
-type OrganizationEvent = Exclude<
+type GuildEvent = Exclude<
   Extract<ServerEvent, { data: { organizationId: string; payload: unknown } }>,
   { type: "party-gathering.state-updated" }
 >;
 
-const organizationEvent = <Payload>(
-  type: OrganizationEvent["type"],
-  organizationId: string,
+const guildEvent = <Payload>(
+  type: GuildEvent["type"],
+  guildId: string,
   payload: Payload,
-): OrganizationEvent & {
+): GuildEvent & {
   data: { organizationId: string; payload: Payload };
-} => ({ v: 1, type, data: { organizationId, payload } });
+} => ({ v: 1, type, data: { organizationId: guildId, payload } });
 
 type GatheringUpdateEnvelope = CanonicalRabbitEvent<
   typeof RabbitRoutingKey.GUILDS_PARTY_GATHERING_UPDATED
@@ -176,29 +176,33 @@ export const gatewayBridgeRoutes = ({
 
   const rebalance = (
     payload: { readonly discordId: string; readonly userId: string },
-    removedOrganizationId?: string,
+    removedGuildId?: string,
   ): Effect.Effect<void, unknown> =>
     commands.rebalanceAcrossInstances(
       payload.discordId,
       payload.userId,
-      removedOrganizationId,
+      removedGuildId,
     );
 
-  const organizationRoute =
+  const guildRoute =
     <Key extends ConsumedRoutingKey>(
       topic: SubscriptionScope["topic"],
-      type: OrganizationEvent["type"],
+      type: GuildEvent["type"],
     ): BridgeRoute<Key> =>
     (payload) => {
       const data = record(payload);
 
-      const organizationId =
+      const guildId =
         Option.getOrUndefined(decodeString(data.guildId)) ??
         Option.getOrUndefined(decodeString(data.organizationId));
 
-      if (!organizationId) return Effect.void;
+      if (!guildId) return Effect.void;
 
-      const scope: Types.Mutable<SubscriptionScope> = { topic, organizationId };
+      const scope: Types.Mutable<SubscriptionScope> = {
+        topic,
+        organizationId: guildId,
+      };
+
       const eventId = Option.getOrUndefined(decodeString(data.eventId));
       const world = Option.getOrUndefined(decodeString(data.world));
 
@@ -206,7 +210,7 @@ export const gatewayBridgeRoutes = ({
 
       if (world !== undefined) scope.world = world;
 
-      return publish(scope, organizationEvent(type, organizationId, payload));
+      return publish(scope, guildEvent(type, guildId, payload));
     };
 
   return {
@@ -340,9 +344,9 @@ export const gatewayBridgeRoutes = ({
     [RabbitRoutingKey.GUILDS_RESERVATIONS_CHANGED_V2]: (data) =>
       Effect.forEach(
         new Set(data.audienceGuildIds),
-        (organizationId) =>
+        (guildId) =>
           publish(
-            { topic: "organization.reservations", organizationId },
+            { topic: "organization.reservations", organizationId: guildId },
             { v: 1, type: "reservation.changed", data },
           ),
         { concurrency: "unbounded", discard: true },
@@ -376,7 +380,7 @@ export const gatewayBridgeRoutes = ({
         (id) =>
           publishTo(
             data.recipientDiscordId,
-            organizationEvent("party-ready-room.updated", id, data.update),
+            guildEvent("party-ready-room.updated", id, data.update),
           ),
         { concurrency: "unbounded", discard: true },
       ),
@@ -388,19 +392,19 @@ export const gatewayBridgeRoutes = ({
       ),
     [RabbitRoutingKey.GUILDS_PARTY_GATHERING_UPDATED]: (data, messageId) =>
       publishGatheringUpdate(hub, data, messageId),
-    [RabbitRoutingKey.GUILDS_TIMERS_UPDATE]: organizationRoute(
+    [RabbitRoutingKey.GUILDS_TIMERS_UPDATE]: guildRoute(
       "organization.timers",
       "timer.created",
     ),
-    [RabbitRoutingKey.GUILDS_TIMERS_DELETE]: organizationRoute(
+    [RabbitRoutingKey.GUILDS_TIMERS_DELETE]: guildRoute(
       "organization.timers",
       "timer.deleted",
     ),
-    [RabbitRoutingKey.GUILDS_HERO_RUNS_UPDATE]: organizationRoute(
+    [RabbitRoutingKey.GUILDS_HERO_RUNS_UPDATE]: guildRoute(
       "organization.timers",
       "hero-run.updated",
     ),
-    [RabbitRoutingKey.GUILDS_HERO_SIGHTINGS_UPDATE]: organizationRoute(
+    [RabbitRoutingKey.GUILDS_HERO_SIGHTINGS_UPDATE]: guildRoute(
       "organization.timers",
       "hero-sighting.updated",
     ),
@@ -420,59 +424,59 @@ export const gatewayBridgeRoutes = ({
         { v: 1, type: "bingo.updated", data },
         messageId,
       ),
-    [RabbitRoutingKey.GUILDS_SEND_MESSAGE]: organizationRoute(
+    [RabbitRoutingKey.GUILDS_SEND_MESSAGE]: guildRoute(
       "organization.chat",
       "chat.created",
     ),
-    [RabbitRoutingKey.GUILDS_UPDATE_MESSAGE]: organizationRoute(
+    [RabbitRoutingKey.GUILDS_UPDATE_MESSAGE]: guildRoute(
       "organization.chat",
       "chat.updated",
     ),
-    [RabbitRoutingKey.GUILDS_DELETE_MESSAGE]: organizationRoute(
+    [RabbitRoutingKey.GUILDS_DELETE_MESSAGE]: guildRoute(
       "organization.chat",
       "chat.deleted",
     ),
-    [RabbitRoutingKey.GUILDS_CLEAR_MESSAGES]: organizationRoute(
+    [RabbitRoutingKey.GUILDS_CLEAR_MESSAGES]: guildRoute(
       "organization.chat",
       "chat.cleared",
     ),
-    [RabbitRoutingKey.GUILDS_NOTIFICATIONS_SEND]: organizationRoute(
+    [RabbitRoutingKey.GUILDS_NOTIFICATIONS_SEND]: guildRoute(
       "organization.notifications",
       "notification.sent",
     ),
-    [RabbitRoutingKey.GUILDS_NOTIFICATIONS_GOING]: organizationRoute(
+    [RabbitRoutingKey.GUILDS_NOTIFICATIONS_GOING]: guildRoute(
       "organization.notifications",
       "notification.going",
     ),
-    [RabbitRoutingKey.GUILDS_PARTY_GATHERING]: organizationRoute(
+    [RabbitRoutingKey.GUILDS_PARTY_GATHERING]: guildRoute(
       "organization.notifications",
       "party-gathering.updated",
     ),
-    [RabbitRoutingKey.GUILDS_PARTY_GATHERING_CANCEL]: organizationRoute(
+    [RabbitRoutingKey.GUILDS_PARTY_GATHERING_CANCEL]: guildRoute(
       "organization.notifications",
       "party-gathering.cancelled",
     ),
-    [RabbitRoutingKey.GUILDS_MEMBERS_REFRESH_JOB_UPDATE]: organizationRoute(
+    [RabbitRoutingKey.GUILDS_MEMBERS_REFRESH_JOB_UPDATE]: guildRoute(
       "organization.members",
       "member-refresh.updated",
     ),
-    [RabbitRoutingKey.EVENT_MAP_STATUS_UPDATE]: organizationRoute(
+    [RabbitRoutingKey.EVENT_MAP_STATUS_UPDATE]: guildRoute(
       "event.coordination",
       "event.map-status-updated",
     ),
-    [RabbitRoutingKey.EVENT_HERO_KILLED]: organizationRoute(
+    [RabbitRoutingKey.EVENT_HERO_KILLED]: guildRoute(
       "event.coordination",
       "event.hero-killed",
     ),
-    [RabbitRoutingKey.EVENT_RANKING_UPDATE]: organizationRoute(
+    [RabbitRoutingKey.EVENT_RANKING_UPDATE]: guildRoute(
       "event.coordination",
       "event.ranking-updated",
     ),
-    [RabbitRoutingKey.EVENT_RESPAWN_WINDOW_OPENED]: organizationRoute(
+    [RabbitRoutingKey.EVENT_RESPAWN_WINDOW_OPENED]: guildRoute(
       "event.coordination",
       "event.respawn-window-opened",
     ),
-    [RabbitRoutingKey.EVENT_RESPAWN_WINDOW_CLOSED]: organizationRoute(
+    [RabbitRoutingKey.EVENT_RESPAWN_WINDOW_CLOSED]: guildRoute(
       "event.coordination",
       "event.respawn-window-closed",
     ),

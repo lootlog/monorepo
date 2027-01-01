@@ -103,13 +103,13 @@ const renderInit = async (
   const dashboard = createRoute({ getParentRoute: () => root, path: "@me" });
   const signin = createRoute({ getParentRoute: () => root, path: "signin" });
 
-  const organization = createRoute({
+  const guild = createRoute({
     getParentRoute: () => root,
     path: "$guildId",
   });
 
   const router = createRouter({
-    routeTree: root.addChildren([init, dashboard, signin, organization]),
+    routeTree: root.addChildren([init, dashboard, signin, guild]),
     history: createMemoryHistory({ initialEntries: [initialEntry] }),
     stringifySearch,
     defaultPendingMinMs: 0,
@@ -132,7 +132,7 @@ it.each([
   "/init?guild_id=%20",
   "/init?guild_id=one&guild_id=two",
 ])(
-  "allows leaving %s without requesting an unspecified organization",
+  "allows leaving %s without requesting an unspecified guild",
   async (initialEntry) => {
     const fetch = vi.fn<NonNullable<ApiServiceConfig["fetch"]>>();
     const { router, apiFetch } = await renderInit(fetch, { initialEntry });
@@ -183,7 +183,7 @@ it.each([404, 503])(
   },
 );
 
-it("waits briefly for Discord installation to become visible before opening the organization", async () => {
+it("waits briefly for Discord installation to become visible before opening the guild", async () => {
   const fetch = vi
     .fn<NonNullable<ApiServiceConfig["fetch"]>>()
     .mockResolvedValueOnce(
@@ -197,7 +197,7 @@ it("waits briefly for Discord installation to become visible before opening the 
   expect(fetch).toHaveBeenCalledTimes(2);
 });
 
-it("recovers from failed organization navigation without fetching installation again", async () => {
+it("recovers from failed guild navigation without fetching installation again", async () => {
   let rejectNavigation = true;
 
   const fetch = vi
@@ -226,7 +226,7 @@ it("recovers from failed organization navigation without fetching installation a
   expect(fetch).toHaveBeenCalledTimes(1);
 });
 
-it("opens the initialized organization even when refreshing the Discord server list fails", async () => {
+it("opens the initialized guild even when refreshing the Discord server list fails", async () => {
   const fetchGuild = vi
     .fn<NonNullable<ApiServiceConfig["fetch"]>>()
     .mockImplementation(async () => Response.json(guild));
@@ -270,7 +270,7 @@ it("lets an expired session return to sign-in without retrying unauthorized requ
   expect(fetch).toHaveBeenCalledTimes(1);
 });
 
-it("lets a forbidden organization return to the dashboard without automatic retries", async () => {
+it("lets a forbidden guild return to the dashboard without automatic retries", async () => {
   const fetch = vi
     .fn<NonNullable<ApiServiceConfig["fetch"]>>()
     .mockImplementation(async () =>

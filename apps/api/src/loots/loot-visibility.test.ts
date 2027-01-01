@@ -4,17 +4,14 @@ import {
   lootTable,
   lootNpcTable,
   npcSnapshotTable,
-  organizationLootRecordTable,
+  guildLootRecordTable,
 } from "#src/database/drizzle/loot.schema";
-import {
-  guildTable,
-  type roleTable,
-} from "#src/database/drizzle/organization.schema";
+import { guildTable, type roleTable } from "#src/database/drizzle/guild.schema";
 import { buildLootNpcVisibilityCondition } from "./loot-visibility.js";
 
 import { createDatabaseBoundary } from "../../test/database-fixtures.js";
-import { createOrganizationLootRecordFixture } from "../../test/loot-fixtures.js";
-import { createGuildFixture } from "../../test/organization-fixtures.js";
+import { createGuildLootRecordFixture } from "../../test/loot-fixtures.js";
+import { createGuildFixture } from "../../test/guild-fixtures.js";
 
 const fixedNow = new Date("2026-12-01T12:00:00.000Z");
 
@@ -109,9 +106,9 @@ describe("loot visibility", () => {
           .values(createGuildFixture({ id: "guild-1", ownerId: "owner" })),
       );
       await run(
-        database.insert(organizationLootRecordTable).values(
+        database.insert(guildLootRecordTable).values(
           [1, 2, 3, 4].map((lootId) =>
-            createOrganizationLootRecordFixture({
+            createGuildLootRecordFixture({
               lootId,
               guildId: "guild-1",
             }),
@@ -123,16 +120,16 @@ describe("loot visibility", () => {
         (
           await run(
             database
-              .select({ id: organizationLootRecordTable.lootId })
-              .from(organizationLootRecordTable)
+              .select({ id: guildLootRecordTable.lootId })
+              .from(guildLootRecordTable)
               .where(
                 buildLootNpcVisibilityCondition(
-                  organizationLootRecordTable.npcVisibility,
+                  guildLootRecordTable.npcVisibility,
                   permissions,
                   roles,
                 ),
               )
-              .orderBy(organizationLootRecordTable.lootId),
+              .orderBy(guildLootRecordTable.lootId),
           )
         ).map(({ id }) => id);
 

@@ -15,21 +15,19 @@ const decodeHistoryParameters = Schema.decodeUnknownOption(
   Schema.Struct({ world: Schema.String, hero: Schema.String }),
 );
 
-const getHeroSightingPaths = (organizationIds: readonly string[]) => ({
-  board: organizationIds.map(
-    (guildId) => getGetHeroSightingsQueryKey({ guildId })[0],
-  ),
-  history: organizationIds.map(
+const getHeroSightingPaths = (guildIds: readonly string[]) => ({
+  board: guildIds.map((guildId) => getGetHeroSightingsQueryKey({ guildId })[0]),
+  history: guildIds.map(
     (guildId) => getGetHeroSightingHistoryQueryKey({ guildId })[0],
   ),
 });
 
 export const writeHeroSightingToCache = (
   queryClient: QueryClient,
-  organizationIds: readonly string[],
+  guildIds: readonly string[],
   sighting: HeroSightingResponseDto,
 ) => {
-  const paths = getHeroSightingPaths(organizationIds);
+  const paths = getHeroSightingPaths(guildIds);
 
   upsertGuildRecord(
     queryClient,
@@ -59,8 +57,8 @@ const isHeroSightingPath = Schema.is(
   ),
 );
 
-export const heroSightingQueries = (organizationIds?: readonly string[]) => {
-  const paths = organizationIds && getHeroSightingPaths(organizationIds);
+export const heroSightingQueries = (guildIds?: readonly string[]) => {
+  const paths = guildIds && getHeroSightingPaths(guildIds);
 
   return {
     predicate: (query: { queryKey: readonly unknown[] }) =>

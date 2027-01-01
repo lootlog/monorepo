@@ -46,7 +46,7 @@ test("default admission permits restoring 4096 large valid subscriptions", async
   for (let index = 0; index < 4096; index++) {
     const scope = {
       topic: "map.pings",
-      organizationId: "organization",
+      organizationId: "guild",
       world: "w".repeat(900),
       mapId: index,
     } satisfies SubscriptionScope;

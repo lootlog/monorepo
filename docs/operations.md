@@ -73,21 +73,21 @@ and set to the same value on both ends. Outside `ENV=local` a service refuses
 to start without the tokens of its edges; locally they default to a fixed
 development value.
 
-| Caller      | Callee      | Procedures                                                                  |
-| ----------- | ----------- | --------------------------------------------------------------------------- |
-| gateway     | api         | `getUserGuildPermissions`                                                   |
-| activity    | api         | `getUserGuildPermissions`, `getGuildByIdOrVanityUrl`                        |
-| auth        | api         | `getUserAccessibleGuilds`                                                   |
-| discord-bot | api         | `getMemberIdentity`, the member reads, and `getGuildStatsCard`              |
-| api         | auth        | `getIdpToken`, `listPlatformRoleHolders`                                    |
-| gateway     | auth        | `getApiKeyStatuses`                                                         |
-| discord-bot | gateway     | `getOrganizationPresence`                                                   |
-| discord-bot | catalog     | `searchItems`                                                               |
-| api         | activity    | `userWrappedOnline`                                                         |
-| api         | battlelog   | `userWrappedPvp`                                                            |
-| api         | discord-bot | `refreshGuildChannels`                                                      |
-| admin       | auth        | the operator procedures (`AuthOperatorRpcGroup`)                            |
-| admin       | api         | the aura grant, Organization and feature procedures (`ApiOperatorRpcGroup`) |
+| Caller      | Callee      | Procedures                                                           |
+| ----------- | ----------- | -------------------------------------------------------------------- |
+| gateway     | api         | `getUserGuildPermissions`                                            |
+| activity    | api         | `getUserGuildPermissions`, `getGuildByIdOrVanityUrl`                 |
+| auth        | api         | `getUserAccessibleGuilds`                                            |
+| discord-bot | api         | `getMemberIdentity`, the member reads, and `getGuildStatsCard`       |
+| api         | auth        | `getIdpToken`, `listPlatformRoleHolders`                             |
+| gateway     | auth        | `getApiKeyStatuses`                                                  |
+| discord-bot | gateway     | `getOrganizationPresence`                                            |
+| discord-bot | catalog     | `searchItems`                                                        |
+| api         | activity    | `userWrappedOnline`                                                  |
+| api         | battlelog   | `userWrappedPvp`                                                     |
+| api         | discord-bot | `refreshGuildChannels`                                               |
+| admin       | auth        | the operator procedures (`AuthOperatorRpcGroup`)                     |
+| admin       | api         | the aura grant, Guild and feature procedures (`ApiOperatorRpcGroup`) |
 
 A new edge needs the caller listed on the procedure in `packages/rpc`, the
 token in both deployments, and the caller added to the callee's
@@ -124,13 +124,13 @@ to `admin_audit_log`. The panel refuses to start without `AUTH_RPC_URL` and
 `API_RPC_URL`, and the NetworkPolicy of both services must admit its pods on
 the RPC port.
 
-The **Lootlogi** page (`/organizations`) lists Organizations with search,
+The **Lootlogi** page (`/organizations`) lists Guilds with search,
 status, Discord sync, and permission filters, and opens each one at
 `/organizations/<guildId>`: owner, usage against limits, Discord sync state,
 notification backlog, roles, and members. It reads only metadata and counts,
 never loot, documents, or comments. An operator can change the document and
 notification rule limits, remove a vanity URL, refresh the Discord sync, and
-suspend or resume the Organization. These calls go to the API's Organization
+suspend or resume the Guild. These calls go to the API's Guild
 procedures over internal RPC, again after the auth service authorizes the
 operator. The API writes each change and its `OrganizationOperatorAudit` entry
 in one transaction; the audit page shows those entries under its Lootlogi tab.
@@ -151,17 +151,17 @@ shows the titles of the year next to characters in the game; while it is off the
 titles list reads as empty and the Web app hides the switch a player uses to
 show their title, and Game clients pick a change up within five minutes.
 
-A suspended Organization stays in the database but is treated like one the
-bot has left: member access, the Discord bot's slash commands, Organization
+A suspended Guild stays in the database but is treated like one the
+bot has left: member access, the Discord bot's slash commands, Guild
 notifications, and the public stats card all refuse it. Suspension and
 resumption queue a member sync delivery for every active Member, so the
 gateway rebalances open sessions and the API drops cached permissions within
-seconds. Organization notifications that come due while suspended are blocked
-rather than sent late; resuming rebuilds every Organization notification rule,
+seconds. Guild notifications that come due while suspended are blocked
+rather than sent late; resuming rebuilds every Guild notification rule,
 so its future scheduled messages and timer reminders return. The Discord Guild
 owner without a Member row keeps cached gateway
 access until that cache expires, as after the bot leaves. Suspension does not
-touch Discord: when the bot rejoins the server, the Organization stays
+touch Discord: when the bot rejoins the server, the Guild stays
 suspended until an operator resumes it.
 
 The panel is reachable only through the Cloudflare tunnel that also serves

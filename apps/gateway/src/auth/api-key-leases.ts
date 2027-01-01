@@ -79,7 +79,7 @@ export class ApiKeyLeases {
         socket.data.apiKeyLeaseExpiresAt = 0;
         socket.close(
           REALTIME_SERVER_CLOSE_CODES.tryAgainLater,
-          "Organization permissions temporarily unavailable",
+          "Guild permissions temporarily unavailable",
         );
         pendingPermissions.delete(socket);
       }

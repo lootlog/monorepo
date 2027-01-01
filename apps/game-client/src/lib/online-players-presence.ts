@@ -1,4 +1,4 @@
-import type { OrganizationAccessPolicy } from "@lootlog/protocol/realtime/access-policy";
+import type { GuildAccessPolicy } from "@lootlog/protocol/realtime/access-policy";
 import { Capability } from "@lootlog/schema/permissions";
 import { delay, randomInt } from "es-toolkit";
 import type {
@@ -118,7 +118,7 @@ export const applyPresenceUpdates = (
 };
 
 export const toPlayerPresence = (
-  organizationId: string,
+  guildId: string,
   presence: BasicPresence | PresenceWithLocation,
 ): PlayerPresence => {
   const location = "location" in presence ? presence.location : undefined;
@@ -126,7 +126,7 @@ export const toPlayerPresence = (
 
   return {
     discordId: presence.discordId ?? presence.userId,
-    guildId: organizationId,
+    guildId: guildId,
     sessionId: presence.sessionId,
     platform: presence.platform,
     status: presence.status,
@@ -155,11 +155,11 @@ export const toPlayerPresence = (
 };
 
 export const toOfflinePlayerPresence = (
-  organizationId: string,
+  guildId: string,
   change: { discordId?: string; userId: string; sessionId: string },
 ): PlayerPresence => ({
   discordId: change.discordId ?? change.userId,
-  guildId: organizationId,
+  guildId: guildId,
   sessionId: change.sessionId,
   status: "offline",
   isAfk: false,
@@ -191,14 +191,12 @@ const dedupePresences = (presences: PlayerPresence[]) => {
 };
 
 export const toPlayerPresenceResponse = (
-  organizationId: string,
+  guildId: string,
   presences: ReadonlyArray<BasicPresence | PresenceWithLocation>,
 ): PlayerPresenceResponse => {
   const byAccount = Object.groupBy(
     presences.flatMap((presence) =>
-      presence.platform === "game"
-        ? [toPlayerPresence(organizationId, presence)]
-        : [],
+      presence.platform === "game" ? [toPlayerPresence(guildId, presence)] : [],
     ),
     (player) => player.discordId,
   );
@@ -241,12 +239,12 @@ export const requestServerPresence = async (
 };
 
 export const canReadPresence = (
-  policy: OrganizationAccessPolicy | undefined,
+  policy: GuildAccessPolicy | undefined,
 ): boolean =>
   policy?.permissions.includes(Capability.LOOTLOG_ONLINE_PLAYERS_READ) ?? false;
 
 export const canReadPresenceLocation = (
-  policy: OrganizationAccessPolicy | undefined,
+  policy: GuildAccessPolicy | undefined,
 ): boolean =>
   canReadPresence(policy) &&
   (policy?.permissions.includes(Capability.LOOTLOG_PRESENCE_LOCATION_READ) ??
@@ -254,7 +252,7 @@ export const canReadPresenceLocation = (
 
 export const filterPresenceByPolicy = (
   players: PlayerPresenceResponse,
-  policy: OrganizationAccessPolicy | undefined,
+  policy: GuildAccessPolicy | undefined,
 ): PlayerPresenceResponse => {
   if (!canReadPresence(policy)) return {};
 

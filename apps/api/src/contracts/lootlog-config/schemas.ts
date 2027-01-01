@@ -30,7 +30,7 @@ export const NpcLootlogConfigResponse = Schema.Struct(
   npcLootlogConfigFields,
 ).annotate({ identifier: "LootlogConfigNpcResponseDto" });
 
-export const LootlogConfigOrganizationPath = Schema.Struct({
+export const LootlogConfigGuildPath = Schema.Struct({
   guildId: Schema.String,
 });
 

@@ -32,7 +32,7 @@ import {
   memberTable,
   memberToRoleTable,
   roleTable,
-} from "#src/database/drizzle/organization.schema";
+} from "#src/database/drizzle/guild.schema";
 import { toLootVisibilityRoles } from "#src/loots/loot-visibility";
 import { and, asc, desc, eq, inArray, sql } from "drizzle-orm";
 import { Effect, Option, Schema } from "effect";

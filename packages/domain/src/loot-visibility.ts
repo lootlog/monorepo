@@ -29,7 +29,7 @@ type LootVisibilityDecisionInput = LootVisibilityPolicy & {
 };
 
 type LootAccessFingerprintInput = LootVisibilityPolicy & {
-  organizationId: string;
+  guildId: string;
 };
 
 export function canViewLoot(input: LootVisibilityDecisionInput): boolean {
@@ -61,7 +61,7 @@ export function createLootAccessFingerprint(
     .sort((left, right) => left.id.localeCompare(right.id));
 
   return JSON.stringify({
-    organizationId: input.organizationId,
+    organizationId: input.guildId,
     permissions,
     roles,
   });

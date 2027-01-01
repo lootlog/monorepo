@@ -221,7 +221,7 @@ export const MemberKillsResponse = Schema.Struct({
   nextCursor: Schema.NullOr(Schema.String),
 }).annotate({ identifier: "MemberKillsResponseDto" });
 
-export const KillOrganizationPath = Schema.Struct({
+export const KillGuildPath = Schema.Struct({
   guildId: Schema.String,
 });
 

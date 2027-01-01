@@ -10,7 +10,7 @@ import type { ApiDatabase } from "#src/database/drizzle/database";
 import { lootPublicationOutboxTable } from "#src/database/drizzle/loot-publication-outbox.schema";
 import {
   lootTable,
-  organizationLootRecordTable,
+  guildLootRecordTable,
   lootSubmissionTable,
 } from "#src/database/drizzle/loot.schema";
 import {
@@ -152,14 +152,14 @@ describe("durable loot publications", () => {
     const records = await runtime.runPromise(
       database
         .select()
-        .from(organizationLootRecordTable)
-        .where(eq(organizationLootRecordTable.lootId, result.id)),
+        .from(guildLootRecordTable)
+        .where(eq(guildLootRecordTable.lootId, result.id)),
     );
 
     expect(records).toHaveLength(1);
     const record = records[0];
 
-    if (!record) throw new Error("Accepted Organization record is missing");
+    if (!record) throw new Error("Accepted Guild record is missing");
     expect(
       await runtime.runPromise(
         database
@@ -170,7 +170,7 @@ describe("durable loot publications", () => {
     ).toHaveLength(1);
   });
 
-  it("atomically adds publication intents when another Organization accepts an existing loot", async () => {
+  it("atomically adds publication intents when another Guild accepts an existing loot", async () => {
     const first = await seed();
     const second = await seed();
 
@@ -218,10 +218,10 @@ describe("durable loot publications", () => {
     );
     expect([...published.keys()].sort()).toEqual([first.id, second.id].sort());
 
-    for (const organizationId of [first.id, second.id]) {
-      expect(published.get(organizationId)).toMatchObject({
+    for (const guildId of [first.id, second.id]) {
+      expect(published.get(guildId)).toMatchObject({
         id: accepted.id,
-        submissions: [{ guildId: organizationId, lootId: accepted.id }],
+        submissions: [{ guildId: guildId, lootId: accepted.id }],
       });
     }
 
@@ -275,7 +275,7 @@ describe("durable loot publications", () => {
     }
   });
 
-  it("signals committed new and appended Organization publications before acceptance returns", async () => {
+  it("signals committed new and appended Guild publications before acceptance returns", async () => {
     const first = await seed();
     const second = await seed();
     const observations: string[][] = [];
@@ -480,12 +480,12 @@ describe("durable loot publications", () => {
 
     await runtime.runPromise(
       database
-        .update(organizationLootRecordTable)
+        .update(guildLootRecordTable)
         .set({ archivedAt: fixedNow })
         .where(
           and(
-            eq(organizationLootRecordTable.guildId, id),
-            eq(organizationLootRecordTable.lootId, result.id),
+            eq(guildLootRecordTable.guildId, id),
+            eq(guildLootRecordTable.lootId, result.id),
           ),
         ),
     );
@@ -510,14 +510,14 @@ describe("durable loot publications", () => {
     ).toEqual([{ id: result.id }]);
   });
 
-  it("does not deliver pending metadata after the Organization record becomes archived", async () => {
+  it("does not deliver pending metadata after the Guild record becomes archived", async () => {
     const { request } = await seed();
     const result = await runtime.runPromise(acceptance().accept(request));
     await runtime.runPromise(
       database
-        .update(organizationLootRecordTable)
+        .update(guildLootRecordTable)
         .set({ archivedAt: fixedNow })
-        .where(eq(organizationLootRecordTable.lootId, result.id)),
+        .where(eq(guildLootRecordTable.lootId, result.id)),
     );
     const sent: PublishOptions[] = [];
     await runtime.runPromise(

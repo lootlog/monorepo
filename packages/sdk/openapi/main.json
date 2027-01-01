@@ -3,7 +3,7 @@
   "info": {
     "title": "Lootlog API",
     "version": "1.0",
-    "description": "Organizations, loots, timers, kills, events, notifications and other Lootlog records."
+    "description": "Guilds, loots, timers, kills, events, notifications and other Lootlog records."
   },
   "servers": [
     {
@@ -80,7 +80,7 @@
             }
           }
         },
-        "summary": "Get recent activity across accessible Organizations",
+        "summary": "Get recent activity across accessible Guilds",
         "x-lootlog-access": "read",
         "x-lootlog-data": "mixed"
       }
@@ -1814,8 +1814,8 @@
             }
           }
         },
-        "description": "Returns the announcement the organization's administrators show to its members in game, or null when none is set.",
-        "summary": "Get the organization announcement",
+        "description": "Returns the announcement the guild's administrators show to its members in game, or null when none is set.",
+        "summary": "Get the guild announcement",
         "x-lootlog-access": "read",
         "x-lootlog-data": "organization"
       },
@@ -1923,8 +1923,8 @@
             }
           }
         },
-        "description": "Replaces the organization announcement; a null text removes it. Requires the administrator capability.",
-        "summary": "Set or clear the organization announcement",
+        "description": "Replaces the guild announcement; a null text removes it. Requires the administrator capability.",
+        "summary": "Set or clear the guild announcement",
         "requestBody": {
           "content": {
             "application/json": {
@@ -2493,7 +2493,7 @@
               "type": "string",
               "minLength": 1,
               "maxLength": 64,
-              "description": "World to search. When omitted, every world of the Organization is searched."
+              "description": "World to search. When omitted, every world of the Guild is searched."
             },
             "required": false
           },
@@ -2611,7 +2611,7 @@
             }
           }
         },
-        "description": "Search the Organization's timed NPCs by name, runtime NPC id or template id, returning their latest respawn configuration. Results omit timers the caller's roles cannot view and cover every Organization world when `world` is omitted.",
+        "description": "Search the Guild's timed NPCs by name, runtime NPC id or template id, returning their latest respawn configuration. Results omit timers the caller's roles cannot view and cover every Guild world when `world` is omitted.",
         "summary": "Search NPCs with timer data",
         "x-lootlog-access": "read",
         "x-lootlog-data": "organization"
@@ -14656,7 +14656,7 @@
               "type": "string",
               "minLength": 1,
               "maxLength": 512,
-              "description": "Opaque continuation token returned by this endpoint. Keep the Organization, event and filters unchanged."
+              "description": "Opaque continuation token returned by this endpoint. Keep the Guild, event and filters unchanged."
             },
             "required": false
           },
@@ -14761,7 +14761,7 @@
             }
           }
         },
-        "description": "Read visible kills in descending (killedAt, id) order. Filter by hero or member. Cursors are opaque and scoped to the Organization, event and filters. Continuation reads current data, not a frozen snapshot. Full participants and map data are available from kill detail and timeline endpoints.",
+        "description": "Read visible kills in descending (killedAt, id) order. Filter by hero or member. Cursors are opaque and scoped to the Guild, event and filters. Continuation reads current data, not a frozen snapshot. Full participants and map data are available from kill detail and timeline endpoints.",
         "summary": "List event kill history summaries",
         "x-lootlog-access": "read",
         "x-lootlog-data": "organization"
@@ -22738,7 +22738,7 @@
             "items": {
               "type": "string"
             },
-            "description": "Organizations (Discord guild IDs) the character submits loots, kills, automatic timers and hero sightings to. IDs of Organizations where the user cannot write loots are ignored."
+            "description": "Guilds (Discord guild IDs) the character submits loots, kills, automatic timers and hero sightings to. IDs of Guilds where the user cannot write loots are ignored."
           }
         },
         "required": ["characterId", "catchingGuildIds"],

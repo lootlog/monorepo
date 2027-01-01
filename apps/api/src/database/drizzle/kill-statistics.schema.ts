@@ -12,7 +12,7 @@ import {
   primaryKey,
   text,
 } from "drizzle-orm/pg-core";
-import { guildTable, memberTable, npcTypeEnum } from "./organization.schema.js";
+import { guildTable, memberTable, npcTypeEnum } from "./guild.schema.js";
 
 const npcColumns = () => ({
   npcId: integer("npcId").notNull(),

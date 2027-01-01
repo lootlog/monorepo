@@ -2,7 +2,7 @@ openapi: 3.1.0
 info:
   title: Lootlog API
   version: "1.0"
-  description: Organizations, loots, timers, kills, events, notifications and other Lootlog records.
+  description: Guilds, loots, timers, kills, events, notifications and other Lootlog records.
 paths:
   /users/@me/feed:
     get:
@@ -70,7 +70,7 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HttpErrorResponse"
-      summary: Get recent activity across accessible Organizations
+      summary: Get recent activity across accessible Guilds
   /users/@me:
     delete:
       tags:
@@ -1722,8 +1722,8 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HttpErrorResponse"
-      description: Returns the announcement the organization's administrators show to its members in game, or null when none is set.
-      summary: Get the organization announcement
+      description: Returns the announcement the guild's administrators show to its members in game, or null when none is set.
+      summary: Get the guild announcement
     put:
       tags:
         - guilds
@@ -1780,8 +1780,8 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HttpErrorResponse"
-      description: Replaces the organization announcement; a null text removes it. Requires the administrator capability.
-      summary: Set or clear the organization announcement
+      description: Replaces the guild announcement; a null text removes it. Requires the administrator capability.
+      summary: Set or clear the guild announcement
       requestBody:
         content:
           application/json:
@@ -2145,7 +2145,7 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HttpErrorResponse"
-      description: Retrieve the latest timer of every hero and event hero on one Organization world, including timers whose spawn window has ended or that were deleted. Results omit timers the caller's roles cannot view.
+      description: Retrieve the latest timer of every hero and event hero on one Guild world, including timers whose spawn window has ended or that were deleted. Results omit timers the caller's roles cannot view.
       summary: Get the latest hero timers
   /guilds/{guildId}/timers/npcs/search:
     get:
@@ -2179,7 +2179,7 @@ paths:
             type: string
             minLength: 1
             maxLength: 64
-            description: World to search. When omitted, every world of the Organization is searched.
+            description: World to search. When omitted, every world of the Guild is searched.
           required: false
         - name: npcIds
           in: query
@@ -2248,7 +2248,7 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HttpErrorResponse"
-      description: Search the Organization's timed NPCs by name, runtime NPC id or template id, returning their latest respawn configuration. Results omit timers the caller's roles cannot view and cover every Organization world when `world` is omitted.
+      description: Search the Guild's timed NPCs by name, runtime NPC id or template id, returning their latest respawn configuration. Results omit timers the caller's roles cannot view and cover every Guild world when `world` is omitted.
       summary: Search NPCs with timer data
   /timers/auto:
     post:
@@ -2720,8 +2720,8 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HttpErrorResponse"
-      description: The latest run per visible hero across the user’s Organizations. Includes unfinished searches with checked maps even after 24 hours.
-      summary: Get hero runs of every Organization
+      description: The latest run per visible hero across the user’s Guilds. Includes unfinished searches with checked maps even after 24 hours.
+      summary: Get hero runs of every Guild
   /guilds/{guildId}/hero-runs:
     get:
       tags:
@@ -2852,7 +2852,7 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HttpErrorResponse"
-      description: Join the active search or resume the latest interrupted search with checked maps in the same Organization and world. A new respawn or a completed search starts a fresh route. The caller leaves other runs in the same Organization and world. Automatic detection requires the Organization on the character’s catching list and two distinct maps fully checked within five minutes for a fresh route. Joining or resuming requires one previously unchecked map. Reports preserve the first visitor of each map.
+      description: Join the active search or resume the latest interrupted search with checked maps in the same Guild and world. A new respawn or a completed search starts a fresh route. The caller leaves other runs in the same Guild and world. Automatic detection requires the Guild on the character’s catching list and two distinct maps fully checked within five minutes for a fresh route. Joining or resuming requires one previously unchecked map. Reports preserve the first visitor of each map.
       summary: Start, join or resume a hero run
       requestBody:
         content:
@@ -3079,7 +3079,7 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HttpErrorResponse"
-      description: Requires hero sighting, online player and precise location read permissions. Visits are scoped to this Organization and world, independently of hero runs.
+      description: Requires hero sighting, online player and precise location read permissions. Visits are scoped to this Guild and world, independently of hero runs.
       summary: Get the latest visit to each visible hero spawn spot
     post:
       tags:
@@ -3132,7 +3132,7 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HttpErrorResponse"
-      description: Requires the Organization to be on the reporting character’s catching list. Records the reporting Member and server time only for confirmed, visible spots. Does not start or progress a hero run.
+      description: Requires the Guild to be on the reporting character’s catching list. Records the reporting Member and server time only for confirmed, visible spots. Does not start or progress a hero run.
       summary: Record visible hero spawn spots on one map
       requestBody:
         content:
@@ -3337,7 +3337,7 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HttpErrorResponse"
-      description: Record a hero detector answer for every Organization the character submits data to. A repeated detection confirms the current sighting; a contradicting one closes it as probably killed.
+      description: Record a hero detector answer for every Guild the character submits data to. A repeated detection confirms the current sighting; a contradicting one closes it as probably killed.
       summary: Report a hero detection
       requestBody:
         content:
@@ -3394,8 +3394,8 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HttpErrorResponse"
-      description: The latest sighting of each hero from the last day, across every Organization of the authenticated user whose roles can see that hero.
-      summary: Get hero sightings of every Organization
+      description: The latest sighting of each hero from the last day, across every Guild of the authenticated user whose roles can see that hero.
+      summary: Get hero sightings of every Guild
   /guilds/{guildId}/hero-sightings:
     get:
       tags:
@@ -3462,7 +3462,7 @@ paths:
               schema:
                 $ref: "#/components/schemas/HttpErrorResponse"
       description: The latest sighting of each hero in a world from the last day, limited to heroes the caller's roles can see.
-      summary: Get Organization hero sightings
+      summary: Get Guild hero sightings
     post:
       tags:
         - hero-sightings
@@ -3601,7 +3601,7 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HttpErrorResponse"
-      description: Close a current manual sighting as withdrawn. Only the Member who added it or an Organization administrator can withdraw it, and only until a detector answer confirms it.
+      description: Close a current manual sighting as withdrawn. Only the Member who added it or a Guild administrator can withdraw it, and only until a detector answer confirms it.
       summary: Withdraw a hero sighting added by hand
   /guilds/{guildId}/hero-sightings/history:
     get:
@@ -4531,7 +4531,7 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HttpErrorResponse"
-      description: Loots of fights that a character registered by the authenticated user took part in, limited to loots their Organizations let them read. Days are calendar days in Europe/Warsaw; the timeline is daily up to 30 days and weekly beyond. legendaryItems and caughtLegendaryItems count every item of legendary rarity; legends and monsters list legends, which leave out blessings, upgrades and consumables.
+      description: Loots of fights that a character registered by the authenticated user took part in, limited to loots their Guilds let them read. Days are calendar days in Europe/Warsaw; the timeline is daily up to 30 days and weekly beyond. legendaryItems and caughtLegendaryItems count every item of legendary rarity; legends and monsters list legends, which leave out blessings, upgrades and consumables.
       summary: Get personal loot statistics
   /users/@me/wrapped/{year}:
     get:
@@ -4587,7 +4587,7 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HttpErrorResponse"
-      description: "Loots, kills, teammates, PvP and online time of the authenticated user for one calendar year in Europe/Warsaw. The result is stored: it is recomputed at most once a day while the year lasts and stays fixed once computed after the year ended. pvp and online are null when the user has none or their service did not answer. Loots are those of fights that a character registered by the user took part in, each counted once however many Organizations recorded it, limited to loots their Organizations let them read. legends leave out blessings, upgrades and consumables. legendsCaught and legendsToOthers follow the loot share; a legend without a known receiver counts in neither. Kills cover the tracked NPC types since kill history began, so trackedSince may be later than the start of the year. Teammates are other accounts met in those loots. Days, months, weekdays and hours are local to Europe/Warsaw."
+      description: "Loots, kills, teammates, PvP and online time of the authenticated user for one calendar year in Europe/Warsaw. The result is stored: it is recomputed at most once a day while the year lasts and stays fixed once computed after the year ended. pvp and online are null when the user has none or their service did not answer. Loots are those of fights that a character registered by the user took part in, each counted once however many Guilds recorded it, limited to loots their Guilds let them read. legends leave out blessings, upgrades and consumables. legendsCaught and legendsToOthers follow the loot share; a legend without a known receiver counts in neither. Kills cover the tracked NPC types since kill history began, so trackedSince may be later than the start of the year. Teammates are other accounts met in those loots. Days, months, weekdays and hours are local to Europe/Warsaw."
       summary: Get the personal year in review
   /users/@me/wrapped/{year}/title:
     get:
@@ -4928,8 +4928,8 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HttpErrorResponse"
-      description: Loots, kills and awards of one Organization for a calendar year in Europe/Warsaw, limited to the loots and kills the caller's roles may read; the result is stored per visibility and recomputed at most once a day while the year lasts. luckiest caught the most legends by loot share; unluckiest has the lowest share of caught legends among those who watched at least ten go to someone else. socialite met the most different accounts in loots with a heroic or legendary item. hardestWorker and nightOwl (22:00 to 05:00) are Members by kills; the other awards name characters. standing ranks the Organization by its loots among all Organizations and names none of them; it is null when fewer than ten have loots or the caller cannot read every loot of the Organization.
-      summary: Get the Organization year in review
+      description: Loots, kills and awards of one Guild for a calendar year in Europe/Warsaw, limited to the loots and kills the caller's roles may read; the result is stored per visibility and recomputed at most once a day while the year lasts. luckiest caught the most legends by loot share; unluckiest has the lowest share of caught legends among those who watched at least ten go to someone else. socialite met the most different accounts in loots with a heroic or legendary item. hardestWorker and nightOwl (22:00 to 05:00) are Members by kills; the other awards name characters. standing ranks the Guild by its loots among all Guilds and names none of them; it is null when fewer than ten have loots or the caller cannot read every loot of the Guild.
+      summary: Get the Guild year in review
   /guilds/{guildId}/loots/items/resolve:
     get:
       tags:
@@ -12481,7 +12481,7 @@ paths:
             type: string
             minLength: 1
             maxLength: 512
-            description: Opaque continuation token returned by this endpoint. Keep the Organization, event and filters unchanged.
+            description: Opaque continuation token returned by this endpoint. Keep the Guild, event and filters unchanged.
           required: false
         - name: heroId
           in: query
@@ -12539,7 +12539,7 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HttpErrorResponse"
-      description: Read visible kills in descending (killedAt, id) order. Filter by hero or member. Cursors are opaque and scoped to the Organization, event and filters. Continuation reads current data, not a frozen snapshot. Full participants and map data are available from kill detail and timeline endpoints.
+      description: Read visible kills in descending (killedAt, id) order. Filter by hero or member. Cursors are opaque and scoped to the Guild, event and filters. Continuation reads current data, not a frozen snapshot. Full participants and map data are available from kill detail and timeline endpoints.
       summary: List event kill history summaries
   /guilds/{guildId}/events/{eventId}/heroes/{heroId}/kills/{killId}:
     get:
@@ -14817,7 +14817,7 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HttpErrorResponse"
-      description: The year in review its owner shared, read by share token without signing in. It names no Organization and carries no User, account or character identifier.
+      description: The year in review its owner shared, read by share token without signing in. It names no Guild and carries no User, account or character identifier.
       summary: Get a shared year in review
   /public/wrapped/{token}/card.png:
     get:
@@ -16345,7 +16345,7 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HttpErrorResponse"
-      summary: List organization Bingo boards
+      summary: List guild Bingo boards
     post:
       tags:
         - bingo
@@ -16394,7 +16394,7 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HttpErrorResponse"
-      summary: Create organization Bingo board
+      summary: Create guild Bingo board
       requestBody:
         content:
           application/json:
@@ -16460,7 +16460,7 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HttpErrorResponse"
-      summary: Get organization Bingo board details
+      summary: Get guild Bingo board details
     patch:
       tags:
         - bingo
@@ -16521,7 +16521,7 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HttpErrorResponse"
-      summary: Update organization Bingo board settings
+      summary: Update guild Bingo board settings
       requestBody:
         content:
           application/json:
@@ -16586,7 +16586,7 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HttpErrorResponse"
-      summary: Delete organization Bingo board
+      summary: Delete guild Bingo board
   /guilds/{guildId}/bingo/{boardId}/tiles:
     put:
       tags:
@@ -36678,7 +36678,7 @@ components:
           type: array
           items:
             type: string
-          description: Organizations (Discord guild IDs) the character submits loots, kills, automatic timers and hero sightings to. IDs of Organizations where the user cannot write loots are ignored.
+          description: Guilds (Discord guild IDs) the character submits loots, kills, automatic timers and hero sightings to. IDs of Guilds where the user cannot write loots are ignored.
       required:
         - characterId
         - catchingGuildIds
@@ -36952,7 +36952,7 @@ components:
               type: integer
               minimum: 1
               maximum: 500
-              description: Used for a hero the Organization has not sighted in this world yet; a known hero keeps its recorded level.
+              description: Used for a hero the Guild has not sighted in this world yet; a known hero keeps its recorded level.
             prof:
               type: string
               description: Margonem profession shortname of the hero.

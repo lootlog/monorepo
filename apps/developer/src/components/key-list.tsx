@@ -10,13 +10,13 @@ import { portalText as t } from "@/lib/translations";
 
 export function KeyList({
   keys,
-  organizations,
+  guilds,
   observedAt,
   refreshState,
   onRefresh,
 }: {
   keys: readonly ApiKey[];
-  organizations: readonly { readonly id: string; readonly name: string }[];
+  guilds: readonly { readonly id: string; readonly name: string }[];
   observedAt: number;
   refreshState: KeyRefreshState;
   onRefresh: () => Promise<void>;
@@ -58,7 +58,7 @@ export function KeyList({
                   <KeyRow
                     key={key.id}
                     apiKey={key}
-                    organizations={organizations}
+                    guilds={guilds}
                     observedAt={observedAt}
                     arrived={!initialKeyIds.has(key.id)}
                     onChange={onRefresh}

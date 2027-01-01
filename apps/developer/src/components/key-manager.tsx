@@ -15,7 +15,7 @@ export function KeyManager({ userId }: { userId: string }) {
     refreshState,
     keys,
     observedAt,
-    organizations,
+    guilds,
     keyLimitReached,
     refresh,
     retryFailed,
@@ -59,7 +59,7 @@ export function KeyManager({ userId }: { userId: string }) {
       {isLoaded && (
         <div className="flex min-w-0 flex-col gap-6">
           <KeyCreateSheet
-            organizations={organizations}
+            guilds={guilds}
             disabled={
               secret !== null || keyLimitReached || refreshState !== "ready"
             }
@@ -73,7 +73,7 @@ export function KeyManager({ userId }: { userId: string }) {
           />
           <KeyList
             keys={keys}
-            organizations={organizations}
+            guilds={guilds}
             observedAt={observedAt}
             refreshState={refreshState}
             onRefresh={refresh}

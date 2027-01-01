@@ -67,7 +67,7 @@ describe("ChatFiltersSettings", () => {
     });
   });
 
-  it("stores the organization announcements toggle for the Discord account, not the game account", async () => {
+  it("stores the guild announcements toggle for the Discord account, not the game account", async () => {
     const user = userEvent.setup();
     render(
       <QueryClientProvider client={harness.queryClient}>
@@ -76,7 +76,7 @@ describe("ChatFiltersSettings", () => {
     );
 
     await user.click(
-      screen.getByRole("switch", { name: "Pokazuj ogłoszenia organizacji" }),
+      screen.getByRole("switch", { name: "Pokazuj ogłoszenia Lootloga" }),
     );
 
     await waitFor(() => {

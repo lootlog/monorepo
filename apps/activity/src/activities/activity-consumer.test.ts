@@ -25,7 +25,7 @@ import {
 
 const payload = {
   userId: "test-user",
-  guildId: "test-organization",
+  guildId: "test-guild",
   discordId: "test-discord",
   type: "CONNECT_EVENT",
   source: "WEB_APP",

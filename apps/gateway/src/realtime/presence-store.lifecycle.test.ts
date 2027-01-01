@@ -155,7 +155,7 @@ describe("PresenceStore", () => {
     });
   });
 
-  test("rechecks event eligibility when roles change without removing the Organization", async () => {
+  test("rechecks event eligibility when roles change without removing the Guild", async () => {
     let now = 1000;
     const coverage = new RecordingCoverage();
     const { store } = makeStore({ coverage, now: () => now });
@@ -176,7 +176,7 @@ describe("PresenceStore", () => {
     ]);
   });
 
-  test("clears published presence and coverage when all organization access is revoked", async () => {
+  test("clears published presence and coverage when all guild access is revoked", async () => {
     const coverage = new RecordingCoverage();
     const { store } = makeStore({ coverage });
     const publisher = socket(session([READ]));
@@ -189,7 +189,7 @@ describe("PresenceStore", () => {
     expect(publisher.data.presence).toBeUndefined();
     expect(await readSnapshot(store)).toMatchObject({ presences: [] });
     expect(coverage.events).toContainEqual({
-      guildId: "organization-1",
+      guildId: "guild-1",
       mapName: "Kwieciste Przejście",
       discordId: "discord-1",
       hasPlayer: false,
@@ -199,38 +199,30 @@ describe("PresenceStore", () => {
 
   test.each<{ organizationIds: string[]; published: string[] }>([
     { organizationIds: [], published: [] },
-    { organizationIds: ["organization-2"], published: ["organization-2"] },
+    { organizationIds: ["guild-2"], published: ["guild-2"] },
     {
-      organizationIds: ["organization-2", "unauthorized-organization"],
-      published: ["organization-2"],
+      organizationIds: ["guild-2", "unauthorized-guild"],
+      published: ["guild-2"],
     },
   ])(
     "publishes only to the selected Lootlogs the session belongs to: %j",
-    async ({ organizationIds, published }) => {
+    async ({ organizationIds: guildIds, published }) => {
       const coverage = new RecordingCoverage();
       const { store } = makeStore({ coverage });
       const publisher = socket(session([READ]));
       publisher.data.guilds.push(secondGuild([READ]));
       await publish(store, publisher, {
-        organizationIds,
+        organizationIds: guildIds,
         location: { map: "Kwieciste Przejście" },
       });
 
       expect(publisher.data.presence?.organizationIds ?? []).toEqual(published);
 
-      for (const organizationId of [
-        "organization-1",
-        "organization-2",
-        "unauthorized-organization",
-      ]) {
-        const snapshot = await readSnapshot(
-          store,
-          session([READ]),
-          organizationId,
-        );
+      for (const guildId of ["guild-1", "guild-2", "unauthorized-guild"]) {
+        const snapshot = await readSnapshot(store, session([READ]), guildId);
 
         expect(snapshot.presences).toHaveLength(
-          published.includes(organizationId) ? 1 : 0,
+          published.includes(guildId) ? 1 : 0,
         );
       }
 
@@ -238,7 +230,7 @@ describe("PresenceStore", () => {
     },
   );
 
-  test("scopes snapshots and deltas to the receiving organization and stamps server lastSeen", async () => {
+  test("scopes snapshots and deltas to the receiving guild and stamps server lastSeen", async () => {
     const { hub, store } = makeStore();
     const publisher = socket(session([READ]));
     publisher.data.guilds.push(secondGuild([READ]));
@@ -249,20 +241,17 @@ describe("PresenceStore", () => {
     await Effect.runPromise(store.heartbeat(publisher, "session-1"));
     await flush(store);
     expect(publisher.data.presence?.organizationIds).toEqual([
-      "organization-1",
-      "organization-2",
+      "guild-1",
+      "guild-2",
     ]);
 
-    for (const [index, organizationId] of [
-      "organization-1",
-      "organization-2",
-    ].entries()) {
+    for (const [index, guildId] of ["guild-1", "guild-2"].entries()) {
       for (const audience of ["basic", "precise"]) {
         const change = `${audience}.data.changes.0.presence`;
 
         expect(hub.presenceEvents[index]).toHaveProperty(
           `${change}.organizationIds`,
-          [organizationId],
+          [guildId],
         );
         expect(hub.presenceEvents[index]).toHaveProperty(
           `${change}.lastSeen`,
@@ -273,20 +262,17 @@ describe("PresenceStore", () => {
       for (const permissions of [[READ], [READ, LOCATION]]) {
         const viewer = session(permissions);
 
-        if (organizationId === "organization-2")
-          viewer.guilds = [secondGuild(permissions)];
+        if (guildId === "guild-2") viewer.guilds = [secondGuild(permissions)];
 
-        const snapshot = await readSnapshot(store, viewer, organizationId);
+        const snapshot = await readSnapshot(store, viewer, guildId);
 
-        expect(snapshot.presences[0]?.organizationIds).toEqual([
-          organizationId,
-        ]);
+        expect(snapshot.presences[0]?.organizationIds).toEqual([guildId]);
       }
     }
   });
 
   test.each(["Target", "Other"])(
-    "publishes coverage for a newly added organization on map %s",
+    "publishes coverage for a newly added guild on map %s",
     async (map) => {
       const coverage = new RecordingCoverage();
       const { store } = makeStore({ coverage });
@@ -297,10 +283,10 @@ describe("PresenceStore", () => {
       await Effect.runPromise(store.reconcileAccess(publisher));
       await publish(store, publisher, { location: { map } });
       expect(
-        coverage.events.filter((event) => event.guildId === "organization-2"),
+        coverage.events.filter((event) => event.guildId === "guild-2"),
       ).toEqual([
         {
-          guildId: "organization-2",
+          guildId: "guild-2",
           mapName: map,
           discordId: "discord-1",
           hasPlayer: true,
@@ -313,7 +299,7 @@ describe("PresenceStore", () => {
     },
   );
 
-  test("heartbeat removes revoked organizations and never recreates their presence", async () => {
+  test("heartbeat removes revoked guilds and never recreates their presence", async () => {
     const coverage = new RecordingCoverage();
     const { store } = makeStore({ coverage });
     const publisher = socket(session([READ]));
@@ -324,19 +310,17 @@ describe("PresenceStore", () => {
     publisher.data.guilds = session([READ]).guilds;
     await Effect.runPromise(store.heartbeat(publisher, "session-1"));
 
-    expect(publisher.data.presence?.organizationIds).toEqual([
-      "organization-1",
-    ]);
+    expect(publisher.data.presence?.organizationIds).toEqual(["guild-1"]);
 
     const revokedSnapshot = await readSnapshot(
       store,
       { ...session([READ]), guilds: [secondGuild([READ])] },
-      "organization-2",
+      "guild-2",
     );
 
     expect(revokedSnapshot.presences).toEqual([]);
     expect(coverage.events).toContainEqual({
-      guildId: "organization-2",
+      guildId: "guild-2",
       mapName: "Kwieciste Przejście",
       discordId: "discord-1",
       hasPlayer: false,
@@ -344,7 +328,7 @@ describe("PresenceStore", () => {
     });
   });
 
-  test("disconnect removes every organization's presence when a coverage event fails", async () => {
+  test("disconnect removes every guild's presence when a coverage event fails", async () => {
     const { store } = makeStore({
       coverage: {
         publish: (event) =>
@@ -366,7 +350,7 @@ describe("PresenceStore", () => {
     expect((await readSnapshot(store)).presences).toEqual([]);
 
     const otherViewer = { ...session([READ]), guilds: [secondGuild([READ])] };
-    const other = await readSnapshot(store, otherViewer, "organization-2");
+    const other = await readSnapshot(store, otherViewer, "guild-2");
 
     expect(other.presences).toEqual([]);
   });

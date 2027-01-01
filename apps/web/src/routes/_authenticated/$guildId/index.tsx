@@ -8,7 +8,7 @@ import { getGetGuildPermissionsQueryOptions } from "@lootlog/client/main";
 import { LootsListPage } from "@/features/guild/loots-list/loots-list";
 import { LootsListPageSkeleton } from "@/features/guild/loots-list/loots-list-page-skeleton";
 import { withRouteLoaderCancellation } from "@/lib/router/route-errors";
-import { ORGANIZATION_OPEN_PENDING_MS } from "@/lib/router/organization-loader";
+import { GUILD_OPEN_PENDING_MS } from "@/lib/router/guild-loader";
 import {
   ensureRouteQueryData,
   prefetchRouteInfiniteQuery,
@@ -22,20 +22,20 @@ import {
   lootListInfiniteQueryOptions,
 } from "@/features/guild/loots-list/components/loots-list/loot-list-query";
 import {
-  getOrganizationLandingItemId,
+  getGuildLandingItemId,
   type AppNavigationItemId,
 } from "@/navigation/app-navigation";
 
 const LANDING_ROUTES = {
-  "organization-timers": "/$guildId/timers",
-  "organization-hero-sightings": "/$guildId/hero-sightings",
-  "organization-reservations": "/$guildId/reservations",
-  "organization-docs": "/$guildId/docs",
-  "organization-events": "/$guildId/events",
-  "organization-stats": "/$guildId/stats",
-  "organization-activity": "/$guildId/activity-logs",
-  "organization-notifications": "/$guildId/notifications",
-  "organization-settings": "/$guildId/settings",
+  "guild-timers": "/$guildId/timers",
+  "guild-hero-sightings": "/$guildId/hero-sightings",
+  "guild-reservations": "/$guildId/reservations",
+  "guild-docs": "/$guildId/docs",
+  "guild-events": "/$guildId/events",
+  "guild-stats": "/$guildId/stats",
+  "guild-activity": "/$guildId/activity-logs",
+  "guild-notifications": "/$guildId/notifications",
+  "guild-settings": "/$guildId/settings",
 } as const satisfies Partial<Record<AppNavigationItemId, string>>;
 
 const isLandingRoute = (
@@ -52,7 +52,7 @@ export const Route = createFileRoute("/_authenticated/$guildId/")({
   }),
   component: LootsListPage,
   pendingComponent: LootsListPageSkeleton,
-  pendingMs: ORGANIZATION_OPEN_PENDING_MS,
+  pendingMs: GUILD_OPEN_PENDING_MS,
   loader: async ({ abortController, context, location, params }) => {
     const permissions = await withRouteLoaderCancellation(abortController, () =>
       ensureRouteQueryData(
@@ -68,7 +68,7 @@ export const Route = createFileRoute("/_authenticated/$guildId/")({
       ),
     );
 
-    const landingItemId = getOrganizationLandingItemId(
+    const landingItemId = getGuildLandingItemId(
       params.guildId,
       createAccessPolicy({ capabilities: permissions }),
     );

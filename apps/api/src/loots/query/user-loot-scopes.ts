@@ -6,8 +6,8 @@ import {
 import { and, eq, or, sql } from "drizzle-orm";
 import { Effect } from "effect";
 import type { ApiDatabase } from "#src/database/drizzle/database";
-import { organizationLootRecordTable } from "#src/database/drizzle/loot.schema";
-import type { guildTable } from "#src/database/drizzle/organization.schema";
+import { guildLootRecordTable } from "#src/database/drizzle/loot.schema";
+import type { guildTable } from "#src/database/drizzle/guild.schema";
 import {
   groupGuildRoles,
   selectAccessibleGuildRoleRows,
@@ -62,9 +62,9 @@ export const buildUserLootRecordCondition = (
       return access
         ? [
             and(
-              eq(organizationLootRecordTable.guildId, scope.guild.id),
+              eq(guildLootRecordTable.guildId, scope.guild.id),
               buildLootNpcVisibilityCondition(
-                organizationLootRecordTable.npcVisibility,
+                guildLootRecordTable.npcVisibility,
                 access.permissions,
                 scope.roles,
               ),

@@ -37,7 +37,7 @@ export const useLootlogCharactersConfig = ({ enabled = true } = {}) => {
 
 const UNCONFIRMED_UPDATED_AT = 0;
 
-const NO_ORGANIZATIONS: readonly string[] = [];
+const NO_GUILDS: readonly string[] = [];
 
 export const useCurrentCharacterCatchingGuildIds = ():
   | readonly string[]
@@ -49,7 +49,7 @@ export const useCurrentCharacterCatchingGuildIds = ():
   const { data: charactersConfig } = useLootlogCharactersConfig();
 
   return charactersConfig && characterId
-    ? (charactersConfig[characterId]?.catchingGuildIds ?? NO_ORGANIZATIONS)
+    ? (charactersConfig[characterId]?.catchingGuildIds ?? NO_GUILDS)
     : undefined;
 };
 
@@ -78,5 +78,5 @@ export const getFreshCharacterCatchingGuildIds = (
     void queryClient.invalidateQueries({ queryKey, refetchType: "active" });
   }
 
-  return state.data?.[characterId]?.catchingGuildIds ?? NO_ORGANIZATIONS;
+  return state.data?.[characterId]?.catchingGuildIds ?? NO_GUILDS;
 };

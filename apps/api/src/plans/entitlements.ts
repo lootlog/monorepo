@@ -1,8 +1,8 @@
 import type {
-  AdminOrganizationEntitlement,
+  AdminGuildEntitlement,
   AdminUserEntitlement,
-  OrganizationEntitlementChange,
-  OrganizationLimits,
+  GuildEntitlementChange,
+  GuildLimits,
   Plan,
   PlanGrant,
   UserEntitlementChange,
@@ -13,10 +13,10 @@ import { Clock, Effect } from "effect";
 import { omit } from "es-toolkit";
 import type { ApiDatabase } from "#src/database/drizzle/database";
 import {
-  organizationEntitlementTable,
+  guildEntitlementTable,
   userEntitlementTable,
 } from "#src/database/drizzle/plan.schema";
-import { ORGANIZATION_PLANS, USER_PLANS } from "./plan-catalog.js";
+import { GUILD_PLANS, USER_PLANS } from "./plan-catalog.js";
 
 type Database = typeof ApiDatabase.Service;
 
@@ -24,13 +24,12 @@ type Reader = Pick<Database, "select">;
 
 type Writer = Pick<Database, "insert" | "delete">;
 
-export type OrganizationEntitlementRow =
-  typeof organizationEntitlementTable.$inferSelect;
+export type GuildEntitlementRow = typeof guildEntitlementTable.$inferSelect;
 
 export type UserEntitlementRow = typeof userEntitlementTable.$inferSelect;
 
 interface StoredGrant {
-  readonly plan: OrganizationEntitlementRow["plan"];
+  readonly plan: GuildEntitlementRow["plan"];
   readonly planValidUntil: Date | null;
 }
 
@@ -39,11 +38,11 @@ const activePlan = (grant: StoredGrant | undefined, now: Date): Plan =>
     ? grant.plan
     : "free";
 
-export const organizationLimits = (
-  row: OrganizationEntitlementRow | undefined,
+export const guildLimits = (
+  row: GuildEntitlementRow | undefined,
   now: Date,
-): OrganizationLimits => {
-  const plan = ORGANIZATION_PLANS[activePlan(row, now)];
+): GuildLimits => {
+  const plan = GUILD_PLANS[activePlan(row, now)];
 
   return {
     notificationRules: row?.notificationRuleLimit ?? plan.notificationRules,
@@ -72,11 +71,11 @@ const currentTime = Effect.map(
   (millis) => new Date(millis),
 );
 
-const findOrganizationEntitlement = (database: Reader, guildId: string) =>
+const findGuildEntitlement = (database: Reader, guildId: string) =>
   database
     .select()
-    .from(organizationEntitlementTable)
-    .where(eq(organizationEntitlementTable.guildId, guildId))
+    .from(guildEntitlementTable)
+    .where(eq(guildEntitlementTable.guildId, guildId))
     .limit(1)
     .pipe(Effect.map((rows) => rows[0]));
 
@@ -88,11 +87,11 @@ const findUserEntitlement = (database: Reader, userId: string) =>
     .limit(1)
     .pipe(Effect.map((rows) => rows[0]));
 
-export const readOrganizationLimits = (database: Reader, guildId: string) =>
+export const readGuildLimits = (database: Reader, guildId: string) =>
   Effect.zipWith(
-    findOrganizationEntitlement(database, guildId),
+    findGuildEntitlement(database, guildId),
     currentTime,
-    organizationLimits,
+    guildLimits,
   );
 
 export const readUserEntitlements = (database: Reader, userId: string) =>
@@ -130,18 +129,18 @@ const changedView = (
 ) =>
   row ? { by: row.updatedByUserId, at: row.updatedAt.toISOString() } : null;
 
-const organizationEntitlementView = (
-  row: OrganizationEntitlementRow | undefined,
+const guildEntitlementView = (
+  row: GuildEntitlementRow | undefined,
   now: Date,
-): AdminOrganizationEntitlement => ({
+): AdminGuildEntitlement => ({
   grant: grantView(row),
   activePlan: activePlan(row, now),
   overrides: {
     notificationRules: row?.notificationRuleLimit ?? null,
     documents: row?.documentLimit ?? null,
   },
-  plans: ORGANIZATION_PLANS,
-  effective: organizationLimits(row, now),
+  plans: GUILD_PLANS,
+  effective: guildLimits(row, now),
   changed: changedView(row),
 });
 
@@ -164,14 +163,11 @@ const userEntitlementView = (
   changed: changedView(row),
 });
 
-export const readOrganizationEntitlementView = (
-  database: Reader,
-  guildId: string,
-) =>
+export const readGuildEntitlementView = (database: Reader, guildId: string) =>
   Effect.zipWith(
-    findOrganizationEntitlement(database, guildId),
+    findGuildEntitlement(database, guildId),
     currentTime,
-    organizationEntitlementView,
+    guildEntitlementView,
   );
 
 export const readUserEntitlementView = (database: Reader, userId: string) =>
@@ -184,14 +180,14 @@ export const readUserEntitlementView = (database: Reader, userId: string) =>
 const grantsNothing = ({
   grant,
   overrides,
-}: OrganizationEntitlementChange | UserEntitlementChange) =>
+}: GuildEntitlementChange | UserEntitlementChange) =>
   grant.plan === "free" &&
   Object.values(overrides).every((value) => value === null);
 
-export const writeOrganizationEntitlement = (
+export const writeGuildEntitlement = (
   database: Writer,
   guildId: string,
-  change: OrganizationEntitlementChange,
+  change: GuildEntitlementChange,
   operatorUserId: string,
   now: Date,
 ) => {
@@ -205,17 +201,17 @@ export const writeOrganizationEntitlement = (
 
   if (grantsNothing(change))
     return database
-      .delete(organizationEntitlementTable)
-      .where(eq(organizationEntitlementTable.guildId, guildId))
+      .delete(guildEntitlementTable)
+      .where(eq(guildEntitlementTable.guildId, guildId))
       .pipe(Effect.asVoid);
 
   const stored = { ...values, updatedByUserId: operatorUserId, updatedAt: now };
 
   return database
-    .insert(organizationEntitlementTable)
+    .insert(guildEntitlementTable)
     .values({ guildId, ...stored })
     .onConflictDoUpdate({
-      target: organizationEntitlementTable.guildId,
+      target: guildEntitlementTable.guildId,
       set: stored,
     })
     .pipe(Effect.asVoid);

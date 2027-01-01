@@ -6,7 +6,7 @@ import type { ApiDatabase } from "#src/database/drizzle/database";
 import {
   lootMapPlayerTable,
   lootTable,
-  organizationLootRecordTable,
+  guildLootRecordTable,
 } from "#src/database/drizzle/loot.schema";
 import { resolvePlayerSnapshots } from "#src/shared/margonem/player-snapshot.repository";
 import { DependencyUnavailableError } from "@lootlog/protocol/http/errors";
@@ -40,18 +40,18 @@ export const captureLootMapPlayers = Effect.fnUntraced(function* (
 
   const records = yield* transaction
     .select({
-      id: organizationLootRecordTable.id,
-      guildId: organizationLootRecordTable.guildId,
+      id: guildLootRecordTable.id,
+      guildId: guildLootRecordTable.guildId,
     })
-    .from(organizationLootRecordTable)
+    .from(guildLootRecordTable)
     .where(
       and(
-        eq(organizationLootRecordTable.lootId, lootId),
-        inArray(organizationLootRecordTable.guildId, [...guildIds]),
-        isNull(organizationLootRecordTable.archivedAt),
+        eq(guildLootRecordTable.lootId, lootId),
+        inArray(guildLootRecordTable.guildId, [...guildIds]),
+        isNull(guildLootRecordTable.archivedAt),
       ),
     )
-    .orderBy(asc(organizationLootRecordTable.id))
+    .orderBy(asc(guildLootRecordTable.id))
     .for("update");
 
   if (records.length === 0) return [];
@@ -94,11 +94,11 @@ export const captureLootMapPlayers = Effect.fnUntraced(function* (
     ),
   );
   yield* transaction
-    .update(organizationLootRecordTable)
+    .update(guildLootRecordTable)
     .set({ updatedAt: now })
     .where(
       inArray(
-        organizationLootRecordTable.id,
+        guildLootRecordTable.id,
         missing.map(({ id }) => id),
       ),
     );

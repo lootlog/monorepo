@@ -31,13 +31,13 @@ import {
   lootSubmissionTable as submission,
   lootTable as loot,
   npcSnapshotTable as npc,
-  organizationLootRecordTable as record,
+  guildLootRecordTable as record,
 } from "#src/database/drizzle/loot.schema";
 import { userCharactersLootlogSettingsTable as settings } from "#src/database/drizzle/user.schema";
 import {
   memberTable as member,
   npcTypeEnum,
-} from "#src/database/drizzle/organization.schema";
+} from "#src/database/drizzle/guild.schema";
 import { lootRarityCondition } from "#src/loots/loot-record-facts";
 import type { ItemRarityEnum } from "@lootlog/schema/item-rarity";
 import type { NpcTypeEnum } from "@lootlog/schema/npc-type";
@@ -81,7 +81,7 @@ type LootStatsDatabase = Pick<
   "select" | "selectDistinct" | "$with" | "with"
 >;
 
-const rankOrganizationNpcs = (
+const rankGuildNpcs = (
   database: LootStatsDatabase,
   npcFilter: SQL | undefined,
 ) =>
@@ -124,7 +124,7 @@ const rankUserNpcs = (database: LootStatsDatabase, selectedLoot: SQL) =>
 const topNpcStats = (
   database: LootStatsDatabase,
   rankedNpcs:
-    | ReturnType<typeof rankOrganizationNpcs>
+    | ReturnType<typeof rankGuildNpcs>
     | ReturnType<typeof rankUserNpcs>,
 ) =>
   database
@@ -237,7 +237,7 @@ export const buildLootStatsQueries = (
     .groupBy(timelineDate, item.rarity)
     .orderBy(asc(timelineDate));
 
-  const rankedNpcs = rankOrganizationNpcs(database, npcFilter);
+  const rankedNpcs = rankGuildNpcs(database, npcFilter);
   const topNpcs = topNpcStats(database, rankedNpcs);
 
   const submissionsWith = (rarity: ItemRarityEnum) =>

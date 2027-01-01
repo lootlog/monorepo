@@ -36,14 +36,14 @@ import { getKeyErrorMessage, readKeyForm } from "@/lib/key-client";
 import { portalText as t } from "@/lib/translations";
 
 export function KeyCreateSheet({
-  organizations,
+  guilds,
   disabled,
   keyLimitReached,
   triggerRef,
   finalFocus,
   onCreated,
 }: {
-  organizations: readonly { readonly id: string; readonly name: string }[];
+  guilds: readonly { readonly id: string; readonly name: string }[];
   disabled: boolean;
   keyLimitReached: boolean;
   triggerRef: RefObject<HTMLButtonElement | null>;
@@ -72,10 +72,10 @@ export function KeyCreateSheet({
 
     if (createKey.isPending || disabled) return;
     const data = new FormData(event.currentTarget);
-    const organizationIds = data.getAll("organizationIds");
+    const guildIds = data.getAll("guildIds");
     const personalData = data.has("personalData");
 
-    if (!organizationIds.length && !personalData) {
+    if (!guildIds.length && !personalData) {
       setScopeInvalid(true);
       requestAnimationFrame(() => {
         scopeFields.current
@@ -167,31 +167,29 @@ export function KeyCreateSheet({
               aria-invalid={scopeInvalid}
               aria-describedby={scopeErrorId}
             >
-              <FieldLegend>{t.organizations}</FieldLegend>
+              <FieldLegend>{t.guilds}</FieldLegend>
               <FieldDescription>{t.selectScope}</FieldDescription>
               <div className="max-h-64 flex flex-col gap-3 overflow-y-auto p-1">
-                {organizations.map((org) => (
-                  <Field key={org.id} orientation="horizontal">
+                {guilds.map((guild) => (
+                  <Field key={guild.id} orientation="horizontal">
                     <Checkbox
-                      id={`organization-${org.id}`}
-                      name="organizationIds"
-                      value={org.id}
+                      id={`guild-${guild.id}`}
+                      name="guildIds"
+                      value={guild.id}
                       aria-invalid={scopeInvalid}
                       aria-describedby={scopeErrorId}
                       onCheckedChange={() => setScopeInvalid(false)}
                     />
                     <FieldLabel
-                      htmlFor={`organization-${org.id}`}
+                      htmlFor={`guild-${guild.id}`}
                       className="break-words"
                     >
-                      {org.name}
+                      {guild.name}
                     </FieldLabel>
                   </Field>
                 ))}
-                {!organizations.length && (
-                  <p className="text-sm text-muted-foreground">
-                    {t.noOrganizations}
-                  </p>
+                {!guilds.length && (
+                  <p className="text-sm text-muted-foreground">{t.noGuilds}</p>
                 )}
               </div>
               <Field orientation="horizontal">

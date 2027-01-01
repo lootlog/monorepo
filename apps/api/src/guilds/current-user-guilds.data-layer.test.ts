@@ -6,13 +6,13 @@ import { createDatabaseBoundary } from "../../test/database-fixtures.js";
 import {
   createGuildFixture,
   createMemberFixture,
-} from "../../test/organization-fixtures.js";
+} from "../../test/guild-fixtures.js";
 import {
   guildTable,
   memberTable,
   memberToRoleTable,
   roleTable,
-} from "#src/database/drizzle/organization.schema";
+} from "#src/database/drizzle/guild.schema";
 import { makeCurrentUserGuilds } from "./current-user-guilds.data-layer.js";
 
 const fixedNow = new Date("2026-12-01T12:00:00.000Z");
@@ -107,7 +107,7 @@ test("guild list waits on Discord only for missing access and at most twice", as
   }
 });
 
-test("guild list past its max age reports every Organization as stale", async () => {
+test("guild list past its max age reports every Guild as stale", async () => {
   const boundary = await createDatabaseBoundary();
 
   try {

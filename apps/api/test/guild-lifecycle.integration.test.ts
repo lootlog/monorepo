@@ -16,16 +16,13 @@ import {
   guildTable,
   memberTable,
   roleTable,
-} from "../src/database/drizzle/organization.schema.js";
+} from "../src/database/drizzle/guild.schema.js";
 import { makeGuildLifecycle } from "../src/guilds/guild-lifecycle.operations.js";
 import { makeMemberDelivery } from "../src/members/member-delivery.operations.js";
 import { makeMemberStore } from "../src/members/member.repository.js";
 import { getGuildCacheKey } from "../src/guilds/guild-configuration-cache.js";
 import { getPermissionsCachePattern } from "../src/shared/cache.js";
-import {
-  createGuildFixture,
-  createMemberFixture,
-} from "./organization-fixtures.js";
+import { createGuildFixture, createMemberFixture } from "./guild-fixtures.js";
 
 const runtime = ManagedRuntime.make(ApiDatabaseLive);
 
@@ -58,7 +55,7 @@ describe("Discord guild lifecycle against migrated PostgreSQL", () => {
   );
   afterAll(() => runtime.dispose());
 
-  it("persists creation, renaming, icon addition and removal without affecting another organization", async () => {
+  it("persists creation, renaming, icon addition and removal without affecting another guild", async () => {
     const clearedKeys: string[] = [];
     const clearedPatterns: string[] = [];
     await runtime.runPromise(
@@ -88,7 +85,7 @@ describe("Discord guild lifecycle against migrated PostgreSQL", () => {
         yield* lifecycle.createGuild(
           decodeCreated({
             ...created,
-            guildId: "other-organization",
+            guildId: "other-guild",
             name: "Other",
             icon: "other-icon",
             roles: [],
@@ -161,7 +158,7 @@ describe("Discord guild lifecycle against migrated PostgreSQL", () => {
         const [other] = yield* db
           .select()
           .from(guildTable)
-          .where(eq(guildTable.id, "other-organization"));
+          .where(eq(guildTable.id, "other-guild"));
 
         expect(other).toMatchObject({
           name: "Other",

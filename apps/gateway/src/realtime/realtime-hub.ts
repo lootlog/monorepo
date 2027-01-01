@@ -6,7 +6,7 @@ import { prepareApiKeyEventVisibility } from "#src/realtime/api-key-event-visibi
 import type { LootVisibilityNpc } from "@lootlog/domain/loot-visibility";
 import { prepareChatMessagePermissions } from "#src/realtime/chat-message-envelope";
 import {
-  eventOrganizationId,
+  eventGuildId,
   findEventGuild,
   prepareSourceEventVisibility,
 } from "#src/realtime/source-event-visibility";
@@ -55,7 +55,7 @@ import {
   RealtimeAudiences,
 } from "#src/realtime/realtime-audiences";
 import {
-  canReadOrganization,
+  canReadGuild,
   encodeChatEvent,
   isPingEvent,
   matchesPresenceAudience,
@@ -231,7 +231,7 @@ export class RealtimeHub {
 
     if (isPingEvent(event)) return false;
 
-    if (!canReadOrganization(socket.data, event)) return false;
+    if (!canReadGuild(socket.data, event)) return false;
 
     return this.sendFrame(socket, event);
   }
@@ -345,9 +345,9 @@ export class RealtimeHub {
     basicEvent: ServerEvent,
     preciseEvent: ServerEvent,
   ): Promise<void> {
-    const organizationId = scope.organizationId;
+    const guildId = scope.organizationId;
 
-    if (!organizationId) return;
+    if (!guildId) return;
 
     if (basicEvent === preciseEvent) {
       await this.publishToScope(scope, basicEvent);
@@ -361,7 +361,7 @@ export class RealtimeHub {
       this.createFederatedMessage({
         scopeKey,
         scope,
-        organizationId,
+        organizationId: guildId,
         frame: basicEvent,
         preciseFrame: preciseEvent,
       });
@@ -573,7 +573,7 @@ export class RealtimeHub {
       message.partyGatheringSource,
     );
 
-    const organizationId = eventOrganizationId(frame);
+    const guildId = eventGuildId(frame);
 
     const canReadScope = prepareScopeVisibility(this.audiences, message, frame);
 
@@ -589,9 +589,9 @@ export class RealtimeHub {
 
       if (!matchesPresenceAudience(socket, message)) continue;
 
-      const guild = findEventGuild(socket.data, organizationId);
+      const guild = findEventGuild(socket.data, guildId);
 
-      if (!canReadOrganization(socket.data, frame, guild)) continue;
+      if (!canReadGuild(socket.data, frame, guild)) continue;
 
       if (!canReadSource(socket.data, guild)) continue;
 

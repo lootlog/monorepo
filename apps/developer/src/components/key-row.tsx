@@ -20,13 +20,13 @@ const dateFormatter = new Intl.DateTimeFormat("en-GB", {
 export function KeyRow({
   apiKey,
   onChange,
-  organizations,
+  guilds,
   observedAt,
   arrived,
 }: {
   apiKey: ApiKey;
   arrived: boolean;
-  organizations: readonly { readonly id: string; readonly name: string }[];
+  guilds: readonly { readonly id: string; readonly name: string }[];
   observedAt: number;
   onChange: () => Promise<void>;
 }) {
@@ -55,7 +55,7 @@ export function KeyRow({
 
   const scope = [
     ...apiKey.organizationIds.map(
-      (id) => organizations.find((org) => org.id === id)?.name ?? id,
+      (id) => guilds.find((guild) => guild.id === id)?.name ?? id,
     ),
     ...(apiKey.personalData ? [t.personal] : []),
   ];

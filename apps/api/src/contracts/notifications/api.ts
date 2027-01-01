@@ -6,18 +6,18 @@ import {
 import { HttpApiEndpoint, HttpApiSchema, OpenApi } from "effect/http-api";
 import { SuccessResponse } from "#src/contracts/shared";
 import {
-  OrganizationNotificationJobParams,
+  GuildNotificationJobParams,
   NotificationRuleResponse,
-  OrganizationNotificationParams,
+  GuildNotificationParams,
   CreateNotificationRuleRequest,
   NotificationTargetResponse,
   CreateNotificationTargetRequest,
-  OrganizationNotificationRuleParams,
-  OrganizationNotificationTargetParams,
-  AvailableOrganizationNotificationTargetsResponse,
+  GuildNotificationRuleParams,
+  GuildNotificationTargetParams,
+  AvailableGuildNotificationTargetsResponse,
   NotificationJobsResponse,
-  OrganizationNotificationRulesResponse,
-  OrganizationNotificationTargetsResponse,
+  GuildNotificationRulesResponse,
+  GuildNotificationTargetsResponse,
   UpdateNotificationRuleRequest,
   UpdateNotificationTargetRequest,
   WatchedItemResponse,
@@ -37,15 +37,15 @@ export class NotificationsGroup extends apiGroup("notifications")
       "getGuildTargets",
       "/guilds/:guildId/notifications/targets",
       {
-        params: OrganizationNotificationParams,
-        success: OrganizationNotificationTargetsResponse,
+        params: GuildNotificationParams,
+        success: GuildNotificationTargetsResponse,
       },
     ).annotate(OpenApi.Summary, "Get guild notification targets"),
     HttpApiEndpoint.post(
       "createGuildTarget",
       "/guilds/:guildId/notifications/targets",
       {
-        params: OrganizationNotificationParams,
+        params: GuildNotificationParams,
         payload: CreateNotificationTargetRequest,
         success: NotificationTargetResponse.pipe(HttpApiSchema.status(201)),
         error: httpErrors(400),
@@ -58,8 +58,8 @@ export class NotificationsGroup extends apiGroup("notifications")
       "getAvailableGuildTargets",
       "/guilds/:guildId/notifications/targets/available",
       {
-        params: OrganizationNotificationParams,
-        success: AvailableOrganizationNotificationTargetsResponse,
+        params: GuildNotificationParams,
+        success: AvailableGuildNotificationTargetsResponse,
       },
     )
       .annotate(OpenApi.Summary, "Get available guild notification targets")
@@ -71,7 +71,7 @@ export class NotificationsGroup extends apiGroup("notifications")
       "deleteGuildTarget",
       "/guilds/:guildId/notifications/targets/:targetId",
       {
-        params: OrganizationNotificationTargetParams,
+        params: GuildNotificationTargetParams,
         success: SuccessResponse,
         error: httpErrors(404),
       },
@@ -80,7 +80,7 @@ export class NotificationsGroup extends apiGroup("notifications")
       "updateGuildTarget",
       "/guilds/:guildId/notifications/targets/:targetId",
       {
-        params: OrganizationNotificationTargetParams,
+        params: GuildNotificationTargetParams,
         payload: UpdateNotificationTargetRequest,
         success: NotificationTargetResponse,
         error: httpErrors(404),
@@ -90,15 +90,15 @@ export class NotificationsGroup extends apiGroup("notifications")
       "getGuildRules",
       "/guilds/:guildId/notifications/rules",
       {
-        params: OrganizationNotificationParams,
-        success: OrganizationNotificationRulesResponse,
+        params: GuildNotificationParams,
+        success: GuildNotificationRulesResponse,
       },
     ).annotate(OpenApi.Summary, "Get guild notification rules"),
     HttpApiEndpoint.post(
       "createGuildRule",
       "/guilds/:guildId/notifications/rules",
       {
-        params: OrganizationNotificationParams,
+        params: GuildNotificationParams,
         payload: CreateNotificationRuleRequest,
         success: NotificationRuleResponse.pipe(HttpApiSchema.status(201)),
         error: httpErrors(400, 404, 409),
@@ -108,7 +108,7 @@ export class NotificationsGroup extends apiGroup("notifications")
       "deleteGuildRule",
       "/guilds/:guildId/notifications/rules/:ruleId",
       {
-        params: OrganizationNotificationRuleParams,
+        params: GuildNotificationRuleParams,
         success: SuccessResponse,
         error: httpErrors(404),
       },
@@ -117,7 +117,7 @@ export class NotificationsGroup extends apiGroup("notifications")
       "updateGuildRule",
       "/guilds/:guildId/notifications/rules/:ruleId",
       {
-        params: OrganizationNotificationRuleParams,
+        params: GuildNotificationRuleParams,
         payload: UpdateNotificationRuleRequest,
         success: NotificationRuleResponse,
         error: httpErrors(400, 404),
@@ -127,7 +127,7 @@ export class NotificationsGroup extends apiGroup("notifications")
       "rebuildGuildRuleJobs",
       "/guilds/:guildId/notifications/rules/:ruleId/rebuild-jobs",
       {
-        params: OrganizationNotificationRuleParams,
+        params: GuildNotificationRuleParams,
         success: SuccessResponse.pipe(HttpApiSchema.status(201)),
         error: httpErrors(404),
       },
@@ -138,13 +138,13 @@ export class NotificationsGroup extends apiGroup("notifications")
       "triggerGuildRuleTest",
       "/guilds/:guildId/notifications/rules/:ruleId/test",
       {
-        params: OrganizationNotificationRuleParams,
+        params: GuildNotificationRuleParams,
         success: SuccessResponse.pipe(HttpApiSchema.status(201)),
         error: httpErrors(400, 404, 409),
       },
     ).annotate(OpenApi.Summary, "Trigger guild notification rule test"),
     HttpApiEndpoint.get("getGuildJobs", "/guilds/:guildId/notifications/jobs", {
-      params: OrganizationNotificationParams,
+      params: GuildNotificationParams,
       success: NotificationJobsResponse,
     })
       .annotate(OpenApi.Summary, "Get guild notification jobs")
@@ -153,7 +153,7 @@ export class NotificationsGroup extends apiGroup("notifications")
       "cancelGuildJob",
       "/guilds/:guildId/notifications/jobs/:jobId",
       {
-        params: OrganizationNotificationJobParams,
+        params: GuildNotificationJobParams,
         success: SuccessResponse,
         error: httpErrors(400, 404),
       },

@@ -18,7 +18,7 @@ import {
   text,
   uniqueIndex,
 } from "drizzle-orm/pg-core";
-import { guildTable } from "./organization.schema.js";
+import { guildTable } from "./guild.schema.js";
 
 export const notificationOwnerTypeEnum = pgEnum("NotificationOwnerType", [
   "GUILD",

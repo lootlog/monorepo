@@ -67,7 +67,7 @@ import {
 import {
   commandFailureDetails,
   isCommandFailure,
-  OrganizationAccessDenied,
+  GuildAccessDenied,
   RealtimeDependencyError,
   type CommandFailure,
   SessionNotJoined,
@@ -322,12 +322,12 @@ export class CommandHandler {
   rebalanceAcrossInstances(
     discordId: string,
     userId: string,
-    removedOrganizationId?: string,
+    removedGuildId?: string,
   ): Effect.Effect<void, unknown> {
     return this.access.rebalanceAcrossInstances(
       discordId,
       userId,
-      removedOrganizationId,
+      removedGuildId,
     );
   }
 
@@ -336,7 +336,7 @@ export class CommandHandler {
     command: ClientCommand,
   ): Effect.Effect<CommandSuccess<ClientCommand["type"]>, CommandFailure> {
     if (!hasValidApiKeyLease(socket.data))
-      return Effect.fail(new OrganizationAccessDenied());
+      return Effect.fail(new GuildAccessDenied());
 
     if (socket.data.closing)
       return Effect.fail(
@@ -349,7 +349,7 @@ export class CommandHandler {
     const route = this.routes[command.type];
 
     if (socket.data.apiKeyAccess && !route.apiKey)
-      return Effect.fail(new OrganizationAccessDenied());
+      return Effect.fail(new GuildAccessDenied());
 
     if (route.joined && !socket.data.joined)
       return Effect.fail(new SessionNotJoined());

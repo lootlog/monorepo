@@ -24,7 +24,7 @@ import {
   buildUserLootRecordCondition,
   loadUserLootScopes,
 } from "#src/loots/query/user-loot-scopes";
-import { apiKeyOrganizationFilter } from "#src/runtime/auth/organization-scope";
+import { apiKeyGuildFilter } from "#src/runtime/auth/guild-scope";
 import { Capability } from "@lootlog/schema/permissions";
 import { Effect } from "effect";
 import { LootShareSourceEnum as LootShareSource } from "@lootlog/schema/loot";
@@ -34,7 +34,7 @@ import {
   memberTable,
   memberToRoleTable,
   roleTable,
-} from "#src/database/drizzle/organization.schema";
+} from "#src/database/drizzle/guild.schema";
 import {
   lootItemTable,
   lootNpcTable,
@@ -42,11 +42,11 @@ import {
   lootSubmissionTable,
   lootTable,
   npcSnapshotTable,
-  organizationLootRecordTable,
+  guildLootRecordTable,
   playerSnapshotTable,
 } from "#src/database/drizzle/loot.schema";
 import type { LootShare } from "#src/loots/loot-response.schema";
-import { operationalGuild } from "#src/guilds/organization-operational";
+import { operationalGuild } from "#src/guilds/guild-operational";
 
 type AuthorizedLootOptions = {
   readonly actorDiscordId: string;
@@ -59,10 +59,7 @@ const databaseSubmissionCutoff = (cutoff: Date) =>
 
 const query = new QueryBuilder();
 
-const allocationRecord = alias(
-  organizationLootRecordTable,
-  "allocation_record",
-);
+const allocationRecord = alias(guildLootRecordTable, "allocation_record");
 
 const allocationSubmission = alias(
   lootSubmissionTable,
@@ -109,7 +106,7 @@ export const makeLootAllocationPersistence = (
   const allocationAuthorization = (options: AuthorizedLootOptions) =>
     Effect.gen(function* () {
       const { actorDiscordId } = options;
-      const keyScope = yield* apiKeyOrganizationFilter(guildTable.id);
+      const keyScope = yield* apiKeyGuildFilter(guildTable.id);
 
       const rows = yield* database
         .select({
@@ -123,9 +120,9 @@ export const makeLootAllocationPersistence = (
         .leftJoin(roleTable, eq(memberToRoleTable.B, roleTable.id))
         .where(and(operationalGuild, keyScope));
 
-      const organizations = guildAccessById(rows, actorDiscordId);
+      const guilds = guildAccessById(rows, actorDiscordId);
 
-      const visibleSources = [...organizations].flatMap(
+      const visibleSources = [...guilds].flatMap(
         ([guildId, { roles, capabilities }]) => {
           if (
             !createAccessPolicy({ capabilities }).allows(
@@ -212,12 +209,12 @@ export const makeLootAllocationPersistence = (
             confirmed
               ? Effect.succeed([])
               : database
-                  .select({ guildId: organizationLootRecordTable.guildId })
-                  .from(organizationLootRecordTable)
+                  .select({ guildId: guildLootRecordTable.guildId })
+                  .from(guildLootRecordTable)
                   .where(
                     and(
-                      eq(organizationLootRecordTable.lootId, loot.id),
-                      isNull(organizationLootRecordTable.archivedAt),
+                      eq(guildLootRecordTable.lootId, loot.id),
+                      isNull(guildLootRecordTable.archivedAt),
                     ),
                   ),
           ] as const,
@@ -229,7 +226,7 @@ export const makeLootAllocationPersistence = (
           lootItems: items,
           lootPlayers: players,
           lootNpcs: npcs,
-          organizationLootRecords: records,
+          guildLootRecords: records,
         };
       }),
     );
@@ -292,12 +289,12 @@ export const makeLootAllocationPersistence = (
         );
 
         const rows = yield* database
-          .select({ id: organizationLootRecordTable.id })
-          .from(organizationLootRecordTable)
+          .select({ id: guildLootRecordTable.id })
+          .from(guildLootRecordTable)
           .where(
             and(
-              eq(organizationLootRecordTable.lootId, options.lootId),
-              isNull(organizationLootRecordTable.archivedAt),
+              eq(guildLootRecordTable.lootId, options.lootId),
+              isNull(guildLootRecordTable.archivedAt),
               buildUserLootRecordCondition(scopes, options.actorDiscordId),
             ),
           )

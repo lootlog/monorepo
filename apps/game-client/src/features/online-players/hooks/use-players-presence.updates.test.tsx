@@ -140,7 +140,7 @@ describe("usePlayersPresence updates", () => {
     );
   });
 
-  it("removes the matching session without deleting another character or organization", async () => {
+  it("removes the matching session without deleting another character or guild", async () => {
     const other = createOnlinePresence({
       sessionId: "session-2",
       character: {
@@ -160,11 +160,11 @@ describe("usePlayersPresence updates", () => {
     const { result } = await mountPresence(harness);
     await waitFor(() => expect(result.current.hasLoaded).toBe(true));
 
-    const remove = (organizationId: string): ServerEvent => ({
+    const remove = (guildId: string): ServerEvent => ({
       v: 1,
       type: "presence.delta",
       data: {
-        organizationId,
+        organizationId: guildId,
         revision: 2,
         changes: [
           {

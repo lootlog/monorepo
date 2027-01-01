@@ -2,10 +2,7 @@ import { afterAll, beforeAll, describe, expect, it } from "bun:test";
 import type { ApiDatabase } from "#src/database/drizzle/database";
 import { makeUserFeedFixture } from "./user-feed-fixtures.js";
 import { eq } from "drizzle-orm";
-import {
-  guildTable,
-  memberTable,
-} from "#src/database/drizzle/organization.schema";
+import { guildTable, memberTable } from "#src/database/drizzle/guild.schema";
 import { makeUserFeed } from "../src/users/user-feed.js";
 
 const fixture = makeUserFeedFixture();
@@ -14,7 +11,7 @@ const { client, now, recent, run, seed, kill } = fixture;
 
 let database: typeof ApiDatabase.Service;
 
-describe("personal Organization activity feed", () => {
+describe("personal Guild activity feed", () => {
   beforeAll(async () => {
     database = await fixture.connect();
   });
@@ -56,7 +53,7 @@ describe("personal Organization activity feed", () => {
     );
     expect((await run(makeUserFeed(database)(reader))).items).toEqual([]);
   });
-  it("merges one NPC kill reported by several organizations within a minute and limits groups without dropping organizations", async () => {
+  it("merges one NPC kill reported by several guilds within a minute and limits groups without dropping guilds", async () => {
     const { guild, owner } = await seed();
     const other = await seed();
     await run(

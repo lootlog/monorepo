@@ -90,7 +90,7 @@ describe("saving preferences from the game", () => {
     });
   });
 
-  it("finishes loading another organization when a pin is saved during a membership refresh", async () => {
+  it("finishes loading another guild when a pin is saved during a membership refresh", async () => {
     const { request, queryClient, wrapper } = createGuildPreferencesTest();
     const initial = createSettingsDocuments();
     const saved = createSettingsDocuments({ "timers.pinnedTimers": ["npc"] });
@@ -367,7 +367,7 @@ describe("saving preferences from the game", () => {
     ).toBe(false);
   });
 
-  it("rebases edits to one organization's pinned timers on its own layer after another browser saves", async () => {
+  it("rebases edits to one guild's pinned timers on its own layer after another browser saves", async () => {
     const { request, queryClient } = createGuildPreferencesTest();
     const guild = { type: "GUILD", id: "guild-1" } as const;
     const key = getGuildTimersDocumentsQueryKey([guild.id]);

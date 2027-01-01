@@ -12,7 +12,7 @@ import type { PresenceStore } from "#src/realtime/presence-store";
 import type { RealtimeHub } from "#src/realtime/realtime-hub";
 import {
   JoinCapacityExceeded,
-  OrganizationAccessDenied,
+  GuildAccessDenied,
   RealtimeDependencyError,
   SubscriptionLimitExceeded,
 } from "#src/realtime/realtime-errors";
@@ -67,7 +67,7 @@ const recordPresenceActivity = (
     return Effect.void;
   const published = socket.data.presence?.organizationIds ?? [];
 
-  const hidden = (socket.data.activityOrganizationIds ?? []).filter(
+  const hidden = (socket.data.activityGuildIds ?? []).filter(
     (id) => !published.includes(id),
   );
 
@@ -195,7 +195,7 @@ export const sessionRoutes = (
         } satisfies SubscriptionScope;
 
         if (!canSubscribe(socket.data, scope))
-          return Effect.fail(new OrganizationAccessDenied());
+          return Effect.fail(new GuildAccessDenied());
 
         return presence
           .snapshot(socket.data, data.organizationId, data.world)
@@ -220,7 +220,7 @@ export const sessionRoutes = (
       apiKey: true,
       run: (socket, scope) => {
         if (!canSubscribe(socket.data, scope))
-          return Effect.fail(new OrganizationAccessDenied());
+          return Effect.fail(new GuildAccessDenied());
 
         return Effect.try({
           try: () => {

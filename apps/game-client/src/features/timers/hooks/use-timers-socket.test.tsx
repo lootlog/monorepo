@@ -356,7 +356,7 @@ it("refreshes an active timer snapshot after a socket reconnect with unchanged p
   }
 });
 
-it("recovers missed history changes on reconnect without fetching closed histories or other organizations", async () => {
+it("recovers missed history changes on reconnect without fetching closed histories or other guilds", async () => {
   let history = createTimerHistoryFixture();
   const fixture = createTimerHttpFixture(() => Response.json([history]));
   const gateway = createTimerRealtimeFixture();

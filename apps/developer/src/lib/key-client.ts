@@ -12,11 +12,8 @@ export type ApiKey = ApiKeysListApiKeys200KeysItem;
 
 const keyErrorCopy = [
   [API_KEY_ERRORS.disabled, t.keysDisabled],
-  [
-    API_KEY_ERRORS.organizationServiceUnavailable,
-    t.organizationServiceUnavailable,
-  ],
-  [API_KEY_ERRORS.organizationAccessRequired, t.organizationAccessRequired],
+  [API_KEY_ERRORS.guildServiceUnavailable, t.guildServiceUnavailable],
+  [API_KEY_ERRORS.guildAccessRequired, t.guildAccessRequired],
   [API_KEY_ERRORS.limitReached, t.keyLimit],
   [API_KEY_ERRORS.sessionRequired, t.keySessionRequired],
   [API_KEY_ERRORS.creationFailed, t.keyCreationFailed],
@@ -37,7 +34,7 @@ const EXPIRY_BY_DAYS = {
 
 const KeyForm = Schema.Struct({
   name: Schema.String,
-  organizationIds: Schema.Array(Schema.String),
+  guildIds: Schema.Array(Schema.String),
   personalData: Schema.Boolean,
   mode: Schema.Literals(["read", "read-write"]),
   expiresIn: Schema.Literals(["30", "90", "365", "never"]),
@@ -48,7 +45,7 @@ const decodeKeyForm = Schema.decodeUnknownSync(KeyForm);
 export function readKeyForm(data: FormData): ApiKeysCreateApiKeyBody {
   const form = decodeKeyForm({
     name: data.get("name"),
-    organizationIds: data.getAll("organizationIds"),
+    guildIds: data.getAll("guildIds"),
     personalData: data.has("personalData"),
     mode: data.get("mode"),
     expiresIn: data.get("expiresIn"),
@@ -56,7 +53,7 @@ export function readKeyForm(data: FormData): ApiKeysCreateApiKeyBody {
 
   return {
     name: form.name,
-    organizationIds: [...form.organizationIds],
+    organizationIds: [...form.guildIds],
     personalData: form.personalData,
     mode: form.mode,
     expiresIn: EXPIRY_BY_DAYS[form.expiresIn],

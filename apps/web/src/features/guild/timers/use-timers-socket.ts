@@ -7,7 +7,7 @@ import {
   invalidateTimerHistory,
 } from "@lootlog/client/timers";
 import type { TimerIdentity } from "@lootlog/domain/timers";
-import type { TimerUpdated } from "@lootlog/protocol/realtime/organization-events";
+import type { TimerUpdated } from "@lootlog/protocol/realtime/guild-events";
 import { DateTimeString } from "@lootlog/schema/http-scalars";
 import { Option, Schema } from "effect";
 import { guildRouteIds } from "@/lib/current-user-guilds";
@@ -76,7 +76,7 @@ export const useTimersSocket = ({ socket, guilds }: Options) => {
   useEffect(() => {
     const allTimers = timerQueries();
 
-    const organizationIds = (guildId: string) => guildRouteIds(guilds, guildId);
+    const guildIds = (guildId: string) => guildRouteIds(guilds, guildId);
 
     const reconcile = () => {
       void queryClient.cancelQueries(allTimers);
@@ -93,7 +93,7 @@ export const useTimersSocket = ({ socket, guilds }: Options) => {
       if (timer && !malformed && !socket.canReadTimer(timer)) return;
 
       const identity = decodedIdentity.value;
-      const ids = organizationIds(identity.guildId);
+      const ids = guildIds(identity.guildId);
       const paths = ids.map((guildId) => getGetTimersQueryKey({ guildId })[0]);
 
       for (const guildId of ids)
@@ -130,7 +130,7 @@ export const useTimersSocket = ({ socket, guilds }: Options) => {
     };
 
     const clearRestrictedTimers = (restrictedIds?: readonly string[]) => {
-      const filters = timerQueries(restrictedIds?.flatMap(organizationIds));
+      const filters = timerQueries(restrictedIds?.flatMap(guildIds));
 
       void queryClient.cancelQueries(filters);
       queryClient.removeQueries({ ...filters, type: "inactive" });

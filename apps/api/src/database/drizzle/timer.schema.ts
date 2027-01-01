@@ -15,7 +15,7 @@ import {
   serial,
   text,
 } from "drizzle-orm/pg-core";
-import { guildTable, memberTable } from "./organization.schema.js";
+import { guildTable, memberTable } from "./guild.schema.js";
 import { playerSnapshotTable } from "./loot.schema.js";
 
 export const timerHistoryActionEnum = pgEnum("TimerHistoryAction", [

@@ -12,7 +12,7 @@ import { airTagReceiveController } from "./air-tag-receive-controller";
 
 afterEach(() => {
   airTagReceiveController.clear();
-  airTagReceiveController.retainOrganizations();
+  airTagReceiveController.retainGuilds();
   vi.useRealTimers();
   vi.clearAllMocks();
 });

@@ -6,6 +6,6 @@ export const RefreshStatsCardResponse = Schema.Struct({
   nextRefreshAt: Schema.String,
 }).annotate({ identifier: "RefreshStatsCardResponseDto" });
 
-export const StatsCardOrganizationPath = Schema.Struct({
+export const StatsCardGuildPath = Schema.Struct({
   guildId: Schema.String,
 });

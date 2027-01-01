@@ -34,7 +34,7 @@ describe("BattlePingService", () => {
         [
           {
             topic: "map.pings",
-            organizationId: "organization-1",
+            organizationId: "guild-1",
             world: "classic",
             mapId: 7,
           },

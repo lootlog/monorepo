@@ -82,7 +82,7 @@ describe("realtime Dragonfly integration: air tag tracking", () => {
       second.hub.register(target.socket);
       second.hub.subscribe(target.socket, {
         topic: "organization.presence",
-        organizationId: "organization-1",
+        organizationId: "guild-1",
       });
     }
 
@@ -124,14 +124,14 @@ describe("realtime Dragonfly integration: air tag tracking", () => {
     expect(
       Schema.decodeUnknownSync(ThreatStateJson)(
         await first.store.command.get(
-          "{air-tag:organization-1}:classic:7:threat-state",
+          "{air-tag:guild-1}:classic:7:threat-state",
         ),
       ),
     ).toMatchObject({ broadcastAt: lastThreatRevision, pending: false });
     expect(threatEvents()).toMatchObject([
       {
         data: {
-          guildId: "organization-1",
+          guildId: "guild-1",
           world: "classic",
           mapId: 7,
           mapName: "Ithan",
@@ -167,11 +167,7 @@ describe("realtime Dragonfly integration: air tag tracking", () => {
 
     expect(
       await Effect.runPromise(
-        recipientAirTags.fetchMapThreats(
-          watcher.socket,
-          "organization-1",
-          "classic",
-        ),
+        recipientAirTags.fetchMapThreats(watcher.socket, "guild-1", "classic"),
       ),
     ).toMatchObject({
       threats: [
@@ -188,14 +184,14 @@ describe("realtime Dragonfly integration: air tag tracking", () => {
       await airTags.first.store.command.eval<number>(
         'return redis.call("PTTL",KEYS[1])',
         1,
-        "air-tag:threat-maps:organization-1:classic",
+        "air-tag:threat-maps:guild-1:classic",
       ),
     ).toBeWithin(1, 30_001);
     expect(
       await Effect.runPromise(
         recipientAirTags.fetchMapThreats(
           locationBlind.socket,
-          "organization-1",
+          "guild-1",
           "classic",
         ),
       ),
@@ -212,7 +208,7 @@ describe("realtime Dragonfly integration: air tag tracking", () => {
     second.hub.register(watcher.socket);
     second.hub.subscribe(watcher.socket, {
       topic: "organization.presence",
-      organizationId: "organization-1",
+      organizationId: "guild-1",
     });
 
     const scopeRecipient = makeSocket("scope-recipient");
@@ -314,11 +310,11 @@ describe("realtime Dragonfly integration: air tag tracking", () => {
       [
         {
           topic: "map.air-tags",
-          organizationId: "organization-1",
+          organizationId: "guild-1",
           world: "classic",
           mapId: 9,
         },
-        { topic: "organization.presence", organizationId: "organization-1" },
+        { topic: "organization.presence", organizationId: "guild-1" },
       ],
       [scopeRecipient, watcher],
     );
@@ -448,7 +444,7 @@ describe("realtime Dragonfly integration: air tag tracking", () => {
       await first.store.command.eval<string>(
         'return redis.call("HGET",KEYS[1],ARGV[1])',
         1,
-        "{air-tag:organization-1}:classic:11:targets",
+        "{air-tag:guild-1}:classic:11:targets",
         clanEnemy.targetId,
       ),
     );
@@ -507,11 +503,7 @@ describe("realtime Dragonfly integration: air tag tracking", () => {
 
     expect(
       await Effect.runPromise(
-        recipientAirTags.fetchMapThreats(
-          watcher.socket,
-          "organization-1",
-          "classic",
-        ),
+        recipientAirTags.fetchMapThreats(watcher.socket, "guild-1", "classic"),
       ),
     ).toMatchObject({
       threats: [{ mapId: 11, enemies: [{ targetId: clanEnemy.targetId }] }],

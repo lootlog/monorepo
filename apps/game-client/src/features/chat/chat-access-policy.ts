@@ -1,11 +1,11 @@
-import { indexPolicyOrganizations } from "@/lib/index-policy-organizations";
+import { indexPolicyGuilds } from "@/lib/index-policy-guilds";
 import type { ChatMessage } from "@/api/chat.api";
 import { resolveNpcType } from "@lootlog/domain/npc-routing";
 import {
   canReadPolicyNpc,
   diffAccessPolicies,
   type AccessPolicySnapshot,
-  type OrganizationAccessPolicy,
+  type GuildAccessPolicy,
 } from "@lootlog/protocol/realtime/access-policy";
 import type { QueryClient, Query } from "@tanstack/react-query";
 import type { RealtimeAccessPolicyObserver } from "@/contexts/socket-context";
@@ -150,31 +150,31 @@ export const retainChatAccessPolicy = (queryClient: QueryClient) => {
 };
 
 const canReadChatMessage = (
-  organization: OrganizationAccessPolicy | undefined,
+  guild: GuildAccessPolicy | undefined,
   message: ChatMessage,
 ) => {
-  if (!organization) return false;
+  if (!guild) return false;
 
   if (
     message.type !== "NPC" &&
     !(message.type === "PARTY_GATHERING" && message.npc)
   ) {
-    return canReadPolicyNpc(organization, "chat", null);
+    return canReadPolicyNpc(guild, "chat", null);
   }
 
   const type = resolveNpcType(message.npc);
 
   if (!type || !message.npc) return false;
 
-  return canReadPolicyNpc(organization, "chat", { type, lvl: message.npc.lvl });
+  return canReadPolicyNpc(guild, "chat", { type, lvl: message.npc.lvl });
 };
 
 const filterChatMessages = (
   messages: ChatMessage[],
-  organizations: ReadonlyMap<string, OrganizationAccessPolicy>,
+  guilds: ReadonlyMap<string, GuildAccessPolicy>,
 ) => {
   const visible = messages.filter((message) =>
-    canReadChatMessage(organizations.get(message.guildId), message),
+    canReadChatMessage(guilds.get(message.guildId), message),
   );
 
   return visible.length === messages.length ? messages : visible;
@@ -187,26 +187,22 @@ export const applyCurrentChatAccess = (
   const policy = getState(queryClient).policy;
 
   return policy
-    ? filterChatMessages(messages, indexPolicyOrganizations(policy))
+    ? filterChatMessages(messages, indexPolicyGuilds(policy))
     : messages;
 };
 
 const retainReadableRefreshes = (
   state: ChatPolicyState,
   restrictedGuilds: ReadonlySet<string>,
-  organizations: ReadonlyMap<string, OrganizationAccessPolicy>,
+  guilds: ReadonlyMap<string, GuildAccessPolicy>,
 ) => {
   for (const guildId of restrictedGuilds) {
-    const organization = organizations.get(guildId);
+    const guild = guilds.get(guildId);
 
     const needsRefresh =
       state.pendingGuilds.has(guildId) || state.refreshingGuilds?.has(guildId);
 
-    if (
-      needsRefresh &&
-      organization &&
-      canReadPolicyNpc(organization, "chat", null)
-    )
+    if (needsRefresh && guild && canReadPolicyNpc(guild, "chat", null))
       state.pendingGuilds.add(guildId);
     else state.pendingGuilds.delete(guildId);
   }
@@ -234,7 +230,7 @@ export const applyChatAccessPolicy = (
     ),
   );
 
-  const organizations = indexPolicyOrganizations(policy);
+  const guilds = indexPolicyGuilds(policy);
 
   const shouldReconcile = (query: {
     queryKey: readonly unknown[];
@@ -259,11 +255,9 @@ export const applyChatAccessPolicy = (
   const preserveInitialRequest = (query: Query) => {
     if (!initial) return false;
     const guildId = getChatMessagesQueryGuildId(query);
-    const organization = guildId ? organizations.get(guildId) : undefined;
+    const guild = guildId ? guilds.get(guildId) : undefined;
 
-    return (
-      organization !== undefined && canReadPolicyNpc(organization, "chat", null)
-    );
+    return guild !== undefined && canReadPolicyNpc(guild, "chat", null);
   };
 
   const interruptedUnloadedGuilds: string[] = [];
@@ -278,9 +272,9 @@ export const applyChatAccessPolicy = (
     const guildId = getChatMessagesQueryGuildId(query);
 
     if (!guildId) continue;
-    const organization = organizations.get(guildId);
+    const guild = guilds.get(guildId);
 
-    if (organization && canReadPolicyNpc(organization, "chat", null))
+    if (guild && canReadPolicyNpc(guild, "chat", null))
       interruptedUnloadedGuilds.push(guildId);
   }
 
@@ -292,10 +286,10 @@ export const applyChatAccessPolicy = (
     queryClient.setQueryData<ChatMessage[]>(query.queryKey, (messages) => {
       if (!messages) return preserveInitialRequest(query) ? messages : [];
 
-      return filterChatMessages(messages, organizations);
+      return filterChatMessages(messages, guilds);
     });
 
-  retainReadableRefreshes(state, restrictedGuilds, organizations);
+  retainReadableRefreshes(state, restrictedGuilds, guilds);
 
   for (const change of changes) {
     if (change.expanded && !initial)

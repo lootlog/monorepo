@@ -67,7 +67,7 @@ const mount = async (searchParams: string) => {
   await screen.findByLabelText("page");
 };
 
-it("starts the list over when the Organization's world changes", async () => {
+it("starts the list over when the Guild's world changes", async () => {
   storeGuildWorld("one", "tempest");
   await mount("?page=3");
 

@@ -6,14 +6,14 @@ import { and, desc, eq, gte, isNotNull } from "drizzle-orm";
 import type { MessagingError } from "@lootlog/messaging";
 import { Clock, Effect, Layer, Schema } from "effect";
 import { ApiDatabase } from "#src/database/drizzle/database";
-import { apiKeyAllowsOrganization } from "@lootlog/schema/api-key-policy";
+import { apiKeyAllowsGuild } from "@lootlog/schema/api-key-policy";
 import { findActiveGuild } from "#src/guilds/active-guild-lookup";
 import {
   guildTable,
   memberRefreshJobTable,
   memberTable,
   memberToRoleTable,
-} from "#src/database/drizzle/organization.schema";
+} from "#src/database/drizzle/guild.schema";
 import type { RuntimeEnvironment } from "@lootlog/schema/runtime-environment";
 import {
   getAdminBulkRefreshRateLimit,
@@ -145,7 +145,7 @@ export const makeMembersDataLayer = (
 
           if (
             !desiredGuildId ||
-            !apiKeyAllowsOrganization(options.identity.apiKey, desiredGuildId)
+            !apiKeyAllowsGuild(options.identity.apiKey, desiredGuildId)
           ) {
             return yield* new ResourceNotFoundError({
               code: GuildErrorKey.GUILD_NOT_FOUND,

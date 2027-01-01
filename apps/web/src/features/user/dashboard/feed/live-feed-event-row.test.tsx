@@ -29,7 +29,7 @@ const feedLoot = {
   version: 1,
   occurredAt: "2026-09-06T12:00:03Z",
   world: "luvia",
-  guild: { id: "organization", name: "Wspólnota", vanityUrl: "wspolnota" },
+  guild: { id: "guild", name: "Wspólnota", vanityUrl: "wspolnota" },
   npc: feedKill.npc,
   lootId: 42,
   additionalItemsCount: 0,
@@ -93,7 +93,7 @@ it("links a kill without loot to the NPC statistics", async () => {
   await renderRow([feedKill]);
 
   const link = await screen.findByRole("link", { name: "Bicie: Heros" });
-  expect(link.getAttribute("href")).toBe("/organization/stats/npcs/1");
+  expect(link.getAttribute("href")).toBe("/guild/stats/npcs/1");
 });
 
 it("keeps loot without an NPC reachable through a named link", async () => {
@@ -102,7 +102,7 @@ it("keeps loot without an NPC reachable through a named link", async () => {
   ]);
 
   const link = await screen.findByRole("link", { name: "Łup: Nowy łup" });
-  expect(link.getAttribute("href")).toBe("/organization?lootId=42");
+  expect(link.getAttribute("href")).toBe("/guild?lootId=42");
 });
 
 it("names items and Lootlogs for keyboard users through their tooltips", async () => {

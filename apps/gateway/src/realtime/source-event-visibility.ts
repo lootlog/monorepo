@@ -66,7 +66,7 @@ const canReadLootSource = (
   });
 };
 
-export const eventOrganizationId = (event: ServerEvent): string | undefined => {
+export const eventGuildId = (event: ServerEvent): string | undefined => {
   if ("organizationId" in event.data) return event.data.organizationId;
 
   if ("guildId" in event.data) return event.data.guildId;
@@ -78,11 +78,11 @@ export const eventOrganizationId = (event: ServerEvent): string | undefined => {
 
 export const findEventGuild = (
   session: SessionData,
-  organizationId: string | undefined,
+  guildId: string | undefined,
 ): UserGuildData | undefined =>
-  organizationId === undefined
+  guildId === undefined
     ? undefined
-    : session.guilds.find((entry) => entry.guild.id === organizationId);
+    : session.guilds.find((entry) => entry.guild.id === guildId);
 
 const isGameSession = (session: SessionData): boolean =>
   session.platform === "game";
@@ -186,5 +186,5 @@ export const canReadSourceEvent = (
 ): boolean =>
   prepareSourceEventVisibility(event)(
     session,
-    findEventGuild(session, eventOrganizationId(event)),
+    findEventGuild(session, eventGuildId(event)),
   );

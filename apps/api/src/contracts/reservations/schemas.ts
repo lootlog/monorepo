@@ -13,7 +13,7 @@ const ReservationAuthor = Schema.Struct({
   avatarUrl: Schema.NullOr(Schema.String),
 });
 
-const ReservationSourceOrganization = Schema.Struct({
+const ReservationSourceGuild = Schema.Struct({
   name: Schema.String,
   iconUrl: Schema.NullOr(Schema.String),
   isCurrent: Schema.Boolean,
@@ -48,7 +48,7 @@ const reservationFields = {
   comment: Schema.NullOr(Schema.String),
   createdAt: DateTimeString,
   author: ReservationAuthor,
-  sourceOrganization: ReservationSourceOrganization,
+  sourceOrganization: ReservationSourceGuild,
   isMine: Schema.Boolean,
   canEdit: Schema.Boolean,
   canCancel: Schema.Boolean,
@@ -113,7 +113,7 @@ export const UpdateReservationRequest = Schema.Struct({
 
 export type UpdateReservationRequest = typeof UpdateReservationRequest.Type;
 
-export const OrganizationReservationParams = Schema.Struct({
+export const GuildReservationParams = Schema.Struct({
   guildId: Schema.String,
 });
 
@@ -129,7 +129,7 @@ export const ReservationWindowQuery = Schema.Struct({
 
 export type ReservationWindowQuery = typeof ReservationWindowQuery.Type;
 
-export const OrganizationReservationParamsWithId = Schema.Struct({
+export const GuildReservationParamsWithId = Schema.Struct({
   reservationId: FiniteNumber,
   guildId: Schema.String,
 });

@@ -1,9 +1,9 @@
 import { afterEach, beforeEach, expect, it, setSystemTime } from "bun:test";
 import { Effect } from "effect";
 import { eventHeroCheckOutboxTable } from "#src/database/drizzle/event-hero-check-outbox.schema";
-import { guildTable } from "#src/database/drizzle/organization.schema";
+import { guildTable } from "#src/database/drizzle/guild.schema";
 import { createDatabaseBoundary } from "../../../test/database-fixtures.js";
-import { createGuildFixture } from "../../../test/organization-fixtures.js";
+import { createGuildFixture } from "../../../test/guild-fixtures.js";
 import { createEventHeroKillJobData } from "./event-hero-kill-job.js";
 import {
   makeEventHeroCheckDispatcher,

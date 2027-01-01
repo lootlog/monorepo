@@ -12,7 +12,7 @@ import {
 import {
   memberTable,
   type roleTable,
-} from "#src/database/drizzle/organization.schema";
+} from "#src/database/drizzle/guild.schema";
 import type { EventAccess } from "#src/events/event-access";
 import type { EventReadCache } from "#src/events/catalog/event-read-cache.service";
 import { isKillPointCountedInRanking } from "#src/events/kills/event-ranking-policy";

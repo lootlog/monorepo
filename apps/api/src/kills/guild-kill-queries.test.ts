@@ -3,12 +3,12 @@ import { createAccessPolicy } from "@lootlog/domain/access-policy";
 import { NpcTypeEnum as NpcType } from "@lootlog/schema/npc-type";
 import { Capability } from "@lootlog/schema/permissions";
 import { createDatabaseBoundary } from "../../test/database-fixtures.js";
-import { createGuildFixture } from "../../test/organization-fixtures.js";
+import { createGuildFixture } from "../../test/guild-fixtures.js";
 import {
   guildKillDayTable,
   guildKillTotalTable,
 } from "#src/database/drizzle/kill-statistics.schema";
-import { guildTable } from "#src/database/drizzle/organization.schema";
+import { guildTable } from "#src/database/drizzle/guild.schema";
 import { Effect } from "effect";
 import type { StaleKillQueryCache } from "./kill-query-support.js";
 import { makeGuildKillQueries } from "./guild-kill-queries.js";
@@ -27,7 +27,7 @@ const policy = createAccessPolicy({ capabilities: [Capability.OWNER] });
 describe("guild kill rankings", () => {
   it("return their documented default size when the query omits a limit", async () => {
     const boundary = await createDatabaseBoundary();
-    const guildId = "organization";
+    const guildId = "guild";
     const lastKilledAt = new Date("2026-10-01T12:00:00Z");
 
     const npc = (npcId: number, kills: number) => ({
@@ -45,7 +45,7 @@ describe("guild kill rankings", () => {
       await boundary.run(
         boundary.database.insert(guildTable).values({
           id: guildId,
-          name: "Organization",
+          name: "Guild",
           ownerId: "owner",
           updatedAt: lastKilledAt,
         }),
@@ -85,11 +85,11 @@ describe("all-time weekday heatmap", () => {
       await boundary.run(
         boundary.database
           .insert(guildTable)
-          .values(createGuildFixture({ id: "organization" })),
+          .values(createGuildFixture({ id: "guild" })),
       );
       await boundary.run(
         boundary.database.insert(guildKillDayTable).values({
-          guildId: "organization",
+          guildId: "guild",
           world: "tempest",
           npcId: 1,
           day: "2026-07-16",
@@ -104,7 +104,7 @@ describe("all-time weekday heatmap", () => {
       const { hourlyWeekday } = await boundary.run(
         makeKillStatsPersistence(boundary.database).guildKillCharts(
           {
-            guildId: "organization",
+            guildId: "guild",
           },
           "day",
         ),

@@ -30,12 +30,12 @@ import {
 } from "@/lib/online-players-presence";
 import {
   RealtimeEventListeners,
-  unwrapOrganizationEvent,
+  unwrapGuildEvent,
 } from "@lootlog/client/realtime/event-listeners";
 import { useGameStore } from "@/store/game.store";
 import { useGlobalStore } from "@/store/global.store";
 import {
-  isOrganizationAccessDenied,
+  isGuildAccessDenied,
   type CommandData,
   type CommandType,
   type RealtimeConnectionState,
@@ -102,7 +102,7 @@ export type AppSocketEvents = {
   readonly join: JoinResult;
   readonly "access.updated": AccessUpdate;
   readonly "presence.published": {
-    readonly organizationIds: readonly string[];
+    readonly guildIds: readonly string[];
   };
   readonly "presence.changed": PlayerPresence;
 };
@@ -119,8 +119,8 @@ export class AppSocket {
   private readonly unsubscribeEvents: () => void;
   private readonly unsubscribeState: () => void;
   private disposed = false;
-  private joinedOrganizationIds: string[] = [];
-  private presenceOrganizationIds: readonly string[] | undefined;
+  private joinedGuildIds: string[] = [];
+  private presenceGuildIds: readonly string[] | undefined;
   private currentAccessPolicy: AccessPolicySnapshot | undefined;
   private wasConnected = false;
   private connectionStateValue: RealtimeConnectionState = "disconnected";
@@ -161,7 +161,7 @@ export class AppSocket {
         this.hello = Promise.withResolvers<string | undefined>();
         this.joinAttempt?.cancel();
         this.joinAttempt = null;
-        this.joinedOrganizationIds = [];
+        this.joinedGuildIds = [];
       }
 
       this.listeners.emit(connected ? "connect" : "disconnect", undefined);
@@ -195,11 +195,11 @@ export class AppSocket {
   }
 
   async fetchAirTagMapThreats(
-    organizationId: string,
+    guildId: string,
     world: string,
   ): Promise<readonly AirTagMapThreatEvent[]> {
     const response = await this.realtime.request("air-tag.map-threats.fetch", {
-      organizationId,
+      organizationId: guildId,
       world,
     });
 
@@ -211,11 +211,11 @@ export class AppSocket {
   }
 
   fetchNpcPresence(
-    organizationId: string,
+    guildId: string,
     world: string,
   ): Promise<NpcPresenceSnapshot> {
     return this.realtime.request("npc-presence.fetch", {
-      organizationId,
+      organizationId: guildId,
       world,
     });
   }
@@ -374,7 +374,7 @@ export class AppSocket {
     if (!response) throw new Error("Invalid session.join response");
     this.id = response.connectionId;
 
-    this.joinedOrganizationIds = [...response.organizationIds];
+    this.joinedGuildIds = [...response.organizationIds];
 
     this.applyAccessPolicy(response.accessPolicy);
     resetLootRejections(response.lootSettingsGuildIds);
@@ -407,23 +407,21 @@ export class AppSocket {
     ]).finally(() => clearTimeout(timeout));
   }
 
-  setPresenceOrganizations(
-    organizationIds: readonly string[] | undefined,
-  ): void {
-    const current = this.presenceOrganizationIds;
+  setPresenceGuilds(guildIds: readonly string[] | undefined): void {
+    const current = this.presenceGuildIds;
 
-    if (!organizationIds) {
-      this.presenceOrganizationIds = undefined;
+    if (!guildIds) {
+      this.presenceGuildIds = undefined;
 
       return;
     }
 
     if (
-      current?.length === organizationIds.length &&
-      difference(organizationIds, current).length === 0
+      current?.length === guildIds.length &&
+      difference(guildIds, current).length === 0
     )
       return;
-    this.presenceOrganizationIds = [...organizationIds];
+    this.presenceGuildIds = [...guildIds];
 
     if (this.id && this.connectionState === "ready")
       void this.publishPresence();
@@ -431,13 +429,13 @@ export class AppSocket {
 
   async publishPresence(): Promise<void> {
     const game = useGameStore.getState().game;
-    const organizationIds = this.presenceOrganizationIds;
+    const guildIds = this.presenceGuildIds;
 
-    if (!game || !organizationIds) return;
+    if (!game || !guildIds) return;
 
     try {
       await this.realtime.request("presence.publish", {
-        organizationIds: [...organizationIds],
+        organizationIds: [...guildIds],
         isAfk: game.hero.stasis,
         character: {
           world: game.world,
@@ -458,7 +456,7 @@ export class AppSocket {
         },
         clientObservedAt: Date.now(),
       });
-      this.listeners.emit("presence.published", { organizationIds });
+      this.listeners.emit("presence.published", { guildIds });
     } catch {
       if (import.meta.env.DEV)
         console.warn("[Gateway] Failed to publish presence");
@@ -466,23 +464,23 @@ export class AppSocket {
   }
 
   async fetchPresence(
-    organizationId: string,
+    guildId: string,
     world: string,
     timeoutMs: number,
   ): Promise<PlayerPresenceAck> {
     try {
       const response = await this.request(
         "presence.fetch",
-        { organizationId, world, delivery: "response" },
+        { organizationId: guildId, world, delivery: "response" },
         timeoutMs,
       );
 
       return {
         status: "success",
-        players: toPlayerPresenceResponse(organizationId, response.presences),
+        players: toPlayerPresenceResponse(guildId, response.presences),
       };
     } catch (cause) {
-      if (isOrganizationAccessDenied(cause))
+      if (isGuildAccessDenied(cause))
         return { status: "forbidden", code: "ONLINE_PLAYERS_ACCESS_DENIED" };
       throw cause;
     }
@@ -498,7 +496,7 @@ export class AppSocket {
 
     if (event.type === "session.joined") {
       this.id = event.data.connectionId;
-      this.joinedOrganizationIds = [...event.data.organizationIds];
+      this.joinedGuildIds = [...event.data.organizationIds];
       this.applyAccessPolicy(event.data.accessPolicy);
 
       return;
@@ -509,35 +507,35 @@ export class AppSocket {
 
     if (event.type === "permissions.updated") {
       resetLootRejections(event.data.lootSettingsGuildIds);
-      const joinedOrganizations = new Set(this.joinedOrganizationIds);
+      const joinedGuilds = new Set(this.joinedGuildIds);
 
-      const addedOrganization = event.data.organizationIds.some(
-        (id) => !joinedOrganizations.has(id),
+      const addedGuild = event.data.organizationIds.some(
+        (id) => !joinedGuilds.has(id),
       );
 
-      this.joinedOrganizationIds = [...event.data.organizationIds];
+      this.joinedGuildIds = [...event.data.organizationIds];
       this.applyAccessPolicy(event.data.accessPolicy);
 
-      if (addedOrganization) void this.publishPresence();
+      if (addedGuild) void this.publishPresence();
 
       return;
     }
 
     if (event.type === "presence.delta") {
-      const { organizationId } = event.data;
+      const { organizationId: guildId } = event.data;
 
       for (const change of event.data.changes)
         this.listeners.emit(
           "presence.changed",
           change.action === "upsert"
-            ? toPlayerPresence(organizationId, change.presence)
-            : toOfflinePlayerPresence(organizationId, change),
+            ? toPlayerPresence(guildId, change.presence)
+            : toOfflinePlayerPresence(guildId, change),
         );
 
       return;
     }
 
-    this.listeners.emit(event.type, unwrapOrganizationEvent(event));
+    this.listeners.emit(event.type, unwrapGuildEvent(event));
   }
 
   private applyAccessPolicy(policy: AccessPolicySnapshot): void {

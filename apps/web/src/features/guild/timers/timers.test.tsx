@@ -23,7 +23,7 @@ import {
   getGetWorldsByGuildIdQueryKey,
   type TimerResponseDto,
 } from "@lootlog/client/main";
-import type { TimerUpdated } from "@lootlog/protocol/realtime/organization-events";
+import type { TimerUpdated } from "@lootlog/protocol/realtime/guild-events";
 import type { UpdateTimerSettingsPayload } from "@lootlog/schema/timer-settings";
 import { Capability } from "@lootlog/schema/permissions";
 import { Storage as MemoryStorage } from "happy-dom";
@@ -200,7 +200,7 @@ function pendingResponse() {
   return { promise, resolve };
 }
 
-it.each(["world", "organization"])(
+it.each(["world", "guild"])(
   "does not show previous %s timers while the new scope loads",
   async (scope) => {
     const pending = pendingResponse();
@@ -320,7 +320,7 @@ it("shows the remaining timers when the search empties the chosen group", async 
   await screen.findByText("Original NPC");
 });
 
-it("reads every world one at a time when the Organization shows all worlds", async () => {
+it("reads every world one at a time when the Guild shows all worlds", async () => {
   const fetchTimers = vi.fn(async (url: URL) => {
     const world = url.searchParams.get("world") ?? "";
 
@@ -379,7 +379,7 @@ it("counts past the maximum and drops a timer after the player's removal delay u
   vi.useRealTimers();
 });
 
-it("offers a retry when the Organization's worlds cannot be read for all worlds", async () => {
+it("offers a retry when the Guild's worlds cannot be read for all worlds", async () => {
   const worlds = vi
     .fn<() => Response>()
     .mockReturnValueOnce(new Response(null, { status: 503 }))

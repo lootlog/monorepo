@@ -1,7 +1,7 @@
 import { namedForeignKey, timestampMs, createdAt } from "./table-columns.js";
 import { index, jsonb, pgTable, serial, text } from "drizzle-orm/pg-core";
 import type { EventHeroKillJobData } from "#src/events/kills/check-event-hero-kill-params";
-import { guildTable } from "./organization.schema.js";
+import { guildTable } from "./guild.schema.js";
 
 export const eventHeroCheckOutboxTable = pgTable(
   "EventHeroCheckOutbox",

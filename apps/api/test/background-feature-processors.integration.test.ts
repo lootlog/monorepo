@@ -13,7 +13,7 @@ import {
   guildTable,
   memberTable,
   memberRefreshJobTable,
-} from "../src/database/drizzle/organization.schema.js";
+} from "../src/database/drizzle/guild.schema.js";
 import { reservationTable } from "../src/database/drizzle/reservation.schema.js";
 import { timerTable } from "../src/database/drizzle/timer.schema.js";
 import { makeMemberBulkRefreshProcessor } from "../src/members/member-bulk-refresh.processor.js";

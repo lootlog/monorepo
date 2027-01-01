@@ -23,7 +23,7 @@ import {
 import { inIntArray } from "#src/shared/sql-array";
 import {
   buildWrappedPartiesQuery,
-  buildOrganizationLegendLootIdsQuery,
+  buildGuildLegendLootIdsQuery,
 } from "./guild-wrapped-query.js";
 import type { PartyRow } from "./guild-wrapped-stats.js";
 import {
@@ -49,8 +49,8 @@ import {
   type WrappedLegendTotals,
 } from "./wrapped-legend-totals.js";
 import {
-  buildOrganizationLegendRankingQuery,
-  buildUserLootOrganizationQuery,
+  buildGuildLegendRankingQuery,
+  buildUserLootGuildQuery,
 } from "./wrapped-legends-query.js";
 import {
   describeRarestLegend,
@@ -66,7 +66,7 @@ export type WrappedCaller = {
 
 export const WRAPPED_SECTIONS = ["pvp", "online"] as const;
 
-const ORGANIZATION_LEGEND_LEADERS = 5;
+const GUILD_LEGEND_LEADERS = 5;
 
 export type WrappedSectionName = (typeof WRAPPED_SECTIONS)[number];
 
@@ -154,7 +154,7 @@ export const makeUserWrappedCompute = (
     });
   });
 
-  const readOrganizationLegendRank = Effect.fnUntraced(function* (options: {
+  const readGuildLegendRank = Effect.fnUntraced(function* (options: {
     scopes: ReadonlyArray<UserLootScope>;
     discordId: string;
     range: WrappedYearRange;
@@ -165,7 +165,7 @@ export const makeUserWrappedCompute = (
 
     const [most] = yield* runLootStatsQuery(
       "wrapped.user-loot-organization",
-      buildUserLootOrganizationQuery(database, {
+      buildUserLootGuildQuery(database, {
         lootIds: options.lootIds,
         visibleRecord: buildUserLootRecordCondition(
           options.scopes,
@@ -182,7 +182,7 @@ export const makeUserWrappedCompute = (
 
     const rows = yield* runLootStatsQuery(
       "wrapped.user-organization-legend-loots",
-      buildOrganizationLegendLootIdsQuery(database, {
+      buildGuildLegendLootIdsQuery(database, {
         guildId: scope.guild.id,
         range: options.range,
         visibility: buildUserLootRecordCondition([scope], options.discordId),
@@ -200,11 +200,11 @@ export const makeUserWrappedCompute = (
 
     const leaders = yield* runLootStatsQuery(
       "wrapped.user-organization-legend-ranking",
-      buildOrganizationLegendRankingQuery(database, {
+      buildGuildLegendRankingQuery(database, {
         selected: (id) => inIntArray(id, ids),
         withoutUserId: options.discordId,
         legends,
-        limit: ORGANIZATION_LEGEND_LEADERS,
+        limit: GUILD_LEGEND_LEADERS,
       }),
     );
 
@@ -322,12 +322,12 @@ export const makeUserWrappedCompute = (
     const { lootIds, ownAccountIds } = presence;
     const ownAccounts = new Set(ownAccountIds);
 
-    const [totals, organizationLegendRank] = yield* Effect.all(
+    const [totals, guildLegendRank] = yield* Effect.all(
       [
         loots.legends.length || killNpcs.length
           ? legendTotals(year)
           : Effect.succeed(NO_LEGEND_TOTALS),
-        readOrganizationLegendRank({
+        readGuildLegendRank({
           scopes,
           discordId,
           range,
@@ -383,7 +383,7 @@ export const makeUserWrappedCompute = (
           ? rankByLegends(totals.players, legendSummary.legends)
           : null,
         lootlogLegends: sumBy(totals.items, (entry) => entry.drops),
-        organizationLegendRank,
+        organizationLegendRank: guildLegendRank,
       },
       roster,
       kills: {

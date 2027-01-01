@@ -5,7 +5,7 @@ import { pg_trgm } from "@electric-sql/pglite/contrib/pg_trgm";
 import { readMigrationFiles } from "drizzle-orm/migrator";
 
 describe("database audit cleanup migration", () => {
-  it("deletes only loots without an Organization record and the snapshots only they referenced", async () => {
+  it("deletes only loots without a Guild record and the snapshots only they referenced", async () => {
     const database = new PGlite({ extensions: { pg_trgm } });
 
     try {

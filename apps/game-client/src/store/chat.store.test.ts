@@ -16,12 +16,12 @@ const reply = (guildId: string): ChatReplyDraft => ({
   type: "NOTIFICATION",
 });
 
-describe("organization composer state", () => {
+describe("guild composer state", () => {
   it("routes reply focus through the per-character top selector", () => {
     expect(getSelectedChatGuildId()).toBe("");
     useChatStore.getState().setCommandGuildId("command-target");
-    useChatStore.getState().setReplyDraft(reply("reply-organization"));
-    expect(getSelectedChatGuildId()).toBe("reply-organization");
+    useChatStore.getState().setReplyDraft(reply("reply-guild"));
+    expect(getSelectedChatGuildId()).toBe("reply-guild");
     expect(useChatStore.getState().commandGuildId).toBe("command-target");
   });
   it("keeps independent drafts and replies through presentation changes and clears only the submitted reply", () => {

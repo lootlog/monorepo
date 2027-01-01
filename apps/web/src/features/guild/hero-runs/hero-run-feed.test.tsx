@@ -36,7 +36,7 @@ import { initializeTestTranslations } from "@/lib/testing/i18n";
 import { projectHeroRunBoard } from "./hero-run-board";
 import { HeroRunRow } from "./hero-run-row";
 import { sessionQueryOptions } from "@/hooks/auth/use-session-query";
-import { createOrganizationTestWrapper } from "@/lib/testing/router";
+import { createGuildTestWrapper } from "@/lib/testing/router";
 import { storeGuildWorld } from "@/hooks/context/use-guild-world";
 import { HeroRunsNow } from "./hero-runs-now";
 import { HeroSpotVisits } from "./hero-spot-visits";
@@ -234,7 +234,7 @@ it("shows passive visits separately and moves an early start from running to rec
   client.setQueryData(["/preferences", { domains: "timers,appearance" }], {
     domains: {},
   });
-  const Wrapper = await createOrganizationTestWrapper("/alias");
+  const Wrapper = await createGuildTestWrapper("/alias");
 
   const { rerender } = render(
     <HeroSpotVisits search="" onClear={() => undefined} />,
@@ -568,7 +568,7 @@ it("keeps the most recently finished run when combining 50 entries across worlds
 
   onTestFinished(() => client.clear());
   const path = { guildId: "alias" };
-  const Wrapper = await createOrganizationTestWrapper("/alias");
+  const Wrapper = await createGuildTestWrapper("/alias");
   client.setQueryData(getGetWorldsByGuildIdQueryKey(path), [
     "luvia",
     "tempest",

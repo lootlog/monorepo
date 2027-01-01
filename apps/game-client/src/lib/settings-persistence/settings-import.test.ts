@@ -72,7 +72,7 @@ describe("planSettingsImport", () => {
     },
   );
 
-  it("only imports both lists together for organizations present in the successful response", () => {
+  it("only imports both lists together for guilds present in the successful response", () => {
     const plan = planSettingsImport({
       documents: createSettingsDocuments(),
       guildDocuments: { guilds: { "guild-1": createSettingsDocuments() } },

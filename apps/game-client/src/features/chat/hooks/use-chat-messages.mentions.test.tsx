@@ -49,7 +49,7 @@ describe("useChatMessagesListener mentions", () => {
     expect(notifications()).toEqual([]);
   });
 
-  it("restricts pending messages and asynchronous mentions only in the affected organization", async () => {
+  it("restricts pending messages and asynchronous mentions only in the affected guild", async () => {
     const response = Promise.withResolvers<Response>();
     fixture.harness.memberRequest.mockReturnValue(response.promise);
     mount();

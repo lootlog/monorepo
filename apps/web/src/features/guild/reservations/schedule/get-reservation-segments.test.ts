@@ -6,7 +6,7 @@ const createReservation = (
   id: number,
   startsAt: Date,
   endsAt: Date,
-  organization = "Lootlog",
+  guild = "Lootlog",
 ): NormalizedReservation => ({
   id,
   spotId: "spot",
@@ -17,9 +17,9 @@ const createReservation = (
   comment: null,
   author: { userId: null, displayName: `Gracz ${id}`, avatarUrl: null },
   sourceOrganization: {
-    name: organization,
+    name: guild,
     iconUrl: null,
-    isCurrent: organization === "Lootlog",
+    isCurrent: guild === "Lootlog",
     calendarPath: "/lootlog/reservations/spot",
   },
   isMine: id === 1,

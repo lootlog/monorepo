@@ -1,4 +1,4 @@
-import { createOrganizationTestWrapper } from "@/lib/testing/router";
+import { createGuildTestWrapper } from "@/lib/testing/router";
 import { ImmediateIntersectionObserver } from "@/lib/testing/intersection-observer";
 // @vitest-environment happy-dom
 
@@ -20,7 +20,7 @@ import { EventKillsTable } from "./event-kills-table";
 
 await initializeTestTranslations();
 
-const wrapper = await createOrganizationTestWrapper();
+const wrapper = await createGuildTestWrapper();
 
 const renderTable = (ui: ReactNode) => render(ui, { wrapper });
 

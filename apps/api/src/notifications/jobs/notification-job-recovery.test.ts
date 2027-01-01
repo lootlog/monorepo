@@ -267,7 +267,7 @@ describe("notification job recovery", () => {
     }
   });
 
-  it("moves a suspended Organization's recurring rule on after its skipped job could not be finalized", async () => {
+  it("moves a suspended Guild's recurring rule on after its skipped job could not be finalized", async () => {
     const boundary = await createDatabaseBoundary();
 
     try {
@@ -334,7 +334,7 @@ describe("notification job recovery", () => {
         store,
         {
           hasRequiredGuildPermissions: () => Effect.succeed(true),
-          isOrganizationOperational: () => Effect.succeed(false),
+          isGuildOperational: () => Effect.succeed(false),
           canReadLootSource: () => Effect.succeed(true),
         },
         { publish: () => Effect.die("a suspended job is not published") },

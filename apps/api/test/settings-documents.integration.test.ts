@@ -2,18 +2,12 @@ import { afterAll, beforeAll, expect, it } from "bun:test";
 import { Client } from "pg";
 import { Effect, Layer, ManagedRuntime } from "effect";
 import { ApiDatabase, ApiDatabaseLive } from "#src/database/drizzle/database";
-import {
-  guildTable,
-  memberTable,
-} from "#src/database/drizzle/organization.schema";
+import { guildTable, memberTable } from "#src/database/drizzle/guild.schema";
 import { SettingsDocumentsRepository } from "#src/settings-documents/settings-documents.repository";
 import { makeSettingsDocuments } from "#src/settings-documents/settings-documents.service";
 import { requireIsolatedTestDatabase } from "./isolated-test-database.js";
 import { waitForLockWaiters } from "./lock-waiter-fixtures.js";
-import {
-  createGuildFixture,
-  createMemberFixture,
-} from "./organization-fixtures.js";
+import { createGuildFixture, createMemberFixture } from "./guild-fixtures.js";
 
 const client = new Client({ connectionString: requireIsolatedTestDatabase() });
 
@@ -237,7 +231,7 @@ it("rejects a settings patch based on a stale read", async () => {
   expect(stored.domains.general?.effective.allowWorldSelection).toBe(false);
 });
 
-it("grants guild settings only for Organizations that are operational", async () => {
+it("grants guild settings only for Guilds that are operational", async () => {
   const userId = crypto.randomUUID();
   const operationalGuildId = crypto.randomUUID();
   const suspendedGuildId = crypto.randomUUID();

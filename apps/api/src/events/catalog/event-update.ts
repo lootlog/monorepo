@@ -35,7 +35,7 @@ import {
   eventTable,
   userPinnedEventTable,
 } from "#src/database/drizzle/event.schema";
-import type { roleTable } from "#src/database/drizzle/organization.schema";
+import type { roleTable } from "#src/database/drizzle/guild.schema";
 import type { RedisService } from "#src/redis/redis.service";
 import {
   InvalidRequestError,

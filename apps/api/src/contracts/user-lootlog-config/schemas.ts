@@ -27,7 +27,7 @@ export const UpdateCharacterLootlogConfigRequest = Schema.Struct({
   characterId: NonEmptyString,
   catchingGuildIds: Schema.Array(Schema.String).annotate({
     description:
-      "Organizations (Discord guild IDs) the character submits loots, kills, automatic timers and hero sightings to. IDs of Organizations where the user cannot write loots are ignored.",
+      "Guilds (Discord guild IDs) the character submits loots, kills, automatic timers and hero sightings to. IDs of Guilds where the user cannot write loots are ignored.",
   }),
 }).annotate({ identifier: "CreateOrUpdateLootlogCharacterConfigDto" });
 
@@ -38,19 +38,19 @@ export const CharacterLootlogConfigResponse = Schema.Struct(
   characterLootlogConfigFields,
 ).annotate({ identifier: "UserLootlogConfigResponseDto" });
 
-export type PlayersCatchingOrganizationsRequest =
-  typeof PlayersCatchingOrganizationsRequest.Type;
+export type PlayersCatchingGuildsRequest =
+  typeof PlayersCatchingGuildsRequest.Type;
 
-export const PlayersCatchingOrganizationsRequest = Schema.Struct({
+export const PlayersCatchingGuildsRequest = Schema.Struct({
   players: Schema.Array(LootlogCharacterIdentity).check(
     Schema.isMaxLength(100),
   ),
 }).annotate({ identifier: "UserLootlogPlayersCatchingGuildsRequestDto" });
 
-export type PlayersCatchingOrganizationsResponse =
-  typeof PlayersCatchingOrganizationsResponse.Type;
+export type PlayersCatchingGuildsResponse =
+  typeof PlayersCatchingGuildsResponse.Type;
 
-export const PlayersCatchingOrganizationsResponse = Schema.Struct({
+export const PlayersCatchingGuildsResponse = Schema.Struct({
   players: Schema.Array(
     Schema.Struct({
       ...LootlogCharacterIdentity.fields,

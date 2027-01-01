@@ -36,7 +36,7 @@ that budget.
 ## Durable loot publications
 
 Apply `20260904193330_loot_publication_outbox` before deploying the API that
-uses it. Loot acceptance commits the loot, Organization records, submissions,
+uses it. Loot acceptance commits the loot, Guild records, submissions,
 and publication intents in one transaction. The API process dispatches pending
 intents in bounded batches; broker or cache failures retain them for retry after
 restart. Request-only test layers do not start this worker.
@@ -56,7 +56,7 @@ ORDER BY "createdAt";
 ```
 
 After repairing the failed dependency, leave pending rows in place; the worker
-retries them automatically. An archived/deleted Organization loot record no
+retries them automatically. An archived/deleted Guild loot record no
 longer receives pending metadata. Do not delete the table during rollback:
 older API versions do not drain it, so retain a compatible dispatcher until its
 backlog is empty. The migration cannot reconstruct publications lost before it
@@ -72,7 +72,7 @@ transaction. The API process publishes them through the shared outbox
 dispatcher with the stable `discord-guild-channel-deleted:<id>` message id;
 broker failures retain the rows for retry. Consumers remove the snapshot and the
 notification target idempotently, so a replay after an unconfirmed delete is
-harmless. Rows cascade with their Organization.
+harmless. Rows cascade with their Guild.
 
 Single-channel deletions reported by the bot are not stored here: the
 notifications consumer already receives the bot's own fact.
@@ -83,29 +83,29 @@ FROM "DiscordGuildChannelDeletedOutbox"
 ORDER BY "createdAt";
 ```
 
-## Recent Organization activity feed
+## Recent Guild activity feed
 
-The API owns `GuildKillActivity`, a 24-hour journal of accepted Organization
+The API owns `GuildKillActivity`, a 24-hour journal of accepted Guild
 kills and their publication state. `makeKillCreation` writes a row for `ELITE2`,
-`HERO`, `COLOSSUS`, or `TITAN` after the existing Organization Redis deduplication
-succeeds. The journal row and the hourly Organization bucket commit in one
+`HERO`, `COLOSSUS`, or `TITAN` after the existing Guild Redis deduplication
+succeeds. The journal row and the hourly Guild bucket commit in one
 database transaction. The row contains the
-Organization, world, NPC identifier, display and visibility fields, and server
+Guild, world, NPC identifier, display and visibility fields, and server
 time. It does not identify a first reporter or copy personal kill history.
 
 `GET /users/@me/feed` returns the latest 20 entries across the caller's accessible
-Organizations within the last 24 hours. It reads current membership and roles,
+Guilds within the last 24 hours. It reads current membership and roles,
 requires loot read access, and applies existing NPC visibility rules before
 aggregation or limiting. Kills use the existing administrative bypass; loots use
 the existing owner bypass and require visibility of every associated NPC. A
-kill entry groups one Organization, world, NPC, and fixed UTC minute, with a
+kill entry groups one Guild, world, NPC, and fixed UTC minute, with a
 count and stable identifier. Each nonarchived `OrganizationLootRecord` remains
-a separate loot entry, even when another Organization captured the same loot.
+a separate loot entry, even when another Guild captured the same loot.
 Ties use the same stable identifier ordering in both source queries and the
 final combined limit.
 
 The response includes `generatedAt`, `windowStart`, and discriminated `kill` or
-`loot` items. Each item has its time, world, Organization summary, and NPC
+`loot` items. Each item has its time, world, Guild summary, and NPC
 summary. Loot previews include at most three items and `additionalItemsCount`.
 The endpoint has no personal reporter identity and does not reconstruct old
 kills. See `src/contracts/users/feed-schemas.ts` for the HTTP contract.
@@ -118,7 +118,7 @@ unchanged apart from including the complete feed entry in its event.
 
 HTTP and `feed.entry` share the same item contract. Kill entries carry an absolute
 count and monotonic version; loot entries have stable identifiers. The gateway
-checks current Organization and NPC access before delivery. New feed and kill
+checks current Guild and NPC access before delivery. New feed and kill
 events are sent only to web clients offering the `lootlog.feed.v1` capability
 alongside the existing realtime subprotocol; older clients retain their existing
 event set. Web fetches HTTP
@@ -143,7 +143,7 @@ migration files before applying changes; never rewrite earlier hashes to bypass
 a mismatch.
 
 The isolated PostgreSQL integration fixture contains 270,000 accepted rows,
-90,000 in the queried Organization, with half of those NPCs hidden from the
+90,000 in the queried Guild, with half of those NPCs hidden from the
 reader. One `EXPLAIN (ANALYZE, BUFFERS)` run measured 59.447 ms for the feed SQL;
 `pg_total_relation_size` measured 105,078,784 bytes for the journal and its
 indexes. These are local fixture measurements, not production latency or a
@@ -165,11 +165,11 @@ loots, bounded previews, grouping and tie order, duplicate submissions,
 transaction rollback, best-effort publication failure, shared HTTP/live entries,
 retention, and the populated query.
 
-## Vanity URLs that look like Organization ids
+## Vanity URLs that look like Guild ids
 
 `20260919162954_guild_vanity_url_not_id_like` clears every stored vanity URL
 whose slug is empty, all digits, or the reserved `battles` route, then adds
-`Guild_vanityUrl_not_id_like_check`. Affected Organizations stay reachable by
+`Guild_vanityUrl_not_id_like_check`. Affected Guilds stay reachable by
 id and can choose a new vanity URL. Count them first:
 
 ```sql
@@ -206,8 +206,8 @@ term that matches no snapshot skips the page query and returns no rows.
 
 The previous condition ORed four correlated subqueries that read a snapshot row
 and ran `ILIKE` for every loot the descending scan examined, so a term matching
-nothing paid for the whole Organization before returning nothing. Measured on a
-local production copy (13,403,753 loots; the largest Organization holds 383,683
+nothing paid for the whole Guild before returning nothing. Measured on a
+local production copy (13,403,753 loots; the largest Guild holds 383,683
 nonarchived records; `shared_buffers` 512 MiB, parallel query disabled), a
 no-match term exceeded a 60 s statement timeout; after the change the same
 request resolves in about 11 ms of database time and runs no page query. These
@@ -222,7 +222,7 @@ Removing it also removed the only reason to index a text column on the
 A term matching more than `LOOT_SEARCH_SNAPSHOT_LIMIT` snapshots of one
 relation keeps that relation's original pattern arm: such a term matches
 densely, so the descending scan reaches its page early. Case-insensitive
-substring semantics over item, NPC and player names, Organization isolation,
+substring semantics over item, NPC and player names, Guild isolation,
 archival, visibility, ordering and filter combinations are unchanged; the
 resolution queries use the same `ILIKE` patterns the arms used before.
 
@@ -231,7 +231,7 @@ palette resolves what the user types through `apps/search` and commits exact
 names into `npcs`, `itemNames` or `players`; when that service is stale, broken
 or missing an entry, the palette offers the typed term as a direct loot search
 instead. It reads the same snapshot rows the loot list already owns, so a
-missing search index cannot hide a loot from its Organization.
+missing search index cannot hide a loot from its Guild.
 
 `PlayerSnapshot_name_trgm_idx` measures 36 MB on that copy and replaces a
 250 ms sequential scan with a sub-millisecond probe. Loot ingestion adds one
@@ -240,11 +240,11 @@ loots per day during the sampled week. The migrator runs inside a transaction,
 so this is a plain `CREATE INDEX` holding a `SHARE` lock on `PlayerSnapshot`
 while it builds.
 
-## Organization lookup indexes
+## Guild lookup indexes
 
 `20260928183954_organization_lookup_indexes` adds `Role_guildId_idx` and
-`LootlogConfigNpc_lootlogConfigId_idx` for Organization role lists, NPC
-configuration reads, loot acceptance, and Organization deletion. It removes
+`LootlogConfigNpc_lootlogConfigId_idx` for Guild role lists, NPC
+configuration reads, loot acceptance, and Guild deletion. It removes
 the redundant nonunique `Role_id_guildId_idx`, retaining `Role_id_guildId_key`
 and all existing constraints. Query results and HTTP contracts are unchanged.
 
@@ -276,22 +276,22 @@ ORDER BY relname, indexrelname;
 Compare counter deltas without resetting shared statistics. Selective lookups
 by `guildId` or `lootlogConfigId` should use the new indexes and stop repeatedly
 reading whole tables. Confirm with `EXPLAIN (ANALYZE, BUFFERS)` for the affected
-role and NPC configuration reads using representative Organization ids. A
+role and NPC configuration reads using representative Guild ids. A
 sequential scan remains valid for broad queries or very small tables, so a
 nonzero `seq_scan` delta alone does not establish a regression.
 
 Local verification used disposable PostgreSQL 17.10 with 770 synthetic
-Organizations, 15,400 roles, and 6,900 NPC configuration rows. Drizzle-generated
+Guilds, 15,400 roles, and 6,900 NPC configuration rows. Drizzle-generated
 queries returned identical ordered rows before and after migration. All three
 plans changed from sequential scans to scans of the new indexes. The following
 execution times are medians of five warm `EXPLAIN (ANALYZE, BUFFERS)` runs,
 not production latency estimates:
 
-| Lookup                                                   | Rows returned | Before / after, ms | Before / after shared buffer hits |
-| -------------------------------------------------------- | ------------- | ------------------ | --------------------------------- |
-| Roles in one Organization, ordered by position           | 20            | 0.537 / 0.014      | 266 / 4                           |
-| NPC configuration for one Organization, ordered by id    | 9             | 0.202 / 0.013      | 92 / 3                            |
-| NPC configuration for three Organizations, ordered by id | 27            | 0.385 / 0.021      | 92 / 9                            |
+| Lookup                                            | Rows returned | Before / after, ms | Before / after shared buffer hits |
+| ------------------------------------------------- | ------------- | ------------------ | --------------------------------- |
+| Roles in one Guild, ordered by position           | 20            | 0.537 / 0.014      | 266 / 4                           |
+| NPC configuration for one Guild, ordered by id    | 9             | 0.202 / 0.013      | 92 / 3                            |
+| NPC configuration for three Guilds, ordered by id | 27            | 0.385 / 0.021      | 92 / 9                            |
 
 The installed migrator applied the new migration to the populated database,
 recorded its exact SQL hash, and made no changes on a second run. Existing
@@ -303,8 +303,8 @@ parents, and restricted parent deletions.
 `20260928224047_member_sync_hot_updates` removes
 `Member_userId_guildId_active_lastDiscordSyncAt_idx`. The stale-member query in
 `user-guild-list.data-layer.ts` already restricts one Discord user to known
-Organization ids. `Member_userId_guildId_key` bounds that query to at most one
-row per Organization; `active` and `lastDiscordSyncAt` remain filters on those
+Guild ids. `Member_userId_guildId_key` bounds that query to at most one
+row per Guild; `active` and `lastDiscordSyncAt` remain filters on those
 rows. No current query needs a timestamp-leading index.
 
 A successful Discord read still advances `lastDiscordSyncAt` and attempt
@@ -328,7 +328,7 @@ without publishing a change event.
 
 `MemberSyncDelivery` stores one pending delivery per member in the same
 transaction as the member and role changes. Every writer that deactivates a
-member queues it the same way: Discord synchronization, Organizations missing
+member queues it the same way: Discord synchronization, Guilds missing
 from the user's Discord guild list, manual deactivation and guild deletion.
 `permissionsChanged` remains true if any pending change requires permission
 invalidation, and each queued change increments `version`.
@@ -442,7 +442,7 @@ observation for NPC display and source visibility. A later observation does not
 change the level used to authorize an earlier loot. For example, observations
 of the same NPC id and name at levels 183 and 210 use separate revisions: a
 role capped at 190 can satisfy the level condition for the first, but not the
-second. Other Organization access checks still apply.
+second. Other Guild access checks still apply.
 
 Allocation mutations require current loot write access and visibility of the
 persisted source loot. Queued and retried loot notifications recheck that source
@@ -608,8 +608,8 @@ unlisted domain stays unknown until verified.
 
 `POST /loots` requires `gameVersion`. The API validates the value but cannot
 verify it: requests reach it through the browser extension or userscript
-transport, not from the game page's origin. It is provenance, not an
-Organization authorization input. The game client does not submit a loot from
+transport, not from the game page's origin. It is provenance, not a
+Guild authorization input. The game client does not submit a loot from
 a host whose edition it cannot recognize.
 
 `20260930143511_loot_game_version` creates the `GameVersion` enum and adds the
@@ -627,9 +627,9 @@ until the repair described in "Legacy association repair" below filled them;
   suggestions stay separate per edition.
 - Item revisions and item search documents include the game version; see
   "Item observation revisions" below.
-- Timers remain keyed by Organization, world and runtime NPC id and do not
-  store a game version. An Organization represents one faction, so its timers
-  come from one edition.
+- Timers remain keyed by Guild, world and runtime NPC id and do not
+  store a game version. The timer model assumes that members of a Guild
+  play the same edition on a given world.
 
 Deploy the migration, then search, then the API, then the game client. An API
 rollback keeps accepting new clients because older revisions ignore the field.
@@ -882,7 +882,7 @@ cluster was created) and a local production copy were the evidence.
 - It deletes `Loot` rows without an `OrganizationLootRecord`, with their items,
   players and NPCs, and the item, NPC and player snapshots only they
   referenced. Legacy writers left about 3.2 million such loots between June
-  2025 and August 2026; no Organization can see them, and the current writer
+  2025 and August 2026; no Guild can see them, and the current writer
   creates the records in the loot transaction.
 - It deletes guild settings documents and `LootlogConfig` rows whose Discord
   guild has no `Guild` row. Such documents fail the membership check on every
@@ -956,7 +956,7 @@ old `userId` columns held.
 Where the `timescaledb` extension is installed, the migration creates it,
 turns the three bucket tables into hypertables with 7-day chunks
 and compresses chunks two days after they close, segmented by `discordUserId`
-for personal buckets and `guildId` for Organization buckets. The production API
+for personal buckets and `guildId` for Guild buckets. The production API
 cluster preloads TimescaleDB 2.32.0. The extension is trusted, so the database
 owner creates it without superuser rights. PGlite test databases keep plain
 tables with the same keys; the queries are the same for both. Integration tests and
@@ -964,14 +964,14 @@ the local `lootlog-db` run `timescale/timescaledb:2.32.0-pg18`.
 
 Kills always land in the current hour, so upserts never touch a compressed
 chunk. Account deletion deletes buckets by user inside compressed chunks. The
-member buckets are segmented by Organization, so the transaction lifts
+member buckets are segmented by Guild, so the transaction lifts
 `timescaledb.max_tuples_decompressed_per_dml_transaction` for itself.
 
 On a local production copy (October 2026, 106 days of buckets) the old tables
 took 13 GB without bloat. The buckets take 1.2 GB after compression and the
 totals 1.0 GB. Replaying the busiest recorded hour writes 42 MB of WAL instead
 of 98 MB, and 172 MB instead of 598 MB right after a checkpoint. Period queries
-for the largest Organization take 7–49 ms instead of 43–100 ms; all-time
+for the largest Guild take 7–49 ms instead of 43–100 ms; all-time
 queries are unchanged.
 
 ### Rollout
@@ -1047,7 +1047,7 @@ rule: kill totals, buckets and activity, `NpcSnapshot`, `Timer` and
 already stored as an `EVENT_HERO` revision is merged into it, as in the
 relative icon repair.
 
-The kill buckets are compressed hypertables segmented by Organization or user,
+The kill buckets are compressed hypertables segmented by Guild or user,
 and nearly every segment holds an event hero, so the migration lifts
 `timescaledb.max_tuples_decompressed_per_dml_transaction` and rewrites most
 compressed batches; the compression policy recompresses the chunks later. On
@@ -1068,7 +1068,7 @@ and every recomputed hash matched the TypeScript function.
    before it.
 4. Release the Game client that reports `isHeroFromEvent`.
 
-Organizations accept event hero loots by their `EVENT_HERO` loot setting from
+Guilds accept event hero loots by their `EVENT_HERO` loot setting from
 step 1 onwards. Most settings match the hero setting; those that differ change
 which event hero loots are accepted.
 
@@ -1108,18 +1108,18 @@ source. After applying the migration, rebuild the search indexes with
 `bun run seed` in `apps/search`: live indexing only adds sources, so the
 catalog lists earlier dialog sources only after a rebuild.
 
-## Boss kills across Organizations
+## Boss kills across Guilds
 
 `20261107120054_boss_kills` adds `BossKill`: one row per boss kill (the types
-in `DROP_SOURCE_BOSS_TYPES`) with the Organizations that recorded it and the
+in `DROP_SOURCE_BOSS_TYPES`) with the Guilds that recorded it and the
 party a report named. Drop rates count each kill, and each copy of an item in
-a loot, once across Organizations instead of once per Organization that
+a loot, once across Guilds instead of once per Guild that
 recorded it. Every member of a party reports the same kill; the first report
 claims `kill:dedup:boss:<world>:<npcId>` in Redis for the kill dedup window
 with its time, and each report within the window that counts for its
-Organization upserts the row with that time right after the guild kill
-write. Adding an
-Organization that is already listed changes nothing, so retries and reports
+Guild upserts the row with that time right after the guild kill
+write. Adding a
+Guild that is already listed changes nothing, so retries and reports
 from several members count the kill once. A party fills in only a kill that
 has none.
 
@@ -1129,11 +1129,11 @@ installed. Upserts land within the dedup window, so they never touch a
 compressed chunk.
 
 The migration creates an empty table; existing kill buckets cannot tell
-which Organizations' kills were the same fight, so nothing is copied. Drop
+which Guilds' kills were the same fight, so nothing is copied. Drop
 rates count kills and loots from the first boss kill on, and each boss shows
 rates again once it has 100 kills there. Apply the migration before deploying
 the API. Until the table exists the API logs each failed boss kill write and
-still counts the kill for the Organization.
+still counts the kill for the Guild.
 
 `20261107120709_drop_guild_kill_party` drops the party columns
 `20261107110054_guild_kill_party` added to `GuildKillBucket`; `BossKill` holds
@@ -1142,7 +1142,7 @@ columns runs, on every environment after the API from
 `20261107120054_boss_kills` is deployed there. Dropping a column of the
 compressed hypertable does not rewrite its chunks.
 
-## Loot facts on Organization records
+## Loot facts on Guild records
 
 `OrganizationLootRecord` carries `lootWorld` and `lootCreatedAt`, the two
 immutable loot facts the loot list filters on, so the page selection reads one
@@ -1219,8 +1219,8 @@ index could not return records in the page's `ORDER BY "lootId" DESC`:
 `"archivedAt" IS NULL` on a key column is not an equality for ordering, and
 its `NULLS LAST` did not match `DESC`. Because the planner also estimates
 `guildId` and `lootWorld` as independent (433 rows instead of 94,157 for one
-Organization), it read and sorted the Organization's whole world history for
-every page. On production a legendary page of the largest inferno Organization
+Guild), it read and sorted the Guild's whole world history for
+every page. On production a legendary page of the largest inferno Guild
 took 1.87 s and 1.36M buffers this way, and 13 ms and 2,587 buffers once the
 scan followed `lootId`. The loot page queries were 36% of the database's
 execution time on 2026-11-11.
@@ -1243,8 +1243,8 @@ loot facts steps above first, then this build.
 
 `20261112093316_member_kill_purge` adds `MemberKillPurge`, one row per member of
 a deleted account. `MemberKillBucket` compresses by `guildId`, so deleting one
-member's rows decompresses the Organization's segment in every chunk they
-touch. For the largest Organization on the local production clone that was
+member's rows decompresses the Guild's segment in every chunk they
+touch. For the largest Guild on the local production clone that was
 212 MB of WAL in one transaction; on production on 2026-11-11 the request ran
 for about 200 s, failed, and its retries wrote about 6.6 GB of WAL during the
 peak.
@@ -1267,9 +1267,9 @@ rolling forward again.
 ## Loot NPC filter index
 
 The loot list's NPC filter used a correlated `EXISTS` per scanned record. A
-rarely looted NPC on a busy world therefore walked the Organization's whole
+rarely looted NPC on a busy world therefore walked the Guild's whole
 world history: on a local production copy, a legendary page of four titan
-snapshots (17,056 `LootNpc` rows) on the largest thantos Organization (123,894
+snapshots (17,056 `LootNpc` rows) on the largest thantos Guild (123,894
 records) read 1.02M buffers in 2.7 s. The filter now reads the chosen NPCs'
 loot ids first (`"lootId" = ANY(ARRAY(SELECT ...))`) and probes the records by
 key: 12 ms warm. The NPC summary of the same filters went from 1.4–2.2 s to
@@ -1345,7 +1345,7 @@ application rollback.
 ## Loot statistics time index
 
 `20261219105556_loot_statistics_time_brin` filters statistics by the time the
-loot dropped. The feed uses the time the Organization recorded it. The two
+loot dropped. The feed uses the time the Guild recorded it. The two
 timestamps can differ. The new BRIN covers the former and uses 616 KiB on a
 local copy with 17.2 million records.
 
@@ -1363,10 +1363,10 @@ before retrying. The index can stay in place on application rollback.
 
 ## User feed record index
 
-`GET /users/@me/feed` selects the user's Organization loot records from the
+`GET /users/@me/feed` selects the user's Guild loot records from the
 last 24 hours. `OrganizationLootRecord` had no index on `"createdAt"`, so the
-query bitmap-scanned every record of the user's Organizations and filtered the
-day out of them: on a local production copy, a member of ten Organizations
+query bitmap-scanned every record of the user's Guilds and filtered the
+day out of them: on a local production copy, a member of ten Guilds
 (1.08M records, 1,909 of them recent) read 152k buffers and spent 400 ms of a
 470 ms query there. Production measured p50 430 ms and p99 2.3 s.
 
@@ -1394,7 +1394,7 @@ DROP INDEX CONCURRENTLY IF EXISTS "OrganizationLootRecord_createdAt_brin_idx";
 
 An older API revision keeps working with or without the index.
 
-## Loot list facts on Organization records
+## Loot list facts on Guild records
 
 The loot list tested its rarity filter, its NPC type filter and the NPC
 visibility rule with correlated subqueries on `LootItem`/`ItemSnapshot` and
@@ -1404,7 +1404,7 @@ call, 8.1% of the database's execution time, and the page with visibility alone
 51k buffers.
 
 `OrganizationLootRecord` now carries the three facts, written in the
-transaction that accepts a loot (`organizationLootRecordFactsOf` in
+transaction that accepts a loot (`guildLootRecordFactsOf` in
 `src/loots/loot-record-facts.ts`):
 
 - `lootRarityMask` (`smallint`): one bit per rarity its items have, `UNIQUE` 1,
@@ -1432,11 +1432,11 @@ notification history.
 The item filter (`itemNames`) starts from the chosen snapshots' rows in
 `LootItem_itemSnapshotId_lootId_idx`, as the NPC name filter already did,
 instead of testing each scanned record. With visibility now a cheap test the
-planner otherwise walked the Organization's whole history for an item it holds
+planner otherwise walked the Guild's whole history for an item it holds
 once.
 
 Measured on a local production copy, on a table holding the three largest
-Organizations' 1,132,426 records, pages of 26 ids for the largest one (414,908
+Guilds' 1,132,426 records, pages of 26 ids for the largest one (414,908
 records, 354,120 on its largest world), warm cache. "Before" is the subqueries
 with the index they used, "after" these columns and this index:
 
@@ -1447,7 +1447,7 @@ with the index they used, "after" these columns and this index:
 | legendary                                    | 9.7k, 44 ms         | 310, 0.1 ms         |
 | titans, member with the titan grant          | 274k, 540 ms        | 14k, 2.9 ms         |
 | titans, member without it (matches nothing)  | 3.5M, 4.2 s         | 156k, 37 ms         |
-| item the Organization holds 20 times         | 154k, 35 ms         | 3.2k, 2.4 ms        |
+| item the Guild holds 20 times                | 154k, 35 ms         | 3.2k, 2.4 ms        |
 | item with 263k rows everywhere, levels 0-100 | 319k, 1.5 s         | 840, 31 ms          |
 | the same item, member who sees every loot    | 40k, 9 ms           | 840, 33 ms          |
 | NPC name with 109k rows everywhere           | 715, 17 ms          | 544, 14 ms          |
@@ -1462,7 +1462,7 @@ of the index-only scans include a visibility map page pin per heap block
 change; the times show their real cost.
 
 The new rule returned the same records as the previous subqueries for three
-role shapes over all 414,908 records of the largest Organization, and the
+role shapes over all 414,908 records of the largest Guild, and the
 backfill wrote the same rarity mask and visibility as that comparison used. The
 index measured 95 MB there against 54 MB for the one it replaces. These are
 local measurements, not production latency.
@@ -1471,7 +1471,7 @@ A loot's items and NPCs do not change after acceptance, and snapshots are
 immutable revisions. A data migration that deletes or relinks `LootItem` or
 `LootNpc` rows, or changes the rarity, type or level of a stored snapshot,
 must rewrite the three columns of the affected records in the same migration;
-`refreshOrganizationLootRecordFactsSql` in `test/loot-fixtures.ts` renders the
+`refreshGuildLootRecordFactsSql` in `test/loot-fixtures.ts` renders the
 statement.
 
 ### Rollout
@@ -1497,7 +1497,7 @@ and the second one refuses to run until steps 2-4 are done:
 
    ```sh
    cd apps/api
-   bun --conditions=development -e 'import { refreshOrganizationLootRecordFactsSql } from "./test/loot-fixtures.ts"; console.log(refreshOrganizationLootRecordFactsSql)'
+   bun --conditions=development -e 'import { refreshGuildLootRecordFactsSql } from "./test/loot-fixtures.ts"; console.log(refreshGuildLootRecordFactsSql)'
    ```
 
    ```sql
@@ -1569,14 +1569,14 @@ loot's location. Its NPCs are replaced by the only monster that is the source
 of more than two other loots there and has dropped every item of the loot in
 another fight. That monster's snapshot is the one of its loot at the same
 location nearest in time. The repair refreshes `npcTypeMask` and
-`npcVisibility` of the loot's Organization records, so role visibility follows
+`npcVisibility` of the loot's Guild records, so role visibility follows
 the new monster. Loots with no such monster, or several, keep their NPCs, and
 a repeat run changes nothing.
 
 On the local production copy (2026-11) it relinked 67 loots across 26 worlds,
 such as Błysk sopli lodu from Zorin to Furion and Oczko Ziuggraela from
 Lusgrathera Królowa Pramatka to Ziuggrael Strażnik Królowej, and refreshed 63
-Organization records. It ran for 37 seconds, reading `Loot` and `LootNpc`
+Guild records. It ran for 37 seconds, reading `Loot` and `LootNpc`
 once, and locks only the relinked rows.
 
 The catalog keeps every drop source it has seen, so a replay alone leaves the

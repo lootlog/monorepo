@@ -1,6 +1,6 @@
 import { index, jsonb, pgTable, serial, text } from "drizzle-orm/pg-core";
 import type { SettlementMessage } from "#src/events/kills/event-settlement-outbox";
-import { guildTable } from "./organization.schema.js";
+import { guildTable } from "./guild.schema.js";
 import { createdAt, namedForeignKey, timestampMs } from "./table-columns.js";
 
 export const eventSettlementOutboxTable = pgTable(

@@ -5,9 +5,9 @@ import {
 } from "@lootlog/client/main";
 import { useQueryClient } from "@tanstack/react-query";
 import {
-  applyGameOrganizationAccess,
+  applyGameGuildAccess,
   getGameAccessPolicy,
-  isOrganizationMetadataMissing,
+  isGuildMetadataMissing,
 } from "@/lib/game-access-cache";
 import { readGameClientBootstrap } from "@/lib/game-client-bootstrap";
 
@@ -32,13 +32,13 @@ export const useAccessibleGuilds = (enabled = true) => {
 
         if (
           startingPolicy?.version !== policy?.version &&
-          isOrganizationMetadataMissing(policy, guilds)
+          isGuildMetadataMissing(policy, guilds)
         )
           guilds = await getCurrentUserAccessibleGuilds({
             signal,
           });
 
-        return applyGameOrganizationAccess(queryClient, guilds);
+        return applyGameGuildAccess(queryClient, guilds);
       },
     },
   });

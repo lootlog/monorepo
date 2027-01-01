@@ -6,7 +6,7 @@ import {
 import { HttpApiEndpoint, OpenApi } from "effect/http-api";
 import {
   RolesResponse,
-  RoleOrganizationPath,
+  RoleGuildPath,
   RoleResponse,
   RolePath,
   UpdateRolePermissionsRequest,
@@ -15,7 +15,7 @@ import {
 export class RolesGroup extends apiGroup("roles")
   .add(
     HttpApiEndpoint.get("getGuildRoles", "/guilds/:guildId/roles", {
-      params: RoleOrganizationPath,
+      params: RoleGuildPath,
       success: RolesResponse,
       error: httpErrors(403),
     }).annotate(OpenApi.Summary, "Get guild roles"),

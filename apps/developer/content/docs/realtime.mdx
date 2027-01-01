@@ -1,6 +1,6 @@
 ---
 title: Realtime
-description: Subscribe to Organization events over WebSocket and keep HTTP for reads and writes.
+description: Subscribe to Guild events over WebSocket and keep HTTP for reads and writes.
 ---
 
 The realtime gateway pushes changes, such as a new timer or loot, to your
@@ -27,15 +27,14 @@ Frames are JSON text. A client of your own offers the
 
 ## Bun example
 
-Run this example on a server using Bun. In a TypeScript project, use Bun types and the `ES2022` or `ESNext` library without `DOM` so the WebSocket constructor accepts server options. Set `LOOTLOG_API_KEY` and `LOOTLOG_ORGANIZATION_ID` for the development environment. The WebSocket factory adds the key header; do not pass it in the URL.
+Run this example on a server using Bun. In a TypeScript project, use Bun types and the `ES2022` or `ESNext` library without `DOM` so the WebSocket constructor accepts server options. Set `LOOTLOG_API_KEY` and `LOOTLOG_GUILD_ID` for the development environment. The WebSocket factory adds the key header; do not pass it in the URL.
 
 ```ts
 import { RealtimeClient } from "@lootlog/sdk/realtime";
 
 const apiKey = process.env.LOOTLOG_API_KEY;
-const organizationId = process.env.LOOTLOG_ORGANIZATION_ID;
-if (!apiKey || !organizationId)
-  throw new Error("Missing Lootlog configuration");
+const guildId = process.env.LOOTLOG_GUILD_ID;
+if (!apiKey || !guildId) throw new Error("Missing Lootlog configuration");
 
 const client = new RealtimeClient({
   url: "wss://dev-gateway.lootlog.pl",
@@ -54,7 +53,7 @@ const stopState = client.subscribeState((state) => console.log(state));
 await client.join({});
 await client.subscribeScope({
   topic: "organization.timers",
-  organizationId,
+  organizationId: guildId,
   world: "fobos",
 });
 client.connect();
@@ -74,8 +73,9 @@ the integration.
 
 ## Topics and events
 
-Subscribe to a topic for one Organization with `subscribeScope`. Each topic
-needs the matching read permission in that Organization.
+Subscribe to a topic for one Guild with `subscribeScope`. Each topic
+needs the matching read permission in that Guild. Use the Guild ID as
+`organizationId` and keep the exact topic names below for protocol v1.
 
 | Topic                        | Needs permission to read | Events                                                                                                         |
 | ---------------------------- | ------------------------ | -------------------------------------------------------------------------------------------------------------- |
@@ -100,13 +100,13 @@ only a session that joins with the `hero-runs` feature.
 
 ## Allowed actions
 
-An integration receives available events and uses permitted subscriptions and queries. Its scope is limited by the key's Organizations and the user's current permissions. Perform writes, such as adding a timer, over HTTP.
+An integration receives available events and uses permitted subscriptions and queries. Its scope is limited by the key's Guilds and the user's current permissions. Perform writes, such as adding a timer, over HTTP.
 
 An integration connection does not represent a character's presence in the game. The game client publishes presence and game observations.
 
 ## Presence snapshots
 
-`presence.fetch` takes an Organization ID, an optional world and an optional
+`presence.fetch` takes a Guild ID, an optional world and an optional
 `delivery: "response"`. With that option, the snapshot arrives only in the
 correlated response. Without it, the gateway also emits a `presence.snapshot`
 event.

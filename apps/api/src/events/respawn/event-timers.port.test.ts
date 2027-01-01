@@ -5,11 +5,8 @@ import { createDatabaseBoundary } from "../../../test/database-fixtures.js";
 import {
   createGuildFixture,
   createMemberFixture,
-} from "../../../test/organization-fixtures.js";
-import {
-  guildTable,
-  memberTable,
-} from "#src/database/drizzle/organization.schema";
+} from "../../../test/guild-fixtures.js";
+import { guildTable, memberTable } from "#src/database/drizzle/guild.schema";
 import { timerTable } from "#src/database/drizzle/timer.schema";
 import { makeRedisLockManager } from "#src/redis/redlock";
 import { buildTimerKey } from "#src/timers/timer-key";

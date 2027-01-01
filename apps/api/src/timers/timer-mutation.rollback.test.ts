@@ -7,12 +7,12 @@ import { createDatabaseBoundary } from "../../test/database-fixtures.js";
 import {
   createGuildFixture,
   createMemberFixture,
-} from "../../test/organization-fixtures.js";
+} from "../../test/guild-fixtures.js";
 import {
   guildTable,
   memberTable,
   roleTable,
-} from "#src/database/drizzle/organization.schema";
+} from "#src/database/drizzle/guild.schema";
 import {
   timerTable,
   timerHistoryEntryTable,
@@ -240,7 +240,7 @@ it.each([
   },
 );
 
-it("keeps the five newest timer history entries without pruning other organizations, worlds or timers", async () => {
+it("keeps the five newest timer history entries without pruning other guilds, worlds or timers", async () => {
   const {
     boundary,
     database,

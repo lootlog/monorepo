@@ -13,8 +13,8 @@ import type { NpcTypeEnum as NpcType } from "@lootlog/schema/npc-type";
 import { DEFAULT_PERIOD, type Period } from "@lootlog/schema/http-scalars";
 import type { ItemRarityEnum as ItemRarity } from "@lootlog/schema/item-rarity";
 import type { Capability } from "@lootlog/schema/permissions";
-import { organizationLootRecordTable } from "#src/database/drizzle/loot.schema";
-import type { roleTable } from "#src/database/drizzle/organization.schema";
+import { guildLootRecordTable } from "#src/database/drizzle/loot.schema";
+import type { roleTable } from "#src/database/drizzle/guild.schema";
 import { sum } from "es-toolkit";
 import { Effect, Schema } from "effect";
 import { createLootAccessFingerprint } from "@lootlog/domain/loot-visibility";
@@ -73,7 +73,7 @@ export class LootStatsService {
     );
 
     const visibility = buildLootNpcVisibilityCondition(
-      organizationLootRecordTable.npcVisibility,
+      guildLootRecordTable.npcVisibility,
       permissions,
       roles,
     );
@@ -143,7 +143,7 @@ export class LootStatsService {
     const permissions = getEffectiveCapabilities(accessPolicy);
 
     const visibility = buildLootNpcVisibilityCondition(
-      organizationLootRecordTable.npcVisibility,
+      guildLootRecordTable.npcVisibility,
       permissions,
       roles,
     );
@@ -211,7 +211,7 @@ export class LootStatsService {
     const accessFingerprint = new Bun.CryptoHasher("sha256")
       .update(
         createLootAccessFingerprint({
-          organizationId: guildId,
+          guildId,
           permissions,
           roles: toLootVisibilityRoles(roles),
         }),

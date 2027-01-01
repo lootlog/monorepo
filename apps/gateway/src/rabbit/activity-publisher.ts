@@ -33,9 +33,9 @@ export class ActivityPublisher {
     const { config, messaging } = this;
 
     return Effect.gen(function* () {
-      const recorded = new Set(session.activityOrganizationIds);
+      const recorded = new Set(session.activityGuildIds);
 
-      const organizationIds =
+      const guildIds =
         type === "CONNECT_EVENT"
           ? (
               requestedIds ?? session.guilds.map(({ guild }) => guild.id)
@@ -44,9 +44,9 @@ export class ActivityPublisher {
 
       const record = (guildId: string) =>
         Effect.sync(() => {
-          const current = session.activityOrganizationIds ?? [];
+          const current = session.activityGuildIds ?? [];
 
-          session.activityOrganizationIds =
+          session.activityGuildIds =
             type === "CONNECT_EVENT"
               ? [...new Set([...current, guildId])]
               : current.filter((id) => id !== guildId);
@@ -54,7 +54,7 @@ export class ActivityPublisher {
 
       const timestamp = yield* Clock.currentTimeMillis;
       yield* Effect.forEach(
-        organizationIds,
+        guildIds,
         (guildId) => {
           const player =
             session.platform === "game" ? session.character : undefined;

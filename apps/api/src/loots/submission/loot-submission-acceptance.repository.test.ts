@@ -1,11 +1,8 @@
 import { expect, it } from "bun:test";
 import { asc, eq } from "drizzle-orm";
+import { guildTable, memberTable } from "#src/database/drizzle/guild.schema";
 import {
-  guildTable,
-  memberTable,
-} from "#src/database/drizzle/organization.schema";
-import {
-  organizationLootRecordTable,
+  guildLootRecordTable,
   lootPlayerTable,
   lootTable,
 } from "#src/database/drizzle/loot.schema";
@@ -14,9 +11,9 @@ import { createDatabaseBoundary } from "../../../test/database-fixtures.js";
 import {
   createGuildFixture,
   createMemberFixture,
-} from "../../../test/organization-fixtures.js";
+} from "../../../test/guild-fixtures.js";
 
-it("records the fight time for participants and the loot facts for every Organization", async () => {
+it("records the fight time for participants and the loot facts for every Guild", async () => {
   const boundary = await createDatabaseBoundary();
 
   try {
@@ -126,13 +123,13 @@ it("records the fight time for participants and the loot facts for every Organiz
       await run(
         database
           .select({
-            guildId: organizationLootRecordTable.guildId,
-            lootRarityMask: organizationLootRecordTable.lootRarityMask,
-            npcTypeMask: organizationLootRecordTable.npcTypeMask,
-            npcVisibility: organizationLootRecordTable.npcVisibility,
+            guildId: guildLootRecordTable.guildId,
+            lootRarityMask: guildLootRecordTable.lootRarityMask,
+            npcTypeMask: guildLootRecordTable.npcTypeMask,
+            npcVisibility: guildLootRecordTable.npcVisibility,
           })
-          .from(organizationLootRecordTable)
-          .orderBy(asc(organizationLootRecordTable.guildId)),
+          .from(guildLootRecordTable)
+          .orderBy(asc(guildLootRecordTable.guildId)),
       ),
     ).toEqual([
       {

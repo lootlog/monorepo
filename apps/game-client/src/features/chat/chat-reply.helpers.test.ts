@@ -16,7 +16,7 @@ describe("chat reply helpers", () => {
   });
 });
 
-it("resolves historical quote names from Discord within the source organization and preserves unavailable snapshots", () => {
+it("resolves historical quote names from Discord within the source guild and preserves unavailable snapshots", () => {
   const original = createChatMessage();
 
   const reply = createChatMessage({

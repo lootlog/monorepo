@@ -12,10 +12,7 @@ import {
 import type { Capability } from "@lootlog/schema/permissions";
 import { stableJsonStringify } from "@lootlog/schema/stable-json";
 import { Clock, Effect, Schema } from "effect";
-import type {
-  guildTable,
-  roleTable,
-} from "#src/database/drizzle/organization.schema";
+import type { guildTable, roleTable } from "#src/database/drizzle/guild.schema";
 import type { RedisService } from "#src/redis/redis.service";
 import { randomInt } from "node:crypto";
 import {

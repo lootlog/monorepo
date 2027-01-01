@@ -50,7 +50,7 @@ describe("decodeRabbitEvent", () => {
     );
   }
 
-  it("rejects a guild lifecycle event without its organization boundary", () => {
+  it("rejects a guild lifecycle event without its guild boundary", () => {
     expect(() =>
       decodeRabbitEvent(RabbitRoutingKey.GUILDS_CREATE, {
         name: "Lootlog",

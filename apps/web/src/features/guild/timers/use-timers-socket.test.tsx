@@ -15,7 +15,7 @@ import {
   type TimerResponseDto,
   useGetTimers,
 } from "@lootlog/client/main";
-import type { TimerUpdated } from "@lootlog/protocol/realtime/organization-events";
+import type { TimerUpdated } from "@lootlog/protocol/realtime/guild-events";
 import { createAccessPolicySnapshot } from "@lootlog/protocol/realtime/access-policy";
 import { Capability } from "@lootlog/schema/permissions";
 import { configureApiClients } from "@lootlog/client/transport";
@@ -388,7 +388,7 @@ it("refetches malformed view data instead of caching an invalid timestamp", asyn
   expect(result.current.data).toEqual([timer]);
 });
 
-it("clears a restricted inactive organization's alias without disturbing the open organization", async () => {
+it("clears a restricted inactive guild's alias without disturbing the open guild", async () => {
   const { result, gateway, fetchTimers, client } = mount();
   await waitFor(() => expect(result.current.data).toEqual([timer]));
 

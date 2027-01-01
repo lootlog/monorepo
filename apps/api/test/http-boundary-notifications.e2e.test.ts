@@ -211,9 +211,7 @@ describe("API HTTP boundary notifications", () => {
         redis.set(
           getCompleteUserGuildsCacheKey(caller),
           JSON.stringify({
-            guilds: [
-              { id: authorizedGuildId, name: "Authorized Organization" },
-            ],
+            guilds: [{ id: authorizedGuildId, name: "Authorized Guild" }],
             fetchedAt: fixedNow.getTime(),
           }),
           60,
@@ -314,7 +312,7 @@ describe("API HTTP boundary notifications", () => {
     expect((await listed.json()).items[0].filters).toEqual(filters);
   });
 
-  it("enforces Organization access for events and notifications", async () => {
+  it("enforces Guild access for events and notifications", async () => {
     const responses = await Promise.all([
       request(`/guilds/${authorizedGuildId}/events`),
       request(`/guilds/${forbiddenGuildId}/events`),

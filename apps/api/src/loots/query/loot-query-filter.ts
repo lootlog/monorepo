@@ -30,7 +30,7 @@ import {
   lootPlayerTable,
   lootTable,
   npcSnapshotTable,
-  organizationLootRecordTable,
+  guildLootRecordTable,
   playerSnapshotTable,
 } from "#src/database/drizzle/loot.schema";
 import {
@@ -259,16 +259,10 @@ const relationConditions = (
     ? exists(eventLootTargets(filters.eventScope, source.lootId))
     : undefined,
   filters.npcTypes?.length
-    ? lootNpcTypeCondition(
-        organizationLootRecordTable.npcTypeMask,
-        filters.npcTypes,
-      )
+    ? lootNpcTypeCondition(guildLootRecordTable.npcTypeMask, filters.npcTypes)
     : undefined,
   filters.rarities?.length
-    ? lootRarityCondition(
-        organizationLootRecordTable.lootRarityMask,
-        filters.rarities,
-      )
+    ? lootRarityCondition(guildLootRecordTable.lootRarityMask, filters.rarities)
     : undefined,
   filters.hid
     ? items.matches(source.lootId, eq(queryItem.hid, filters.hid))
@@ -322,10 +316,10 @@ export const lootQuerySource: LootQuerySource = {
   createdAt: lootTable.createdAt,
 };
 
-export const organizationLootRecordQuerySource: LootQuerySource = {
-  lootId: organizationLootRecordTable.lootId,
-  world: organizationLootRecordTable.lootWorld,
-  createdAt: organizationLootRecordTable.lootCreatedAt,
+export const guildLootRecordQuerySource: LootQuerySource = {
+  lootId: guildLootRecordTable.lootId,
+  world: guildLootRecordTable.lootWorld,
+  createdAt: guildLootRecordTable.lootCreatedAt,
 };
 
 export const buildLootQueryConditions = (
@@ -347,7 +341,7 @@ export const buildLootQueryConditions = (
   professionCondition(source.lootId, filters.professions),
   searchCondition(source.lootId, filters.search),
   buildLootNpcVisibilityCondition(
-    organizationLootRecordTable.npcVisibility,
+    guildLootRecordTable.npcVisibility,
     permissions,
     roles,
   ),

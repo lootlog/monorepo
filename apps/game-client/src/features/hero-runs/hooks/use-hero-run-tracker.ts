@@ -66,7 +66,7 @@ export const useHeroRunTracker = (
 
   const trackedId = run?.id;
 
-  // oxlint-disable-next-line lootlog/no-unreasoned-state-sync -- tells the Organization that the hero has just appeared in the game
+  // oxlint-disable-next-line lootlog/no-unreasoned-state-sync -- tells the Guild that the hero has just appeared in the game
   useEffect(() => {
     if (heroInSight && trackedId !== undefined) announceFind();
   }, [heroInSight, trackedId]);

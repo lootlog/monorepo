@@ -58,7 +58,7 @@ const interval = (startsAt: Date, endsAt: Date, isCurrent = true, id = 1) => ({
   comment: null,
   sourceOrganization: {
     isCurrent,
-    name: "Organization",
+    name: "Guild",
     iconUrl: null,
     calendarPath: "/guild-1/reservations/driady",
   },
@@ -159,7 +159,7 @@ const renderSchedule = async (
       if (url.pathname === `/guilds/${routeGuildId}`)
         return Response.json({
           id: "guild-1",
-          name: "Organization",
+          name: "Guild",
           ownerId: "owner",
           publicStatsCardEnabled: false,
           lootDrawExcludedNpcTypes: [],
@@ -484,7 +484,7 @@ describe("ReservationsSchedule nearest free slot", () => {
   });
 });
 
-it.each(["guild-1", "organization-alias"])(
+it.each(["guild-1", "guild-alias"])(
   "reconciles only authorized calendar changes and rejoin on %s",
   async (routeGuildId) => {
     let revision = 1;

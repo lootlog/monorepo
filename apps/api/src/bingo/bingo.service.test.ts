@@ -20,10 +20,7 @@ import {
   lootlogConfigNpcTable,
   lootlogConfigTable,
 } from "#src/database/drizzle/loot.schema";
-import {
-  guildTable,
-  memberTable,
-} from "#src/database/drizzle/organization.schema";
+import { guildTable, memberTable } from "#src/database/drizzle/guild.schema";
 import { createDatabaseBoundary } from "../../test/database-fixtures.js";
 
 const NOOP_PUBLISHER = {
@@ -250,7 +247,7 @@ const createInMemoryHeroSpotClaim = (): HeroSpotClaimStore => {
 };
 
 describe("bingo hero spotting", () => {
-  it("credits only the first finder per organization and allows the next respawn after the cooldown", async () => {
+  it("credits only the first finder per guild and allows the next respawn after the cooldown", async () => {
     const boundary = await createDatabaseBoundary();
 
     try {
@@ -657,7 +654,7 @@ describe("bingo loot collection", () => {
     return { service, board: created.board, now };
   };
 
-  it("returns the organization's loot collection only to viewers who manage the board", async () => {
+  it("returns the guild's loot collection only to viewers who manage the board", async () => {
     const boundary = await createDatabaseBoundary();
 
     try {

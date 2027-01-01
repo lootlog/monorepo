@@ -5,7 +5,7 @@ import {
 } from "#src/contracts/api-shared";
 import { HttpApiEndpoint, HttpApiSchema, OpenApi } from "effect/http-api";
 import {
-  LootOrganizationPath,
+  LootGuildPath,
   LootsQuery,
   LootCommentResponse,
   LootPath,
@@ -47,7 +47,7 @@ import {
 export class LootsGroup extends apiGroup("loots")
   .add(
     HttpApiEndpoint.get("fetchLootsByGuildId", "/guilds/:guildId/loots", {
-      params: LootOrganizationPath,
+      params: LootGuildPath,
       query: LootsQuery,
       success: LootListResponse,
       error: httpErrors(403, 404),
@@ -58,7 +58,7 @@ export class LootsGroup extends apiGroup("loots")
         "Retrieve one page of a guild's loots, newest first, with optional filters. Pass the `nextCursor` of a page as `cursor` to read the next page with the same filters; `nextCursor` is null on the last page. A cursor replayed with different filters, or one that cannot be decoded, is rejected with 400 `INVALID_CURSOR`.",
       ),
     HttpApiEndpoint.get("getLootStats", "/guilds/:guildId/loots/stats", {
-      params: LootOrganizationPath,
+      params: LootGuildPath,
       query: LootStatsQuery,
       success: LootStatsResponse,
       error: httpErrors(403, 404),
@@ -75,7 +75,7 @@ export class LootsGroup extends apiGroup("loots")
       .annotate(OpenApi.Summary, "Get personal loot statistics")
       .annotate(
         OpenApi.Description,
-        "Loots of fights that a character registered by the authenticated user took part in, limited to loots their Organizations let them read. Days are calendar days in Europe/Warsaw; the timeline is daily up to 30 days and weekly beyond. legendaryItems and caughtLegendaryItems count every item of legendary rarity; legends and monsters list legends, which leave out blessings, upgrades and consumables.",
+        "Loots of fights that a character registered by the authenticated user took part in, limited to loots their Guilds let them read. Days are calendar days in Europe/Warsaw; the timeline is daily up to 30 days and weekly beyond. legendaryItems and caughtLegendaryItems count every item of legendary rarity; legends and monsters list legends, which leave out blessings, upgrades and consumables.",
       ),
     HttpApiEndpoint.get("getUserWrapped", "/users/@me/wrapped/:year", {
       params: UserWrappedPath,
@@ -85,7 +85,7 @@ export class LootsGroup extends apiGroup("loots")
       .annotate(OpenApi.Summary, "Get the personal year in review")
       .annotate(
         OpenApi.Description,
-        "Loots, kills, teammates, PvP and online time of the authenticated user for one calendar year in Europe/Warsaw. The result is stored: it is recomputed at most once a day while the year lasts and stays fixed once computed after the year ended. pvp and online are null when the user has none or their service did not answer. Loots are those of fights that a character registered by the user took part in, each counted once however many Organizations recorded it, limited to loots their Organizations let them read. legends leave out blessings, upgrades and consumables. legendsCaught and legendsToOthers follow the loot share; a legend without a known receiver counts in neither. Kills cover the tracked NPC types since kill history began, so trackedSince may be later than the start of the year. Teammates are other accounts met in those loots. Days, months, weekdays and hours are local to Europe/Warsaw.",
+        "Loots, kills, teammates, PvP and online time of the authenticated user for one calendar year in Europe/Warsaw. The result is stored: it is recomputed at most once a day while the year lasts and stays fixed once computed after the year ended. pvp and online are null when the user has none or their service did not answer. Loots are those of fights that a character registered by the user took part in, each counted once however many Guilds recorded it, limited to loots their Guilds let them read. legends leave out blessings, upgrades and consumables. legendsCaught and legendsToOthers follow the loot share; a legend without a known receiver counts in neither. Kills cover the tracked NPC types since kill history began, so trackedSince may be later than the start of the year. Teammates are other accounts met in those loots. Days, months, weekdays and hours are local to Europe/Warsaw.",
       ),
     HttpApiEndpoint.get(
       "getUserWrappedTitle",
@@ -157,16 +157,16 @@ export class LootsGroup extends apiGroup("loots")
       success: GuildWrappedResponse,
       error: httpErrors(403, 404),
     })
-      .annotate(OpenApi.Summary, "Get the Organization year in review")
+      .annotate(OpenApi.Summary, "Get the Guild year in review")
       .annotate(
         OpenApi.Description,
-        "Loots, kills and awards of one Organization for a calendar year in Europe/Warsaw, limited to the loots and kills the caller's roles may read; the result is stored per visibility and recomputed at most once a day while the year lasts. luckiest caught the most legends by loot share; unluckiest has the lowest share of caught legends among those who watched at least ten go to someone else. socialite met the most different accounts in loots with a heroic or legendary item. hardestWorker and nightOwl (22:00 to 05:00) are Members by kills; the other awards name characters. standing ranks the Organization by its loots among all Organizations and names none of them; it is null when fewer than ten have loots or the caller cannot read every loot of the Organization.",
+        "Loots, kills and awards of one Guild for a calendar year in Europe/Warsaw, limited to the loots and kills the caller's roles may read; the result is stored per visibility and recomputed at most once a day while the year lasts. luckiest caught the most legends by loot share; unluckiest has the lowest share of caught legends among those who watched at least ten go to someone else. socialite met the most different accounts in loots with a heroic or legendary item. hardestWorker and nightOwl (22:00 to 05:00) are Members by kills; the other awards name characters. standing ranks the Guild by its loots among all Guilds and names none of them; it is null when fewer than ten have loots or the caller cannot read every loot of the Guild.",
       ),
     HttpApiEndpoint.get(
       "resolveLootItemByHid",
       "/guilds/:guildId/loots/items/resolve",
       {
-        params: LootOrganizationPath,
+        params: LootGuildPath,
         query: ResolveLootItemQuery,
         success: ResolvedLootItemResponse,
         error: httpErrors(403, 404),

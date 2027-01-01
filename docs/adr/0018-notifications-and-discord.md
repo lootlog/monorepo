@@ -4,7 +4,7 @@ Status: accepted
 
 ## Context
 
-Discord anchors every Organization, is the only sign-in provider and carries
+Discord anchors every Guild, is the only sign-in provider and carries
 Lootlog's notifications. It rate-limits per user, bans IPs that exceed its
 invalid-request budget, replays guild events, deduplicates messages only
 briefly, and revokes tokens with 401 responses. Lootlog must stay fresh
@@ -19,9 +19,9 @@ so a lost entry would strand a job unless something recovers it.
 
 ### Notification scheduling and recovery
 
-- **`reloadAfterWrite`** (`apps/api/src/notifications/rules/notification-rule-operations.ts`) rebuilds user-authored scheduled messages on save. Personal cancellation is restricted to scheduled-message jobs. Reservation reminders and DM tests own their jobs independently. Only an Organization has the activity scope required to build a periodic digest.
+- **`reloadAfterWrite`** (`apps/api/src/notifications/rules/notification-rule-operations.ts`) rebuilds user-authored scheduled messages on save. Personal cancellation is restricted to scheduled-message jobs. Reservation reminders and DM tests own their jobs independently. Only a Guild has the activity scope required to build a periodic digest.
 - **Schedule validation** applies to the merged rule. Weekly dates use the rule's local weekday. A supplied start on a different weekday would otherwise move every later delivery. An existing inconsistent series realigns at the next occurrence.
-- **Rollout** starts with callers supplying valid schedules and moving any personal digests to an Organization they manage. Deploy the API and workers together. Do not replay old one-time messages automatically. History retention can remove a cancellation record. Check pending jobs, then explicitly save a future occurrence if the owner still wants it.
+- **Rollout** starts with callers supplying valid schedules and moving any personal digests to a Guild they manage. Deploy the API and workers together. Do not replay old one-time messages automatically. History retention can remove a cancellation record. Check pending jobs, then explicitly save a future occurrence if the owner still wants it.
 
 - **`makeNotificationJobRecovery`** (`apps/api/src/notifications/jobs/notification-job-recovery.ts`): the dispatch queue is a PENDING job's only trigger and its entry is written after the row commits, so each recovery pass re-queues overdue jobs still worth sending and closes stale ones so recurring rules can plan their next occurrence. It re-enqueues by job id because the queue keeps one entry per id.
 - **`OVERDUE_AFTER_MS`** (`apps/api/src/notifications/jobs/notification-job-recovery.ts`): two minutes marks a PENDING job as having lost its queue entry, because a due job is normally claimed within seconds.
@@ -78,11 +78,11 @@ so a lost entry would strand a job unless something recovers it.
 - **`messageNonce`** (`apps/discord-bot/src/bot/discord-delivery.service.ts`): sends set `enforceNonce` with a 25-character SHA-256 prefix of the job id, because Discord deduplicates by nonce for a few minutes and limits nonces to 25 characters.
 - **Delivery `step`** (`apps/discord-bot/src/bot/discord-delivery.service.ts`): a timed-out lookup is retried, but an ambiguous send failure (timeout, 5xx, reset) is permanent, because a retried send could post a duplicate. Failures are logged with token-free context while target ids and content stay out of logs.
 - **`isPermanentDiscordError`**, **`isRetryableDiscordError`** and **`isRetryableDiscordSendError`** (`apps/discord-bot/src/bot/non-retryable-discord-error-codes.ts`): classify errors in one place. Codes 10003, 10004, 10013, 50001, 50007, 50013 and 50035 are permanent; idempotent reads retry everything else; mutations retry rate limits, 5xx and pre-response network failures; sends retry only when the request certainly never reached Discord.
-- **`notificationRoute`** (`apps/discord-bot/src/bot-application.ts`): uses prefetch 10 and requeues infrastructure failures. Only the result publish is retried after a send. Automatic SDK transport retries are disabled to prevent ambiguous writes from being repeated. Guild sends and edits verify the channel belongs to the expected Organization.
+- **`notificationRoute`** (`apps/discord-bot/src/bot-application.ts`): uses prefetch 10 and requeues infrastructure failures. Only the result publish is retried after a send. Automatic SDK transport retries are disabled to prevent ambiguous writes from being repeated. Guild sends and edits verify the channel belongs to the expected Guild.
 - **`retrySchedule`** (`apps/discord-bot/src/bot/discord-sdk-read.ts`): SDK reads retry at most twice with jittered backoff from 500 ms; a timed-out read is not retried, because the SDK promise cannot be cancelled and a retry would stack another request in the saturated REST queue.
 - **`withGuildLock`** (`apps/discord-bot/src/bot/discord-sync.service.ts`): processes one guild's gateway events one at a time, so an update and a delete of one channel cannot publish out of order. `sameChannelProjection` compares only stored channel fields, so cosmetic edits publish nothing.
 - **`cachedGuildState`** and **`inFlightRefreshes`** (`apps/discord-bot/src/bot/discord-sync.service.ts`): gateway-driven sync reads the `Guilds`-intent cache instead of competing for the REST queue, while explicit RPC refreshes read REST to repair a stale cache. Concurrent refreshes of one guild share one round trip in a detached fiber.
-- **`channelSync`** (`apps/discord-bot/src/bot/discord-sync.service.ts`): a failed Discord read is reported downstream so the Organization sees a stale projection instead of old state as current; a failed publish is not reported again, since RabbitMQ is the path that failed.
+- **`channelSync`** (`apps/discord-bot/src/bot/discord-sync.service.ts`): a failed Discord read is reported downstream so the Guild sees a stale projection instead of old state as current; a failed publish is not reported again, since RabbitMQ is the path that failed.
 - **`handleClientReady`** (`apps/discord-bot/src/bot/discord-sync.service.ts`): republishes every available guild on ready, because discord.js emits `guildCreate` only for servers joined after login; one failed publish does not skip the rest.
 
 ### Live boards
@@ -91,14 +91,14 @@ so a lost entry would strand a job unless something recovers it.
 
 - Event alert and audit boards are opt-in. Before publishing grouped counts, verify the guild text channel, roles and all readers. Bound the audience check to guilds below 1,000 members and at most eight human readers including the installer. Require one matching published active event, identical visible targets and identical results for every reader. Another bot, missing access or an inconclusive check leaves a private action. Recheck access for each private response. Timestamp a shared snapshot only when writing it so repeated reads cannot cause a refresh loop. Remove the board before opening the channel to a wider audience.
 
-- The API reserves a slot under the Organization row lock before Discord receives a new message. A pending publication counts toward the five-board limit. An existing board can still be changed or removed when the Organization is at capacity.
+- The API reserves a slot under the Guild row lock before Discord receives a new message. A pending publication counts toward the five-board limit. An existing board can still be changed or removed when the Guild is at capacity.
 - A two-minute database lease serializes changes to one board across bot replicas. Only the current token can commit a message id, content digest or deletion. Completion retries once with the same token because the conditional write cannot be applied twice. Clearing the expiry invalidates the lease. Keeping its token until the next claim lets a retry recognize an already committed save with matching content. A deletion succeeds when the row is already absent. The Discord mutation itself is never replayed. The API records manual attempts for 15 seconds and automatic refresh attempts for 20 seconds. Bot instances merge bursts locally and read the channel list from the API on the next batch.
 - The digest includes rendered content and controls and excludes the generated timestamp. Unchanged boards skip Discord edits. An automatic refresh verifies an unchanged message after an hour without a write. Only a confirmed missing message or channel retires a board automatically.
 - Apply the live board migrations before deploying the API and then the bot. If upgrading from the earlier PR revision, stop its bot before switching the internal RPCs so its local board registry cannot write alongside coordinated updates.
 
 ### Slash commands
 
-- **`guildCommand`** (`apps/discord-bot/src/commands/command-builders.ts`): commands are registered for the Guild interaction context only, because Lootlog data belongs to a server's Organization, never to a DM.
+- **`guildCommand`** (`apps/discord-bot/src/commands/command-builders.ts`): commands are registered for the Guild interaction context only, because Lootlog data belongs to a Guild, never to a DM.
 - **`memberSession`** (`apps/discord-bot/src/commands/lootlog-client.ts`) resolves the invoking Member through authenticated private RPC before requesting protected data. Reads allow one retry. Commands wait for Discord acknowledgement before running mutations, which are never automatically replayed on an ambiguous RPC failure. A public component can only update the original reply for its known author.
 - **`createGuildReservation`** sets a 15-minute default only in the in-process request context for Discord bookings. The bot omits the reminder because the Member chose only the booking. If the reminder is already due or the Member has no usable DM target, the API saves the booking without a reminder. An explicit offset still requires a deliverable reminder, and `null` disables it. Deploy the API first. The old bot still sends an explicit offset to the new API. A new bot talking to an old API would book without reminders until the API is updated.
 - **`createGuildScheduledEvent`** is an API-only RPC. The API requests creation once and consumes no event details. The bot sends one cancellable REST request scoped to the guild.

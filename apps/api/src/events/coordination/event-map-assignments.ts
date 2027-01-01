@@ -30,7 +30,7 @@ import {
   eventMapToMemberTable,
   eventTable,
 } from "#src/database/drizzle/event.schema";
-import { memberTable } from "#src/database/drizzle/organization.schema";
+import { memberTable } from "#src/database/drizzle/guild.schema";
 import { RabbitRoutingKey } from "@lootlog/protocol/rabbit/topology";
 import type { RedisService } from "#src/redis/redis.service";
 import {

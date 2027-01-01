@@ -16,12 +16,12 @@ const PlanLimit = Schema.Int.check(
   }),
 );
 
-export const OrganizationLimits = Schema.Struct({
+export const GuildLimits = Schema.Struct({
   notificationRules: NonNegativeSafeInteger,
   documents: NonNegativeSafeInteger,
 });
 
-export type OrganizationLimits = typeof OrganizationLimits.Type;
+export type GuildLimits = typeof GuildLimits.Type;
 
 export const UserLimits = Schema.Struct({
   notificationRules: NonNegativeSafeInteger,
@@ -40,7 +40,7 @@ export const UserEntitlements = Schema.Struct({
 
 export type UserEntitlements = typeof UserEntitlements.Type;
 
-const OrganizationOverrides = Schema.Struct({
+const GuildOverrides = Schema.Struct({
   notificationRules: Schema.NullOr(PlanLimit),
   documents: Schema.NullOr(PlanLimit),
 });
@@ -63,13 +63,12 @@ export const PlanGrant = Schema.Struct({
 
 export type PlanGrant = typeof PlanGrant.Type;
 
-export const OrganizationEntitlementChange = Schema.Struct({
+export const GuildEntitlementChange = Schema.Struct({
   grant: PlanGrant,
-  overrides: OrganizationOverrides,
+  overrides: GuildOverrides,
 });
 
-export type OrganizationEntitlementChange =
-  typeof OrganizationEntitlementChange.Type;
+export type GuildEntitlementChange = typeof GuildEntitlementChange.Type;
 
 export const UserEntitlementChange = Schema.Struct({
   grant: PlanGrant,
@@ -85,20 +84,19 @@ const Changed = Schema.NullOr(
   }),
 );
 
-export const AdminOrganizationEntitlement = Schema.Struct({
+export const AdminGuildEntitlement = Schema.Struct({
   grant: PlanGrant,
   activePlan: Plan,
-  overrides: OrganizationOverrides,
+  overrides: GuildOverrides,
   plans: Schema.Struct({
-    free: OrganizationLimits,
-    premium: OrganizationLimits,
+    free: GuildLimits,
+    premium: GuildLimits,
   }),
-  effective: OrganizationLimits,
+  effective: GuildLimits,
   changed: Changed,
 });
 
-export type AdminOrganizationEntitlement =
-  typeof AdminOrganizationEntitlement.Type;
+export type AdminGuildEntitlement = typeof AdminGuildEntitlement.Type;
 
 export const AdminUserEntitlement = Schema.Struct({
   grant: PlanGrant,

@@ -9,14 +9,14 @@ import {
   BingoBoardSummaryResponse,
   BingoMutationResponse,
 } from "#src/contracts/bingo/schemas";
-import { workspaceOperation } from "#src/guilds/organization-workspace-access";
+import { workspaceOperation } from "#src/guilds/guild-workspace-access";
 import type { BingoViewer } from "#src/bingo/bingo-read";
 import {
-  type OrganizationWorkspaceGuildAccess,
+  type GuildWorkspaceGuildAccess,
   decode,
   requireGuild,
-  toOrganizationWorkspaceHttpResponse,
-} from "#src/http-api/access/organization-workspace.access";
+  toGuildWorkspaceHttpResponse,
+} from "#src/http-api/access/guild-workspace.access";
 import { LootlogApi } from "../../lootlog-api.js";
 
 const READ_BINGO_REQUIREMENT = [Capability.LOOTLOG_ACCESS] as const;
@@ -25,9 +25,7 @@ const MANAGE_BINGO_REQUIREMENT = {
   anyOf: AccessRequirement.MANAGE_EVENTS,
 } as const;
 
-const toBingoViewer = (
-  access: OrganizationWorkspaceGuildAccess,
-): BingoViewer => ({
+const toBingoViewer = (access: GuildWorkspaceGuildAccess): BingoViewer => ({
   discordId: access.discordId,
   permissions: access.permissions,
 });
@@ -40,7 +38,7 @@ export const BingoHandlers = HttpApiBuilder.group(
 
     return handlers.handleAll({
       listBingoBoards: ({ params }) =>
-        toOrganizationWorkspaceHttpResponse(
+        toGuildWorkspaceHttpResponse(
           Effect.gen(function* () {
             const access = yield* requireGuild(
               params.guildId,
@@ -55,7 +53,7 @@ export const BingoHandlers = HttpApiBuilder.group(
           }),
         ),
       createBingoBoard: ({ params, payload }) =>
-        toOrganizationWorkspaceHttpResponse(
+        toGuildWorkspaceHttpResponse(
           Effect.gen(function* () {
             const access = yield* requireGuild(
               params.guildId,
@@ -70,7 +68,7 @@ export const BingoHandlers = HttpApiBuilder.group(
           }),
         ),
       getBingoBoard: ({ params }) =>
-        toOrganizationWorkspaceHttpResponse(
+        toGuildWorkspaceHttpResponse(
           Effect.gen(function* () {
             const access = yield* requireGuild(
               params.guildId,
@@ -89,7 +87,7 @@ export const BingoHandlers = HttpApiBuilder.group(
           }),
         ),
       updateBingoBoard: ({ params, payload }) =>
-        toOrganizationWorkspaceHttpResponse(
+        toGuildWorkspaceHttpResponse(
           Effect.gen(function* () {
             const access = yield* requireGuild(
               params.guildId,
@@ -109,7 +107,7 @@ export const BingoHandlers = HttpApiBuilder.group(
           }),
         ),
       deleteBingoBoard: ({ params }) =>
-        toOrganizationWorkspaceHttpResponse(
+        toGuildWorkspaceHttpResponse(
           Effect.gen(function* () {
             const access = yield* requireGuild(
               params.guildId,
@@ -124,7 +122,7 @@ export const BingoHandlers = HttpApiBuilder.group(
           }),
         ),
       replaceBingoTiles: ({ params, payload }) =>
-        toOrganizationWorkspaceHttpResponse(
+        toGuildWorkspaceHttpResponse(
           Effect.gen(function* () {
             const access = yield* requireGuild(
               params.guildId,
@@ -144,7 +142,7 @@ export const BingoHandlers = HttpApiBuilder.group(
           }),
         ),
       updateBingoTileProgress: ({ params, payload }) =>
-        toOrganizationWorkspaceHttpResponse(
+        toGuildWorkspaceHttpResponse(
           Effect.gen(function* () {
             const access = yield* requireGuild(
               params.guildId,

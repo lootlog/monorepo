@@ -7,14 +7,11 @@ import { Link, createFileRoute } from "@tanstack/react-router";
 import { ScrollText } from "lucide-react";
 import { Option, Schema } from "effect";
 import { AuditTable } from "@/components/audit-table";
-import { OrganizationAuditTable } from "@/components/organization-audit-table";
+import { GuildAuditTable } from "@/components/guild-audit-table";
 import { Pagination } from "@/components/pagination";
 import { text } from "@/lib/messages";
 import { readPage } from "@/lib/search-params";
-import {
-  ORGANIZATION_AUDIT_PAGE_SIZE,
-  listOrganizationAudit,
-} from "@/server/organizations";
+import { GUILD_AUDIT_PAGE_SIZE, listGuildAudit } from "@/server/guilds";
 import { AUDIT_PAGE_SIZE, listAudit } from "@/server/queries";
 
 type AuditScope = "users" | "organizations";
@@ -31,7 +28,7 @@ const scopeTabs: ReadonlyArray<{
   readonly label: string;
 }> = [
   { scope: "users", label: text.auditScopeUsers },
-  { scope: "organizations", label: text.auditScopeOrganizations },
+  { scope: "organizations", label: text.auditScopeGuilds },
 ];
 
 export const Route = createFileRoute("/audit")({
@@ -47,7 +44,7 @@ export const Route = createFileRoute("/audit")({
     deps.scope === "organizations"
       ? {
           scope: "organizations" as const,
-          ...(await listOrganizationAudit({ data: deps.page ?? 1 })),
+          ...(await listGuildAudit({ data: deps.page ?? 1 })),
         }
       : {
           scope: "users" as const,
@@ -98,11 +95,7 @@ function AuditPage() {
           ))}
         </HorizontalMenu>
         {audit.scope === "organizations" ? (
-          <OrganizationAuditTable
-            entries={audit.entries}
-            showOrganization
-            empty={empty}
-          />
+          <GuildAuditTable entries={audit.entries} showGuild empty={empty} />
         ) : (
           <AuditTable entries={audit.entries} showTarget empty={empty} />
         )}
@@ -110,7 +103,7 @@ function AuditPage() {
           page={page}
           pageSize={
             audit.scope === "organizations"
-              ? ORGANIZATION_AUDIT_PAGE_SIZE
+              ? GUILD_AUDIT_PAGE_SIZE
               : AUDIT_PAGE_SIZE
           }
           total={audit.total}

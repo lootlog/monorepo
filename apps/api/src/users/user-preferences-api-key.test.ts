@@ -1,8 +1,8 @@
 import { expect, test } from "bun:test";
 import { Effect } from "effect";
 import { createDatabaseBoundary } from "../../test/database-fixtures.js";
-import { createGuildFixture } from "../../test/organization-fixtures.js";
-import { guildTable } from "#src/database/drizzle/organization.schema";
+import { createGuildFixture } from "../../test/guild-fixtures.js";
+import { guildTable } from "#src/database/drizzle/guild.schema";
 import { userSettingsTable } from "#src/database/drizzle/user.schema";
 import { ForwardAuthIdentity } from "#src/runtime/auth/forward-auth-identity";
 import { SettingsDocumentsRepository } from "#src/settings-documents/settings-documents.repository";
@@ -25,7 +25,7 @@ const makeData = (
       ),
     );
 
-test("key preferences hide unselected organizations and reject Organization list replacements", async () => {
+test("key preferences hide unselected guilds and reject Guild list replacements", async () => {
   const boundary = await createDatabaseBoundary();
 
   try {

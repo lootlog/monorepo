@@ -2,7 +2,7 @@ import { Effect, Predicate } from "effect";
 import { resolveReservationSettings } from "@lootlog/domain/reservations";
 import { decodeJsonUnknown } from "#src/shared/schema/json";
 import type { RedisError } from "effect/persistence/Redis";
-import { isOrganizationIdLike } from "@lootlog/domain/organization-vanity-url";
+import { isGuildIdLike } from "@lootlog/domain/guild-vanity-url";
 
 const GUILD_CACHE_TTL_SECONDS = 3600;
 
@@ -10,7 +10,7 @@ const GUILD_CACHE_KEY_PREFIX = "guild-lookup:v2";
 
 export const getGuildCacheKey = (idOrVanityUrl: string) =>
   `${GUILD_CACHE_KEY_PREFIX}:${
-    isOrganizationIdLike(idOrVanityUrl) ? "id" : "vanity"
+    isGuildIdLike(idOrVanityUrl) ? "id" : "vanity"
   }:${idOrVanityUrl}`;
 
 export interface GuildConfigurationCache {
@@ -46,10 +46,10 @@ export const readCachedGuild = Effect.fnUntraced(function* <Guild>(
     const guild = decode(cached);
 
     if (
-      isOrganizationIdLike(idOrVanityUrl) &&
+      isGuildIdLike(idOrVanityUrl) &&
       (!Predicate.hasProperty(guild, "id") || guild.id !== idOrVanityUrl)
     )
-      throw new Error("Guild cache entry belongs to another Organization");
+      throw new Error("Guild cache entry belongs to another Guild");
 
     if (
       (Predicate.hasProperty(guild, "active") && guild.active !== true) ||

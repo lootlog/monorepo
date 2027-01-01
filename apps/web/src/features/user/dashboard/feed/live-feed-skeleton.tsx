@@ -2,7 +2,7 @@ import { ThemeLoadingArt } from "@/themes/adapters";
 import {
   FEED_ROW_CLASS,
   FEED_LOOT_CLASS,
-  FEED_ORGANIZATIONS_CLASS,
+  FEED_GUILDS_CLASS,
 } from "./live-feed-layout";
 import { Skeleton } from "@lootlog/ui/components/skeleton";
 import { useTranslation } from "react-i18next";
@@ -57,7 +57,7 @@ export function LiveFeedSkeleton() {
               )}
               <Skeleton className="hidden @2xl:block @2xl:col-start-4 @2xl:row-start-1 h-3 w-20 justify-self-end" />
               <Skeleton
-                className={cn(FEED_ORGANIZATIONS_CLASS, "size-6 rounded-md")}
+                className={cn(FEED_GUILDS_CLASS, "size-6 rounded-md")}
               />
             </div>
           );

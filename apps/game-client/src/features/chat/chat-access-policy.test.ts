@@ -278,7 +278,7 @@ describe("chat policy reconciliation", () => {
     },
   );
 
-  it("removes revoked titans from inactive cache and cancels an older response without affecting other organizations", async () => {
+  it("removes revoked titans from inactive cache and cancels an older response without affecting other guilds", async () => {
     const client = new QueryClient();
     applyChatAccessPolicy(client, policy());
     const visible = message("one", "elite", 100, 20);

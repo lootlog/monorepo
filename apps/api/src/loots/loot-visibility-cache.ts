@@ -1,5 +1,5 @@
 import type { Capability } from "@lootlog/schema/permissions";
-import type { roleTable } from "#src/database/drizzle/organization.schema";
+import type { roleTable } from "#src/database/drizzle/guild.schema";
 
 type VisibilityRole = Pick<
   typeof roleTable.$inferSelect,

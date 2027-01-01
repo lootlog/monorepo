@@ -6,11 +6,8 @@ import { createDatabaseBoundary } from "../../test/database-fixtures.js";
 import {
   createGuildFixture,
   createMemberFixture,
-} from "../../test/organization-fixtures.js";
-import {
-  guildTable,
-  memberTable,
-} from "#src/database/drizzle/organization.schema";
+} from "../../test/guild-fixtures.js";
+import { guildTable, memberTable } from "#src/database/drizzle/guild.schema";
 import { playerSnapshotTable } from "#src/database/drizzle/loot.schema";
 import {
   timerTable,

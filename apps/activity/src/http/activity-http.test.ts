@@ -174,7 +174,7 @@ describe("Activity HttpApi contract", () => {
     },
   );
 
-  it("resolves vanity organizations before querying", async () => {
+  it("resolves vanity guilds before querying", async () => {
     const boundary = makeBoundary([Capability.ADMIN]);
 
     const response = await boundary.handler(
@@ -200,7 +200,7 @@ describe("Activity HttpApi contract", () => {
     await boundary.dispose();
   });
 
-  it("filters by user inside the resolved organization only", async () => {
+  it("filters by user inside the resolved guild only", async () => {
     const admin = makeBoundary([Capability.ADMIN]);
     const member = makeBoundary([]);
     const url = "https://activity/guilds/vanity/activity-logs?userId=other";
@@ -366,7 +366,7 @@ it("returns 503 while permissions are unavailable and recovers without caching t
   }
 });
 
-it("restricts API keys after canonical organization resolution and before writes", async () => {
+it("restricts API keys after canonical guild resolution and before writes", async () => {
   const boundary = makeBoundary([Capability.OWNER, Capability.ADMIN]);
 
   const access = {

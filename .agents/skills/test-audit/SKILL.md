@@ -120,7 +120,7 @@ matches one, and audits hunt for existing tests that do.
 - tests that restate a declared flag, config, or Capability list instead of
   exercising the delivery, acknowledgement, or access decision it promises;
 - negative controls that pass for an unrelated reason, such as a denial from a
-  different guard, an Organization-scope rejection the path never reaches, or a
+  different guard, a Guild-scope rejection the path never reaches, or a
   validation error that fires before the check under test;
 - names or fixtures that promise more than the input exercises, such as a
   "clears the timer" test asserting the timer was not cleared.
@@ -158,7 +158,7 @@ speculative inventory. Hunt for the [junk patterns](#junk-patterns).
 
 Keep a test when it independently enforces a contract `AGENTS.md` protects:
 Margonem runtime semantics (object, callback, `this`, exception, return value,
-request count), Game client performance bounds, Organization isolation and
+request count), Game client performance bounds, Guild isolation and
 Capability checks, HTTP schemas and response statuses, RabbitMQ facts,
 WebSocket events, generated clients, persisted data and migrations, consumer
 idempotency under redelivery, userscript settings and stored preferences,

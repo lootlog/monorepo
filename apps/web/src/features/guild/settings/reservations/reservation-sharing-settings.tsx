@@ -201,7 +201,7 @@ export function ReservationSharingSettings() {
                       variant="ghost-destructive"
                       size="icon-sm"
                       aria-label={t(
-                        "settings.reservations.sharing.disconnectOrganization",
+                        "settings.reservations.sharing.disconnectGuild",
                         { name: share.partner.name },
                       )}
                     >

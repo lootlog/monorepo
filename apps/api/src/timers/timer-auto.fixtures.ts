@@ -2,12 +2,9 @@ import { Effect, Option } from "effect";
 import {
   createGuildFixture,
   createMemberFixture,
-} from "../../test/organization-fixtures.js";
+} from "../../test/guild-fixtures.js";
 import type { ApiDatabase } from "#src/database/drizzle/database";
-import {
-  guildTable,
-  memberTable,
-} from "#src/database/drizzle/organization.schema";
+import { guildTable, memberTable } from "#src/database/drizzle/guild.schema";
 import { userCharactersLootlogSettingsTable } from "#src/database/drizzle/user.schema";
 import type { AutoTimerGuildWritePorts } from "./timer-auto-guild-write.js";
 

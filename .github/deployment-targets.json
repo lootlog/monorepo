@@ -29,7 +29,7 @@
     "dockerfile": "docker/backend.Dockerfile",
     "image": "kamilwronka7/lootlog-api",
     "imageTitle": "Lootlog API Service",
-    "imageDescription": "Main API service for organizations, loot, timers, and NPCs",
+    "imageDescription": "Main API service for guilds, loot, timers, and NPCs",
     "installFonts": true,
     "development": true
   },
@@ -85,7 +85,7 @@
     "dockerfile": "docker/backend.Dockerfile",
     "image": "kamilwronka7/lootlog-discord-bot",
     "imageTitle": "Lootlog Discord Bot",
-    "imageDescription": "Discord bot for organization notifications and commands",
+    "imageDescription": "Discord bot for guild notifications and commands",
     "development": true
   },
   {

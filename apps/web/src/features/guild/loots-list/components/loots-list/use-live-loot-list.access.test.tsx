@@ -244,7 +244,7 @@ it("reports a fetched empty page as empty but a policy clear as pending", async 
 });
 
 it.each(["reconnect", "permissions"] as const)(
-  "%s restrictions clear only the affected Organization's canonical and alias caches",
+  "%s restrictions clear only the affected Guild's canonical and alias caches",
   async (event) => {
     const { gateway, client } = await mount(async () =>
       Response.json(lootPage([loot])),

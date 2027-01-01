@@ -431,7 +431,7 @@ export class AirTagService {
 
   fetchMapThreats(
     socket: GatewaySocket,
-    organizationId: string,
+    guildId: string,
     world: string,
   ): Effect.Effect<
     { threats: AirTagMapThreatEvent[] } | null,
@@ -440,14 +440,14 @@ export class AirTagService {
     if (
       !canSubscribe(socket.data, {
         topic: "organization.presence",
-        organizationId,
+        organizationId: guildId,
       }) ||
-      !canReadPreciseLocation(socket.data, organizationId) ||
+      !canReadPreciseLocation(socket.data, guildId) ||
       !WORLD_PATTERN.test(world)
     )
       return Effect.succeed(null);
 
-    return readThreatMapIds(this.redis, organizationId, world).pipe(
+    return readThreatMapIds(this.redis, guildId, world).pipe(
       Effect.flatMap((mapIds) =>
         Effect.forEach(
           mapIds,
@@ -457,7 +457,7 @@ export class AirTagService {
             if (!Number.isInteger(mapId)) return Effect.succeed([]);
 
             return loadMapThreat(this.redis, {
-              guildId: organizationId,
+              guildId: guildId,
               world,
               mapId,
             });
@@ -678,12 +678,12 @@ export class AirTagService {
     this.userBatches.sweep(now);
     this.disabledScopes.sweep(now);
 
-    const byOrganization = Map.groupBy(
+    const byGuild = Map.groupBy(
       this.hub.getLocalScopes("map.air-tags"),
       (scope) => scope.organizationId ?? "",
     );
 
-    const batches = [...byOrganization.values()].flatMap((scopes) =>
+    const batches = [...byGuild.values()].flatMap((scopes) =>
       chunk(
         [...new Set(scopes.map((scope) => interestKeyFor(scope)))],
         INTEREST_BATCH_SIZE,
@@ -761,8 +761,8 @@ export const airTagRoutes = (
     },
     "air-tag.map-threats.fetch": {
       joined: true,
-      run: (socket, { organizationId, world }) =>
-        orAccessDenied(airTags.fetchMapThreats(socket, organizationId, world)),
+      run: (socket, { organizationId: guildId, world }) =>
+        orAccessDenied(airTags.fetchMapThreats(socket, guildId, world)),
     },
   }) satisfies Pick<
     CommandRoutes,

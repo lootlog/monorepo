@@ -8,17 +8,17 @@ description: What a personal API key can reach, how to rotate it, and what stays
 A key belongs to the User who created it and acts as that User. When you create
 it, you choose:
 
-- **Organizations.** The key reaches only the Organizations you select. Joining
-  another Organization later does not add it to the key.
+- **Guilds.** The key reaches only the Guilds you select. Joining
+  another Guild later does not add it to the key.
 - **Permissions.** _Read only_, or _Read and write_ for operations that change
   data.
 - **Access to my data.** Personal data, such as your preferences and your own
-  statistics. It is off by default and does not widen the Organization scope.
+  statistics. It is off by default and does not widen the Guild scope.
 
 Every request is then limited by the intersection of the key's scope and what
-you can do in Lootlog at that moment. If you lose a Discord role or leave an
-Organization, the key loses that access too, while it keeps working in the
-other Organizations it covers.
+you can do in Lootlog at that moment. If you lose a Discord role or leave a
+Guild, the key loses that access too, while it keeps working in the
+other Guilds it covers.
 
 ## Create and rotate keys
 
@@ -44,7 +44,7 @@ A deleted or expired key stops authenticating new HTTP requests. An open
 ## Writes
 
 A write needs a _Read and write_ key and your current permission for that
-operation in the Organization. A key never manages your account, other keys or
+operation in the Guild. A key never manages your account, other keys or
 Lootlog's internal operations.
 
 Do not retry a write automatically after you lose its response: the request may
@@ -54,10 +54,10 @@ have succeeded. Read the resource first, then decide whether to repeat it.
 
 With access to your data, a key reads and changes supported personal settings
 such as your theme, appearance and toggles. Some settings decide which
-Organizations receive your data, so they stay limited to a signed-in session:
+Guilds receive your data, so they stay limited to a signed-in session:
 
 - In `GET /users/@me/preferences`, `guildsOrder` and `hiddenGuildIds` list only
-  Organizations of the key that you can still access. Changing them returns
+  Guilds of the key that you can still access. Changing them returns
   `403`.
 - Settings documents under `/preferences` need a session. Reading and writing
   timers themselves does not.
@@ -65,8 +65,8 @@ Organizations receive your data, so they stay limited to a signed-in session:
   cannot change them or the Discord target linked to them. Your own scheduled
   messages stay available.
 
-Organization feeds and Ready Rooms under `/users/@me` follow the Organization
-scope, not access to your data. A resource that spans several Organizations is
+Guild feeds and Ready Rooms under `/users/@me` follow the Guild
+scope, not access to your data. A resource that spans several Guilds is
 available only when the key covers all of them.
 
 ## Schedule a personal message

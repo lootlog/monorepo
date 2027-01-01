@@ -15,20 +15,20 @@ export class SubscriptionLimitExceeded extends TaggedErrorClass<
   { readonly brand: unique symbol }
 >()("SubscriptionLimitExceeded", {}) {}
 
-export class OrganizationAccessDenied extends TaggedErrorClass<
-  OrganizationAccessDenied,
+export class GuildAccessDenied extends TaggedErrorClass<
+  GuildAccessDenied,
   { readonly brand: unique symbol }
->()("OrganizationAccessDenied", {}) {}
+>()("GuildAccessDenied", {}) {}
 
 export class GameCharacterRequired extends TaggedErrorClass<
   GameCharacterRequired,
   { readonly brand: unique symbol }
 >()("GameCharacterRequired", {}) {}
 
-export class NoAuthorizedOrganizations extends TaggedErrorClass<
-  NoAuthorizedOrganizations,
+export class NoAuthorizedGuilds extends TaggedErrorClass<
+  NoAuthorizedGuilds,
   { readonly brand: unique symbol }
->()("NoAuthorizedOrganizations", {}) {}
+>()("NoAuthorizedGuilds", {}) {}
 
 export class JoinCapacityExceeded extends TaggedErrorClass<
   JoinCapacityExceeded,
@@ -74,9 +74,9 @@ type CommandRejection =
   | JoinCapacityExceeded
   | SubscriptionLimitExceeded
   | SessionNotJoined
-  | OrganizationAccessDenied
+  | GuildAccessDenied
   | GameCharacterRequired
-  | NoAuthorizedOrganizations
+  | NoAuthorizedGuilds
   | PresenceSessionMismatch
   | PresenceNotPublished;
 
@@ -89,9 +89,9 @@ export const isCommandFailure = (error: unknown): error is CommandFailure =>
   error instanceof JoinCapacityExceeded ||
   error instanceof SubscriptionLimitExceeded ||
   error instanceof SessionNotJoined ||
-  error instanceof OrganizationAccessDenied ||
+  error instanceof GuildAccessDenied ||
   error instanceof GameCharacterRequired ||
-  error instanceof NoAuthorizedOrganizations ||
+  error instanceof NoAuthorizedGuilds ||
   error instanceof PresenceSessionMismatch ||
   error instanceof PresenceNotPublished ||
   error instanceof RealtimeStoreError ||
@@ -128,9 +128,9 @@ export const commandFailureDetails = (
       message: "session.join is required",
       retryable: false,
     }),
-    OrganizationAccessDenied: () => ({
-      reason: REALTIME_ERROR_REASONS.organizationAccessDenied,
-      message: "organization access denied",
+    GuildAccessDenied: () => ({
+      reason: REALTIME_ERROR_REASONS.guildAccessDenied,
+      message: "guild access denied",
       retryable: false,
     }),
     GameCharacterRequired: () => ({
@@ -138,9 +138,9 @@ export const commandFailureDetails = (
       message: "game sessions require a character",
       retryable: false,
     }),
-    NoAuthorizedOrganizations: () => ({
-      reason: REALTIME_ERROR_REASONS.noAuthorizedOrganizations,
-      message: "no authorized organizations",
+    NoAuthorizedGuilds: () => ({
+      reason: REALTIME_ERROR_REASONS.noAuthorizedGuilds,
+      message: "no authorized guilds",
       retryable: false,
     }),
     PresenceSessionMismatch: () => ({
@@ -150,7 +150,7 @@ export const commandFailureDetails = (
     }),
     PresenceNotPublished: () => ({
       reason: REALTIME_ERROR_REASONS.presenceNotPublished,
-      message: "presence no longer has an authorized organization",
+      message: "presence no longer has an authorized guild",
       retryable: false,
     }),
     RealtimeStoreError: temporarilyUnavailable,

@@ -52,8 +52,8 @@ const JOIN_RETRY_MAX_DELAY_MS = 30_000;
 
 const getJoinRejectionReasonKey = (reason: string | undefined) => {
   switch (reason) {
-    case REALTIME_ERROR_REASONS.organizationAccessDenied:
-      return "organizationAccessDenied";
+    case REALTIME_ERROR_REASONS.guildAccessDenied:
+      return "guildAccessDenied";
     case REALTIME_ERROR_REASONS.characterRequired:
       return "characterRequired";
     case REALTIME_ERROR_REASONS.subscriptionLimit:
@@ -66,8 +66,7 @@ const getJoinRejectionReasonKey = (reason: string | undefined) => {
 const describeJoinRejection = (error: Error): string | null => {
   if (!(error instanceof RealtimeRequestError) || error.retryable) return null;
 
-  if (error.reason === REALTIME_ERROR_REASONS.noAuthorizedOrganizations)
-    return null;
+  if (error.reason === REALTIME_ERROR_REASONS.noAuthorizedGuilds) return null;
   const t = getFixedT("common");
   const key = getJoinRejectionReasonKey(error.reason);
 
@@ -309,7 +308,7 @@ export const SocketProvider = ({
 
       setJoinedGuilds(
         data.accessPolicy.organizations.map(
-          ({ organizationId }) => organizationId,
+          ({ organizationId: guildId }) => guildId,
         ),
       );
     };

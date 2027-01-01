@@ -1,8 +1,8 @@
 import { withAdapterSpan } from "@lootlog/instrumentation/operation";
 import {
   workspaceOperation,
-  type OrganizationWorkspaceOperationError,
-} from "#src/guilds/organization-workspace-access";
+  type GuildWorkspaceOperationError,
+} from "#src/guilds/guild-workspace-access";
 import type { GuildMemberChanged } from "@lootlog/protocol/rabbit/events";
 import { selectActiveRoleHolders } from "#src/members/member-role-holders";
 import { Clock, Context, Effect, Layer } from "effect";
@@ -12,10 +12,7 @@ import {
 } from "@lootlog/domain/access-policy";
 import { and, desc, eq } from "drizzle-orm";
 import { ApiDatabase } from "#src/database/drizzle/database";
-import {
-  guildTable,
-  roleTable,
-} from "#src/database/drizzle/organization.schema";
+import { guildTable, roleTable } from "#src/database/drizzle/guild.schema";
 import {
   PermissionDeniedError,
   ResourceNotFoundError,
@@ -23,7 +20,7 @@ import {
 import { getPermissionsCachePattern } from "#src/shared/cache";
 import type { UpdateRolePermissionsRequest } from "#src/contracts/roles/schemas";
 
-type DataEffect<A> = Effect.Effect<A, OrganizationWorkspaceOperationError>;
+type DataEffect<A> = Effect.Effect<A, GuildWorkspaceOperationError>;
 
 type RoleRecord = typeof roleTable.$inferSelect;
 

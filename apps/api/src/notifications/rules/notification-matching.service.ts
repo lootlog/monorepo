@@ -15,10 +15,7 @@ import {
 } from "@lootlog/schema/notifications";
 import type { Capability } from "@lootlog/schema/permissions";
 import type { ApiDatabaseValue } from "#src/database/drizzle/database";
-import {
-  guildTable,
-  memberTable,
-} from "#src/database/drizzle/organization.schema";
+import { guildTable, memberTable } from "#src/database/drizzle/guild.schema";
 import type { TimerNpcIdentity } from "#src/timers/timer-projection";
 
 type LootCreatedEvent = {

@@ -23,8 +23,8 @@ export const makeReadCacheFixture = () => {
     Schema.NullOr(Schema.Struct({ value: Schema.Finite })),
   );
 
-  const organization = crypto.randomUUID();
-  const prefix = `cache-test-${organization}`;
+  const guild = crypto.randomUUID();
+  const prefix = `cache-test-${guild}`;
 
   const fromPromise = <A>(factory: () => Promise<A>) =>
     Effect.tryPromise({ try: factory, catch: (error) => error });
@@ -77,7 +77,7 @@ export const makeReadCacheFixture = () => {
   return {
     runtime,
     codec,
-    organization,
+    guild,
     prefix,
     fromPromise,
     cachedKeys,

@@ -278,7 +278,7 @@ export class ApiKeyService extends Context.Service<
 
           if (input.organizationIds.length === 0 && !input.personalData)
             return yield* new InvalidRequestError(
-              "Select an organization or personal data",
+              "Select a guild or personal data",
             );
 
           if (input.organizationIds.length > 0) {
@@ -297,7 +297,7 @@ export class ApiKeyService extends Context.Service<
                 API_KEY_ERRORS.sessionRequired,
               );
 
-            const organizations = yield* apiRpc
+            const guilds = yield* apiRpc
               .getUserAccessibleGuilds({
                 userId: user.id,
                 discordId: user.discordId,
@@ -307,24 +307,22 @@ export class ApiKeyService extends Context.Service<
                 Effect.mapError(
                   () =>
                     new DependencyUnavailableError(
-                      API_KEY_ERRORS.organizationServiceUnavailable,
+                      API_KEY_ERRORS.guildServiceUnavailable,
                     ),
                 ),
               );
 
             const allowed = new Set(
-              organizations
+              guilds
                 .filter(
-                  (organization) =>
-                    organization.hasLootlogAccess &&
-                    !organization.isAccessDataStale,
+                  (guild) => guild.hasLootlogAccess && !guild.isAccessDataStale,
                 )
                 .map(({ id }) => id),
             );
 
             if (input.organizationIds.some((id) => !allowed.has(id)))
               return yield* new PermissionDeniedError(
-                API_KEY_ERRORS.organizationAccessRequired,
+                API_KEY_ERRORS.guildAccessRequired,
               );
           }
 
@@ -340,7 +338,7 @@ export class ApiKeyService extends Context.Service<
             Effect.mapError(
               () =>
                 new DependencyUnavailableError(
-                  API_KEY_ERRORS.organizationServiceUnavailable,
+                  API_KEY_ERRORS.guildServiceUnavailable,
                 ),
             ),
           );

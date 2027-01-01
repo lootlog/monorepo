@@ -1,5 +1,5 @@
 // @vitest-environment happy-dom
-import { createOrganizationTestWrapper } from "@/lib/testing/router";
+import { createGuildTestWrapper } from "@/lib/testing/router";
 import { initializeTestTranslations } from "@/lib/testing/i18n";
 import { act, cleanup, renderHook, waitFor } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
@@ -17,7 +17,7 @@ afterEach(() => {
 });
 
 const setup = async (url: string) => {
-  const RouterWrapper = await createOrganizationTestWrapper(url);
+  const RouterWrapper = await createGuildTestWrapper(url);
 
   const client = new QueryClient();
 

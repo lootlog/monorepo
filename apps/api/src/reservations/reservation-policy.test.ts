@@ -59,7 +59,7 @@ describe("reservation policy", () => {
     );
   });
 
-  it("preserves Organization settings in domain error details", () => {
+  it("preserves Guild settings in domain error details", () => {
     expect(() =>
       Effect.runSync(
         validateReservationTime({

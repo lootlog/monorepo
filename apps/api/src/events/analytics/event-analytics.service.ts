@@ -10,10 +10,7 @@ import {
 } from "@lootlog/domain/access-policy";
 import { ResourceNotFoundError } from "@lootlog/protocol/http/errors";
 import { Capability } from "@lootlog/schema/permissions";
-import type {
-  guildTable,
-  roleTable,
-} from "#src/database/drizzle/organization.schema";
+import type { guildTable, roleTable } from "#src/database/drizzle/guild.schema";
 import type { LootsQuery } from "#src/contracts/loots/schemas";
 import type { LootsOperations } from "#src/loots/loots.operations";
 import { Clock, Effect } from "effect";

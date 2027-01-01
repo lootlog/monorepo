@@ -1,17 +1,17 @@
 import { describe, expect, it } from "bun:test";
 import {
-  type OrganizationEntitlementRow,
-  organizationLimits,
+  type GuildEntitlementRow,
+  guildLimits,
   type UserEntitlementRow,
   userEntitlements,
 } from "./entitlements.js";
-import { ORGANIZATION_PLANS, USER_PLANS } from "./plan-catalog.js";
+import { GUILD_PLANS, USER_PLANS } from "./plan-catalog.js";
 
 const now = new Date("2026-11-23T12:00:00.000Z");
 
-const organizationRow = (
-  values: Partial<OrganizationEntitlementRow> = {},
-): OrganizationEntitlementRow => ({
+const guildRow = (
+  values: Partial<GuildEntitlementRow> = {},
+): GuildEntitlementRow => ({
   guildId: "guild",
   plan: null,
   planValidUntil: null,
@@ -42,14 +42,14 @@ const userRow = (
 
 describe("plan entitlements", () => {
   it("falls back to the free plan once a premium plan expires, but keeps the operator's overrides", () => {
-    const expired = organizationRow({
+    const expired = guildRow({
       plan: "premium",
       planValidUntil: new Date("2026-11-23T11:59:59.999Z"),
       documentLimit: 40,
     });
 
-    expect(organizationLimits(expired, now)).toEqual({
-      notificationRules: ORGANIZATION_PLANS.free.notificationRules,
+    expect(guildLimits(expired, now)).toEqual({
+      notificationRules: GUILD_PLANS.free.notificationRules,
       documents: 40,
     });
   });

@@ -16,7 +16,7 @@ const reservation = {
   createdAt: "2026-09-04T11:00:00Z",
   author: { userId: "user-1", displayName: "Player", avatarUrl: null },
   sourceOrganization: {
-    name: "Organization",
+    name: "Guild",
     iconUrl: null,
     isCurrent: true,
     calendarPath: "/calendar",

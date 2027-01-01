@@ -88,11 +88,11 @@ export class RealtimeRequestError extends Error {
   }
 }
 
-export const isOrganizationAccessDenied = (
+export const isGuildAccessDenied = (
   error: unknown,
 ): error is RealtimeRequestError =>
   error instanceof RealtimeRequestError &&
-  error.reason === REALTIME_ERROR_REASONS.organizationAccessDenied;
+  error.reason === REALTIME_ERROR_REASONS.guildAccessDenied;
 
 const normalizeUrl = (baseUrl: string, path: string): string => {
   const fallbackBase =

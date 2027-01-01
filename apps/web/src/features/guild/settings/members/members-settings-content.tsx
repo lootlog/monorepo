@@ -5,7 +5,7 @@ import { KillStatsSearch } from "@/components/common/kill-stats-search";
 import { FilterOptionCount } from "@/components/common/filter-option-count";
 import { FilterPopover } from "@lootlog/ui/components/filter-popover";
 import { UserRound } from "lucide-react";
-import { OrganizationPresenceStatus } from "@/components/common/organization-presence-status";
+import { GuildPresenceStatus } from "@/components/common/guild-presence-status";
 import { useMemberActivity } from "@/features/guild/settings/members/use-member-activity";
 import {
   defaultStatusFilter,
@@ -221,7 +221,7 @@ export const MembersSettingsContent = () => {
           changeStatusFilter(defaultStatusFilter);
         }}
       >
-        <OrganizationPresenceStatus guildId={resolvedGuildId} />
+        <GuildPresenceStatus guildId={resolvedGuildId} />
         {renderContent()}
       </ResultsSurface>
     </SettingsTabPage>

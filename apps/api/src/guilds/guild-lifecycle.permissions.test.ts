@@ -7,13 +7,13 @@ import { createDatabaseBoundary } from "../../test/database-fixtures.js";
 import {
   createGuildFixture,
   createMemberFixture,
-} from "../../test/organization-fixtures.js";
+} from "../../test/guild-fixtures.js";
 import {
   guildTable,
   memberTable,
   memberToRoleTable,
   roleTable,
-} from "#src/database/drizzle/organization.schema";
+} from "#src/database/drizzle/guild.schema";
 import { selectAccessibleGuilds } from "#src/members/member-access-query";
 import { makeMemberDelivery } from "#src/members/member-delivery.operations";
 import { makeMemberStore } from "#src/members/member.repository";
@@ -220,7 +220,7 @@ test("a role edited on Discord keeps the administrator access granted in Lootlog
   }
 });
 
-test("Organization removal revokes members through the outbox and the owner's aggregate projection", async () => {
+test("Guild removal revokes members through the outbox and the owner's aggregate projection", async () => {
   const boundary = await createDatabaseBoundary();
 
   try {

@@ -5,7 +5,7 @@ import {
   type LootAcceptanceConfig,
 } from "@lootlog/domain/loot-acceptance";
 import type { NpcTypeEnum as NpcType } from "@lootlog/schema/npc-type";
-import type { guildTable } from "#src/database/drizzle/organization.schema";
+import type { guildTable } from "#src/database/drizzle/guild.schema";
 import type {
   CreateLootRequest,
   CreateLootResponse,
@@ -44,8 +44,8 @@ export function mapRejectedGuilds(
   guildById: ReadonlyMap<string, Guild>,
   rejected: LootAcceptance<unknown>["rejected"],
 ): CreateLootRejectedGuild[] {
-  return rejected.flatMap(({ organizationId, reason }) => {
-    const guild = guildById.get(organizationId);
+  return rejected.flatMap(({ guildId, reason }) => {
+    const guild = guildById.get(guildId);
 
     return guild ? [createRejectedGuild(guild, reason)] : [];
   });
@@ -56,12 +56,12 @@ export function resolveAcceptanceOutcome(options: {
   guildById: ReadonlyMap<string, Guild>;
   lootlogConfigs: Array<LootAcceptanceConfig & { id: string }>;
   members: Array<{ id: number; guildId: string }>;
-  organizationIds: readonly string[];
+  guildIds: readonly string[];
   primaryNpcType: NpcType;
   submission: CreateLootRequest;
 }): AcceptanceOutcome {
   const acceptance = resolveLootAcceptance({
-    organizationIds: options.organizationIds,
+    guildIds: options.guildIds,
     catchingGuildIds: options.catchingGuildIds,
     configs: new Map(
       options.lootlogConfigs.map((config) => [config.id, config]),
@@ -81,8 +81,8 @@ export function resolveAcceptanceOutcome(options: {
     rejectedGuilds: mapRejectedGuilds(options.guildById, acceptance.rejected),
   };
 
-  for (const { organizationId, member } of acceptance.accepted) {
-    const guild = options.guildById.get(organizationId);
+  for (const { guildId, member } of acceptance.accepted) {
+    const guild = options.guildById.get(guildId);
 
     if (!guild || !member) continue;
 

@@ -21,7 +21,7 @@ import { zip } from "es-toolkit";
 import { lootPublicationOutboxTable } from "#src/database/drizzle/loot-publication-outbox.schema";
 import type { LootPublication } from "./loot-publication-outbox.js";
 import type { ApiDatabase } from "#src/database/drizzle/database";
-import type { guildTable } from "#src/database/drizzle/organization.schema";
+import type { guildTable } from "#src/database/drizzle/guild.schema";
 import {
   lootItemTable,
   lootlogConfigNpcTable,
@@ -31,9 +31,9 @@ import {
   lootSubmissionTable,
   lootTable,
   npcSnapshotTable,
-  organizationLootRecordTable,
+  guildLootRecordTable,
 } from "#src/database/drizzle/loot.schema";
-import { organizationLootRecordFactsOf } from "#src/loots/loot-record-facts";
+import { guildLootRecordFactsOf } from "#src/loots/loot-record-facts";
 import type { Capability } from "@lootlog/schema/permissions";
 import type { NpcIdentityNamespace } from "@lootlog/schema/npc-identity";
 import {
@@ -141,7 +141,7 @@ export interface LootSubmissionAcceptancePersistence {
     lootId: number,
     submissions: PersistedLootSubmission[],
     publications: (
-      organizationIds: string[],
+      guildIds: string[],
       npcs: AcceptedNpcSnapshot[],
     ) => LootPublication[],
     mapPlayersSnapshot?: { guildIds: string[]; players: MapPlayersSnapshot },
@@ -160,7 +160,7 @@ export interface LootSubmissionAcceptancePersistence {
 
 const toLootSubmissionRows = (
   records: Array<
-    Pick<typeof organizationLootRecordTable.$inferSelect, "id" | "guildId">
+    Pick<typeof guildLootRecordTable.$inferSelect, "id" | "guildId">
   >,
   submissions: PersistedLootSubmission[],
   now: Date,
@@ -170,16 +170,16 @@ const toLootSubmissionRows = (
   );
 
   return submissions.map((submission) => {
-    const organizationLootRecordId = recordIdByGuildId.get(submission.guildId);
+    const guildLootRecordId = recordIdByGuildId.get(submission.guildId);
 
-    if (organizationLootRecordId === undefined) {
+    if (guildLootRecordId === undefined) {
       throw new DependencyUnavailableError(
-        "Failed to resolve Organization Loot record",
+        "Failed to resolve Guild Loot record",
       );
     }
 
     return {
-      organizationLootRecordId,
+      organizationLootRecordId: guildLootRecordId,
       memberId: submission.memberId,
       updatedAt: now,
     };
@@ -214,15 +214,15 @@ const selectLootRecords = (
 ) =>
   database
     .select({
-      id: organizationLootRecordTable.id,
-      guildId: organizationLootRecordTable.guildId,
-      archivedAt: organizationLootRecordTable.archivedAt,
+      id: guildLootRecordTable.id,
+      guildId: guildLootRecordTable.guildId,
+      archivedAt: guildLootRecordTable.archivedAt,
     })
-    .from(organizationLootRecordTable)
+    .from(guildLootRecordTable)
     .where(
       and(
-        eq(organizationLootRecordTable.lootId, lootId),
-        inArray(organizationLootRecordTable.guildId, guildIds),
+        eq(guildLootRecordTable.lootId, lootId),
+        inArray(guildLootRecordTable.guildId, guildIds),
       ),
     );
 
@@ -310,16 +310,16 @@ export const makeLootSubmissionAcceptancePersistence = (
           })
           .from(lootSubmissionTable)
           .innerJoin(
-            organizationLootRecordTable,
+            guildLootRecordTable,
             eq(
-              organizationLootRecordTable.id,
+              guildLootRecordTable.id,
               lootSubmissionTable.organizationLootRecordId,
             ),
           )
           .where(
             and(
-              eq(organizationLootRecordTable.lootId, lootId),
-              inArray(organizationLootRecordTable.guildId, guildIds),
+              eq(guildLootRecordTable.lootId, lootId),
+              inArray(guildLootRecordTable.guildId, guildIds),
             ),
           ),
       },
@@ -328,7 +328,8 @@ export const makeLootSubmissionAcceptancePersistence = (
       Effect.map(({ records, submissions }) => {
         const submissionsByRecordId = Map.groupBy(
           submissions,
-          ({ organizationLootRecordId }) => organizationLootRecordId,
+          ({ organizationLootRecordId: guildLootRecordId }) =>
+            guildLootRecordId,
         );
 
         return records.map((record) => ({
@@ -360,21 +361,21 @@ export const makeLootSubmissionAcceptancePersistence = (
           const facts = yield* readLootFacts(transaction, lootId);
 
           yield* transaction
-            .insert(organizationLootRecordTable)
+            .insert(guildLootRecordTable)
             .values(
               guildIds.map((guildId) => ({
                 guildId,
                 lootId,
                 lootWorld: facts.world,
                 lootCreatedAt: facts.createdAt,
-                ...organizationLootRecordFactsOf(lootId),
+                ...guildLootRecordFactsOf(lootId),
                 updatedAt: now,
               })),
             )
             .onConflictDoNothing({
               target: [
-                organizationLootRecordTable.guildId,
-                organizationLootRecordTable.lootId,
+                guildLootRecordTable.guildId,
+                guildLootRecordTable.lootId,
               ],
             });
         }
@@ -526,20 +527,20 @@ export const makeLootSubmissionAcceptancePersistence = (
         }
 
         const records = yield* transaction
-          .insert(organizationLootRecordTable)
+          .insert(guildLootRecordTable)
           .values(
             data.submissions.map(({ guildId }) => ({
               guildId,
               lootId: loot.id,
               lootWorld: loot.world,
               lootCreatedAt: loot.createdAt,
-              ...organizationLootRecordFactsOf(loot.id),
+              ...guildLootRecordFactsOf(loot.id),
               updatedAt: now,
             })),
           )
           .returning({
-            id: organizationLootRecordTable.id,
-            guildId: organizationLootRecordTable.guildId,
+            id: guildLootRecordTable.id,
+            guildId: guildLootRecordTable.guildId,
           });
 
         if (data.mapPlayersSnapshot) {

@@ -5,13 +5,13 @@ import {
   memberTable,
   roleTable,
   memberToRoleTable,
-} from "#src/database/drizzle/organization.schema";
+} from "#src/database/drizzle/guild.schema";
 import { PARTY_OBSERVATION_HEARTBEAT_MS } from "@lootlog/schema/party-ready-room";
 import { Capability } from "@lootlog/schema/permissions";
 import {
   createGuildFixture,
   createMemberFixture,
-} from "../../../../test/organization-fixtures.js";
+} from "../../../../test/guild-fixtures.js";
 import { createReadyRoomActiveHarness } from "./ready-room-active.fixtures.js";
 
 const fixedNow = new Date("2026-12-01T12:00:00.000Z");

@@ -98,7 +98,7 @@ body:
       options:
         - label: I searched existing issues and found no duplicate.
           required: true
-        - label: This would help other players or Organizations, not only me.
+        - label: This would help other players or groups, not only me.
           required: false
         - label: I can help implement it.
           required: false

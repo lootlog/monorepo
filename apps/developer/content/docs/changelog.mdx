@@ -7,7 +7,7 @@ description: Every change to the HTTP, realtime and game client contracts, by th
 
 `GET /guilds/{guildId}/timers/npcs/search` accepts `includeDeleted=true` to
 include NPCs whose automatic timer was deleted. Omitting it keeps the previous
-behavior. The same Organization, world and NPC visibility rules apply, and
+behavior. The same Guild, world and NPC visibility rules apply, and
 manual timers never appear in the results.
 
 ## Unreleased — Notification schedules (breaking)
@@ -39,10 +39,10 @@ Use a nonblank `world` for world-specific rules, including when switching
 from a scheduled message. Supply it when you change the trigger if the rule
 has no world yet.
 
-`PERIODIC_DIGEST` summarizes an Organization. Before enabling a digest, move
-it to `POST /guilds/{guildId}/notifications/rules` with that Organization's
+`PERIODIC_DIGEST` summarizes a Guild. Before enabling a digest, move
+it to `POST /guilds/{guildId}/notifications/rules` with that Guild's
 channel targets. Disable or delete any old personal digest. The personal
-endpoint rejects enabled digests because it has no Organization to summarize.
+endpoint rejects enabled digests because it has no Guild to summarize.
 Previously queued personal digests are marked blocked at dispatch.
 
 ## Unreleased — Global chat removed (breaking)
@@ -50,8 +50,8 @@ Previously queued personal digests are marked blocked at dispatch.
 Remove calls to all `/global-chat/*` endpoints and subscriptions to
 `global.chat` and `global.chat.world`. The gateway no longer sends
 `global-chat.created`, `global-chat.deleted`, `global-chat.pinned` or
-`global-chat.stats`. Organization chat keeps its existing access rules.
-There is no cross-Organization replacement.
+`global-chat.stats`. Guild chat keeps its existing access rules.
+There is no cross-Guild replacement.
 
 ## Unreleased — Event windows, assignments and statistics (breaking)
 
@@ -68,7 +68,7 @@ unavailable. The viewer may lack permission to inspect it.
 - `getEventLocations` now returns the ordered locations and maps in the
   response body. An event map ID identifies an assignment location. Its
   numeric Margonem map ID identifies the game map.
-- Manual windows belong to the event by default. Updating an Organization
+- Manual windows belong to the event by default. Updating a Guild
   timer requires an explicit request and timer access. Opening, settling,
   correcting points, changing scoring and permanent deletion are distinct
   capabilities. Refresh the window after a conflict before retrying.
@@ -78,7 +78,7 @@ unavailable. The viewer may lack permission to inspect it.
 - Scope `listEventMaps` with the optional `heroId` for one target. Omit it
   to load all visible targets together. Use `getWorldAtlas` for the public
   transition graph and `getWorldMap` for individual map revisions and gateways.
-  Keep Organization overlays separate from public catalog data.
+  Keep Guild overlays separate from public catalog data.
   `reportWorldMap` rate limits reports per User. Honor `Retry-After` on HTTP 429.
 - Page through `listEventLoots` with the returned cursor and the same optional
   `heroId` and `killId`. Both event and loot visibility apply. The server
@@ -134,7 +134,7 @@ records and pagination cursors are unchanged.
 - `getUserKillActivity` returns only `daily`, including contributing worlds.
   Unknown dates have a null count. `getUserKillCharacters` lists character
   details in last-active order without totals or timestamps.
-- Remove calls to `getGuildTopKillersByType`. The Organization overview
+- Remove calls to `getGuildTopKillersByType`. The Guild overview
   provides `memberRanking` with participation counts by type.
 - A storage failure during `POST /kills` now returns an error instead of
   reporting zero updates. Retry transient failures promptly using the same
@@ -206,7 +206,7 @@ fields for that event. The WebSocket message format is unchanged.
 The `organization.reservations` topic no longer sends `reservation.created`
 or `reservation.deleted`. Listen to `reservation.changed`: its `action` is
 `created`, `updated`, `deleted` or `sharing-changed`, and
-`audienceGuildIds` lists the Organizations that show the reservation.
+`audienceGuildIds` lists the Guilds that show the reservation.
 
 Every generated operation is named after what it does instead of the
 NestJS controller that once served it. Most names only lose the controller
@@ -358,16 +358,16 @@ Polish game.
 ## 2026-12-10 — Who plays each online character
 
 `PublicOnlinePlayer` in `window.lootlogGameClientApi` adds an optional
-`member: { name }`: the Organization member playing the character, as the
+`member: { name }`: the Guild member playing the character, as the
 game client's own online list shows them. It carries no identifier and is
-missing until the Organization's members are loaded; an
+missing until the Guild's members are loaded; an
 `online-players:changed` event follows when they are. The change is additive:
 `apiVersion` stays `2`.
 
 ## 2026-12-01 — Air tags in the game client API
 
 `window.lootlogGameClientApi` adds `getAirTags()` and the `air-tags:changed`
-event. Add-ons can read the clan enemies that the player's Organizations
+event. Add-ons can read the clan enemies that the player's Guilds
 report on the current map, the same ones the game client draws on the
 minimap. The change is additive: `apiVersion` stays `2`.
 
@@ -442,7 +442,7 @@ the main API, as described in [errors and limits](/docs/errors).
   `joinedAt`. `username` and `joinedAt` are `null` until the member's next
   Discord sync.
 - A reservation's `author` adds `userId`: the author's internal User id, or
-  `null` for a reservation shared from another Organization.
+  `null` for a reservation shared from another Guild.
 
 ## 2026-11-18 — NPC catalog levels, order, boss origins and first sightings
 
@@ -471,9 +471,9 @@ The replacements return the same data:
 - `GET /guilds/{guildId}/events/{eventId}/overview` →
   `GET /guilds/{guildId}/events/{eventId}`.
 - `GET /guilds/@me` and `GET /guilds/@me/permissions` → `GET /users/@me/guilds`
-  for the Organizations of your Discord account with their access status, or
+  for the Guilds of your Discord account with their access status, or
   `GET /users/@me/guilds/accessible` for the ones you can open. Read the
-  permissions of one Organization with `GET /guilds/{guildId}/permissions`.
+  permissions of one Guild with `GET /guilds/{guildId}/permissions`.
 - `GET` and `PATCH /timer-settings`, `GET` and
   `PATCH /timer-settings/guilds/{guildId}`, `POST /timer-settings/migrate`,
   `GET` and `PATCH /sound-settings`, and `GET` and
@@ -499,7 +499,7 @@ The matching functions are removed from `@lootlog/sdk` in its next release.
   they are estimated from recorded loots. `dropRate` is `null` until the
   catalog has recomputed it.
 - `drops`, `kills` and `rolls` count each boss kill and each copy once,
-  however many Organizations recorded them, starting with the kills recorded
+  however many Guilds recorded them, starting with the kills recorded
   after this release.
 - `POST /kills` accepts an optional `party`: each member's profession
   shortname, level and whether they survived the battle.
@@ -685,7 +685,7 @@ online-players contract changed:
   left out.
 
 To migrate, accept `apiVersion === 2`
-and read `result.players` as an array. Timers and Organizations are unchanged.
+and read `result.players` as an array. Timers and Guilds are unchanged.
 
 Public battle links no longer return the uploader's `userId` from
 `GET /battles/public/{battleId}`.
@@ -784,7 +784,7 @@ described in [errors and limits](/docs/errors).
 
 The Search API adds two read-only endpoints that work without an API key or a
 session: `GET /public/catalog/items` and `GET /public/catalog/npcs`. They serve
-game facts only. No player, world or Organization appears in a response, and
+game facts only. No player, world or Guild appears in a response, and
 neither does when Lootlog first saw an item or NPC, which would date boss kills.
 
 - Each item lists `droppedBy`, up to 20 NPCs it dropped from. A fight's drop
@@ -1039,7 +1039,7 @@ are omitted before `limit` is applied, so they no longer reveal an NPC's
 identity, location or respawn configuration.
 
 - `world` is optional. Without it, the search covers every world of the
-  Organization, and each result adds `world`.
+  Guild, and each result adds `world`.
 - `search` is optional when `npcIds` or `templateIds` is present. Both accept
   repeated positive integers: `npcIds` matches a timer's runtime NPC id and
   `templateIds` matches its template id. A request needs at least one of
@@ -1117,7 +1117,7 @@ points. No migration is required.
 
 `GET /guilds/{guildId}/events/{eventId}/kill-history` adds a paginated summary
 of kills visible to the caller. It requires `LOOTLOG_EVENTS_READ` and supports
-read-only API keys within their Organization scope. Optional query parameters
+read-only API keys within their Guild scope. Optional query parameters
 are `heroId`, `memberId`, `cursor` and `limit`. The limit is an integer from 1
 to 100 and defaults to 20.
 
@@ -1130,7 +1130,7 @@ their scoring and tracking data. Lists omit map presence, roles and other
 participants' full records. Existing detail and timeline endpoints remain
 available.
 
-Treat the new cursor as opaque and pass it unchanged with the same Organization,
+Treat the new cursor as opaque and pass it unchanged with the same Guild,
 event and filters. Results use `killedAt DESC, id DESC`; the cursor remains usable
 if its boundary kill is deleted. Invalid cursors, mismatched filters and invalid
 limits return `400`. Each request applies current access rules. Pagination does
@@ -1171,7 +1171,7 @@ Existing valid requests remain compatible. SDK 0.2.0 includes these changes.
 
 ## 2026-09-17 — SDK 0.1.1
 
-Documentation update with runnable organization, timer and loot examples,
+Documentation update with runnable guild, timer and loot examples,
 filtering, cursor pagination and error handling. No runtime or API contract
 changes; no migration is required.
 

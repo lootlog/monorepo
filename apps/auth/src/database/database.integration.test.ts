@@ -343,7 +343,7 @@ describe("Better Auth and Effect PostgreSQL interoperability", () => {
         }),
       ).toMatchObject({ name: "Effect update" });
 
-      let grantOrganizations: ReadonlyArray<RpcAccessibleGuild> = [
+      let grantGuilds: ReadonlyArray<RpcAccessibleGuild> = [
         { id: "123", hasLootlogAccess: true, isAccessDataStale: false },
       ];
 
@@ -354,7 +354,7 @@ describe("Better Auth and Effect PostgreSQL interoperability", () => {
         db,
         auth,
         config: options.config,
-        getGrantOrganizations: () => grantOrganizations,
+        getGrantGuilds: () => grantGuilds,
         getApiKeyLimit: () => apiKeyLimit,
       });
 
@@ -375,7 +375,7 @@ describe("Better Auth and Effect PostgreSQL interoperability", () => {
         await expect(
           keysRuntime.runPromise(keys.session(new Headers())),
         ).rejects.toMatchObject({ kind: "forbidden" });
-        grantOrganizations = [];
+        grantGuilds = [];
         await expect(
           keysRuntime.runPromise(
             keys.create(user.id, {
@@ -387,7 +387,7 @@ describe("Better Auth and Effect PostgreSQL interoperability", () => {
             }),
           ),
         ).rejects.toMatchObject({ kind: "forbidden" });
-        grantOrganizations = [
+        grantGuilds = [
           { id: "123", hasLootlogAccess: true, isAccessDataStale: true },
         ];
         await expect(
@@ -401,7 +401,7 @@ describe("Better Auth and Effect PostgreSQL interoperability", () => {
             }),
           ),
         ).rejects.toMatchObject({ kind: "forbidden" });
-        grantOrganizations = [
+        grantGuilds = [
           { id: "123", hasLootlogAccess: true, isAccessDataStale: false },
         ];
 

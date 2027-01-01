@@ -4,12 +4,12 @@ import {
 } from "@lootlog/client/main";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import type { PropsWithChildren } from "react";
-import { createOrganizationTestWrapper } from "@/lib/testing/router";
+import { createGuildTestWrapper } from "@/lib/testing/router";
 
 export const createMemberDirectoryTestWrapper = async (
   members?: MemberReferenceResponseDto[],
 ) => {
-  const OrganizationWrapper = await createOrganizationTestWrapper();
+  const GuildWrapper = await createGuildTestWrapper();
 
   const queryClient = new QueryClient({
     defaultOptions: {
@@ -29,7 +29,7 @@ export const createMemberDirectoryTestWrapper = async (
   return function MemberDirectoryTestWrapper({ children }: PropsWithChildren) {
     return (
       <QueryClientProvider client={queryClient}>
-        <OrganizationWrapper>{children}</OrganizationWrapper>
+        <GuildWrapper>{children}</GuildWrapper>
       </QueryClientProvider>
     );
   };

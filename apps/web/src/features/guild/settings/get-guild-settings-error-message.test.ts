@@ -22,7 +22,7 @@ it.each([
     "GUILDS_RESERVATION_DURATION_RANGE_INVALID",
     "Minimalny czas rezerwacji nie może przekraczać maksymalnego.",
   ],
-])("translates organization setting rejection %s", (code, expected) => {
+])("translates guild setting rejection %s", (code, expected) => {
   const error = new ApiError({
     data: { code },
     message: "Conflict",

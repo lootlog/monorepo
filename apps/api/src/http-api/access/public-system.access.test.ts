@@ -69,7 +69,7 @@ describe("public system HttpApi handlers", () => {
     expect(Schema.is(GameMapsResponse)(maps)).toBe(true);
   });
 
-  it("requires OWNER or ADMIN before refreshing an Organization card", async () => {
+  it("requires OWNER or ADMIN before refreshing a Guild card", async () => {
     const authorizationCalls: Array<{
       guildId: string;
       anyOf: ReadonlyArray<string>;
@@ -156,7 +156,7 @@ describe("public system HttpApi handlers", () => {
     }
   });
 
-  it("answers 404 for a card whose Organization or share is gone", async () => {
+  it("answers 404 for a card whose Guild or share is gone", async () => {
     const response = await Effect.runPromise(
       toPublicSystemHttpResponse(getPublicStatsCard("missing")).pipe(
         Effect.provideService(

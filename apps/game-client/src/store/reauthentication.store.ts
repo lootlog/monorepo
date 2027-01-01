@@ -54,7 +54,7 @@ const reauthenticationQueries = {
     requiresReauthentication(query.state.error),
 } as const;
 
-const confirmOrganizationAccess = (guildId: string | null) => {
+const confirmGuildAccess = (guildId: string | null) => {
   const probeGuildId =
     guildId ??
     queryClient.getQueryData<UserCurrentGuildResponseDto[]>(
@@ -80,7 +80,7 @@ export const recheckReauthentication = async () => {
 
   try {
     [confirmed] = await Promise.all([
-      confirmOrganizationAccess(guildId),
+      confirmGuildAccess(guildId),
       queryClient.refetchQueries(reauthenticationQueries),
     ]);
   } finally {

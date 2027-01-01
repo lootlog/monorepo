@@ -86,7 +86,7 @@ paths:
               schema:
                 $ref: "#/components/schemas/PresenceUnavailable"
       description: Returns the presence snapshot a WebSocket subscriber with the same identity receives for `organization.presence`. Requires `LOOTLOG_ONLINE_PLAYERS_READ`; locations require `LOOTLOG_PRESENCE_LOCATION_READ`. API keys are refused.
-      summary: Read an Organization's online players
+      summary: Read a Guild's online players
 components:
   schemas:
     PresenceUnavailable:

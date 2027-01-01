@@ -68,7 +68,7 @@
       }
     },
     {
-      "files": ["access/account-organization.access.ts"],
+      "files": ["access/account-guild.access.ts"],
       "rules": {
         "anti-slop/no-unknown-parameters": [
           "error",
@@ -101,7 +101,7 @@
       }
     },
     {
-      "files": ["access/organization-workspace.access.ts"],
+      "files": ["access/guild-workspace.access.ts"],
       "rules": {
         "anti-slop/no-unknown-parameters": [
           "error",

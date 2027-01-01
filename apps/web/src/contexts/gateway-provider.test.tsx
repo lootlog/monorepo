@@ -218,7 +218,7 @@ it("joins when the transport opens between provider render and passive effects",
   ).toHaveLength(1);
 });
 
-it("does not open a connection without Organizations and starts when membership arrives", async () => {
+it("does not open a connection without Guilds and starts when membership arrives", async () => {
   const client = await setup(false, []);
   expect(Wire.instances).toHaveLength(0);
   act(() => {
@@ -237,7 +237,7 @@ it("does not open a connection without Organizations and starts when membership 
   );
 });
 
-it("disconnects after losing the last Organization", async () => {
+it("disconnects after losing the last Guild", async () => {
   const client = await setup();
   act(() => wireAt(0).open());
   await waitFor(() => expect(wireAt(0).frames.length).toBeGreaterThan(0));
@@ -248,7 +248,7 @@ it("disconnects after losing the last Organization", async () => {
   expect(socket.connected).toBe(false);
 });
 
-it("refreshes accessible Organizations and disconnects when permissions remove the last one", async () => {
+it("refreshes accessible Guilds and disconnects when permissions remove the last one", async () => {
   const resolveResponse = vi.fn<(response: Response) => void>();
 
   const response = new Promise<Response>((resolve) => {
@@ -289,7 +289,7 @@ it("refreshes accessible Organizations and disconnects when permissions remove t
   expect(wireAt(0).readyState).toBe(3);
 });
 
-it("refreshes full Organization DTOs after permissions change while keeping an authorized connection", async () => {
+it("refreshes full Guild DTOs after permissions change while keeping an authorized connection", async () => {
   const guild = createCurrentGuild({
     name: "Current guild",
     vanityUrl: "current-alias",

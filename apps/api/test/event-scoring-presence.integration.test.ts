@@ -19,7 +19,7 @@ import {
 import {
   guildTable,
   memberTable,
-} from "../src/database/drizzle/organization.schema.js";
+} from "../src/database/drizzle/guild.schema.js";
 import { makeEventReadCache } from "../src/events/catalog/event-read-cache.service.js";
 import { makeEventEmitter } from "../src/events/event-emitter.js";
 import { makeEventPointsStore } from "../src/events/kills/event-points.repository.js";

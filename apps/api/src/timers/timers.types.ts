@@ -1,7 +1,4 @@
-import type {
-  guildTable,
-  roleTable,
-} from "#src/database/drizzle/organization.schema";
+import type { guildTable, roleTable } from "#src/database/drizzle/guild.schema";
 import type {
   timerHistoryEntryTable,
   timerTable,

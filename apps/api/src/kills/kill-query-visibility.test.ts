@@ -18,7 +18,7 @@ const role = (
   lvlRangeTo = 500,
 ): KillQueryRole => ({
   id: crypto.randomUUID(),
-  guildId: "organization",
+  guildId: "guild",
   name: "Role",
   color: null,
   position: null,
@@ -41,14 +41,14 @@ const visibleNpcIds = (
         "guildId" TEXT, "npcId" INTEGER, "npcLvl" INTEGER, "npcType" TEXT
       );
       INSERT INTO "GuildKillTotal" VALUES
-        ('organization', 1, 105, 'ELITE2'),
-        ('organization', 2, 200, 'ELITE2'),
-        ('organization', 3, 500, 'ELITE2'),
-        ('organization', 4, 501, 'ELITE2'),
-        ('organization', 5, 250, 'HERO'),
-        ('organization', 6, 250, 'EVENT_HERO'),
-        ('organization', 7, 250, 'TITAN'),
-        ('other-organization', 8, 250, 'ELITE2');
+        ('guild', 1, 105, 'ELITE2'),
+        ('guild', 2, 200, 'ELITE2'),
+        ('guild', 3, 500, 'ELITE2'),
+        ('guild', 4, 501, 'ELITE2'),
+        ('guild', 5, 250, 'HERO'),
+        ('guild', 6, 250, 'EVENT_HERO'),
+        ('guild', 7, 250, 'TITAN'),
+        ('other-guild', 8, 250, 'ELITE2');
     `);
 
     const policy = createAccessPolicy({ capabilities });
@@ -62,12 +62,12 @@ const visibleNpcIds = (
         npcType: guildKillTotalTable.npcType,
       },
       {
-        guildId: "organization",
+        guildId: "guild",
         ...visibilityFilter(policy, readableRoles(roles)),
       },
     );
 
-    if (!condition) throw new Error("Missing organization predicate");
+    if (!condition) throw new Error("Missing guild predicate");
     const query = new PgDialect().sqlToQuery(condition);
 
     const parameters = Schema.decodeUnknownSync(
@@ -86,7 +86,7 @@ const visibleNpcIds = (
 };
 
 describe("kill query visibility at the SQL boundary", () => {
-  it("returns no NPCs when organization access grants no loot read role", () => {
+  it("returns no NPCs when guild access grants no loot read role", () => {
     expect(visibleNpcIds([role([Capability.LOOTLOG_ACCESS])])).toEqual([]);
     expect(visibleNpcIds([])).toEqual([]);
   });
@@ -130,7 +130,7 @@ describe("kill query visibility at the SQL boundary", () => {
     ).toEqual([2, 3, 5, 6, 7]);
   });
 
-  it("preserves owner access while retaining organization isolation", () => {
+  it("preserves owner access while retaining guild isolation", () => {
     expect(visibleNpcIds([], [Capability.OWNER])).toEqual([
       1, 2, 3, 4, 5, 6, 7,
     ]);

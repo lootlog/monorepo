@@ -174,7 +174,7 @@ it("sends nothing for a character whose catching list is known to be empty", asy
   expect(fixture.requests).toHaveLength(1);
 });
 
-it("offers the visible sightings when another Organization accepts the detection but hides the hero", async () => {
+it("offers the visible sightings when another Guild accepts the detection but hides the hero", async () => {
   const fixture = createFixture(
     ["guild-1", "guild-2"],
     [

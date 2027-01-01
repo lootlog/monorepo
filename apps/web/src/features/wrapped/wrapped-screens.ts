@@ -63,13 +63,13 @@ const sharedFact = (
 
 const MAX_LEADER_ROWS = 5;
 
-const organizationRanking = (
+const guildRanking = (
   place: NonNullable<WrappedStats["loots"]["organizationLegendRank"]>,
   t: TFunction,
 ): WrappedScreen | false => {
   if (!("leaders" in place) || place.leaders.length === 0) return false;
 
-  const own = { name: t("wrapped.story.organizationRanking.you"), isOwn: true };
+  const own = { name: t("wrapped.story.guildRanking.you"), isOwn: true };
 
   const ranking = [
     ...place.leaders.slice(0, place.place - 1),
@@ -85,20 +85,20 @@ const organizationRanking = (
 
   return {
     kind: "list",
-    id: "organizationRanking",
+    id: "guildRanking",
     chapter: "legends",
-    label: t("wrapped.story.organizationRanking.label"),
+    label: t("wrapped.story.guildRanking.label"),
     tone: "ember",
-    title: t("wrapped.story.organizationRanking.title", {
-      organization: place.organization,
+    title: t("wrapped.story.guildRanking.title", {
+      guild: place.organization,
     }),
     isRanked: true,
     rows: isListed
       ? ranking.slice(0, MAX_LEADER_ROWS)
       : ranking.filter((row) => !row.isMarked).slice(0, MAX_LEADER_ROWS),
     footer: isListed
-      ? t("wrapped.story.organizationRanking.footer")
-      : t("wrapped.story.organizationRanking.footerOutside", {
+      ? t("wrapped.story.guildRanking.footer")
+      : t("wrapped.story.guildRanking.footerOutside", {
           place: place.place,
           legends: countLabel(t, "legends", place.legends),
         }),
@@ -236,25 +236,25 @@ const legendsChapter: Chapter = ({ loots }, t, say) => {
     },
     place && {
       kind: "number",
-      id: "organizationRank",
+      id: "guildRank",
       chapter: "legends",
-      label: t("wrapped.story.organizationRank.label"),
+      label: t("wrapped.story.guildRank.label"),
       tone: "ember",
       lead:
         "organization" in place
-          ? t("wrapped.story.organizationRank.lead", {
-              organization: place.organization,
+          ? t("wrapped.story.guildRank.lead", {
+              guild: place.organization,
             })
-          : t("wrapped.story.organizationRank.lead_public"),
+          : t("wrapped.story.guildRank.lead_public"),
       headline: textHeadline(
-        t("wrapped.story.organizationRank.headline", { place: place.place }),
+        t("wrapped.story.guildRank.headline", { place: place.place }),
       ),
-      unit: t("wrapped.story.organizationRank.unit", {
+      unit: t("wrapped.story.guildRank.unit", {
         count: place.members,
         members: formatWrappedCount(place.members),
       }),
     },
-    place && organizationRanking(place, t),
+    place && guildRanking(place, t),
     ...legendCountdown(loots.rarestLegends, t, {
       teaser: t("wrapped.story.legendTeaser.text"),
       teaserSub: (first) => say("wrapped.story.legendTeaser.sub", { first }),

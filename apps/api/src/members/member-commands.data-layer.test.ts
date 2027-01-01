@@ -8,13 +8,13 @@ import { createDatabaseBoundary } from "../../test/database-fixtures.js";
 import {
   createGuildFixture,
   createMemberFixture,
-} from "../../test/organization-fixtures.js";
+} from "../../test/guild-fixtures.js";
 import {
   guildTable,
   memberTable,
   memberToRoleTable,
   roleTable,
-} from "#src/database/drizzle/organization.schema";
+} from "#src/database/drizzle/guild.schema";
 import { ErrorKey } from "./error-key.js";
 import { makeMemberDelivery } from "./member-delivery.operations.js";
 import { makeMemberStore } from "./member.repository.js";
@@ -138,7 +138,7 @@ test("manual deactivation delivers its revocation after cache and broker failure
   }
 });
 
-test("an API key scoped to one Organization cannot read the owner's membership in another", async () => {
+test("an API key scoped to one Guild cannot read the owner's membership in another", async () => {
   const boundary = await createDatabaseBoundary();
 
   try {
@@ -161,7 +161,7 @@ test("an API key scoped to one Organization cannot read the owner's membership i
       ),
     );
 
-    const getMe = (organizationIds: ReadonlyArray<string>) =>
+    const getMe = (guildIds: ReadonlyArray<string>) =>
       Effect.gen(function* () {
         const members = yield* MembersData;
 
@@ -171,7 +171,7 @@ test("an API key scoped to one Organization cannot read the owner's membership i
             discordId: "discord-1",
             apiKey: {
               keyId: "key-1",
-              organizationIds: [...organizationIds],
+              organizationIds: [...guildIds],
               mode: "read",
               personalData: false,
               expiresAt: null,
@@ -200,7 +200,7 @@ test("an API key scoped to one Organization cannot read the owner's membership i
   }
 });
 
-test("a stored member carries only its own Organization's roles, highest position first", async () => {
+test("a stored member carries only its own Guild's roles, highest position first", async () => {
   const boundary = await createDatabaseBoundary();
 
   try {

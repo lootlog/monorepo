@@ -16,10 +16,10 @@ import {
   memberTable,
   roleTable,
   memberToRoleTable,
-} from "#src/database/drizzle/organization.schema";
+} from "#src/database/drizzle/guild.schema";
 import {
   lootTable,
-  organizationLootRecordTable,
+  guildLootRecordTable,
 } from "#src/database/drizzle/loot.schema";
 import {
   eventTable,
@@ -34,13 +34,13 @@ import { makeLootQueryPersistence } from "#src/loots/query/loot-query.repository
 import { makeEventsCatalogRead } from "#src/events/catalog/events-catalog-read";
 import { makeEventGapReads } from "#src/events/monitoring/event-gap-reads";
 import { makeEventReadCache } from "#src/events/catalog/event-read-cache.service";
-import { createOrganizationLootRecordFixture } from "./loot-fixtures.js";
+import { createGuildLootRecordFixture } from "./loot-fixtures.js";
 
 const fixedNow = new Date("2026-12-01T12:00:00.000Z");
 
 const fixture = makeReadCacheFixture();
 
-const { cachedKeys, organization } = fixture;
+const { cachedKeys, guild } = fixture;
 
 let cache: RedisService;
 
@@ -267,8 +267,8 @@ describe("Read cache Dragonfly readers", () => {
             .returning();
 
           if (!loot) throw new Error("Missing loot fixture");
-          yield* db.insert(organizationLootRecordTable).values(
-            createOrganizationLootRecordFixture({
+          yield* db.insert(guildLootRecordTable).values(
+            createGuildLootRecordFixture({
               guildId: guild.id,
               lootId: loot.id,
               updatedAt: fixedNow,
@@ -422,11 +422,11 @@ describe("Read cache Dragonfly readers", () => {
       });
 
       const request = () =>
-        Effect.runPromise(service.getLootStatsEffect(organization, policy, []));
+        Effect.runPromise(service.getLootStatsEffect(guild, policy, []));
 
       const responses = await Promise.all(Array.from({ length: 8 }, request));
       expect(queries).toBe(5);
-      expect(await cachedKeys(`loot-stats:${organization}:*`)).toHaveLength(1);
+      expect(await cachedKeys(`loot-stats:${guild}:*`)).toHaveLength(1);
       expect(
         responses.every(
           (response) =>
@@ -434,9 +434,7 @@ describe("Read cache Dragonfly readers", () => {
         ),
       ).toBe(true);
 
-      await Effect.runPromise(
-        cache.invalidateScopes(`loot-stats:${organization}`),
-      );
+      await Effect.runPromise(cache.invalidateScopes(`loot-stats:${guild}`));
       expect(await request()).toEqual(responses[0]!);
       expect(queries).toBe(5);
     } finally {

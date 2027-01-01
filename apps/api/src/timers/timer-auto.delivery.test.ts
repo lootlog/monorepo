@@ -8,10 +8,7 @@ import {
   eventHeroNpcTable,
   eventTable,
 } from "#src/database/drizzle/event.schema";
-import {
-  guildTable,
-  memberTable,
-} from "#src/database/drizzle/organization.schema";
+import { guildTable, memberTable } from "#src/database/drizzle/guild.schema";
 import {
   timerHistoryEntryTable,
   timerTable,
@@ -23,7 +20,7 @@ import { createDatabaseBoundary } from "../../test/database-fixtures.js";
 import {
   createGuildFixture,
   createMemberFixture,
-} from "../../test/organization-fixtures.js";
+} from "../../test/guild-fixtures.js";
 import { makeAutoTimer } from "./timer-auto.data-layer.js";
 import {
   singleFlightLocks,
@@ -36,7 +33,7 @@ beforeEach(() => setSystemTime(fixedNow));
 
 afterEach(() => setSystemTime());
 
-it("limits independent Organization writes to three, settles delivery pairs, and preserves ordered partial results and deduplication", async () => {
+it("limits independent Guild writes to three, settles delivery pairs, and preserves ordered partial results and deduplication", async () => {
   const boundary = await createDatabaseBoundary();
 
   try {
@@ -89,7 +86,7 @@ it("limits independent Organization writes to three, settles delivery pairs, and
 
     const failedGuildId = expectedOrder[0];
 
-    if (!failedGuildId) throw new Error("Missing target Organization");
+    if (!failedGuildId) throw new Error("Missing target Guild");
 
     await boundary.run(
       Effect.gen(function* () {
@@ -131,7 +128,7 @@ it("limits independent Organization writes to three, settles delivery pairs, and
                 yield* Deferred.await(release);
 
                 if (guildId === failedGuildId)
-                  return yield* Effect.fail("Organization write unavailable");
+                  return yield* Effect.fail("Guild write unavailable");
 
                 return yield* operation;
               }).pipe(
@@ -148,7 +145,7 @@ it("limits independent Organization writes to three, settles delivery pairs, and
                 return yield* Effect.die("Unexpected timer publication");
               const ready = notificationsStarted.get(payload.guildId);
 
-              if (!ready) return yield* Effect.die("Unexpected Organization");
+              if (!ready) return yield* Effect.die("Unexpected Guild");
               publications.push({ guildId: payload.guildId, routingKey });
 
               if (routingKey === RabbitRoutingKey.GUILDS_TIMERS_UPDATE) {

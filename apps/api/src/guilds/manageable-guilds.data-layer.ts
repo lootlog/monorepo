@@ -1,6 +1,6 @@
 import type { RESTAPIPartialCurrentUserGuild } from "discord-api-types/v10";
 import { Effect } from "effect";
-import { apiKeyAllowsOrganization } from "@lootlog/schema/api-key-policy";
+import { apiKeyAllowsGuild } from "@lootlog/schema/api-key-policy";
 import { requestApiKeyAccess } from "#src/runtime/auth/forward-auth-identity";
 import { isDiscordAdministrator } from "#src/discord/is-discord-administrator";
 import {
@@ -9,8 +9,8 @@ import {
 } from "@lootlog/protocol/http/errors";
 import {
   type AuthenticatedIdentity,
-  accountOrganizationOperation,
-} from "./account-organization-data.js";
+  accountGuildOperation,
+} from "./account-guild-data.js";
 
 export const makeManageableGuilds = (
   getDiscordGuilds: (
@@ -31,7 +31,7 @@ export const makeManageableGuilds = (
       );
 
       return guilds
-        .filter((guild) => apiKeyAllowsOrganization(apiKey, guild.id))
+        .filter((guild) => apiKeyAllowsGuild(apiKey, guild.id))
         .filter(isDiscordAdministrator)
         .map((guild) => ({
           id: guild.id,
@@ -42,5 +42,5 @@ export const makeManageableGuilds = (
   );
 
   return (identity: AuthenticatedIdentity) =>
-    getManageableUserGuilds(identity).pipe(accountOrganizationOperation);
+    getManageableUserGuilds(identity).pipe(accountGuildOperation);
 };

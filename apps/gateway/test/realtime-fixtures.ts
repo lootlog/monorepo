@@ -70,7 +70,7 @@ export const makeGamePingSocket = (): GatewaySocket => ({
     joined: true,
     guilds: [
       {
-        guild: { id: "organization-1", ownerId: "another-user" },
+        guild: { id: "guild-1", ownerId: "another-user" },
         roles: [
           {
             id: "role-1",
@@ -87,7 +87,7 @@ export const makeGamePingSocket = (): GatewaySocket => ({
     presence: {
       userId: "user-1",
       sessionId: "presence-1",
-      organizationIds: ["organization-1"],
+      organizationIds: ["guild-1"],
       platform: "game",
       status: "online",
       confidence: "verified",
@@ -110,7 +110,7 @@ export const makeGamePingSocket = (): GatewaySocket => ({
 type Membership = SessionData["guilds"][number];
 
 export const membership = (
-  organizationId: string,
+  guildId: string,
   permissions: ReadonlyArray<Capability>,
   {
     ownerId = "owner",
@@ -124,7 +124,7 @@ export const membership = (
     readonly lvlRangeTo?: number;
   } = {},
 ): Membership => ({
-  guild: { id: organizationId, ownerId },
+  guild: { id: guildId, ownerId },
   roles: [
     { id: roleId, permissions: [...permissions], lvlRangeFrom, lvlRangeTo },
   ],
@@ -170,7 +170,7 @@ export const newSocket = (overrides: Partial<SessionData> = {}) =>
 
 export const withApiKey = (
   session: SessionData,
-  organizationIds: ReadonlyArray<string>,
+  guildIds: ReadonlyArray<string>,
   {
     keyId = "key-1",
     personalData = false,
@@ -183,7 +183,7 @@ export const withApiKey = (
 ): SessionData => {
   session.apiKeyAccess = {
     keyId,
-    organizationIds: [...organizationIds],
+    organizationIds: [...guildIds],
     mode: "read",
     personalData,
     expiresAt: null,
@@ -310,7 +310,7 @@ export const makeAdminSession = (
     discordId,
     userId: `user-${connectionId}`,
     connectionId,
-    guilds: ["organization-1", "organization-2"].map((id) =>
+    guilds: ["guild-1", "guild-2"].map((id) =>
       membership(id, [Capability.ADMIN], {
         ownerId: discordId,
         roleId: "admin",
@@ -326,7 +326,7 @@ export const makeGamePresence = (
   mapId = 1,
   {
     characterId = "123",
-    organizationIds = session.guilds.map(({ guild }) => guild.id),
+    organizationIds: guildIds = session.guilds.map(({ guild }) => guild.id),
   }: {
     readonly characterId?: string;
     readonly organizationIds?: string[];
@@ -334,7 +334,7 @@ export const makeGamePresence = (
 ): NonNullable<SessionData["presence"]> => ({
   userId: session.userId,
   sessionId: session.connectionId,
-  organizationIds,
+  organizationIds: guildIds,
   platform: "game",
   status: "online",
   confidence: "reported",

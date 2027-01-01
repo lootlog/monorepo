@@ -33,7 +33,7 @@ import {
   memberTable,
   memberToRoleTable,
   roleTable,
-} from "#src/database/drizzle/organization.schema";
+} from "#src/database/drizzle/guild.schema";
 import type { HistoryBoundary } from "#src/events/history/event-kill-history.cursor";
 
 const MapPresenceSnapshot = Schema.Array(

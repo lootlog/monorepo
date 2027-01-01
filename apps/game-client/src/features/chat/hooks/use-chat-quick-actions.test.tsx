@@ -47,7 +47,7 @@ beforeEach(() => {
     defaultOptions: { queries: { retry: false }, mutations: { retry: false } },
   });
   queryClient.setQueryData(getGetCurrentUserAccessibleGuildsQueryKey(), [
-    createTestGuild("a", "Organization A"),
+    createTestGuild("a", "Guild A"),
   ]);
   queryClient.setQueryData(
     getGetUserPreferencesQueryKey(),
@@ -67,7 +67,7 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
-it("does not send when no organization is selected at the top", async () => {
+it("does not send when no guild is selected at the top", async () => {
   const { result } = renderHook(useChatQuickActions, { wrapper });
   await act(() => result.current.sendHelp());
   expect(request).not.toHaveBeenCalled();
@@ -123,7 +123,7 @@ it("ignores overlapping alarm presses while the notification is being delivered"
   expect(request).toHaveBeenCalledTimes(2);
 });
 
-it("sends Position immediately to the selected organization without changing a full draft", async () => {
+it("sends Position immediately to the selected guild without changing a full draft", async () => {
   useChatStore.getState().setSelectedChatGuildId("a");
   useChatStore.getState().setDraft("a", "x".repeat(128));
   request.mockResolvedValueOnce(
@@ -186,7 +186,7 @@ it("opens quick actions with current shortcuts and sends position without changi
   await waitFor(() => expect(trigger).toHaveFocus());
 });
 
-it("creates a gathering in the current chat organization instead of the command window selection", async () => {
+it("creates a gathering in the current chat guild instead of the command window selection", async () => {
   const user = userEvent.setup();
   useChatStore.getState().setCommandGuildId("b");
   useChatStore.getState().setDraft("a", "Keep draft");
@@ -209,7 +209,7 @@ it("creates a gathering in the current chat organization instead of the command 
   expect(useChatStore.getState().draftsByGuild.a).toBe("Keep draft");
 });
 
-it("disables gathering creation without a chat organization even when commands have a selection", async () => {
+it("disables gathering creation without a chat guild even when commands have a selection", async () => {
   const user = userEvent.setup();
   useChatStore.getState().setCommandGuildId("b");
   render(<ChatQuickActionStrip />, { wrapper });

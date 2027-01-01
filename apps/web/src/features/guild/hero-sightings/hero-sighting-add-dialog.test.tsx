@@ -9,7 +9,7 @@ import {
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { configureApiClients } from "@lootlog/client/transport";
 import { afterEach, expect, it, onTestFinished, vi } from "vitest";
-import { createOrganizationTestWrapper } from "@/lib/testing/router";
+import { createGuildTestWrapper } from "@/lib/testing/router";
 import { HeroSightingAddDialog } from "./hero-sighting-add-dialog";
 import "@/i18n/config";
 
@@ -43,7 +43,7 @@ const mount = async () => {
     },
   );
 
-  const Wrapper = await createOrganizationTestWrapper();
+  const Wrapper = await createGuildTestWrapper();
 
   render(
     <QueryClientProvider client={client}>

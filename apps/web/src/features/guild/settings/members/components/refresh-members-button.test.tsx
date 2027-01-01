@@ -23,7 +23,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { afterEach, beforeEach, expect, it, onTestFinished, vi } from "vitest";
 import { configureApiClients } from "@lootlog/client/transport";
 import { toast } from "@lootlog/ui/lib/toast";
-import type { MemberRefreshJobUpdated } from "@lootlog/protocol/realtime/organization-events";
+import type { MemberRefreshJobUpdated } from "@lootlog/protocol/realtime/guild-events";
 import {
   getGetGuildByIdQueryKey,
   getGetGuildMembersQueryKey,
@@ -35,7 +35,7 @@ import {
   createTestAccessPolicy,
   createTestGateway,
 } from "@/lib/testing/gateway";
-import { createOrganizationTestWrapper } from "@/lib/testing/router";
+import { createGuildTestWrapper } from "@/lib/testing/router";
 import { loadAuthenticatedTranslations } from "@/i18n/config";
 import { useMemberRefreshInvalidation } from "../hooks/use-member-refresh-invalidation";
 import { MemberSyncButton } from "./member-sync-button";
@@ -122,7 +122,7 @@ async function setup(routes: Record<string, () => Promise<Response>>) {
   );
 
   const gateway = createTestGateway();
-  const Router = await createOrganizationTestWrapper("/guild-alias");
+  const Router = await createGuildTestWrapper("/guild-alias");
 
   const renderButton = (button = <RefreshMembersButton />) =>
     render(

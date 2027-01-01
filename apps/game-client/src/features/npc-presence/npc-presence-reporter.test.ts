@@ -36,7 +36,7 @@ describe("NPC presence reporter", () => {
       world: "alpha",
       map: "Ithan",
       characterId: "hero",
-      organizationIds: ["guild-1"],
+      guildIds: ["guild-1"],
       send,
     });
 

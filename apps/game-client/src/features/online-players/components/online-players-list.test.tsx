@@ -84,10 +84,10 @@ describe("OnlinePlayersList", () => {
       createUserPreferences(),
     );
     setMembers([{ id: 1, userId: "discord-1", name: "Discord User" }]);
-    harness.fetchPresence.mockImplementation((organizationId) =>
+    harness.fetchPresence.mockImplementation((guildId) =>
       Promise.resolve({
         ...createPresenceSnapshot(initialPresences()),
-        organizationId,
+        organizationId: guildId,
         world: "luvia",
       }),
     );
@@ -140,7 +140,7 @@ describe("OnlinePlayersList", () => {
     return view;
   };
 
-  const mountLargeOrganization = async () => {
+  const mountLargeGuild = async () => {
     harness.fetchPresence.mockResolvedValue({
       ...createPresenceSnapshot(
         Array.from({ length: 528 }, (_, index) =>
@@ -176,7 +176,7 @@ describe("OnlinePlayersList", () => {
   };
 
   it("mounts only the rows around the viewport and reaches the last player by scrolling", async () => {
-    const { scrollTo } = await mountLargeOrganization();
+    const { scrollTo } = await mountLargeGuild();
 
     expect(screen.getAllByRole("listitem").length).toBeLessThanOrEqual(20);
     scrollTo(528 * 36 - 320);
@@ -192,7 +192,7 @@ describe("OnlinePlayersList", () => {
   });
 
   it("keeps the rows being read in place while players above them come and go", async () => {
-    const { readPosition, scrollTo } = await mountLargeOrganization();
+    const { readPosition, scrollTo } = await mountLargeGuild();
     scrollTo(300 * 36 + 10);
     const reading = screen.getAllByRole("listitem")[6];
     const name = reading?.textContent;
@@ -234,7 +234,7 @@ describe("OnlinePlayersList", () => {
 
   it("keeps the focused player and an open context menu while the list scrolls away", async () => {
     const user = userEvent.setup();
-    const { scrollTo } = await mountLargeOrganization();
+    const { scrollTo } = await mountLargeGuild();
     const rows = screen.getAllByRole("listitem").slice(0, 2);
 
     const [focused, next] = rows.map((row) =>

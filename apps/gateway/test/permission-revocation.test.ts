@@ -55,7 +55,7 @@ const grant = (guildId: string): Grant => ({
 });
 
 const setup = async () => {
-  let grants = [grant("organization-1"), grant("organization-2")];
+  let grants = [grant("guild-1"), grant("guild-2")];
 
   let warm: Grant[] | undefined;
   let permissionRequests = 0;
@@ -75,9 +75,9 @@ const setup = async () => {
       }),
   };
 
-  const updateOrganization1 = (update: (grant: Grant) => Grant | undefined) => {
+  const updateGuild1 = (update: (grant: Grant) => Grant | undefined) => {
     grants = grants.flatMap((entry) => {
-      if (entry.guild.id !== "organization-1") return [entry];
+      if (entry.guild.id !== "guild-1") return [entry];
       const next = update(entry);
 
       return next ? [next] : [];
@@ -153,13 +153,13 @@ const setup = async () => {
   const join = async (
     replica: typeof first,
     connectionId: string,
-    organizationIds?: string[],
+    guildIds?: string[],
   ) => {
     const session = makeSession({ ...identity, connectionId, joined: false });
 
     const { socket, closes } = makeTestSocket(
-      organizationIds
-        ? withApiKey(session, organizationIds, { keyId: connectionId })
+      guildIds
+        ? withApiKey(session, guildIds, { keyId: connectionId })
         : session,
     );
 
@@ -195,8 +195,8 @@ const setup = async () => {
 
   for (const [index, replica] of replicas.slice(0, 2).entries()) {
     targets.push(await join(replica, `web-${index}`));
-    targets.push(await join(replica, `key-1-${index}`, ["organization-1"]));
-    targets.push(await join(replica, `key-2-${index}`, ["organization-2"]));
+    targets.push(await join(replica, `key-1-${index}`, ["guild-1"]));
+    targets.push(await join(replica, `key-2-${index}`, ["guild-2"]));
   }
 
   const deliverChange = async (
@@ -205,26 +205,30 @@ const setup = async () => {
       | typeof RabbitRoutingKey.GUILDS_MEMBERS_REMOVE,
   ) => {
     await Effect.runPromise(
-      rabbit.deliver(routingKey, { ...identity, guildId: "organization-1" }),
+      rabbit.deliver(routingKey, { ...identity, guildId: "guild-1" }),
     );
     await Promise.all(background.splice(0));
   };
 
   const publish = async (
-    organizationId: string,
+    guildId: string,
     npc: Npc = { type: "HERO", lvl: 300 },
   ) => {
     await first.hub.publishToScope(
-      { topic: "organization.chat", organizationId },
-      { v: 1, type: "chat.cleared", data: { organizationId, payload: {} } },
+      { topic: "organization.chat", organizationId: guildId },
+      {
+        v: 1,
+        type: "chat.cleared",
+        data: { organizationId: guildId, payload: {} },
+      },
     );
     await first.hub.publishToScope(
-      { topic: "organization.timers", organizationId },
+      { topic: "organization.timers", organizationId: guildId },
       {
         v: 1,
         type: "timer.created",
         data: {
-          organizationId,
+          organizationId: guildId,
           payload: { npc },
         },
       },
@@ -240,7 +244,7 @@ const setup = async () => {
     deliverChange,
     permissionRequests: () => permissionRequests,
     narrowLevels: () => {
-      updateOrganization1((entry) => ({
+      updateGuild1((entry) => ({
         ...entry,
         roles: entry.roles.map((role) => ({
           ...role,
@@ -254,7 +258,7 @@ const setup = async () => {
       }));
     },
     revoke: (removed: boolean) => {
-      updateOrganization1((entry) =>
+      updateGuild1((entry) =>
         removed
           ? undefined
           : {
@@ -275,8 +279,8 @@ const setup = async () => {
 for (const change of ["role", "membership"] as const) {
   test(`a warm API projection cannot restore revoked ${change} access on either gateway replica`, async () => {
     const system = await setup();
-    await system.publish("organization-1");
-    await system.publish("organization-2");
+    await system.publish("guild-1");
+    await system.publish("guild-2");
 
     for (const target of system.targets) {
       expect(target.frames).toHaveLength(
@@ -298,14 +302,12 @@ for (const change of ["role", "membership"] as const) {
     expect(system.permissionRequests() - requestsBefore).toBe(2);
 
     for (const target of system.targets) target.frames.length = 0;
-    await system.publish("organization-1");
-    await system.publish("organization-2");
+    await system.publish("guild-1");
+    await system.publish("guild-2");
 
     for (const target of system.targets) {
       const scopedToRevoked =
-        target.socket.data.apiKeyAccess?.organizationIds.includes(
-          "organization-1",
-        );
+        target.socket.data.apiKeyAccess?.organizationIds.includes("guild-1");
 
       expect(target.frames).toHaveLength(scopedToRevoked ? 0 : 2);
       expect(
@@ -313,7 +315,7 @@ for (const change of ["role", "membership"] as const) {
           (frame) =>
             "type" in frame &&
             "organizationId" in frame.data &&
-            frame.data.organizationId === "organization-2",
+            frame.data.organizationId === "guild-2",
         ),
       ).toBe(true);
       expect(target.closes).toEqual(
@@ -322,18 +324,14 @@ for (const change of ["role", "membership"] as const) {
 
       if (change === "membership")
         expect(
-          target.socket.data.guilds.some(
-            ({ guild }) => guild.id === "organization-1",
-          ),
+          target.socket.data.guilds.some(({ guild }) => guild.id === "guild-1"),
         ).toBe(false);
     }
 
-    const reconnect = await system.join(system.first, "reconnect", [
-      "organization-1",
-    ]);
+    const reconnect = await system.join(system.first, "reconnect", ["guild-1"]);
 
     expect(reconnect.socket.data.joined).toBe(change !== "membership");
-    await system.publish("organization-1");
+    await system.publish("guild-1");
     expect(reconnect.frames).toEqual([]);
   });
 }
@@ -342,17 +340,15 @@ test("narrowing NPC levels and revoking a tier grant revokes those deliveries on
   const system = await setup();
   const titan = { type: "TITAN", lvl: 150 };
 
-  await system.publish("organization-1");
-  await system.publish("organization-1", titan);
+  await system.publish("guild-1");
+  await system.publish("guild-1", titan);
 
   for (const target of system.targets) {
-    const canReadOrganization =
+    const canReadGuild =
       !target.socket.data.apiKeyAccess ||
-      target.socket.data.apiKeyAccess.organizationIds.includes(
-        "organization-1",
-      );
+      target.socket.data.apiKeyAccess.organizationIds.includes("guild-1");
 
-    expect(target.frames).toHaveLength(canReadOrganization ? 4 : 0);
+    expect(target.frames).toHaveLength(canReadGuild ? 4 : 0);
     target.frames.length = 0;
   }
 
@@ -361,47 +357,49 @@ test("narrowing NPC levels and revoking a tier grant revokes those deliveries on
   await system.deliverChange(RabbitRoutingKey.GUILDS_MEMBERS_UPDATE);
 
   for (const target of system.targets) target.frames.length = 0;
-  await system.publish("organization-1");
-  await system.publish("organization-1", { type: "HERO", lvl: 150 });
-  await system.publish("organization-1", titan);
-  await system.publish("organization-2");
-  await system.publish("organization-2", titan);
+  await system.publish("guild-1");
+  await system.publish("guild-1", { type: "HERO", lvl: 150 });
+  await system.publish("guild-1", titan);
+  await system.publish("guild-2");
+  await system.publish("guild-2", titan);
 
   for (const target of system.targets) {
-    const organizationIds = target.socket.data.apiKeyAccess
-      ?.organizationIds ?? ["organization-1", "organization-2"];
+    const guildIds = target.socket.data.apiKeyAccess?.organizationIds ?? [
+      "guild-1",
+      "guild-2",
+    ];
 
     const expected = [];
 
-    if (organizationIds.includes("organization-1")) {
+    if (guildIds.includes("guild-1")) {
       expected.push(
-        { type: "chat.cleared", data: { organizationId: "organization-1" } },
-        { type: "chat.cleared", data: { organizationId: "organization-1" } },
+        { type: "chat.cleared", data: { organizationId: "guild-1" } },
+        { type: "chat.cleared", data: { organizationId: "guild-1" } },
         {
           type: "timer.created",
           data: {
-            organizationId: "organization-1",
+            organizationId: "guild-1",
             payload: { npc: { type: "HERO", lvl: 150 } },
           },
         },
-        { type: "chat.cleared", data: { organizationId: "organization-1" } },
+        { type: "chat.cleared", data: { organizationId: "guild-1" } },
       );
     }
 
-    if (organizationIds.includes("organization-2")) {
+    if (guildIds.includes("guild-2")) {
       expected.push(
-        { type: "chat.cleared", data: { organizationId: "organization-2" } },
+        { type: "chat.cleared", data: { organizationId: "guild-2" } },
         {
           type: "timer.created",
           data: {
-            organizationId: "organization-2",
+            organizationId: "guild-2",
             payload: { npc: { type: "HERO", lvl: 300 } },
           },
         },
-        { type: "chat.cleared", data: { organizationId: "organization-2" } },
+        { type: "chat.cleared", data: { organizationId: "guild-2" } },
         {
           type: "timer.created",
-          data: { organizationId: "organization-2", payload: { npc: titan } },
+          data: { organizationId: "guild-2", payload: { npc: titan } },
         },
       );
     }

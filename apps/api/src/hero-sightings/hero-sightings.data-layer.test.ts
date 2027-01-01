@@ -7,13 +7,13 @@ import { createDatabaseBoundary } from "../../test/database-fixtures.js";
 import {
   createGuildFixture,
   createMemberFixture,
-} from "../../test/organization-fixtures.js";
+} from "../../test/guild-fixtures.js";
 import {
   guildTable,
   memberTable,
   memberToRoleTable,
   roleTable,
-} from "#src/database/drizzle/organization.schema";
+} from "#src/database/drizzle/guild.schema";
 import { heroSightingTable } from "#src/database/drizzle/hero-sighting.schema";
 import { userCharactersLootlogSettingsTable } from "#src/database/drizzle/user.schema";
 import type {
@@ -135,7 +135,7 @@ const ownerAccess = (
   roles: [],
 });
 
-it("sends a detection only to the Organizations the character submits to", async () => {
+it("sends a detection only to the Guilds the character submits to", async () => {
   const { boundary, create } = await setup({ catching: ["a"] });
 
   try {
@@ -371,7 +371,7 @@ it("does not return a sighting to a writer whose roles cannot see the hero", asy
   }
 });
 
-it("shows sightings only to roles with the sighting capability for the hero, and only in their Organization", async () => {
+it("shows sightings only to roles with the sighting capability for the hero, and only in their Guild", async () => {
   const { boundary, create, database, reads, claims } = await setup();
 
   try {
@@ -419,11 +419,11 @@ it("shows sightings only to roles with the sighting capability for the hero, and
 
     expect(await boundary.run(reads.getAll(reader, "jaruna"))).toEqual([]);
 
-    const otherOrganization = await boundary.run(
+    const otherGuild = await boundary.run(
       claims.claim(ownerAccess("b", 2), sighting.id, {}).pipe(Effect.flip),
     );
 
-    expect(otherOrganization).toMatchObject({ status: 404 });
+    expect(otherGuild).toMatchObject({ status: 404 });
   } finally {
     await boundary.dispose();
   }

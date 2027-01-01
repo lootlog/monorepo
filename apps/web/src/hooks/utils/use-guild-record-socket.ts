@@ -9,7 +9,7 @@ import type {
   GatewayJoin,
 } from "@/lib/gateway-client";
 
-const decodeOrganizationId = Schema.decodeUnknownOption(
+const decodeGuildId = Schema.decodeUnknownOption(
   Schema.Struct({ guildId: Schema.NonEmptyString }),
 );
 
@@ -20,12 +20,12 @@ type GuildRecordFeed<Record> = {
     listener: (record: Record) => void,
   ) => () => void;
   isReadable: (record: Record) => boolean;
-  queries: (organizationIds?: readonly string[]) => {
+  queries: (guildIds?: readonly string[]) => {
     predicate: (query: { queryKey: readonly unknown[] }) => boolean;
   };
   write: (
     queryClient: QueryClient,
-    organizationIds: readonly string[],
+    guildIds: readonly string[],
     record: Record,
   ) => void;
 };
@@ -43,9 +43,9 @@ export const useGuildRecordSocket = <Record extends { guildId: string }>({
 }: Options<Record>) => {
   const queryClient = useQueryClient();
 
-  // oxlint-disable-next-line lootlog/no-unreasoned-state-sync -- gateway socket listeners that write Organization records into the query cache
+  // oxlint-disable-next-line lootlog/no-unreasoned-state-sync -- gateway socket listeners that write Guild records into the query cache
   useEffect(() => {
-    const organizationIds = (guildId: string) => guildRouteIds(guilds, guildId);
+    const guildIds = (guildId: string) => guildRouteIds(guilds, guildId);
 
     const refetch = (ids?: readonly string[]) => {
       const queries = feed.queries(ids);
@@ -63,16 +63,14 @@ export const useGuildRecordSocket = <Record extends { guildId: string }>({
 
     const onUpdated = (record: Record) => {
       if (feed.isReadable(record)) {
-        feed.write(queryClient, organizationIds(record.guildId), record);
+        feed.write(queryClient, guildIds(record.guildId), record);
 
         return;
       }
 
-      const guild = decodeOrganizationId(record);
+      const guild = decodeGuildId(record);
 
-      refetch(
-        Option.isSome(guild) ? organizationIds(guild.value.guildId) : undefined,
-      );
+      refetch(Option.isSome(guild) ? guildIds(guild.value.guildId) : undefined);
     };
 
     const touchesHeroes = ({ areas }: AccessPolicyChange) =>
@@ -98,9 +96,7 @@ export const useGuildRecordSocket = <Record extends { guildId: string }>({
 
         clearRestricted(
           allAliasesKnown
-            ? restricted.flatMap((change) =>
-                organizationIds(change.organizationId),
-              )
+            ? restricted.flatMap((change) => guildIds(change.organizationId))
             : undefined,
         );
       }

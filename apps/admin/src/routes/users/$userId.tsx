@@ -11,7 +11,7 @@ import { PremiumAccess } from "@/components/premium-access";
 import { RolesForm } from "@/components/roles-form";
 import { Section } from "@/components/section";
 import { SessionsList } from "@/components/sessions-list";
-import { UserOrganizations } from "@/components/user-organizations";
+import { UserGuilds } from "@/components/user-guilds";
 import { UserPlanForm } from "@/components/user-plan-form";
 import { UserSummary } from "@/components/user-summary";
 import { text } from "@/lib/messages";
@@ -24,16 +24,8 @@ export const Route = createFileRoute("/users/$userId")({
 });
 
 function UserPage() {
-  const {
-    user,
-    sessions,
-    apiKeys,
-    audit,
-    auras,
-    plan,
-    premium,
-    organizations,
-  } = Route.useLoaderData();
+  const { user, sessions, apiKeys, audit, auras, plan, premium, guilds } =
+    Route.useLoaderData();
 
   const { operator } = Route.useRouteContext();
 
@@ -104,14 +96,12 @@ function UserPage() {
           </Alert>
         )}
       </Section>
-      <Section id="organizations" title={text.userOrganizationsHeading}>
-        {organizations.status === "ok" ? (
-          <UserOrganizations organizations={organizations.value} />
+      <Section id="organizations" title={text.userGuildsHeading}>
+        {guilds.status === "ok" ? (
+          <UserGuilds guilds={guilds.value} />
         ) : (
           <Alert variant="destructive">
-            <AlertDescription>
-              {text.userOrganizationsUnavailable}
-            </AlertDescription>
+            <AlertDescription>{text.userGuildsUnavailable}</AlertDescription>
           </Alert>
         )}
       </Section>

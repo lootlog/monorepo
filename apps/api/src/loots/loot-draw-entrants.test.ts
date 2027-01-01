@@ -227,7 +227,7 @@ describe("buildLootDrawEntrants", () => {
     expect(result).toEqual({ error: ErrorKey.LOOT_DRAW_ITEM_NOT_DRAWABLE });
   });
 
-  it("refuses a legendary item of an NPC type the Organization excludes", () => {
+  it("refuses a legendary item of an NPC type the Guild excludes", () => {
     for (const type of ["HERO", "TITAN"] as const) {
       const result = draw(
         { ...loot, npcs: [npc(type)] },

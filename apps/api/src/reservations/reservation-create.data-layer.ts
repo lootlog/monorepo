@@ -2,10 +2,7 @@ import { and, count, desc, eq, gt, lt, or } from "drizzle-orm";
 import { Clock, Effect } from "effect";
 import { resolveReservationSettings } from "@lootlog/domain/reservations";
 import type { ApiDatabase } from "#src/database/drizzle/database";
-import {
-  guildTable,
-  memberTable,
-} from "#src/database/drizzle/organization.schema";
+import { guildTable, memberTable } from "#src/database/drizzle/guild.schema";
 import { reservationTable } from "#src/database/drizzle/reservation.schema";
 import {
   ResourceConflictError,
@@ -184,7 +181,7 @@ export const createReservation = (
       discordId: context.discordId,
       reservationId: created.id,
       spotName: spot.name,
-      organizationName: guild.name,
+      guildName: guild.name,
       startsAt: range.startsAt,
     }).pipe(
       Effect.catch((error) =>

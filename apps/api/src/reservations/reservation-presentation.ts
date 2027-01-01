@@ -1,4 +1,4 @@
-import type { guildTable } from "#src/database/drizzle/organization.schema";
+import type { guildTable } from "#src/database/drizzle/guild.schema";
 import type { reservationTable } from "#src/database/drizzle/reservation.schema";
 
 type Guild = typeof guildTable.$inferSelect;

@@ -1,5 +1,5 @@
 import { RolesData } from "#src/guilds/roles-data";
-import type { OrganizationWorkspaceOperationError } from "#src/guilds/organization-workspace-access";
+import type { GuildWorkspaceOperationError } from "#src/guilds/guild-workspace-access";
 import { Effect } from "effect";
 import { AccessRequirement } from "@lootlog/domain/access-policy";
 import { Capability } from "@lootlog/schema/permissions";
@@ -11,15 +11,15 @@ import {
 import {
   requireGuild,
   decode,
-  toOrganizationWorkspaceHttpResponse,
-} from "../../access/organization-workspace.access.js";
+  toGuildWorkspaceHttpResponse,
+} from "../../access/guild-workspace.access.js";
 import { HttpApiBuilder } from "effect/http-api";
 import { LootlogApi } from "../../lootlog-api.js";
 
 const rolesData = <A>(
   operation: (
     service: RolesData["Service"],
-  ) => Effect.Effect<A, OrganizationWorkspaceOperationError>,
+  ) => Effect.Effect<A, GuildWorkspaceOperationError>,
 ) => Effect.flatMap(RolesData, operation);
 
 export const updateGuildRole = Effect.fn("updateGuildRole")(function* (
@@ -52,10 +52,10 @@ export const RolesHandlers = HttpApiBuilder.group(
   (handlers) =>
     handlers
       .handle("getGuildRoles", ({ params }) =>
-        toOrganizationWorkspaceHttpResponse(getGuildRoles(params.guildId)),
+        toGuildWorkspaceHttpResponse(getGuildRoles(params.guildId)),
       )
       .handle("updateGuildRole", ({ params, payload }) =>
-        toOrganizationWorkspaceHttpResponse(
+        toGuildWorkspaceHttpResponse(
           updateGuildRole(params.guildId, params.roleId, payload),
         ),
       ),

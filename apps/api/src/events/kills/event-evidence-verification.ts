@@ -11,7 +11,7 @@ import {
   eventTable as events,
   eventKillPointTable as credits,
 } from "#src/database/drizzle/event.schema";
-import { memberTable as members } from "#src/database/drizzle/organization.schema";
+import { memberTable as members } from "#src/database/drizzle/guild.schema";
 import { evidenceSchema } from "./event-attendance.js";
 import { verifiedParty } from "./event-victory.js";
 import type { EventPoints } from "./event-points.service.js";

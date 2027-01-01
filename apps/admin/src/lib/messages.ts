@@ -1,16 +1,16 @@
 import type { AdminAuditAction } from "@lootlog/schema/admin";
 import type {
-  AdminOrganizationSort,
-  AdminOrganizationStatus,
-  OrganizationOperatorAction,
-} from "@lootlog/schema/admin-organizations";
+  AdminGuildSort,
+  AdminGuildStatus,
+  GuildOperatorAction,
+} from "@lootlog/schema/admin-guilds";
 import type { DiscordGuildSyncStatus } from "@lootlog/schema/discord";
 import type { PersonalCharacterAuraId } from "@lootlog/schema/character-aura";
 import type { PlatformFeature } from "@lootlog/schema/platform-features";
 import type { PlatformRole } from "@lootlog/schema/platform-roles";
 import type { Plan } from "@lootlog/schema/plans";
 import type { PlanPeriod, PlanValidityChoice } from "@/lib/plan-validity";
-import type { OrganizationAction } from "@/lib/organization-action";
+import type { GuildAction } from "@/lib/guild-action";
 import type { BanDuration, UserAction } from "@/lib/user-action";
 
 export const roleText: Record<
@@ -90,7 +90,7 @@ export const auditActionText: Record<AdminAuditAction, string> = {
   "api-key.revoke": "Usunięcie klucza API",
 };
 
-export const organizationStatusText: Record<AdminOrganizationStatus, string> = {
+export const guildStatusText: Record<AdminGuildStatus, string> = {
   active: "Aktywny",
   suspended: "Zawieszony",
   inactive: "Bot poza serwerem",
@@ -104,7 +104,7 @@ export const syncStatusText: Record<DiscordGuildSyncStatus, string> = {
   NOT_FOUND: "Serwer niedostępny",
 };
 
-export const organizationSortText: Record<AdminOrganizationSort, string> = {
+export const guildSortText: Record<AdminGuildSort, string> = {
   created: "Najnowsze",
   members: "Najwięcej członków",
 };
@@ -119,10 +119,7 @@ export const memberTypeText: Record<
   BOT: "Bot",
 };
 
-export const organizationNoticeText: Record<
-  OrganizationAction["action"],
-  string
-> = {
+export const guildNoticeText: Record<GuildAction["action"], string> = {
   plan: "Zapisano plan i limity.",
   "clear-vanity-url":
     "Usunięto własny adres. Lootlog jest dostępny pod ID serwera.",
@@ -132,10 +129,7 @@ export const organizationNoticeText: Record<
   resume: "Przywrócono Lootlog.",
 };
 
-export const organizationAuditActionText: Record<
-  OrganizationOperatorAction,
-  string
-> = {
+export const guildAuditActionText: Record<GuildOperatorAction, string> = {
   "limits.set": "Zmiana planu i limitów",
   "vanity-url.clear": "Usunięcie własnego adresu",
   "discord-sync.refresh": "Odświeżenie Discorda",
@@ -196,7 +190,7 @@ export const text = {
   navigation: "Nawigacja panelu",
   navUsers: "Użytkownicy",
   navAudit: "Dziennik",
-  navOrganizations: "Lootlogi",
+  navGuilds: "Lootlogi",
   navFeatures: "Funkcje",
   featuresHeading: "Funkcje",
   featuresDescription:
@@ -353,7 +347,7 @@ export const text = {
   planHeading: "Plan",
   planUserDescription:
     "Plan i nadpisania limitów tego użytkownika. Obniżenie limitu nie usuwa istniejących elementów; blokuje tylko tworzenie nowych.",
-  planOrganizationDescription:
+  planGuildDescription:
     "Plan i nadpisania limitów tego Lootloga. Obniżenie limitu nie usuwa istniejących dokumentów ani reguł; blokuje tylko tworzenie nowych.",
   planUnavailable:
     "Nie udało się wczytać planu. Odśwież stronę za chwilę; pozostałe dane użytkownika są aktualne.",
@@ -404,23 +398,23 @@ export const text = {
     "Taka strona, taki użytkownik albo taki Lootlog nie istnieje.",
   backHome: "Wróć do użytkowników",
   retry: "Spróbuj ponownie",
-  organizationsOverviewTotal: "Lootlogi",
-  organizationsOverviewActive: "Aktywne",
-  organizationsOverviewSuspended: "Zawieszone",
-  organizationsOverviewSyncFailing: "Błąd Discorda",
+  guildsOverviewTotal: "Lootlogi",
+  guildsOverviewActive: "Aktywne",
+  guildsOverviewSuspended: "Zawieszone",
+  guildsOverviewSyncFailing: "Błąd Discorda",
 
-  organizationsFilterSearchPlaceholder:
+  guildsFilterSearchPlaceholder:
     "Nazwa, własny adres, ID serwera lub Discord ID właściciela",
-  organizationsFilterStatus: "Status",
-  organizationsFilterSync: "Discord",
-  organizationsFilterPermissions: "Uprawnienia bota",
-  organizationsFilterMissingPermissions: "Brakuje uprawnień",
-  organizationsFilterAllPermissions: "Komplet uprawnień",
-  organizationsFilterSort: "Sortuj",
+  guildsFilterStatus: "Status",
+  guildsFilterSync: "Discord",
+  guildsFilterPermissions: "Uprawnienia bota",
+  guildsFilterMissingPermissions: "Brakuje uprawnień",
+  guildsFilterAllPermissions: "Komplet uprawnień",
+  guildsFilterSort: "Sortuj",
 
-  organizationsEmpty: "Żaden Lootlog nie pasuje do tych filtrów.",
-  organizationsCount: (shown: number, total: number) => `${shown} z ${total}`,
-  columnOrganization: "Lootlog",
+  guildsEmpty: "Żaden Lootlog nie pasuje do tych filtrów.",
+  guildsCount: (shown: number, total: number) => `${shown} z ${total}`,
+  columnGuild: "Lootlog",
   columnOwner: "Właściciel",
   columnMembers: "Członkowie",
   columnDiscord: "Discord",
@@ -428,8 +422,8 @@ export const text = {
   unknownOwner: "Nieznany",
   missingPermissionsBadge: "Brak uprawnień",
 
-  backToOrganizations: "Wszystkie Lootlogi",
-  organizationId: "ID serwera",
+  backToGuilds: "Wszystkie Lootlogi",
+  guildId: "ID serwera",
   vanityUrl: "Własny adres",
   noVanityUrl: "Brak",
   owner: "Właściciel",
@@ -515,14 +509,14 @@ export const text = {
   memberActive: "Aktywny",
   memberInactive: "Nieaktywny",
 
-  organizationAuditHeading: "Historia działań",
+  guildAuditHeading: "Historia działań",
   auditScopeUsers: "Użytkownicy",
-  auditScopeOrganizations: "Lootlogi",
-  auditOrganization: "Lootlog",
+  auditScopeGuilds: "Lootlogi",
+  auditGuild: "Lootlog",
 
-  userOrganizationsHeading: "Lootlogi",
-  userOrganizationsEmpty: "Użytkownik nie należy do żadnego Lootloga.",
-  userOrganizationsUnavailable:
+  userGuildsHeading: "Lootlogi",
+  userGuildsEmpty: "Użytkownik nie należy do żadnego Lootloga.",
+  userGuildsUnavailable:
     "Nie udało się wczytać Lootlogów. Pozostałe dane użytkownika są aktualne.",
 
   errorTitle: "Coś poszło nie tak",

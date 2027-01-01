@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 
 import { RouterProvider } from "@tanstack/react-router";
-import { createOrganizationTestRouter } from "@/lib/testing/router";
+import { createGuildTestRouter } from "@/lib/testing/router";
 import { initializeTestTranslations } from "@/lib/testing/i18n";
 import {
   cleanup,
@@ -57,7 +57,7 @@ const renderHeader = async ({
 
   const { actions: topBarActions, TopBarSlots } = createTopBarSlots();
 
-  const router = createOrganizationTestRouter(
+  const router = createGuildTestRouter(
     <TopBarSlots>
       <ScheduleHeader
         date={date}

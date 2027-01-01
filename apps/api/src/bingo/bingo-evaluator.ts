@@ -25,10 +25,10 @@ import {
   lootSubmissionTable,
   lootTable,
   npcSnapshotTable,
-  organizationLootRecordTable,
+  guildLootRecordTable,
   playerSnapshotTable,
 } from "#src/database/drizzle/loot.schema";
-import { memberTable } from "#src/database/drizzle/organization.schema";
+import { memberTable } from "#src/database/drizzle/guild.schema";
 import { userMargonemAccountTable } from "#src/database/drizzle/user.schema";
 import type { KillInput, KillWrite } from "#src/kills/kill-creation.writes";
 import { and, eq, inArray, isNull, or } from "drizzle-orm";
@@ -322,16 +322,16 @@ export const makeBingoEvaluator = (
         [
           database
             .select({
-              guildId: organizationLootRecordTable.guildId,
+              guildId: guildLootRecordTable.guildId,
               memberId: memberTable.id,
               memberName: memberTable.name,
             })
-            .from(organizationLootRecordTable)
+            .from(guildLootRecordTable)
             .innerJoin(
               lootSubmissionTable,
               eq(
                 lootSubmissionTable.organizationLootRecordId,
-                organizationLootRecordTable.id,
+                guildLootRecordTable.id,
               ),
             )
             .innerJoin(
@@ -340,9 +340,9 @@ export const makeBingoEvaluator = (
             )
             .where(
               and(
-                eq(organizationLootRecordTable.lootId, lootId),
-                inArray(organizationLootRecordTable.guildId, [...guildIds]),
-                isNull(organizationLootRecordTable.archivedAt),
+                eq(guildLootRecordTable.lootId, lootId),
+                inArray(guildLootRecordTable.guildId, [...guildIds]),
+                isNull(guildLootRecordTable.archivedAt),
               ),
             ),
           database

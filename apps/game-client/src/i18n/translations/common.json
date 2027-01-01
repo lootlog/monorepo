@@ -165,7 +165,7 @@
   "realtimeJoin": {
     "rejected": "Serwer Lootloga odrzucił połączenie tej postaci.",
     "reasons": {
-      "organizationAccessDenied": "Nie masz już dostępu do tego Lootloga.",
+      "guildAccessDenied": "Nie masz już dostępu do tego Lootloga.",
       "characterRequired": "Połączenie wymaga zalogowanej postaci w grze.",
       "subscriptionLimit": "Przekroczono limit subskrypcji tego połączenia.",
       "unknown": "Powód: {{reason}}"

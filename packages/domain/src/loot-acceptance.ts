@@ -15,7 +15,7 @@ export type LootAcceptanceConfig = {
 };
 
 export type LootAcceptanceInput<TMember> = {
-  readonly organizationIds?: readonly string[];
+  readonly guildIds?: readonly string[];
   readonly catchingGuildIds: readonly string[];
   readonly configs?: ReadonlyMap<string, LootAcceptanceConfig>;
   readonly members?: ReadonlyMap<string, TMember>;
@@ -27,11 +27,11 @@ export type LootAcceptanceInput<TMember> = {
 
 export type LootAcceptance<TMember> = {
   readonly accepted: Array<{
-    readonly organizationId: string;
+    readonly guildId: string;
     readonly member: TMember | undefined;
   }>;
   readonly rejected: Array<{
-    readonly organizationId: string;
+    readonly guildId: string;
     readonly reason: LootRejectionReason;
   }>;
 };
@@ -58,16 +58,16 @@ const isAcceptedByConfig = (
     );
 
 const getRejectionReason = (
-  organizationId: string,
+  guildId: string,
   catchingGuildIds: ReadonlySet<string>,
   input: LootAcceptanceInput<unknown>,
 ): LootRejectionReason | null => {
-  if (!catchingGuildIds.has(organizationId)) {
+  if (!catchingGuildIds.has(guildId)) {
     return "NOT_ON_CHARACTER_WHITELIST";
   }
 
   if (input.configs) {
-    const config = input.configs.get(organizationId);
+    const config = input.configs.get(guildId);
 
     if (!config) return "MISSING_LOOTLOG_CONFIG";
 
@@ -76,7 +76,7 @@ const getRejectionReason = (
     }
   }
 
-  if (input.members && !input.members.has(organizationId)) {
+  if (input.members && !input.members.has(guildId)) {
     return "MISSING_MEMBER";
   }
 
@@ -89,16 +89,16 @@ export const resolveLootAcceptance = <TMember>(
   const catchingGuildIds = new Set(input.catchingGuildIds);
   const acceptance: LootAcceptance<TMember> = { accepted: [], rejected: [] };
 
-  for (const organizationId of input.organizationIds ?? catchingGuildIds) {
-    const reason = getRejectionReason(organizationId, catchingGuildIds, input);
+  for (const guildId of input.guildIds ?? catchingGuildIds) {
+    const reason = getRejectionReason(guildId, catchingGuildIds, input);
 
     if (reason === null) {
       acceptance.accepted.push({
-        organizationId,
-        member: input.members?.get(organizationId),
+        guildId,
+        member: input.members?.get(guildId),
       });
     } else {
-      acceptance.rejected.push({ organizationId, reason });
+      acceptance.rejected.push({ guildId, reason });
     }
   }
 

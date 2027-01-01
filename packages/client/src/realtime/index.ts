@@ -1,5 +1,5 @@
 export {
-  isOrganizationAccessDenied,
+  isGuildAccessDenied,
   RealtimeClient,
   RealtimeRequestError,
   type CommandData,

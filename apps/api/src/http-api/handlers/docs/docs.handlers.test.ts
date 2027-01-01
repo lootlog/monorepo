@@ -2,7 +2,7 @@ import { ForwardAuthIdentity } from "#src/runtime/auth/forward-auth-identity";
 import {
   createGuildFixture,
   createMemberFixture,
-} from "../../../../test/organization-fixtures.js";
+} from "../../../../test/guild-fixtures.js";
 import { describe, expect, it } from "bun:test";
 import {
   createAccessPolicy,
@@ -193,7 +193,7 @@ describe("Docs HttpApi handlers", () => {
     expect(dataAccessed).toBe(false);
   });
 
-  it("does not cross the requested Organization boundary", async () => {
+  it("does not cross the requested Guild boundary", async () => {
     const denied = new DocsAccessDenied({
       status: 403,
       code: "ORGANIZATION_ACCESS_DENIED",
@@ -257,7 +257,7 @@ describe("Docs HttpApi handlers", () => {
     expect(error).toBe(conflict);
   });
 
-  it("scopes history to both Organization and document", async () => {
+  it("scopes history to both Guild and document", async () => {
     const calls: unknown[] = [];
 
     const history = {

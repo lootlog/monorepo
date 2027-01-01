@@ -3,7 +3,7 @@ import { eq } from "drizzle-orm";
 import { Effect, ManagedRuntime } from "effect";
 import { ApiDatabase, ApiDatabaseLive } from "#src/database/drizzle/database";
 import { discordLiveBoardTable } from "#src/database/drizzle/notification.schema";
-import { guildTable } from "#src/database/drizzle/organization.schema";
+import { guildTable } from "#src/database/drizzle/guild.schema";
 import { makeLiveBoardHandlers } from "#src/rpc/live-board-handlers";
 import { makeNotificationGuildTargets } from "#src/notifications/targets/notification-guild-targets";
 import { requireIsolatedTestDatabase } from "./isolated-test-database.js";

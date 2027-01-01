@@ -1,6 +1,6 @@
 ---
 title: Quick start
-description: Create a key, list your Organizations and read their timers over HTTP.
+description: Create a key, list your Guilds and read their timers over HTTP.
 ---
 
 This guide runs from your terminal or a server. For code that runs inside
@@ -12,7 +12,7 @@ Margonem, use the [game client API](/docs/game-client) instead.
 ### Create an API key
 
 Open [API Keys](/keys) in the environment you want to use and sign in with
-Discord. Create a key with at least one Organization and **Read only**
+Discord. Create a key with at least one Guild and **Read only**
 permissions.
 
 The secret is shown only once. Store it as `LOOTLOG_API_KEY` in your server's
@@ -21,7 +21,7 @@ environment or secret store.
 </Step>
 <Step>
 
-### List your Organizations
+### List your Guilds
 
 Send the key in the `X-Api-Key` header. This guide uses development; use
 `https://api.lootlog.pl` with a production key.
@@ -46,8 +46,8 @@ const response = await fetch("https://dev-api.lootlog.pl/users/@me/guilds", {
 
 if (!response.ok) throw new Error(`Lootlog returned ${response.status}`);
 
-const organizations = await response.json();
-console.log(organizations);
+const guilds = await response.json();
+console.log(guilds);
 ```
 
 </Tab>
@@ -69,13 +69,13 @@ print(response.json())
 </Tab>
 </Tabs>
 
-The response lists the Organizations the key can reach:
+The response lists the Guilds the key can reach:
 
 ```json
 [
   {
     "id": "123456789012345678",
-    "name": "My Organization",
+    "name": "My Guild",
     "icon": null,
     "vanityUrl": null,
     "ownerId": "234567890123456789",
@@ -86,16 +86,16 @@ The response lists the Organizations the key can reach:
 ]
 ```
 
-`id` is the Organization's `guildId`. `hasLootlogAccess` tells whether you can
+`id` is the Guild's `guildId`. `hasLootlogAccess` tells whether you can
 read its Lootlog data right now.
 
 </Step>
 <Step>
 
-### Read the Organization's timers
+### Read the Guild's timers
 
 Pass that `guildId` and a world to list the respawn timers of your
-Organization:
+Guild:
 
 <Tabs items={["curl", "TypeScript", "Python"]}>
 <Tab value="curl">
@@ -112,7 +112,7 @@ curl --fail-with-body -G "$LOOTLOG_API_URL/guilds/$GUILD_ID/timers" \
 <Tab value="TypeScript">
 
 ```ts
-const guildId = organizations[0].id;
+const guildId = guilds[0].id;
 const url = new URL(`https://dev-api.lootlog.pl/guilds/${guildId}/timers`);
 url.searchParams.set("world", "fobos");
 
@@ -151,8 +151,8 @@ Each timer has its NPC and the window in which it respawns, between
 | Status | Check                                                                    |
 | ------ | ------------------------------------------------------------------------ |
 | `401`  | The key and the URL belong to the same environment, and the key is valid |
-| `403`  | The key includes this Organization and you can read its timers           |
-| `404`  | The `guildId` is right and the Organization is visible to you            |
+| `403`  | The key includes this Guild and you can read its timers                  |
+| `404`  | The `guildId` is right and the Guild is visible to you                   |
 | `429`  | Wait for `Retry-After` seconds before you send another request           |
 
 [Errors, pages and limits](/docs/errors) explains every status and the error

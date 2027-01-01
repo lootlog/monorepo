@@ -22,7 +22,7 @@ import {
   text,
   uniqueIndex,
 } from "drizzle-orm/pg-core";
-import { guildTable, memberTable, npcTypeEnum } from "./organization.schema.js";
+import { guildTable, memberTable, npcTypeEnum } from "./guild.schema.js";
 
 const int4multirange = customType<{ data: string }>({
   dataType: () => "int4multirange",
@@ -273,7 +273,7 @@ export const lootNpcTable = pgTable(
   ],
 );
 
-export const organizationLootRecordTable = pgTable(
+export const guildLootRecordTable = pgTable(
   "OrganizationLootRecord",
   {
     id: serial("id").notNull().primaryKey(),
@@ -350,7 +350,7 @@ export const lootMapPlayerTable = pgTable(
     namedForeignKey(
       "LootMapPlayer_organizationLootRecordId_fkey",
       table.organizationLootRecordId,
-      organizationLootRecordTable.id,
+      guildLootRecordTable.id,
       "restrict",
     ),
     namedForeignKey(
@@ -378,7 +378,7 @@ export const lootSubmissionTable = pgTable(
     namedForeignKey(
       "LootSubmission_organizationLootRecordId_fkey",
       table.organizationLootRecordId,
-      organizationLootRecordTable.id,
+      guildLootRecordTable.id,
       "cascade",
     ),
     namedForeignKey(
@@ -408,7 +408,7 @@ export const lootCommentTable = pgTable(
     namedForeignKey(
       "LootComment_organizationLootRecordId_fkey",
       table.organizationLootRecordId,
-      organizationLootRecordTable.id,
+      guildLootRecordTable.id,
       "cascade",
     ),
     namedForeignKey(
@@ -436,7 +436,7 @@ export const lootLikeTable = pgTable(
     namedForeignKey(
       "LootLike_organizationLootRecordId_fkey",
       table.organizationLootRecordId,
-      organizationLootRecordTable.id,
+      guildLootRecordTable.id,
       "cascade",
     ),
     namedForeignKey(
@@ -490,7 +490,7 @@ export const lootDrawTable = pgTable(
     namedForeignKey(
       "LootDraw_organizationLootRecordId_fkey",
       table.organizationLootRecordId,
-      organizationLootRecordTable.id,
+      guildLootRecordTable.id,
       "cascade",
     ),
     namedForeignKey(

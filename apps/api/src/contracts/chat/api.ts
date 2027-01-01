@@ -6,7 +6,7 @@ import {
 import { HttpApiEndpoint, HttpApiSchema, OpenApi } from "effect/http-api";
 import {
   ChatMessageActionResponse,
-  ChatOrganizationPath,
+  ChatGuildPath,
   ChatMessagePath,
   ChatMessagesResponse,
   ChatMessageResponse,
@@ -16,12 +16,12 @@ import {
 export class ChatGroup extends apiGroup("chat")
   .add(
     HttpApiEndpoint.get("getChatMessages", "/guilds/:guildId/chat-messages", {
-      params: ChatOrganizationPath,
+      params: ChatGuildPath,
       success: ChatMessagesResponse,
       error: httpErrors(403, 404),
     }).annotate(OpenApi.Summary, "Get chat messages"),
     HttpApiEndpoint.post("sendChatMessage", "/guilds/:guildId/chat-messages", {
-      params: ChatOrganizationPath,
+      params: ChatGuildPath,
       payload: SendChatMessageRequest,
       success: ChatMessageResponse.pipe(HttpApiSchema.status(201)),
       error: httpErrors(403, 404),
@@ -30,7 +30,7 @@ export class ChatGroup extends apiGroup("chat")
       "clearChatMessages",
       "/guilds/:guildId/chat-messages",
       {
-        params: ChatOrganizationPath,
+        params: ChatGuildPath,
         success: ChatMessageActionResponse,
         error: httpErrors(403, 404),
       },

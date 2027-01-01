@@ -14,7 +14,7 @@ import {
   memberTable,
   npcTypeEnum,
   roleTable,
-} from "#src/database/drizzle/organization.schema";
+} from "#src/database/drizzle/guild.schema";
 import {
   itemRarityEnum,
   lootlogConfigNpcTable,

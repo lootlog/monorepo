@@ -3,14 +3,14 @@ import { sql } from "drizzle-orm";
 import { Effect } from "effect";
 import { createAccessPolicy } from "@lootlog/domain/access-policy";
 import { Capability } from "@lootlog/schema/permissions";
-import type { roleTable } from "#src/database/drizzle/organization.schema";
+import type { roleTable } from "#src/database/drizzle/guild.schema";
 import { LootStatsService } from "./loot-stats.service.js";
 import { createDatabaseBoundary } from "../../../test/database-fixtures.js";
-import { organizationLootRecordFactsOf } from "#src/loots/loot-record-facts";
+import { guildLootRecordFactsOf } from "#src/loots/loot-record-facts";
 
 const fixedNow = new Date("2026-12-01T12:00:00.000Z");
 
-const facts = organizationLootRecordFactsOf(sql`"Loot".id`);
+const facts = guildLootRecordFactsOf(sql`"Loot".id`);
 
 const unexpectedQuery = () => {
   throw new Error("Unexpected SQL");
@@ -129,7 +129,7 @@ describe("LootStatsService aggregates", () => {
             sql`insert into "Guild" (id, name, "ownerId", "updatedAt") values ('guild-1', 'A', 'owner-a', now()), ('guild-2', 'B', 'owner-b', now())`,
           );
           yield* db.execute(
-            sql`insert into "Loot" (id, "uniqueId", world, source, location, "createdAt", "updatedAt", "gameVersion") values (1, 'several-npcs', 'test', 'FIGHT', 'Test', timestamp '2026-01-01 10:30:00', now(), 'pl'), (2, 'one-npc', 'test', 'FIGHT', 'Test', timestamp '2026-01-08 10:30:00', now(), 'pl'), (3, 'common-only', 'test', 'FIGHT', 'Test', timestamp '2026-01-08 10:30:00', now(), 'pl'), (4, 'archived', 'test', 'FIGHT', 'Test', timestamp '2026-01-08 10:30:00', now(), 'pl'), (5, 'other-organization', 'test', 'FIGHT', 'Test', timestamp '2026-01-08 10:30:00', now(), 'pl')`,
+            sql`insert into "Loot" (id, "uniqueId", world, source, location, "createdAt", "updatedAt", "gameVersion") values (1, 'several-npcs', 'test', 'FIGHT', 'Test', timestamp '2026-01-01 10:30:00', now(), 'pl'), (2, 'one-npc', 'test', 'FIGHT', 'Test', timestamp '2026-01-08 10:30:00', now(), 'pl'), (3, 'common-only', 'test', 'FIGHT', 'Test', timestamp '2026-01-08 10:30:00', now(), 'pl'), (4, 'archived', 'test', 'FIGHT', 'Test', timestamp '2026-01-08 10:30:00', now(), 'pl'), (5, 'other-guild', 'test', 'FIGHT', 'Test', timestamp '2026-01-08 10:30:00', now(), 'pl')`,
           );
           yield* db.execute(
             sql`insert into "NpcSnapshot" (id, "npcId", name, type, lvl, "gameVersion") values (1, 100, 'Hero', 'HERO', 100, 'pl'), (2, 200, 'Elite', 'ELITE2', 100, 'pl'), (3, 300, 'Elite III', 'ELITE3', 100, 'pl'), (4, 400, 'Common', 'COMMON', 100, 'pl')`,

@@ -24,7 +24,7 @@ import { createDatabaseBoundary } from "../../../test/database-fixtures.js";
 import {
   createGuildFixture,
   createMemberFixture,
-} from "../../../test/organization-fixtures.js";
+} from "../../../test/guild-fixtures.js";
 import {
   eventTable,
   eventScoringRevisionTable,
@@ -40,10 +40,7 @@ import {
   eventMapAssignmentHistoryTable,
   eventMapToMemberTable,
 } from "#src/database/drizzle/event.schema";
-import {
-  guildTable,
-  memberTable,
-} from "#src/database/drizzle/organization.schema";
+import { guildTable, memberTable } from "#src/database/drizzle/guild.schema";
 import { makeEventEmitter } from "../event-emitter.js";
 import { makeEventReadCache } from "../catalog/event-read-cache.service.js";
 import { makeEventSummary } from "../monitoring/event-summary.service.js";

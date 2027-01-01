@@ -2,13 +2,13 @@ import { ForwardAuthIdentity } from "#src/runtime/auth/forward-auth-identity";
 import {
   createGuildFixture,
   createMemberFixture,
-} from "../../test/organization-fixtures.js";
+} from "../../test/guild-fixtures.js";
 import {
   guildTable,
   memberTable,
   memberToRoleTable,
   roleTable,
-} from "#src/database/drizzle/organization.schema";
+} from "#src/database/drizzle/guild.schema";
 import { userCharactersLootlogSettingsTable } from "#src/database/drizzle/user.schema";
 import {
   bossKillTable,
@@ -75,7 +75,7 @@ describe("kill creation Effect module", () => {
   });
 });
 
-it("a scoped key cannot suppress later personal or other-organization kill records", async () => {
+it("a scoped key cannot suppress later personal or other-guild kill records", async () => {
   const boundary = await createDatabaseBoundary();
   const keys = new Set<string>();
 
@@ -211,7 +211,7 @@ it("a scoped key cannot suppress later personal or other-organization kill recor
   }
 });
 
-it("records a boss kill once for every Organization that reports it", async () => {
+it("records a boss kill once for every Guild that reports it", async () => {
   const boundary = await createDatabaseBoundary();
   const claims = new Map<string, string>();
 

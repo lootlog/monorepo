@@ -11,7 +11,7 @@ except a server event of a type it does not know. Replicas federate frames over 
 and can reorder delivery, and consume RabbitMQ events that are refresh hints
 over committed state.
 
-The gateway must apply the same Organization policy as HTTP, revoke access
+The gateway must apply the same Guild policy as HTTP, revoke access
 promptly and fail closed, survive reconnect storms and deploys, and stay cheap
 on paths that run for every connected Game client.
 
@@ -23,10 +23,10 @@ on paths that run for every connected Game client.
 - **`getPingScopes`** (`apps/gateway/src/realtime/ping-routing.ts`): loot split choices reuse ping scopes, because a new topic would appear in `session.joined` for older clients that cannot decode it.
 - **`CharacterAurasChangedSchema`** (`packages/schema/src/character-aura.ts`): aura ids are plain strings, so a client skips an unknown aura instead of rejecting the frame.
 - **`PresenceSnapshot`** (`packages/protocol/src/realtime/protocol.ts`): presence unions list `PresenceWithLocation` before `BasicPresence`, so decoding does not strip location.
-- **`OrganizationEventPayloads`** (`packages/protocol/src/realtime/protocol.ts`, `packages/protocol/src/realtime/organization-events.ts`): the gateway forwards Organization payloads as `Schema.Unknown` without reading them; receivers trust them as the API's own, and payloads also served over HTTP mirror that response.
+- **`GuildEventPayloads`** (`packages/protocol/src/realtime/protocol.ts`, `packages/protocol/src/realtime/guild-events.ts`): the gateway forwards Guild payloads as `Schema.Unknown` without reading them; receivers trust them as the API's own, and payloads also served over HTTP mirror that response.
 - **`PingCommand`** (`packages/protocol/src/realtime/protocol.ts`): `connection.ping` is answered without I/O, so its round trip measures only the connection.
 - **`getScopeKey`** (`apps/gateway/src/realtime/realtime-audiences.ts`): the scope key format travels in federated messages, so it stays stable across releases.
-- **`NpcPresenceEventSchema.revision`** (`packages/schema/src/npc-presence.ts`): orders updates of one Organization and world across replicas.
+- **`NpcPresenceEventSchema.revision`** (`packages/schema/src/npc-presence.ts`): orders updates of one Guild and world across replicas.
 - **`PING_PRESENTATION`** (`apps/game-client/src/features/pings/ping-presentation.ts`): the `avoid` ping is labelled "Idę" but keeps `avoid` on the wire, because the contract is deployed.
 - **`useMapPings`** (`apps/game-client/src/features/pings/use-map-pings.tsx`): a character ping carries its tile plus `npcId` or `playerId`, so older clients show a tile ping, and absent ids are omitted because the schema rejects explicit `undefined`; `usePings` sends attacks and player marks as `enemy` pings naming the character rather than a new type.
 - **`canPingWarrior`** (`apps/game-client/src/features/pings/use-battle-pings.tsx`): restricts which ping types may mark which warrior, on both sender and receiver, because the gateway cannot see battle roles.
@@ -46,12 +46,12 @@ on paths that run for every connected Game client.
 
 - **`createAccessPolicySnapshot`** and **`mergeRanges`** (`packages/protocol/src/realtime/access-policy.ts`): the snapshot versions canonical effective grants, so role ids, order and overlaps cause no spurious change; level ranges merge only when they overlap, because NPC levels can be fractional.
 - **`diffAccessPolicies`** (`packages/protocol/src/realtime/access-policy.ts`): clients diff their local snapshot, also after reconnect, instead of applying an event's delta, which may refer to a newer baseline.
-- **`joinSession`** (`apps/gateway/src/realtime/session-join.ts`): a join without Organization access still sends an empty `permissions.updated`, because a new connection has no baseline while the client may hold cached data.
-- **`publishesPresenceTo`** (`apps/gateway/src/realtime/subscription-policy.ts`) and **`publishPresence`** (`apps/gateway/src/realtime/session-routes.ts`): a game session reads presence only where it publishes its own, so nobody watches an Organization incognito; a failed presence write opens none of the requested Organizations, and partial records expire.
-- **`isPingEvent`** (`apps/gateway/src/realtime/realtime-delivery-policy.ts`) and **`prepareApiKeyEventVisibility`** (`apps/gateway/src/realtime/api-key-event-visibility.ts`): events without an Organization in their payload (pings, loot split choices, `loot-split.auto-accepted`) reach sockets only through authorized routing scopes, while API key visibility checks the payload's Organization even for direct user delivery.
-- **`npc-event-visibility.ts`** (`apps/gateway/src/realtime/npc-event-visibility.ts`): an envelope for another Organization yields null, `canReadFeatureEvent` uses the shared `@lootlog/domain` rule behind REST `canReadChatNpcSource` and denies undecodable envelopes, and a ready-room removal (`isReadyRoomRemoval`) reaches former members too.
+- **`joinSession`** (`apps/gateway/src/realtime/session-join.ts`): a join without Guild access still sends an empty `permissions.updated`, because a new connection has no baseline while the client may hold cached data.
+- **`publishesPresenceTo`** (`apps/gateway/src/realtime/subscription-policy.ts`) and **`publishPresence`** (`apps/gateway/src/realtime/session-routes.ts`): a game session reads presence only where it publishes its own, so nobody watches a Guild incognito; a failed presence write opens none of the requested Guilds, and partial records expire.
+- **`isPingEvent`** (`apps/gateway/src/realtime/realtime-delivery-policy.ts`) and **`prepareApiKeyEventVisibility`** (`apps/gateway/src/realtime/api-key-event-visibility.ts`): events without a Guild in their payload (pings, loot split choices, `loot-split.auto-accepted`) reach sockets only through authorized routing scopes, while API key visibility checks the payload's Guild even for direct user delivery.
+- **`npc-event-visibility.ts`** (`apps/gateway/src/realtime/npc-event-visibility.ts`): an envelope for another Guild yields null, `canReadFeatureEvent` uses the shared `@lootlog/domain` rule behind REST `canReadChatNpcSource` and denies undecodable envelopes, and a ready-room removal (`isReadyRoomRemoval`) reaches former members too.
 - **`canReadSourceEvent`** (`apps/gateway/src/realtime/source-event-visibility.ts`): kill aggregates bypass source visibility for ADMIN and OWNER; loot only for owners.
-- **`npc-presence-service.ts`** (`apps/gateway/src/realtime/npc-presence-service.ts`): reporting NPC presence requires the timer write right and is closed to API keys (`reportableOrganizations`), and changes go to game sessions of any world because timers can show another world.
+- **`npc-presence-service.ts`** (`apps/gateway/src/realtime/npc-presence-service.ts`): reporting NPC presence requires the timer write right and is closed to API keys (`reportableGuilds`), and changes go to game sessions of any world because timers can show another world.
 - **`loot-split-service.ts`** (`apps/gateway/src/realtime/loot-split-service.ts`): split frames are scoped by world, not map, because participants may leave the map.
 
 ### Permission caching and revocation
@@ -102,9 +102,9 @@ on paths that run for every connected Game client.
 
 ### Activity sessions and telemetry
 
-- **`ActivityPublisher`** (`apps/gateway/src/rabbit/activity-publisher.ts`): CONNECT is recorded once per Organization, only when the session starts publishing presence there (`joinSession`), and DISCONNECT only where a CONNECT was confirmed; `activityOrganizationIds` changes only after publication.
+- **`ActivityPublisher`** (`apps/gateway/src/rabbit/activity-publisher.ts`): CONNECT is recorded once per Guild, only when the session starts publishing presence there (`joinSession`), and DISCONNECT only where a CONNECT was confirmed; `activityGuildIds` changes only after publication.
 - **`idempotencyKey`** (`apps/gateway/src/rabbit/activity-publisher.ts`): ends with a millisecond timestamp that the activity service parses to bound its duplicate lookup.
-- **`connection-metrics.ts`** (`apps/gateway/src/realtime/connection-metrics.ts`): labels use only decoded discriminators and fixed outcomes, close metrics keep no reasons, users, worlds or Organizations, and payload-limit closes are classified by Bun's fixed "Received too big message" reason.
+- **`connection-metrics.ts`** (`apps/gateway/src/realtime/connection-metrics.ts`): labels use only decoded discriminators and fixed outcomes, close metrics keep no reasons, users, worlds or Guilds, and payload-limit closes are classified by Bun's fixed "Received too big message" reason.
 - **`GatewayRuntimeMetrics`** (`apps/gateway/src/realtime/gateway-metrics.ts`): fixed names with no identity labels, sampled independently of Redis health.
 
 ### Client join and recovery
@@ -128,7 +128,7 @@ on paths that run for every connected Game client.
 ## Consequences
 
 - A new server event needs a `features` flag, and old clients must keep working without it.
-- Every event path applies the HTTP source policy; events without an Organization in their payload depend on routing scopes.
+- Every event path applies the HTTP source policy; events without a Guild in their payload depend on routing scopes.
 - Revocation relies on invalidation, revision fences and synchronous local commits; a change that awaits I/O before updating socket authority reopens a window of stale access.
 - A Dragonfly stall or gap closes sessions and triggers HTTP recovery on every client, which the API must absorb.
 - Hot gateway paths stay free of per-frame fibers, spans, decoding and log annotations.

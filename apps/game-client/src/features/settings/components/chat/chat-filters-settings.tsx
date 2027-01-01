@@ -51,19 +51,17 @@ export const ChatFiltersSettings = () => {
         })}
       </SettingsSection>
       <SettingsSection
-        controlId="chat-organization-announcements"
-        title={t("settings.chatFilters.organizationAnnouncements.title")}
-        description={t(
-          "settings.chatFilters.organizationAnnouncements.description",
-        )}
+        controlId="chat-guild-announcements"
+        title={t("settings.chatFilters.guildAnnouncements.title")}
+        description={t("settings.chatFilters.guildAnnouncements.description")}
       >
         <SettingsRow
-          htmlFor="chat-organization-announcements-toggle"
+          htmlFor="chat-guild-announcements-toggle"
           settingKeys={["chat.showOrganizationAnnouncements"]}
-          label={t("settings.chatFilters.organizationAnnouncements.label")}
+          label={t("settings.chatFilters.guildAnnouncements.label")}
         >
           <Switch
-            id="chat-organization-announcements-toggle"
+            id="chat-guild-announcements-toggle"
             checked={showAnnouncements.value}
             disabled={!showAnnouncements.ready}
             onCheckedChange={(checked) => showAnnouncements.setValue(checked)}

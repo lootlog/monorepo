@@ -4,7 +4,7 @@ import { eq } from "drizzle-orm";
 import type { ApiDatabase } from "#src/database/drizzle/database";
 import {
   playerSnapshotTable,
-  organizationLootRecordTable,
+  guildLootRecordTable,
 } from "#src/database/drizzle/loot.schema";
 import {
   makeLootAcceptanceFixture,
@@ -39,7 +39,7 @@ describe("durable loot map players", () => {
 
   afterAll(() => fixture.close());
 
-  it("persists map players for legendary elite2 and keeps Organization observations isolated", async () => {
+  it("persists map players for legendary elite2 and keeps Guild observations isolated", async () => {
     const first = await seed(true);
     const second = await seed(true);
     const unrelated = await seed(true);
@@ -55,7 +55,7 @@ describe("durable loot map players", () => {
         ...mapPlayersSnapshot[0]!,
         accountId: 222,
         characterId: 333,
-        name: "Other Organization observer",
+        name: "Other Guild observer",
       },
     ] satisfies MapPlayersSnapshot;
 
@@ -84,9 +84,9 @@ describe("durable loot map players", () => {
     expect(await lootList(unrelated.id)).toEqual([]);
     await runtime.runPromise(
       database
-        .update(organizationLootRecordTable)
+        .update(guildLootRecordTable)
         .set({ archivedAt: fixedNow })
-        .where(eq(organizationLootRecordTable.guildId, first.id)),
+        .where(eq(guildLootRecordTable.guildId, first.id)),
     );
     expect(await lootRecord(first.id, result.id)).toBeNull();
     expect(

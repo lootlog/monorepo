@@ -5,7 +5,7 @@ import {
   lootTable as loot,
   lootPlayerTable as party,
   lootNpcTable as npc,
-  organizationLootRecordTable as record,
+  guildLootRecordTable as record,
   playerSnapshotTable as player,
 } from "#src/database/drizzle/loot.schema";
 import { userMargonemAccountTable as owner } from "#src/database/drizzle/user.schema";

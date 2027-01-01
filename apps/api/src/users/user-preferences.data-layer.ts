@@ -16,7 +16,7 @@ import type {
   UserPreferences,
 } from "@lootlog/schema/user-preferences";
 import { requestApiKeyAccess } from "#src/runtime/auth/forward-auth-identity";
-import { apiKeyAccessibleGuilds } from "#src/runtime/auth/organization-scope";
+import { apiKeyAccessibleGuilds } from "#src/runtime/auth/guild-scope";
 import { PermissionDeniedError } from "@lootlog/protocol/http/errors";
 import type { ApiDatabase } from "#src/database/drizzle/database";
 import { readUserLimits } from "#src/plans/entitlements";
@@ -30,7 +30,7 @@ import type {
   SettingsDomainResolution,
 } from "@lootlog/schema/settings-documents";
 import type { UpdateUserPreferencesRequest } from "#src/contracts/users/schemas";
-import { accountOrganizationOperation } from "#src/guilds/account-organization-data";
+import { accountGuildOperation } from "#src/guilds/account-guild-data";
 
 type JsonValue = Schema.Json;
 
@@ -123,14 +123,14 @@ export const makeUserPreferencesData = (
   database: typeof ApiDatabase.Service,
   settingsDocuments: SettingsDocuments,
 ) => {
-  const visibleOrganizationIds = Effect.map(
+  const visibleGuildIds = Effect.map(
     apiKeyAccessibleGuilds(database),
     (guilds) => guilds && new Set(guilds.map(({ id }) => id)),
   );
 
   const scopePreferences = (value: UserPreferences) =>
     Effect.gen(function* () {
-      const ids = yield* visibleOrganizationIds;
+      const ids = yield* visibleGuildIds;
 
       if (!ids) return value;
 
@@ -164,7 +164,7 @@ export const makeUserPreferencesData = (
         payload.hiddenGuildIds !== undefined)
     ) {
       return yield* new PermissionDeniedError(
-        "Organization preference lists require a session",
+        "Guild preference lists require a session",
       );
     }
 
@@ -273,7 +273,7 @@ export const makeUserPreferencesData = (
 
   return {
     userOwnsTheme: (userId: string, themeId: string) =>
-      accountOrganizationOperation(
+      accountGuildOperation(
         database
           .select({ id: userThemeTable.id })
           .from(userThemeTable)
@@ -287,16 +287,16 @@ export const makeUserPreferencesData = (
           .pipe(Effect.map((rows) => rows.length > 0)),
       ),
     getUserLimits: (userId: string) =>
-      accountOrganizationOperation(readUserLimits(database, userId)),
+      accountGuildOperation(readUserLimits(database, userId)),
     getUserPreferences: (userId: string) =>
-      accountOrganizationOperation(
+      accountGuildOperation(
         getUserPreferences(userId).pipe(Effect.flatMap(scopePreferences)),
       ),
     updateUserPreferences: (
       userId: string,
       payload: UpdateUserPreferencesRequest,
     ) =>
-      accountOrganizationOperation(
+      accountGuildOperation(
         updateUserPreferences(userId, payload).pipe(
           Effect.flatMap(scopePreferences),
         ),

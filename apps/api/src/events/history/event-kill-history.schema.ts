@@ -17,7 +17,7 @@ export const KillHistoryQuery = Schema.Struct({
   cursor: Schema.optionalKey(
     PageCursor.annotate({
       description:
-        "Opaque continuation token returned by this endpoint. Keep the Organization, event and filters unchanged.",
+        "Opaque continuation token returned by this endpoint. Keep the Guild, event and filters unchanged.",
     }),
   ),
   heroId: Schema.optionalKey(Schema.String.check(Schema.isMinLength(1))),

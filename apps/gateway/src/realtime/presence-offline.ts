@@ -7,7 +7,7 @@ import {
   type Precise,
   type PresenceRedis,
   decodeStoredKeys,
-  readOrganization,
+  readGuild,
   withSweepLease,
 } from "#src/realtime/presence-records";
 import { storeCall } from "#src/realtime/realtime-errors";
@@ -399,14 +399,13 @@ export class PresenceOfflineOutbox {
       if (!first) continue;
       const online = new Set<string>();
 
-      const organizations = yield* Effect.forEach(
+      const guilds = yield* Effect.forEach(
         new Set(first.event.organizationIds),
-        (organizationId) =>
-          readOrganization(this.redis, organizationId, this.now),
+        (guildId) => readGuild(this.redis, guildId, this.now),
         { concurrency: "unbounded" },
       );
 
-      for (const presence of organizations.flat()) {
+      for (const presence of guilds.flat()) {
         if (presence.platform === "game" && presence.character)
           online.add(offlineCharacterKey(presence));
       }

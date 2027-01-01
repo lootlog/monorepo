@@ -1,9 +1,9 @@
 import {
-  OrganizationWorkspaceData,
+  GuildWorkspaceData,
   MyReservationsData,
   ReservationReadData,
 } from "#src/reservations/reservations-data";
-import type { OrganizationWorkspaceOperationError } from "#src/guilds/organization-workspace-access";
+import type { GuildWorkspaceOperationError } from "#src/guilds/guild-workspace-access";
 import {
   ReservationBoundary,
   MyReservationsBoundary,
@@ -20,35 +20,35 @@ import type {
   UpdateReservationRequest,
 } from "#src/contracts/reservations/schemas";
 import {
-  type OrganizationWorkspaceGuildAccess,
+  type GuildWorkspaceGuildAccess,
   identity,
   requireGuild,
   decode,
-  toOrganizationWorkspaceHttpResponse,
-} from "../../access/organization-workspace.access.js";
+  toGuildWorkspaceHttpResponse,
+} from "../../access/guild-workspace.access.js";
 import { HttpApiBuilder } from "effect/http-api";
 import { LootlogApi } from "../../lootlog-api.js";
 
 const data = <A>(
   operation: (
-    service: OrganizationWorkspaceData["Service"],
-  ) => Effect.Effect<A, OrganizationWorkspaceOperationError>,
-) => Effect.flatMap(OrganizationWorkspaceData, operation);
+    service: GuildWorkspaceData["Service"],
+  ) => Effect.Effect<A, GuildWorkspaceOperationError>,
+) => Effect.flatMap(GuildWorkspaceData, operation);
 
 const myReservationsData = <A>(
   operation: (
     service: MyReservationsData["Service"],
-  ) => Effect.Effect<A, OrganizationWorkspaceOperationError>,
+  ) => Effect.Effect<A, GuildWorkspaceOperationError>,
 ) => Effect.flatMap(MyReservationsData, operation);
 
 const readData = <A>(
   operation: (
     service: ReservationReadData["Service"],
-  ) => Effect.Effect<A, OrganizationWorkspaceOperationError>,
+  ) => Effect.Effect<A, GuildWorkspaceOperationError>,
 ) => Effect.flatMap(ReservationReadData, operation);
 
 const toViewer = (
-  access: OrganizationWorkspaceGuildAccess,
+  access: GuildWorkspaceGuildAccess,
 ): ReservationViewerContext => ({
   guildId: access.guildId,
   userId: access.userId,
@@ -176,45 +176,41 @@ export const ReservationsHandlers = HttpApiBuilder.group(
   (handlers) =>
     handlers
       .handle("listReservationSpots", ({ params }) =>
-        toOrganizationWorkspaceHttpResponse(
-          listReservationSpots(params.guildId),
-        ),
+        toGuildWorkspaceHttpResponse(listReservationSpots(params.guildId)),
       )
       .handle("listSpotReservations", ({ params, query }) =>
-        toOrganizationWorkspaceHttpResponse(
+        toGuildWorkspaceHttpResponse(
           listSpotReservations(params.guildId, params.spotId, query),
         ),
       )
       .handle("createReservation", ({ params, payload }) =>
-        toOrganizationWorkspaceHttpResponse(
+        toGuildWorkspaceHttpResponse(
           createReservation(params.guildId, params.spotId, payload),
         ),
       )
       .handle("deleteReservation", ({ params }) =>
-        toOrganizationWorkspaceHttpResponse(
+        toGuildWorkspaceHttpResponse(
           deleteVisibleReservation(params.guildId, params.reservationId),
         ),
       )
       .handle("pinReservationSpot", ({ params }) =>
-        toOrganizationWorkspaceHttpResponse(
+        toGuildWorkspaceHttpResponse(
           pinReservationSpot(params.guildId, params.spotId),
         ),
       )
       .handle("unpinReservationSpot", ({ params }) =>
-        toOrganizationWorkspaceHttpResponse(
+        toGuildWorkspaceHttpResponse(
           unpinReservationSpot(params.guildId, params.spotId),
         ),
       )
       .handle("listMyReservations", ({ query }) =>
-        toOrganizationWorkspaceHttpResponse(listMyReservations(query)),
+        toGuildWorkspaceHttpResponse(listMyReservations(query)),
       )
       .handle("deleteMyReservation", ({ params }) =>
-        toOrganizationWorkspaceHttpResponse(
-          deleteMyReservation(params.reservationId),
-        ),
+        toGuildWorkspaceHttpResponse(deleteMyReservation(params.reservationId)),
       )
       .handle("updateMyReservation", ({ params, payload }) =>
-        toOrganizationWorkspaceHttpResponse(
+        toGuildWorkspaceHttpResponse(
           updateMyReservation(params.reservationId, payload),
         ),
       ),

@@ -10,7 +10,7 @@ import {
   guildTable,
   memberTable,
   roleTable,
-} from "#src/database/drizzle/organization.schema";
+} from "#src/database/drizzle/guild.schema";
 import { makeMemberDelivery } from "#src/members/member-delivery.operations";
 import {
   findMemberWithRoles,
@@ -18,7 +18,7 @@ import {
 } from "#src/members/member.repository";
 import { makeMemberSync } from "#src/members/member-sync.operations";
 import { requireIsolatedTestDatabase } from "./isolated-test-database.js";
-import { createGuildFixture } from "./organization-fixtures.js";
+import { createGuildFixture } from "./guild-fixtures.js";
 import { waitForLockWaiters } from "./lock-waiter-fixtures.js";
 
 const client = new Client({ connectionString: requireIsolatedTestDatabase() });

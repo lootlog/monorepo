@@ -139,7 +139,7 @@ describe("Map Templates HttpApi handlers", () => {
     expect(createCalled).toBe(false);
   });
 
-  it("returns not-found without crossing the requested Organization boundary", async () => {
+  it("returns not-found without crossing the requested Guild boundary", async () => {
     const updateCalls: Array<{ guildId: string; templateId: string }> = [];
 
     const layer = provideTestServices(

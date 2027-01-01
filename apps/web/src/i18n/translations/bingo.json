@@ -127,7 +127,7 @@
     "heroNamePlaceholder": "np. Mroczny Patryk",
     "minLvl": "Min. poziom",
     "maxLvl": "Maks. poziom",
-    "heroSightingHint": "Punkt otrzymuje tylko pierwsza osoba z organizacji, która znajdzie herosa i wyśle powiadomienie w grze.",
+    "heroSightingHint": "Punkt otrzymuje tylko pierwsza osoba z Lootloga, która znajdzie herosa i wyśle powiadomienie w grze.",
     "battleMetric": "Sposób liczenia walk",
     "matchmakingOnly": "Tylko Otchłań (matchmaking)",
     "excludeFlee": "Nie zaliczaj ucieczek (i przerywaj serię przy ucieczce)"
@@ -144,8 +144,8 @@
   },
   "manualDialog": {
     "title": "Ręczna aktualizacja postępu",
-    "description": "Zaktualizuj postęp lub zalicz/cofnij pole dla wybranego członka organizacji.",
-    "member": "Członek gildii",
+    "description": "Zaktualizuj postęp lub zalicz/cofnij pole dla wybranego członka Lootloga.",
+    "member": "Członek Lootloga",
     "memberPlaceholder": "Wybierz członka",
     "tile": "Pole planszy",
     "tilePlaceholder": "Wybierz pole",

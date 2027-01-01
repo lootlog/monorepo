@@ -116,7 +116,7 @@ export const GuildSidebarHeader = ({
       <div className="flex min-w-0 flex-1 items-center pl-3">
         <span
           key={guild?.id ?? "loading"}
-          data-slot="organization-title"
+          data-slot="guild-title"
           className="flex min-w-0 items-center gap-2.5 motion-safe:animate-in motion-safe:fade-in-0 motion-safe:duration-200"
         >
           {guild && (

@@ -73,7 +73,7 @@ const setup = async (permissions: Capability[][] | null) => {
   return { user, onDeleteTimer };
 };
 
-it("hides deletion when neither organization permits it", async () => {
+it("hides deletion when neither guild permits it", async () => {
   await setup([[], []]);
   expect(screen.queryByText("Usuń timer")).not.toBeInTheDocument();
 });
@@ -84,7 +84,7 @@ it("shows pending permissions without exposing deletion", async () => {
   expect(screen.queryByText("Usuń timer")).not.toBeInTheDocument();
 });
 
-it("deletes a single organization's timer only after confirmation", async () => {
+it("deletes a single guild's timer only after confirmation", async () => {
   const { user, onDeleteTimer } = await setup([
     [Capability.LOOTLOG_TIMERS_DELETE],
     [],
@@ -110,7 +110,7 @@ it("deletes a single organization's timer only after confirmation", async () => 
   expect(onDeleteTimer).toHaveBeenCalledWith("guild-1", "timer-1");
 });
 
-it("keeps the organization chooser open until its target is selected", async () => {
+it("keeps the guild chooser open until its target is selected", async () => {
   const { user, onDeleteTimer } = await setup([
     [Capability.ADMIN],
     [Capability.OWNER],

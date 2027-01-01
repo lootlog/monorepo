@@ -24,7 +24,7 @@ import {
   eventPresenceLogTable,
   eventRespawnWindowSummaryTable,
 } from "#src/database/drizzle/event.schema";
-import { memberTable } from "#src/database/drizzle/organization.schema";
+import { memberTable } from "#src/database/drizzle/guild.schema";
 
 const overlapsWindow = (
   startedAt: SQLWrapper,

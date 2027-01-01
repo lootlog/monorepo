@@ -1,6 +1,6 @@
 import { ForwardAuthIdentity } from "#src/runtime/auth/forward-auth-identity";
 import { AccessRequirement } from "@lootlog/domain/access-policy";
-import { createMemberFixture } from "../../../../test/organization-fixtures.js";
+import { createMemberFixture } from "../../../../test/guild-fixtures.js";
 import { describe, expect, it } from "bun:test";
 import { Effect, FileSystem, Layer, Path, Schema } from "effect";
 import { Etag, HttpPlatform, HttpRouter } from "effect/http";
@@ -195,7 +195,7 @@ describe("Members HttpApi handlers", () => {
     expect(dataCalled).toBe(false);
   });
 
-  it("keeps a member in another Organization hidden as not-found", async () => {
+  it("keeps a member in another Guild hidden as not-found", async () => {
     const hidden = new MembersNotFound({
       status: 404,
       code: "MEMBER_NOT_FOUND",
@@ -226,7 +226,7 @@ describe("Members HttpApi handlers", () => {
     expect(dataCalled).toBe(false);
   });
 
-  it("uses canonical Organization scope for refresh and deactivate mutations", async () => {
+  it("uses canonical Guild scope for refresh and deactivate mutations", async () => {
     const authorizationCalls: unknown[] = [];
     const mutationCalls: unknown[] = [];
 

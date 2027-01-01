@@ -2,7 +2,7 @@ import type { ServerEvent } from "@lootlog/protocol/realtime";
 import type { FederatedRealtimeMessage } from "#src/platform/redis-store";
 import { withChatMessagePermissions } from "#src/realtime/chat-message-envelope";
 import {
-  eventOrganizationId,
+  eventGuildId,
   findEventGuild,
 } from "#src/realtime/source-event-visibility";
 import { isReadyRoomRemoval } from "#src/realtime/npc-event-visibility";
@@ -30,19 +30,19 @@ export const isPingEvent = (
   event.type === "loot-split.received" ||
   event.type === "loot-split.auto-accepted";
 
-export const canReadOrganization = (
+export const canReadGuild = (
   session: SessionData,
   event: ServerEvent,
-  guild = findEventGuild(session, eventOrganizationId(event)),
+  guild = findEventGuild(session, eventGuildId(event)),
 ): boolean => {
   if (isReadyRoomRemoval(event)) return true;
 
   if (event.type === "reservation.changed")
-    return event.data.audienceGuildIds.some((organizationId) =>
-      session.guilds.some((entry) => entry.guild.id === organizationId),
+    return event.data.audienceGuildIds.some((guildId) =>
+      session.guilds.some((entry) => entry.guild.id === guildId),
     );
 
-  return eventOrganizationId(event) === undefined || guild !== undefined;
+  return eventGuildId(event) === undefined || guild !== undefined;
 };
 
 export const prepareScopeVisibility = (
@@ -53,12 +53,12 @@ export const prepareScopeVisibility = (
   const scopes = message.scopes ?? (message.scope ? [message.scope] : []);
 
   if (isPingEvent(frame) && scopes.length === 0) return () => false;
-  const organizationId = eventOrganizationId(frame);
+  const guildId = eventGuildId(frame);
 
   const scopeAudiences = scopes.map((scope) => ({
     scope: {
       ...scope,
-      organizationId: scope.organizationId ?? organizationId,
+      organizationId: scope.organizationId ?? guildId,
     },
     audiences: audiences.scopeAudiences(scope),
   }));

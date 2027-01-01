@@ -55,7 +55,7 @@ describe("realtime effective access policy", () => {
     });
   });
 
-  test("duplicate and overlapping grants, role and organization ordering do not change access", () => {
+  test("duplicate and overlapping grants, role and guild ordering do not change access", () => {
     const a = guild([role([Capability.LOOTLOG_TIMERS_READ], 0, 500)]);
     const b = guild([role([Capability.LOOTLOG_CHAT_READ])], "two");
     const previous = snapshot([a, b]);
@@ -85,19 +85,18 @@ describe("realtime effective access policy", () => {
       ]),
     ]);
 
-    const previousOrganization = previous.organizations[0];
-    const nextOrganization = next.organizations[0];
+    const previousGuild = previous.organizations[0];
+    const nextGuild = next.organizations[0];
 
-    if (!previousOrganization || !nextOrganization)
-      throw new Error("Missing fixture policy");
+    if (!previousGuild || !nextGuild) throw new Error("Missing fixture policy");
     expect(
-      canReadPolicyNpc(previousOrganization, "timers", {
+      canReadPolicyNpc(previousGuild, "timers", {
         type: "ELITE2",
         lvl: 100.5,
       }),
     ).toBe(true);
     expect(
-      canReadPolicyNpc(nextOrganization, "timers", {
+      canReadPolicyNpc(nextGuild, "timers", {
         type: "ELITE2",
         lvl: 100.5,
       }),
@@ -105,7 +104,7 @@ describe("realtime effective access policy", () => {
 
     for (const lvl of [0, 100, 101, 200]) {
       expect(
-        canReadPolicyNpc(nextOrganization, "timers", { type: "ELITE2", lvl }),
+        canReadPolicyNpc(nextGuild, "timers", { type: "ELITE2", lvl }),
       ).toBe(true);
     }
 
@@ -119,7 +118,7 @@ describe("realtime effective access policy", () => {
     ]);
   });
 
-  test("tier revocation and narrower levels affect only timers of their organization", () => {
+  test("tier revocation and narrower levels affect only timers of their guild", () => {
     const unaffected = guild([role([Capability.LOOTLOG_CHAT_READ])], "two");
 
     const previous = snapshot([
@@ -215,7 +214,7 @@ describe("realtime effective access policy", () => {
     ]);
   });
 
-  test("removed organizations affect every area without changing remaining organizations", () => {
+  test("removed guilds affect every area without changing remaining guilds", () => {
     const one = guild([role([Capability.LOOTLOG_TIMERS_READ])]);
     const two = guild([role([Capability.LOOTLOG_CHAT_READ])], "two");
     const changes = diffAccessPolicies(snapshot([one, two]), snapshot([two]));

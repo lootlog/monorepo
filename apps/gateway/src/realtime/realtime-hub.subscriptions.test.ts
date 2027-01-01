@@ -21,7 +21,7 @@ describe("RealtimeHub federation", () => {
 
     const scope = {
       topic: "map.pings",
-      organizationId: "organization-1",
+      organizationId: "guild-1",
       world: "tempest",
     } as const;
 
@@ -30,21 +30,21 @@ describe("RealtimeHub federation", () => {
         id: "listed",
         characterId: "100",
         mapId: 2,
-        organization: "organization-1",
+        organization: "guild-1",
         delivered: true,
       },
       {
         id: "bystander",
         characterId: "200",
         mapId: 1,
-        organization: "organization-1",
+        organization: "guild-1",
         delivered: false,
       },
       {
         id: "foreign",
         characterId: "100",
         mapId: 1,
-        organization: "organization-2",
+        organization: "guild-2",
         delivered: false,
       },
     ];
@@ -142,7 +142,7 @@ describe("RealtimeHub federation", () => {
 
     const scope = {
       topic: "event.coordination",
-      organizationId: "organization-1",
+      organizationId: "guild-1",
     } as const;
 
     const targets = [local, remote].flatMap((hub, index) =>
@@ -238,7 +238,7 @@ describe("RealtimeHub federation", () => {
 
     const scope = {
       topic: "organization.chat",
-      organizationId: "organization-1",
+      organizationId: "guild-1",
     } as const;
 
     for (let index = 0; index < 4_096; index += 1)
@@ -284,7 +284,7 @@ describe("RealtimeHub federation", () => {
 
     const scope = {
       topic: "organization.chat",
-      organizationId: "organization-1",
+      organizationId: "guild-1",
     } as const;
 
     hub.subscribe(target.socket, scope);
@@ -313,10 +313,10 @@ describe("RealtimeHub federation", () => {
 
     const scope = {
       topic: "organization.chat",
-      organizationId: "organization-1",
+      organizationId: "guild-1",
     } as const;
 
-    const otherScope = { ...scope, organizationId: "organization-2" };
+    const otherScope = { ...scope, organizationId: "guild-2" };
 
     const targets = hubs.map((hub, index) => {
       const target = makeTestSocket(makeAdminSession(`lifecycle-${index}`));
@@ -326,13 +326,13 @@ describe("RealtimeHub federation", () => {
       return target;
     });
 
-    const publish = async (organizationId = "organization-1") => {
+    const publish = async (guildId = "guild-1") => {
       await hubs[0]?.publishToScope(
-        { ...scope, organizationId },
+        { ...scope, organizationId: guildId },
         {
           v: 1,
           type: "chat.cleared",
-          data: { organizationId, payload: {} },
+          data: { organizationId: guildId, payload: {} },
         },
       );
     };
@@ -358,7 +358,7 @@ describe("RealtimeHub federation", () => {
     });
     await publish();
     expect(counts()).toEqual([1, 1]);
-    await publish("organization-2");
+    await publish("guild-2");
     expect(counts()).toEqual([2, 2]);
 
     for (const [index, hub] of hubs.entries()) {
@@ -369,7 +369,7 @@ describe("RealtimeHub federation", () => {
       hub.subscribe(target.socket, otherScope);
     }
 
-    await publish("organization-2");
+    await publish("guild-2");
     expect(counts()).toEqual([2, 2]);
   });
 
@@ -378,7 +378,7 @@ describe("RealtimeHub federation", () => {
 
     const scope = {
       topic: "organization.chat",
-      organizationId: "organization-1",
+      organizationId: "guild-1",
       world: "tempest",
       mapId: 0,
       eventId: "event-1",
@@ -392,7 +392,7 @@ describe("RealtimeHub federation", () => {
       { topic: scope.topic, eventId: scope.eventId },
       scope,
       { ...scope, topic: "organization.timers" },
-      { ...scope, organizationId: "organization-2" },
+      { ...scope, organizationId: "guild-2" },
       { ...scope, world: "other-world" },
       { ...scope, mapId: 1 },
       { ...scope, eventId: "other-event" },
@@ -441,7 +441,7 @@ describe("RealtimeHub federation", () => {
 
     const first = {
       topic: "organization.chat",
-      organizationId: "organization-1",
+      organizationId: "guild-1",
       eventId: "a|b",
       world: "c",
     } as const;
@@ -490,7 +490,7 @@ describe("RealtimeHub federation", () => {
 
     const full = {
       topic: "map.air-tags",
-      organizationId: "organization-1",
+      organizationId: "guild-1",
       eventId: "event-1",
       world: "tempest",
       mapId: 0,
@@ -499,7 +499,7 @@ describe("RealtimeHub federation", () => {
     const partial = { topic: "map.air-tags", world: "tempest" } as const;
 
     expect(getScopeKey(full)).toBe(
-      '["map.air-tags","organization-1","event-1","tempest",0]',
+      '["map.air-tags","guild-1","event-1","tempest",0]',
     );
     expect(getScopeKey(partial)).toBe(
       '["map.air-tags",null,null,"tempest",null]',

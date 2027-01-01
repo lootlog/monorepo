@@ -1,7 +1,7 @@
 import { describe, expect, it } from "bun:test";
 import { Capability } from "@lootlog/schema/permissions";
 import { createDatabaseBoundary } from "../../../test/database-fixtures.js";
-import { guildTable } from "#src/database/drizzle/organization.schema";
+import { guildTable } from "#src/database/drizzle/guild.schema";
 import {
   itemSnapshotTable,
   lootItemTable,
@@ -9,15 +9,15 @@ import {
   lootPlayerTable,
   lootTable,
   npcSnapshotTable,
-  organizationLootRecordTable,
+  guildLootRecordTable,
   playerSnapshotTable,
 } from "#src/database/drizzle/loot.schema";
 import { makeLootQueryPersistence } from "#src/loots/query/loot-query.repository";
 import { makeLootQueryOperations } from "#src/loots/query/loot-query.operations";
-import { createOrganizationLootRecordFixture } from "../../../test/loot-fixtures.js";
+import { createGuildLootRecordFixture } from "../../../test/loot-fixtures.js";
 
 describe("free-text loot search", () => {
-  it("matches item, NPC and player names, ignores map names, isolates Organizations and returns nothing for an unmatched term", async () => {
+  it("matches item, NPC and player names, ignores map names, isolates Guilds and returns nothing for an unmatched term", async () => {
     const boundary = await createDatabaseBoundary();
 
     try {
@@ -39,7 +39,7 @@ describe("free-text loot search", () => {
           .returning(),
       );
 
-      if (!guild) throw new Error("Expected Organization");
+      if (!guild) throw new Error("Expected Guild");
 
       await run(
         database.insert(npcSnapshotTable).values([
@@ -129,9 +129,9 @@ describe("free-text loot search", () => {
         ),
       );
       await run(
-        database.insert(organizationLootRecordTable).values(
+        database.insert(guildLootRecordTable).values(
           locations.map((_location, index) =>
-            createOrganizationLootRecordFixture({
+            createGuildLootRecordFixture({
               lootId: index + 1,
               guildId: index === 5 ? "outside" : guild.id,
               updatedAt: now,

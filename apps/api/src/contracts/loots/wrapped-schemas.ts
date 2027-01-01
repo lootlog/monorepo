@@ -58,7 +58,7 @@ const GuildRarestLegend = Schema.Struct({
   ownerName: NullableString,
 });
 
-const organizationLegendRankFields = { members: Count, place: Count };
+const guildLegendRankFields = { members: Count, place: Count };
 
 const WrappedLoots = Schema.Struct({
   total: Count,
@@ -110,7 +110,7 @@ const WrappedLoots = Schema.Struct({
   organizationLegendRank: Schema.NullOr(
     Schema.Struct({
       organization: Schema.String,
-      ...organizationLegendRankFields,
+      ...guildLegendRankFields,
       legends: Count,
       leaders: Schema.Array(
         Schema.Struct({ name: Schema.String, legends: Count }),
@@ -282,9 +282,7 @@ export const PublicWrappedResponse = Schema.Struct({
   loots: Schema.Struct({
     ...WrappedLoots.fields,
     topTaker: Schema.NullOr(Schema.Struct({ legends: Count })),
-    organizationLegendRank: Schema.NullOr(
-      Schema.Struct(organizationLegendRankFields),
-    ),
+    organizationLegendRank: Schema.NullOr(Schema.Struct(guildLegendRankFields)),
   }),
   kills: Schema.Struct({
     ...WrappedKills.fields,

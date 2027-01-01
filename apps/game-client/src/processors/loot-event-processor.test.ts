@@ -513,16 +513,16 @@ it("submits different loot effects that share an event id", async () => {
 });
 
 it.each([
-  "no Organization",
-  "no Organization for longer than the stale time",
+  "no Guild",
+  "no Guild for longer than the stale time",
   "another character only",
 ] as const)(
   "skips battle and dialog loot while the character catches for %s",
   (whitelist) => {
     const fixture = createFixture();
 
-    if (whitelist === "no Organization") seedCatchingGuildIds([]);
-    else if (whitelist.startsWith("no Organization for longer"))
+    if (whitelist === "no Guild") seedCatchingGuildIds([]);
+    else if (whitelist.startsWith("no Guild for longer"))
       seedCatchingGuildIds([], { updatedAt: NOW - 10 * 60_000 });
     else
       queryClient.setQueryData(
@@ -573,7 +573,7 @@ it.each<[string, () => Promise<void>]>([
     },
   ],
   [
-    "catches for an Organization",
+    "catches for a Guild",
     async () => {
       seedCatchingGuildIds(["guild-1"]);
     },
@@ -794,7 +794,7 @@ it("reports missing dialog snapshot with the event's deleted NPC ids", () => {
   );
 });
 
-it("consumes dialog context without submitting loot from an NPC every Organization rejects", async () => {
+it("consumes dialog context without submitting loot from an NPC every Guild rejects", async () => {
   const fixture = createFixture();
   setDialogNpcContext(501, { ...createRuntimeNpc(), weight: 9 });
   fixture.processor.handleDialogLoot(createLootEvent("dialog"));

@@ -1,4 +1,4 @@
-import { createOrganizationTestWrapper } from "@/lib/testing/router";
+import { createGuildTestWrapper } from "@/lib/testing/router";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { configureApiClients } from "@lootlog/client/transport";
 // @vitest-environment happy-dom
@@ -24,8 +24,8 @@ await initializeTestTranslations({
   "settings.reservations.sharing.inviteLink": "Link zaproszenia",
   "settings.reservations.sharing.copy": "Kopiuj",
   "settings.reservations.sharing.singleUseNotice": "Informacja",
-  "settings.reservations.sharing.partners": "Połączone organizacje",
-  "settings.reservations.sharing.noPartners": "Brak organizacji",
+  "settings.reservations.sharing.partners": "Połączone Lootlogi",
+  "settings.reservations.sharing.noPartners": "Brak Lootlogów",
   "settings.reservations.sharing.pending": "Oczekujące zaproszenia",
   "settings.reservations.sharing.pendingInvite": "Zaproszenie",
   "settings.reservations.sharing.expires": "Wygasa",
@@ -71,7 +71,7 @@ const renderSettings = async () => {
       });
     },
   );
-  const Wrapper = await createOrganizationTestWrapper();
+  const Wrapper = await createGuildTestWrapper();
   render(
     <Wrapper>
       <QueryClientProvider client={client}>

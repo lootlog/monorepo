@@ -168,16 +168,13 @@ export const linkButtons = (
   ),
 ];
 
-export const organizationUrl = (
-  webAppUrl: string,
-  guildId: string,
-  path = "",
-) => new URL(`/${guildId}${path}`, webAppUrl).toString();
+export const guildUrl = (webAppUrl: string, guildId: string, path = "") =>
+  new URL(`/${guildId}${path}`, webAppUrl).toString();
 
 export const openInLootlog = (webAppUrl: string, guildId: string, path = "") =>
   linkButtons({
     label: COMMAND_TEXT.buttons.openLootlog,
-    url: organizationUrl(webAppUrl, guildId, path),
+    url: guildUrl(webAppUrl, guildId, path),
   });
 
 export const paginationRow = (options: {

@@ -7,7 +7,7 @@ import type { ApiDatabase } from "#src/database/drizzle/database";
 import {
   memberToRoleTable,
   roleTable,
-} from "#src/database/drizzle/organization.schema";
+} from "#src/database/drizzle/guild.schema";
 
 const hydrateRoles = <Fields extends Record<string, AnyPgColumn | SQL>>(
   fields: Fields,

@@ -1,6 +1,6 @@
 import {
-  createOrganizationTestRouter,
-  createOrganizationTestWrapper,
+  createGuildTestRouter,
+  createGuildTestWrapper,
 } from "@/lib/testing/router";
 import { Storage as MemoryStorage } from "happy-dom";
 // @vitest-environment happy-dom
@@ -36,7 +36,7 @@ import {
 await initializeTestTranslations();
 
 it("cancels obsolete HID lookups and can fetch again after unmounting", async () => {
-  const RouterWrapper = await createOrganizationTestWrapper("/test-org");
+  const RouterWrapper = await createGuildTestWrapper("/test-org");
   vi.stubGlobal("localStorage", new MemoryStorage());
 
   const client = new QueryClient({
@@ -131,7 +131,7 @@ describe("LootSearchCommand search failures", () => {
   it.each([false, true])(
     "shows a service outage instead of no results (cached results: %s)",
     async (withCachedResults) => {
-      const RouterWrapper = await createOrganizationTestWrapper("/test-org");
+      const RouterWrapper = await createGuildTestWrapper("/test-org");
       const storage = new MemoryStorage();
       storage.setItem(
         "lootlog:guild:test-org:world",
@@ -240,7 +240,7 @@ describe("LootSearchCommand direct loot search", () => {
       defaultOptions: { queries: { retry: false, gcTime: 0 } },
     });
 
-    const router = createOrganizationTestRouter(
+    const router = createGuildTestRouter(
       <QueryClientProvider client={client}>
         <LootSearchCommand open onOpenChange={() => {}} />
       </QueryClientProvider>,
@@ -320,7 +320,7 @@ describe("LootSearchCommand direct loot search", () => {
   });
 });
 
-describe("LootSearchCommand as the Organization search", () => {
+describe("LootSearchCommand as the Guild search", () => {
   it("opens the loot list with the chosen filter from another page", async () => {
     vi.stubGlobal("localStorage", new MemoryStorage());
     vi.stubGlobal(
@@ -334,19 +334,19 @@ describe("LootSearchCommand as the Organization search", () => {
 
     const root = createRootRoute();
 
-    const organization = createRoute({
+    const guild = createRoute({
       getParentRoute: () => root,
       path: "$guildId",
       component: Outlet,
     });
 
     const lootList = createRoute({
-      getParentRoute: () => organization,
+      getParentRoute: () => guild,
       path: "/",
     });
 
     const timers = createRoute({
-      getParentRoute: () => organization,
+      getParentRoute: () => guild,
       path: "timers",
       component: () => (
         <QueryClientProvider client={client}>
@@ -356,9 +356,7 @@ describe("LootSearchCommand as the Organization search", () => {
     });
 
     const router = createRouter({
-      routeTree: root.addChildren([
-        organization.addChildren([lootList, timers]),
-      ]),
+      routeTree: root.addChildren([guild.addChildren([lootList, timers])]),
       history: createMemoryHistory({ initialEntries: ["/test-org/timers"] }),
     });
 
@@ -391,7 +389,7 @@ describe("LootSearchCommand as the Organization search", () => {
   });
 
   it("offers only pages to a member who cannot read loots", async () => {
-    const RouterWrapper = await createOrganizationTestWrapper("/test-org");
+    const RouterWrapper = await createGuildTestWrapper("/test-org");
     vi.stubGlobal("localStorage", new MemoryStorage());
 
     const fetch = vi.fn(async () =>
@@ -422,7 +420,7 @@ describe("LootSearchCommand as the Organization search", () => {
               canSearchLoots={false}
               pages={[
                 {
-                  id: "organization-timers",
+                  id: "guild-timers",
                   label: "Timery",
                   href: "/test-org/timers",
                 },

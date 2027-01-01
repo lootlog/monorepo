@@ -10,7 +10,7 @@ import {
   eventRespawnWindowSummaryTable,
   eventTable,
 } from "#src/database/drizzle/event.schema";
-import { memberTable } from "#src/database/drizzle/organization.schema";
+import { memberTable } from "#src/database/drizzle/guild.schema";
 
 export const makeEventAnalyticsStore = (
   database: typeof ApiDatabase.Service,

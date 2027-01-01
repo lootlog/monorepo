@@ -185,7 +185,7 @@ export const createRealtimeTest = () => {
   };
 
   const join = async (
-    organizationIds = ["guild-1"],
+    guildIds = ["guild-1"],
     accessPolicy?: AccessPolicySnapshot,
     lootSettingsGuildIds: string[] = [],
   ) => {
@@ -236,10 +236,10 @@ export const createRealtimeTest = () => {
         status: "success",
         data: {
           connectionId: "connection-1",
-          organizationIds,
+          organizationIds: guildIds,
           subscriptionScopes: [],
           lootSettingsGuildIds,
-          accessPolicy: accessPolicy ?? ownerAccessPolicy(organizationIds),
+          accessPolicy: accessPolicy ?? ownerAccessPolicy(guildIds),
         },
       });
       await joined;

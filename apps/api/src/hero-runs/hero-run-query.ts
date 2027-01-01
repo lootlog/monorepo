@@ -25,7 +25,7 @@ import {
   heroRunTable,
   heroRunVisitTable,
 } from "#src/database/drizzle/hero-run.schema";
-import { memberTable } from "#src/database/drizzle/organization.schema";
+import { memberTable } from "#src/database/drizzle/guild.schema";
 import { presentMember } from "#src/hero-sightings/hero-sighting-query";
 import { PermissionDeniedError } from "@lootlog/protocol/http/errors";
 import type { HeroSightingsGuildAccess } from "#src/hero-sightings/hero-sightings-data";

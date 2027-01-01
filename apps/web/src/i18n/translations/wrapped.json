@@ -237,9 +237,9 @@
       "ahead_public": "Więcej od tej postaci: <b>{{ahead}}</b>.",
       "nobodyAhead": "Nikt nie widział ich więcej."
     },
-    "organizationRank": {
+    "guildRank": {
       "label": "Miejsce w Lootlogu",
-      "lead": "A w Lootlogu {{organization}}",
+      "lead": "A w Lootlogu {{guild}}",
       "lead_public": "A we własnym Lootlogu",
       "headline": "{{place}}. miejsce",
       "unit_one": "wśród {{members}} gracza z legendą",
@@ -270,9 +270,9 @@
       "partySize": "drużyna: {{count}}",
       "solo": "solo"
     },
-    "organizationRanking": {
+    "guildRanking": {
       "label": "Ranking w Lootlogu",
-      "title": "Legendy w {{organization}}",
+      "title": "Legendy w {{guild}}",
       "you": "Ty",
       "footer": "Liczba obok to legendy, które wypadły przy graczu w tym roku.",
       "footerOutside": "Ty: {{place}}. miejsce, {{legends}}."

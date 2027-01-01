@@ -2,14 +2,14 @@ import { expect, it } from "bun:test";
 import { Effect } from "effect";
 import { eq } from "drizzle-orm";
 import { createDatabaseBoundary } from "../../../test/database-fixtures.js";
-import { createGuildFixture } from "../../../test/organization-fixtures.js";
-import { guildTable } from "#src/database/drizzle/organization.schema";
+import { createGuildFixture } from "../../../test/guild-fixtures.js";
+import { guildTable } from "#src/database/drizzle/guild.schema";
 import { seedWinningFight } from "./event-winning-fight.fixture.js";
-import { organizationLootRecordTable } from "#src/database/drizzle/loot.schema";
+import { guildLootRecordTable } from "#src/database/drizzle/loot.schema";
 import { userMargonemAccountTable } from "#src/database/drizzle/user.schema";
 import { verifiedParty } from "./event-victory.js";
 
-it("requires a unique visible winning fight, matching Organization, world, runtime NPC and unambiguous account ownership", async () => {
+it("requires a unique visible winning fight, matching Guild, world, runtime NPC and unambiguous account ownership", async () => {
   const { run, database: db, dispose } = await createDatabaseBoundary();
 
   try {
@@ -44,9 +44,9 @@ it("requires a unique visible winning fight, matching Organization, world, runti
           .values({ accountId: "7", userId: "other", verifiedAt: now });
         expect(yield* proof()).toEqual({ winners: new Set(), complete: false });
         yield* db
-          .update(organizationLootRecordTable)
+          .update(guildLootRecordTable)
           .set({ archivedAt: now })
-          .where(eq(organizationLootRecordTable.lootId, 1));
+          .where(eq(guildLootRecordTable.lootId, 1));
         expect(yield* proof()).toBeUndefined();
       }),
     );

@@ -12,7 +12,7 @@ import { encodeUnknownResponse } from "#src/shared/schema/encode-response";
 import { LootCreatedNotificationEventV2Schema } from "@lootlog/schema/notifications";
 import { RabbitRoutingKey } from "@lootlog/protocol/rabbit/topology";
 import type { ApiDatabase } from "#src/database/drizzle/database";
-import { organizationLootRecordTable } from "#src/database/drizzle/loot.schema";
+import { guildLootRecordTable } from "#src/database/drizzle/loot.schema";
 import { lootPublicationOutboxTable } from "#src/database/drizzle/loot-publication-outbox.schema";
 import { makeOutboxDispatcher } from "@lootlog/database/outbox";
 
@@ -57,10 +57,10 @@ const lootPublicationAge = Metric.histogram("loot.publication.age_ms", {
 });
 
 export const makeLootSnapshotReader =
-  (query: Pick<LootQueryOperations, "fetchOrganizationLoot">) =>
+  (query: Pick<LootQueryOperations, "fetchGuildLoot">) =>
   (guildId: string, lootId: number) =>
     query
-      .fetchOrganizationLoot(guildId, lootId)
+      .fetchGuildLoot(guildId, lootId)
       .pipe(
         Effect.map((loot) =>
           loot ? encodeUnknownResponse(LootResponse, loot) : null,
@@ -70,7 +70,7 @@ export const makeLootSnapshotReader =
 export const makeLootPublicationDispatcher = (
   database: typeof ApiDatabase.Service,
   rabbit: Pick<typeof RabbitMessaging.Service, "publish">,
-  invalidateCaches: (organizationIds: string[]) => Effect.Effect<void, unknown>,
+  invalidateCaches: (guildIds: string[]) => Effect.Effect<void, unknown>,
   readLoot: (
     guildId: string,
     lootId: number,
@@ -87,25 +87,25 @@ export const makeLootPublicationDispatcher = (
         )(row.payload);
 
         const records = yield* transaction
-          .select({ guildId: organizationLootRecordTable.guildId })
-          .from(organizationLootRecordTable)
+          .select({ guildId: guildLootRecordTable.guildId })
+          .from(guildLootRecordTable)
           .where(
             and(
-              eq(organizationLootRecordTable.lootId, row.lootId),
-              inArray(organizationLootRecordTable.guildId, row.organizationIds),
-              isNull(organizationLootRecordTable.archivedAt),
+              eq(guildLootRecordTable.lootId, row.lootId),
+              inArray(guildLootRecordTable.guildId, row.organizationIds),
+              isNull(guildLootRecordTable.archivedAt),
             ),
           );
 
-        const organizationIds = records.map(({ guildId }) => guildId);
+        const guildIds = records.map(({ guildId }) => guildId);
 
-        if (organizationIds.length > 0) {
+        if (guildIds.length > 0) {
           if (payload.kind === "cache") {
-            yield* invalidateCaches(organizationIds);
+            yield* invalidateCaches(guildIds);
           } else {
             let data =
               payload.routingKey === RabbitRoutingKey.NOTIFICATIONS_LOOT_CREATED
-                ? { ...payload.data, guildIds: organizationIds }
+                ? { ...payload.data, guildIds: guildIds }
                 : payload.data;
 
             if (payload.routingKey === RabbitRoutingKey.GUILDS_LOOTS_CREATE) {

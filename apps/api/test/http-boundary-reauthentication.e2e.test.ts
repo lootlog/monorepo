@@ -14,7 +14,7 @@ import type { RedisService } from "#src/redis/redis.service";
 import { Effect, Schema } from "effect";
 import { eq } from "drizzle-orm";
 import { ReauthenticationRequired } from "@lootlog/protocol/http/errors";
-import { memberTable } from "../src/database/drizzle/organization.schema.js";
+import { memberTable } from "../src/database/drizzle/guild.schema.js";
 import {
   authorizedGuildId,
   caller,

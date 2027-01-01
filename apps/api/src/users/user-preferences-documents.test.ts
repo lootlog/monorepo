@@ -63,7 +63,7 @@ test("the flat preference route writes settings documents", async () => {
   }
 });
 
-test("visibility edits from stale browsers preserve unrelated organizations and remain idempotent", async () => {
+test("visibility edits from stale browsers preserve unrelated guilds and remain idempotent", async () => {
   const { boundary, data, run } = await setup();
 
   const save = (hiddenGuildIds: string[], previousHiddenGuildIds?: string[]) =>

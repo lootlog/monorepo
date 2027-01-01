@@ -3,9 +3,9 @@ import { eventMessage, type RabbitMessaging } from "@lootlog/messaging";
 import { Clock, Effect, Result } from "effect";
 import { eq } from "drizzle-orm";
 import { RabbitRoutingKey } from "@lootlog/protocol/rabbit/topology";
-import type { MemberRefreshJobUpdated } from "@lootlog/protocol/realtime/organization-events";
+import type { MemberRefreshJobUpdated } from "@lootlog/protocol/realtime/guild-events";
 import type { ApiDatabaseValue } from "#src/database/drizzle/database";
-import { memberRefreshJobTable } from "#src/database/drizzle/organization.schema";
+import { memberRefreshJobTable } from "#src/database/drizzle/guild.schema";
 
 export const makeMemberBulkRefreshProcessor = (
   database: ApiDatabaseValue,

@@ -6,6 +6,6 @@ export default {
   surfaces: ["game-client"],
   title: "Daty respów i zastępstwa w Eventach",
   summary:
-    "Przy godzinach respu widzisz teraz datę. W opcjach mapy możesz poprosić o zmianę wszystkich lub jednego gracza. Organizację przełączysz tak jak w Timerach i Poszukiwaniach.",
+    "Przy godzinach respu widzisz teraz datę. W opcjach mapy możesz poprosić o zmianę wszystkich lub jednego gracza. Lootlog przełączysz tak jak w Timerach i Poszukiwaniach.",
   docs: "events",
 } satisfies ChangelogEntry;

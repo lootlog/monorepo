@@ -7,13 +7,13 @@ import { createDatabaseBoundary } from "../../test/database-fixtures.js";
 import {
   createGuildFixture,
   createMemberFixture,
-} from "../../test/organization-fixtures.js";
+} from "../../test/guild-fixtures.js";
 import {
   guildTable,
   memberTable,
   memberToRoleTable,
   roleTable,
-} from "#src/database/drizzle/organization.schema";
+} from "#src/database/drizzle/guild.schema";
 import { playerSnapshotTable } from "#src/database/drizzle/loot.schema";
 import {
   timerTable,
@@ -389,7 +389,7 @@ it.each([
   },
 );
 
-it("only offers recovery for a complete deletion in its organization and world, with write access", async () => {
+it("only offers recovery for a complete deletion in its guild and world, with write access", async () => {
   const boundary = await createDatabaseBoundary();
 
   try {

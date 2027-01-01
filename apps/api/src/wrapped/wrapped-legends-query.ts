@@ -19,9 +19,9 @@ import {
   lootSubmissionTable as submission,
   lootTable as loot,
   npcSnapshotTable as npc,
-  organizationLootRecordTable as record,
+  guildLootRecordTable as record,
 } from "#src/database/drizzle/loot.schema";
-import { memberTable as member } from "#src/database/drizzle/organization.schema";
+import { memberTable as member } from "#src/database/drizzle/guild.schema";
 import { legend, strongestNpcRank } from "#src/loots/query/loot-stats-query";
 import { inIntArray } from "#src/shared/sql-array";
 import {
@@ -205,7 +205,7 @@ export const buildLegendTotalsQuery = (
     .from(items);
 };
 
-export const buildOrganizationLegendRankingQuery = (
+export const buildGuildLegendRankingQuery = (
   database: WrappedDatabase,
   options: LegendsPerPlayerOptions & { legends: number; limit: number },
 ) => {
@@ -231,7 +231,7 @@ export const buildOrganizationLegendRankingQuery = (
     .limit(options.limit);
 };
 
-export const buildUserLootOrganizationQuery = (
+export const buildUserLootGuildQuery = (
   database: WrappedDatabase,
   options: { lootIds: readonly number[]; visibleRecord: SQL },
 ) =>

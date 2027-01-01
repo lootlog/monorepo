@@ -1,0 +1,72 @@
+import type { FeedGroup } from "./live-feed-state";
+import {
+  Avatar,
+  AvatarFallback,
+  AvatarImage,
+} from "@lootlog/ui/components/avatar";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger,
+} from "@lootlog/ui/components/tooltip";
+import { Link } from "@tanstack/react-router";
+
+const VISIBLE_GUILDS = 3;
+
+type Props = {
+  guildIcons: ReadonlyMap<string, string | null | undefined> | undefined;
+  guilds: FeedGroup["guilds"];
+};
+
+export const LiveFeedGuilds = ({ guilds, guildIcons }: Props) => {
+  const hidden = guilds.slice(VISIBLE_GUILDS);
+
+  return (
+    <TooltipProvider>
+      <div className="flex items-center justify-end gap-1 @max-sm:max-w-13 @max-sm:flex-wrap">
+        {guilds.slice(0, VISIBLE_GUILDS).map((guild) => (
+          <Tooltip key={guild.id}>
+            <TooltipTrigger
+              render=<Link
+                to="/$guildId"
+                params={{
+                  guildId: guild.vanityUrl ?? guild.id,
+                }}
+                aria-label={guild.name}
+                className="size-6 shrink-0 rounded-md focus-ring"
+              />
+            >
+              <Avatar className="size-6 rounded-md" aria-hidden>
+                <AvatarImage
+                  src={guildIcons?.get(guild.id) ?? undefined}
+                  alt=""
+                />
+                <AvatarFallback className="rounded-none text-[0.625rem] font-medium">
+                  {guild.name.charAt(0).toUpperCase() || "?"}
+                </AvatarFallback>
+              </Avatar>
+            </TooltipTrigger>
+            <TooltipContent>{guild.name}</TooltipContent>
+          </Tooltip>
+        ))}
+        {hidden.length > 0 && (
+          <Tooltip>
+            <TooltipTrigger
+              render=<button
+                type="button"
+                aria-label={hidden.map(({ name }) => name).join(", ")}
+                className="flex h-6 min-w-6 shrink-0 items-center justify-center rounded-md bg-muted px-1 text-[0.625rem] font-semibold tabular-nums text-muted-foreground focus-ring"
+              />
+            >
+              +{hidden.length}
+            </TooltipTrigger>
+            <TooltipContent className="max-w-64">
+              {hidden.map(({ name }) => name).join(", ")}
+            </TooltipContent>
+          </Tooltip>
+        )}
+      </div>
+    </TooltipProvider>
+  );
+};

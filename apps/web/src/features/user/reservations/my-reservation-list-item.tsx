@@ -22,7 +22,7 @@ import {
   LIST_TILE_HOVER_CLASS,
 } from "@lootlog/ui/lib/list-tile";
 import { MetaItem } from "@/components/common/meta-item";
-import { useReservationOrganizationIcon } from "@/hooks/use-reservation-organization-icon";
+import { useReservationGuildIcon } from "@/hooks/use-reservation-guild-icon";
 import { timestampToDate } from "@/utils/date/parse-timestamp-to-date";
 
 type MyReservationListItemProps = {
@@ -46,9 +46,7 @@ export function MyReservationListItem({
 }: MyReservationListItemProps) {
   const { t } = useTranslation();
 
-  const organizationIconUrl = useReservationOrganizationIcon(
-    reservation.sourceOrganization,
-  );
+  const guildIconUrl = useReservationGuildIcon(reservation.sourceOrganization);
 
   const canEdit = showEdit && reservation.canEdit;
   const canCancel = showCancel && reservation.canCancel;
@@ -70,7 +68,7 @@ export function MyReservationListItem({
               />
             >
               <Avatar className="size-9 rounded-lg" aria-hidden>
-                <AvatarImage src={organizationIconUrl ?? undefined} alt="" />
+                <AvatarImage src={guildIconUrl ?? undefined} alt="" />
                 <AvatarFallback className="rounded-none text-sm font-semibold">
                   {reservation.sourceOrganization.name
                     .charAt(0)

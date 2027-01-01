@@ -1,5 +1,5 @@
 import type { ApiDatabase } from "#src/database/drizzle/database";
-import { apiKeyOrganizationFilter } from "#src/runtime/auth/organization-scope";
+import { apiKeyGuildFilter } from "#src/runtime/auth/guild-scope";
 import { Effect } from "effect";
 import {
   AccessRequirement,
@@ -24,8 +24,8 @@ import {
   memberTable,
   memberToRoleTable,
   roleTable,
-} from "#src/database/drizzle/organization.schema";
-import { operationalGuild } from "#src/guilds/organization-operational";
+} from "#src/database/drizzle/guild.schema";
+import { operationalGuild } from "#src/guilds/guild-operational";
 
 export const roleGrantsAny = (permissions: readonly Capability[]) =>
   arrayOverlaps(roleTable.permissions, capabilitiesGrantingAny(permissions));
@@ -91,7 +91,7 @@ export const accessibleGuildsQuery = (
   discordId: string,
   permissions: ReadonlyArray<Capability>,
 ) =>
-  Effect.map(apiKeyOrganizationFilter(guildTable.id), (keyScope) => {
+  Effect.map(apiKeyGuildFilter(guildTable.id), (keyScope) => {
     const roleGrantedGuildIds = database
       .select({ guildId: memberTable.guildId })
       .from(memberTable)

@@ -120,7 +120,7 @@ export const AddHeroSightingRequest = Schema.Struct({
     name: TypedText(100),
     lvl: LevelFilter.check(Schema.isGreaterThanOrEqualTo(1)).annotate({
       description:
-        "Used for a hero the Organization has not sighted in this world yet; a known hero keeps its recorded level.",
+        "Used for a hero the Guild has not sighted in this world yet; a known hero keeps its recorded level.",
     }),
     prof: Schema.optionalKey(
       Schema.String.annotate({
@@ -164,7 +164,7 @@ export const HeroSightingHistoryQuery = Schema.Struct({
   }),
 });
 
-export const HeroSightingOrganizationPath = Schema.Struct({
+export const HeroSightingGuildPath = Schema.Struct({
   guildId: Schema.String.annotate({ examples: ["guild_123"] }),
 });
 

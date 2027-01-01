@@ -24,21 +24,20 @@ timers inside the game.
 
 ## Concepts
 
-**Organization.** The group your data belongs to. Each Organization is anchored
-to one Discord server and usually represents one faction, which can include
-several Margonem clans and players without a clan. Players see an Organization
-as a _Lootlog_. API paths and fields call its Discord server a `guild`, so
-`guildId` is the Organization's Discord server ID.
+**Guild.** A group's shared workspace, called a _Lootlog_ in the game and
+web app. Each Guild corresponds to one Discord server. Its members usually
+play on the same side in Margonem and can belong to different clans or no
+clan. The API uses the Discord server ID as `guildId`.
 
 **User and Member.** A User is a person with a Lootlog account, signed in with
-Discord. A Member is a User whose Discord membership places them in an
-Organization. Discord roles decide what a Member can read and change.
+Discord. A Member is a User whose Discord membership places them in a
+Guild. Discord roles decide what a Member can read and change.
 
 **Player and world.** A Player is a Margonem character. Timers, loot and kills
 belong to one world, such as `fobos`, so most lists take a `world` filter.
 
 **Access follows the user.** An API key acts as the User who created it. It
-reaches only the Organizations selected for the key, and inside them only what
+reaches only the Guilds selected for the key, and inside them only what
 that User can access in Lootlog right now. See
 [keys and permissions](/docs/keys).
 
@@ -48,7 +47,7 @@ Lootlog is split into five HTTP services. One API key works for all of them.
 
 | Service   | Base URL                       | What it serves                                         |
 | --------- | ------------------------------ | ------------------------------------------------------ |
-| Main API  | `https://api.lootlog.pl`       | Organizations, Members, timers, loot, kills and events |
+| Main API  | `https://api.lootlog.pl`       | Guilds, Members, timers, loot, kills and events        |
 | Activity  | `https://activity.lootlog.pl`  | The activity log, Member activity and your online time |
 | Battlelog | `https://battlelog.lootlog.pl` | Recorded battles and their analytics                   |
 | Catalog   | `https://catalog.lootlog.pl`   | Margonem items and NPCs, and the item and NPC catalog  |

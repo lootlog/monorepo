@@ -134,7 +134,7 @@ describe("shared presence map projection with rows", () => {
     rows.unmount();
   });
 
-  it.each(["disconnect", "location revocation", "organization removal"])(
+  it.each(["disconnect", "location revocation", "guild removal"])(
     "invalidates occupied maps during refresh after %s and ignores its delayed snapshot",
     async (invalidation) => {
       const harness = createOnlinePlayersTest();

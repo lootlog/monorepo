@@ -9,7 +9,7 @@ import { memberSession } from "./lootlog-client.js";
 import {
   linkButtons,
   lootlogEmbed,
-  organizationUrl,
+  guildUrl,
   type SlashCommand,
 } from "./slash-command.js";
 
@@ -94,7 +94,7 @@ export const lootlogCommand: SlashCommand = {
           ],
           components: linkButtons({
             label: COMMAND_TEXT.buttons.openLootlog,
-            url: organizationUrl(webAppUrl, invocation.guildId, "/settings"),
+            url: guildUrl(webAppUrl, invocation.guildId, "/settings"),
           }),
           ephemeral: true,
         };
@@ -106,7 +106,7 @@ export const lootlogCommand: SlashCommand = {
           components: linkButtons(
             {
               label: COMMAND_TEXT.buttons.openLootlog,
-              url: organizationUrl(webAppUrl, invocation.guildId),
+              url: guildUrl(webAppUrl, invocation.guildId),
             },
             {
               label: COMMAND_TEXT.buttons.installation,
@@ -146,7 +146,7 @@ export const lootlogCommand: SlashCommand = {
         ],
         components: linkButtons({
           label: COMMAND_TEXT.buttons.openLootlog,
-          url: organizationUrl(webAppUrl, invocation.guildId),
+          url: guildUrl(webAppUrl, invocation.guildId),
         }),
       };
     }),

@@ -12,12 +12,12 @@ import {
   lootNpcTable,
   lootTable,
   npcSnapshotTable,
-  organizationLootRecordTable,
+  guildLootRecordTable,
 } from "#src/database/drizzle/loot.schema";
 import { npcSpawnPositionTable } from "#src/database/drizzle/npc-spawn.schema";
-import { guildTable } from "#src/database/drizzle/organization.schema";
+import { guildTable } from "#src/database/drizzle/guild.schema";
 import { makeMonsterStatisticsPublisher } from "#src/loots/monster-statistics";
-import { createOrganizationLootRecordFixture } from "./loot-fixtures.js";
+import { createGuildLootRecordFixture } from "./loot-fixtures.js";
 
 const runtime = ManagedRuntime.make(ApiDatabaseLive);
 
@@ -194,7 +194,7 @@ it(
 );
 
 it(
-  "publishes how often a boss's kills drop each item, counting each kill and drop once over the Organizations that could record it",
+  "publishes how often a boss's kills drop each item, counting each kill and drop once over the Guilds that could record it",
   async () => {
     const name = `Heros ${crypto.randomUUID()}`;
     const world = `rates-${crypto.randomUUID()}`;
@@ -314,10 +314,10 @@ it(
                 hid: crypto.randomUUID(),
               })),
             );
-            yield* database.insert(organizationLootRecordTable).values(
+            yield* database.insert(guildLootRecordTable).values(
               loots.flatMap(({ id }) =>
                 guildIds.map((guildId) =>
-                  createOrganizationLootRecordFixture({
+                  createGuildLootRecordFixture({
                     lootId: id,
                     guildId,
                     updatedAt: now,

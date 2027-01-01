@@ -1,5 +1,5 @@
 import { ForwardAuthIdentity } from "#src/runtime/auth/forward-auth-identity";
-import { createGuildFixture } from "../../../test/organization-fixtures.js";
+import { createGuildFixture } from "../../../test/guild-fixtures.js";
 import { describe, expect, it } from "bun:test";
 import { createAccessPolicy } from "@lootlog/domain/access-policy";
 import { Capability } from "@lootlog/schema/permissions";
@@ -232,7 +232,7 @@ describe("Kills and Loots HttpApi handlers", () => {
     expect(dataAccessed).toBe(false);
   });
 
-  it("requires loot read permission before any Organization data access", async () => {
+  it("requires loot read permission before any Guild data access", async () => {
     const authorizationCalls: Array<{
       guildId: string;
       anyOf: ReadonlyArray<string>;
@@ -277,7 +277,7 @@ describe("Kills and Loots HttpApi handlers", () => {
     expect(dataAccessed).toBe(false);
   });
 
-  it("does not cross the requested Organization boundary", async () => {
+  it("does not cross the requested Guild boundary", async () => {
     const denied = new RecordsAccessDenied({
       status: 403,
       code: "ORGANIZATION_ACCESS_DENIED",
@@ -316,7 +316,7 @@ describe("Kills and Loots HttpApi handlers", () => {
     expect(dataAccessed).toBe(false);
   });
 
-  it("maps a hidden or cross-Organization loot to not-found", async () => {
+  it("maps a hidden or cross-Guild loot to not-found", async () => {
     const error = await Effect.runPromise(
       Effect.flip(
         fetchLoot("guild-a", 42).pipe(

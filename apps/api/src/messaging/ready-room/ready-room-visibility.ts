@@ -13,9 +13,9 @@ import {
   memberTable,
   memberToRoleTable,
   roleTable,
-} from "#src/database/drizzle/organization.schema";
+} from "#src/database/drizzle/guild.schema";
 import type { ReadyRoomAggregate } from "./ready-room.types.js";
-import { operationalGuild } from "#src/guilds/organization-operational";
+import { operationalGuild } from "#src/guilds/guild-operational";
 
 export const readyRoomSourceVisibility = Effect.fn("readyRoomSourceVisibility")(
   function* (

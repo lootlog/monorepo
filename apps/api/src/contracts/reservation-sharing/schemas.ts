@@ -1,14 +1,14 @@
 import * as Schema from "effect/Schema";
 import { NonEmptyString, DateTimeString } from "@lootlog/schema/http-scalars";
 
-const PartnerOrganization = Schema.Struct({
+const PartnerGuild = Schema.Struct({
   name: Schema.String,
   iconUrl: Schema.NullOr(Schema.String),
 });
 
 const ReservationShare = Schema.Struct({
   id: Schema.String,
-  partner: PartnerOrganization,
+  partner: PartnerGuild,
   createdAt: DateTimeString,
 });
 
@@ -38,11 +38,11 @@ export const CreatedReservationShareInvitationResponse = Schema.Struct({
 }).annotate({ identifier: "CreateReservationShareInvitationResponseDto" });
 
 export const ReservationShareInvitationPreviewResponse = Schema.Struct({
-  sourceOrganization: PartnerOrganization,
+  sourceOrganization: PartnerGuild,
   expiresAt: DateTimeString,
   eligibleTargetOrganizations: Schema.Array(
     Schema.Struct({
-      ...PartnerOrganization.fields,
+      ...PartnerGuild.fields,
       id: Schema.String,
     }),
   ),
@@ -59,7 +59,7 @@ export const AcceptedReservationShareResponse = ReservationShare.annotate({
   identifier: "AcceptReservationShareInvitationResponseDto",
 });
 
-export const ReservationSharingOrganizationPath = Schema.Struct({
+export const ReservationSharingGuildPath = Schema.Struct({
   guildId: Schema.String,
 });
 

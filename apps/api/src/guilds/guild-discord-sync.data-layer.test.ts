@@ -2,11 +2,11 @@ import { afterEach, beforeEach, expect, setSystemTime, test } from "bun:test";
 import type { DiscordGuildSyncState } from "@lootlog/schema/discord";
 import { Effect } from "effect";
 import { createDatabaseBoundary } from "../../test/database-fixtures.js";
-import { createGuildFixture } from "../../test/organization-fixtures.js";
+import { createGuildFixture } from "../../test/guild-fixtures.js";
 import {
   discordGuildSyncStateTable,
   guildTable,
-} from "#src/database/drizzle/organization.schema";
+} from "#src/database/drizzle/guild.schema";
 import { RateLimitedError } from "@lootlog/protocol/http/errors";
 import { makeGuildDiscordSyncData } from "./guild-discord-sync.data-layer.js";
 

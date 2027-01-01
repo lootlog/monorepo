@@ -2,7 +2,7 @@ import { withEventCardStats } from "./event-card-stats.js";
 import {
   memberTable,
   type roleTable,
-} from "#src/database/drizzle/organization.schema";
+} from "#src/database/drizzle/guild.schema";
 import {
   activeTargetWindow,
   windowRevision,

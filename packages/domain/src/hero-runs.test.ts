@@ -80,14 +80,14 @@ it("keeps the newest run when updates arrive out of order", () => {
   const latest = { ...base, id: 2, revision: 3 };
 
   const otherWorld = { ...base, world: "tempest", id: 3, revision: 1 };
-  const otherOrganization = { ...base, guildId: "other", id: 4, revision: 1 };
+  const otherGuild = { ...base, guildId: "other", id: 4, revision: 1 };
 
   expect(
     upsertNewestHeroRun(
-      [otherWorld, otherOrganization, { ...latest, revision: 2 }],
+      [otherWorld, otherGuild, { ...latest, revision: 2 }],
       latest,
     ),
-  ).toEqual([otherWorld, otherOrganization, latest]);
+  ).toEqual([otherWorld, otherGuild, latest]);
   expect(upsertNewestHeroRun([latest], { ...latest })).toEqual([latest]);
   expect(
     upsertNewestHeroRun([latest], { ...base, id: 2, revision: 2 }),

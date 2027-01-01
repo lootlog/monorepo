@@ -2,14 +2,14 @@ import { TaggedError as TaggedErrorClass } from "effect/Schema";
 import { and, countDistinct, eq, gte, isNull, sql } from "drizzle-orm";
 import { Context, Effect, Layer, Schema } from "effect";
 import { ApiDatabase } from "#src/database/drizzle/database";
-import { guildTable } from "#src/database/drizzle/organization.schema";
+import { guildTable } from "#src/database/drizzle/guild.schema";
 import {
   itemSnapshotTable,
   lootItemTable,
   lootTable,
-  organizationLootRecordTable,
+  guildLootRecordTable,
 } from "#src/database/drizzle/loot.schema";
-import { operationalGuild } from "#src/guilds/organization-operational";
+import { operationalGuild } from "#src/guilds/guild-operational";
 
 export type GuildStatsCardGuild = {
   readonly id: string;
@@ -86,11 +86,8 @@ export class PublicGuildStatsCardRepository extends Context.Service<
                   Number,
                 ),
             })
-            .from(organizationLootRecordTable)
-            .innerJoin(
-              lootTable,
-              eq(lootTable.id, organizationLootRecordTable.lootId),
-            )
+            .from(guildLootRecordTable)
+            .innerJoin(lootTable, eq(lootTable.id, guildLootRecordTable.lootId))
             .leftJoin(lootItemTable, eq(lootItemTable.lootId, lootTable.id))
             .leftJoin(
               itemSnapshotTable,
@@ -98,8 +95,8 @@ export class PublicGuildStatsCardRepository extends Context.Service<
             )
             .where(
               and(
-                eq(organizationLootRecordTable.guildId, guildId),
-                isNull(organizationLootRecordTable.archivedAt),
+                eq(guildLootRecordTable.guildId, guildId),
+                isNull(guildLootRecordTable.archivedAt),
                 gte(lootTable.createdAt, dateFrom),
               ),
             )

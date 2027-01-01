@@ -116,7 +116,7 @@ export class MapThreatSource {
         this.socket
           .getAccessPolicy()
           ?.organizations.find(
-            (organization) => organization.organizationId === this.guildId,
+            (guild) => guild.organizationId === this.guildId,
           ),
       )
     );

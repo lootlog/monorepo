@@ -72,7 +72,7 @@ describe("realtime Dragonfly integration: presence offline claims", () => {
     expect(offline.events).toHaveLength(1);
   });
 
-  test("offline decisions reread a later Organization group after a reconnect delayed by publication", async () => {
+  test("offline decisions reread a later Guild group after a reconnect delayed by publication", async () => {
     await using redis = await openStore();
     const reconnectStored = Promise.withResolvers<void>();
     const resumeReconnect = Promise.withResolvers<void>();
@@ -136,7 +136,7 @@ describe("realtime Dragonfly integration: presence offline claims", () => {
         reconnecting = connect(presence, second);
         await reconnectStored.promise;
         expect(
-          await redis.store.command.get("presence:organization-1:group-second"),
+          await redis.store.command.get("presence:guild-1:group-second"),
         ).not.toBeNull();
         expect(await redis.store.command.get(secondKey)).not.toBeNull();
       };

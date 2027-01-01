@@ -35,7 +35,7 @@ describe("chat read state", () => {
     expect(receiveChatMessage(read, first)).toBe(read);
   });
 
-  it("clears older conversations at the bottom without clearing reports or another organization", () => {
+  it("clears older conversations at the bottom without clearing reports or another guild", () => {
     const older = createChatMessage({ id: "older", message: "Earlier" });
     const latest = createChatMessage({ id: "latest", message: "Later" });
     const report = createChatMessage({ id: "report", type: "NPC" });
@@ -111,7 +111,7 @@ describe("chat read state", () => {
     expect(reconcile(new Set([NpcTypeEnum.TITAN])).reports).toBe(false);
   });
 
-  it("bounds received metadata per organization to the retained history", () => {
+  it("bounds received metadata per guild to the retained history", () => {
     let state = receiveChatMessage({}, createChatMessage({ guildId: "other" }));
 
     for (let index = 0; index < 301; index++) {
@@ -158,7 +158,7 @@ describe("chat read state", () => {
     );
   });
 
-  it("does not mark copies in another organization read from a single-organization view", () => {
+  it("does not mark copies in another guild read from a single-guild view", () => {
     const first = createChatMessage({ id: "a", guildId: "a" });
     const copy = createChatMessage({ id: "b", guildId: "b" });
 

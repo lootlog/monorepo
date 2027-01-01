@@ -14,8 +14,8 @@ import type { ApiDatabase } from "#src/database/drizzle/database";
 import {
   guildWrappedTable,
   memberTable,
-} from "#src/database/drizzle/organization.schema";
-import { organizationLootRecordTable } from "#src/database/drizzle/loot.schema";
+} from "#src/database/drizzle/guild.schema";
+import { guildLootRecordTable } from "#src/database/drizzle/loot.schema";
 import {
   readableRoles,
   visibilityCacheScope,
@@ -31,12 +31,12 @@ import { makeInFlight } from "@lootlog/instrumentation/in-flight";
 import {
   buildGuildLootHoursQuery,
   buildGuildWrappedKillQueries,
-  buildOrganizationLootCountsQuery,
+  buildGuildLootCountsQuery,
   buildWrappedPartiesQuery,
   buildWrappedSocialiteQuery,
 } from "./guild-wrapped-query.js";
 import {
-  rankOrganization,
+  rankGuild,
   summarizeGuildKillDays,
   summarizeLegendAwards,
   summarizeMemberAwards,
@@ -54,9 +54,9 @@ import {
   pickRarestLegends,
 } from "./wrapped-legends-stats.js";
 
-const ORGANIZATION_COUNTS_TTL_SECONDS = 24 * 60 * 60;
+const GUILD_COUNTS_TTL_SECONDS = 24 * 60 * 60;
 
-const OrganizationLootCounts = Schema.Array(
+const GuildLootCounts = Schema.Array(
   Schema.Struct({ guildId: Schema.String, loots: Schema.Finite }),
 );
 
@@ -85,7 +85,7 @@ export const makeGuildWrapped = (
     const capabilities = getEffectiveCapabilities(accessPolicy);
 
     const visibility = buildLootNpcVisibilityCondition(
-      organizationLootRecordTable.npcVisibility,
+      guildLootRecordTable.npcVisibility,
       capabilities,
       [...roles],
     );
@@ -107,11 +107,11 @@ export const makeGuildWrapped = (
         runLootStatsQuery("wrapped.guild-kill-members", killQueries.members),
         redis.getOrSetJson({
           key: `wrapped-organization-loots:v2:${year}`,
-          codec: makeJsonCodec(OrganizationLootCounts),
-          ttlSeconds: ORGANIZATION_COUNTS_TTL_SECONDS,
+          codec: makeJsonCodec(GuildLootCounts),
+          ttlSeconds: GUILD_COUNTS_TTL_SECONDS,
           factory: runLootStatsQuery(
             "wrapped.organization-loot-counts",
-            buildOrganizationLootCountsQuery(database, range),
+            buildGuildLootCountsQuery(database, range),
           ),
           onError: (error) =>
             Effect.logWarning("Wrapped ranking cache unavailable", error),
@@ -216,7 +216,7 @@ export const makeGuildWrapped = (
             ? { name: socialite.name, teammates: socialite.teammates }
             : null,
       },
-      standing: rankOrganization(counts, guildId),
+      standing: rankGuild(counts, guildId),
     };
 
     return payload;

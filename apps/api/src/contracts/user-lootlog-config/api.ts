@@ -8,8 +8,8 @@ import {
   CharacterLootlogConfigResponse,
   LootlogAccountPath,
   UpdateCharacterLootlogConfigRequest,
-  PlayersCatchingOrganizationsResponse,
-  PlayersCatchingOrganizationsRequest,
+  PlayersCatchingGuildsResponse,
+  PlayersCatchingGuildsRequest,
   AccountLootlogConfigResponse,
 } from "./schemas.js";
 
@@ -40,8 +40,8 @@ export class UserLootlogConfigGroup extends apiGroup("user-lootlog-config")
       "getPlayersCatchingGuilds",
       "/users/@me/lootlog-config/players/catching-guilds/batch",
       {
-        payload: PlayersCatchingOrganizationsRequest,
-        success: PlayersCatchingOrganizationsResponse,
+        payload: PlayersCatchingGuildsRequest,
+        success: PlayersCatchingGuildsResponse,
       },
     )
       .annotate(OpenApi.Summary, "Get visible players catching guilds")

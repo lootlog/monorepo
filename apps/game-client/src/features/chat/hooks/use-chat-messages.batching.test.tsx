@@ -141,7 +141,7 @@ describe("useChatMessagesListener frame batching", () => {
     expect(cached()).toEqual([message("after-clear")]);
   });
 
-  it("publishes each organization at most once in the same frame", async () => {
+  it("publishes each guild at most once in the same frame", async () => {
     mount();
     const updates: string[] = [];
 

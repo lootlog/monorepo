@@ -46,7 +46,7 @@ describe("shared presence map projection", () => {
     await source.refresh();
     expect(source.getSnapshot().accessState).toBe("forbidden");
 
-    act(() => getSocket().setPresenceOrganizations(["guild-1"]));
+    act(() => getSocket().setPresenceGuilds(["guild-1"]));
 
     const publication = harness.wire.frames.findLast(
       (frame) => "type" in frame && frame.type === "presence.publish",

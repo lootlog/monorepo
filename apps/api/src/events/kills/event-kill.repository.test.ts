@@ -1,14 +1,14 @@
 import { expect, it } from "bun:test";
 import { Effect } from "effect";
 import { createDatabaseBoundary } from "../../../test/database-fixtures.js";
-import { createGuildFixture } from "../../../test/organization-fixtures.js";
+import { createGuildFixture } from "../../../test/guild-fixtures.js";
 import {
   eventHeroKillTable,
   eventScoringRevisionTable,
   eventHeroNpcTable,
   eventTable,
 } from "#src/database/drizzle/event.schema";
-import { guildTable } from "#src/database/drizzle/organization.schema";
+import { guildTable } from "#src/database/drizzle/guild.schema";
 import { makeEventKillStore } from "./event-kill.repository.js";
 
 it("records one kill per hero respawn window even when Redis no longer remembers it", async () => {

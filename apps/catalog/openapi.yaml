@@ -2437,7 +2437,7 @@ components:
                 - lootMode
               additionalProperties: false
             - type: "null"
-          description: How often the boss drops the item, counted by the Organizations whose loot settings keep its rarity, from their hourly kill counts on. Lootlog recomputes it daily and gives none for other NPCs or under 100 such kills.
+          description: How often the boss drops the item, counted by the Guilds whose loot settings keep its rarity, from their hourly kill counts on. Lootlog recomputes it daily and gives none for other NPCs or under 100 such kills.
       required:
         - key
         - id

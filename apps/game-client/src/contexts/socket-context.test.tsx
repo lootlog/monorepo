@@ -146,7 +146,7 @@ describe("SocketProvider", () => {
         }),
       );
     });
-    getSocket().setPresenceOrganizations(["guild-1"]);
+    getSocket().setPresenceGuilds(["guild-1"]);
     act(() =>
       useGlobalStore.setState({ gameState: { gameInitialized: true } }),
     );
@@ -240,7 +240,7 @@ describe("SocketProvider", () => {
     });
   });
 
-  it("synchronizes joined organizations after permission updates", async () => {
+  it("synchronizes joined guilds after permission updates", async () => {
     const test = setup();
     await test.join();
     await test.receive({
@@ -259,7 +259,7 @@ describe("SocketProvider", () => {
     ]);
   });
 
-  it("removes every organization when membership is revoked", async () => {
+  it("removes every guild when membership is revoked", async () => {
     const test = setup();
     await test.join();
     expect(useGlobalStore.getState().socketState.joinedGuilds).toEqual([
@@ -323,7 +323,7 @@ describe("SocketProvider", () => {
     ]);
   });
 
-  it("does not report a user without an Organization as a connection failure", async () => {
+  it("does not report a user without a Guild as a connection failure", async () => {
     const messages = captureRuntimeMessages();
     const test = setup();
     await refuseJoin(test, "no-authorized-organizations");

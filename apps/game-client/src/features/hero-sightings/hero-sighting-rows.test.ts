@@ -27,7 +27,7 @@ const sightings = [
   }),
 ];
 
-it("merges one hero's sightings across Organizations while grouping, counting each claimer once", () => {
+it("merges one hero's sightings across Guilds while grouping, counting each claimer once", () => {
   const [row, ...rest] = projectHeroSightingRows(sightings, {
     guildId: "guild-1",
     now,
@@ -52,7 +52,7 @@ it("shows only the selected Lootlog's sightings while grouping is off", () => {
   ]);
 });
 
-it("names who confirmed the hero last unless the detector did, across Organizations", () => {
+it("names who confirmed the hero last unless the detector did, across Guilds", () => {
   const detector = createHeroSightingMember({ userId: "user-1", memberId: 1 });
   const friend = createHeroSightingMember({ userId: "user-2", memberId: 2 });
 

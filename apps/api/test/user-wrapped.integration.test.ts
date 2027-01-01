@@ -130,7 +130,7 @@ describe("User year in review against migrated PostgreSQL", () => {
     const {
       rarestLegends: _rarestLegends,
       legendRank: _legendRank,
-      organizationLegendRank: _organizationLegendRank,
+      organizationLegendRank: _guildLegendRank,
       ...lootsBefore
     } = payloadWith({ pvp, online }).loots;
 

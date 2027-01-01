@@ -37,7 +37,7 @@ export const UpdateRolePermissionsRequest = Schema.Struct({
   )
   .annotate({ identifier: "UpdateRolePermissionsDto" });
 
-export const RoleOrganizationPath = Schema.Struct({
+export const RoleGuildPath = Schema.Struct({
   guildId: Schema.String.annotate({ examples: ["guild_123"] }),
 });
 

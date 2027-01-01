@@ -1,7 +1,7 @@
 import * as Schema from "effect/Schema";
 import { MapTemplateResponseSchema } from "#src/map-templates/map-template.schema";
 
-export const MapTemplateOrganizationPath = Schema.Struct({
+export const MapTemplateGuildPath = Schema.Struct({
   guildId: Schema.String,
 });
 

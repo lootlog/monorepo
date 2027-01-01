@@ -70,7 +70,7 @@ describe("game character offline grace", () => {
         discordId: "discord-1",
         world: "world-1",
         characterId: "character-1",
-        organizationIds: ["organization-1"],
+        organizationIds: ["guild-1"],
         disconnectedAt: 0,
       },
     ]);

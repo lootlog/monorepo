@@ -2,7 +2,7 @@ import { assertCreated } from "./ready-room-cas.js";
 import { ignorePublicationFailure } from "#src/shared/best-effort-publication";
 import { readyRoomSourceVisibility } from "./ready-room-visibility.js";
 import { selectAccessibleGuilds } from "#src/members/member-access-query";
-import { apiKeyAccessibleGuilds } from "#src/runtime/auth/organization-scope";
+import { apiKeyAccessibleGuilds } from "#src/runtime/auth/guild-scope";
 
 import { Effect, Layer } from "effect";
 import { Capability } from "@lootlog/schema/permissions";

@@ -30,13 +30,13 @@ export const API_KEY_LEASE_MS = 60_000;
 
 export const API_KEY_ERRORS = {
   disabled: { code: "API_KEYS_DISABLED", message: "API keys are disabled" },
-  organizationServiceUnavailable: {
+  guildServiceUnavailable: {
     code: "ORGANIZATION_SERVICE_UNAVAILABLE",
-    message: "Organization service unavailable",
+    message: "Guild service unavailable",
   },
-  organizationAccessRequired: {
+  guildAccessRequired: {
     code: "ORGANIZATION_ACCESS_REQUIRED",
-    message: "Organization access required",
+    message: "Guild access required",
   },
   limitReached: {
     code: "API_KEY_LIMIT_REACHED",

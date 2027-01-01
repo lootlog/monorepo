@@ -15,7 +15,7 @@ const gameSession = (): SessionData => ({
   connectionId: "connection-1",
   platform: "game",
   joined: true,
-  guilds: [guild("organization-1"), guild("organization-2")],
+  guilds: [guild("guild-1"), guild("guild-2")],
   subscriptions: new Map(),
   airTagScopes: [],
   confidence: "reported",
@@ -69,18 +69,18 @@ describe("ActivityPublisher", () => {
       ids?: string[],
     ) => Effect.runPromise(publisher.publish(type, session, ids));
 
-    await publish("CONNECT_EVENT", ["organization-1"]);
-    await publish("CONNECT_EVENT", ["organization-1"]);
-    await publish("DISCONNECT_EVENT", ["organization-2"]);
-    await publish("CONNECT_EVENT", ["organization-2"]);
-    await publish("DISCONNECT_EVENT", ["organization-1"]);
+    await publish("CONNECT_EVENT", ["guild-1"]);
+    await publish("CONNECT_EVENT", ["guild-1"]);
+    await publish("DISCONNECT_EVENT", ["guild-2"]);
+    await publish("CONNECT_EVENT", ["guild-2"]);
+    await publish("DISCONNECT_EVENT", ["guild-1"]);
     await publish("DISCONNECT_EVENT");
 
     expect(logged).toEqual([
-      { type: "CONNECT_EVENT", guildId: "organization-1" },
-      { type: "CONNECT_EVENT", guildId: "organization-2" },
-      { type: "DISCONNECT_EVENT", guildId: "organization-1" },
-      { type: "DISCONNECT_EVENT", guildId: "organization-2" },
+      { type: "CONNECT_EVENT", guildId: "guild-1" },
+      { type: "CONNECT_EVENT", guildId: "guild-2" },
+      { type: "DISCONNECT_EVENT", guildId: "guild-1" },
+      { type: "DISCONNECT_EVENT", guildId: "guild-2" },
     ]);
   });
 
@@ -94,15 +94,15 @@ describe("ActivityPublisher", () => {
     ) => Effect.runPromise(publisher.publish(type, session, ids));
 
     failures.remaining = 1;
-    await publish("CONNECT_EVENT", ["organization-1"]);
-    await publish("CONNECT_EVENT", ["organization-1"]);
+    await publish("CONNECT_EVENT", ["guild-1"]);
+    await publish("CONNECT_EVENT", ["guild-1"]);
     failures.remaining = 1;
     await publish("DISCONNECT_EVENT");
     await publish("DISCONNECT_EVENT");
 
     expect(logged).toEqual([
-      { type: "CONNECT_EVENT", guildId: "organization-1" },
-      { type: "DISCONNECT_EVENT", guildId: "organization-1" },
+      { type: "CONNECT_EVENT", guildId: "guild-1" },
+      { type: "DISCONNECT_EVENT", guildId: "guild-1" },
     ]);
   });
 });

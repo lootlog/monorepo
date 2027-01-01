@@ -19,7 +19,7 @@ import {
   eventRespawnWindowSummaryTable as summaries,
   eventWindowTable as windows,
 } from "#src/database/drizzle/event.schema";
-import { memberTable as members } from "#src/database/drizzle/organization.schema";
+import { memberTable as members } from "#src/database/drizzle/guild.schema";
 import type {
   ActivityQuery,
   WindowHistoryQuery,

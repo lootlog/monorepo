@@ -8,7 +8,7 @@ import {
   eventPresenceLogTable,
   eventTable,
 } from "#src/database/drizzle/event.schema";
-import { memberTable } from "#src/database/drizzle/organization.schema";
+import { memberTable } from "#src/database/drizzle/guild.schema";
 import { eventReadCacheEntry } from "#src/events/catalog/event-read-cache.service";
 import type { EventAccess } from "#src/events/event-access";
 import { makeTypeJsonCodec, type RedisService } from "#src/redis/redis.service";

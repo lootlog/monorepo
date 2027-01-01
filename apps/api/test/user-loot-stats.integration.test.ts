@@ -1,7 +1,7 @@
 import { requireIsolatedTestDatabase } from "./isolated-test-database.js";
 import { afterAll, beforeAll, describe, expect, it } from "bun:test";
 import { eq } from "drizzle-orm";
-import { organizationLootRecordTable } from "#src/database/drizzle/loot.schema";
+import { guildLootRecordTable } from "#src/database/drizzle/loot.schema";
 import {
   buildUserLootIdsQuery,
   buildUserLootPresenceQuery,
@@ -9,7 +9,7 @@ import {
 import { Client } from "pg";
 import { ManagedRuntime, Schema } from "effect";
 import { Capability } from "@lootlog/schema/permissions";
-import { refreshOrganizationLootRecordFactsSql } from "./loot-fixtures.js";
+import { refreshGuildLootRecordFactsSql } from "./loot-fixtures.js";
 import { ApiDatabase, ApiDatabaseLive } from "#src/database/drizzle/database";
 import { makeUserLootStats } from "#src/loots/query/user-loot-stats";
 import { getKillNpcId } from "@lootlog/domain/npc-identity";
@@ -32,7 +32,7 @@ const one = async (sql: string, values: unknown[]) => {
   return row.id;
 };
 
-const organization = async (user: string) => {
+const guild = async (user: string) => {
   const guildId = crypto.randomUUID(),
     roleId = crypto.randomUUID();
 
@@ -116,10 +116,9 @@ const loot = async (options: {
     INSERT INTO "LootItem" ("lootId","itemSnapshotId",hid) SELECT $1,id,$2 FROM item`,
     [lootId, hid],
   );
-  await client.query(
-    `${refreshOrganizationLootRecordFactsSql} WHERE "lootId" = $1`,
-    [lootId],
-  );
+  await client.query(`${refreshGuildLootRecordFactsSql} WHERE "lootId" = $1`, [
+    lootId,
+  ]);
   await client.query(
     `WITH player AS (INSERT INTO "PlayerSnapshot" (world,"accountId","characterId","snapshotHash",name) VALUES ($2,1,$3,$4,$5) RETURNING id)
     INSERT INTO "LootPlayer" ("lootId","playerSnapshotId") SELECT $1,id FROM player`,
@@ -181,13 +180,13 @@ describe("personal loot statistics", () => {
     await runtime.dispose();
   });
 
-  it("counts each fight of the user's characters once, only as their Organizations let them see it", async () => {
+  it("counts each fight of the user's characters once, only as their Guilds let them see it", async () => {
     const user = crypto.randomUUID();
     const character = nextCharacterId++;
     const stranger = nextCharacterId++;
-    const first = await organization(user);
-    const second = await organization(user);
-    const foreign = await organization(crypto.randomUUID());
+    const first = await guild(user);
+    const second = await guild(user);
+    const foreign = await guild(crypto.randomUUID());
     await registerCharacter(user, character);
 
     await loot({ guildIds: [first, second], characterId: character });
@@ -224,7 +223,7 @@ describe("personal loot statistics", () => {
 
   it("selects fights by creation time even when loot IDs cross the period boundaries", async () => {
     const discordId = crypto.randomUUID();
-    const guildId = await organization(discordId);
+    const guildId = await guild(discordId);
     const characterId = nextCharacterId++;
     await registerCharacter(discordId, characterId);
 
@@ -246,7 +245,7 @@ describe("personal loot statistics", () => {
       discordId,
       start: "2030-01-01T01:00:00+01:00",
       end: "2030-01-02T01:00:00+01:00",
-      visibleRecord: eq(organizationLootRecordTable.guildId, guildId),
+      visibleRecord: eq(guildLootRecordTable.guildId, guildId),
     };
 
     const fights = await runtime.runPromise(
@@ -269,7 +268,7 @@ describe("personal loot statistics", () => {
     const user = crypto.randomUUID();
     const substitute = nextCharacterId++;
     const main = nextCharacterId++;
-    const guildIds = [await organization(user)];
+    const guildIds = [await guild(user)];
     await registerCharacter(user, substitute);
     await registerCharacter(user, main, 2);
     const fight = { guildIds, characterId: substitute };
@@ -306,7 +305,7 @@ describe("personal loot statistics", () => {
     const user = crypto.randomUUID();
     const main = nextCharacterId++;
     const alt = nextCharacterId++;
-    const guildId = await organization(user);
+    const guildId = await guild(user);
     await registerCharacter(user, main);
     await registerCharacter(user, alt);
     await loot({ guildIds: [guildId], characterId: main });
@@ -327,7 +326,7 @@ describe("personal loot statistics", () => {
     const user = crypto.randomUUID();
     const character = nextCharacterId++;
     const archer = nextCharacterId++;
-    const guildId = await organization(user);
+    const guildId = await guild(user);
     await registerCharacter(user, character);
     await registerCharacter(user, archer);
 
@@ -370,8 +369,8 @@ describe("personal loot statistics", () => {
   it("names a catching character as the user's visible loots last saw it", async () => {
     const user = crypto.randomUUID();
     const character = nextCharacterId++;
-    const guildId = await organization(user);
-    const otherGuildId = await organization(crypto.randomUUID());
+    const guildId = await guild(user);
+    const otherGuildId = await guild(crypto.randomUUID());
     await registerCharacter(user, character);
 
     await loot({ guildIds: [guildId], characterId: character, name: "Archer" });
@@ -395,7 +394,7 @@ describe("personal loot statistics", () => {
   it("sets a colossus legend against the kills recorded under its stable id", async () => {
     const user = crypto.randomUUID();
     const character = nextCharacterId++;
-    const guildId = await organization(user);
+    const guildId = await guild(user);
     await registerCharacter(user, character);
     await loot({
       guildIds: [guildId],
@@ -436,7 +435,7 @@ describe("personal loot statistics", () => {
   it("counts a legend reported by template id with the same monster's kills", async () => {
     const user = crypto.randomUUID();
     const character = nextCharacterId++;
-    const guildId = await organization(user);
+    const guildId = await guild(user);
     await registerCharacter(user, character);
     await loot({ guildIds: [guildId], characterId: character });
     await loot({ guildIds: [guildId], characterId: character, legacy: true });
@@ -462,7 +461,7 @@ describe("personal loot statistics", () => {
   it("lists a non-boss that dropped a legend only on the world it dropped it", async () => {
     const user = crypto.randomUUID();
     const character = nextCharacterId++;
-    const guildId = await organization(user);
+    const guildId = await guild(user);
     await registerCharacter(user, character);
     await loot({
       guildIds: [guildId],

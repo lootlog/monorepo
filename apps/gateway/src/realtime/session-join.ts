@@ -19,8 +19,8 @@ import type { RealtimeHub } from "#src/realtime/realtime-hub";
 import {
   GameCharacterRequired,
   isCommandFailure,
-  NoAuthorizedOrganizations,
-  OrganizationAccessDenied,
+  NoAuthorizedGuilds,
+  GuildAccessDenied,
   RealtimeDependencyError,
   type CommandFailure,
   SubscriptionLimitExceeded,
@@ -33,7 +33,7 @@ import type { GatewaySocket, SessionData } from "#src/realtime/session";
 import {
   defaultScopes,
   lootSettingsSubscription,
-  organizationIds,
+  guildIds,
 } from "#src/realtime/subscription-policy";
 
 type JoinData = Extract<ClientCommand, { type: "session.join" }>["data"];
@@ -97,7 +97,7 @@ export const joinSession = (
       socket.data.apiKeyAccess &&
       (data.character || data.margonemAccountProof)
     )
-      return yield* new OrganizationAccessDenied();
+      return yield* new GuildAccessDenied();
 
     let confidence: SessionData["confidence"] = "reported";
     let announceVerified: Effect.Effect<void> = Effect.void;
@@ -175,7 +175,7 @@ export const joinSession = (
           "DISCONNECT_EVENT",
           socket.data,
           previousPolicy.organizations.map(
-            ({ organizationId }) => organizationId,
+            ({ organizationId: guildId }) => guildId,
           ),
         );
       }
@@ -185,13 +185,13 @@ export const joinSession = (
         .pipe(
           Effect.catch(() =>
             Effect.logWarning(
-              "Presence reconciliation failed after organization access was removed",
+              "Presence reconciliation failed after guild access was removed",
             ),
           ),
         );
       hub.setPresence(socket, undefined);
 
-      return yield* new NoAuthorizedOrganizations();
+      return yield* new NoAuthorizedGuilds();
     }
 
     socket.data.guilds = authorizedGuilds;
@@ -220,7 +220,7 @@ export const joinSession = (
       data: {
         connectionId: socket.data.connectionId,
         accessPolicy: sessionAccessPolicy(socket.data),
-        organizationIds: organizationIds(socket.data),
+        organizationIds: guildIds(socket.data),
         subscriptionScopes: scopes,
         ...lootSettingsSubscription(socket.data),
       },

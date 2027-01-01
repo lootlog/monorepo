@@ -7,11 +7,11 @@ import {
   pgTable,
   text,
 } from "drizzle-orm/pg-core";
-import { guildTable } from "./organization.schema.js";
+import { guildTable } from "./guild.schema.js";
 
 export const planEnum = pgEnum("Plan", ["premium"]);
 
-export const organizationEntitlementTable = pgTable(
+export const guildEntitlementTable = pgTable(
   "OrganizationEntitlement",
   {
     guildId: text("guildId").notNull().primaryKey(),

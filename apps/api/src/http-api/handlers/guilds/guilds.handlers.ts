@@ -1,26 +1,26 @@
 import { GuildConfigurationData } from "#src/guilds/guild-configuration-data";
-import type { AccountOrganizationOperationError } from "#src/guilds/account-organization-data";
+import type { AccountGuildOperationError } from "#src/guilds/account-guild-data";
 import { AccessRequirement } from "@lootlog/domain/access-policy";
 import { DiscordGuildSyncStateResponse as DiscordGuildSyncStateCodec } from "#src/shared/schema/discord-guild-sync";
 import { encodeUnknownResponse } from "#src/shared/schema/encode-response";
 import { Capability } from "@lootlog/schema/permissions";
 import {
   DiscordGuildSyncStateResponse as DiscordGuildSyncStateSchema,
-  OrganizationCapabilitiesResponse,
-  ManageableOrganizationsResponse,
-  OrganizationWorldsResponse,
-  type UpdateOrganizationAnnouncementRequest,
-  type UpdateOrganizationConfigRequest,
+  GuildCapabilitiesResponse,
+  ManageableGuildsResponse,
+  GuildWorldsResponse,
+  type UpdateGuildAnnouncementRequest,
+  type UpdateGuildConfigRequest,
 } from "#src/contracts/guilds/schemas";
-import { OrganizationAnnouncementData } from "#src/guilds/organization-announcement-data";
-import { OrganizationSummary } from "#src/contracts/shared";
+import { GuildAnnouncementData } from "#src/guilds/guild-announcement-data";
+import { GuildSummary } from "#src/contracts/shared";
 import {
   decode,
   identity,
   data,
   authorizeGuild,
-  toAccountOrganizationHttpResponse,
-} from "../../access/account-organization.access.js";
+  toAccountGuildHttpResponse,
+} from "../../access/account-guild.access.js";
 import { Effect } from "effect";
 import { HttpApiBuilder } from "effect/http-api";
 import { LootlogApi } from "../../lootlog-api.js";
@@ -28,7 +28,7 @@ import { LootlogApi } from "../../lootlog-api.js";
 const guildConfigurationData = <A>(
   operation: (
     service: GuildConfigurationData["Service"],
-  ) => Effect.Effect<A, AccountOrganizationOperationError>,
+  ) => Effect.Effect<A, AccountGuildOperationError>,
 ) => Effect.flatMap(GuildConfigurationData, operation);
 
 const manageableCurrentGuildList = Effect.fn("manageableCurrentGuildList")(
@@ -39,7 +39,7 @@ const manageableCurrentGuildList = Effect.fn("manageableCurrentGuildList")(
       service.getManageableUserGuilds(current),
     );
 
-    return yield* decode(ManageableOrganizationsResponse, value);
+    return yield* decode(ManageableGuildsResponse, value);
   },
 );
 
@@ -52,11 +52,11 @@ const guildRead = Effect.fn("guildRead")(function* (guildId: string) {
     service.getGuildById(authorized.guildId),
   );
 
-  return yield* decode(OrganizationSummary, value);
+  return yield* decode(GuildSummary, value);
 });
 
 export const updateGuildConfiguration = Effect.fn("updateGuildConfig")(
-  function* (guildId: string, payload: UpdateOrganizationConfigRequest) {
+  function* (guildId: string, payload: UpdateGuildConfigRequest) {
     const authorized = yield* authorizeGuild(
       guildId,
       AccessRequirement.ADMINISTER,
@@ -66,7 +66,7 @@ export const updateGuildConfiguration = Effect.fn("updateGuildConfig")(
       service.updateGuildConfig(authorized.guildId, payload),
     );
 
-    return yield* decode(OrganizationSummary, value);
+    return yield* decode(GuildSummary, value);
   },
 );
 
@@ -81,7 +81,7 @@ const guildWorlds = Effect.fn("getWorldsByGuildId")(function* (
     service.getWorldsByGuildId(authorized.guildId),
   );
 
-  return yield* decode(OrganizationWorldsResponse, value);
+  return yield* decode(GuildWorldsResponse, value);
 });
 
 export const guildPermissions = Effect.fn("guildPermissions")(function* (
@@ -91,10 +91,7 @@ export const guildPermissions = Effect.fn("guildPermissions")(function* (
     Capability.LOOTLOG_ACCESS,
   ]);
 
-  return yield* decode(
-    OrganizationCapabilitiesResponse,
-    authorized.permissions,
-  );
+  return yield* decode(GuildCapabilitiesResponse, authorized.permissions);
 });
 
 const guildDiscordSync = Effect.fn("guildDiscordSync")(function* (
@@ -119,9 +116,9 @@ const guildDiscordSync = Effect.fn("guildDiscordSync")(function* (
 
 const announcementData = <A>(
   operation: (
-    service: OrganizationAnnouncementData["Service"],
-  ) => Effect.Effect<A, AccountOrganizationOperationError>,
-) => Effect.flatMap(OrganizationAnnouncementData, operation);
+    service: GuildAnnouncementData["Service"],
+  ) => Effect.Effect<A, AccountGuildOperationError>,
+) => Effect.flatMap(GuildAnnouncementData, operation);
 
 export const getGuildAnnouncements = (guildIds: ReadonlyArray<string>) =>
   announcementData((service) => service.getMany(guildIds));
@@ -138,7 +135,7 @@ const guildAnnouncement = Effect.fn("guildAnnouncement")(function* (
 
 const updateGuildAnnouncement = Effect.fn("updateGuildAnnouncement")(function* (
   guildId: string,
-  payload: UpdateOrganizationAnnouncementRequest,
+  payload: UpdateGuildAnnouncementRequest,
 ) {
   const authorized = yield* authorizeGuild(
     guildId,
@@ -163,10 +160,10 @@ export const GuildsHandlers = HttpApiBuilder.group(
   (handlers) =>
     handlers
       .handle("getManageableUserGuilds", () =>
-        toAccountOrganizationHttpResponse(manageableCurrentGuildList()),
+        toAccountGuildHttpResponse(manageableCurrentGuildList()),
       )
       .handle("getGuildById", ({ params }) =>
-        toAccountOrganizationHttpResponse(
+        toAccountGuildHttpResponse(
           guildRead(params.guildId).pipe(
             Effect.withSpan("getGuildById", {
               attributes: { operationId: "getGuildById" },
@@ -175,31 +172,27 @@ export const GuildsHandlers = HttpApiBuilder.group(
         ),
       )
       .handle("updateGuildConfig", ({ params, payload }) =>
-        toAccountOrganizationHttpResponse(
+        toAccountGuildHttpResponse(
           updateGuildConfiguration(params.guildId, payload),
         ),
       )
       .handle("getWorldsByGuildId", ({ params }) =>
-        toAccountOrganizationHttpResponse(guildWorlds(params.guildId)),
+        toAccountGuildHttpResponse(guildWorlds(params.guildId)),
       )
       .handle("getGuildPermissions", ({ params }) =>
-        toAccountOrganizationHttpResponse(guildPermissions(params.guildId)),
+        toAccountGuildHttpResponse(guildPermissions(params.guildId)),
       )
       .handle("getGuildDiscordSyncStatus", ({ params }) =>
-        toAccountOrganizationHttpResponse(
-          guildDiscordSync(params.guildId, false),
-        ),
+        toAccountGuildHttpResponse(guildDiscordSync(params.guildId, false)),
       )
       .handle("refreshGuildDiscordSync", ({ params }) =>
-        toAccountOrganizationHttpResponse(
-          guildDiscordSync(params.guildId, true),
-        ),
+        toAccountGuildHttpResponse(guildDiscordSync(params.guildId, true)),
       )
       .handle("getGuildAnnouncement", ({ params }) =>
-        toAccountOrganizationHttpResponse(guildAnnouncement(params.guildId)),
+        toAccountGuildHttpResponse(guildAnnouncement(params.guildId)),
       )
       .handle("updateGuildAnnouncement", ({ params, payload }) =>
-        toAccountOrganizationHttpResponse(
+        toAccountGuildHttpResponse(
           updateGuildAnnouncement(params.guildId, payload),
         ),
       ),

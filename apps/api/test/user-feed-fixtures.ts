@@ -1,6 +1,6 @@
 import { requireIsolatedTestDatabase } from "./isolated-test-database.js";
 import { Client } from "pg";
-import { refreshOrganizationLootRecordFactsSql } from "./loot-fixtures.js";
+import { refreshGuildLootRecordFactsSql } from "./loot-fixtures.js";
 import { ManagedRuntime, Schema } from "effect";
 import { Capability } from "@lootlog/schema/permissions";
 import { ApiDatabase, ApiDatabaseLive } from "#src/database/drizzle/database";
@@ -9,7 +9,7 @@ import {
   memberTable,
   roleTable,
   memberToRoleTable,
-} from "#src/database/drizzle/organization.schema";
+} from "#src/database/drizzle/guild.schema";
 import { guildKillActivityTable } from "#src/database/drizzle/kill-statistics.schema";
 
 export const makeUserFeedFixture = () => {
@@ -134,7 +134,7 @@ export const makeUserFeedFixture = () => {
 
     if (!loot) throw new Error("Missing loot");
     await client.query(
-      `${refreshOrganizationLootRecordFactsSql} WHERE "lootId" = $1`,
+      `${refreshGuildLootRecordFactsSql} WHERE "lootId" = $1`,
       [loot.id],
     );
 

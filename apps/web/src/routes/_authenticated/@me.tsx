@@ -2,7 +2,7 @@ import { createFileRoute, Outlet } from "@tanstack/react-router";
 import { UserRouteError } from "@/components/router/user-route-error";
 import { UserRouteNotFound } from "@/components/router/user-route-not-found";
 import type { SessionData } from "@/hooks/auth/use-session";
-import { rememberPersonalPanel } from "@/lib/last-organization";
+import { rememberPersonalPanel } from "@/lib/last-guild";
 
 const rememberVisitedPersonalPanel = (match: {
   context: {

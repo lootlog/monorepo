@@ -53,7 +53,7 @@ const provideServices = (
   );
 
 describe("lootlog config HttpApi handlers", () => {
-  it("uses the canonical Organization and ADMIN capability for updates", async () => {
+  it("uses the canonical Guild and ADMIN capability for updates", async () => {
     const authorizationCalls: unknown[] = [];
     const dataCalls: Array<[string, number]> = [];
 
@@ -87,7 +87,7 @@ describe("lootlog config HttpApi handlers", () => {
     expect(Schema.is(NpcLootlogConfigResponse)(response)).toBe(true);
   });
 
-  it("fails closed before config reads for a hidden Organization", async () => {
+  it("fails closed before config reads for a hidden Guild", async () => {
     const denied = new LootlogConfigAccessDenied({
       status: 404,
       code: "GUILD_NOT_FOUND",

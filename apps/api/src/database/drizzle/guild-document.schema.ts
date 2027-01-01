@@ -11,7 +11,7 @@ import {
   pgTable,
   text,
 } from "drizzle-orm/pg-core";
-import { guildTable } from "./organization.schema.js";
+import { guildTable } from "./guild.schema.js";
 
 export const guildDocumentHistoryActionEnum = pgEnum(
   "GuildDocumentHistoryAction",

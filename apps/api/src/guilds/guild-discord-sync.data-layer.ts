@@ -10,11 +10,11 @@ import {
   discordGuildChannelSnapshotTable,
   discordGuildSyncStateTable,
   guildTable,
-} from "#src/database/drizzle/organization.schema";
+} from "#src/database/drizzle/guild.schema";
 import { discordGuildChannelDeletedOutboxTable } from "#src/database/drizzle/discord-guild-channel-deleted-outbox.schema";
 import { notificationTargetTable } from "#src/database/drizzle/notification.schema";
 import { RateLimitedError } from "@lootlog/protocol/http/errors";
-import { accountOrganizationOperation } from "./account-organization-data.js";
+import { accountGuildOperation } from "./account-guild-data.js";
 
 type SyncPayload = {
   readonly channels: ReadonlyArray<DiscordGuildChannel>;
@@ -414,9 +414,9 @@ export const makeGuildDiscordSyncData = (
 
   return {
     getGuildDiscordSyncStatus: (guildId: string) =>
-      accountOrganizationOperation(get(guildId)),
+      accountGuildOperation(get(guildId)),
     refreshGuildDiscordSync: (guildId: string) =>
-      accountOrganizationOperation(refresh(guildId)),
+      accountGuildOperation(refresh(guildId)),
     getSelectableGuildChannels: selectable,
     hasRequiredGuildPermissions: (guildId: string) =>
       get(guildId).pipe(Effect.map((state) => state.hasRequiredPermissions)),

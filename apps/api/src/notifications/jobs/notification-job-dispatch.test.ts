@@ -11,18 +11,18 @@ import { createDatabaseBoundary } from "../../../test/database-fixtures.js";
 import {
   createGuildFixture,
   createMemberFixture,
-} from "../../../test/organization-fixtures.js";
+} from "../../../test/guild-fixtures.js";
 import {
   guildTable,
   memberTable,
   memberToRoleTable,
   roleTable,
-} from "#src/database/drizzle/organization.schema";
+} from "#src/database/drizzle/guild.schema";
 import {
   lootTable,
   lootNpcTable,
   npcSnapshotTable,
-  organizationLootRecordTable,
+  guildLootRecordTable,
 } from "#src/database/drizzle/loot.schema";
 import {
   notificationJobTable,
@@ -36,7 +36,7 @@ import {
   NotificationJobDispatchFailure,
   type NotificationDispatchJob,
 } from "#src/notifications/jobs/notification-job-dispatch";
-import { createOrganizationLootRecordFixture } from "../../../test/loot-fixtures.js";
+import { createGuildLootRecordFixture } from "../../../test/loot-fixtures.js";
 
 const job = (active: boolean): NotificationDispatchJob => ({
   ...createNotificationJobFixture({
@@ -57,15 +57,13 @@ describe("notification job dispatch", () => {
       const { database, run } = boundary;
       const now = new Date("2026-12-01T12:00:00.000Z");
       await run(
-        database
-          .insert(guildTable)
-          .values(createGuildFixture({ id: "organization" })),
+        database.insert(guildTable).values(createGuildFixture({ id: "guild" })),
       );
       await run(
         database.insert(memberTable).values(
           createMemberFixture({
             id: 1,
-            guildId: "organization",
+            guildId: "guild",
             userId: "recipient",
             globalUserId: "user",
           }),
@@ -74,7 +72,7 @@ describe("notification job dispatch", () => {
       await run(
         database.insert(roleTable).values({
           id: "reader",
-          guildId: "organization",
+          guildId: "guild",
           name: "Reader",
           updatedAt: now,
           lvlRangeFrom: 0,
@@ -115,7 +113,7 @@ describe("notification job dispatch", () => {
           createNotificationRuleFixture({
             ownerId: "recipient",
             triggerType: "WATCHED_ITEM_DROPPED",
-            filters: { guildIds: ["organization"] },
+            filters: { guildIds: ["guild"] },
           }),
         ),
       );
@@ -146,10 +144,10 @@ describe("notification job dispatch", () => {
             .values({ lootId: id, npcSnapshotId: id }),
         );
         await run(
-          database.insert(organizationLootRecordTable).values(
-            createOrganizationLootRecordFixture({
+          database.insert(guildLootRecordTable).values(
+            createGuildLootRecordFixture({
               lootId: id,
-              guildId: "organization",
+              guildId: "guild",
               updatedAt: now,
             }),
           ),
@@ -165,7 +163,7 @@ describe("notification job dispatch", () => {
               sourceEntityId: String(id),
               attemptCount: 0,
               payloadSnapshot: {
-                guildIds: ["organization"],
+                guildIds: ["guild"],
                 message: `Loot ${id}`,
               },
             }),
@@ -194,7 +192,7 @@ describe("notification job dispatch", () => {
         store,
         {
           hasRequiredGuildPermissions: () => Effect.succeed(true),
-          isOrganizationOperational: () => Effect.succeed(true),
+          isGuildOperational: () => Effect.succeed(true),
           canReadLootSource: (jobId, discordId) =>
             canDispatchLootNotification(database, jobId, discordId),
         },
@@ -297,7 +295,7 @@ describe("notification job dispatch", () => {
           store,
           {
             hasRequiredGuildPermissions: () => Effect.succeed(true),
-            isOrganizationOperational: () => Effect.succeed(true),
+            isGuildOperational: () => Effect.succeed(true),
             canReadLootSource: (jobId, discordId) =>
               Effect.gen(function* () {
                 started.resolve();
@@ -343,7 +341,7 @@ describe("notification job dispatch", () => {
     {
       target: job(true).target,
       rule: createNotificationRuleFixture({ triggerType: "PERIODIC_DIGEST" }),
-      reason: "Periodic digests require an Organization",
+      reason: "Periodic digests require a Guild",
     },
     {
       target: { ...job(true).target, externalId: "other" },
@@ -375,7 +373,7 @@ describe("notification job dispatch", () => {
         },
         {
           hasRequiredGuildPermissions: () => Effect.succeed(true),
-          isOrganizationOperational: () => Effect.succeed(true),
+          isGuildOperational: () => Effect.succeed(true),
           canReadLootSource: () => Effect.succeed(true),
         },
         {
@@ -397,7 +395,7 @@ describe("notification job dispatch", () => {
     },
   );
 
-  it("skips an Organization job while the Organization is suspended and lets its schedule move on", async () => {
+  it("skips a Guild job while the Guild is suspended and lets its schedule move on", async () => {
     const canceled: string[] = [];
     const finalized: number[] = [];
     let published = false;
@@ -416,16 +414,13 @@ describe("notification job dispatch", () => {
 
             return true;
           }),
-        blockJob: () =>
-          Effect.die("a suspended Organization job is not blocked"),
-        claimJob: () =>
-          Effect.die("a suspended Organization job is not claimed"),
+        blockJob: () => Effect.die("a suspended Guild job is not blocked"),
+        claimJob: () => Effect.die("a suspended Guild job is not claimed"),
         failClaim: () => Effect.die("skipped jobs cannot fail a claim"),
       },
       {
         hasRequiredGuildPermissions: () => Effect.succeed(true),
-        isOrganizationOperational: (guildId) =>
-          Effect.succeed(guildId !== "guild-1"),
+        isGuildOperational: (guildId) => Effect.succeed(guildId !== "guild-1"),
         canReadLootSource: () => Effect.succeed(true),
       },
       {
@@ -444,7 +439,7 @@ describe("notification job dispatch", () => {
 
     await Effect.runPromise(dispatch("job-1", { retrying: false }));
 
-    expect(canceled).toEqual(["Organization is inactive or suspended"]);
+    expect(canceled).toEqual(["Guild is inactive or suspended"]);
     expect(finalized).toEqual([job(true).ruleId]);
     expect(published).toBeFalse();
   });

@@ -9,7 +9,7 @@ import {
   eventMapToMemberTable,
   eventPresenceLogTable,
 } from "#src/database/drizzle/event.schema";
-import { memberTable } from "#src/database/drizzle/organization.schema";
+import { memberTable } from "#src/database/drizzle/guild.schema";
 import { ResourceNotFoundError } from "@lootlog/protocol/http/errors";
 import { HeroPresenceStatsResponse } from "#src/events/monitoring/event-monitoring-response.schema";
 import type { EventReadCache } from "#src/events/catalog/event-read-cache.service";

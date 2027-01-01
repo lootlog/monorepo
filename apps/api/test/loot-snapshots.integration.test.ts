@@ -400,7 +400,7 @@ describe("durable loot item and participant snapshots", () => {
   );
 
   it.each([false, true])(
-    "reuses participant snapshots across scoped Organization links (legacy CLI snapshot: %j)",
+    "reuses participant snapshots across scoped Guild links (legacy CLI snapshot: %j)",
     async (legacySnapshot) => {
       const first = await seed(true);
       const second = await seed(true);

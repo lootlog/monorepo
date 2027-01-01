@@ -123,7 +123,7 @@ describe("realtime Dragonfly integration: air tag federation", () => {
 
     const targetExpiresAt = await sortedSetScore(
       first.store,
-      "{air-tag:organization-1}:classic:7:expirations",
+      "{air-tag:guild-1}:classic:7:expirations",
       observation.targetId,
     );
 
@@ -221,9 +221,7 @@ describe("realtime Dragonfly integration: air tag federation", () => {
       await channelDrained();
       expect(channelUpdates).toHaveLength(1);
 
-      await first.store.command.del(
-        "{air-tag:organization-1}:classic:11:replicas",
-      );
+      await first.store.command.del("{air-tag:guild-1}:classic:11:replicas");
       await reportSolo(3);
       await channelDrained();
       expect(channelUpdates).toHaveLength(1);
@@ -236,7 +234,7 @@ describe("realtime Dragonfly integration: air tag federation", () => {
         async () =>
           (await sortedSetScore(
             first.store,
-            "{air-tag:organization-1}:classic:11:replicas",
+            "{air-tag:guild-1}:classic:11:replicas",
             second.hub.instanceId,
           )) !== undefined,
       );
@@ -250,7 +248,7 @@ describe("realtime Dragonfly integration: air tag federation", () => {
 
       const anyMap = {
         topic: "map.air-tags",
-        organizationId: "organization-1",
+        organizationId: "guild-1",
       } as const;
 
       moveAirTagSocket(anyMapWatcher.socket, { mapId: 12, map: "Elsewhere" });

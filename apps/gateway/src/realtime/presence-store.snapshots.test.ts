@@ -22,7 +22,7 @@ import {
 } from "../../test/presence-store-fixtures.js";
 import { membership } from "../../test/realtime-fixtures.js";
 
-const LARGEST_ORGANIZATION_ACTIVE_MEMBERS = 528;
+const LARGEST_GUILD_ACTIVE_MEMBERS = 528;
 
 const PRECISE_SNAPSHOT_BYTE_BUDGET = 320_000;
 
@@ -128,9 +128,7 @@ describe("PresenceStore", () => {
         return originalMget(keys);
       });
 
-      const first = Effect.runPromiseExit(
-        store.snapshot(viewer, "organization-1"),
-      );
+      const first = Effect.runPromiseExit(store.snapshot(viewer, "guild-1"));
 
       try {
         await firstStarted.promise;
@@ -193,7 +191,7 @@ describe("PresenceStore", () => {
       });
       const errors: unknown[] = [];
 
-      const snapshot = store.snapshot(viewer, "organization-1").pipe(
+      const snapshot = store.snapshot(viewer, "guild-1").pipe(
         Effect.tapError((error) =>
           Effect.sync(() => {
             errors.push(error);
@@ -221,7 +219,7 @@ describe("PresenceStore", () => {
             }
 
             shouldStall = false;
-            const recovered = yield* store.snapshot(viewer, "organization-1");
+            const recovered = yield* store.snapshot(viewer, "guild-1");
             expect(recovered.presences).toHaveLength(1);
             expect(recovered.presences[0]?.discordId).toBe("discord-1");
             expect(recovered.revision).toBe(1);
@@ -233,7 +231,7 @@ describe("PresenceStore", () => {
     },
   );
 
-  test("shares overlapping snapshot reads while keeping viewer and Organization projections separate", async () => {
+  test("shares overlapping snapshot reads while keeping viewer and Guild projections separate", async () => {
     const { redis, store } = makeStore();
 
     const publisher = socket({
@@ -259,22 +257,20 @@ describe("PresenceStore", () => {
     const precise = webViewer([READ, LOCATION]);
 
     const snapshots = Promise.all([
-      readSnapshot(store, basic, "organization-1", "world-1"),
-      readSnapshot(store, precise, "organization-1", "world-1"),
-      readSnapshot(store, precise, "organization-1", "other-world"),
-      readSnapshot(store, basic, "organization-2"),
+      readSnapshot(store, basic, "guild-1", "world-1"),
+      readSnapshot(store, precise, "guild-1", "world-1"),
+      readSnapshot(store, precise, "guild-1", "other-world"),
+      readSnapshot(store, basic, "guild-2"),
     ]);
 
     read.release();
-    const [hidden, visible, otherWorld, otherOrganization] = await snapshots;
+    const [hidden, visible, otherWorld, otherGuild] = await snapshots;
     expect(hidden?.presences).toHaveLength(1);
     expect(hidden?.presences[0]).not.toHaveProperty("location");
     expect(visible?.presences[0]).toHaveProperty("location.mapId", 42);
     expect(otherWorld?.presences).toEqual([]);
-    expect(visible?.presences[0]?.organizationIds).toEqual(["organization-1"]);
-    expect(otherOrganization?.presences[0]?.organizationIds).toEqual([
-      "organization-2",
-    ]);
+    expect(visible?.presences[0]?.organizationIds).toEqual(["guild-1"]);
+    expect(otherGuild?.presences[0]?.organizationIds).toEqual(["guild-2"]);
     expect(smembers).toHaveBeenCalledTimes(2);
     expect(read.spy).toHaveBeenCalledTimes(2);
     await readSnapshot(store, basic);
@@ -291,14 +287,14 @@ describe("PresenceStore", () => {
       const controller = new AbortController();
 
       const first = Effect.runPromiseExit(
-        store.snapshot(viewer, "organization-1"),
+        store.snapshot(viewer, "guild-1"),
         cancelled === "initiator" ? { signal: controller.signal } : undefined,
       );
 
       await read.started;
 
       const second = Effect.runPromiseExit(
-        store.snapshot(viewer, "organization-1"),
+        store.snapshot(viewer, "guild-1"),
         cancelled === "follower" ? { signal: controller.signal } : undefined,
       );
 
@@ -336,8 +332,8 @@ describe("PresenceStore", () => {
       });
 
       const reads = [
-        Effect.runPromiseExit(store.snapshot(viewer, "organization-1")),
-        Effect.runPromiseExit(store.snapshot(viewer, "organization-1")),
+        Effect.runPromiseExit(store.snapshot(viewer, "guild-1")),
+        Effect.runPromiseExit(store.snapshot(viewer, "guild-1")),
       ];
 
       gate.resolve();
@@ -386,7 +382,7 @@ describe("PresenceStore", () => {
     expect((await readSnapshot(store, viewer)).presences).toEqual([]);
   });
 
-  test("lists a map's sessions from one Organization read, skipping other maps", async () => {
+  test("lists a map's sessions from one Guild read, skipping other maps", async () => {
     const { redis, store } = makeStore();
 
     for (let index = 0; index < 5; index++) {
@@ -407,8 +403,8 @@ describe("PresenceStore", () => {
     const [target, other] = await Effect.runPromise(
       Effect.all(
         [
-          store.coverageForMap("organization-1", "Target"),
-          store.coverageForMap("organization-1", "Other"),
+          store.coverageForMap("guild-1", "Target"),
+          store.coverageForMap("guild-1", "Other"),
         ],
         { concurrency: 2 },
       ),
@@ -425,18 +421,18 @@ describe("PresenceStore", () => {
     expect(mget).toHaveBeenCalledTimes(1);
     mget.mockClear();
     expect(
-      await Effect.runPromise(store.coverageForMap("organization-1", "Empty")),
+      await Effect.runPromise(store.coverageForMap("guild-1", "Empty")),
     ).toEqual([]);
     expect(mget).toHaveBeenCalledTimes(1);
   });
 
-  test("keeps the largest Organization's world presence snapshot to its own sessions and under its byte budget, so per-presence bloat or leaked Organization ids fail", async () => {
+  test("keeps the largest Guild's world presence snapshot to its own sessions and under its byte budget, so per-presence bloat or leaked Guild ids fail", async () => {
     const { store } = makeStore({
       now: () => Date.parse("2026-11-11T08:00:00Z"),
     });
 
-    const organizationId = "1517975903131406436";
-    const otherOrganizationId = "1223296584318451732";
+    const guildId = "1517975903131406436";
+    const otherGuildId = "1223296584318451732";
 
     const publishMember = (index: number, world: string) =>
       publish(
@@ -446,8 +442,8 @@ describe("PresenceStore", () => {
           userId: `${index}`.padStart(32, "u"),
           discordId: `${1_242_479_908_928_618_547n + BigInt(index)}`,
           guilds: [
-            membership(organizationId, [READ]),
-            membership(otherOrganizationId, [READ]),
+            membership(guildId, [READ]),
+            membership(otherGuildId, [READ]),
           ],
         }),
         {
@@ -470,20 +466,20 @@ describe("PresenceStore", () => {
         },
       );
 
-    for (let index = 0; index < LARGEST_ORGANIZATION_ACTIVE_MEMBERS; index++)
+    for (let index = 0; index < LARGEST_GUILD_ACTIVE_MEMBERS; index++)
       await publishMember(index, "nubes");
 
     for (let index = 0; index < 50; index++)
-      await publishMember(LARGEST_ORGANIZATION_ACTIVE_MEMBERS + index, "lupus");
+      await publishMember(LARGEST_GUILD_ACTIVE_MEMBERS + index, "lupus");
 
     const encodedSnapshot = async (permissions: Capability[]) => {
       const snapshot = await readSnapshot(
         store,
         {
           ...webViewer(permissions),
-          guilds: [membership(organizationId, permissions)],
+          guilds: [membership(guildId, permissions)],
         },
-        organizationId,
+        guildId,
         "nubes",
       );
 
@@ -504,7 +500,7 @@ describe("PresenceStore", () => {
     const basic = await encodedSnapshot([READ]);
 
     expect(precise.snapshot.presences).toHaveLength(
-      LARGEST_ORGANIZATION_ACTIVE_MEMBERS,
+      LARGEST_GUILD_ACTIVE_MEMBERS,
     );
     expect(
       new Set(
@@ -512,7 +508,7 @@ describe("PresenceStore", () => {
           (presence) => presence.organizationIds,
         ),
       ),
-    ).toEqual(new Set([organizationId]));
+    ).toEqual(new Set([guildId]));
     expect(precise.bytes).toBeLessThanOrEqual(PRECISE_SNAPSHOT_BYTE_BUDGET);
     expect(basic.bytes).toBeLessThanOrEqual(BASIC_SNAPSHOT_BYTE_BUDGET);
   });

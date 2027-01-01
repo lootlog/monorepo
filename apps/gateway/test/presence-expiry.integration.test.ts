@@ -21,7 +21,7 @@ import {
 describe("realtime Dragonfly integration: presence expiry", () => {
   useDragonfly();
 
-  test("heartbeats repair a lost Organization index and preserve the final observed expiry time", async () => {
+  test("heartbeats repair a lost Guild index and preserve the final observed expiry time", async () => {
     await using redis = await openStore();
     const { store } = redis;
     let now = Date.parse("2026-12-01T12:00:00.000Z");
@@ -36,14 +36,14 @@ describe("realtime Dragonfly integration: presence expiry", () => {
     const game = gameSocket("heartbeat");
     await connect(presence, game);
 
-    await store.command.del("presence:index:organization-1");
+    await store.command.del("presence:index:guild-1");
     now += 25_000;
     await Effect.runPromise(presence.heartbeat(game, game.data.connectionId));
+    expect(await store.command.smembers("presence:index:guild-1")).toContain(
+      "presence:guild-1:heartbeat",
+    );
     expect(
-      await store.command.smembers("presence:index:organization-1"),
-    ).toContain("presence:organization-1:heartbeat");
-    expect(
-      (await Effect.runPromise(presence.snapshot(game.data, "organization-1")))
+      (await Effect.runPromise(presence.snapshot(game.data, "guild-1")))
         .presences[0]?.lastSeen,
     ).toBe(now);
 
@@ -51,7 +51,7 @@ describe("realtime Dragonfly integration: presence expiry", () => {
     now += 25_000;
     await Effect.runPromise(presence.heartbeat(game, game.data.connectionId));
     expect(
-      (await Effect.runPromise(presence.snapshot(game.data, "organization-1")))
+      (await Effect.runPromise(presence.snapshot(game.data, "guild-1")))
         .presences,
     ).toHaveLength(1);
     const lastSeen = now;
@@ -60,9 +60,7 @@ describe("realtime Dragonfly integration: presence expiry", () => {
       await store.command.del(`presence:${guild.id}:heartbeat`);
     now += PRESENCE_EXPIRY_MS + 10_000;
     await Effect.runPromise(presence.sweepExpired);
-    expect(
-      await store.command.smembers("presence:index:organization-1"),
-    ).toEqual([]);
+    expect(await store.command.smembers("presence:index:guild-1")).toEqual([]);
     await Effect.runPromise(presence.sweepOffline);
     expect(offline.events).toEqual([
       expect.objectContaining({
@@ -129,7 +127,7 @@ describe("realtime Dragonfly integration: presence expiry", () => {
     expect(
       (
         await Effect.runPromise(
-          presence.snapshot(makeSession("burst-viewer"), "organization-1"),
+          presence.snapshot(makeSession("burst-viewer"), "guild-1"),
         )
       ).presences,
     ).toEqual([]);
@@ -257,10 +255,10 @@ describe("realtime Dragonfly integration: presence expiry", () => {
     const offline = recorder<GameCharacterOffline>();
     let removed = 0;
     const game = gameSocket("expiry-race", { memberships: guilds.slice(0, 1) });
-    const organizationId = "organization-1";
-    const key = `presence:${organizationId}:${game.data.connectionId}`;
-    const metadataKey = `presence:metadata:${organizationId}:${game.data.connectionId}`;
-    const dueMember = JSON.stringify([organizationId, game.data.connectionId]);
+    const guildId = "guild-1";
+    const key = `presence:${guildId}:${game.data.connectionId}`;
+    const metadataKey = `presence:metadata:${guildId}:${game.data.connectionId}`;
+    const dueMember = JSON.stringify([guildId, game.data.connectionId]);
 
     const hub = () =>
       presenceHub(async (...[, event]) => {
@@ -311,8 +309,7 @@ describe("realtime Dragonfly integration: presence expiry", () => {
     expect(removed).toBe(0);
     expect(offline.events).toEqual([]);
     expect(
-      (await Effect.runPromise(second.snapshot(game.data, organizationId)))
-        .presences,
+      (await Effect.runPromise(second.snapshot(game.data, guildId))).presences,
     ).toEqual([expect.objectContaining({ sessionId: "expiry-race" })]);
     expect(
       Number(

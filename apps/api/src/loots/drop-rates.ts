@@ -27,7 +27,7 @@ import {
   lootPlayerTable,
   lootTable,
   npcSnapshotTable,
-  organizationLootRecordTable,
+  guildLootRecordTable,
   playerSnapshotTable,
 } from "#src/database/drizzle/loot.schema";
 import { buildFightSources } from "./monster-fights.js";
@@ -159,14 +159,11 @@ export const buildDropRatesQuery = (database: ApiDatabaseValue) =>
     const lootRarities = database.$with("loot_rarities").as(
       database
         .selectDistinct({
-          lootId: organizationLootRecordTable.lootId,
+          lootId: guildLootRecordTable.lootId,
           rarity: keptRarity.as("loot_rarity"),
         })
-        .from(organizationLootRecordTable)
-        .innerJoin(
-          lootTable,
-          eq(lootTable.id, organizationLootRecordTable.lootId),
-        )
+        .from(guildLootRecordTable)
+        .innerJoin(lootTable, eq(lootTable.id, guildLootRecordTable.lootId))
         .innerJoin(lootNpcTable, eq(lootNpcTable.lootId, lootTable.id))
         .innerJoin(
           npcSnapshotTable,
@@ -177,7 +174,7 @@ export const buildDropRatesQuery = (database: ApiDatabaseValue) =>
           and(
             eq(
               lootlogConfigNpcTable.lootlogConfigId,
-              organizationLootRecordTable.guildId,
+              guildLootRecordTable.guildId,
             ),
             eq(lootlogConfigNpcTable.npcType, npcSnapshotTable.type),
           ),

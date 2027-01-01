@@ -5,9 +5,9 @@ import type { ApiDatabase } from "#src/database/drizzle/database";
 import {
   lootCommentTable,
   lootLikeTable,
-  organizationLootRecordTable,
+  guildLootRecordTable,
 } from "#src/database/drizzle/loot.schema";
-import { memberTable } from "#src/database/drizzle/organization.schema";
+import { memberTable } from "#src/database/drizzle/guild.schema";
 import { PermissionDeniedError } from "@lootlog/protocol/http/errors";
 import type {
   CreateLootCommentRequest,
@@ -108,14 +108,14 @@ export const makeLootPersistence = (
             if (!actor) return false;
 
             const archived = yield* transaction
-              .update(organizationLootRecordTable)
+              .update(guildLootRecordTable)
               .set({
                 archivedAt: options.archivedAt,
                 archivedByMemberId: actor.id,
                 updatedAt: options.archivedAt,
               })
               .where(activeLootRecordCondition(options.guildId, options.lootId))
-              .returning({ id: organizationLootRecordTable.id });
+              .returning({ id: guildLootRecordTable.id });
 
             return archived.length > 0;
           }),
@@ -130,9 +130,9 @@ export const makeLootPersistence = (
             .select({ comment: lootCommentTable, member: memberTable })
             .from(lootCommentTable)
             .innerJoin(
-              organizationLootRecordTable,
+              guildLootRecordTable,
               eq(
-                organizationLootRecordTable.id,
+                guildLootRecordTable.id,
                 lootCommentTable.organizationLootRecordId,
               ),
             )
@@ -164,8 +164,8 @@ export const makeLootPersistence = (
           const created = yield* database.transaction((transaction) =>
             Effect.gen(function* () {
               const records = yield* transaction
-                .select({ id: organizationLootRecordTable.id })
-                .from(organizationLootRecordTable)
+                .select({ id: guildLootRecordTable.id })
+                .from(guildLootRecordTable)
                 .where(
                   activeLootRecordCondition(options.guildId, options.lootId),
                 )
@@ -243,8 +243,8 @@ export const makeLootPersistence = (
         database.transaction((transaction) =>
           Effect.gen(function* () {
             const records = yield* transaction
-              .select({ id: organizationLootRecordTable.id })
-              .from(organizationLootRecordTable)
+              .select({ id: guildLootRecordTable.id })
+              .from(guildLootRecordTable)
               .where(activeLootRecordCondition(options.guildId, options.lootId))
               .limit(1);
 

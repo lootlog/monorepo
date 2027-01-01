@@ -1,4 +1,4 @@
-import { createOrganizationTestWrapper } from "@/lib/testing/router";
+import { createGuildTestWrapper } from "@/lib/testing/router";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { configureApiClients } from "@lootlog/client/transport";
 import {
@@ -91,7 +91,7 @@ describe("EditMyReservationForm", () => {
         ]);
       },
     );
-    const RouterWrapper = await createOrganizationTestWrapper();
+    const RouterWrapper = await createGuildTestWrapper();
     const onSuccess = vi.fn();
     render(
       <RouterWrapper>

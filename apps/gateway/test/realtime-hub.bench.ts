@@ -24,7 +24,7 @@ const presence: BasicPresence = {
   userId: "user-0",
   discordId: "discord-0",
   sessionId: "session-0",
-  organizationIds: ["organization-0"],
+  organizationIds: ["guild-0"],
   platform: "game",
   status: "online",
   confidence: "reported",
@@ -46,7 +46,7 @@ const presenceEvent: ServerEvent = {
   type: "presence.delta",
   sequence: 1,
   data: {
-    organizationId: "organization-0",
+    organizationId: "guild-0",
     revision: 1,
     changes: [{ action: "upsert", presence }],
   },
@@ -86,22 +86,21 @@ for (const scenario of [
   const hub = new RealtimeHub(config, redis, () => {});
 
   for (let index = 0; index < connections; index++) {
-    const organizationId =
-      scenario === "presence" ? `organization-${index % 30}` : "organization-0";
+    const guildId = scenario === "presence" ? `guild-${index % 30}` : "guild-0";
 
     const mapScope: SubscriptionScope =
       scenario === "map.pings.exact"
         ? {
             topic: "map.pings",
-            organizationId,
+            organizationId: guildId,
             world: "tempest",
             mapId: index % 100,
           }
-        : { topic: "map.pings", organizationId };
+        : { topic: "map.pings", organizationId: guildId };
 
     const scopes: SubscriptionScope[] =
       scenario === "presence"
-        ? presenceTopics.map((topic) => ({ topic, organizationId }))
+        ? presenceTopics.map((topic) => ({ topic, organizationId: guildId }))
         : [mapScope];
 
     const data: SessionData = {
@@ -112,7 +111,7 @@ for (const scenario of [
       joined: true,
       guilds: [
         {
-          guild: { id: organizationId, ownerId: `discord-${index}` },
+          guild: { id: guildId, ownerId: `discord-${index}` },
           roles: [],
         },
       ],
@@ -150,7 +149,7 @@ for (const scenario of [
           hub.publishPresence(
             {
               topic: "organization.presence",
-              organizationId: "organization-0",
+              organizationId: "guild-0",
             },
             presenceEvent,
             presenceEvent,
@@ -160,7 +159,7 @@ for (const scenario of [
             [
               {
                 topic: "map.pings",
-                organizationId: "organization-0",
+                organizationId: "guild-0",
                 world: "tempest",
                 mapId: 0,
               },

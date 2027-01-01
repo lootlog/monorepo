@@ -16,7 +16,7 @@ test("chat capabilities and shared frames stay recipient-specific locally and re
 
   const scope = {
     topic: "organization.chat",
-    organizationId: "organization-1",
+    organizationId: "guild-1",
   } as const;
 
   const viewers = [
@@ -52,7 +52,7 @@ test("chat capabilities and shared frames stay recipient-specific locally and re
         makeAdminSession(viewer.id, {
           discordId: viewer.id,
           guilds: [
-            membership("organization-1", viewer.permissions, {
+            membership("guild-1", viewer.permissions, {
               roleId: "role",
             }),
           ],
@@ -70,10 +70,10 @@ test("chat capabilities and shared frames stay recipient-specific locally and re
     v: 1,
     type: "chat.created",
     data: {
-      organizationId: "organization-1",
+      organizationId: "guild-1",
       payload: {
         id: "message",
-        guildId: "organization-1",
+        guildId: "guild-1",
         senderId: "author",
         type: "NORMAL",
         message: "Hello",
@@ -104,7 +104,7 @@ test("keeps basic and precise presence private for local and remote recipients",
 
   const scope = {
     topic: "organization.presence",
-    organizationId: "organization-1",
+    organizationId: "guild-1",
   } as const;
 
   const presenceMembership = (precise: boolean) =>
@@ -220,7 +220,7 @@ test("expired API key sockets cannot receive responses or user-targeted events",
   expect(target.closes).toContain(1008);
 });
 
-test("API key user-targeted organization events stay inside selected current organizations", async () => {
+test("API key user-targeted guild events stay inside selected current guilds", async () => {
   const [hub] = await startPair();
 
   const target = makeTestSocket(
@@ -269,7 +269,7 @@ test("resolves timer routing once while preserving recipient authorization acros
 
     const scope = {
       topic: "organization.timers",
-      organizationId: "organization-1",
+      organizationId: "guild-1",
     } as const;
 
     const targets = Array.from({ length: 300 }, (_, index) => {

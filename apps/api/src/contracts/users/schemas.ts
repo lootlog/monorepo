@@ -8,7 +8,7 @@ import {
 } from "@lootlog/schema/http-scalars";
 import { ChatNpcLayoutSchema } from "@lootlog/schema/chat-appearance";
 import { ThemePreferenceSchema } from "@lootlog/schema/custom-theme";
-import { organizationSummaryFields } from "#src/contracts/shared";
+import { guildSummaryFields } from "#src/contracts/shared";
 
 const MutedPlayer = Schema.Struct({
   discordId: NonEmptyString,
@@ -80,15 +80,13 @@ export const UpdateUserPreferencesRequest = Schema.Struct({
   ),
 }).annotate({ identifier: "UpdateUserPreferencesDto" });
 
-const CurrentOrganizationResponse = Schema.Struct({
-  ...organizationSummaryFields,
+const CurrentGuildResponse = Schema.Struct({
+  ...guildSummaryFields,
   hasLootlogAccess: Schema.Boolean,
   isAccessDataStale: Schema.Boolean,
 }).annotate({ identifier: "UserCurrentGuildResponseDto" });
 
-export const CurrentOrganizationsResponse = Schema.Array(
-  CurrentOrganizationResponse,
-);
+export const CurrentGuildsResponse = Schema.Array(CurrentGuildResponse);
 
 export const AccountDeletionAccepted = Schema.Struct({
   status: Schema.Literal("ACCEPTED"),

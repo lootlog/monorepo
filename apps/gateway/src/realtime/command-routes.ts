@@ -1,7 +1,7 @@
 import type { ClientCommand, CommandSuccess } from "@lootlog/protocol/realtime";
 import { Effect } from "effect";
 import {
-  OrganizationAccessDenied,
+  GuildAccessDenied,
   type CommandFailure,
 } from "#src/realtime/realtime-errors";
 import type { GatewaySocket } from "#src/realtime/session";
@@ -39,9 +39,9 @@ export const runCommandRoute = <Type extends CommandType>(
 
 export const orAccessDenied = <A, E>(
   effect: Effect.Effect<A | null, E>,
-): Effect.Effect<A, E | OrganizationAccessDenied> =>
+): Effect.Effect<A, E | GuildAccessDenied> =>
   Effect.filterOrFail(
     effect,
     (result): result is A => result !== null,
-    () => new OrganizationAccessDenied(),
+    () => new GuildAccessDenied(),
   );

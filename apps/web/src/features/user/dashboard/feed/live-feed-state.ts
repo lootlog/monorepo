@@ -25,7 +25,7 @@ export type FeedGroup = {
   occurredAt: string;
   kill: FeedKill | undefined;
   loots: FeedLoot[];
-  organizations: UserFeedItem["guild"][];
+  guilds: UserFeedItem["guild"][];
   entryIds: string[];
 };
 
@@ -89,10 +89,10 @@ export function groupFeedItems(items: FeedItems): FeedGroup[] {
   return [...groups]
     .map(([key, entries]) => {
       const loots = new Map<number, FeedLoot>();
-      const organizations = new Map<string, UserFeedItem["guild"]>();
+      const guilds = new Map<string, UserFeedItem["guild"]>();
 
       for (const entry of entries) {
-        organizations.set(entry.guild.id, entry.guild);
+        guilds.set(entry.guild.id, entry.guild);
 
         if (entry.type === "loot" && !loots.has(entry.lootId))
           loots.set(entry.lootId, entry);
@@ -115,7 +115,7 @@ export function groupFeedItems(items: FeedItems): FeedGroup[] {
             undefined,
           ),
         loots: [...loots.values()],
-        organizations: [...organizations.values()],
+        guilds: [...guilds.values()],
         entryIds: entries.map((entry) => entry.id),
       };
     })
@@ -214,7 +214,7 @@ export type LiveFeedAction =
   | { type: "entry"; item: FeedItems[number] }
   | { type: "position"; atTop: boolean }
   | { type: "refresh" }
-  | { type: "revalidate"; organizationIds: ReadonlySet<string> }
+  | { type: "revalidate"; guildIds: ReadonlySet<string> }
   | { type: "filters"; filters: FeedFilters }
   | { type: "failed" }
   | { type: "apply" }
@@ -256,7 +256,7 @@ export function liveFeedReducer(
       return {
         ...state,
         items: state.items?.filter((item) =>
-          action.organizationIds.has(item.guild.id),
+          action.guildIds.has(item.guild.id),
         ),
         pending: undefined,
         animatedKeys: [],

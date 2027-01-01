@@ -285,7 +285,7 @@ it("checks cached data against the first snapshot even when its delta contains o
   manager.dispose();
 });
 
-it("does not retry a cancelled history request for a removed organization", async () => {
+it("does not retry a cancelled history request for a removed guild", async () => {
   vi.useFakeTimers();
   const client = new QueryClient();
   const manager = createGameAccessCache(client);
@@ -308,7 +308,7 @@ it("does not retry a cancelled history request for a removed organization", asyn
   manager.dispose();
 });
 
-it("drops cached map visits only of the Organization that revoked presence access", () => {
+it("drops cached map visits only of the Guild that revoked presence access", () => {
   const client = new QueryClient();
   const manager = createGameAccessCache(client);
 

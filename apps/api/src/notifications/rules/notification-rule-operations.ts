@@ -1,5 +1,5 @@
 import { OperationError } from "@lootlog/instrumentation/operation";
-import { apiKeyAccessibleGuilds } from "#src/runtime/auth/organization-scope";
+import { apiKeyAccessibleGuilds } from "#src/runtime/auth/guild-scope";
 import { readNotificationRuleTargets } from "#src/notifications/targets/notification-target.repository";
 import {
   notificationRulesInApiKeyScope,
@@ -15,8 +15,8 @@ import { randomUUID } from "node:crypto";
 import { and, desc, eq, inArray } from "drizzle-orm";
 import { Clock, Effect, Schema } from "effect";
 import type { ApiDatabaseValue } from "#src/database/drizzle/database";
-import type { AccountOrganizationOperationError } from "#src/guilds/account-organization-data";
-import { readOrganizationLimits } from "#src/plans/entitlements";
+import type { AccountGuildOperationError } from "#src/guilds/account-guild-data";
+import { readGuildLimits } from "#src/plans/entitlements";
 import { notificationRuleLimits } from "./notification-rule-limits.js";
 import {
   notificationRuleTable,
@@ -53,10 +53,7 @@ const TEST_LIMIT = 10;
 export interface NotificationRuleDependencies {
   readonly ensureGuildPermissions: (
     guildId: string,
-  ) => Effect.Effect<
-    void,
-    AccountOrganizationOperationError | ResourceConflictError
-  >;
+  ) => Effect.Effect<void, AccountGuildOperationError | ResourceConflictError>;
   readonly rebuildJobs: (ruleId: number) => Effect.Effect<void, unknown>;
   readonly cancelJobs: (filters: {
     readonly ruleId: number;
@@ -91,8 +88,8 @@ export const makeNotificationRuleOperations = (
 
   const loadRules = (ownerType: NotificationOwnerType, ownerId: string) =>
     Effect.gen(function* () {
-      const organizations = yield* apiKeyAccessibleGuilds(database);
-      const organizationIds = organizations?.map((guild) => guild.id);
+      const guilds = yield* apiKeyAccessibleGuilds(database);
+      const guildIds = guilds?.map((guild) => guild.id);
 
       const loadedRows = yield* database
         .select()
@@ -111,7 +108,7 @@ export const makeNotificationRuleOperations = (
       const ruleRows = yield* notificationRulesInApiKeyScope(
         database,
         loadedRows,
-        organizationIds,
+        guildIds,
       );
 
       const ruleIds = ruleRows.map(({ id }) => id);
@@ -163,10 +160,10 @@ export const makeNotificationRuleOperations = (
   const listGuild = Effect.fn("notifications.rules.listGuild")(function* (
     guildId: string,
   ) {
-    const [loadedRules, organizationLimits, ruleCount] = yield* Effect.all(
+    const [loadedRules, guildLimits, ruleCount] = yield* Effect.all(
       [
         loadRules(NotificationOwnerType.GUILD, guildId),
-        readOrganizationLimits(database, guildId),
+        readGuildLimits(database, guildId),
         limits.countGuildRules(guildId),
       ],
       { concurrency: 3 },
@@ -191,7 +188,7 @@ export const makeNotificationRuleOperations = (
         ),
       })),
       limits: {
-        ruleLimit: organizationLimits.notificationRules,
+        ruleLimit: guildLimits.notificationRules,
         ruleCount,
         maxNpcsPerRule: MAX_NPCS_PER_RULE,
         testTriggerLimit: TEST_LIMIT,
@@ -341,20 +338,20 @@ export const makeNotificationRuleOperations = (
       catch: invalidRuleValues,
     });
 
-    const organizations = yield* apiKeyAccessibleGuilds(database);
+    const guilds = yield* apiKeyAccessibleGuilds(database);
 
     if (
-      organizations &&
+      guilds &&
       ownerType === NotificationOwnerType.USER &&
       values.triggerType !== "SCHEDULED_MESSAGE"
     ) {
-      if (organizations.length === 0)
+      if (guilds.length === 0)
         return yield* new PermissionDeniedError(
-          "Notification rule requires an accessible API key organization",
+          "Notification rule requires an accessible API key guild",
         );
       values.filters = {
         ...values.filters,
-        guildIds: organizations.map((guild) => guild.id),
+        guildIds: guilds.map((guild) => guild.id),
       };
     }
 
@@ -402,10 +399,10 @@ export const makeNotificationRuleOperations = (
       catch: invalidRuleValues,
     });
 
-    const organizations = yield* apiKeyAccessibleGuilds(database);
+    const guilds = yield* apiKeyAccessibleGuilds(database);
 
     if (
-      organizations &&
+      guilds &&
       ownerType === NotificationOwnerType.USER &&
       values.triggerType !== "SCHEDULED_MESSAGE"
     ) {
@@ -415,11 +412,11 @@ export const makeNotificationRuleOperations = (
 
       const guildIds = existingGuildIds?.length
         ? existingGuildIds
-        : organizations.map((guild) => guild.id);
+        : guilds.map((guild) => guild.id);
 
       if (guildIds.length === 0)
         return yield* new PermissionDeniedError(
-          "Notification rule requires an accessible API key organization",
+          "Notification rule requires an accessible API key guild",
         );
       values.filters = {
         ...parseNotificationFilters(values.filters),

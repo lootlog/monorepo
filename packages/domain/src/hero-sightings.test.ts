@@ -138,7 +138,7 @@ describe("how a detection changes the current sighting", () => {
 describe("keeping the newest sighting of each hero", () => {
   const sighting = (id: number, world: string) => ({
     id,
-    guildId: "organization",
+    guildId: "guild",
     world,
     hero: { key: "tepeyollotl" },
   });

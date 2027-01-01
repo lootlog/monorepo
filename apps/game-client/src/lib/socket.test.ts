@@ -107,7 +107,7 @@ it.each(["success", "policy", "player"])(
       listeners.get("open")?.({});
       expect(activeFacade.connected).toBe(true);
 
-      activeFacade.setPresenceOrganizations(["organization-1"]);
+      activeFacade.setPresenceGuilds(["guild-1"]);
 
       const { createAccessPolicySnapshot } =
         await import("@lootlog/protocol/realtime/access-policy");
@@ -118,12 +118,12 @@ it.each(["success", "policy", "player"])(
           type: "permissions.updated",
           data: {
             changes: [],
-            organizationIds: ["organization-1"],
+            organizationIds: ["guild-1"],
             subscriptionScopes: [],
             accessPolicy: createAccessPolicySnapshot(
               [
                 {
-                  guild: { id: "organization-1", ownerId: "owner" },
+                  guild: { id: "guild-1", ownerId: "owner" },
                   roles: [],
                 },
               ],
@@ -138,7 +138,7 @@ it.each(["success", "policy", "player"])(
       if (bytes === undefined) throw new Error("Expected presence publication");
       expect(decodeRealtimeFrame(bytes)).toMatchObject({
         type: "presence.publish",
-        data: { organizationIds: ["organization-1"] },
+        data: { organizationIds: ["guild-1"] },
       });
 
       if (mode === "player") void activeFacade.publishPresence();
@@ -217,7 +217,7 @@ describe("access policy synchronization", () => {
     let policy = createAccessPolicySnapshot(
       [
         {
-          guild: { id: "organization-1", ownerId: "owner" },
+          guild: { id: "guild-1", ownerId: "owner" },
           roles: [
             {
               permissions: [Capability.LOOTLOG_TIMERS_READ],
@@ -266,7 +266,7 @@ describe("access policy synchronization", () => {
               status: "error",
               error: {
                 code: "FORBIDDEN",
-                message: "No organizations",
+                message: "No guilds",
                 retryable: false,
               },
             }),
@@ -284,7 +284,7 @@ describe("access policy synchronization", () => {
             status: "success",
             data: {
               connectionId: "connection",
-              organizationIds: ["organization-1"],
+              organizationIds: ["guild-1"],
               subscriptionScopes: [],
               accessPolicy: policy,
             },
@@ -352,7 +352,7 @@ describe("access policy synchronization", () => {
             type: "permissions.updated",
             data: {
               changes: [],
-              organizationIds: ["organization-1"],
+              organizationIds: ["guild-1"],
               subscriptionScopes: [],
               accessPolicy: policy,
             },
@@ -381,7 +381,7 @@ describe("access policy synchronization", () => {
         (event) => event === "join",
       ).length;
 
-      await expect(socket.join(joinData)).rejects.toThrow("No organizations");
+      await expect(socket.join(joinData)).rejects.toThrow("No guilds");
       expect(received.filter((event) => event === "join")).toHaveLength(
         joinsBeforeDenial,
       );

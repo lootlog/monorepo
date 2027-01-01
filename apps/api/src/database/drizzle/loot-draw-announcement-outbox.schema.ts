@@ -1,6 +1,6 @@
 import { namedForeignKey, timestampMs, createdAt } from "./table-columns.js";
 import { index, integer, pgTable, serial, text } from "drizzle-orm/pg-core";
-import { guildTable } from "./organization.schema.js";
+import { guildTable } from "./guild.schema.js";
 
 export const lootDrawAnnouncementOutboxTable = pgTable(
   "LootDrawAnnouncementOutbox",

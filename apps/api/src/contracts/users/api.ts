@@ -9,7 +9,7 @@ import { UserLimits } from "@lootlog/schema/plans";
 import { UserFeaturesResponse } from "@lootlog/schema/platform-features";
 import {
   AccountDeletionAccepted,
-  CurrentOrganizationsResponse,
+  CurrentGuildsResponse,
   UserPreferencesResponse,
   UpdateUserPreferencesRequest,
 } from "./schemas.js";
@@ -25,7 +25,7 @@ export class UsersGroup extends apiGroup("users")
       success: UserFeedResponse,
     }).annotate(
       OpenApi.Summary,
-      "Get recent activity across accessible Organizations",
+      "Get recent activity across accessible Guilds",
     ),
     HttpApiEndpoint.delete("deleteAccount", "/users/@me", {
       success: AccountDeletionAccepted.pipe(HttpApiSchema.status(202)),
@@ -61,7 +61,7 @@ export class UsersGroup extends apiGroup("users")
         "Lists enabled platform features. Disabled features are unavailable to everyone, including platform administrators.",
       ),
     HttpApiEndpoint.get("getCurrentUserGuilds", "/users/@me/guilds", {
-      success: CurrentOrganizationsResponse,
+      success: CurrentGuildsResponse,
     })
       .annotate(OpenApi.Summary, "Get current user guilds")
       .annotate(
@@ -71,7 +71,7 @@ export class UsersGroup extends apiGroup("users")
     HttpApiEndpoint.post(
       "refreshCurrentUserGuilds",
       "/users/@me/guilds/refresh",
-      { success: CurrentOrganizationsResponse },
+      { success: CurrentGuildsResponse },
     )
       .annotate(OpenApi.Summary, "Refresh current user guilds")
       .annotate(
@@ -81,7 +81,7 @@ export class UsersGroup extends apiGroup("users")
     HttpApiEndpoint.get(
       "getCurrentUserAccessibleGuilds",
       "/users/@me/guilds/accessible",
-      { success: CurrentOrganizationsResponse },
+      { success: CurrentGuildsResponse },
     )
       .annotate(OpenApi.Summary, "Get accessible current user guilds")
       .annotate(

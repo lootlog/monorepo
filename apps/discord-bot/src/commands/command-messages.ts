@@ -296,13 +296,13 @@ export const COMMAND_TEXT = {
       `✅ Zaktualizowano pole **${tile}** dla gracza **${member}**.`,
   },
   docs: {
-    description: "Wyświetl wspólny dokument organizacji z Lootloga",
-    docOption: "Dokument organizacji",
+    description: "Wyświetl wspólny dokument z Lootloga",
+    docOption: "Wspólny dokument",
     title: (title: string) => `📄 ${title}`,
     empty: "Ten dokument jest pusty.",
     notFound: "Nie znaleziono wybranego dokumentu.",
     footer: (author: string | null) =>
-      author ? `Ostatnia zmiana: ${author}` : "Dokument organizacji",
+      author ? `Ostatnia zmiana: ${author}` : "Wspólny dokument",
   },
   watch: {
     description: "Zarządzaj prywatnymi powiadomieniami o przedmiotach (DM)",
@@ -363,7 +363,7 @@ export const COMMAND_TEXT = {
     cooldown: (seconds: number) =>
       `Tablicę można odświeżyć ponownie za ${seconds} s.`,
     limit:
-      "Organizacja może mieć do 5 tablic. Usuń jedną z nich poleceniem `/tablica usun` na jej kanale.",
+      "W jednym Lootlogu możesz mieć do 5 tablic. Usuń jedną z nich poleceniem `/tablica usun` na jej kanale.",
     removeFailed: "⚠️ Nie udało się usunąć tablicy.",
     created: (kind: string) =>
       `📌 Ustawiono tablicę na żywo (**${kind}**) na tym kanale. Będzie aktualizować się automatycznie.`,

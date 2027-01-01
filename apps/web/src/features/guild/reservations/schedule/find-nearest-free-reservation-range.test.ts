@@ -87,7 +87,7 @@ describe("findFreeReservationRanges", () => {
     ).toEqual([]);
   });
 
-  it("offers only durations that can be saved on the organization's grid", () => {
+  it("offers only durations that can be saved on the guild's grid", () => {
     expect(
       getReservationDurationOptions({
         ...settings,

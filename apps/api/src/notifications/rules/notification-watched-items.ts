@@ -2,7 +2,7 @@ import {
   OperationError,
   withAdapterSpan,
 } from "@lootlog/instrumentation/operation";
-import { apiKeyAccessibleGuilds } from "#src/runtime/auth/organization-scope";
+import { apiKeyAccessibleGuilds } from "#src/runtime/auth/guild-scope";
 import { readNotificationRuleTargets } from "#src/notifications/targets/notification-target.repository";
 import {
   notificationRulesInApiKeyScope,
@@ -118,8 +118,8 @@ export const makeNotificationWatchedItems = (
         Effect.mapError(databaseFailure("notifications.watchedItems.list")),
       );
 
-    const organizations = yield* apiKeyAccessibleGuilds(database);
-    const ids = organizations?.map((guild) => guild.id);
+    const guilds = yield* apiKeyAccessibleGuilds(database);
+    const ids = guilds?.map((guild) => guild.id);
 
     const allowed = yield* notificationRulesInApiKeyScope(
       database,
@@ -239,10 +239,9 @@ export const makeNotificationWatchedItems = (
         });
       }
 
-      const scopedOrganizations = yield* apiKeyAccessibleGuilds(database);
+      const scopedGuilds = yield* apiKeyAccessibleGuilds(database);
 
-      const available =
-        scopedOrganizations ?? (yield* guilds.list(discordId, userId));
+      const available = scopedGuilds ?? (yield* guilds.list(discordId, userId));
 
       const resolved = uniqueIds.flatMap((input) => {
         const guild = pickGuildByIdOrVanityUrl(available, input);

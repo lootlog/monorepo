@@ -25,16 +25,16 @@ describe("getKeyErrorMessage", () => {
           message: "Service unavailable",
         }),
       ),
-    ).toBe(t.organizationServiceUnavailable);
+    ).toBe(t.guildServiceUnavailable);
   });
 });
 
-it("sends a time-limited key for both selected organizations without personal data", async () => {
+it("sends a time-limited key for both selected guilds without personal data", async () => {
   const form = new FormData();
   form.set("name", "Dashboard");
   form.set("mode", "read-write");
-  form.append("organizationIds", "101");
-  form.append("organizationIds", "202");
+  form.append("guildIds", "101");
+  form.append("guildIds", "202");
   form.set("expiresIn", "30");
 
   const requests: unknown[] = [];

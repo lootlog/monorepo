@@ -25,7 +25,7 @@ describe("realtime Dragonfly integration: npc presence", () => {
       const created = makeSocket(connectionId);
       created.socket.data.guilds = [
         membership(
-          "organization-1",
+          "guild-1",
           [Capability.LOOTLOG_TIMERS_READ, Capability.LOOTLOG_TIMERS_WRITE],
           { roleId: "timers", lvlRangeTo },
         ),
@@ -34,7 +34,7 @@ describe("realtime Dragonfly integration: npc presence", () => {
       hub.register(created.socket);
       hub.subscribe(created.socket, {
         topic: "organization.timers",
-        organizationId: "organization-1",
+        organizationId: "guild-1",
       });
 
       return created;
@@ -51,7 +51,7 @@ describe("realtime Dragonfly integration: npc presence", () => {
 
     const report = (npcs: (typeof elite)[], world = "classic") => ({
       world,
-      organizationIds: ["organization-1"],
+      organizationIds: ["guild-1"],
       npcs,
       map: "Mroczny Przesmyk",
     });
@@ -65,7 +65,7 @@ describe("realtime Dragonfly integration: npc presence", () => {
 
     expect(presenceUpdates(first.frames)).toEqual([
       expect.objectContaining({
-        organizationId: "organization-1",
+        organizationId: "guild-1",
         world: "classic",
         npc: elite,
         standing: true,
@@ -76,14 +76,14 @@ describe("realtime Dragonfly integration: npc presence", () => {
 
     expect(
       await Effect.runPromise(
-        service.fetch(second.socket, "organization-1", "classic"),
+        service.fetch(second.socket, "guild-1", "classic"),
       ),
     ).toMatchObject({
       npcs: [{ npc: elite, map: "Mroczny Przesmyk" }],
     });
     expect(
       await Effect.runPromise(
-        service.fetch(lowLevelReader.socket, "organization-1", "classic"),
+        service.fetch(lowLevelReader.socket, "guild-1", "classic"),
       ),
     ).toMatchObject({ npcs: [] });
 
@@ -110,7 +110,7 @@ describe("realtime Dragonfly integration: npc presence", () => {
     expect(updates[1]!.revision).toBeGreaterThan(updates[0]!.revision);
     expect(
       await Effect.runPromise(
-        service.fetch(second.socket, "organization-1", "classic"),
+        service.fetch(second.socket, "guild-1", "classic"),
       ),
     ).toMatchObject({ npcs: [] });
 

@@ -7,7 +7,7 @@ import { ChatComposeArea } from "./components/chat-compose-area";
 import { ChatMessageList } from "./components/chat-message-list";
 import { ChatWindowActions } from "./components/chat-window-actions";
 import { ChatGatheringBar } from "./components/chat-gathering-bar";
-import { OrganizationAnnouncementsBanner } from "@/features/organization-announcements/organization-announcements-banner";
+import { GuildAnnouncementsBanner } from "@/features/guild-announcements/guild-announcements-banner";
 import { useChatMessageDeletion } from "./hooks/use-chat-message-deletion";
 import { useChatReadStateReconciliation } from "./hooks/use-chat-read-state-reconciliation";
 import { useChatGuildData } from "./hooks/use-chat-guild-data";
@@ -330,7 +330,7 @@ export const ChatView = ({
               />
             )}
             <UserscriptUpdateNotice dismissible />
-            <OrganizationAnnouncementsBanner
+            <GuildAnnouncementsBanner
               selectedGuildId={effectiveSelectedGuildId}
             />
             <div className="ll:relative ll:shrink-0 ll:z-10">

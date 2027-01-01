@@ -1,6 +1,6 @@
 import { useEffect, useEffectEvent } from "react";
 import { normalizeTimerResponse } from "@/api/timers.api";
-import type { TimerUpdated } from "@lootlog/protocol/realtime/organization-events";
+import type { TimerUpdated } from "@lootlog/protocol/realtime/guild-events";
 import type { TimerIdentity } from "@lootlog/domain/timers";
 import { useSocket } from "@/contexts/socket-context";
 import { useReconnectCatchUp } from "@/hooks/use-reconnect-catch-up";

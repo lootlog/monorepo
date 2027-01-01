@@ -6,7 +6,7 @@ import {
 import { HttpApiEndpoint, HttpApiSchema, OpenApi } from "effect/http-api";
 import {
   DocumentResponse,
-  DocumentOrganizationPath,
+  DocumentGuildPath,
   CreateDocumentRequest,
   DocumentMutationResponse,
   DocumentPath,
@@ -21,14 +21,14 @@ import {
 export class DocsGroup extends apiGroup("docs")
   .add(
     HttpApiEndpoint.get("getGuildDocuments", "/guilds/:guildId/docs", {
-      params: DocumentOrganizationPath,
+      params: DocumentGuildPath,
       success: DocumentListResponse,
       error: httpErrors(403),
     })
       .annotate(OpenApi.Summary, "Get guild documents")
       .annotate(OpenApi.Description, "Summaries without document content."),
     HttpApiEndpoint.post("createGuildDocument", "/guilds/:guildId/docs", {
-      params: DocumentOrganizationPath,
+      params: DocumentGuildPath,
       payload: CreateDocumentRequest,
       success: DocumentResponse.pipe(HttpApiSchema.status(201)),
       error: httpErrors(409),
@@ -39,7 +39,7 @@ export class DocsGroup extends apiGroup("docs")
       "getGuildDocumentTrash",
       "/guilds/:guildId/docs/trash",
       {
-        params: DocumentOrganizationPath,
+        params: DocumentGuildPath,
         success: DocumentTrashResponse,
       },
     ).annotate(OpenApi.Summary, "Get deleted guild documents"),

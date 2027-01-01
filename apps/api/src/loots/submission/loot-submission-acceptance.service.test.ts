@@ -157,7 +157,7 @@ const rejection = async (outcome: ReturnType<typeof accept>["outcome"]) => {
 };
 
 describe("loot submission acceptance", () => {
-  it("rejects a character that catches for no writable Organization", async () => {
+  it("rejects a character that catches for no writable Guild", async () => {
     const { created, outcome } = accept({
       guilds: [guild("a"), guild("b")],
       catchingGuildIds: ["gone"],
@@ -184,7 +184,7 @@ describe("loot submission acceptance", () => {
     expect(created).toEqual([]);
   });
 
-  it("rejects with every Organization's reason when no configuration accepts the loot", async () => {
+  it("rejects with every Guild's reason when no configuration accepts the loot", async () => {
     const { created, outcome } = accept({
       guilds: [guild("a"), guild("b"), guild("c"), guild("d")],
       catchingGuildIds: ["b", "c", "d"],
@@ -227,7 +227,7 @@ describe("loot submission acceptance", () => {
     });
   });
 
-  it("records the loot only for accepting Organizations and reports the others", async () => {
+  it("records the loot only for accepting Guilds and reports the others", async () => {
     const { created, outcome } = accept({
       guilds: [guild("a"), guild("b"), guild("c")],
       catchingGuildIds: ["b", "c"],

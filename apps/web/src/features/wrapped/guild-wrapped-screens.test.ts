@@ -50,7 +50,7 @@ describe("buildGuildWrappedScreens", () => {
     expect(screensOf(emptyYear)).toEqual([]);
   });
 
-  it("leaves out the chapters an Organization has no data for", () => {
+  it("leaves out the chapters a Guild has no data for", () => {
     const stats: GuildWrappedStats = {
       ...emptyYear,
       loots: {

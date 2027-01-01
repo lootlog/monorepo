@@ -687,7 +687,7 @@ describe("notifications.store", () => {
     });
   });
 
-  it("marks a reported npc killed only for the organization, world and report time of the kill", () => {
+  it("marks a reported npc killed only for the guild, world and report time of the kill", () => {
     const kill = {
       guildId: "guild-1",
       world: "luvia",
@@ -709,7 +709,7 @@ describe("notifications.store", () => {
     useNotificationsStore.getState().presentNotifications(
       [
         npcReport("killed"),
-        npcReport("other-organization", {
+        npcReport("other-guild", {
           guildId: "guild-2",
           servers: ["guild-2"],
           world: "tempest",

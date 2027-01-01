@@ -287,7 +287,7 @@ it("uses the atlas until the game reports the current map has no exits", async (
   expect(screen.getByText("Następna mapa: Torneg")).toBeVisible();
 });
 
-it("checks maps off in the selected Organization while a run in another one is still open", async () => {
+it("checks maps off in the selected Guild while a run in another one is still open", async () => {
   const other = createHeroRun({ id: 2, guildId: "guild-2" });
   const test = await openRuns(other, [createHeroRun()]);
   test.server.replies.push(checkedIthan(other));
@@ -627,7 +627,7 @@ function completedSearch(started: HeroRunResponseDto): HeroRunResponseDto {
   };
 }
 
-it("starts counting maps again after switching Organizations", async () => {
+it("starts counting maps again after switching Guilds", async () => {
   const test = await openRuns(null, [
     createHeroRun({
       id: 2,

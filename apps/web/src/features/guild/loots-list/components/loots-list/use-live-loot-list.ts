@@ -188,12 +188,12 @@ export const useLiveLootList = () => {
   const isScrolledToTop = useEffectEvent(scrolledToTop);
 
   const [pending, setPending] = useState<{
-    organizationId?: string;
+    guildId?: string;
     loots: readonly Loot[];
   }>({ loots: EMPTY_LOOTS });
 
   const pendingLoots =
-    pending.organizationId === currentGuildId ? pending.loots : EMPTY_LOOTS;
+    pending.guildId === currentGuildId ? pending.loots : EMPTY_LOOTS;
 
   const canPlaceLoots = () => {
     const state = queryClient.getQueryState<LootsInfiniteData>(queryKey);
@@ -283,9 +283,9 @@ export const useLiveLootList = () => {
     }
 
     setPending((current) => ({
-      organizationId: payload.guildId,
+      guildId: payload.guildId,
       loots: [
-        ...(current.organizationId === payload.guildId
+        ...(current.guildId === payload.guildId
           ? current.loots.filter((entry) => entry.id !== loot.id)
           : []),
         loot,
@@ -294,24 +294,21 @@ export const useLiveLootList = () => {
   });
 
   const clearRestrictedLoots = useEffectEvent(
-    (organizationIds?: readonly string[]) => {
-      const routes = organizationIds?.flatMap((id) => {
-        const organization = guilds?.find((entry) => entry.id === id);
+    (guildIds?: readonly string[]) => {
+      const routes = guildIds?.flatMap((id) => {
+        const guild = guilds?.find((entry) => entry.id === id);
         const aliases = [id];
 
-        if (organization?.vanityUrl) aliases.push(organization.vanityUrl);
+        if (guild?.vanityUrl) aliases.push(guild.vanityUrl);
 
         if (id === currentGuildId && guildId) aliases.push(guildId);
 
         return aliases;
       });
 
-      const { organizationId } = pending;
+      const pendingGuildId = pending.guildId;
 
-      if (
-        !organizationIds ||
-        (organizationId && organizationIds.includes(organizationId))
-      )
+      if (!guildIds || (pendingGuildId && guildIds.includes(pendingGuildId)))
         setPending({ loots: EMPTY_LOOTS });
 
       return clearLootPolicyData(queryClient, routes);
@@ -346,24 +343,24 @@ export const useLiveLootList = () => {
       handleLootSnapshot(payload);
     };
 
-    const restrictedOrganizations = (changes: readonly AccessPolicyChange[]) =>
+    const restrictedGuilds = (changes: readonly AccessPolicyChange[]) =>
       changes.flatMap((change) =>
         change.restricted && change.areas.includes("loots")
           ? [change.organizationId]
           : [],
       );
 
-    const revalidateAccess = (organizationIds?: readonly string[]) => {
-      if (organizationIds?.length === 0) {
+    const revalidateAccess = (guildIds?: readonly string[]) => {
+      if (guildIds?.length === 0) {
         reconciliation.markDirty();
 
         return;
       }
 
-      void clearRestrictedLoots(organizationIds).then(() => {
+      void clearRestrictedLoots(guildIds).then(() => {
         if (
-          organizationIds === undefined ||
-          (currentGuildId && organizationIds.includes(currentGuildId))
+          guildIds === undefined ||
+          (currentGuildId && guildIds.includes(currentGuildId))
         )
           reconciliation.markDirty();
       });
@@ -372,13 +369,13 @@ export const useLiveLootList = () => {
     const onPermissions = (payload: GatewayAccessUpdate) => {
       revalidateAccess(
         payload.accessPolicyChanges
-          ? restrictedOrganizations(payload.accessPolicyChanges)
+          ? restrictedGuilds(payload.accessPolicyChanges)
           : undefined,
       );
     };
 
     const onJoin = (payload: GatewayJoin) => {
-      const restricted = restrictedOrganizations(payload.accessPolicyChanges);
+      const restricted = restrictedGuilds(payload.accessPolicyChanges);
 
       if (
         guilds &&

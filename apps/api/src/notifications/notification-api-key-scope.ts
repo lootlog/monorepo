@@ -9,7 +9,7 @@ import {
 import {
   apiKeyAccessibleGuilds,
   apiKeyCallerGuilds,
-} from "#src/runtime/auth/organization-scope";
+} from "#src/runtime/auth/guild-scope";
 import { PermissionDeniedError } from "@lootlog/protocol/http/errors";
 import { parseNotificationFilters } from "./rules/notification-matching.service.js";
 import { notificationLootSourceCondition } from "./notification-loot-source-visibility.js";
@@ -21,17 +21,18 @@ type RuleScope = Pick<
 
 function notificationRuleInApiKeyScope(
   rule: RuleScope,
-  organizationIds: readonly string[],
+  guildIds: readonly string[],
 ): boolean {
   if (rule.name === RESERVATION_REMINDER_RULE_NAME) return false;
 
-  if (rule.guildId !== null) return organizationIds.includes(rule.guildId);
+  if (rule.guildId !== null) return guildIds.includes(rule.guildId);
 
   if (rule.triggerType === "SCHEDULED_MESSAGE") return true;
-  const guildIds = parseNotificationFilters(rule.filters).guildIds;
+  const filterGuildIds = parseNotificationFilters(rule.filters).guildIds;
 
   return Boolean(
-    guildIds?.length && guildIds.every((id) => organizationIds.includes(id)),
+    filterGuildIds?.length &&
+    filterGuildIds.every((id) => guildIds.includes(id)),
   );
 }
 
@@ -40,9 +41,9 @@ export const notificationRulesInApiKeyScope = Effect.fnUntraced(function* <
 >(
   database: ApiDatabaseValue,
   rules: readonly Rule[],
-  organizationIds: readonly string[] | undefined,
+  guildIds: readonly string[] | undefined,
 ) {
-  if (organizationIds === undefined || rules.length === 0) return [...rules];
+  if (guildIds === undefined || rules.length === 0) return [...rules];
 
   const reservationRules = yield* database
     .selectDistinct({ ruleId: notificationJobTable.ruleId })
@@ -64,7 +65,7 @@ export const notificationRulesInApiKeyScope = Effect.fnUntraced(function* <
   return rules.filter(
     (rule) =>
       !reservationRuleIds.has(rule.id) &&
-      notificationRuleInApiKeyScope(rule, organizationIds),
+      notificationRuleInApiKeyScope(rule, guildIds),
   );
 });
 

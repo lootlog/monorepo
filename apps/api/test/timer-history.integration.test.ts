@@ -34,7 +34,7 @@ import {
   memberTable,
   memberToRoleTable,
   roleTable,
-} from "#src/database/drizzle/organization.schema";
+} from "#src/database/drizzle/guild.schema";
 import { playerSnapshotTable } from "#src/database/drizzle/loot.schema";
 import {
   timerHistoryEntryTable,
@@ -126,7 +126,7 @@ it("serves history and restores deleted or reset timers through HTTP without rep
     Effect.gen(function* () {
       yield* database.insert(guildTable).values({
         id: guildId,
-        name: "Timer history organization",
+        name: "Timer history guild",
         ownerId: "different-owner",
         updatedAt: now,
       });

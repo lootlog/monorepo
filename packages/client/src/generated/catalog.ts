@@ -883,7 +883,7 @@ export const CatalogDropSourceDtoDropRateLootMode = {
 } as const;
 
 /**
- * How often the boss drops the item, counted by the Organizations whose loot settings keep its rarity, from their hourly kill counts on. Lootlog recomputes it daily and gives none for other NPCs or under 100 such kills.
+ * How often the boss drops the item, counted by the Guilds whose loot settings keep its rarity, from their hourly kill counts on. Lootlog recomputes it daily and gives none for other NPCs or under 100 such kills.
  */
 export type CatalogDropSourceDtoDropRate = {
   /** Copies of the item those kills dropped. */
@@ -911,7 +911,7 @@ export interface CatalogDropSourceDto {
   type: string | null;
   /** Whether the NPC no longer drops the item: Lootlog has recorded its loot far too often since the item's last drop for the gap to be chance. */
   retired: boolean;
-  /** How often the boss drops the item, counted by the Organizations whose loot settings keep its rarity, from their hourly kill counts on. Lootlog recomputes it daily and gives none for other NPCs or under 100 such kills. */
+  /** How often the boss drops the item, counted by the Guilds whose loot settings keep its rarity, from their hourly kill counts on. Lootlog recomputes it daily and gives none for other NPCs or under 100 such kills. */
   dropRate: CatalogDropSourceDtoDropRate;
 }
 

@@ -12,7 +12,7 @@ import {
   FormMessage,
 } from "@lootlog/ui/components/form";
 import { Input } from "@lootlog/ui/components/input";
-import { normalizeVanityUrl } from "@lootlog/domain/organization-vanity-url";
+import { normalizeVanityUrl } from "@lootlog/domain/guild-vanity-url";
 import { useNavigate } from "@tanstack/react-router";
 import { toast } from "@lootlog/ui/lib/toast";
 import { useTranslation } from "react-i18next";

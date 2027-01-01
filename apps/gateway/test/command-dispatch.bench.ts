@@ -91,7 +91,7 @@ const { handler } = makeCommandHandler({
 
 const presenceScope = {
   topic: "organization.presence",
-  organizationId: "organization-1",
+  organizationId: "guild-1",
 } as const;
 
 const scenarios = {
@@ -132,12 +132,12 @@ for (const [scenario, frames] of Object.entries(scenarios)) {
 
   socket.data.airTagScopes = [
     {
-      guildId: "organization-1",
+      guildId: "guild-1",
       world: "classic",
       mapId: 7,
       subscription: {
         topic: "map.air-tags",
-        organizationId: "organization-1",
+        organizationId: "guild-1",
         world: "classic",
         mapId: 7,
       },

@@ -20,7 +20,7 @@ import {
   text,
   uniqueIndex,
 } from "drizzle-orm/pg-core";
-import { guildTable, memberTable } from "./organization.schema.js";
+import { guildTable, memberTable } from "./guild.schema.js";
 
 export const coverageGapTypeEnum = pgEnum("CoverageGapType", [
   "UNASSIGNED",

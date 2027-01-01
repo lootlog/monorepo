@@ -8,7 +8,7 @@ import {
   eventRankingTable,
   eventTable,
 } from "../src/database/drizzle/event.schema.js";
-import { memberTable } from "../src/database/drizzle/organization.schema.js";
+import { memberTable } from "../src/database/drizzle/guild.schema.js";
 import { makeEventPointsStore } from "../src/events/kills/event-points.repository.js";
 import { makeKillRankingFixture } from "./kill-rankings-fixtures.js";
 

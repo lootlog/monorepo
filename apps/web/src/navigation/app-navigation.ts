@@ -21,7 +21,7 @@ const ROOT_ROUTE_ID = "__root__";
 
 const USER_ROUTE_PREFIX = "/_authenticated/@me";
 
-const ORGANIZATION_ROUTE_PREFIX = "/_authenticated/$guildId";
+const GUILD_ROUTE_PREFIX = "/_authenticated/$guildId";
 
 export type AppNavigationMatch = {
   routeId: string;
@@ -49,7 +49,7 @@ export type RouteNavigationContext = {
   matches: readonly AppNavigationMatch[];
   currentBattle?: Battle;
   currentEntityLabel?: string;
-  organizationName?: string;
+  guildName?: string;
 };
 
 export type RouteNavigation = (context: RouteNavigationContext) => {
@@ -66,18 +66,18 @@ export type AppNavigationItemId =
   | "user-wrapped"
   | "user-notifications"
   | "user-settings"
-  | "organization-loots"
-  | "organization-timers"
-  | "organization-hero-sightings"
-  | "organization-reservations"
-  | "organization-docs"
-  | "organization-events"
-  | "organization-bingo"
-  | "organization-stats"
-  | "organization-wrapped"
-  | "organization-activity"
-  | "organization-notifications"
-  | "organization-settings";
+  | "guild-loots"
+  | "guild-timers"
+  | "guild-hero-sightings"
+  | "guild-reservations"
+  | "guild-docs"
+  | "guild-events"
+  | "guild-bingo"
+  | "guild-stats"
+  | "guild-wrapped"
+  | "guild-activity"
+  | "guild-notifications"
+  | "guild-settings";
 
 export type AppNavigationSidebarItem = {
   id: AppNavigationItemId;
@@ -105,7 +105,7 @@ type ResolveAppNavigationOptions = {
   matches: readonly AppNavigationMatch[];
   currentBattle?: Battle;
   currentEntityLabel?: string;
-  organizationName?: string;
+  guildName?: string;
   accessPolicy?: AccessPolicy;
   isWrappedAvailable?: boolean;
 };
@@ -172,92 +172,90 @@ function buildUserSidebarRegistry(): RegistryItem[] {
 export const canViewEvents = (accessPolicy: AccessPolicy | undefined) =>
   accessPolicy?.allowsAny(AccessRequirement.READ_EVENTS) ?? false;
 
-function buildOrganizationSidebarRegistry(
-  organizationId: string,
-): RegistryItem[] {
+function buildGuildSidebarRegistry(guildId: string): RegistryItem[] {
   const canManage = (accessPolicy: AccessPolicy | undefined) =>
     accessPolicy?.allows(Capability.ADMIN) ?? false;
 
   return [
     {
-      id: "organization-loots",
+      id: "guild-loots",
       labelKey: "common.breadcrumbs.lootsList",
       shortLabelKey: "layout.navigation.short.loots",
-      path: ROUTES.guild.base(organizationId),
+      path: ROUTES.guild.base(guildId),
       visible: (accessPolicy) =>
         accessPolicy?.allows(Capability.LOOTLOG_LOOTS_READ) ?? false,
     },
     {
-      id: "organization-timers",
+      id: "guild-timers",
       labelKey: "layout.navigation.timers",
-      path: ROUTES.guild.timers(organizationId),
+      path: ROUTES.guild.timers(guildId),
       visible: (accessPolicy) =>
         accessPolicy?.allows(Capability.LOOTLOG_TIMERS_READ) ?? false,
     },
     {
-      id: "organization-hero-sightings",
+      id: "guild-hero-sightings",
       labelKey: "heroSightings.sectionTitle",
-      path: ROUTES.guild.heroSightings(organizationId),
+      path: ROUTES.guild.heroSightings(guildId),
       visible: canViewHeroSightings,
     },
     {
-      id: "organization-reservations",
+      id: "guild-reservations",
       labelKey: "layout.navigation.reservations",
-      path: ROUTES.guild.reservations.base(organizationId),
+      path: ROUTES.guild.reservations.base(guildId),
       visible: (accessPolicy) =>
         accessPolicy?.allows(Capability.LOOTLOG_RESERVATIONS_READ) ?? false,
     },
     {
-      id: "organization-docs",
+      id: "guild-docs",
       labelKey: "layout.navigation.docs",
-      path: ROUTES.guild.docs.base(organizationId),
+      path: ROUTES.guild.docs.base(guildId),
       visible: canReadGuildDocs,
     },
     {
-      id: "organization-events",
+      id: "guild-events",
       labelKey: "layout.navigation.events",
-      path: ROUTES.guild.events(organizationId),
+      path: ROUTES.guild.events(guildId),
       visible: canViewEvents,
     },
     {
-      id: "organization-bingo",
+      id: "guild-bingo",
       labelKey: "layout.navigation.bingo",
-      path: ROUTES.guild.bingo.base(organizationId),
+      path: ROUTES.guild.bingo.base(guildId),
       visible: (accessPolicy) =>
         accessPolicy?.allows(Capability.LOOTLOG_ACCESS) ?? false,
     },
     {
-      id: "organization-stats",
+      id: "guild-stats",
       labelKey: "layout.navigation.stats",
-      path: ROUTES.guild.stats(organizationId),
+      path: ROUTES.guild.stats(guildId),
       visible: (accessPolicy) =>
         accessPolicy?.allows(Capability.LOOTLOG_LOOTS_READ) ?? false,
     },
     {
-      id: "organization-activity",
+      id: "guild-activity",
       labelKey: "layout.navigation.activityLogs",
       groupKey: "layout.navigation.groups.management",
-      path: ROUTES.guild.activityLogs(organizationId),
+      path: ROUTES.guild.activityLogs(guildId),
       visible: canManage,
     },
     {
-      id: "organization-notifications",
+      id: "guild-notifications",
       labelKey: "layout.navigation.notifications",
       groupKey: "layout.navigation.groups.management",
-      path: ROUTES.guild.notifications.base(organizationId),
+      path: ROUTES.guild.notifications.base(guildId),
       visible: canManage,
     },
     {
-      id: "organization-settings",
+      id: "guild-settings",
       labelKey: "layout.navigation.settings",
       groupKey: "layout.navigation.groups.management",
-      path: ROUTES.guild.settings.base(organizationId),
+      path: ROUTES.guild.settings.base(guildId),
       visible: canManage,
     },
     {
-      id: "organization-wrapped",
+      id: "guild-wrapped",
       labelKey: "layout.navigation.wrapped",
-      path: ROUTES.guild.wrapped(organizationId),
+      path: ROUTES.guild.wrapped(guildId),
       visible: (accessPolicy, isWrappedAvailable) =>
         isWrappedAvailable &&
         (accessPolicy?.allows(Capability.LOOTLOG_LOOTS_READ) ?? false),
@@ -265,11 +263,11 @@ function buildOrganizationSidebarRegistry(
   ];
 }
 
-export function getOrganizationLandingItemId(
-  organizationId: string,
+export function getGuildLandingItemId(
+  guildId: string,
   accessPolicy: AccessPolicy | undefined,
 ): AppNavigationItemId | null {
-  const item = buildOrganizationSidebarRegistry(organizationId).find((entry) =>
+  const item = buildGuildSidebarRegistry(guildId).find((entry) =>
     entry.visible(accessPolicy, false),
   );
 
@@ -468,16 +466,16 @@ function resolvePageNavigation(
     );
   }
 
-  const organizationId = lastMatch.params?.guildId;
+  const guildId = lastMatch.params?.guildId;
 
-  if (lastMatch.routeId.startsWith(ORGANIZATION_ROUTE_PREFIX)) {
+  if (lastMatch.routeId.startsWith(GUILD_ROUTE_PREFIX)) {
     return resolveScopedNavigation(
       page,
       page.documentContext,
-      organizationId
+      guildId
         ? resolveSidebarItems(
             lastMatch.pathname,
-            buildOrganizationSidebarRegistry(organizationId),
+            buildGuildSidebarRegistry(guildId),
             options.accessPolicy,
             options.isWrappedAvailable ?? false,
           )

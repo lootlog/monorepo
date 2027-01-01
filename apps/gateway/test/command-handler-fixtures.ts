@@ -52,8 +52,8 @@ const quietSessionFeatures = {
 
 export const guild = (
   permissions: Capability[] = [Capability.LOOTLOG_ONLINE_PLAYERS_READ],
-  organizationId = "organization-1",
-): UserGuildData => membership(organizationId, permissions);
+  guildId = "guild-1",
+): UserGuildData => membership(guildId, permissions);
 
 class FakeGuildStore {
   guilds: UserGuildData[] = [guild()];
@@ -211,12 +211,12 @@ export const makeCommandHandler = ({
 };
 
 export const onlinePresence = (
-  organizationIds: ReadonlyArray<string>,
+  guildIds: ReadonlyArray<string>,
   platform: SessionData["platform"] = "web-app",
 ): NonNullable<SessionData["presence"]> => ({
   userId: "user-1",
   sessionId: "connection-1",
-  organizationIds: [...organizationIds],
+  organizationIds: [...guildIds],
   platform,
   status: "online",
   confidence: "reported",

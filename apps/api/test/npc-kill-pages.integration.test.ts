@@ -19,7 +19,7 @@ import {
 import {
   guildTable,
   memberTable,
-} from "../src/database/drizzle/organization.schema.js";
+} from "../src/database/drizzle/guild.schema.js";
 import {
   memberKillBucketTable,
   memberKillTotalTable,
@@ -104,7 +104,7 @@ beforeAll(async () => {
           {
             guildId: otherGuildId,
             userId,
-            name: "Other organization",
+            name: "Other guild",
             updatedAt: fixedNow,
           },
         ])

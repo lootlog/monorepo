@@ -2,7 +2,7 @@ import type { Effect } from "effect";
 import { NpcTypeEnum } from "@lootlog/schema/npc-type";
 import { eq, inArray, sql } from "drizzle-orm";
 import type { ApiDatabaseValue } from "#src/database/drizzle/database";
-import { memberTable } from "#src/database/drizzle/organization.schema";
+import { memberTable } from "#src/database/drizzle/guild.schema";
 import { playerSnapshotTable } from "#src/database/drizzle/loot.schema";
 import { timerTable } from "#src/database/drizzle/timer.schema";
 

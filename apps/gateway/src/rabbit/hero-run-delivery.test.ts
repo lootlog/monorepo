@@ -11,13 +11,13 @@ import {
 } from "../../test/realtime-fixtures.js";
 import { makeRabbitBridgeHarness } from "../../test/rabbit-fixtures.js";
 
-test("routes a hero run revision only to compatible readers in its organization and world", async () => {
+test("routes a hero run revision only to compatible readers in its guild and world", async () => {
   const hub = makeHub();
   const { bridge, deliver } = makeRabbitBridgeHarness(hub);
 
   const subscribe = (
     connectionId: string,
-    organizationId: string,
+    guildId: string,
     world: string,
     compatible = true,
   ) => {
@@ -28,7 +28,7 @@ test("routes a hero run revision only to compatible readers in its organization 
         discordId: connectionId,
         features: compatible ? [HERO_RUNS_FEATURE] : [],
         guilds: [
-          membership(organizationId, [
+          membership(guildId, [
             Capability.LOOTLOG_HERO_SIGHTINGS_READ,
             Capability.LOOTLOG_TIMERS_READ,
           ]),
@@ -39,7 +39,7 @@ test("routes a hero run revision only to compatible readers in its organization 
     hub.register(target.socket);
     hub.subscribe(target.socket, {
       topic: "organization.timers",
-      organizationId,
+      organizationId: guildId,
       world,
     });
 

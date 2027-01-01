@@ -20,10 +20,10 @@ import {
 import {
   guildTable,
   memberTable,
-} from "../src/database/drizzle/organization.schema.js";
+} from "../src/database/drizzle/guild.schema.js";
 import { makeUserAccountDeletion } from "../src/users/user-account-deletion.data-layer.js";
 import { makeMemberKillPurge } from "../src/kills/member-kill-purge.js";
-import { createGuildFixture } from "./organization-fixtures.js";
+import { createGuildFixture } from "./guild-fixtures.js";
 
 const runtime = ManagedRuntime.make(ApiDatabaseLive);
 

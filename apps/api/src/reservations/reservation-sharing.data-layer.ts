@@ -7,7 +7,7 @@ import { randomBytes } from "node:crypto";
 import { and, desc, eq, gt, inArray, isNull, or } from "drizzle-orm";
 import { Clock, Effect, Layer } from "effect";
 import { ApiDatabase } from "#src/database/drizzle/database";
-import { guildTable } from "#src/database/drizzle/organization.schema";
+import { guildTable } from "#src/database/drizzle/guild.schema";
 import {
   reservationShareInvitationTable,
   reservationShareTable,
@@ -22,7 +22,7 @@ import {
   visibleReservationGuildIds,
 } from "./reservation-visibility-query.js";
 import { getGuildIconUrl } from "./reservation-presentation.js";
-import { workspaceOperation } from "#src/guilds/organization-workspace-access";
+import { workspaceOperation } from "#src/guilds/guild-workspace-access";
 import { ReservationSharingData } from "./reservations-data.js";
 
 const INVITATION_TTL_MS = 7 * 24 * 60 * 60 * 1000;

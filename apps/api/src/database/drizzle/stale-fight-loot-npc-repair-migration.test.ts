@@ -3,7 +3,7 @@ import { fileURLToPath } from "node:url";
 import { PGlite } from "@electric-sql/pglite";
 import { pg_trgm } from "@electric-sql/pglite/contrib/pg_trgm";
 import { readMigrationFiles } from "drizzle-orm/migrator";
-import { refreshOrganizationLootRecordFactsSql } from "../../../test/loot-fixtures.js";
+import { refreshGuildLootRecordFactsSql } from "../../../test/loot-fixtures.js";
 
 const ZORIN_HALL = "Sala Mroźnych Szeptów";
 
@@ -137,7 +137,7 @@ it("credits a loot named after the previous battle to the monster of its locatio
       item: "unknownTrinket",
     });
 
-    await database.exec(refreshOrganizationLootRecordFactsSql);
+    await database.exec(refreshGuildLootRecordFactsSql);
 
     for (const migration of migrations.slice(repairIndex))
       await database.exec(migration.sql.join("\n"));

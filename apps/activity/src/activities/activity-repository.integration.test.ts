@@ -242,7 +242,7 @@ describe("ActivityRepository", () => {
     },
   );
 
-  it("limits actor and clan suggestions to snapshots used by the Organization", async () => {
+  it("limits actor and clan suggestions to snapshots used by the Guild", async () => {
     await Effect.runPromise(
       Effect.gen(function* () {
         const repository = yield* ActivityRepository;
@@ -435,11 +435,11 @@ describe("ActivityRepository", () => {
   it("reads, pages and deletes compressed activity", async () => {
     const guildId = "guild-compressed";
 
-    const insert = (id: string, age: string, organization = guildId) =>
+    const insert = (id: string, age: string, guild = guildId) =>
       pool.query(
         `INSERT INTO "Activity" ("id", "userId", "guildId", "discordId", "type", "createdAt", "source", "idempotencyKey")
          VALUES ($1, 'user-compressed', $2, 'discord-compressed', 'CONNECT_EVENT', now() - $3::interval, 'WEB_APP', $1)`,
-        [id, organization, age],
+        [id, guild, age],
       );
 
     await insert("compressed-newer", "73 hours");

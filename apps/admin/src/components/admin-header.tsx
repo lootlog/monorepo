@@ -9,7 +9,7 @@ const sections = [
   { to: "/", label: text.navUsers, matches: ["/", "/users"] },
   {
     to: "/organizations",
-    label: text.navOrganizations,
+    label: text.navGuilds,
     matches: ["/organizations"],
   },
   { to: "/features", label: text.navFeatures, matches: ["/features"] },

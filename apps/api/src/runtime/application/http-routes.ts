@@ -12,18 +12,18 @@ import {
   apiDataLayers,
   apiRequestDataLayers,
 } from "#src/runtime/api-data-layers";
-import { OrganizationAuthorizationLayers } from "#src/runtime/auth/organization-authorization-layers";
+import { GuildAuthorizationLayers } from "#src/runtime/auth/guild-authorization-layers";
 import { RequestIdentityLayers } from "#src/runtime/auth/request-identity-layers";
 
 const HandlerInfrastructure = Layer.mergeAll(
   apiRequestDataLayers,
-  OrganizationAuthorizationLayers.pipe(Layer.provide(apiRequestDataLayers)),
+  GuildAuthorizationLayers.pipe(Layer.provide(apiRequestDataLayers)),
   RequestIdentityLayers,
 );
 
 const ProcessHandlerInfrastructure = Layer.mergeAll(
   apiDataLayers,
-  OrganizationAuthorizationLayers.pipe(Layer.provide(apiDataLayers)),
+  GuildAuthorizationLayers.pipe(Layer.provide(apiDataLayers)),
   RequestIdentityLayers,
 );
 

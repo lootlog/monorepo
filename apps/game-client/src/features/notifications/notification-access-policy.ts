@@ -21,25 +21,24 @@ export const canReadNotification = (
 ): boolean => {
   if (!policy) return true;
 
-  const organization = policy.organizations.find(
+  const guild = policy.organizations.find(
     (entry) => entry.organizationId === notification.guildId,
   );
 
-  if (!organization) return false;
+  if (!guild) return false;
 
   if (notification.type === "chat-mention") {
     if (notification.sourceNpc === undefined) return false;
 
-    return canReadPolicyNpc(organization, "chat", notification.sourceNpc);
+    return canReadPolicyNpc(guild, "chat", notification.sourceNpc);
   }
 
-  if (!notification.npc)
-    return canReadPolicyNpc(organization, "notifications", null);
+  if (!notification.npc) return canReadPolicyNpc(guild, "notifications", null);
   const type = resolveNpcType(notification.npc);
 
   return (
     type !== null &&
-    canReadPolicyNpc(organization, "notifications", {
+    canReadPolicyNpc(guild, "notifications", {
       type,
       lvl: notification.npc.lvl,
     })

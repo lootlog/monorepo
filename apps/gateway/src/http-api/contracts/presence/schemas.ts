@@ -6,7 +6,7 @@ import {
 import { Schema, Struct } from "effect";
 import { HttpApiSchema } from "effect/http-api";
 
-export const OrganizationPresence = Schema.Struct({
+export const GuildPresence = Schema.Struct({
   ...PresenceSnapshot.fields,
   presences: Schema.Array(
     Schema.Union([
@@ -16,11 +16,11 @@ export const OrganizationPresence = Schema.Struct({
   ),
 }).annotate({ identifier: "OrganizationPresence" });
 
-export const OrganizationPresencePath = Schema.Struct({
+export const GuildPresencePath = Schema.Struct({
   organizationId: Schema.NonEmptyString,
 });
 
-export const OrganizationPresenceQuery = Schema.Struct({
+export const GuildPresenceQuery = Schema.Struct({
   world: Schema.optional(Schema.NonEmptyString),
 });
 

@@ -104,7 +104,7 @@ describe("toPublicWrapped", () => {
         legendRank: { players: 900, ahead: 12 },
         lootlogLegends: 0,
         organizationLegendRank: {
-          organization: "Tajna Organizacja",
+          organization: "Tajny Lootlog",
           members: 40,
           place: 3,
           legends: 9,
@@ -158,7 +158,7 @@ describe("toPublicWrapped", () => {
     },
   };
 
-  it("publishes the owner and teammates but no opponent, taker, Organization or character id", () => {
+  it("publishes the owner and teammates but no opponent, taker, Guild or character id", () => {
     const published = toPublicWrapped(shared);
     const text = JSON.stringify(published);
 
@@ -167,7 +167,7 @@ describe("toPublicWrapped", () => {
       "Ofiara",
       "Olbrzym",
       "Zabierajacy Legendy",
-      "Tajna Organizacja",
+      "Tajny Lootlog",
       "character-4821",
       "characterId",
     ])

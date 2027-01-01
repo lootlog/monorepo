@@ -1,10 +1,10 @@
 import { withAdapterSpan } from "@lootlog/instrumentation/operation";
 import { visibleReservationGuildIds } from "./reservation-visibility-query.js";
-import { apiKeyOrganizationFilter } from "#src/runtime/auth/organization-scope";
+import { apiKeyGuildFilter } from "#src/runtime/auth/guild-scope";
 import { and, asc, eq, gt, inArray, lt } from "drizzle-orm";
 import { Clock, Effect, Layer } from "effect";
 import { ApiDatabase } from "#src/database/drizzle/database";
-import { guildTable } from "#src/database/drizzle/organization.schema";
+import { guildTable } from "#src/database/drizzle/guild.schema";
 import {
   reservationTable,
   userPinnedReservationSpotTable,
@@ -13,7 +13,7 @@ import { presentReservation } from "./reservation-presentation.js";
 import { parseReservationWindow } from "./reservation-policy.js";
 import { reservationColumns } from "./reservation-ownership-query.js";
 import { reservationViewer } from "./reservation-viewer.js";
-import { workspaceOperation } from "#src/guilds/organization-workspace-access";
+import { workspaceOperation } from "#src/guilds/guild-workspace-access";
 import { ReservationReadData } from "./reservations-data.js";
 import type { ReservationCatalogAdapter } from "./reservation-catalog.adapter.js";
 
@@ -28,9 +28,7 @@ export const makeReservationReadDataLayer = (
         condition: ReturnType<typeof and>,
       ) =>
         Effect.gen(function* () {
-          const keyScope = yield* apiKeyOrganizationFilter(
-            reservationTable.guildId,
-          );
+          const keyScope = yield* apiKeyGuildFilter(reservationTable.guildId);
 
           return yield* database
             .select(reservationColumns(guildTable))

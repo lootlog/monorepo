@@ -100,7 +100,7 @@ describe("canViewLoot", () => {
 describe("createLootAccessFingerprint", () => {
   it("is stable for equivalent permission and role order", () => {
     const left = createLootAccessFingerprint({
-      organizationId: "guild-1",
+      guildId: "guild-1",
       permissions: ["LOOTLOG_LOOTS_READ", "ADMIN"],
       roles: [
         baseRole,
@@ -109,7 +109,7 @@ describe("createLootAccessFingerprint", () => {
     });
 
     const right = createLootAccessFingerprint({
-      organizationId: "guild-1",
+      guildId: "guild-1",
       permissions: ["ADMIN", "LOOTLOG_LOOTS_READ"],
       roles: [
         { ...baseRole, id: "hero", permissions: ["LOOTLOG_LOOTS_HEROES_READ"] },

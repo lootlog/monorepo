@@ -13,7 +13,7 @@ export const createAirTagTest = () => {
     world: "fobos",
     map: { id: 12, name: "Torneg", visibility: 30 },
   });
-  getSocket().setPresenceOrganizations(["guild-1", "guild-2"]);
+  getSocket().setPresenceGuilds(["guild-1", "guild-2"]);
   getSocket().connect();
   test.open();
   const runtime = new AirTagRuntime();

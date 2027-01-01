@@ -20,7 +20,7 @@ import {
   getSettingsDocumentsQueryKey,
 } from "@/lib/settings-persistence/settings-documents";
 import { getGuildIds } from "@/lib/api/generated-helpers";
-import { applyGameOrganizationAccess } from "@/lib/game-access-cache";
+import { applyGameGuildAccess } from "@/lib/game-access-cache";
 import { AURA_CATALOG, queryKeys } from "@/lib/query-keys";
 import { useGameStore } from "@/store/game.store";
 import { useGlobalStore } from "@/store/global.store";
@@ -31,7 +31,7 @@ type BootstrapPartData = {
   accessibleGuilds: NonNullable<BootstrapResponse["accessibleGuilds"]>;
   guildTimerDocuments: GuildSettingsDocuments;
   guildPermissions: NonNullable<BootstrapResponse["guildPermissions"]>[string];
-  organizationAnnouncements: NonNullable<
+  guildAnnouncements: NonNullable<
     BootstrapResponse["organizationAnnouncements"]
   >[string];
   userPreferences: NonNullable<BootstrapResponse["userPreferences"]>;
@@ -51,7 +51,7 @@ const createBootstrapParts = (): BootstrapParts => ({
   accessibleGuilds: new Map(),
   guildTimerDocuments: new Map(),
   guildPermissions: new Map(),
-  organizationAnnouncements: new Map(),
+  guildAnnouncements: new Map(),
   userPreferences: new Map(),
   lootlogConfig: new Map(),
   characterAura: new Map(),
@@ -135,10 +135,7 @@ const load = async (
   };
 
   if (response.accessibleGuilds) {
-    const guilds = applyGameOrganizationAccess(
-      queryClient,
-      response.accessibleGuilds,
-    );
+    const guilds = applyGameGuildAccess(queryClient, response.accessibleGuilds);
 
     seed(
       "accessibleGuilds",
@@ -172,7 +169,7 @@ const load = async (
       response.organizationAnnouncements,
     ))
       seed(
-        "organizationAnnouncements",
+        "guildAnnouncements",
         getGetGuildAnnouncementQueryKey({ guildId }),
         announcement,
       );

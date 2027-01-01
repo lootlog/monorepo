@@ -1,11 +1,11 @@
 import type { UserFeedResponseDto } from "@lootlog/client/main";
 
 export const feedKill = {
-  id: "kill:organization:world:npc:minute",
+  id: "kill:guild:world:npc:minute",
   type: "kill",
   occurredAt: "2026-09-06T12:00:00Z",
   world: "luvia",
-  guild: { id: "organization", name: "Organizacja", vanityUrl: null },
+  guild: { id: "guild", name: "Lootlog", vanityUrl: null },
   npc: { id: 1, name: "Heros", type: "HERO", lvl: 100, icon: null },
   count: 1,
   version: 1,

@@ -12,10 +12,10 @@ export const createPresencePolicy = (
     Capability.LOOTLOG_ONLINE_PLAYERS_READ,
     Capability.LOOTLOG_PRESENCE_LOCATION_READ,
   ],
-  organizationIds = ["guild-1"],
+  guildIds = ["guild-1"],
 ) =>
   createAccessPolicySnapshot(
-    organizationIds.map((id) => ({
+    guildIds.map((id) => ({
       guild: { id, ownerId: "owner" },
       roles: [{ permissions, lvlRangeFrom: 1, lvlRangeTo: 300 }],
     })),
@@ -78,9 +78,7 @@ export const createOnlinePlayersTest = () => {
   const realtime = createRealtimeTest();
 
   const fetchPresence = vi
-    .fn<
-      (organizationId: string, world?: string) => Promise<PresenceSnapshotData>
-    >()
+    .fn<(guildId: string, world?: string) => Promise<PresenceSnapshotData>>()
     .mockResolvedValue(createPresenceSnapshot());
 
   const send = realtime.wire.send.bind(realtime.wire);
@@ -112,7 +110,7 @@ export const createOnlinePlayersTest = () => {
           error: {
             code: "COMMAND_REJECTED",
             reason: "organization-access-denied",
-            message: "organization access denied",
+            message: "guild access denied",
             retryable: false,
           },
         }),

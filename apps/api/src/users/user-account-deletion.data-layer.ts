@@ -16,7 +16,7 @@ import {
 import {
   memberTable,
   memberToRoleTable,
-} from "#src/database/drizzle/organization.schema";
+} from "#src/database/drizzle/guild.schema";
 import {
   notificationRuleTable,
   notificationTargetTable,
@@ -54,8 +54,8 @@ import {
 import { DependencyUnavailableError } from "@lootlog/protocol/http/errors";
 import {
   type AuthenticatedIdentity,
-  accountOrganizationOperation,
-} from "#src/guilds/account-organization-data";
+  accountGuildOperation,
+} from "#src/guilds/account-guild-data";
 
 type RemovedMember = {
   readonly discordId: string;
@@ -322,5 +322,5 @@ export const makeUserAccountDeletion = (
   });
 
   return (identity: AuthenticatedIdentity) =>
-    deleteAccount(identity).pipe(accountOrganizationOperation);
+    deleteAccount(identity).pipe(accountGuildOperation);
 };

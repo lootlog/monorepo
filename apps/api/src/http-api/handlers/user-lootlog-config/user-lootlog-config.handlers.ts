@@ -14,10 +14,10 @@ import { HttpApiBuilder } from "effect/http-api";
 import { LootlogApi } from "../../lootlog-api.js";
 import {
   CharacterLootlogConfigResponse,
-  PlayersCatchingOrganizationsResponse,
+  PlayersCatchingGuildsResponse,
   AccountLootlogConfigResponse,
   type UpdateCharacterLootlogConfigRequest,
-  type PlayersCatchingOrganizationsRequest,
+  type PlayersCatchingGuildsRequest,
 } from "#src/contracts/user-lootlog-config/schemas";
 
 export class UserLootlogConfigAccessDenied extends TaggedErrorClass<
@@ -89,11 +89,11 @@ export const upsertUserLootlogCharacterConfig = (
   );
 
 export const getPlayersCatchingGuilds = (
-  payload: PlayersCatchingOrganizationsRequest,
+  payload: PlayersCatchingGuildsRequest,
 ) =>
   withIdentity((discordId, data) =>
     Effect.flatMap(data.getPlayersCatchingGuilds(discordId, payload), (value) =>
-      decode(PlayersCatchingOrganizationsResponse, value),
+      decode(PlayersCatchingGuildsResponse, value),
     ),
   ).pipe(
     Effect.withSpan("getPlayersCatchingGuilds", {

@@ -5,7 +5,7 @@ import {
   guildTable,
   memberTable,
   roleTable,
-} from "#src/database/drizzle/organization.schema";
+} from "#src/database/drizzle/guild.schema";
 import {
   itemSnapshotTable,
   lootCommentTable,
@@ -13,11 +13,11 @@ import {
   lootNpcTable,
   lootTable,
   npcSnapshotTable,
-  organizationLootRecordTable,
+  guildLootRecordTable,
 } from "#src/database/drizzle/loot.schema";
 import { makeLootQueryPersistence } from "#src/loots/query/loot-query.repository";
 import { makeLootQueryOperations } from "#src/loots/query/loot-query.operations";
-import { createOrganizationLootRecordFixture } from "../../../test/loot-fixtures.js";
+import { createGuildLootRecordFixture } from "../../../test/loot-fixtures.js";
 
 describe("filtered loot reads", () => {
   it("preserves independent relation matches, visibility and pagination across lists and details", async () => {
@@ -47,7 +47,7 @@ describe("filtered loot reads", () => {
           .returning(),
       );
 
-      if (!guild || !foreignGuild) throw new Error("Expected Organizations");
+      if (!guild || !foreignGuild) throw new Error("Expected Guilds");
 
       const roles = await run(
         database
@@ -213,9 +213,9 @@ describe("filtered loot reads", () => {
         ),
       );
       await run(
-        database.insert(organizationLootRecordTable).values(
+        database.insert(guildLootRecordTable).values(
           Array.from({ length: 8 }, (_, index) =>
-            createOrganizationLootRecordFixture({
+            createGuildLootRecordFixture({
               id: 101 + index,
               lootId: index + 1,
               guildId: index === 6 ? "foreign" : guild.id,
@@ -226,8 +226,8 @@ describe("filtered loot reads", () => {
         ),
       );
       await run(
-        database.insert(organizationLootRecordTable).values(
-          createOrganizationLootRecordFixture({
+        database.insert(guildLootRecordTable).values(
+          createGuildLootRecordFixture({
             id: 200,
             lootId: 1,
             guildId: foreignGuild.id,
@@ -237,10 +237,10 @@ describe("filtered loot reads", () => {
       );
       await run(
         database.insert(lootCommentTable).values(
-          [101, 101, 200, 200, 200, 108].map((organizationLootRecordId) => ({
-            organizationLootRecordId,
-            memberId: organizationLootRecordId === 200 ? 2 : 1,
-            content: "Organization comment",
+          [101, 101, 200, 200, 200, 108].map((guildLootRecordId) => ({
+            organizationLootRecordId: guildLootRecordId,
+            memberId: guildLootRecordId === 200 ? 2 : 1,
+            content: "Guild comment",
             updatedAt: now,
           })),
         ),

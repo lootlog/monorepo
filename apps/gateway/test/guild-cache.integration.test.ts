@@ -33,7 +33,7 @@ describe("realtime Dragonfly integration: guild cache", () => {
 
     const lastGuilds = [
       {
-        guild: { id: "organization-1", ownerId: "owner-1" },
+        guild: { id: "guild-1", ownerId: "owner-1" },
         roles: [],
       },
     ];

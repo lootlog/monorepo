@@ -108,7 +108,7 @@ export const CORE_SETTINGS_DOMAINS = [
           {
             id: "catching-range",
             labelKey: "settings.catching.form.collectionRangeTitle",
-            aliases: ["łupy", "lootlog", "organizacje", "zbieranie"],
+            aliases: ["łupy", "lootlog", "lootlogi", "zbieranie"],
             settingKeys: ["gameData.lootlog"],
           },
         ],
@@ -240,7 +240,7 @@ export const CORE_SETTINGS_DOMAINS = [
             aliases: [
               "avatar",
               "lootlog",
-              "gildia",
+              "serwer",
               "poziom",
               "lokacja",
               "koordynaty",
@@ -275,11 +275,11 @@ export const CORE_SETTINGS_DOMAINS = [
             settingKeys: ["chat.hiddenNpcTypes"],
           },
           {
-            id: "chat-organization-announcements",
-            labelKey: "settings.chatFilters.organizationAnnouncements.title",
+            id: "chat-guild-announcements",
+            labelKey: "settings.chatFilters.guildAnnouncements.title",
             descriptionKey:
-              "settings.chatFilters.organizationAnnouncements.description",
-            aliases: ["ogłoszenie", "motd", "wiadomość dnia", "organizacja"],
+              "settings.chatFilters.guildAnnouncements.description",
+            aliases: ["ogłoszenie", "motd", "wiadomość dnia", "lootlog"],
             settingKeys: ["chat.showOrganizationAnnouncements"],
           },
         ],

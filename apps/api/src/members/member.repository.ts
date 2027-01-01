@@ -20,7 +20,7 @@ import {
   memberTable,
   memberToRoleTable,
   roleTable,
-} from "#src/database/drizzle/organization.schema";
+} from "#src/database/drizzle/guild.schema";
 
 type MemberWrite = {
   readonly avatar: string | null;

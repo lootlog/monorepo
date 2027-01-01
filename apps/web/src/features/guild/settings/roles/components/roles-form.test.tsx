@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 
 import { initializeTestTranslations } from "@/lib/testing/i18n";
-import { createOrganizationTestRouter } from "@/lib/testing/router";
+import { createGuildTestRouter } from "@/lib/testing/router";
 import { configureApiClients } from "@lootlog/client/transport";
 import type { RoleResponseDto } from "@lootlog/client/main";
 import { Capability } from "@lootlog/schema/permissions";
@@ -72,7 +72,7 @@ const renderForm = async (initialRole: RoleResponseDto = role) => {
 
   onTestFinished(() => queryClient.clear());
 
-  const router = createOrganizationTestRouter(
+  const router = createGuildTestRouter(
     <RefetchedRolesForm initialRole={initialRole} />,
   );
 

@@ -369,7 +369,7 @@ it("warns when an assigned guard goes AFK while a bystander remains", async () =
   fireEvent.click(alerts);
 });
 
-it("switches the event list with the character's organization even when the other list is empty", async () => {
+it("switches the event list with the character's guild even when the other list is empty", async () => {
   const { queryClient } = await openEvents([Capability.LOOTLOG_EVENTS_READ]);
   const guildId = "guild-2";
   queryClient.setQueryData(

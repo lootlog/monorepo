@@ -77,12 +77,10 @@ export class PlayersPresenceSource {
     readonly world: string,
   ) {}
 
-  private organization() {
+  private guildPolicy() {
     return this.socket
       .getAccessPolicy()
-      ?.organizations.find(
-        (organization) => organization.organizationId === this.guildId,
-      );
+      ?.organizations.find((guild) => guild.organizationId === this.guildId);
   }
 
   private ready(): boolean {
@@ -110,7 +108,7 @@ export class PlayersPresenceSource {
     this.snapshot.isCurrent &&
     this.ready() &&
     this.snapshotConnectionId === this.socket.id &&
-    canReadPresenceLocation(this.organization())
+    canReadPresenceLocation(this.guildPolicy())
       ? this.index.getOccupancy(mapName)
       : undefined;
 
@@ -170,7 +168,7 @@ export class PlayersPresenceSource {
     if (!this.ready()) return Promise.resolve(this.getSnapshot());
     const policy = this.socket.getAccessPolicy();
 
-    if (policy && !canReadPresence(this.organization())) {
+    if (policy && !canReadPresence(this.guildPolicy())) {
       this.restrict();
 
       return Promise.resolve(this.getSnapshot());
@@ -214,7 +212,7 @@ export class PlayersPresenceSource {
         const currentPolicy = this.socket.getAccessPolicy();
 
         if (currentPolicy)
-          players = filterPresenceByPolicy(players, this.organization());
+          players = filterPresenceByPolicy(players, this.guildPolicy());
         this.index.replace(players);
         this.rowsDirty = false;
         this.pendingRows.clear();
@@ -222,7 +220,7 @@ export class PlayersPresenceSource {
         this.loadedAt = Date.now();
         this.snapshot = {
           accessState:
-            currentPolicy && !canReadPresence(this.organization())
+            currentPolicy && !canReadPresence(this.guildPolicy())
               ? "forbidden"
               : "allowed",
           error: null,
@@ -305,10 +303,10 @@ export class PlayersPresenceSource {
   };
 
   private handlePublished = (payload: {
-    organizationIds: readonly string[];
+    guildIds: readonly string[];
   }): void => {
     if (
-      payload.organizationIds.includes(this.guildId) &&
+      payload.guildIds.includes(this.guildId) &&
       (this.snapshot.accessState === "forbidden" || !this.snapshot.isCurrent)
     )
       void this.refresh();
@@ -330,12 +328,12 @@ export class PlayersPresenceSource {
       return;
     const policy = this.socket.getAccessPolicy();
 
-    if (policy && !canReadPresence(this.organization())) return;
+    if (policy && !canReadPresence(this.guildPolicy())) return;
 
     const allowed = policy
       ? filterPresenceByPolicy(
           { [presence.discordId]: [presence] },
-          this.organization(),
+          this.guildPolicy(),
         )[presence.discordId]?.[0]
       : presence;
 
@@ -381,7 +379,7 @@ export class PlayersPresenceSource {
     this.pendingMaps.clear();
   };
 
-  private restrict(forbidden = !canReadPresence(this.organization())): void {
+  private restrict(forbidden = !canReadPresence(this.guildPolicy())): void {
     const connectionId = this.snapshotConnectionId;
 
     const isCurrent =
@@ -396,7 +394,7 @@ export class PlayersPresenceSource {
 
     const players = forbidden
       ? {}
-      : filterPresenceByPolicy(this.index.toPlayers(), this.organization());
+      : filterPresenceByPolicy(this.index.toPlayers(), this.guildPolicy());
 
     this.index.replace(players);
     this.rowsDirty = false;
@@ -412,7 +410,7 @@ export class PlayersPresenceSource {
   }
 
   private handlePermissions = (payload: AccessUpdate): void => {
-    const organization = this.organization();
+    const guild = this.guildPolicy();
 
     const changes = payload.changes.filter(
       (change) =>
@@ -420,10 +418,9 @@ export class PlayersPresenceSource {
         change.areas.includes("presence"),
     );
 
-    if (organization && changes.length === 0) return;
+    if (guild && changes.length === 0) return;
 
-    if (!organization || changes.some((change) => change.restricted))
-      this.restrict();
+    if (!guild || changes.some((change) => change.restricted)) this.restrict();
 
     if (this.policyTimer !== null) clearTimeout(this.policyTimer);
     this.policyTimer = null;

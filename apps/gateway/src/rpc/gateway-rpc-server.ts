@@ -14,7 +14,11 @@ const GatewayRpcHandlers = GatewayRpcGroup.toLayer(
     const presence = yield* Presence;
 
     return GatewayRpcGroup.of({
-      getOrganizationPresence: ({ userId, discordId, organizationId }) =>
+      getOrganizationPresence: ({
+        userId,
+        discordId,
+        organizationId: guildId,
+      }) =>
         Effect.gen(function* () {
           const userGuilds = yield* guilds
             .getUserGuilds({ discordId, userId })
@@ -32,17 +36,17 @@ const GatewayRpcHandlers = GatewayRpcGroup.toLayer(
           if (
             !hasPermission(
               viewer,
-              organizationId,
+              guildId,
               Capability.LOOTLOG_ONLINE_PLAYERS_READ,
             )
           ) {
             return yield* new RpcForbiddenError({
-              message: "Missing permission to read organization presence",
+              message: "Missing permission to read guild presence",
             });
           }
 
           const snapshot = yield* presence
-            .snapshot(viewer, organizationId, undefined)
+            .snapshot(viewer, guildId, undefined)
             .pipe(
               Effect.mapError(
                 () =>

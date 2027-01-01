@@ -119,7 +119,7 @@ describe("useOnlineCharacterOwners", () => {
     expect(cachedOwner()).toBeDefined();
   });
 
-  it("drops cached owners when another Organization is selected", async () => {
+  it("drops cached owners when another Guild is selected", async () => {
     const test = await setup();
     test.activate(true);
     await waitFor(() => expect(test.requests()).toHaveLength(1));
@@ -231,7 +231,7 @@ describe("useOnlineCharacterOwners", () => {
     test.respond(0, {
       code: "COMMAND_REJECTED",
       reason: "organization-access-denied",
-      message: "organization access denied",
+      message: "guild access denied",
       retryable: false,
     });
     await waitFor(() =>

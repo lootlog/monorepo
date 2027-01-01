@@ -1,7 +1,7 @@
 // oxlint-disable-next-line anti-slop-effect/no-service-constructor-imports -- Measure the production feed directly against the isolated database.
 import { makeUserFeed } from "../src/users/user-feed.js";
 import setup from "./bun.e2e.global-setup.js";
-import { refreshOrganizationLootRecordFactsSql } from "./loot-fixtures.js";
+import { refreshGuildLootRecordFactsSql } from "./loot-fixtures.js";
 // oxlint-disable-next-line anti-slop-effect/no-service-constructor-imports -- The benchmark shares the isolated integration fixture.
 import { makeUserFeedFixture } from "./user-feed-fixtures.js";
 
@@ -26,7 +26,7 @@ try {
       [guild.id, crypto.randomUUID()],
     );
     await client.query(
-      `${refreshOrganizationLootRecordFactsSql} WHERE "guildId" = $1`,
+      `${refreshGuildLootRecordFactsSql} WHERE "guildId" = $1`,
       [guild.id],
     );
     await client.query(

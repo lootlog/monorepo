@@ -35,9 +35,9 @@ export const canReadTimer = (
 ) =>
   !policy ||
   policy.organizations.some(
-    (organization) =>
-      organization.organizationId === guildId &&
-      canReadPolicyNpc(organization, "timers", npc),
+    (guild) =>
+      guild.organizationId === guildId &&
+      canReadPolicyNpc(guild, "timers", npc),
   );
 
 type CachedTimer = TimerIdentity & { readonly updatedAt: string };

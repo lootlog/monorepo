@@ -2,10 +2,7 @@ import {
   getEffectiveCapabilities,
   type AccessPolicy,
 } from "@lootlog/domain/access-policy";
-import type {
-  guildTable,
-  roleTable,
-} from "#src/database/drizzle/organization.schema";
+import type { guildTable, roleTable } from "#src/database/drizzle/guild.schema";
 import type { makeActivityReport } from "#src/events/analytics/event-activity.service";
 import type { EventAnalytics } from "#src/events/analytics/event-analytics.service";
 import type { EventsCatalogRead } from "#src/events/catalog/events-catalog-read";

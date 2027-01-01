@@ -39,7 +39,7 @@ export const makeConfiguration = (keyPrefix = uniquePrefix()) =>
     maxBackpressureBytes: 1_048_576,
   }) satisfies GatewayConfiguration;
 
-export const guilds = ["organization-1", "organization-2"].map((id) => ({
+export const guilds = ["guild-1", "guild-2"].map((id) => ({
   guild: { id, ownerId: "owner" },
   roles: [
     {
@@ -148,7 +148,7 @@ export const feedSocket = (connectionId: string, lvlRangeTo = 500) => {
     platform: "web-app",
     guilds: [
       membership(
-        "organization-1",
+        "guild-1",
         [Capability.LOOTLOG_LOOTS_READ, Capability.LOOTLOG_LOOTS_HEROES_READ],
         { ownerId: "other-owner", roleId: "feed-role", lvlRangeTo },
       ),
@@ -160,7 +160,7 @@ export const feedSocket = (connectionId: string, lvlRangeTo = 500) => {
 
 export const lootFeed = {
   topic: "organization.loots",
-  organizationId: "organization-1",
+  organizationId: "guild-1",
 } as const;
 
 export const OFFLINE_DUE_INDEX = "presence:offline:due";
@@ -172,7 +172,7 @@ export const dueDepartures = (store: RedisGatewayStore) =>
     OFFLINE_DUE_INDEX,
   );
 
-const joinedOrganizations = (target: GatewaySocket) =>
+const joinedGuilds = (target: GatewaySocket) =>
   target.data.guilds.map(({ guild }) => guild.id);
 
 export const setSocketPresence = (
@@ -201,7 +201,7 @@ export const startAirTagInstances = async () => {
   const first = await startFederatedInstance(configuration);
   const second = await startFederatedInstance(configuration);
 
-  await first.store.command.set("air-tag:disabled:organization-2:classic", "1");
+  await first.store.command.set("air-tag:disabled:guild-2:classic", "1");
 
   return {
     first,
@@ -305,7 +305,7 @@ export const connect = async (
   for (const socket of sockets)
     await Effect.runPromise(
       presence.publish(socket, {
-        organizationIds: joinedOrganizations(socket),
+        organizationIds: joinedGuilds(socket),
       }),
     );
 };

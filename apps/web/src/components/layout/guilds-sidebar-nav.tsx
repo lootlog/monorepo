@@ -37,7 +37,7 @@ export const GuildsSidebarNav: FC<GuildsSidebarNavProps> = ({
       label: item.label,
       path: item.href,
       group: item.group,
-      isHighlighted: item.id === "organization-wrapped",
+      isHighlighted: item.id === "guild-wrapped",
       badge: hasActiveCount
         ? { content: activeCount, variant: "default" }
         : undefined,

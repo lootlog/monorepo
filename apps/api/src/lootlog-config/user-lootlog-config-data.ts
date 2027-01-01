@@ -16,9 +16,9 @@ import { getUserLootlogConfigCacheScope } from "#src/shared/cache";
 import {
   AccountLootlogConfigResponse,
   type CharacterLootlogConfigResponse,
-  type PlayersCatchingOrganizationsResponse,
+  type PlayersCatchingGuildsResponse,
   type UpdateCharacterLootlogConfigRequest,
-  type PlayersCatchingOrganizationsRequest,
+  type PlayersCatchingGuildsRequest,
 } from "#src/contracts/user-lootlog-config/schemas";
 
 export class UserLootlogConfigOperationError extends TaggedErrorClass<
@@ -31,7 +31,7 @@ type Operation<A> = Effect.Effect<A, UserLootlogConfigOperationError>;
 const CACHE_TTL_SECONDS = 60;
 
 const getPlayerConfigKey = (
-  player: PlayersCatchingOrganizationsRequest["players"][number],
+  player: PlayersCatchingGuildsRequest["players"][number],
 ) => `${player.userId}:${player.accountId}:${player.characterId}`;
 
 export interface UserLootlogConfigCache {
@@ -55,8 +55,8 @@ export class UserLootlogConfigData extends Context.Service<
     ) => Operation<CharacterLootlogConfigResponse>;
     readonly getPlayersCatchingGuilds: (
       discordId: string,
-      payload: PlayersCatchingOrganizationsRequest,
-    ) => Operation<PlayersCatchingOrganizationsResponse>;
+      payload: PlayersCatchingGuildsRequest,
+    ) => Operation<PlayersCatchingGuildsResponse>;
   }
 >()("@lootlog/api/http-api/user-lootlog-config/data") {
   static layerDatabase(cache: UserLootlogConfigCache) {

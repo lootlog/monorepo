@@ -1,6 +1,6 @@
 import { createCurrentGuild } from "@/lib/testing/guild";
 import type { ReactElement } from "react";
-import { createOrganizationTestWrapper } from "@/lib/testing/router";
+import { createGuildTestWrapper } from "@/lib/testing/router";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import {
   getGetCurrentUserGuildsQueryKey,
@@ -61,7 +61,7 @@ const reservation: MyReservationsResponseDtoItemsItem = {
   reminderMinutesBefore: null,
 };
 
-const RouterWrapper = await createOrganizationTestWrapper();
+const RouterWrapper = await createGuildTestWrapper();
 
 const client = new QueryClient({
   defaultOptions: {

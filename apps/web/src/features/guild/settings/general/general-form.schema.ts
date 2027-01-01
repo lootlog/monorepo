@@ -1,6 +1,6 @@
 import { Schema } from "effect";
 import type { TFunction } from "i18next";
-import { parseVanityUrl } from "@lootlog/domain/organization-vanity-url";
+import { parseVanityUrl } from "@lootlog/domain/guild-vanity-url";
 import { NpcTypeSchema } from "@lootlog/schema/npc-type";
 
 export const createGeneralFormSchema = (t: TFunction) =>

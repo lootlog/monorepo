@@ -1,4 +1,4 @@
-import { createOrganizationTestWrapper } from "@/lib/testing/router";
+import { createGuildTestWrapper } from "@/lib/testing/router";
 // @vitest-environment happy-dom
 
 import { initializeTestTranslations } from "@/lib/testing/i18n";
@@ -330,7 +330,7 @@ it("lets a recovered NPC search replace a failed selected-label lookup", async (
     }),
   );
 
-  const RouterWrapper = await createOrganizationTestWrapper("/test-org");
+  const RouterWrapper = await createGuildTestWrapper("/test-org");
 
   try {
     const { result } = renderHook(useNotificationRuleForm, {

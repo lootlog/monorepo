@@ -21,14 +21,14 @@ import {
   guildTable,
   memberTable,
   roleTable,
-} from "#src/database/drizzle/organization.schema";
+} from "#src/database/drizzle/guild.schema";
 import {
   itemSnapshotTable,
   lootItemTable,
   lootNpcTable,
   lootTable,
   npcSnapshotTable,
-  organizationLootRecordTable,
+  guildLootRecordTable,
 } from "#src/database/drizzle/loot.schema";
 import { makeEventAnalyticsStore } from "#src/events/analytics/event-analytics.repository";
 import { makeEventAnalytics } from "#src/events/analytics/event-analytics.service";
@@ -36,7 +36,7 @@ import { makeLootPersistence } from "#src/loots/loot.repository";
 import { makeLootsOperations } from "#src/loots/loots.operations";
 import { makeLootQueryOperations } from "#src/loots/query/loot-query.operations";
 import { makeLootQueryPersistence } from "#src/loots/query/loot-query.repository";
-import { createOrganizationLootRecordFixture } from "../../../test/loot-fixtures.js";
+import { createGuildLootRecordFixture } from "../../../test/loot-fixtures.js";
 
 const eventStart = new Date("2026-06-01T00:00:00.000Z");
 
@@ -75,7 +75,7 @@ describe("event analytics summary", () => {
           .returning(),
       );
 
-      if (!guild) throw new Error("Expected Organization");
+      if (!guild) throw new Error("Expected Guild");
 
       const [midLevelHeroes] = await run(
         database
@@ -339,9 +339,9 @@ describe("event analytics summary", () => {
         ),
       );
       await run(
-        database.insert(organizationLootRecordTable).values(
+        database.insert(guildLootRecordTable).values(
           loots.map((loot, index) =>
-            createOrganizationLootRecordFixture({
+            createGuildLootRecordFixture({
               lootId: index + 1,
               guildId: loot.guildId ?? guild.id,
               lootWorld: loot.world ?? "world",

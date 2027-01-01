@@ -193,7 +193,7 @@ export const scheduleReminder = (
     readonly discordId: string;
     readonly reservationId: number;
     readonly spotName: string;
-    readonly organizationName: string;
+    readonly guildName: string;
     readonly startsAt: Date;
   },
 ) =>
@@ -206,7 +206,7 @@ export const scheduleReminder = (
     }
 
     const startsAtDiscord = formatDiscordRelativeTimestamp(options.startsAt);
-    const message = `Rezerwacja ${options.spotName} w ${options.organizationName} rozpoczyna się ${startsAtDiscord}.`;
+    const message = `Rezerwacja ${options.spotName} w ${options.guildName} rozpoczyna się ${startsAtDiscord}.`;
 
     const idempotencyKey = [
       "scheduled",
@@ -237,7 +237,7 @@ export const scheduleReminder = (
         source: "reservation-reminder",
         reservationId: options.reservationId,
         spotName: options.spotName,
-        organizationName: options.organizationName,
+        organizationName: options.guildName,
         startsAt: options.startsAt.toISOString(),
       },
       blockedReason: null,

@@ -12,13 +12,13 @@ undo belongs in the record for its area.
 
 | Record                                                       | Decision                                                           |
 | ------------------------------------------------------------ | ------------------------------------------------------------------ |
-| [0001](0001-organization-is-the-security-boundary.md)        | The Organization is the security boundary                          |
+| [0001](0001-guild-is-the-security-boundary.md)               | The Guild is the security boundary                                 |
 | [0002](0002-one-writer-per-data-domain.md)                   | One writer per data domain                                         |
 | [0003](0003-http-contracts-generate-clients.md)              | HTTP contracts are the source of generated clients                 |
 | [0004](0004-fail-fast-messaging-and-idempotent-consumers.md) | Fail fast on broker loss and keep consumers idempotent             |
 | [0005](0005-game-client-runtime-bridge.md)                   | The game client stays behind a runtime bridge                      |
 | [0006](0006-immutable-release-artifacts.md)                  | Releases promote immutable artifacts                               |
-| [0007](0007-organization-access-and-privacy.md)              | Organization access and privacy rules                              |
+| [0007](0007-guild-access-and-privacy.md)                     | Guild access and privacy rules                                     |
 | [0008](0008-identity-and-authentication.md)                  | Identity and authentication at the edge                            |
 | [0009](0009-margonem-runtime-integration.md)                 | Margonem runtime integration rules                                 |
 | [0010](0010-margonem-data-semantics.md)                      | Margonem data semantics                                            |
@@ -42,7 +42,7 @@ Read the records for an area before changing code in it; review holds changes to
 
 | Area                                                             | Records                                                                                                                                                                                  |
 | ---------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Access policy, anywhere                                          | [0001](0001-organization-is-the-security-boundary.md), [0007](0007-organization-access-and-privacy.md)                                                                                   |
+| Access policy, anywhere                                          | [0001](0001-guild-is-the-security-boundary.md), [0007](0007-guild-access-and-privacy.md)                                                                                                 |
 | `apps/game-client`                                               | [0005](0005-game-client-runtime-bridge.md), [0009](0009-margonem-runtime-integration.md), [0011](0011-game-client-performance-budget.md), [0012](0012-game-client-ui-and-preferences.md) |
 | Margonem data, catalog, wiki formulas                            | [0010](0010-margonem-data-semantics.md)                                                                                                                                                  |
 | `apps/web`, `apps/wiki` UI and data                              | [0021](0021-web-data-freshness.md), [0022](0022-web-interface-behaviour.md)                                                                                                              |

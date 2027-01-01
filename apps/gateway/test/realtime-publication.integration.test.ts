@@ -23,7 +23,7 @@ test("a publication replayed by a restarted gateway reaches the federation once"
     event: JSON.stringify({
       v: 1,
       type: "kills.changed",
-      data: { guildId: "organization-1" },
+      data: { guildId: "guild-1" },
     }),
   };
 

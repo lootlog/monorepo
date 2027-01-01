@@ -15,7 +15,7 @@ const makeSession = (permissions: Capability[]): SessionData => ({
   joined: true,
   guilds: [
     {
-      guild: { id: "organization-1", ownerId: "owner" },
+      guild: { id: "guild-1", ownerId: "owner" },
       roles: [{ id: "role", lvlRangeFrom: 0, lvlRangeTo: 500, permissions }],
     },
   ],
@@ -25,12 +25,12 @@ const makeSession = (permissions: Capability[]): SessionData => ({
 });
 
 describe("logical subscription policy", () => {
-  test("does not accept an organization identifier as an implicit room name", () => {
+  test("does not accept a guild identifier as an implicit room name", () => {
     const viewer = makeSession([Capability.LOOTLOG_CHAT_READ]);
     expect(
       canSubscribe(viewer, {
         topic: "organization.chat",
-        organizationId: "organization-1:admin",
+        organizationId: "guild-1:admin",
       }),
     ).toBe(false);
   });
@@ -45,12 +45,12 @@ describe("logical subscription policy", () => {
 
     const scope = {
       topic: "organization.presence",
-      organizationId: "organization-1",
+      organizationId: "guild-1",
     } as const;
 
     expect(canSubscribe(basic, scope)).toBe(true);
-    expect(canReadPreciseLocation(basic, "organization-1")).toBe(false);
-    expect(canReadPreciseLocation(precise, "organization-1")).toBe(true);
+    expect(canReadPreciseLocation(basic, "guild-1")).toBe(false);
+    expect(canReadPreciseLocation(precise, "guild-1")).toBe(true);
   });
 
   test("sends aura changes only to Game clients that joined understanding them", () => {

@@ -3,13 +3,13 @@ import type { ApiDatabase } from "#src/database/drizzle/database";
 import { makeUserFeedFixture } from "./user-feed-fixtures.js";
 import { eq } from "drizzle-orm";
 import { Schema } from "effect";
-import { guildTable } from "#src/database/drizzle/organization.schema";
+import { guildTable } from "#src/database/drizzle/guild.schema";
 import {
   makeUserFeed,
   readPublishedFeedEntry,
 } from "../src/users/user-feed.js";
 import type { UserFeedQuery } from "#src/contracts/users/feed-schemas";
-import { refreshOrganizationLootRecordFactsSql } from "./loot-fixtures.js";
+import { refreshGuildLootRecordFactsSql } from "./loot-fixtures.js";
 import { hashNpcKey } from "@lootlog/domain/npc-identity";
 
 const fixture = makeUserFeedFixture();
@@ -18,7 +18,7 @@ const { client, recent, run, seed, kill, insertLoot } = fixture;
 
 let database: typeof ApiDatabase.Service;
 
-describe("personal Organization activity feed loots", () => {
+describe("personal Guild activity feed loots", () => {
   beforeAll(async () => {
     database = await fixture.connect();
   });
@@ -77,7 +77,7 @@ describe("personal Organization activity feed loots", () => {
       [loot.id, crypto.randomUUID()],
     );
     await client.query(
-      `${refreshOrganizationLootRecordFactsSql} WHERE "guildId" = $1`,
+      `${refreshGuildLootRecordFactsSql} WHERE "guildId" = $1`,
       [guild.id],
     );
     await client.query(
@@ -140,7 +140,7 @@ describe("personal Organization activity feed loots", () => {
       npc.id,
     ]);
     await client.query(
-      `${refreshOrganizationLootRecordFactsSql} WHERE "guildId" = $1`,
+      `${refreshGuildLootRecordFactsSql} WHERE "guildId" = $1`,
       [guild.id],
     );
     expect((await run(makeUserFeed(database)(reader))).items).toEqual([]);
@@ -286,7 +286,7 @@ describe("personal Organization activity feed loots", () => {
 
     if (!loot) throw new Error("Missing loot");
     await client.query(
-      `${refreshOrganizationLootRecordFactsSql} WHERE "guildId" = $1`,
+      `${refreshGuildLootRecordFactsSql} WHERE "guildId" = $1`,
       [guild.id],
     );
 

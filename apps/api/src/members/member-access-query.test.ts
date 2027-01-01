@@ -5,21 +5,21 @@ import { createDatabaseBoundary } from "../../test/database-fixtures.js";
 import {
   createGuildFixture,
   createMemberFixture,
-} from "../../test/organization-fixtures.js";
+} from "../../test/guild-fixtures.js";
 import {
   guildTable,
   memberTable,
   memberToRoleTable,
   roleTable,
-} from "#src/database/drizzle/organization.schema";
+} from "#src/database/drizzle/guild.schema";
 import {
   selectAccessibleGuilds,
   selectGuildIdsGrantingPermissions,
 } from "./member-access-query.js";
 import { ForwardAuthIdentity } from "#src/runtime/auth/forward-auth-identity";
-import { apiKeyAccessibleGuilds } from "#src/runtime/auth/organization-scope";
+import { apiKeyAccessibleGuilds } from "#src/runtime/auth/guild-scope";
 
-test("role grants match the Organization access policy for OWNER and ADMIN roles", async () => {
+test("role grants match the Guild access policy for OWNER and ADMIN roles", async () => {
   const boundary = await createDatabaseBoundary();
 
   try {
@@ -111,7 +111,7 @@ test("role grants match the Organization access policy for OWNER and ADMIN roles
   }
 });
 
-test("cross-Organization reads grant the Discord guild owner before a member row exists", async () => {
+test("cross-Guild reads grant the Discord guild owner before a member row exists", async () => {
   const boundary = await createDatabaseBoundary();
 
   try {
@@ -142,7 +142,7 @@ test("cross-Organization reads grant the Discord guild owner before a member row
   }
 });
 
-test("an API key reaches only the Organizations granted to both the key and its User", async () => {
+test("an API key reaches only the Guilds granted to both the key and its User", async () => {
   const boundary = await createDatabaseBoundary();
 
   try {

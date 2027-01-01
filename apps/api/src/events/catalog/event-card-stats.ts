@@ -20,7 +20,7 @@ import {
   eventRankingTable as ranking,
   eventWindowTable as windows,
 } from "#src/database/drizzle/event.schema";
-import { memberTable } from "#src/database/drizzle/organization.schema";
+import { memberTable } from "#src/database/drizzle/guild.schema";
 import { activeTargetWindow } from "../kills/event-scoring-revision.js";
 import { roundedPoints } from "../kills/event-ranking-query.js";
 import type { EventListItemResponse } from "./event-response.schema.js";

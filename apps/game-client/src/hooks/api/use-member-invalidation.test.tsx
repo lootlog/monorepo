@@ -51,7 +51,7 @@ it("refetches a missing member again after the member disappears", async () => {
   await waitFor(() => expect(fixture.request).toHaveBeenCalledTimes(2));
 });
 
-it("resets checked identities when organization context changes or disappears", async () => {
+it("resets checked identities when guild context changes or disappears", async () => {
   const fixture = setup();
 
   const { rerender } = renderHook<

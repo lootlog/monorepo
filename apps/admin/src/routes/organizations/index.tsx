@@ -1,4 +1,4 @@
-import type { AdminOrganizationsOverview } from "@lootlog/schema/admin-organizations";
+import type { AdminGuildsOverview } from "@lootlog/schema/admin-guilds";
 import { Button } from "@lootlog/ui/components/button";
 import { EmptyState } from "@lootlog/ui/components/empty-state";
 import { PageHeader } from "@lootlog/ui/components/page-header";
@@ -8,27 +8,24 @@ import { StatsTileGrid } from "@lootlog/ui/components/stats-tile-grid";
 import { StatsTileNumber } from "@lootlog/ui/components/stats-tile-number";
 import { Link, createFileRoute } from "@tanstack/react-router";
 import { Building2, SearchX } from "lucide-react";
-import { OrganizationsFilter } from "@/components/organizations-filter";
-import { OrganizationsTable } from "@/components/organizations-table";
+import { GuildsFilter } from "@/components/guilds-filter";
+import { GuildsTable } from "@/components/guilds-table";
 import { Pagination } from "@/components/pagination";
 import { text } from "@/lib/messages";
+import { hasGuildsFilters, validateGuildsSearch } from "@/lib/guilds-search";
 import {
-  hasOrganizationsFilters,
-  validateOrganizationsSearch,
-} from "@/lib/organizations-search";
-import {
-  ORGANIZATIONS_PAGE_SIZE,
-  getOrganizationsOverview,
-  listOrganizations,
-} from "@/server/organizations";
+  GUILDS_PAGE_SIZE,
+  getGuildsOverview,
+  listGuilds,
+} from "@/server/guilds";
 
 export const Route = createFileRoute("/organizations/")({
-  validateSearch: validateOrganizationsSearch,
+  validateSearch: validateGuildsSearch,
   loaderDeps: ({ search }) => search,
   loader: async ({ deps }) => {
     const [overview, page] = await Promise.all([
-      getOrganizationsOverview(),
-      listOrganizations({
+      getGuildsOverview(),
+      listGuilds({
         data: {
           page: deps.page ?? 1,
           search: deps.search,
@@ -43,30 +40,27 @@ export const Route = createFileRoute("/organizations/")({
 
     return { overview, page };
   },
-  component: OrganizationsPage,
+  component: GuildsPage,
 });
 
-const overviewTiles = (overview: AdminOrganizationsOverview) => [
-  { label: text.organizationsOverviewTotal, value: overview.total },
-  { label: text.organizationsOverviewActive, value: overview.active },
-  { label: text.organizationsOverviewSuspended, value: overview.suspended },
-  { label: text.organizationsOverviewSyncFailing, value: overview.syncFailing },
+const overviewTiles = (overview: AdminGuildsOverview) => [
+  { label: text.guildsOverviewTotal, value: overview.total },
+  { label: text.guildsOverviewActive, value: overview.active },
+  { label: text.guildsOverviewSuspended, value: overview.suspended },
+  { label: text.guildsOverviewSyncFailing, value: overview.syncFailing },
 ];
 
-function OrganizationsPage() {
+function GuildsPage() {
   const { overview, page } = Route.useLoaderData();
   const search = Route.useSearch();
-  const filtered = hasOrganizationsFilters(search);
+  const filtered = hasGuildsFilters(search);
 
   return (
     <>
       <PageHeader
         icon={Building2}
-        title={text.navOrganizations}
-        description={text.organizationsCount(
-          page.organizations.length,
-          page.total,
-        )}
+        title={text.navGuilds}
+        description={text.guildsCount(page.organizations.length, page.total)}
       />
       <StatsTileGrid framed className="sm:grid-cols-2 xl:grid-cols-4">
         {overviewTiles(overview).map((tile) => (
@@ -78,13 +72,13 @@ function OrganizationsPage() {
         ))}
       </StatsTileGrid>
       <SectionCard>
-        <OrganizationsFilter search={search} />
-        <OrganizationsTable
-          organizations={page.organizations}
+        <GuildsFilter search={search} />
+        <GuildsTable
+          guilds={page.organizations}
           empty={
             <EmptyState
               icon={filtered ? SearchX : Building2}
-              title={text.organizationsEmpty}
+              title={text.guildsEmpty}
               action={
                 filtered ? (
                   <Button
@@ -101,7 +95,7 @@ function OrganizationsPage() {
         />
         <Pagination
           page={search.page ?? 1}
-          pageSize={ORGANIZATIONS_PAGE_SIZE}
+          pageSize={GUILDS_PAGE_SIZE}
           total={page.total}
           renderLink={(target, className, label) => (
             <Link

@@ -2,20 +2,20 @@ import { CUSTOM_THEME_PREFERENCE_PREFIX } from "@lootlog/schema/custom-theme";
 import {
   AccountDeletionAccepted,
   UserPreferencesResponse,
-  CurrentOrganizationsResponse,
+  CurrentGuildsResponse,
   type UpdateUserPreferencesRequest,
 } from "#src/contracts/users/schemas";
 import {
-  AccountOrganizationNotFound,
+  AccountGuildNotFound,
   data,
   decode,
   identity,
-  toAccountOrganizationHttpResponse,
-} from "../../access/account-organization.access.js";
+  toAccountGuildHttpResponse,
+} from "../../access/account-guild.access.js";
 import type { UserFeedQuery } from "#src/contracts/users/feed-schemas";
 import { Effect } from "effect";
 import { PlatformFeaturesData } from "#src/platform-features/platform-features";
-import { AccountOrganizationOperationError } from "#src/guilds/account-organization-data";
+import { AccountGuildOperationError } from "#src/guilds/account-guild-data";
 import {
   requireCaller,
   data as recordsData,
@@ -57,7 +57,7 @@ export const updateCurrentUserPreferences = Effect.fn(
     );
 
     if (!owned) {
-      return yield* new AccountOrganizationNotFound({
+      return yield* new AccountGuildNotFound({
         status: 404,
         code: "USER_THEME_NOT_FOUND",
       });
@@ -85,7 +85,7 @@ const getCurrentUserFeatures = Effect.fn("getCurrentUserFeatures")(
     return {
       features: yield* Effect.mapError(
         features.enabled,
-        (cause) => new AccountOrganizationOperationError({ cause }),
+        (cause) => new AccountGuildOperationError({ cause }),
       ),
     };
   },
@@ -100,7 +100,7 @@ const getCurrentUserGuilds = Effect.fn("getCurrentUserGuilds")(function* (
     service.getCurrentUserGuilds(current, refresh),
   );
 
-  return yield* decode(CurrentOrganizationsResponse, value);
+  return yield* decode(CurrentGuildsResponse, value);
 });
 
 export const getCurrentUserAccessibleGuilds = Effect.fn(
@@ -112,7 +112,7 @@ export const getCurrentUserAccessibleGuilds = Effect.fn(
     service.getCurrentUserAccessibleGuilds(current),
   );
 
-  return yield* decode(CurrentOrganizationsResponse, value);
+  return yield* decode(CurrentGuildsResponse, value);
 });
 
 export const getUserFeed = Effect.fn("users.feed")(function* (
@@ -132,30 +132,28 @@ export const UsersHandlers = HttpApiBuilder.group(
         toRecordsHttpResponse(getUserFeed(query)),
       )
       .handle("deleteAccount", () =>
-        toAccountOrganizationHttpResponse(deleteCurrentAccount()),
+        toAccountGuildHttpResponse(deleteCurrentAccount()),
       )
       .handle("getUserPreferences", () =>
-        toAccountOrganizationHttpResponse(getCurrentUserPreferences()),
+        toAccountGuildHttpResponse(getCurrentUserPreferences()),
       )
       .handle("updateUserPreferences", ({ payload }) =>
-        toAccountOrganizationHttpResponse(
-          updateCurrentUserPreferences(payload),
-        ),
+        toAccountGuildHttpResponse(updateCurrentUserPreferences(payload)),
       )
       .handle("getUserLimits", () =>
-        toAccountOrganizationHttpResponse(getCurrentUserLimits()),
+        toAccountGuildHttpResponse(getCurrentUserLimits()),
       )
       .handle("getUserFeatures", () =>
-        toAccountOrganizationHttpResponse(getCurrentUserFeatures()),
+        toAccountGuildHttpResponse(getCurrentUserFeatures()),
       )
       .handle("getCurrentUserGuilds", () =>
-        toAccountOrganizationHttpResponse(getCurrentUserGuilds(false)),
+        toAccountGuildHttpResponse(getCurrentUserGuilds(false)),
       )
       .handle("refreshCurrentUserGuilds", () =>
-        toAccountOrganizationHttpResponse(getCurrentUserGuilds(true)),
+        toAccountGuildHttpResponse(getCurrentUserGuilds(true)),
       )
       .handle("getCurrentUserAccessibleGuilds", () =>
-        toAccountOrganizationHttpResponse(getCurrentUserAccessibleGuilds()),
+        toAccountGuildHttpResponse(getCurrentUserAccessibleGuilds()),
       )
       .handle("getGameClientBootstrap", ({ query }) =>
         getGameClientBootstrap(query),

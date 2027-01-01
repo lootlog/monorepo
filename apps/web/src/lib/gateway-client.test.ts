@@ -1,4 +1,4 @@
-import { OrganizationPresence } from "./organization-presence";
+import { GuildPresence } from "./guild-presence";
 import {
   createTestAccessPolicy,
   createTestGateway,
@@ -13,7 +13,7 @@ const presence: BasicPresence = {
   userId: "internal-user",
   discordId: "discord-member",
   sessionId: "session-1",
-  organizationIds: ["organization-1"],
+  organizationIds: ["guild-1"],
   platform: "web-app",
   status: "online",
   confidence: "reported",
@@ -25,7 +25,7 @@ afterEach(() => vi.restoreAllMocks());
 
 it("publishes each live frame atomically under the Discord identity and ignores legacy snapshots", async () => {
   const gateway = createTestGateway();
-  const store = OrganizationPresence.for(gateway.socket, "organization-1");
+  const store = GuildPresence.for(gateway.socket, "guild-1");
 
   const game = {
     ...presence,
@@ -43,7 +43,7 @@ it("publishes each live frame atomically under the Discord identity and ignores 
   } satisfies BasicPresence;
 
   const snapshot = {
-    organizationId: "organization-1",
+    organizationId: "guild-1",
     revision: 1,
     presences: [presence, game],
   };
@@ -61,7 +61,7 @@ it("publishes each live frame atomically under the Discord identity and ignores 
     v: 1,
     type: "presence.delta",
     data: {
-      organizationId: "organization-1",
+      organizationId: "guild-1",
       revision: 2,
       changes: [
         { action: "upsert", presence },
@@ -78,7 +78,7 @@ it("publishes each live frame atomically under the Discord identity and ignores 
     v: 1,
     type: "presence.delta",
     data: {
-      organizationId: "organization-1",
+      organizationId: "guild-1",
       revision: 3,
       changes: snapshot.presences.map(({ userId, discordId, sessionId }) => ({
         action: "remove",
@@ -106,13 +106,13 @@ it("delivers complete feed entries without turning them into loot invalidation s
   client.on("loot.created", lootHandler);
 
   const entry = {
-    id: "kill:organization-1:world:1:minute",
+    id: "kill:guild-1:world:1:minute",
     version: 2,
     type: "kill" as const,
     count: 2,
     occurredAt: "2026-09-06T12:00:00Z",
     world: "world",
-    guild: { id: "organization-1", name: "Organization", vanityUrl: null },
+    guild: { id: "guild-1", name: "Guild", vanityUrl: null },
     npc: { id: 1, name: "Hero", type: "HERO", lvl: 100, icon: null },
   };
 
@@ -135,9 +135,9 @@ it("treats the first access policy as the page's baseline and reports later revo
       type: "session.joined",
       data: {
         connectionId: "connection-1",
-        organizationIds: ["organization-1"],
+        organizationIds: ["guild-1"],
         subscriptionScopes: [],
-        accessPolicy: createTestAccessPolicy(["organization-1"], permissions),
+        accessPolicy: createTestAccessPolicy(["guild-1"], permissions),
       },
     });
 
@@ -151,7 +151,7 @@ it("treats the first access policy as the page's baseline and reports later revo
     expect.objectContaining({
       accessPolicyChanges: [
         expect.objectContaining({
-          organizationId: "organization-1",
+          organizationId: "guild-1",
           restricted: true,
         }),
       ],
@@ -208,7 +208,7 @@ it.each([
         type: "session.joined",
         data: {
           connectionId: "connection-1",
-          organizationIds: ["organization-1"],
+          organizationIds: ["guild-1"],
           subscriptionScopes: [],
           accessPolicy: createAccessPolicySnapshot([], "discord-member"),
         },

@@ -15,7 +15,7 @@ import {
   memberTable,
   memberToRoleTable,
   roleTable,
-} from "#src/database/drizzle/organization.schema";
+} from "#src/database/drizzle/guild.schema";
 import {
   itemSnapshotTable,
   lootItemTable,
@@ -23,7 +23,7 @@ import {
   lootSubmissionTable,
   lootTable,
   npcSnapshotTable,
-  organizationLootRecordTable,
+  guildLootRecordTable,
 } from "#src/database/drizzle/loot.schema";
 import { makeLootQueryPersistence } from "#src/loots/query/loot-query.repository";
 import { makeLootQueryOperations } from "#src/loots/query/loot-query.operations";
@@ -31,7 +31,7 @@ import { makeLootAllocationPersistence } from "#src/loots/allocation/loot-alloca
 import { buildLootNpcVisibilityCondition } from "#src/loots/loot-visibility";
 import { buildLootStatsQueries } from "#src/loots/query/loot-stats-query";
 import { makeUserFeed } from "#src/users/user-feed";
-import { createOrganizationLootRecordFixture } from "../../../test/loot-fixtures.js";
+import { createGuildLootRecordFixture } from "../../../test/loot-fixtures.js";
 
 const fixedNow = new Date("2026-12-01T12:00:00.000Z");
 
@@ -80,7 +80,7 @@ describe("filtered loot reads", () => {
           .returning(),
       );
 
-      if (!guild) throw new Error("Expected Organization");
+      if (!guild) throw new Error("Expected Guild");
       await run(
         database.insert(memberTable).values({
           id: 1,
@@ -154,8 +154,8 @@ describe("filtered loot reads", () => {
             .values({ lootId: id, itemSnapshotId: 1, hid: `reward-${id}` }),
         );
         await run(
-          database.insert(organizationLootRecordTable).values(
-            createOrganizationLootRecordFixture({
+          database.insert(guildLootRecordTable).values(
+            createGuildLootRecordFixture({
               id,
               lootId: id,
               guildId: guild.id,
@@ -228,7 +228,7 @@ describe("filtered loot reads", () => {
             dateFrom: null,
             truncUnit: "day",
             visibility: buildLootNpcVisibilityCondition(
-              organizationLootRecordTable.npcVisibility,
+              guildLootRecordTable.npcVisibility,
               permissions,
               roles,
             ),
@@ -285,9 +285,9 @@ describe("filtered loot reads", () => {
       ).toBe(false);
       await run(
         database
-          .update(organizationLootRecordTable)
+          .update(guildLootRecordTable)
           .set({ archivedAt: now })
-          .where(eq(organizationLootRecordTable.id, 1)),
+          .where(eq(guildLootRecordTable.id, 1)),
       );
       expect(
         await run(allocation.findAuthorizedLoot({ ...options, lootId: 1 })),

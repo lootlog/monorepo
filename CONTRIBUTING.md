@@ -15,7 +15,7 @@ Search existing issues before opening a new one. A useful bug report includes:
 - observed and expected behavior;
 - app and client versions;
 - browser, installation method, Margonem interface, and OS when relevant;
-- screenshots or recordings that do not expose private Organization data.
+- screenshots or recordings that do not expose private Guild data.
 
 Report vulnerabilities privately through
 [GitHub Security Advisories](https://github.com/lootlog/monorepo/security/advisories/new).
@@ -198,7 +198,7 @@ need to change for an SDK release.
 
 API read caches for timer lists, event reads, loot lists, loot statistics, and
 kill statistics use `read-cache:v1` keys. Reads capture random generations for
-their Organization (and event for event reads), or their User for personal kill
+their Guild (and event for event reads), or their User for personal kill
 statistics, before loading data. Invalidation replaces only
 the corresponding generation. Previous results expire under their existing TTL;
 a load that finishes after invalidation cannot repopulate the current generation.
