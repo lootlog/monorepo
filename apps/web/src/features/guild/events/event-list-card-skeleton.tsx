@@ -8,7 +8,7 @@ type EventListCardSkeletonProps = {
 export const EventListCardSkeleton = ({
   canDeleteEvent = false,
 }: EventListCardSkeletonProps) => (
-  <ListTileSkeleton actions={canDeleteEvent ? 2 : 1}>
+  <ListTileSkeleton media="none" actions={canDeleteEvent ? 2 : 1}>
     <div className="flex h-5 items-center gap-2">
       <Skeleton className="h-4 w-40" />
       <Skeleton className="h-5 w-16 rounded-full" />

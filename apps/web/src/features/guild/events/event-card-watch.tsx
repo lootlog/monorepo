@@ -2,7 +2,7 @@ import type { EventListItemResponseDto } from "@lootlog/client/main";
 import { buttonVariants } from "@lootlog/ui/lib/button-variants";
 import { Link } from "@tanstack/react-router";
 import { cn } from "cn";
-import { ArrowRight, MapPin } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import { useTranslation } from "react-i18next";
 
 export function EventCardWatch({
@@ -22,39 +22,37 @@ export function EventCardWatch({
   const hasGaps = (gapCount ?? 0) > 0;
 
   return (
-    <div
-      className={cn(
-        "flex flex-wrap items-center justify-between gap-3 rounded-lg border p-3",
-        hasGaps ? "border-signal-timer/25 bg-signal-timer/10" : "bg-muted/40",
-      )}
-    >
-      <div className="flex min-w-0 items-center gap-2.5">
-        <MapPin
-          aria-hidden
-          className={cn("size-5 shrink-0", hasGaps && "text-signal-timer")}
-        />
-        <div className="space-y-0.5">
-          {gapCount === undefined ? (
-            <span className="text-sm font-medium">
-              {t("events.list.unknownCoverage")}
-            </span>
-          ) : (
-            <dl
+    <div className="flex flex-wrap items-center gap-3 border-t pt-3 @min-[62rem]/tile:border-t-0 @min-[62rem]/tile:pt-0">
+      <div className="flex min-w-0 flex-1 items-center justify-evenly gap-3">
+        {gapCount === undefined ? (
+          <span className="text-xs text-muted-foreground">
+            {t("events.list.unknownCoverage")}
+          </span>
+        ) : (
+          <dl className="flex flex-1 flex-col items-center gap-0.5">
+            <dt className="text-xs text-muted-foreground">
+              {t("events.list.gaps")}
+            </dt>
+            <dd
               className={cn(
-                "flex items-center gap-1 text-sm font-semibold",
-                hasGaps && "text-signal-timer",
+                "text-base font-semibold tabular-nums",
+                hasGaps && "text-primary",
               )}
             >
-              <dt>{t("events.list.gaps")}</dt>
-              <dd className="tabular-nums">{gapCount}</dd>
-            </dl>
-          )}
-          {activeWindows !== undefined && (
-            <p className="text-xs text-muted-foreground">
-              {t("events.list.respawning")} <span>{activeWindows}</span>
-            </p>
-          )}
-        </div>
+              {gapCount}
+            </dd>
+          </dl>
+        )}
+        {activeWindows !== undefined && (
+          <dl className="flex flex-1 flex-col items-center gap-0.5 border-s">
+            <dt className="text-xs text-muted-foreground">
+              {t("events.list.respawning")}
+            </dt>
+            <dd className="text-base font-semibold tabular-nums">
+              {activeWindows}
+            </dd>
+          </dl>
+        )}
       </div>
       <Link
         to="/$guildId/events/$eventId/respawn-watch"
@@ -64,12 +62,8 @@ export function EventCardWatch({
           name: event.name,
         })}
         className={cn(
-          buttonVariants({
-            variant: hasGaps ? "secondary" : "outline",
-            size: "sm",
-          }),
-          "pointer-events-auto relative w-full @min-[34rem]/tile:w-auto",
-          hasGaps && "bg-signal-timer text-background hover:bg-signal-timer/90",
+          buttonVariants({ variant: "outline", size: "sm" }),
+          "pointer-events-auto relative @max-[21rem]/tile:w-full",
         )}
       >
         {t(hasGaps ? "events.list.showEmpty" : "events.tabs.guard")}

@@ -13,10 +13,7 @@ export function EventCardMetrics({
   if (memberCount === undefined && myPlace === undefined) return null;
 
   return (
-    <dl
-      data-slot="event-metrics"
-      className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted-foreground tabular-nums"
-    >
+    <dl className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted-foreground tabular-nums">
       {memberCount !== undefined && (
         <div className="flex items-center gap-1.5">
           <dt>{t("events.list.members")}</dt>

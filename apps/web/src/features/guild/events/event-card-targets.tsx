@@ -26,7 +26,7 @@ export function EventCardTargets({ heroes, timers }: Props) {
   const targets = [...open, ...rest];
 
   return (
-    <div className="flex flex-wrap items-center gap-1.5">
+    <div className="grid grid-cols-1 gap-1.5 @min-[23rem]/tile:grid-cols-2 @min-[34rem]/tile:flex @min-[34rem]/tile:flex-wrap @min-[34rem]/tile:items-center">
       {targets.slice(0, expanded ? targets.length : limit).map((hero) => {
         const timer = timers?.get(hero.id);
         const respawning = timer?.phase === "open";
@@ -35,7 +35,7 @@ export function EventCardTargets({ heroes, timers }: Props) {
           <div
             key={hero.id}
             className={cn(
-              "flex min-w-0 items-center gap-2 rounded-md px-2 py-1 text-xs",
+              "flex min-w-0 items-center gap-1 rounded-md px-1.5 py-1 text-xs @min-[34rem]/tile:gap-2 @min-[34rem]/tile:px-2",
               respawning ? "bg-signal-ready/10" : "bg-muted/50",
             )}
           >

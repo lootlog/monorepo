@@ -197,8 +197,7 @@
 
 :root[data-theme="sakura"] {
   [data-slot="workspace-tile-icon"]:has([data-slot="settings-icon"]),
-  [data-slot="workspace-tile-icon"]:has([data-slot="notification-trigger"]),
-  [data-slot="workspace-tile-icon"]:has(~ div [data-slot="event-metrics"]) {
+  [data-slot="workspace-tile-icon"]:has([data-slot="notification-trigger"]) {
     color: var(--sakura-lantern);
     background:
       linear-gradient(to bottom, var(--muted) 30%, transparent),

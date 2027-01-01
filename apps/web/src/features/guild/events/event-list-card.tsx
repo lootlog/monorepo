@@ -8,7 +8,7 @@ import { upperFirst } from "es-toolkit";
 import { Badge } from "@lootlog/ui/components/badge";
 import { Button } from "@lootlog/ui/components/button";
 import { cn } from "cn";
-import { Star, Trophy } from "lucide-react";
+import { Star } from "lucide-react";
 import type { useEventList } from "./use-event-list";
 import {
   EVENT_STATUS_PRESENTATION,
@@ -72,7 +72,6 @@ export const EventListCard = ({
           />
         )
       }
-      icon={Trophy}
       link={{
         to: "/$guildId/events/$eventId",
         params: { guildId: guildId ?? "", eventId: event.id },
