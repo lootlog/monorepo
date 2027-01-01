@@ -1,6 +1,7 @@
 import { clamp } from "es-toolkit";
 import { TAU, noise1, rgba, type Rgb } from "./math";
 import {
+  coverRect,
   pixelArc,
   pixelDisc,
   pixelEllipse,
@@ -137,6 +138,14 @@ export function drawTongues(
     const y = place.y + site.y + site.ny * 1.5 + 1;
     const tipX = x + noise1(t * 1.4, i + 70) * 2.6 + site.nx * 2;
     const tipY = y - height;
+    const left = Math.min(x - width, tipX);
+    coverRect(
+      ctx,
+      left,
+      tipY,
+      Math.max(x + width, tipX) - left,
+      height + width,
+    );
     const gradient = ctx.createLinearGradient(x, y, tipX, tipY);
     gradient.addColorStop(0, "rgba(255,244,190,0.95)");
     gradient.addColorStop(0.3, "rgba(255,170,50,0.85)");
@@ -387,6 +396,7 @@ export function drawShards(
     const height = Math.round((4 + ((i * 7919) % 5)) * (1 + freeze * 0.9));
 
     const lean = Math.round(Math.cos(angle) * 2);
+    coverRect(ctx, x - 2, y - height, 4, height + 1);
     ctx.fillStyle = rgba([60, 150, 230], 0.9 * intensity);
     ctx.beginPath();
     ctx.moveTo(x - 2, y + 1);

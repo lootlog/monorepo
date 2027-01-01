@@ -27,7 +27,7 @@ interface SilhouettePixels {
 
 const PAD = 38;
 
-const OUTLINE_OFFSET = PAD - OUTLINE_PAD;
+export const OUTLINE_OFFSET = PAD - OUTLINE_PAD;
 
 const MAX_EDGE_SITES = 90;
 

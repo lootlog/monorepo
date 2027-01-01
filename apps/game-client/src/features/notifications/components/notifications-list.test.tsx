@@ -230,6 +230,13 @@ describe("NotificationsList", () => {
       <NotificationsList notifications={[fourth!, third!, first!, second!]} />,
     );
     expect(animate).not.toHaveBeenCalled();
+
+    act(() => useSettingsStore.setState({ animationEffectsEnabled: true }));
+    expect(animate).not.toHaveBeenCalled();
+    view.rerender(
+      <NotificationsList notifications={[third!, first!, second!]} />,
+    );
+    expect(animate).toHaveBeenCalledTimes(2);
   });
 
   it("stages a presentation that atomically started from an empty store", () => {

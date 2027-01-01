@@ -235,7 +235,7 @@ export function drawShadowCat(b: Brush, { feetX, feetY }: AuraPlacement) {
   const sleeping = action === "sleep";
   const side = action !== "sit" && !sleeping;
   const airborne = action === "leap";
-  const ctx = b.dim();
+  const ctx = b.dim("transformed");
   ctx.save();
   ctx.globalAlpha = b.intensity * 0.55;
   ctx.fillStyle = "#10091c";

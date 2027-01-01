@@ -5,7 +5,7 @@ import type { ServerEvent } from "@lootlog/protocol/realtime";
 import { getGetCurrentUserAccessibleGuildsQueryKey } from "@lootlog/client/main";
 import { useNotificationsStore } from "@/store/notifications.store";
 import { createNotificationTest } from "@/test/notification-test";
-import { measureRenders, waitForQuietTree } from "@/test/render-scenario";
+import { measureRenders } from "@/test/render-scenario";
 import { Notifications } from "./notifications";
 
 const FULL_LIST = 50;
@@ -48,7 +48,6 @@ it("notifications window presents one report on a full list", async () => {
     ...Array.from({ length: FULL_LIST }, (_, index) => npcReport(index)),
   );
   await screen.findByText(`Heros ${FULL_LIST - 1}`);
-  await waitForQuietTree();
 
   await measureRenders("notifications-present", () =>
     test.receive(npcReport(FULL_LIST)),

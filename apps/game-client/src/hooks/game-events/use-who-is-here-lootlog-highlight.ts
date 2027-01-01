@@ -28,7 +28,9 @@ const STYLE_ELEMENT_ID = "ll-who-is-here-lootlog-style";
 
 const WHO_IS_HERE_ROOT_SELECTOR = ".whoishere-window";
 
-const WHO_IS_HERE_ROW_SELECTOR = ".whoishere-window .one-other[data-id]";
+const ROW_SELECTOR = ".one-other[data-id]";
+
+const WHO_IS_HERE_ROW_SELECTOR = `${WHO_IS_HERE_ROOT_SELECTOR} ${ROW_SELECTOR}`;
 
 const WHO_IS_HERE_COLOR_PROPERTY = "--ll-who-is-here-lootlog-color";
 
@@ -44,10 +46,35 @@ const observeWhoIsHereMutations = (
   });
 };
 
-function getWhoIsHereRows(): HTMLElement[] {
-  return Array.from(
-    document.querySelectorAll<HTMLElement>(WHO_IS_HERE_ROW_SELECTOR),
-  );
+function getWhoIsHereRows() {
+  return document.querySelectorAll<HTMLElement>(WHO_IS_HERE_ROW_SELECTOR);
+}
+
+function collectChangedRows(changes: MutationRecord[], rows: Set<HTMLElement>) {
+  for (const { target, addedNodes, removedNodes } of changes) {
+    const row = getContainingRow(target);
+
+    if (row) {
+      if (
+        !removedNodes.length &&
+        addedNodes.length === 1 &&
+        addedNodes[0] instanceof HTMLElement &&
+        addedNodes[0].hasAttribute("data-ll-pvp-icon")
+      )
+        continue;
+      rows.add(row);
+      continue;
+    }
+
+    for (const node of addedNodes) {
+      if (!(node instanceof HTMLElement)) continue;
+
+      if (node.matches(ROW_SELECTOR)) rows.add(node);
+      else
+        for (const child of node.querySelectorAll<HTMLElement>(ROW_SELECTOR))
+          rows.add(child);
+    }
+  }
 }
 
 function clearRowHighlight(row: HTMLElement): void {
@@ -121,7 +148,7 @@ function refreshWhoIsHereTooltip(row: HTMLElement, other: Other): void {
   refreshWhoIsHereRuntimeTooltip(characterId, row, other);
 }
 
-function getHoverRow(target: EventTarget | null): HTMLElement | null {
+function getContainingRow(target: EventTarget | null): HTMLElement | null {
   if (!(target instanceof Element)) return null;
 
   return target.closest<HTMLElement>(WHO_IS_HERE_ROW_SELECTOR);
@@ -136,7 +163,6 @@ function isMovingInsideRow(
 
 export function useWhoIsHereLootlogHighlight(): void {
   const hoveredRowRef = useRef<HTMLElement | null>(null);
-  const wasActiveRef = useRef(false);
 
   const isShiftPressed = useCharacterTooltipCatchingGuildsStore(
     (state) => state.isShiftPressed,
@@ -180,73 +206,62 @@ export function useWhoIsHereLootlogHighlight(): void {
     active ? state.ownersByCharacterKey : EMPTY_SHIFT_VIEW_RECORD,
   );
 
-  const refreshRows = useEffectEvent(() => {
-    const rows = getWhoIsHereRows();
+  const refreshRows = useEffectEvent(
+    (rows: Iterable<HTMLElement> = getWhoIsHereRows()) => {
+      for (const row of rows) {
+        if (!row.isConnected || !row.matches(WHO_IS_HERE_ROW_SELECTOR))
+          continue;
+        const name = row.querySelector(".name .inner");
 
-    for (const row of rows) {
-      const name = row.querySelector(".name .inner");
+        if (name)
+          setPvpMarker(
+            name,
+            icons
+              ? markerFor(records?.get(Number(row.dataset.id)), icons)
+              : undefined,
+          );
 
-      if (name)
-        setPvpMarker(
-          name,
-          icons
-            ? markerFor(records?.get(Number(row.dataset.id)), icons)
-            : undefined,
-        );
+        if (activeGuildId === null) {
+          clearRowHighlight(row);
+          continue;
+        }
 
-      if (activeGuildId === null) {
-        clearRowHighlight(row);
-        continue;
+        const other = getRowOther(row, othersById);
+
+        if (!other) {
+          clearRowHighlight(row);
+          continue;
+        }
+
+        const target = getOtherCatchingGuildsTarget(other);
+        const entry = target ? entriesByKey[target.key] : undefined;
+        setRowHighlight(row, getLootlogOtherGlowColor(entry, activeGuildId));
       }
-
-      const other = getRowOther(row, othersById);
-
-      if (!other) {
-        clearRowHighlight(row);
-        continue;
-      }
-
-      const target = getOtherCatchingGuildsTarget(other);
-      const entry = target ? entriesByKey[target.key] : undefined;
-      setRowHighlight(row, getLootlogOtherGlowColor(entry, activeGuildId));
-    }
-  });
+    },
+  );
 
   // oxlint-disable-next-line lootlog/no-unreasoned-state-sync -- installs the highlight stylesheet into the document
-  useEffect(() => {
-    const cleanupStyle = installStyle();
-
-    return () => {
-      cleanupStyle();
-
-      if (wasActiveRef.current) {
-        for (const row of getWhoIsHereRows()) {
-          clearRowHighlight(row);
-        }
-      }
-    };
-  }, []);
+  useEffect(installStyle, []);
 
   // oxlint-disable-next-line lootlog/no-unreasoned-state-sync -- observes Margonem's who-is-here rows and marks Lootlog members while active
   useEffect(() => {
-    if (!observe) {
-      return () => undefined;
-    }
+    if (!observe) return;
 
-    wasActiveRef.current = true;
-
+    const pending = new Set<HTMLElement>();
     let animationFrameId: number | null = null;
 
-    const scheduleMutationRefresh = () => {
-      if (animationFrameId !== null) return;
+    const observer = new MutationObserver((changes) => {
+      collectChangedRows(changes, pending);
+
+      if (!pending.size || animationFrameId !== null) return;
 
       animationFrameId = requestAnimationFrame(() => {
         animationFrameId = null;
-        refreshRows();
+        refreshRows(pending);
+        pending.clear();
       });
-    };
+    });
 
-    const observer = new MutationObserver(scheduleMutationRefresh);
     let discoveryIntervalId: number | null = null;
 
     const observeWhoIsHereRoot = () => {
@@ -271,7 +286,7 @@ export function useWhoIsHereLootlogHighlight(): void {
 
         window.clearInterval(discoveryIntervalId ?? undefined);
         discoveryIntervalId = null;
-        scheduleMutationRefresh();
+        refreshRows();
       }, WHO_IS_HERE_DISCOVERY_INTERVAL_MS);
     }
 
@@ -310,7 +325,7 @@ export function useWhoIsHereLootlogHighlight(): void {
   // oxlint-disable-next-line lootlog/no-unreasoned-state-sync -- mouse listeners on Margonem's who-is-here list that track the hovered row
   useEffect(() => {
     const handleMouseOver = (event: MouseEvent) => {
-      const row = getHoverRow(event.target);
+      const row = getContainingRow(event.target);
 
       if (!row || isMovingInsideRow(row, event.relatedTarget)) return;
 
@@ -325,7 +340,7 @@ export function useWhoIsHereLootlogHighlight(): void {
     };
 
     const handleMouseOut = (event: MouseEvent) => {
-      const row = getHoverRow(event.target);
+      const row = getContainingRow(event.target);
 
       if (!row || isMovingInsideRow(row, event.relatedTarget)) return;
 

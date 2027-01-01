@@ -349,6 +349,7 @@
         "@vitejs/plugin-react": "catalog:",
         "@vitest/ui": "^5.1.2",
         "happy-dom": "^21.0.4",
+        "lightningcss": "1.33.0",
         "nanostores": "catalog:",
         "oxc-transform-react": "catalog:",
         "rollup-plugin-visualizer": "^7.3.0",

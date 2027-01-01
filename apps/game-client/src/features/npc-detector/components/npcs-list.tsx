@@ -42,14 +42,14 @@ export const NpcsList: FC<NpcsListProps> = ({
 
   const {
     activeDetectionAnimations,
-    clearDetectionAnimation,
+    clearDetectionAnimations,
     latestDetectionAnimationCycle,
     removeNpc,
     setNpcStates,
   } = useNpcDetectorStore(
     useShallow((state) => ({
       activeDetectionAnimations: state.activeDetectionAnimations,
-      clearDetectionAnimation: state.clearDetectionAnimation,
+      clearDetectionAnimations: state.clearDetectionAnimations,
       latestDetectionAnimationCycle: state.latestDetectionAnimationCycle,
       removeNpc: state.removeNpc,
       setNpcStates: state.setNpcStates,
@@ -65,7 +65,7 @@ export const NpcsList: FC<NpcsListProps> = ({
 
   useNpcListLifecycle({
     activeDetectionAnimations,
-    clearDetectionAnimation,
+    clearDetectionAnimations,
     npcs: npcs ?? [],
     setNpcStates,
   });

@@ -41,9 +41,6 @@ const withChatDateDividers = (items: ChatMessageRow[]) => {
   return rows;
 };
 
-const getChatMessageTimestamp = (timestamp: string) =>
-  new Date(timestamp).getTime();
-
 const getChatMessageDedupeKey = (message: ChatMessageType) => {
   return `${message.message?.trim() ?? ""}_${message.senderId}_${message.npc?.id ?? ""}`;
 };
@@ -127,46 +124,46 @@ export type ChatMessageGroup = {
   messageIds: string[];
 };
 
+type TimedChatMessageGroup = {
+  timestamp: number;
+  group: ChatMessageGroup;
+};
+
 export const groupDuplicateChatMessages = (messages: ChatMessageType[]) => {
-  const unique: ChatMessageGroup[] = [];
+  const unique: TimedChatMessageGroup[] = [];
 
   const groupsByDedupeKeyAndBucket = new Map<
     string,
-    Map<number, { timestamp: number; group: ChatMessageGroup }[]>
+    Map<number, TimedChatMessageGroup>
   >();
 
   for (const message of messages) {
-    const timestamp = getChatMessageTimestamp(message.timestamp);
+    const timestamp = Date.parse(message.timestamp);
     const dedupeKey = getChatMessageDedupeKey(message);
     const bucket = Math.floor(timestamp / CHAT_MESSAGE_DEDUPE_WINDOW_MS);
     let duplicate: ChatMessageGroup | undefined;
     let groupsByBucket = groupsByDedupeKeyAndBucket.get(dedupeKey);
 
-    if (!groupsByBucket) {
-      groupsByBucket = new Map();
-      groupsByDedupeKeyAndBucket.set(dedupeKey, groupsByBucket);
-    }
+    if (groupsByBucket) {
+      for (
+        let comparedBucket = bucket - 1;
+        comparedBucket <= bucket + 1;
+        comparedBucket += 1
+      ) {
+        const candidate = groupsByBucket.get(comparedBucket);
 
-    for (
-      let comparedBucket = bucket - 1;
-      comparedBucket <= bucket + 1;
-      comparedBucket += 1
-    ) {
-      const comparedGroups = groupsByBucket.get(comparedBucket);
-
-      if (!comparedGroups) continue;
-
-      for (const candidate of comparedGroups) {
         if (
+          candidate &&
           Math.abs(candidate.timestamp - timestamp) <=
-          CHAT_MESSAGE_DEDUPE_WINDOW_MS
+            CHAT_MESSAGE_DEDUPE_WINDOW_MS
         ) {
           duplicate = candidate.group;
           break;
         }
       }
-
-      if (duplicate) break;
+    } else {
+      groupsByBucket = new Map();
+      groupsByDedupeKeyAndBucket.set(dedupeKey, groupsByBucket);
     }
 
     if (duplicate) {
@@ -174,18 +171,14 @@ export const groupDuplicateChatMessages = (messages: ChatMessageType[]) => {
       continue;
     }
 
-    const group = { message, messageIds: [message.id] };
-    const bucketGroups = groupsByBucket.get(bucket) ?? [];
-    bucketGroups.push({ timestamp, group });
-    groupsByBucket.set(bucket, bucketGroups);
-    unique.push(group);
+    const entry = { timestamp, group: { message, messageIds: [message.id] } };
+    groupsByBucket.set(bucket, entry);
+    unique.push(entry);
   }
 
-  return unique.sort(
-    (first, second) =>
-      getChatMessageTimestamp(first.message.timestamp) -
-      getChatMessageTimestamp(second.message.timestamp),
-  );
+  return unique
+    .sort((first, second) => first.timestamp - second.timestamp)
+    .map(({ group }) => group);
 };
 
 export const getReadChatMessageIds = (
@@ -279,7 +272,7 @@ export const getChatRenderableMessages = (
       continue;
     }
 
-    const timestamp = getChatMessageTimestamp(message.timestamp);
+    const timestamp = Date.parse(message.timestamp);
     const groupKey = getChatNpcGroupKey(message);
     const group = activeNpcGroups.get(groupKey);
 
@@ -332,7 +325,7 @@ export const mergeChatMessageHistories = (
 ) => {
   const messagesById = new Map<
     string,
-    { message: ChatMessageType; insertionOrder: number }
+    { message: ChatMessageType; insertionOrder: number; timestamp: number }
   >();
 
   let nextInsertionOrder = 0;
@@ -340,6 +333,7 @@ export const mergeChatMessageHistories = (
   for (const message of cachedMessages) {
     messagesById.set(message.id, {
       message,
+      timestamp: Date.parse(message.timestamp),
       insertionOrder: nextInsertionOrder,
     });
     nextInsertionOrder += 1;
@@ -349,6 +343,7 @@ export const mergeChatMessageHistories = (
     const cachedMessage = messagesById.get(message.id);
     messagesById.set(message.id, {
       message,
+      timestamp: Date.parse(message.timestamp),
       insertionOrder: cachedMessage?.insertionOrder ?? nextInsertionOrder,
     });
 
@@ -359,9 +354,7 @@ export const mergeChatMessageHistories = (
 
   return [...messagesById.values()]
     .sort((firstEntry, secondEntry) => {
-      const timestampDifference =
-        getChatMessageTimestamp(firstEntry.message.timestamp) -
-        getChatMessageTimestamp(secondEntry.message.timestamp);
+      const timestampDifference = firstEntry.timestamp - secondEntry.timestamp;
 
       if (Number.isFinite(timestampDifference) && timestampDifference !== 0) {
         return timestampDifference;

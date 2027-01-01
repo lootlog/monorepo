@@ -16,8 +16,6 @@ import { useOrganizationAnnouncementChatLine } from "@/features/organization-ann
 import { CreatePartyGathering } from "@/features/party-finder/create-party-gathering";
 import { BattlePingMarkers } from "@/features/pings/battle-ping-markers";
 import { BattleSummaryWindow } from "@/features/battle-summary/battle-summary-window";
-import { usePvpRecordsSync } from "@/store/pvp-records.store";
-import { usePvpMarkers } from "@/features/pvp-markers/use-pvp-markers";
 import { BattlePingWindow } from "@/features/pings/battle-ping-window";
 import { PingWheel } from "@/features/pings/ping-wheel";
 import { Notifications } from "@/features/notifications/notifications";
@@ -29,6 +27,7 @@ import { Settings } from "@/features/settings/settings";
 import { Timers } from "@/features/timers/timers";
 import { useGameEventHandlers } from "@/hooks/game-events/use-game-event-handlers";
 import { gameEventObservers } from "@/composition/feature-observers";
+import { CharacterTooltips } from "@/composition/character-tooltips";
 import { CharacterEffects } from "@/composition/character-effects";
 import { useGlobalStore } from "@/store/global.store";
 import { useHotkeys } from "@/features/hotkeys/use-hotkeys";
@@ -56,8 +55,6 @@ export const AppContent = () => {
   useInit();
   useSelectedLootlogGuildInitialization();
   useSettingsHydration();
-  usePvpRecordsSync();
-  usePvpMarkers();
   const pingHotkeyHandlers = usePings();
   useAirTags();
   useAirTagMinimap();
@@ -115,6 +112,7 @@ export const AppContent = () => {
   return (
     <>
       <CharacterEffects />
+      <CharacterTooltips />
       <NpcPresenceSync organizationIds={organizationIds} />
       {overlay}
     </>

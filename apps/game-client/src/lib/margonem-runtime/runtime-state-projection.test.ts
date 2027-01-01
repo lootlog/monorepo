@@ -12,7 +12,7 @@ import {
   SiRuntimeAdapter,
   type MargonemRuntimeAdapter,
 } from "./runtime-adapter";
-import { decodeGameEvent } from "./decode-game-event";
+import { decodeGameEvent, type GamePacket } from "./decode-game-event";
 import { parseRuntimeFacts } from "./runtime-event-parser";
 import { runtimeOtherHandles } from "./runtime-other-handles";
 import { RuntimeStateProjection } from "./runtime-state-projection";
@@ -1090,6 +1090,28 @@ describe("RuntimeStateProjection", () => {
       projection.apply(createEnvelope({ other: { "77": otherCreate(5, 30) } }));
 
       expect(relationsOf("elsewhere", 30)).toEqual(["clan-ally"]);
+    });
+
+    it("keeps a friend after a malformed departure and applies other players' relation changes", () => {
+      const projection = startProjection();
+
+      const apply = (other: GamePacket["other"]) =>
+        projection.apply(createEnvelope(decodeGameEvent({ other })));
+
+      apply({
+        77: otherCreate(2),
+        78: otherCreate(1),
+        79: { ...otherCreate(2), clan: { id: 30 } },
+      });
+      apply({
+        77: { action: "REMOVE", relation: 1, clan: { id: "invalid" } },
+        78: { relation: 3 },
+      });
+
+      expect(useOthersStore.getState().getOther("77")).toBeUndefined();
+      expect(relationsOf("77")).toEqual(["friend"]);
+      expect(relationsOf("78")).toEqual(["enemy"]);
+      expect(relationsOf("79")).toEqual([]);
     });
 
     it("forgets a remembered ally and friend once the map reports no relation", () => {

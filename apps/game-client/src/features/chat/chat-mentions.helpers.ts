@@ -182,8 +182,11 @@ const matchMentionAt = ({
     return null;
   }
 
+  const mentionStart = index + 1;
+  const firstCharacter = lowerCaseMessage[mentionStart];
+
   for (const entity of entities) {
-    const mentionStart = index + 1;
+    if (entity.normalizedName[0] !== firstCharacter) continue;
     const mentionEnd = mentionStart + entity.name.length;
     const slice = lowerCaseMessage.slice(mentionStart, mentionEnd);
 
@@ -298,6 +301,8 @@ export const hasCurrentUserMention = (
     "currentUserNames" | "currentUserRoleNames"
   >,
 ) => {
+  if (!hasChatMentionToken(message)) return false;
+
   return getChatMentionSegments(message, context).some((segment) => {
     return segment.isMention && segment.isCurrentUserTarget;
   });
@@ -310,11 +315,17 @@ const getChatMentionMemberNames = ({
   members?: MemberSummaryResponseDto[];
   messages?: ChatMessageResponseDto[];
 }) => {
+  const characterNames = new Set<string>();
+
+  for (const message of messages ?? []) {
+    const nick = message.characterData?.nick;
+
+    if (nick) characterNames.add(nick);
+  }
+
   return getUniqueChatMentionNames([
     ...(members?.map((member) => member.name) ?? []),
-    ...(messages
-      ?.map((message) => message.characterData?.nick)
-      .filter((nick): nick is string => Boolean(nick)) ?? []),
+    ...characterNames,
   ]);
 };
 
@@ -372,11 +383,20 @@ export const buildChatMentionContext = ({
   };
 };
 
+const haveSameMentionNames = (left?: string[], right?: string[]) => {
+  if (!left || !right) return left === right;
+
+  if (left.length !== right.length) return false;
+  const names = new Set(left);
+
+  return right.every((name) => names.has(name));
+};
+
 export const areChatMentionContextsEqual = (
   left: ChatMentionContext,
   right: ChatMentionContext,
 ) =>
-  isEqual(left.memberNames, right.memberNames) &&
+  haveSameMentionNames(left.memberNames, right.memberNames) &&
   isEqual(left.roleNames, right.roleNames) &&
   isEqual(left.currentUserNames, right.currentUserNames) &&
   isEqual(left.currentUserRoleNames, right.currentUserRoleNames) &&

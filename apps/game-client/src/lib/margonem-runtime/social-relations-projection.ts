@@ -4,8 +4,8 @@ import type {
   LegacyGameOther,
   OtherHandle,
 } from "@lootlog/margonem/others";
-import { Option, Schema } from "effect";
-import { socialRowWidth } from "./decode-game-event";
+import { Predicate } from "effect";
+import { isGamePacket, socialRowWidth } from "./decode-game-event";
 import { useGameStore } from "@/store/game.store";
 import {
   getSocialScopes,
@@ -23,27 +23,25 @@ const rowIds = (list: readonly unknown[], width: number) => {
   return ids;
 };
 
-const decodeRelatedPlayer = Schema.decodeUnknownOption(
-  Schema.Struct({
-    relation: Schema.Number,
-    clan: Schema.optional(Schema.Struct({ id: Schema.Number })),
-  }),
-);
-
-const toObservation = (
+const decodeRelatedPlayer = (
   characterId: string,
   data: OtherEntry | GameOther | LegacyGameOther,
 ): PlayerRelationObservation | null => {
-  if (!("relation" in data)) return null;
+  if (
+    !isGamePacket(data) ||
+    !("relation" in data) ||
+    !Predicate.isNumber(data.relation)
+  )
+    return null;
+  const { clan, relation } = data;
 
-  return Option.match(decodeRelatedPlayer(data), {
-    onNone: () => null,
-    onSome: ({ clan, relation }) => ({
-      characterId,
-      clanId: clan?.id,
-      relation,
-    }),
-  });
+  if (
+    clan !== undefined &&
+    (!isGamePacket(clan) || !Predicate.isNumber(clan.id))
+  )
+    return null;
+
+  return { characterId, clanId: clan?.id, relation };
 };
 
 const getActiveSocialScopes = () => {
@@ -65,12 +63,12 @@ const observe = (observations: readonly PlayerRelationObservation[]) => {
 };
 
 export function observeOthers(
-  others: Readonly<Record<string, OtherEntry | OtherHandle>>,
+  others: readonly [string, OtherEntry | OtherHandle][],
 ): void {
   const observations: PlayerRelationObservation[] = [];
 
-  for (const [characterId, other] of Object.entries(others)) {
-    const observation = toObservation(
+  for (const [characterId, other] of others) {
+    const observation = decodeRelatedPlayer(
       characterId,
       "d" in other ? other.d : other,
     );

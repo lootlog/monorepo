@@ -38,7 +38,6 @@ import {
   pushOutOfBox,
   type Point3,
 } from "./dragon";
-import { posterizeAlpha } from "./pixel";
 import {
   drawCloud,
   drawDustSwirl,
@@ -104,10 +103,6 @@ import {
 
 const TICK = 0.1;
 
-const ALPHA_LEVELS = 4;
-
-const COLOR_LEVELS = 7;
-
 const LITE_STEP = 0.2;
 
 const HAKI_CORE: Rgb = [14, 0, 4];
@@ -170,6 +165,7 @@ export class Aura {
   private readonly outline = createComposite();
   private readonly inner = createComposite();
   private readonly lightPixels = new LightPixels();
+  private readonly litBounds = new PixelCoverage();
   private readonly dimBounds = new PixelCoverage();
   private layerBox!: Box;
   private dimLayer!: Layer;
@@ -581,7 +577,7 @@ export class Aura {
       snap.y = Math.round(place.y);
       this.prepare(snap.bodyLit, snap.bodyDim, box, !this.preset.lite);
       body();
-      this.finish(snap.bodyLit, snap.bodyDim, box);
+      this.finish(snap.bodyLit, snap.bodyDim);
     }
 
     snap.viewX = Math.round(place.viewX);
@@ -589,7 +585,7 @@ export class Aura {
     this.prepare(snap.worldLit, snap.worldDim, box, false);
     this.drawParticles(place, front);
     this.drawDragonWorld(place, front, intensity);
-    this.finish(snap.worldLit, snap.worldDim, box);
+    this.finish(snap.worldLit, snap.worldDim);
   }
 
   private bodyKey(
@@ -656,8 +652,15 @@ export class Aura {
     lit.used = dim.used = false;
     lit.soft = dim.soft = soft;
     this.lightPixels.reset(box.ox, box.oy, box.w, box.h);
+    this.litBounds.begin(box);
     this.dimBounds.begin(box);
-    bindPixels(lit.ctx, dim.ctx, this.lightPixels, this.dimBounds);
+    bindPixels(
+      lit.ctx,
+      dim.ctx,
+      this.lightPixels,
+      this.litBounds,
+      this.dimBounds,
+    );
     this.layerBox = box;
     this.litLayer = lit;
     this.dimLayer = dim;
@@ -682,35 +685,17 @@ export class Aura {
     return ctx;
   }
 
-  private finish(lit: Layer, dim: Layer, box: Box): void {
-    const light = this.lightPixels;
-
-    for (const layer of [lit, dim]) {
-      layer.bounds = null;
-
-      if (!layer.used) continue;
-
-      if (!layer.soft) {
-        layer.bounds =
-          layer === lit ? light.paint(layer.ctx) : this.dimBounds.result();
-        continue;
-      }
-
-      const image = layer.ctx.getImageData(0, 0, box.w, box.h);
-
-      if (layer === lit && !light.empty) light.addInto(image.data);
-      layer.bounds = posterizeAlpha(
-        image.data,
-        box.w,
-        box.h,
-        ALPHA_LEVELS,
-        0.07,
-        box.ox,
-        box.oy,
-        COLOR_LEVELS,
-      );
-      layer.ctx.putImageData(image, 0, 0);
-    }
+  private finish(lit: Layer, dim: Layer): void {
+    lit.bounds = !lit.used
+      ? null
+      : lit.soft
+        ? this.litBounds.finishSoft(lit.ctx, this.lightPixels)
+        : this.lightPixels.paint(lit.ctx);
+    dim.bounds = !dim.used
+      ? null
+      : dim.soft
+        ? this.dimBounds.finishSoft(dim.ctx)
+        : this.dimBounds.result();
   }
 
   private get lit(): CanvasRenderingContext2D {
@@ -913,7 +898,11 @@ export class Aura {
   private brush(intensity: number): Brush {
     return {
       lit: () => this.lit,
-      dim: () => this.dim,
+      dim: (mode) => {
+        if (mode === "transformed") this.dimBounds.coverLayer();
+
+        return this.dim;
+      },
       time: this.time + this.phase * (this.preset.cycle ?? 0),
       tick: this.tick,
       tones: this.rgb.tones,
@@ -1768,11 +1757,19 @@ export class Aura {
       ctx.lineCap = "round";
       ctx.strokeStyle = rgba(mid, 0.6 * fade * intensity);
       ctx.lineWidth = bolt.heavy ? 5 : 3;
+      const radius = ctx.lineWidth / 2;
       ctx.beginPath();
 
       for (let i = 0; i < bolt.points.length; i += 2) {
         const x = place.x + (bolt.points[i] ?? 0);
         const y = place.y + (bolt.points[i + 1] ?? 0);
+
+        this.litBounds.includeRect(
+          x - radius,
+          y - radius,
+          ctx.lineWidth,
+          ctx.lineWidth,
+        );
 
         if (i === 0) ctx.moveTo(x, y);
         else ctx.lineTo(x, y);

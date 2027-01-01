@@ -12,7 +12,9 @@ class RuntimeOtherHandleRegistry {
     handlesById: Readonly<Record<string, OtherHandle>>,
     pending?: { ids: readonly string[]; resolve: ResolveHandle },
   ): void {
-    this.handlesById = { ...handlesById };
+    this.handlesById = Object.isFrozen(handlesById)
+      ? handlesById
+      : { ...handlesById };
     this.pendingIds.clear();
     this.resolveHandle = null;
     this.addPending(pending);

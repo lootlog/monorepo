@@ -28,6 +28,7 @@ import {
   isTranscriptAtEnd,
 } from "../hooks/use-transcript-follow";
 import type { ChatRenderableMessage } from "../chat.helpers";
+import { hasChatMentionToken } from "../chat-mentions.helpers";
 import { subscribeToChatScrollToMessage } from "../chat-scroll-to-message";
 import { ChatTranscriptPopups } from "./chat-transcript-popups";
 import { ChatTranscriptRow } from "./chat-transcript-row";
@@ -328,7 +329,9 @@ export const ChatTranscript = ({
                 : undefined
             }
             mentionContext={
-              message ? mentionContextsByGuildId[message.guildId] : undefined
+              row.kind === "message" && hasChatMentionToken(row.message.message)
+                ? mentionContextsByGuildId[row.message.guildId]
+                : undefined
             }
             isDeleting={
               message ? (deletingMessageIds?.has(message.id) ?? false) : false

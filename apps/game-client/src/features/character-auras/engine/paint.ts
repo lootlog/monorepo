@@ -1,7 +1,7 @@
 import { clamp } from "es-toolkit";
 import { hslToRgb, rgba, TAU, type Rgb, type Rng } from "./math";
 import type { Box } from "./layers";
-import { BoundsBuilder, type PixelBounds } from "./pixel";
+import { BoundsBuilder, posterizeAlpha, type PixelBounds } from "./pixel";
 import { context2d, createCanvas } from "./silhouette";
 
 export const ORTHO = [
@@ -110,12 +110,29 @@ export class LightPixels {
     return bounds;
   }
 
-  addInto(target: Uint8ClampedArray): void {
-    this.blend(target);
+  includeIn(coverage: PixelCoverage): void {
+    if (this.empty) return;
+    const { left, top, right, bottom } = this.bounds;
+    coverage.include(left, top);
+    coverage.include(right, bottom);
+  }
+
+  addInto(
+    target: Uint8ClampedArray,
+    width: number,
+    left: number,
+    top: number,
+  ): void {
+    this.blend(target, width, left, top);
     this.clear();
   }
 
-  private blend(background?: Uint8ClampedArray): void {
+  private blend(
+    background?: Uint8ClampedArray,
+    stride = this.width,
+    offsetX = 0,
+    offsetY = 0,
+  ): void {
     const { data, width } = this;
     const target = background ?? data;
     const { left, top, right, bottom } = this.bounds;
@@ -126,19 +143,20 @@ export class LightPixels {
         const sa = data[i + 3] ?? 0;
 
         if (sa === 0) continue;
-        const da = background?.[i + 3] ?? 0;
+        const out = ((y - offsetY) * stride + x - offsetX) * 4;
+        const da = background?.[out + 3] ?? 0;
         const alpha = Math.min(255, sa + da);
 
         for (let c = 0; c < 3; c++) {
           const premultiplied = Math.min(
             255,
-            (data[i + c] ?? 0) + ((target[i + c] ?? 0) * da) / 255,
+            (data[i + c] ?? 0) + ((target[out + c] ?? 0) * da) / 255,
           );
 
-          target[i + c] = (premultiplied * 255) / alpha;
+          target[out + c] = (premultiplied * 255) / alpha;
         }
 
-        target[i + 3] = alpha;
+        target[out + 3] = alpha;
       }
     }
   }
@@ -159,6 +177,10 @@ export class LightPixels {
 
 const lightPixels = new WeakMap<CanvasRenderingContext2D, LightPixels>();
 
+const ALPHA_LEVELS = 4;
+
+const COLOR_LEVELS = 7;
+
 export class PixelCoverage extends BoundsBuilder {
   private box!: Box;
 
@@ -167,29 +189,81 @@ export class PixelCoverage extends BoundsBuilder {
     this.reset();
   }
 
+  coverLayer(): void {
+    this.include(0, 0);
+    this.include(this.box.w - 1, this.box.h - 1);
+  }
+
   includeRect(x: number, y: number, w: number, h: number): void {
     const box = this.box;
-    const left = Math.max(0, x - box.ox);
-    const top = Math.max(0, y - box.oy);
-    const right = Math.min(box.w - 1, x - box.ox + w - 1);
-    const bottom = Math.min(box.h - 1, y - box.oy + h - 1);
+    const left = Math.max(0, Math.floor(x) - box.ox);
+    const top = Math.max(0, Math.floor(y) - box.oy);
+    const right = Math.min(box.w - 1, Math.ceil(x + w) - box.ox - 1);
+    const bottom = Math.min(box.h - 1, Math.ceil(y + h) - box.oy - 1);
 
     if (left > right || top > bottom) return;
     this.include(left, top);
     this.include(right, bottom);
   }
+
+  finishSoft(
+    ctx: CanvasRenderingContext2D,
+    light?: LightPixels,
+  ): PixelBounds | null {
+    light?.includeIn(this);
+    const { left, top, right, bottom } = this;
+
+    if (left > right) return null;
+    const width = right - left + 1;
+    const height = bottom - top + 1;
+    const image = ctx.getImageData(left, top, width, height);
+    light?.addInto(image.data, width, left, top);
+
+    const bounds = posterizeAlpha(
+      image.data,
+      width,
+      height,
+      ALPHA_LEVELS,
+      0.07,
+      this.box.ox + left,
+      this.box.oy + top,
+      COLOR_LEVELS,
+    );
+
+    if (!bounds) return null;
+    ctx.putImageData(image, left, top);
+
+    return {
+      left: left + bounds.left,
+      top: top + bounds.top,
+      right: left + bounds.right,
+      bottom: top + bounds.bottom,
+    };
+  }
 }
 
-const dimBounds = new WeakMap<CanvasRenderingContext2D, PixelCoverage>();
+const coverage = new WeakMap<CanvasRenderingContext2D, PixelCoverage>();
 
 export function bindPixels(
   lit: CanvasRenderingContext2D,
   dim: CanvasRenderingContext2D,
   light: LightPixels,
-  bounds: PixelCoverage,
+  litBounds: PixelCoverage,
+  dimBounds: PixelCoverage,
 ): void {
   lightPixels.set(lit, light);
-  dimBounds.set(dim, bounds);
+  coverage.set(lit, litBounds);
+  coverage.set(dim, dimBounds);
+}
+
+export function coverRect(
+  ctx: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  width: number,
+  height: number,
+): void {
+  coverage.get(ctx)?.includeRect(x, y, width, height);
 }
 
 export function pixelRect(
@@ -199,7 +273,7 @@ export function pixelRect(
   width: number,
   height: number,
 ): void {
-  dimBounds.get(ctx)?.includeRect(x, y, width, height);
+  coverRect(ctx, x, y, width, height);
   ctx.fillRect(x, y, width, height);
 }
 
@@ -236,11 +310,10 @@ export function spritePose(
       sprite(context2d(image), width / 2, rows.length / 2, rows, colors, 1);
     }
 
-    ctx.drawImage(
-      image,
-      x - Math.floor(image.width / 2),
-      bottom - image.height,
-    );
+    const left = x - Math.floor(image.width / 2);
+    const top = bottom - image.height;
+    coverRect(ctx, left, top, image.width, image.height);
+    ctx.drawImage(image, left, top);
   };
 }
 
@@ -430,6 +503,7 @@ export function drawDot(
 
   const previous = ctx.globalAlpha;
   ctx.globalAlpha = previous * clamp(alpha, 0, 1);
+  coverRect(ctx, x - diameter / 2, y - diameter / 2, diameter, diameter);
   ctx.drawImage(
     texture,
     x - diameter / 2,
@@ -450,6 +524,7 @@ export function softEllipse(
   alpha: number,
 ): void {
   if (alpha <= 0.01) return;
+  coverRect(ctx, x - rx, y - ry, 2 * rx, 2 * ry);
   ctx.save();
   ctx.translate(x, y);
   ctx.scale(1, ry / rx);

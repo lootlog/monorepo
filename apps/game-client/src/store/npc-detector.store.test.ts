@@ -79,6 +79,23 @@ describe("useNpcDetectorStore", () => {
     });
   });
 
+  it("keeps a renewed detection when an older highlight expires", () => {
+    const { addNpc, clearDetectionAnimations } = useNpcDetectorStore.getState();
+    addNpc(createNpc(1), { highlightOnExisting: true });
+    const first = useNpcDetectorStore.getState().latestDetectionAnimationCycle;
+    addNpc([createNpc(1), createNpc(2)], { highlightOnExisting: true });
+    const next = useNpcDetectorStore.getState().latestDetectionAnimationCycle;
+
+    clearDetectionAnimations([
+      { npcId: 1, cycle: first },
+      { npcId: 2, cycle: next },
+    ]);
+
+    expect(useNpcDetectorStore.getState().activeDetectionAnimations).toEqual({
+      1: next,
+    });
+  });
+
   it("publishes one structural update for a batch of npc state changes", () => {
     useNpcDetectorStore
       .getState()

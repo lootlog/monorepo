@@ -1,8 +1,12 @@
 import { clamp } from "es-toolkit";
 import type { Rgb } from "./math";
-import { OUTLINE_PAD } from "./pixel";
 import type { AuraPlacement } from "./placement";
-import { context2d, createCanvas, type AuraSilhouette } from "./silhouette";
+import {
+  context2d,
+  createCanvas,
+  OUTLINE_OFFSET,
+  type AuraSilhouette,
+} from "./silhouette";
 
 interface Composite {
   silhouette: AuraSilhouette | null;
@@ -37,6 +41,7 @@ export function compositeCanvas(
   const octx = context2d(canvas);
   octx.globalCompositeOperation = "source-over";
   octx.globalAlpha = 1;
+
   octx.clearRect(0, 0, canvas.width, canvas.height);
   paint(octx);
   octx.globalAlpha = 1;
@@ -56,7 +61,15 @@ export function paintPixels(
   if (image?.width === width && image.height === height) image.data.fill(0);
   else image = composite.image = new ImageData(width, height);
   fill(image.data, width, height);
-  octx.putImageData(image, 0, 0);
+  octx.putImageData(
+    image,
+    0,
+    0,
+    OUTLINE_OFFSET,
+    OUTLINE_OFFSET,
+    width - 2 * OUTLINE_OFFSET,
+    height - 2 * OUTLINE_OFFSET,
+  );
 }
 
 export function blitComposite(
@@ -65,8 +78,8 @@ export function blitComposite(
   canvas: HTMLCanvasElement,
 ): void {
   const { pad, pixels } = place.silhouette;
-  const margin = pixels ? OUTLINE_PAD : pad;
-  const crop = pad - margin;
+  const crop = pixels ? OUTLINE_OFFSET : 0;
+  const margin = pad - crop;
   const w = canvas.width - 2 * crop;
   const h = canvas.height - 2 * crop;
   ctx.globalAlpha = 1;

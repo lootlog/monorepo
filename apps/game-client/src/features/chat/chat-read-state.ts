@@ -49,40 +49,6 @@ export const markChatMessagesRead = (
   return result ?? state;
 };
 
-export const prioritizeChatMessage = (
-  state: ChatReadState,
-  guildId: string,
-  messageId: string,
-) => {
-  const entries = state[guildId];
-
-  if (!entries?.some((entry) => entry.id === messageId && !entry.attention)) {
-    return state;
-  }
-
-  return {
-    ...state,
-    [guildId]: entries.map((entry) =>
-      entry.id === messageId ? { ...entry, attention: true } : entry,
-    ),
-  };
-};
-
-export const retainChatReadEntries = (
-  state: ChatReadState,
-  guildId: string,
-  retainedIds: ReadonlySet<string>,
-) => {
-  const entries = state[guildId];
-
-  if (!entries?.some((entry) => !retainedIds.has(entry.id))) return state;
-
-  return {
-    ...state,
-    [guildId]: entries.filter((entry) => retainedIds.has(entry.id)),
-  };
-};
-
 export const getChatUnreadSummary = (state: ChatReadState, guildId: string) => {
   const entries = (
     guildId === "all" ? Object.values(state).flat() : (state[guildId] ?? [])
@@ -145,21 +111,39 @@ export const reconcileChatReadState = (
   }
 
   for (const [guildId, allMessages] of Object.entries(messagesByGuildId)) {
-    if (failedGuildIds.has(guildId)) continue;
+    const entries = next[guildId];
 
-    const messages = allMessages.filter(
-      (message) => !isHiddenNpcChatMessage(message, hiddenNpcTypes),
-    );
+    if (!entries?.length || failedGuildIds.has(guildId)) continue;
 
-    next = retainChatReadEntries(
-      next,
-      guildId,
-      new Set(messages.map((message) => message.id)),
-    );
+    const historyOffset = allMessages.length - entries.length;
+    let messagesById: Map<string, ChatMessageResponseDto> | undefined;
+    const retained: ChatReadEntry[] = [];
+    let changed = false;
 
-    for (const message of messages) {
-      if (hasAttention(guildId, message))
-        next = prioritizeChatMessage(next, guildId, message.id);
+    for (const [index, entry] of entries.entries()) {
+      let message = allMessages[historyOffset + index];
+
+      if (message?.id !== entry.id) {
+        messagesById ??= new Map(allMessages.map((item) => [item.id, item]));
+        message = messagesById.get(entry.id);
+      }
+
+      if (!message || isHiddenNpcChatMessage(message, hiddenNpcTypes)) {
+        changed = true;
+        continue;
+      }
+
+      if (!entry.attention && hasAttention(guildId, message)) {
+        changed = true;
+        retained.push({ ...entry, attention: true });
+      } else {
+        retained.push(entry);
+      }
+    }
+
+    if (changed) {
+      if (next === state) next = { ...state };
+      next[guildId] = retained;
     }
   }
 
