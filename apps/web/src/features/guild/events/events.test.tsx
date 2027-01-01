@@ -62,7 +62,7 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-async function showEvents() {
+async function showEvents(gapCount = 0) {
   const client = new QueryClient({
     defaultOptions: { queries: { retry: false, staleTime: Infinity } },
   });
@@ -86,7 +86,17 @@ async function showEvents() {
               {
                 ...live,
                 activeWindows: 4,
-                gapCount: 0,
+                ...(gapCount > 0 && {
+                  targetTimers: [
+                    {
+                      heroId: "hero",
+                      minSpawnTime: "2020-05-01T10:00:00.000Z",
+                      maxSpawnTime: "2099-05-01T11:00:00.000Z",
+                      gapCount,
+                    },
+                  ],
+                }),
+                gapCount,
                 memberCount: 7,
                 myPlace: null,
               },
@@ -117,6 +127,11 @@ it("presents active figures alongside the archive and searches by target without
   expect(screen.getByText("0", { selector: "dd" })).toBeTruthy();
   expect(screen.getByText("4")).toBeTruthy();
   expect(screen.getByText("7")).toBeTruthy();
+  expect(
+    screen
+      .getByRole("link", { name: "events.list.guard" })
+      .getAttribute("href"),
+  ).toBe("/guild-1/events/live/respawn-watch");
   fireEvent.change(screen.getByRole("searchbox"), {
     target: { value: " KOTOLAK " },
   });
@@ -127,7 +142,14 @@ it("presents active figures alongside the archive and searches by target without
 });
 
 it("keeps historical event links reachable as tiles at narrow widths", async () => {
-  await showEvents();
+  await showEvents(2);
+  expect(screen.getByText("events.heroes.untilMax")).toBeTruthy();
+  expect(screen.getByText("1")).toBeTruthy();
+  expect(
+    screen
+      .getByRole("link", { name: "events.list.showGaps" })
+      .getAttribute("href"),
+  ).toBe("/guild-1/events/live/respawn-watch?filter=gaps");
   expect(screen.queryByRole("table")).toBeNull();
   expect(
     screen.getByRole("link", { name: /Wiosna/ }).getAttribute("href"),

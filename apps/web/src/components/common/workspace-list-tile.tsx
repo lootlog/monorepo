@@ -17,7 +17,7 @@ import {
 import { TileChevron } from "./tile-chevron";
 
 type WorkspaceListTileProps = {
-  icon: LucideIcon | ReactElement;
+  icon?: LucideIcon | ReactElement;
   title: string;
   status?: ReactNode;
   actions?: ReactNode;
@@ -72,22 +72,25 @@ export function WorkspaceListTile({
       <div
         className={cn(
           WORKSPACE_LIST_ROW_CLASS,
-          "pointer-events-none grid grid-cols-[2.25rem_minmax(0,1fr)_auto] items-center gap-y-0.5",
+          "pointer-events-none grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-y-0.5",
+          !Icon && "gap-x-0",
           summary &&
-            "@min-[62rem]/tile:grid-cols-[2.25rem_minmax(0,1fr)_26rem_auto]",
+            "@min-[62rem]/tile:grid-cols-[auto_minmax(0,1fr)_26rem_auto]",
         )}
       >
-        <span
-          data-slot="workspace-tile-icon"
-          className="row-span-2 flex size-9 items-center justify-center self-start rounded-lg bg-muted text-muted-foreground"
-        >
-          {isValidElement(Icon) ? (
-            Icon
-          ) : (
-            <Icon aria-hidden className="size-4" />
-          )}
-        </span>
-        <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
+        {Icon && (
+          <span
+            data-slot="workspace-tile-icon"
+            className="row-span-2 flex size-9 items-center justify-center self-start rounded-lg bg-muted text-muted-foreground"
+          >
+            {isValidElement(Icon) ? (
+              Icon
+            ) : (
+              <Icon aria-hidden className="size-4" />
+            )}
+          </span>
+        )}
+        <div className="col-start-2 flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
           <h3 id={titleId} className={WORKSPACE_LIST_TITLE_CLASS}>
             {title}
           </h3>
@@ -96,6 +99,7 @@ export function WorkspaceListTile({
         <div
           className={cn(
             "relative col-start-3 row-start-1 flex items-center gap-1 self-start @min-[34rem]/tile:row-span-2 @min-[34rem]/tile:self-center",
+            !Icon && "ms-3",
             summary &&
               "@min-[62rem]/tile:col-start-4 @min-[62rem]/tile:row-span-3",
           )}
@@ -128,7 +132,12 @@ export function WorkspaceListTile({
           </div>
         )}
         {summary && (
-          <div className="col-span-full min-w-0 mt-2 @min-[62rem]/tile:col-start-3 @min-[62rem]/tile:col-end-4 @min-[62rem]/tile:row-start-1 @min-[62rem]/tile:row-span-3 @min-[62rem]/tile:mt-0">
+          <div
+            className={cn(
+              "col-span-full min-w-0 mt-2 @min-[62rem]/tile:col-start-3 @min-[62rem]/tile:col-end-4 @min-[62rem]/tile:row-start-1 @min-[62rem]/tile:row-span-3 @min-[62rem]/tile:mt-0",
+              !Icon && "@min-[62rem]/tile:ms-3",
+            )}
+          >
             {summary}
           </div>
         )}

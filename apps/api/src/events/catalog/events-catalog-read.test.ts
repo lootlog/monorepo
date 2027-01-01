@@ -308,12 +308,24 @@ describe("event catalog read Effect module", () => {
           ),
         );
 
-      expect((await list(1))[0]).toMatchObject({
+      const card = (await list(1))[0];
+      expect(card).toMatchObject({
         activeWindows: 2,
         memberCount: 2,
         gapCount: 0,
         myPlace: 1,
       });
+      expect(card?.targetTimers?.map((timer) => timer.heroId).sort()).toEqual([
+        "hero-a",
+        "hero-b",
+      ]);
+      expect(
+        card?.targetTimers?.find((timer) => timer.heroId === "hero-b"),
+      ).toMatchObject({
+        minSpawnTime: new Date(current.getTime() - 60000).toISOString(),
+        maxSpawnTime: new Date(current.getTime() + 60000).toISOString(),
+      });
+      expect((await list())[0]).not.toHaveProperty("targetTimers");
       expect((await list(2))[0]?.myPlace).toBe(2);
       expect((await list())[0]).not.toHaveProperty("myPlace");
 

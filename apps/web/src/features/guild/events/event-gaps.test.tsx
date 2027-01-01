@@ -107,7 +107,7 @@ it("leads from the overview to the unguarded maps of open windows only", async (
       }),
       createRoute({
         getParentRoute: () => root,
-        path: "/$guildId/events/$eventId/guard",
+        path: "/$guildId/events/$eventId/respawn-watch",
         validateSearch: eventGuardSearchParams.decode,
         component: EventGuardPage,
       }),

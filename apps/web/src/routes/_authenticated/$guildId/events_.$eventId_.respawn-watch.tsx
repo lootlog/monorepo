@@ -4,7 +4,7 @@ import { eventGuardSearchParams } from "@/features/guild/events/event-guard-sear
 import { EventGuardSkeleton } from "@/features/guild/events/event-guard-skeleton";
 
 export const Route = createFileRoute(
-  "/_authenticated/$guildId/events_/$eventId_/guard",
+  "/_authenticated/$guildId/events_/$eventId_/respawn-watch",
 )({
   validateSearch: eventGuardSearchParams.decode,
   staticData: {

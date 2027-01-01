@@ -327,6 +327,12 @@ const mapsReply = (
   Effect.gen(function* () {
     const heroes = yield* session.api.listEventMaps(event.id);
 
+    const respawnWatch = openInLootlog(
+      webAppUrl,
+      session.guildId,
+      `/events/${encodeURIComponent(event.id)}/respawn-watch`,
+    );
+
     const allMaps = heroes.flatMap((hero) =>
       hero.maps.map((map) => ({ hero, map })),
     );
@@ -339,11 +345,7 @@ const mapsReply = (
             EVENT_COLOR,
           ).setDescription(COMMAND_TEXT.actions.eventMapsEmpty),
         ],
-        components: openInLootlog(
-          webAppUrl,
-          session.guildId,
-          `/events/${encodeURIComponent(event.id)}/guard`,
-        ),
+        components: respawnWatch,
       };
     }
 
@@ -412,14 +414,7 @@ const mapsReply = (
 
     return {
       embeds: [embed],
-      components: [
-        ...selectRows,
-        ...openInLootlog(
-          webAppUrl,
-          session.guildId,
-          `/events/${encodeURIComponent(event.id)}/guard`,
-        ),
-      ],
+      components: [...selectRows, ...respawnWatch],
     };
   });
 

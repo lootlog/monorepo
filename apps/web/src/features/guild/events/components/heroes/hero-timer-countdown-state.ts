@@ -8,7 +8,7 @@ export interface HeroTimerCountdownState {
 }
 
 export const getHeroTimerCountdownState = (
-  timer: EventTimer,
+  timer: Pick<EventTimer, "minSpawnTime" | "maxSpawnTime">,
   currentTimestamp: number,
 ): HeroTimerCountdownState => {
   const minSpawnTimestamp = new Date(timer.minSpawnTime).getTime();

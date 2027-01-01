@@ -6,7 +6,6 @@ import {
   gt,
   inArray,
   isNull,
-  lte,
   or,
   sql,
 } from "drizzle-orm";
@@ -74,7 +73,9 @@ export const withEventCardStats = Effect.fnUntraced(function* (
         database
           .select({
             eventId: heroes.eventId,
-            activeWindows: countDistinct(windows.id),
+            heroId: heroes.id,
+            minSpawnTime: windows.minSpawnTime,
+            maxSpawnTime: windows.maxSpawnTime,
             gapCount: countDistinct(gaps.mapId),
           })
           .from(heroes)
@@ -91,8 +92,8 @@ export const withEventCardStats = Effect.fnUntraced(function* (
               isNull(gaps.endedAt),
             ),
           )
-          .where(and(visible, lte(windows.minSpawnTime, now)))
-          .groupBy(heroes.eventId),
+          .where(visible)
+          .groupBy(heroes.eventId, heroes.id, windows.id),
       ),
       query(
         "events.cards.assignments",
@@ -126,7 +127,7 @@ export const withEventCardStats = Effect.fnUntraced(function* (
     { concurrency: 3 },
   );
 
-  const coverageByEvent = new Map(coverage.map((row) => [row.eventId, row]));
+  const coverageByEvent = Map.groupBy(coverage, (row) => row.eventId);
 
   const countByEvent = new Map(
     assigned.map((row) => [row.eventId, row.memberCount]),
@@ -136,12 +137,21 @@ export const withEventCardStats = Effect.fnUntraced(function* (
 
   return events.map((event) => {
     if (!event.active) return event;
-    const stats = coverageByEvent.get(event.id);
+    const timers = coverageByEvent.get(event.id) ?? [];
+    const started = timers.filter((timer) => timer.minSpawnTime <= now);
 
     return {
       ...event,
-      activeWindows: stats?.activeWindows ?? 0,
-      gapCount: stats?.gapCount ?? 0,
+      targetTimers: timers.map(
+        ({ heroId, minSpawnTime, maxSpawnTime, gapCount }) => ({
+          heroId,
+          minSpawnTime: minSpawnTime.toISOString(),
+          maxSpawnTime: maxSpawnTime.toISOString(),
+          gapCount,
+        }),
+      ),
+      activeWindows: started.length,
+      gapCount: started.reduce((total, timer) => total + timer.gapCount, 0),
       memberCount: countByEvent.get(event.id) ?? 0,
       myPlace: placeByEvent.get(event.id) ?? null,
     };

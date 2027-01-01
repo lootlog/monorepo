@@ -23,7 +23,7 @@ export const EventPageTabs = ({
       activeId={activeId ?? ""}
       tabs={[
         { id: "overview", label: t("events.tabs.overview"), href: "" },
-        { id: "guard", label: t("events.tabs.guard"), href: "/guard" },
+        { id: "guard", label: t("events.tabs.guard"), href: "/respawn-watch" },
         { id: "ranking", label: t("events.tabs.ranking"), href: "/ranking" },
         { id: "kills", label: t("events.tabs.kills"), href: "/kills" },
       ]}

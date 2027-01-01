@@ -1,58 +1,78 @@
-import { cn } from "cn";
-import { EMPTY_VALUE } from "@/constants/empty-value";
 import type { EventListItemResponseDto } from "@lootlog/client/main";
+import { ChevronLink } from "@lootlog/ui/components/chevron-link";
+import { Link } from "@tanstack/react-router";
+import { cn } from "cn";
 import { useTranslation } from "react-i18next";
 
-export function EventCardMetrics({
-  event,
-}: {
+type Props = {
   event: EventListItemResponseDto;
-}) {
+  active: boolean;
+  spawning: number | undefined;
+  gaps: number | undefined;
+};
+
+export function EventCardMetrics({ event, active, spawning, gaps }: Props) {
   const { t } = useTranslation();
+  const { memberCount, myPlace } = event;
+  const gapCount = gaps ?? event.gapCount;
+  const hasGaps = (gapCount ?? 0) > 0;
 
   const metrics = [
-    [t("events.list.windows"), event.activeWindows, "text-foreground"],
-    [
-      t("events.list.gaps"),
-      event.gapCount,
-      event.gapCount ? "text-signal-timer" : "text-foreground",
-    ],
-    [t("events.list.members"), event.memberCount, "text-foreground"],
+    [t("events.list.members"), memberCount],
     [
       t("events.list.place"),
-      event.myPlace === null ? t("events.list.unranked") : event.myPlace,
-      event.myPlace === null
-        ? "text-muted-foreground text-xs font-normal"
-        : "text-primary",
-      event.myPlace === null,
+      myPlace === undefined || myPlace === null ? myPlace : `#${myPlace}`,
+      "text-primary",
     ],
+    [t("events.list.gaps"), gapCount, hasGaps && "text-primary"],
+    [t("events.list.respawning"), spawning ?? event.activeWindows],
   ] as const;
 
+  if (!active && metrics.every(([, value]) => value === undefined)) return null;
+
   return (
-    <dl
-      data-slot="event-metrics"
-      className="grid grid-cols-2 gap-x-3 gap-y-1.5 text-xs @min-[23rem]/tile:grid-cols-[1fr_1fr_1fr_1.35fr] @min-[23rem]/tile:gap-x-0 @min-[30rem]/tile:grid-cols-4"
-    >
-      {metrics.map(([label, value, tone, unranked]) => (
-        <div
-          key={label}
-          className="flex min-w-0 items-center justify-between gap-1 @min-[23rem]/tile:flex-col @min-[23rem]/tile:justify-start @min-[23rem]/tile:text-center @min-[23rem]/tile:not-first:border-s"
+    <div className="flex flex-wrap items-center gap-x-5 gap-y-1">
+      <dl className="flex flex-wrap gap-x-3 gap-y-1 text-xs text-muted-foreground tabular-nums @min-[32rem]/tile:gap-x-4">
+        {metrics.map(
+          ([label, value, tone]) =>
+            value !== undefined && (
+              <div key={label} className="flex items-center gap-1.5">
+                <dt>{label}</dt>
+                <dd
+                  className={cn(
+                    value !== null && "text-sm font-semibold text-foreground",
+                    value !== null && tone,
+                  )}
+                >
+                  {value ?? t("events.list.unranked")}
+                </dd>
+              </div>
+            ),
+        )}
+      </dl>
+      {active && gapCount === undefined && (
+        <span className="text-xs text-muted-foreground">
+          {t("events.list.unknownCoverage")}
+        </span>
+      )}
+      {active && (
+        <ChevronLink
+          className="pointer-events-auto relative ms-auto"
+          aria-label={t(
+            hasGaps ? "events.list.showGaps" : "events.list.guard",
+            { name: event.name },
+          )}
+          render={
+            <Link
+              to="/$guildId/events/$eventId/respawn-watch"
+              params={{ guildId: event.guildId, eventId: event.id }}
+              search={hasGaps ? { filter: "gaps" } : {}}
+            />
+          }
         >
-          <dt
-            className={cn(
-              "text-muted-foreground",
-              unranked && "@max-[23rem]/tile:sr-only",
-            )}
-          >
-            {label}
-          </dt>
-          <dd
-            className={cn("text-sm leading-5 font-semibold tabular-nums", tone)}
-          >
-            {value ?? EMPTY_VALUE}
-          </dd>
-        </div>
-      ))}
-    </dl>
+          {t(hasGaps ? "events.list.showEmpty" : "events.tabs.guard")}
+        </ChevronLink>
+      )}
+    </div>
   );
 }
