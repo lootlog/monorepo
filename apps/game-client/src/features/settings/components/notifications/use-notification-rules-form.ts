@@ -60,11 +60,14 @@ export function useNotificationRulesForm() {
     if (Object.keys(notifications).length > 0) mutate({ notifications });
   };
 
-  const { guildIds, ...rules } = settings;
+  const { guildIds, goingReplies, ...rules } = settings;
 
   return {
     guilds,
     guildIds,
+    showGoingReplies: goingReplies.show,
+    setShowGoingReplies: (show: boolean) =>
+      mutate({ notifications: { goingReplies: { show } } }),
     rules,
     setSwitch,
     setAutoHideTimeout,

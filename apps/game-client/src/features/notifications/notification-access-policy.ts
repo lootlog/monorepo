@@ -1,4 +1,5 @@
 import { resolveNpcType } from "@lootlog/domain/npc-routing";
+import type { NpcRoutingData } from "@lootlog/schema/npc-routing";
 import { pick } from "es-toolkit";
 import {
   canReadPolicyNpc,
@@ -11,7 +12,7 @@ type NotificationSource = {
   guildId: string;
   type?: string;
   sourceNpc?: { type: string; lvl: number } | null;
-  npc?: { type: string | number; lvl: number; wt: number; prof?: string };
+  npc?: NpcRoutingData & { lvl: number };
 };
 
 export const canReadNotification = (

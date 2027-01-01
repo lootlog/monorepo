@@ -30,12 +30,16 @@ export type NotificationSettings = {
   sound: boolean;
 };
 
+type SharedNotificationSettings = {
+  guildIds: string[];
+  goingReplies: { show: boolean };
+};
+
 export type NotificationsSettings = Record<
   NotificationType,
   NotificationSettings
-> & {
-  guildIds: string[];
-};
+> &
+  SharedNotificationSettings;
 
 export type DetectorRoutingRule = {
   id: string;
@@ -106,9 +110,8 @@ export interface UserGameAccountPreferences {
 
 type NotificationsSettingsPatch = Partial<
   Record<NotificationType, Partial<NotificationSettings>>
-> & {
-  guildIds?: string[];
-};
+> &
+  Partial<SharedNotificationSettings>;
 
 export interface UpdateUserGameAccountPreferencesPayload {
   notifications?: NotificationsSettingsPatch;
@@ -137,6 +140,7 @@ export const defaultAirTagPreferences: AirTagPreferences = {
 
 export const defaultNotificationsSettings: NotificationsSettings = {
   guildIds: [],
+  goingReplies: { show: true },
   ELITE2: {
     show: false,
     highlight: false,

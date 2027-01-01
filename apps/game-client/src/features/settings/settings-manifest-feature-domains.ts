@@ -110,6 +110,13 @@ export const FEATURE_SETTINGS_DOMAINS = [
             settingKeys: ["notifications.presentation"],
           },
           {
+            id: "notification-going-replies",
+            labelKey: "settings.notifications.goingRepliesLabel",
+            descriptionKey: "settings.notifications.goingRepliesDescription",
+            aliases: ["idzie", "nie idzie", "wycisz"],
+            settingKeys: ["notifications.presentation"],
+          },
+          {
             id: "notification-servers",
             labelKey: "settings.notifications.serversTitle",
             descriptionKey: "settings.notifications.serversDescription",

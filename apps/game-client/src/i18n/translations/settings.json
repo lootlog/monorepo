@@ -415,6 +415,8 @@
     },
     "autoHideLabel": "Znika po",
     "autoHideDescription": "Po ilu sekundach powiadomienie samo zniknie. 0 = zostaje, aż je zamkniesz.",
+    "goingRepliesLabel": "Odpowiedzi „Idę”",
+    "goingRepliesDescription": "Pokazuj w grze, kto idzie na zgłoszonego przez Ciebie potwora i kto rezygnuje.",
     "serversTitle": "Z których Lootlogów",
     "rulesTitle": "Co pokazywać",
     "serversDescription": "Jeden wybór dla wszystkich typów powiadomień. Dostajesz tylko powiadomienia z zaznaczonych Lootlogów; kliknij Lootlog, aby go włączyć lub wyłączyć.",
