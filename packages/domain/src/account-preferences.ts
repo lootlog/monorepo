@@ -107,7 +107,11 @@ export const normalizeMutedNpcs = flow(
 export const cloneNotifications = (
   settings: NotificationsSettings,
 ): NotificationsSettings => {
-  const copy = { ...settings, guildIds: [...settings.guildIds] };
+  const copy = {
+    ...settings,
+    guildIds: [...settings.guildIds],
+    goingReplies: { ...settings.goingReplies },
+  };
 
   for (const type of NOTIFICATION_TYPES) copy[type] = { ...settings[type] };
 
@@ -147,6 +151,10 @@ export const normalizeNotifications = flow(
     normalized.guildIds = normalizeGuildIds(
       defaultNotificationsSettings.guildIds,
     )(settings?.guildIds);
+    const goingReplies = readPreferenceRecord(settings?.goingReplies);
+
+    if (Predicate.isBoolean(goingReplies?.show))
+      normalized.goingReplies.show = goingReplies.show;
 
     for (const type of NOTIFICATION_TYPES) {
       normalized[type] = normalizeNotification(

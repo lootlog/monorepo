@@ -1,6 +1,7 @@
 import { renderSettingsTab } from "@/test/settings-render";
 import { settingsPatchQueue } from "@/lib/settings-persistence/settings-patch-client";
 import { createGameAccountPreferences } from "@/test/game-account-preferences-fixtures";
+import { seedSettingsDocumentValues } from "@/test/settings-documents-fixtures";
 import { setTestRuntimeGame } from "@/test/test-runtime-window";
 import { act, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
@@ -99,6 +100,33 @@ describe("NotificationsSettingsTab", () => {
     expect(document.getElementById("HERO-highlight")).not.toBeChecked();
     expect(document.getElementById("COLOSSUS-highlight")).not.toBeChecked();
     expect(document.getElementById("TITAN-highlight")).not.toBeChecked();
+  });
+
+  it("lets an existing game account mute going replies without overwriting its notification rules", async () => {
+    const user = userEvent.setup();
+    setTestRuntimeGame({ hero: { accountId: "202" } });
+    seedSettingsDocumentValues(harness.queryClient, {
+      "notifications.presentation": { HERO: { show: false } },
+    });
+    harness.request.mockImplementation(harness.respondWithSettings);
+    render();
+
+    const replies = screen.getByRole("switch", { name: "Odpowiedzi „Idę”" });
+    expect(replies).toBeChecked();
+    await user.click(replies);
+    await act(() => settingsPatchQueue.flush());
+
+    expect(replies).not.toBeChecked();
+    expect(document.getElementById("HERO-show")).not.toBeChecked();
+    const body = JSON.parse(String(harness.request.mock.calls[0]?.[1]?.body));
+    expect(body.operations).toEqual([
+      {
+        domain: "notifications",
+        scope: { type: "GAME_ACCOUNT", id: "202" },
+        set: { presentation: { goingReplies: { show: false } } },
+        unset: [],
+      },
+    ]);
   });
 
   it("saves the shared server list once instead of per category", async () => {

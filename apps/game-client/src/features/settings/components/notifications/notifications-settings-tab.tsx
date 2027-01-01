@@ -5,6 +5,7 @@ import {
 } from "@/features/settings/components/shared/settings-matrix";
 import { SettingsMatrixRow } from "@/features/settings/components/shared/settings-matrix-row";
 import { SettingsNumberField } from "@/features/settings/components/shared/settings-number-field";
+import { SettingsRow } from "@/features/settings/components/shared/settings-row";
 import { SettingsSection } from "@/features/settings/components/shared/settings-section";
 import { SettingsTabLayout } from "@/features/settings/components/shared/settings-tab-layout";
 import { Switch } from "@/components/ui/switch";
@@ -37,6 +38,8 @@ export const NotificationsSettingsTab = () => {
   const {
     guilds,
     guildIds,
+    showGoingReplies,
+    setShowGoingReplies,
     rules,
     setSwitch,
     setAutoHideTimeout,
@@ -158,6 +161,18 @@ export const NotificationsSettingsTab = () => {
             );
           })}
         </SettingsMatrix>
+        <SettingsRow
+          controlId="notification-going-replies"
+          htmlFor="notification-going-replies"
+          label={t("settings.notifications.goingRepliesLabel")}
+          description={t("settings.notifications.goingRepliesDescription")}
+        >
+          <Switch
+            id="notification-going-replies"
+            checked={showGoingReplies}
+            onCheckedChange={setShowGoingReplies}
+          />
+        </SettingsRow>
       </SettingsSection>
       <SettingsSection
         controlId="notification-servers"

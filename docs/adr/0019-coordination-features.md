@@ -56,7 +56,8 @@ on phones.
 - **`ENQUEUE_READY_ROOM_PUBLICATION_SCRIPT`** (`apps/api/src/messaging/ready-room/ready-room-redis-scripts.ts`): a full snapshot replaces older pending revisions while delivery acknowledges only the revision it published, and publication keys have no room TTL, so a cancellation survives room expiry.
 - **`DROP_PUBLICATION_SCRIPT`** (`apps/api/src/messaging/ready-room/ready-room-publication-outbox.ts`): an undecodable pending publication is logged and dropped, since retrying cannot fix it, and only while it still holds that payload, so a valid publication committed meanwhile survives.
 - **Gathering cancellation** (`apps/api/src/messaging/ready-room/ready-room-lifecycle.ts`): after a committed cancellation, a chat cleanup failure neither skips publications nor fails the request, because retries cannot repeat the cancellation.
-- **`buildGoingRateLimitKey`** (`apps/api/src/messaging/messaging.data-layer.ts`): going answers have their own sliding-window rate limit, because every answer pushes to the Lootlogs and messages the reporter in game. Hero Tracker entrance countdowns are converted to the server clock so recipients count down on server time.
+- **`buildGoingRateLimitKey`** (`apps/api/src/messaging/messaging.data-layer.ts`): going answers have their own sliding-window rate limit because every answer pushes a new list to the Lootlogs. Hero Tracker entrance countdowns are converted to the server clock so recipients count down on server time.
+- **`useNotificationGoingSocket`** (`apps/game-client/src/features/notifications/hooks/use-notification-going-socket.ts`) updates the list immediately across the reporter's visible Organizations. Only a change in membership can trigger a message, so consecutive changes for the same report and User are opposites. They cancel each other within 1.5 seconds. The reporter can mute these messages per game account without affecting the list.
 
 ### Organization chat
 
