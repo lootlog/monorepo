@@ -16,6 +16,7 @@
 // @exclude    http*://dev-commons.margonem.*/*
 // @exclude    http*://serwery.margonem.*/*
 // @exclude    http*://pomoc.margonem.*/*
+// @run-at     document-start
 // @connect    127.0.0.1
 // @grant      GM_xmlhttpRequest
 // ==/UserScript==
@@ -26,6 +27,7 @@ const bundleUrl = "$GAME_CLIENT_LOCAL_BUNDLE_URL$";
   "use strict";
 
   const reportFailure = (message) => {
+    document.dispatchEvent(new Event("lootlog:cancel-early-capture"));
     console.warn(`[Lootlog local] ${message}`);
   };
 
@@ -72,7 +74,11 @@ const bundleUrl = "$GAME_CLIENT_LOCAL_BUNDLE_URL$";
         );
       };
 
-      (document.head ?? document.documentElement).append(script);
+      const load = () => document.head.appendChild(script);
+
+      if (document.readyState === "loading")
+        document.addEventListener("DOMContentLoaded", load, { once: true });
+      else load();
     },
   });
 })();

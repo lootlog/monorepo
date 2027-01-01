@@ -1,11 +1,9 @@
-const url = "$GAME_CLIENT_URL$";
-
-const version = "$GAME_CLIENT_VERSION$";
-
 // ==UserScript==
 // @name       @lootlog/game-client
 // @namespace  npm/vite-plugin-monkey
-// @version    1.0.3
+// @version    1.0.4
+// @updateURL  $GAME_CLIENT_ENTRYPOINT_URL$
+// @downloadURL $GAME_CLIENT_ENTRYPOINT_URL$
 // @author     Wildstylez & friends
 // @icon       https://vitejs.dev/logo.svg
 // @match      https://*.margonem.pl
@@ -20,6 +18,7 @@ const version = "$GAME_CLIENT_VERSION$";
 // @exclude    http*://dev-commons.margonem.*/*
 // @exclude    http*://serwery.margonem.*/*
 // @exclude    http*://pomoc.margonem.*/*
+// @run-at     document-start
 // @grant      GM_addStyle
 // ==/UserScript==
 
@@ -27,6 +26,7 @@ const version = "$GAME_CLIENT_VERSION$";
   "use strict";
 
   const showLoadFailure = () => {
+    document.dispatchEvent(new Event("lootlog:cancel-early-capture"));
     const noticeId = "lootlog-loader-notice";
 
     if (document.getElementById(noticeId)) return;
@@ -87,8 +87,37 @@ const version = "$GAME_CLIENT_VERSION$";
   };
 
   const script = document.createElement("script");
-  script.src = `${url}?v=${version}`;
+  script.src = "$GAME_CLIENT_URL$?v=$GAME_CLIENT_VERSION$";
+  script.dataset.lootlogPreload = "true";
   script.onerror = showLoadFailure;
 
-  document.head.appendChild(script);
+  const load = () => document.head.appendChild(script);
+
+  if (document.readyState !== "loading") {
+    load();
+
+    return;
+  }
+
+  document.addEventListener("DOMContentLoaded", load, { once: true });
+
+  const preload = document.createElement("link");
+  preload.rel = "preload";
+  preload.as = "script";
+  preload.href = script.src;
+  preload.fetchPriority = "low";
+
+  if (document.head) {
+    document.head.appendChild(preload);
+
+    return;
+  }
+
+  const observer = new MutationObserver(() => {
+    if (!document.head) return;
+    observer.disconnect();
+    document.head.appendChild(preload);
+  });
+
+  observer.observe(document, { childList: true, subtree: true });
 })();

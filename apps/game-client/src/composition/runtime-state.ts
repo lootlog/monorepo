@@ -39,8 +39,9 @@ export function resetTransientRuntimeState(): void {
   battleStore.clearEvents();
   useBattleStore.setState({
     battleState: "idle",
+    battleMap: null,
     battleWarriors: {},
-    unclaimedLootBattleEndedAt: null,
+    unclaimedLootBattle: null,
   });
   useDialogStore.getState().clearNpcContext();
   useLootStore.getState().setLastLootId(null);

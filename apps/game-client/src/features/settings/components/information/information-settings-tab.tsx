@@ -1,4 +1,5 @@
 import { CopyDiagnosticsButton } from "@/components/copy-diagnostics-button";
+import { UserscriptUpdateNotice } from "@/components/userscript-update-notice";
 import { SettingsRow } from "@/features/settings/components/shared/settings-row";
 import { SettingsSection } from "@/features/settings/components/shared/settings-section";
 import { SettingsTabLayout } from "@/features/settings/components/shared/settings-tab-layout";
@@ -59,6 +60,7 @@ export const InformationSettingsTab = () => {
 
   return (
     <SettingsTabLayout>
+      <UserscriptUpdateNotice />
       <SettingsSection
         controlId="build-information"
         title={t("settings.information.buildDetailsTitle")}

@@ -16,13 +16,14 @@ import {
   logLootCreateDebug,
   type LootCreateDebugContext,
 } from "@/lib/loot-create-debug";
+import { logSkippedAction } from "@/lib/logs/log-actions";
 import { getLoot } from "@/utils/game/get-loots";
 import {
   getBattleParticipants,
   type Npc,
   type PartyMember,
 } from "@/utils/game/get-battle-participants";
-import type { GameEvent, LootEvent } from "@lootlog/margonem/game-events";
+import type { GameEvent } from "@lootlog/margonem/game-events";
 import { createLoot } from "@/api/loot.api";
 import { useBattleStore } from "@/store/game-store/battle.store";
 import { useLootStore } from "@/store/game-store/loot.store";
@@ -42,6 +43,35 @@ import { resolveDialogLootNpcLevel } from "@/utils/game/resolve-dialog-loot-npc-
 
 const NO_LOOTLOG_ACCEPTS_LOOT_CODE = "NO_GUILD_CONFIG_ACCEPTS_THIS_LOOT";
 
+type Loots = ReturnType<typeof getLoot>;
+
+function logSkippedLoot(
+  debugContext: LootCreateDebugContext,
+  loots: Loots,
+  reason: string,
+  details?: {
+    eventNpcDelIds?: number[];
+    npcId?: number;
+    resolutionSource?: DialogNpcContextSource;
+  },
+) {
+  logLootCreateDebug("skipped", { ...debugContext, ...details, reason });
+
+  if (!loots.length) return;
+
+  logSkippedAction({
+    actionType: "create_loot",
+    reason,
+    payload: {
+      source: debugContext.source.toUpperCase(),
+      loots: loots.map(({ name, stat }) => ({
+        name,
+        rarity: itemStatValue(stat, "rarity"),
+      })),
+    },
+  });
+}
+
 export class LootEventProcessor {
   handleLootFromBattle(
     event: GameEvent,
@@ -52,45 +82,70 @@ export class LootEventProcessor {
 
     const debugContext = createLootDebugContext("fight");
     const battleStore = useBattleStore.getState();
+    const { battleWarriors } = battleStore.unclaimedLootBattle ?? battleStore;
     const lootStore = useLootStore.getState();
     const game = useGameStore.getState().game ?? ingress?.game;
 
     logLootCreateDebug("event-detected", {
       ...debugContext,
-      battleWarriors: battleStore.battleWarriors,
+      battleWarriors,
       event,
     });
 
-    if (Object.keys(battleStore.battleWarriors).length === 0) {
-      logLootCreateDebug("skipped", {
-        ...debugContext,
-        reason: "missing-battle-warriors",
-      });
+    const loots = getLoot(event.item, event.loot);
 
-      return;
-    }
+    const skip = (reason: string) =>
+      logSkippedLoot(debugContext, loots, reason);
 
     lootStore.setLastLootId(null);
+    const claimed = battleStore.claimBattleLoot(observedAt ?? Date.now());
 
-    if (!battleStore.claimBattleLoot(observedAt ?? Date.now())) {
-      logLootCreateDebug("skipped", {
-        ...debugContext,
-        reason: "no-unclaimed-ended-battle",
-      });
+    if (Object.keys(battleWarriors).length === 0)
+      return skip("missing-battle-warriors");
 
-      return;
-    }
+    if (!claimed) return skip("no-unclaimed-ended-battle");
 
-    if (!game) {
-      logLootCreateDebug("skipped", {
-        ...debugContext,
-        reason: "missing-runtime-game-snapshot",
-      });
+    if (!game) return skip("missing-runtime-game-snapshot");
 
-      return;
-    }
+    if (!event.f) return skip("missing-fight-data");
 
-    this.createLootFromBattle(event, event.loot, debugContext, game);
+    if (!loots.length) return skip("empty-parsed-loots");
+
+    const { npcs, party, map, onBattleMap } = getBattleParticipants(
+      claimed,
+      game,
+    );
+
+    if (!npcs.length) return skip("missing-battle-npcs");
+
+    const acceptance = this.resolveAcceptance(npcs, loots, game, debugContext);
+
+    if (acceptance.rejected) return;
+
+    const { hero, gameVersion } = game;
+
+    if (gameVersion === null) return skip("unknown-game-version");
+
+    const payload = {
+      world: game.world,
+      gameVersion,
+      source: CreateLootDtoSource.FIGHT,
+      location: map.name,
+      npcs,
+      loots,
+      players: party,
+      ...(onBattleMap &&
+        this.captureMapPlayers(CreateLootDtoSource.FIGHT, loots, game)),
+      accountId: hero.accountId,
+      characterId: hero.characterId,
+    };
+
+    logLootCreateDebug("request-prepared", {
+      ...debugContext,
+      payload,
+    });
+
+    this.submit(payload, debugContext, "loot", acceptance.remember);
   }
 
   handleDialogLoot(event: GameEvent, ingress?: RuntimeIngressSnapshot): void {
@@ -107,15 +162,12 @@ export class LootEventProcessor {
       eventNpcDelIds,
     });
 
-    if (!dialogStore.npcContext) {
-      logLootCreateDebug("skipped", {
-        ...debugContext,
-        eventNpcDelIds,
-        reason: "missing-dialog-npc-context",
-      });
+    const loots = getLoot(event.item, event.loot);
 
-      return;
-    }
+    if (!dialogStore.npcContext)
+      return logSkippedLoot(debugContext, loots, "missing-dialog-npc-context", {
+        eventNpcDelIds,
+      });
 
     const lootStore = useLootStore.getState();
     lootStore.setLastLootId(null);
@@ -131,103 +183,32 @@ export class LootEventProcessor {
       ? npcContext.source
       : "fallback-lookup";
 
-    if (!npc) {
-      logLootCreateDebug("skipped", {
-        ...debugContext,
-        eventNpcDelIds,
-        npcId: npcContext.npcId,
-        reason: "missing-dialog-npc-snapshot",
-        resolutionSource,
-      });
+    if (!npc)
+      return logSkippedLoot(
+        debugContext,
+        loots,
+        "missing-dialog-npc-snapshot",
+        {
+          eventNpcDelIds,
+          npcId: npcContext.npcId,
+          resolutionSource,
+        },
+      );
 
-      return;
-    }
+    if (!game)
+      return logSkippedLoot(
+        debugContext,
+        loots,
+        "missing-runtime-game-snapshot",
+      );
 
-    if (!game) {
-      logLootCreateDebug("skipped", {
-        ...debugContext,
-        reason: "missing-runtime-game-snapshot",
-      });
-
-      return;
-    }
-
-    this.createLootFromDialog(event, event.loot, {
+    this.createLootFromDialog(loots, {
       debugContext,
       eventNpcDelIds,
       game,
       npcData: npc,
       resolutionSource,
     });
-  }
-
-  private createLootFromBattle(
-    event: GameEvent,
-    loot: LootEvent,
-    debugContext: LootCreateDebugContext,
-    game: RuntimeGameSnapshot,
-  ): void {
-    if (!event.f) {
-      logLootCreateDebug("skipped", {
-        ...debugContext,
-        reason: "missing-fight-data",
-      });
-
-      return;
-    }
-
-    const loots = getLoot(event.item, loot);
-
-    if (!loots.length) {
-      logLootCreateDebug("skipped", {
-        ...debugContext,
-        reason: "empty-parsed-loots",
-      });
-
-      return;
-    }
-
-    const battleStore = useBattleStore.getState();
-
-    const { npcs, party } = getBattleParticipants(
-      battleStore.battleWarriors,
-      game,
-    );
-
-    const acceptance = this.resolveAcceptance(npcs, loots, game, debugContext);
-
-    if (acceptance.rejected) return;
-
-    const { hero, map, gameVersion } = game;
-
-    if (gameVersion === null) {
-      logLootCreateDebug("skipped", {
-        ...debugContext,
-        reason: "unknown-game-version",
-      });
-
-      return;
-    }
-
-    const payload = {
-      world: game.world,
-      gameVersion,
-      source: CreateLootDtoSource.FIGHT,
-      location: map.name,
-      npcs,
-      loots,
-      players: party,
-      ...this.captureMapPlayers(CreateLootDtoSource.FIGHT, loots, game),
-      accountId: hero.accountId,
-      characterId: hero.characterId,
-    };
-
-    logLootCreateDebug("request-prepared", {
-      ...debugContext,
-      payload,
-    });
-
-    this.submit(payload, debugContext, "loot", acceptance.remember);
   }
 
   private submit(
@@ -272,12 +253,12 @@ export class LootEventProcessor {
 
   private resolveAcceptance(
     npcs: readonly Npc[],
-    loots: ReturnType<typeof getLoot>,
+    loots: Loots,
     game: RuntimeGameSnapshot,
     debugContext: LootCreateDebugContext,
   ): { rejected: true } | { rejected: false; remember?: () => void } {
     const skip = (reason: string) => {
-      logLootCreateDebug("skipped", { ...debugContext, reason });
+      logSkippedLoot(debugContext, loots, reason);
 
       return { rejected: true } as const;
     };
@@ -317,7 +298,7 @@ export class LootEventProcessor {
 
   private captureMapPlayers(
     source: string,
-    loots: ReturnType<typeof getLoot>,
+    loots: Loots,
     game: RuntimeGameSnapshot,
   ) {
     if (
@@ -373,8 +354,7 @@ export class LootEventProcessor {
   }
 
   private createLootFromDialog(
-    event: GameEvent,
-    loot: LootEvent,
+    loots: Loots,
     {
       debugContext,
       eventNpcDelIds,
@@ -389,19 +369,12 @@ export class LootEventProcessor {
       resolutionSource: DialogNpcContextSource;
     },
   ): void {
-    const loots = getLoot(event.item, loot);
-
-    if (!loots.length) {
-      logLootCreateDebug("skipped", {
-        ...debugContext,
+    if (!loots.length)
+      return logSkippedLoot(debugContext, loots, "empty-parsed-loots", {
         eventNpcDelIds,
         npcId: npcData.id,
-        reason: "empty-parsed-loots",
         resolutionSource,
       });
-
-      return;
-    }
 
     const mapName = game.map.name;
 
@@ -440,14 +413,11 @@ export class LootEventProcessor {
 
     if (gameVersion === null) {
       useDialogStore.getState().clearNpcContext();
-      logLootCreateDebug("skipped", {
-        ...debugContext,
+
+      return logSkippedLoot(debugContext, loots, "unknown-game-version", {
         npcId: npcData.id,
-        reason: "unknown-game-version",
         resolutionSource,
       });
-
-      return;
     }
 
     const players: PartyMember[] = [

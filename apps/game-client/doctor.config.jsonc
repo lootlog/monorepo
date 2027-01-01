@@ -64,6 +64,7 @@
         "files": [
           "extension/entrypoints/background.ts",
           "extension/entrypoints/bridge.content.ts",
+          "extension/entrypoints/early-capture.content.ts",
         ],
         "rules": ["deslop/unused-file"],
       },
@@ -81,6 +82,7 @@
         // copy-entrypoint.mjs and generate-local-entrypoint.mjs read these build inputs.
         "files": [
           "src/templates/entrypoint.js",
+          "src/templates/early-capture.js",
           "src/templates/local-entrypoint.js",
         ],
         "rules": ["deslop/unused-file"],

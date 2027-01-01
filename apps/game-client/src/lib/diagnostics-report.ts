@@ -7,6 +7,7 @@ import {
 import { describePacketDiagnostics } from "@/lib/margonem-runtime/decode-game-event";
 import { readLoginState } from "@/hooks/auth/use-login-state";
 import type { RuntimeBridgeHealth } from "@/lib/margonem-runtime/margonem-runtime-bridge";
+import type { RuntimeEventPipeline } from "@/lib/margonem-runtime/runtime-event-pipeline";
 import { useGlobalStore } from "@/store/global.store";
 import { useLogsStore } from "@/store/logs.store";
 
@@ -20,6 +21,33 @@ type DiagnosticsInput = {
 type RuntimeWindow = Window & {
   __lootlogGameClientRuntime?: { installation?: string };
 };
+
+type RuntimeQueue = Pick<RuntimeEventPipeline, "getQueueHealth">;
+
+let runtimeQueue: RuntimeQueue | undefined;
+
+export function registerRuntimeQueue(queue: RuntimeQueue): void {
+  runtimeQueue = queue;
+}
+
+const describeRuntimeQueue = (): string => {
+  const queue = runtimeQueue?.getQueueHealth();
+
+  if (!queue) return "unavailable";
+
+  return [
+    `ready=${queue.ready}`,
+    `pendingPackets=${queue.pendingPackets}`,
+    `pendingFacts=${queue.pendingFacts}`,
+    `peakPackets=${queue.peakPackets}`,
+    `peakFacts=${queue.peakFacts}`,
+    `overflowed=${queue.overflowed}`,
+    `processingErrors=${queue.processingErrors}`,
+  ].join(" ");
+};
+
+const timestamp = (value: number | null) =>
+  value === null ? "-" : (new Date(value).toJSON() ?? "-");
 
 const describeRealtime = (): string => {
   const { connected, joined, joinedGuilds } =
@@ -88,6 +116,16 @@ export const createDiagnosticsReport = ({
     `reason=${bridgeHealth.reason ?? "-"}`,
     `packets=${bridgeHealth.sequence}`,
     `observerFailures=${bridgeHealth.observerFailures}`,
+    `earlyPackets=${bridgeHealth.earlyPackets}`,
+    `earlyDropped=${bridgeHealth.earlyDropped}`,
+  ].join(" ");
+
+  const capture = [
+    `attachedAt=${timestamp(bridgeHealth.attachedAt)}`,
+    `lastPacketAt=${timestamp(bridgeHealth.lastPacketAt)}`,
+    `lastDetachedAt=${timestamp(bridgeHealth.lastDetachedAt)}`,
+    `lastReattachedAt=${timestamp(bridgeHealth.lastReattachedAt)}`,
+    `reattachments=${bridgeHealth.reattachments}`,
   ].join(" ");
 
   return [
@@ -103,6 +141,8 @@ export const createDiagnosticsReport = ({
     `session: ${readLoginState()}`,
     `realtime: ${describeRealtime()}`,
     `game bridge: ${bridge}`,
+    `game capture: ${capture}`,
+    `game queue: ${describeRuntimeQueue()}`,
     ...describePacketDiagnostics(),
     ...(failure ? [`failure: ${failure}`] : []),
     "recent failed requests:",

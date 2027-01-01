@@ -1,4 +1,7 @@
-import type { RuntimeNpc } from "@/lib/margonem-runtime/runtime.types";
+import type {
+  RuntimeGameSnapshot,
+  RuntimeNpc,
+} from "@/lib/margonem-runtime/runtime.types";
 import { create } from "zustand";
 import type { GameEvent, WarriorSnapshot } from "@lootlog/margonem/game-events";
 
@@ -24,20 +27,31 @@ export type BattleWarriorsWithAccountId = Record<
   }
 >;
 
-interface BattleState {
+export type BattleMap = Pick<RuntimeGameSnapshot["map"], "id" | "name"> & {
+  readonly epoch: number;
+};
+
+export interface BattleContext {
+  battleMap: BattleMap | null;
+  battleWarriors: BattleWarriorsWithAccountId;
+}
+
+type EndedBattle = BattleContext & { endedAt: number };
+
+export interface BattleState extends BattleContext {
   events: GameEvent[];
   battleState: "idle" | "in-battle";
-  battleWarriors: BattleWarriorsWithAccountId;
-  unclaimedLootBattleEndedAt: number | null;
+  unclaimedLootBattle: EndedBattle | null;
 }
 
 interface BattleActions {
   applyBatch: (batch: {
+    battleMap?: BattleMap | null;
     battleState?: BattleState["battleState"];
     battleWarriors?: BattleWarriorsWithAccountId | null;
-    unclaimedLootBattleEndedAt?: number | null;
+    unclaimedLootBattle?: EndedBattle | null;
   }) => void;
-  claimBattleLoot: (now: number) => boolean;
+  claimBattleLoot: (now: number) => BattleContext | null;
   addEvent: (event: GameEvent) => boolean;
   clearEvents: () => void;
   getCaptureSnapshot: () => {
@@ -64,12 +78,19 @@ export const useBattleStore = create<BattleState & BattleActions>(
     return {
       events: [],
       battleState: "idle",
+      battleMap: null,
       battleWarriors: {},
-      unclaimedLootBattleEndedAt: null,
+      unclaimedLootBattle: null,
 
       applyBatch: (batch) =>
         set((state) => {
           const nextState: Partial<BattleState> = {};
+
+          if (
+            batch.battleMap !== undefined &&
+            batch.battleMap !== state.battleMap
+          )
+            nextState.battleMap = batch.battleMap;
 
           if (
             batch.battleState !== undefined &&
@@ -89,25 +110,25 @@ export const useBattleStore = create<BattleState & BattleActions>(
           }
 
           if (
-            batch.unclaimedLootBattleEndedAt !== undefined &&
-            batch.unclaimedLootBattleEndedAt !==
-              state.unclaimedLootBattleEndedAt
+            batch.unclaimedLootBattle !== undefined &&
+            batch.unclaimedLootBattle !== state.unclaimedLootBattle
           ) {
-            nextState.unclaimedLootBattleEndedAt =
-              batch.unclaimedLootBattleEndedAt;
+            nextState.unclaimedLootBattle = batch.unclaimedLootBattle;
           }
 
           return Object.keys(nextState).length > 0 ? nextState : state;
         }),
 
       claimBattleLoot: (now) => {
-        const endedAt = get().unclaimedLootBattleEndedAt;
+        const battle = get().unclaimedLootBattle;
 
-        if (endedAt === null) return false;
+        if (!battle) return null;
 
-        set({ unclaimedLootBattleEndedAt: null });
+        set({ unclaimedLootBattle: null });
 
-        return now - endedAt <= BATTLE_LOOT_ARRIVAL_WINDOW_MS;
+        return now - battle.endedAt <= BATTLE_LOOT_ARRIVAL_WINDOW_MS
+          ? battle
+          : null;
       },
 
       addEvent: (event) => {

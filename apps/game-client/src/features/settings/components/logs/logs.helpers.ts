@@ -1,4 +1,4 @@
-import { once } from "es-toolkit";
+import { isString, once } from "es-toolkit";
 import {
   ACTION_TYPE_LABEL_KEYS,
   STATUS_LABEL_KEYS,
@@ -8,6 +8,7 @@ import { translate } from "@/i18n/translation";
 import type { LoggedAction, SerializableValue } from "@/store/logs.store";
 import { PRODUCT_LOCALE } from "@lootlog/domain/locale";
 import { normalizeSearchText } from "@lootlog/domain/text-fold";
+import { isObjectRecord } from "@lootlog/schema/records";
 
 export const stringifyLogValue = (value: SerializableValue): string => {
   return JSON.stringify(value, null, 2) ?? "";
@@ -58,11 +59,25 @@ export const getStatusLabel = (
   return translate(STATUS_LABEL_KEYS[status]);
 };
 
+export const getSkipExplanation = ({ status, details }: LoggedAction) => {
+  if (
+    status !== "skipped" ||
+    !isObjectRecord(details) ||
+    !isString(details.reason)
+  )
+    return "";
+
+  return translate(`settings.logs.skipReasons.${details.reason}`, {
+    defaultValue: "",
+  });
+};
+
 const getActionSearchText = (action: LoggedAction) =>
   normalizeSearchText(
     [
       action.actionType,
       getActionLabel(action.actionType),
+      getSkipExplanation(action),
       stringifyLogValue(action.payload),
       action.details ? stringifyLogValue(action.details) : "",
       ...action.requests.flatMap((request) => [

@@ -8,7 +8,7 @@ import {
   getBattleEnding,
   restartsCapturedBattle,
   isWarriorDead,
-  mergeBattleWarriorPatches,
+  resolveBattleContext,
 } from "@/hooks/game-events/helpers/battle.helpers";
 import { useGameStore } from "@/store/game.store";
 import type {
@@ -203,8 +203,15 @@ export class BattleEventProcessor {
 
     const battlePanelStore = useBattlePanelStore.getState();
     const battleStore = useBattleStore.getState();
-    const startsBattle = event.f.init === "1";
-    const game = ingress?.game ?? useGameStore.getState().game;
+
+    const {
+      game,
+      startsBattle,
+      battleMap,
+      battleWarriors,
+      battleState,
+      unclaimedLootBattle,
+    } = resolveBattleContext(event, battleStore, ingress);
 
     const interrupted = startsBattle
       ? this.concludeInterruptedBattle(event.f, battleStore, {
@@ -215,15 +222,11 @@ export class BattleEventProcessor {
 
     this.beginBattleIfNeeded(startsBattle, battleStore);
 
-    const battleWarriors = this.resolveBattleWarriors({
-      battleData: event.f,
-      continuesBattle: !startsBattle && battleStore.battleState === "in-battle",
-      currentWarriors: battleStore.battleWarriors,
-      ingress,
-      startsBattle,
-    });
+    if (event.f.w) {
+      this.observeNpcWarriors(event.f.w);
 
-    const battleState = startsBattle ? "in-battle" : battleStore.battleState;
+      if (!this.hasNpcWarrior) this.observeBattleTeams(event.f.w);
+    }
 
     const ending =
       battleState === "in-battle"
@@ -240,9 +243,10 @@ export class BattleEventProcessor {
 
     if (!ending) {
       battleStore.applyBatch({
-        battleState: startsBattle ? "in-battle" : undefined,
-        battleWarriors: startsBattle || event.f.w ? battleWarriors : undefined,
-        unclaimedLootBattleEndedAt: startsBattle ? null : undefined,
+        battleState,
+        battleMap: battleState === "in-battle" ? battleMap : null,
+        battleWarriors,
+        unclaimedLootBattle,
       });
 
       return interrupted;
@@ -254,9 +258,12 @@ export class BattleEventProcessor {
     battleStore.clearEvents();
     battleStore.applyBatch({
       battleState: "idle",
+      battleMap: null,
       battleWarriors,
-      unclaimedLootBattleEndedAt:
-        ending === "ended" ? (observedAt ?? Date.now()) : null,
+      unclaimedLootBattle:
+        ending === "ended"
+          ? { endedAt: observedAt ?? Date.now(), battleMap, battleWarriors }
+          : null,
     });
 
     if (!capture) return interrupted;
@@ -495,30 +502,6 @@ export class BattleEventProcessor {
     if (battleIntent && claimBattleSubmission(battleIntent.submissionId)) {
       this.submitIntents(null, battleIntent, null);
     }
-  }
-
-  private resolveBattleWarriors(params: {
-    battleData: BattleData;
-    continuesBattle: boolean;
-    currentWarriors: BattleWarriorsWithAccountId;
-    ingress?: RuntimeIngressSnapshot;
-    startsBattle: boolean;
-  }): BattleWarriorsWithAccountId {
-    let warriors = params.startsBattle ? {} : params.currentWarriors;
-
-    if (!params.battleData.w) return warriors;
-
-    warriors = mergeBattleWarriorPatches(
-      params.battleData.w,
-      warriors,
-      params.ingress,
-      params.continuesBattle,
-    );
-    this.observeNpcWarriors(params.battleData.w);
-
-    if (!this.hasNpcWarrior) this.observeBattleTeams(params.battleData.w);
-
-    return warriors;
   }
 
   private observeNpcWarriors(warriors: NonNullable<BattleData["w"]>): void {

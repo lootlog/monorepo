@@ -1,11 +1,18 @@
+import { fireEvent, screen, within } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
+import { createNativeRuntime } from "@/test/native-runtime";
 import type {
   RuntimeEventEnvelope,
   RuntimePacketEnvelope,
   RuntimePacketHandler,
   RuntimeEventHandler,
 } from "./runtime.types";
-import { RuntimeEventPipeline } from "./runtime-event-pipeline";
+import {
+  RuntimeEventPipeline,
+  runtimeEventPipeline,
+  startRuntimeCapture,
+  stopRuntimeCapture,
+} from "./runtime-event-pipeline";
 import type { RuntimeStateProjection } from "./runtime-state-projection";
 
 type PipelineDependencies = NonNullable<
@@ -154,39 +161,48 @@ describe("RuntimeEventPipeline", () => {
     expect(processor).toHaveBeenCalledOnce();
   });
 
-  it("drops the whole buffer after overflowing before initialization", () => {
-    let applied: RuntimePacketHandler | undefined;
+  it("drops the whole buffer on startup overload and preserves the peak in the failure report", async ({
+    onTestFinished,
+  }) => {
     const processor = vi.fn<RuntimeEventHandler>();
-    const onOverflow = vi.fn<() => void>();
-
-    const pipeline = new RuntimeEventPipeline({
-      bridge: {
-        subscribeApplied: (handler) => {
-          applied = handler;
-
-          return vi.fn<() => void>();
-        },
-      },
-      onOverflow,
-      projection: {
-        apply: vi.fn<RuntimeStateProjection["apply"]>(),
-        captureIngress: (envelope) => envelope,
-      },
+    const engine = createNativeRuntime();
+    const dispose = vi.fn(stopRuntimeCapture);
+    const writeText = vi.fn<Clipboard["writeText"]>().mockResolvedValue();
+    vi.stubGlobal("Engine", engine);
+    vi.stubGlobal("__lootlogGameClientRuntime", { dispose });
+    vi.stubGlobal("navigator", { ...navigator, clipboard: { writeText } });
+    onTestFinished(() => {
+      stopRuntimeCapture();
+      document.getElementById("lootlog-runtime-notice")?.remove();
+      vi.unstubAllGlobals();
     });
 
-    pipeline.setProcessor(processor);
-    pipeline.install();
+    runtimeEventPipeline.setProcessor(processor);
+    startRuntimeCapture();
 
-    for (let sequence = 1; sequence <= 1_001; sequence += 1) {
-      applied?.(createEnvelope(sequence));
+    for (let sequence = 1; sequence <= 1_002; sequence += 1) {
+      engine.communication.parseJSON({ h: { stasis: 1 } });
     }
 
-    applied?.(createEnvelope(1_002));
-    pipeline.setReady(true);
-    pipeline.flush();
-
-    expect(onOverflow).toHaveBeenCalledOnce();
+    runtimeEventPipeline.setReady();
+    runtimeEventPipeline.flush();
     expect(processor).not.toHaveBeenCalled();
+    const notice = await screen.findByRole("alert");
+    expect(dispose).toHaveBeenCalledOnce();
+    expect(runtimeEventPipeline.getQueueHealth()).toMatchObject({
+      peakPackets: 0,
+      overflowed: false,
+    });
+
+    fireEvent.click(
+      within(notice).getByRole("button", {
+        name: "Kopiuj informacje diagnostyczne",
+      }),
+    );
+    await vi.waitFor(() => expect(writeText).toHaveBeenCalledOnce());
+    const report = writeText.mock.calls[0]?.[0];
+    expect(report).toContain("pendingPackets=0 pendingFacts=0");
+    expect(report).toContain("peakPackets=1000 peakFacts=1000 overflowed=true");
   });
 
   it("continues after the processing error reporter throws", () => {
@@ -232,6 +248,7 @@ describe("RuntimeEventPipeline", () => {
     expect(processor).toHaveBeenCalledTimes(2);
     expect(projected).toHaveBeenCalledTimes(2);
     expect(onProcessingError).toHaveBeenCalledOnce();
+    expect(pipeline.getQueueHealth().processingErrors).toBe(1);
   });
 
   it("defers events enqueued while the current drain task is running", () => {

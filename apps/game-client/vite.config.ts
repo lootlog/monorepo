@@ -13,6 +13,11 @@ export default defineConfig(({ mode }) => {
 
   return {
     ...shared,
+    define: {
+      ...shared.define,
+      "import.meta.env.VITE_GAME_CLIENT_URL":
+        JSON.stringify(env.GAME_CLIENT_URL) ?? "undefined",
+    },
     server: {
       host: "localhost",
       open: true,
@@ -31,6 +36,7 @@ export default defineConfig(({ mode }) => {
           namespace: "npm/vite-plugin-monkey",
           author: "Wildstylez & friends",
           name: "@lootlog/game-client",
+          "run-at": "document-end",
           match: [
             "https://*.margonem.pl",
             "https://*.margonem.com",

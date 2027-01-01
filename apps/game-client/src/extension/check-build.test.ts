@@ -24,6 +24,7 @@ async function artifact(mode: string) {
   await Promise.all([
     writeFile(path.join(directory, "background.js"), source),
     writeFile(path.join(directory, "content-scripts/game.js"), source),
+    writeFile(path.join(directory, "content-scripts/early-capture.js"), ""),
     writeFile(
       path.join(directory, "manifest.json"),
       JSON.stringify({
@@ -38,7 +39,18 @@ async function artifact(mode: string) {
           ),
         ],
         background: { service_worker: "background.js" },
-        content_scripts: [{ js: ["content-scripts/game.js"] }],
+        content_scripts: [
+          {
+            js: ["content-scripts/early-capture.js"],
+            world: "MAIN",
+            run_at: "document_start",
+          },
+          {
+            js: ["content-scripts/game.js"],
+            world: "MAIN",
+            run_at: "document_end",
+          },
+        ],
       }),
     ),
   ]);
@@ -68,6 +80,17 @@ it("rejects a production manifest on a local build", async () => {
   const { directory } = await artifact("production");
   await expect(checkBuild(directory, "production-local")).rejects.toThrow(
     "host permissions",
+  );
+});
+
+it("rejects a package with early capture isolated from the game", async () => {
+  const { directory } = await artifact("production");
+  const file = path.join(directory, "manifest.json");
+  const manifest = JSON.parse(await readFile(file, "utf8"));
+  manifest.content_scripts[0].world = "ISOLATED";
+  await writeFile(file, JSON.stringify(manifest));
+  await expect(checkBuild(directory, "production")).rejects.toThrow(
+    "early-capture.js",
   );
 });
 

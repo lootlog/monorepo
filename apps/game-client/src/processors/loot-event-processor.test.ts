@@ -14,6 +14,7 @@ import { useDialogStore } from "@/store/game-store/dialog.store";
 import { useLootStore } from "@/store/game-store/loot.store";
 import { useSubmissionFeedbackStore } from "@/store/game-store/submission-feedback.store";
 import { useGameStore } from "@/store/game.store";
+import { useLogsStore } from "@/store/logs.store";
 import { useOthersStore } from "@/store/others.store";
 import { useNpcsStore } from "@/store/npcs.store";
 import { useSettingsStore } from "@/store/settings.store";
@@ -55,7 +56,9 @@ const createBattleLootEvent = () => createLootEvent("fight");
 const NOW = Date.UTC(2026, 11, 15, 12);
 
 const endBattle = (endedAt = NOW) =>
-  useBattleStore.setState({ unclaimedLootBattleEndedAt: endedAt });
+  useBattleStore.setState(({ battleMap, battleWarriors }) => ({
+    unclaimedLootBattle: { endedAt, battleMap, battleWarriors },
+  }));
 
 const createRuntimeNpc = (id = 501, name = "Kliknięty NPC") => ({
   id,
@@ -143,6 +146,7 @@ const createFixture = (responseGate?: Promise<void>) => {
 beforeEach(() => {
   vi.spyOn(Date, "now").mockReturnValue(NOW);
   queryClient.clear();
+  useLogsStore.getState().clearActions();
   useBattleStore.setState({
     battleWarriors: {
       "101": {
@@ -244,6 +248,7 @@ it.each([
       "-502": createBattleWarrior(-502, { wt }),
     },
   });
+  endBattle();
   fixture.processor.handleLootFromBattle(createLootEvent("fight", rarity));
   expect(await fixture.payload()).not.toHaveProperty("mapPlayersSnapshot");
 });
@@ -283,8 +288,37 @@ it("ignores absent items and the wrong source", () => {
   expect(useLootStore.getState().lastLootId).toBe(44);
 });
 
+it("reports an unmatched drop without console logging or carrying over the previous loot share", () => {
+  const fixture = createFixture();
+  useBattleStore.setState({ battleWarriors: {}, unclaimedLootBattle: null });
+  fixture.processor.handleLootFromBattle(createBattleLootEvent());
+
+  expect(useLogsStore.getState().actions).toMatchObject([
+    {
+      actionType: "create_loot",
+      status: "skipped",
+      details: { reason: "missing-battle-warriors" },
+      requests: [],
+    },
+  ]);
+  expect(useLogsStore.getState().actions[0]?.payload).toEqual({
+    source: "FIGHT",
+    loots: [{ name: "Legendarny miecz", rarity: "legendary" }],
+  });
+  expect(useLootStore.getState().lastLootId).toBeNull();
+  expect(fixture.requests).toHaveLength(0);
+});
+
+it("keeps ordinary common loot out of diagnostics even without a battle", () => {
+  const fixture = createFixture();
+  useBattleStore.setState({ battleWarriors: {}, unclaimedLootBattle: null });
+  fixture.processor.handleLootFromBattle(createLootEvent("fight", "common"));
+  expect(useLogsStore.getState().actions).toHaveLength(0);
+});
+
 it.each([
   "missing-battle-warriors",
+  "missing-battle-npcs",
   "missing-fight-data",
   "empty-parsed-loots",
   "npc-wt-too-low",
@@ -298,6 +332,11 @@ it.each([
 
   if (reason === "missing-battle-warriors")
     useBattleStore.setState({ battleWarriors: {} });
+
+  if (reason === "missing-battle-npcs")
+    useBattleStore.setState({
+      battleWarriors: { "101": createBattleWarrior(101) },
+    });
 
   if (reason === "missing-fight-data") delete event.f;
 
@@ -316,15 +355,17 @@ it.each([
       },
     });
 
+  endBattle();
   fixture.processor.handleLootFromBattle(event);
   expect(fixture.requests).toHaveLength(0);
   expect(log).toHaveBeenCalledWith(
     LOOT_CREATE_DEBUG_PREFIX,
     expect.objectContaining({ source: "fight", stage: "skipped", reason }),
   );
-  expect(useLootStore.getState().lastLootId).toBe(
-    reason === "missing-battle-warriors" ? 44 : null,
-  );
+  expect(
+    useLogsStore.getState().actions.map((action) => action.details),
+  ).toEqual(reason === "empty-parsed-loots" ? [] : [{ reason }]);
+  expect(useLootStore.getState().lastLootId).toBeNull();
 });
 
 it.each([
@@ -355,6 +396,11 @@ it.each([
       }),
     );
     expect(fixture.requests).toHaveLength(labelsFirstLoot ? 1 : 0);
+    expect(useLogsStore.getState().actions.at(-1)).toMatchObject({
+      actionType: "create_loot",
+      status: "skipped",
+      details: { reason: "no-unclaimed-ended-battle" },
+    });
   },
 );
 
@@ -442,6 +488,7 @@ it("sends the map and tile of every NPC of a group fight for the wiki", async ()
       "-502": createBattleWarrior(-502, { originalId: 502, name: "Sługa" }),
     },
   }));
+  endBattle();
   fixture.processor.handleLootFromBattle(createBattleLootEvent());
   expect((await fixture.payload()).npcs).toMatchObject([
     { runtimeId: 501, location: "Ithan", mapId: 1, x: 14, y: 9 },
@@ -483,6 +530,11 @@ it.each([
         createCatchingConfig({ "999": ["guild-1"] }),
       );
     fixture.processor.handleLootFromBattle(createBattleLootEvent());
+    expect(useLogsStore.getState().actions.at(-1)).toMatchObject({
+      actionType: "create_loot",
+      status: "skipped",
+      details: { reason: "no-catching-organization" },
+    });
     setDialogNpcContext(501, createRuntimeNpc());
     fixture.processor.handleDialogLoot(createLootEvent("dialog"));
     expect(fixture.requests).toHaveLength(0);

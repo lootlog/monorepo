@@ -1,8 +1,6 @@
 import { isObjectRecord } from "@lootlog/schema/records";
-import {
-  isRuntimeFunction,
-  type RuntimeFunction,
-} from "@/lib/margonem-runtime/margonem-runtime-bridge";
+import { isRuntimeFunction } from "./communication-runtime-adapter";
+import type { RuntimeFunction } from "@/lib/margonem-runtime/margonem-runtime-bridge";
 
 export type RuntimeTipItem = {
   id?: unknown;

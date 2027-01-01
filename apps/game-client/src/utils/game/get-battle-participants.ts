@@ -1,8 +1,11 @@
 import { normalizeNpcIcon } from "@lootlog/domain/npc-icon";
-import type { RuntimeGameSnapshot } from "@/lib/margonem-runtime/runtime.types";
+import type {
+  RuntimeGameSnapshot,
+  RuntimeIngressSnapshot,
+} from "@/lib/margonem-runtime/runtime.types";
 import { useGameStore } from "@/store/game.store";
 import { useNpcsStore } from "@/store/npcs.store";
-import type { BattleWarriorsWithAccountId } from "@/store/game-store/battle.store";
+import type { BattleMap, BattleContext } from "@/store/game-store/battle.store";
 
 export type PartyMember = {
   id: number;
@@ -32,10 +35,32 @@ export type Npc = {
   isHeroFromEvent?: boolean;
 };
 
+function isCurrentBattleMap(map: BattleMap | null) {
+  if (!map) return true;
+  const { game, mapEpoch } = useGameStore.getState();
+
+  return map.epoch === mapEpoch && map.id === game?.map.id;
+}
+
+export function getBattleMapNpc(
+  id: number,
+  map: BattleMap | null,
+  ingress?: RuntimeIngressSnapshot,
+) {
+  if ((!map || map.id === ingress?.game?.map.id) && ingress?.npcsById[id])
+    return ingress.npcsById[id];
+
+  return isCurrentBattleMap(map)
+    ? useNpcsStore.getState().getMapNpc(id)
+    : undefined;
+}
+
 export const getBattleParticipants = (
-  battleWarriors: BattleWarriorsWithAccountId,
-  game: RuntimeGameSnapshot | null = useGameStore.getState().game,
+  { battleWarriors, battleMap }: BattleContext,
+  game: RuntimeGameSnapshot,
 ) => {
+  const onBattleMap = isCurrentBattleMap(battleMap);
+  const map = battleMap && !onBattleMap ? battleMap : game.map;
   const party: PartyMember[] = [];
   const npcs: Npc[] = [];
 
@@ -43,8 +68,7 @@ export const getBattleParticipants = (
     if (key.startsWith("-")) {
       const runtimeId = value.originalId;
 
-      const npcData =
-        value.mapNpc ?? useNpcsStore.getState().getMapNpc(runtimeId);
+      const npcData = value.mapNpc ?? getBattleMapNpc(runtimeId, battleMap);
 
       if (!npcData) {
         npcs.push({
@@ -57,7 +81,7 @@ export const getBattleParticipants = (
           prof: value.prof,
           lvl: value.lvl,
           wt: value.wt,
-          location: game?.map.name ?? "",
+          location: map.name,
           type: value.type,
         });
 
@@ -74,8 +98,8 @@ export const getBattleParticipants = (
         prof: npcData.profession,
         lvl: npcData.level,
         wt: npcData.weight,
-        location: game?.map.name ?? "",
-        mapId: game?.map.id,
+        location: map.name,
+        mapId: map.id,
         x: npcData.x,
         y: npcData.y,
         type: npcData.type,
@@ -96,5 +120,5 @@ export const getBattleParticipants = (
     });
   });
 
-  return { party, npcs };
+  return { party, npcs, map, onBattleMap };
 };

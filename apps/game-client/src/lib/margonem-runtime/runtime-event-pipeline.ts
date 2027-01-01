@@ -1,3 +1,5 @@
+import { takeEarlyCapture } from "./early-capture";
+import { registerRuntimeQueue } from "@/lib/diagnostics-report";
 import { decodeGameEvent, resetPacketDiagnostics } from "./decode-game-event";
 import { NO_FACTS, parseRuntimeFacts } from "./runtime-event-parser";
 import type {
@@ -50,7 +52,10 @@ export class RuntimeEventPipeline {
   private readonly projectedHandlers = new Set<RuntimeEventHandler>();
   private activeProcessor: RuntimeEventHandler | null = null;
   private overflowed = false;
+  private peakFacts = 0;
+  private peakPackets = 0;
   private pendingFacts = 0;
+  private processingErrors = 0;
   private queueHead = 0;
   private ready = false;
   private scheduledWork: ScheduledWork | null = null;
@@ -66,8 +71,19 @@ export class RuntimeEventPipeline {
   }
 
   install(): void {
-    this.unsubscribeApplied?.();
-    this.unsubscribeApplied = this.bridge.subscribeApplied(this.enqueue);
+    this.unsubscribeApplied ??= this.bridge.subscribeApplied(this.enqueue);
+  }
+
+  getQueueHealth() {
+    return {
+      ready: this.ready,
+      pendingPackets: this.getPendingEventCount(),
+      pendingFacts: this.pendingFacts,
+      peakPackets: this.peakPackets,
+      peakFacts: this.peakFacts,
+      overflowed: this.overflowed,
+      processingErrors: this.processingErrors,
+    };
   }
 
   setReady(ready = true): void {
@@ -103,31 +119,36 @@ export class RuntimeEventPipeline {
     while (this.ready && this.getPendingEventCount() > 0) this.processNext();
   }
 
-  cleanup(): void {
-    resetPacketDiagnostics();
+  disconnect(): void {
     this.unsubscribeApplied?.();
     this.unsubscribeApplied = null;
 
     if (this.scheduledWork !== null) this.cancel(this.scheduledWork);
     this.scheduledWork = null;
+    this.ready = false;
+    this.activeProcessor = null;
+    this.projectedHandlers.clear();
+  }
+
+  cleanup(): void {
+    this.disconnect();
+    resetPacketDiagnostics();
     this.queue.length = 0;
     this.queueHead = 0;
     this.pendingFacts = 0;
     this.overflowed = false;
-    this.ready = false;
-    this.activeProcessor = null;
-    this.projectedHandlers.clear();
+    this.peakFacts = 0;
+    this.peakPackets = 0;
+    this.processingErrors = 0;
   }
 
   private readonly enqueue = (envelope: RuntimePacketEnvelope): void => {
     if (this.overflowed) return;
 
     const nextFacts = this.pendingFacts + envelope.factCount;
+    const nextPackets = this.getPendingEventCount() + 1;
 
-    if (
-      this.getPendingEventCount() >= MAX_PENDING_EVENTS ||
-      nextFacts > MAX_PENDING_FACTS
-    ) {
+    if (nextPackets > MAX_PENDING_EVENTS || nextFacts > MAX_PENDING_FACTS) {
       this.overflowed = true;
       this.ready = false;
       this.queue.length = 0;
@@ -143,6 +164,8 @@ export class RuntimeEventPipeline {
 
     this.queue.push(envelope);
     this.pendingFacts = nextFacts;
+    this.peakPackets = Math.max(this.peakPackets, nextPackets);
+    this.peakFacts = Math.max(this.peakFacts, nextFacts);
 
     if (this.ready) this.scheduleDrain();
   };
@@ -233,6 +256,8 @@ export class RuntimeEventPipeline {
   }
 
   private reportProcessingError(cause: unknown): void {
+    this.processingErrors += 1;
+
     try {
       this.onProcessingError?.(cause);
     } catch {}
@@ -246,3 +271,27 @@ export const runtimeEventPipeline = new RuntimeEventPipeline({
     console.warn("[RuntimeEventPipeline] Failed to process event:", error);
   },
 });
+
+registerRuntimeQueue(runtimeEventPipeline);
+
+export function startRuntimeCapture() {
+  runtimeEventPipeline.install();
+  const early = takeEarlyCapture();
+
+  if (early) {
+    if (early.initial)
+      runtimeStateProjection.captureStartupState(early.initial);
+    margonemRuntimeBridge.replayEarly(early);
+  }
+
+  margonemRuntimeBridge.setGameInitCallback(() =>
+    runtimeStateProjection.captureStartupState(),
+  );
+  margonemRuntimeBridge.install("startup");
+}
+
+export function stopRuntimeCapture() {
+  runtimeEventPipeline.cleanup();
+  runtimeStateProjection.discardStartupState();
+  margonemRuntimeBridge.cleanup();
+}

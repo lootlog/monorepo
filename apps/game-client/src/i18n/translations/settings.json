@@ -247,6 +247,10 @@
   },
   "information": {
     "title": "Informacje o kliencie",
+    "userscriptUpdateTitle": "Ważna aktualizacja Lootloga",
+    "userscriptUpdateHint": "Naprawia błąd zapisu łupów tuż po wejściu do gry lub zmianie postaci.",
+    "updateUserscript": "Zaktualizuj skrypt w Tampermonkey",
+    "userscriptUpdateReload": "i odśwież grę.",
     "buildDetailsTitle": "Szczegóły kompilacji",
     "versionLabel": "Wersja klienta",
     "commitShaLabel": "Commit SHA",
@@ -257,7 +261,7 @@
     "copied": "Skopiowano",
     "copyFailed": "Nie udało się skopiować",
     "diagnosticsTitle": "Informacje diagnostyczne",
-    "diagnosticsDescription": "Dołącz je do zgłoszenia błędu. Zawierają wersję, sposób instalacji, przeglądarkę, stan sesji i połączeń oraz ostatnie nieudane żądania – bez haseł, tokenów, ciasteczek i adresu e-mail."
+    "diagnosticsDescription": "Skopiuj raport przed odświeżeniem gry i dołącz go do zgłoszenia błędu. Zawiera wersję dodatku, sposób instalacji, przeglądarkę, stan sesji i połączeń, czas odbioru ostatnich danych z gry, stan kolejki i ostatnie nieudane żądania. Nie zawiera treści pakietów, haseł, tokenów, ciasteczek ani adresu e-mail."
   },
   "wiki": {
     "characterExport": {

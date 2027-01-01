@@ -27,6 +27,183 @@ describe("MargonemRuntimeBridge", () => {
     testRuntimeWindow.Engine = originalEngine;
   });
 
+  it("recovers a replaced communication object and ignores stale callbacks", ({
+    onTestFinished,
+  }) => {
+    vi.useFakeTimers();
+    const bridge = new MargonemRuntimeBridge({ interface: "ni" });
+    onTestFinished(() => {
+      bridge.cleanup();
+      vi.useRealTimers();
+    });
+    const native = vi.fn<RuntimeFunction>();
+    const initial = { parseJSON: native };
+    testRuntimeWindow.Engine = { communication: initial };
+    const applied = vi.fn<RuntimePacketHandler>();
+    const commands = vi.fn();
+    bridge.subscribeApplied(applied);
+    bridge.subscribeCommand(commands);
+    bridge.install();
+    const stale = initial.parseJSON;
+    initial.parseJSON({ h: {} });
+
+    testRuntimeWindow.Engine.communication = undefined;
+    window.dispatchEvent(new Event("focus"));
+    expect(bridge.getHealth().status).toBe("detached");
+
+    const current = {
+      parseJSON: vi.fn<RuntimeFunction>(() => "ok"),
+      send: vi.fn<RuntimeFunction>(),
+    };
+
+    testRuntimeWindow.Engine.communication = current;
+    window.dispatchEvent(new Event("pageshow"));
+    expect(vi.getTimerCount()).toBe(0);
+    stale({ h: {} });
+    current.send("talk&id=501");
+    expect(current.parseJSON({ h: {} })).toBe("ok");
+    expect(commands).toHaveBeenCalledExactlyOnceWith("talk&id=501");
+    expect(native).toHaveBeenCalledTimes(2);
+    expect(applied).toHaveBeenCalledTimes(2);
+    expect(applied.mock.calls[1]?.[0].ingress.intent?.npcId).toBe(501);
+    expect(bridge.getHealth()).toMatchObject({
+      status: "ready",
+      sequence: 2,
+      reattachments: 1,
+      lastDetachedAt: expect.any(Number),
+      lastReattachedAt: expect.any(Number),
+    });
+  });
+
+  it("recovers before the next request but yields to a guard that keeps replacing the receiver", ({
+    onTestFinished,
+  }) => {
+    const bridge = new MargonemRuntimeBridge({ interface: "ni" });
+    onTestFinished(() => bridge.cleanup());
+    const native = vi.fn<RuntimeFunction>();
+    const communication = { parseJSON: native };
+    const engine = { communication, ev: 0 };
+    testRuntimeWindow.Engine = engine;
+    const send = vi.fn<RuntimeFunction>();
+    testRuntimeWindow._g = send;
+    bridge.install();
+    const applied = vi.fn<RuntimePacketHandler>();
+    bridge.subscribeApplied(applied);
+
+    const replace = () => {
+      const addon = vi.fn<RuntimeFunction>((packet) => {
+        engine.ev++;
+
+        return native(packet);
+      });
+
+      communication.parseJSON = addon;
+
+      return addon;
+    };
+
+    replace();
+    communication.parseJSON({ h: {} });
+    testRuntimeWindow._g("fight&a=attack&id=50");
+    communication.parseJSON({ f: { init: "1" } });
+    expect(applied).toHaveBeenCalledOnce();
+
+    for (let index = 0; index < 10; index++) {
+      const guard = replace();
+      communication.parseJSON({ h: {} });
+      window.dispatchEvent(new Event("focus"));
+      testRuntimeWindow._g("_");
+      expect(communication.parseJSON).toBe(guard);
+    }
+
+    expect(bridge.getHealth()).toMatchObject({
+      status: "detached",
+      reason: "repeated-inbound-replacement",
+      reattachments: 1,
+    });
+    expect(native).toHaveBeenCalledTimes(12);
+    expect(send).toHaveBeenCalledTimes(11);
+    expect(applied).toHaveBeenCalledOnce();
+  });
+
+  it("preserves forwarding addon calls and releases its captured hook on teardown", ({
+    onTestFinished,
+  }) => {
+    vi.useFakeTimers();
+    const bridge = new MargonemRuntimeBridge({ interface: "si" });
+    onTestFinished(() => {
+      bridge.cleanup();
+      vi.useRealTimers();
+    });
+    const original = vi.fn<RuntimeFunction>(() => "native");
+    const game = { ev: 1 };
+    vi.stubGlobal("g", game);
+    onTestFinished(() => {
+      vi.unstubAllGlobals();
+    });
+    runtimeWindow.successData = original;
+    const applied = vi.fn<RuntimePacketHandler>();
+    bridge.subscribeApplied(applied);
+    bridge.install();
+    const inner = runtimeWindow.successData;
+    const addon = vi.fn<RuntimeFunction>((packet) => inner(packet));
+    runtimeWindow.successData = addon;
+    expect(runtimeWindow.successData("{}")).toBe("native");
+    vi.advanceTimersByTime(1_000);
+    expect(runtimeWindow.successData).toBe(addon);
+    expect(runtimeWindow.successData("{}")).toBe("native");
+    expect(addon).toHaveBeenCalledTimes(2);
+    expect(applied).toHaveBeenCalledTimes(2);
+    const saved = runtimeWindow.successData;
+    const replacement = vi.fn<RuntimeFunction>(() => "replacement");
+    runtimeWindow.successData = replacement;
+    saved("{}");
+    const observed = applied.mock.calls.length;
+    game.ev++;
+    window.dispatchEvent(new Event("focus"));
+    expect(runtimeWindow.successData("{}")).toBe("replacement");
+    expect(applied).toHaveBeenCalledTimes(observed + 1);
+    bridge.cleanup();
+    expect(runtimeWindow.successData).toBe(replacement);
+    bridge.install();
+    addon("{}");
+    runtimeWindow.successData("{}");
+    expect(original).toHaveBeenCalledTimes(4);
+    expect(bridge.getHealth().sequence).toBe(1);
+  });
+
+  it("keeps a slow session check from exhausting the game connection retries", async ({
+    onTestFinished,
+  }) => {
+    vi.useFakeTimers();
+    runtimeWindow.successData = undefined;
+    const failure = vi.fn<() => void>();
+
+    const bridge = new MargonemRuntimeBridge({
+      interface: "si",
+      onFatalPipelineError: failure,
+    });
+
+    onTestFinished(() => {
+      bridge.cleanup();
+      vi.useRealTimers();
+    });
+    const applied = vi.fn<RuntimePacketHandler>();
+    bridge.subscribeApplied(applied);
+    bridge.install("startup");
+    await vi.runAllTimersAsync();
+    expect(failure).not.toHaveBeenCalled();
+
+    bridge.install();
+    const parser = vi.fn<RuntimeFunction>();
+    runtimeWindow.successData = parser;
+    await vi.advanceTimersToNextTimerAsync();
+    runtimeWindow.successData({ h: {} });
+    expect(parser).toHaveBeenCalledOnce();
+    expect(applied).toHaveBeenCalledOnce();
+    expect(failure).not.toHaveBeenCalled();
+  });
+
   it("replaces the torn-down overlay with a reload notice when Margonem's packet handler never appears", async () => {
     vi.useFakeTimers();
 
