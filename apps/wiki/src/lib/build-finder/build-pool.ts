@@ -407,6 +407,14 @@ export const buildPool = (
 
 export type BuildPool = ReadonlyMap<BuildSlotId, readonly CatalogItemDto[]>;
 
+export const hasBuildEquipment = (
+  pool: BuildPool,
+  worn: EquipmentSet["items"],
+) =>
+  pool.size === 0 ||
+  BUILD_SLOTS.some((slot) => worn[slot] !== undefined) ||
+  [...pool.values()].some((items) => items.length > 0);
+
 const loadTier = async (
   queryClient: QueryClient,
   character: Pick<EquipmentSet, "profession" | "level">,

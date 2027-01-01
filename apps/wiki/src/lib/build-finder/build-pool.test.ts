@@ -4,6 +4,7 @@ import type { CatalogItemDto } from "@lootlog/client/catalog";
 import { configureApiClients } from "@lootlog/client/transport";
 import {
   buildPool,
+  hasBuildEquipment,
   isSkippedItem,
   loadBuildPool,
   slotItemFilters,
@@ -114,6 +115,13 @@ const answerFromCatalog = () =>
   );
 
 describe("build pool", () => {
+  it("keeps equipped builds optimizable when the shortlist allows no replacements", () => {
+    const pool = new Map([["helmet" as const, []]]);
+
+    expect(hasBuildEquipment(pool, { weapon: 42 })).toBe(true);
+    expect(hasBuildEquipment(pool, {})).toBe(false);
+  });
+
   let restore = () => {};
 
   afterEach(() => {
