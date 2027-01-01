@@ -70,6 +70,7 @@ export const ChatTranscriptRow = memo(function ChatTranscriptRow({
           appearance={appearance}
           all={all}
           count={row.count}
+          lastReportAt={row.lastReportAt}
           guildName={guildName}
           member={member}
           message={row.message}

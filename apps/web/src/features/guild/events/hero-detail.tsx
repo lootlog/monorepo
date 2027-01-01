@@ -252,7 +252,7 @@ export const HeroDetail = () => {
                 <EventMapGrid
                   fillEmpty={wide}
                   accessPolicy={model.operationPolicy}
-                  policy={hero}
+                  policy={{ ...hero, maxSpawnTime: heroTimer?.maxSpawnTime }}
                   locations={hero.locations}
                   maps={hero.maps}
                   actionsDisabled={isClearingAssignments}

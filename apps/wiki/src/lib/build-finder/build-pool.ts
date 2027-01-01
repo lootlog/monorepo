@@ -52,11 +52,14 @@ export const changedSlots = (from: EquipmentSet, to: EquipmentSet) =>
       ),
   );
 
-export type ExcludedItem = { readonly id: number; readonly name: string };
+export type BuildItemRef = Pick<CatalogItemDto, "id" | "name">;
 
 export type BuildItemFilters = {
   readonly referenceOnly?: boolean;
-  readonly excludedItems: readonly ExcludedItem[];
+  readonly excludedItems: readonly BuildItemRef[];
+  readonly availableOnly?: boolean;
+  readonly availableItems?: readonly BuildItemRef[];
+  readonly allowedItems?: readonly BuildItemRef[];
   readonly withoutEvents: boolean;
   readonly withoutRetired: boolean;
   readonly excludedSources: readonly string[];
@@ -66,7 +69,10 @@ export type BuildItemFilters = {
 };
 
 export type SlotItemOverrides = Partial<
-  Pick<BuildItemFilters, "withoutEvents" | "withoutRetired" | "minLevel">
+  Pick<
+    BuildItemFilters,
+    "withoutEvents" | "withoutRetired" | "minLevel" | "allowedItems"
+  >
 >;
 
 export type BuildItemRules = {
@@ -106,7 +112,7 @@ export const withSlotFilters = (
   slotId: BuildSlotId,
   change: SlotItemOverrides,
 ): BuildItemRules => {
-  const { withoutEvents, withoutRetired, minLevel } = {
+  const { withoutEvents, withoutRetired, minLevel, allowedItems } = {
     ...rules.slots[slotId],
     ...change,
   };
@@ -125,6 +131,8 @@ export const withSlotFilters = (
 
   if (isOverride(minLevel, all.minLevel)) kept.minLevel = minLevel;
 
+  if (allowedItems?.length) kept.allowedItems = allowedItems;
+
   const { [slotId]: _replaced, ...others } = rules.slots;
 
   return {
@@ -134,7 +142,20 @@ export const withSlotFilters = (
   };
 };
 
-const CATALOG_PAGE = 96;
+export const BUILD_ITEM_LIST_LIMIT = 96;
+
+const candidateIds = ({
+  availableOnly,
+  availableItems,
+  allowedItems,
+}: BuildItemFilters) => {
+  const allowed = allowedItems?.map(({ id }) => id);
+
+  if (!availableOnly) return allowed;
+  const available = (availableItems ?? []).map(({ id }) => id);
+
+  return allowed ? available.filter((id) => allowed.includes(id)) : available;
+};
 
 const UNRANKED_POOL_SIZE = 24;
 
@@ -148,6 +169,7 @@ const RARITY_SHARES = [
 const POOL_LEVEL_FLOOR = 0.75;
 
 type PoolTier = {
+  readonly ids?: number[];
   readonly rarities: readonly string[];
   readonly minLevel: number | undefined;
 };
@@ -195,7 +217,8 @@ const buildPoolParams = (
     rarities: tier.rarities.join(","),
     sort: "lvl:desc",
   }),
-  limit: CATALOG_PAGE,
+  ids: tier.ids,
+  limit: BUILD_ITEM_LIST_LIMIT,
 });
 
 const LEVEL_STAT_KEYS: ReadonlySet<string> = new Set([
@@ -354,10 +377,15 @@ export const buildPool = (
   slotId: BuildSlotId,
   level: number | null,
 ) => {
+  const ids = candidateIds(filters);
+
   const allowed = withoutDominated(
     orderBy(
       hits.filter(
-        (item) => !isSkippedItem(item, filters) && isOfKind(item, kind),
+        (item) =>
+          (!ids || ids.includes(item.id)) &&
+          !isSkippedItem(item, filters) &&
+          isOfKind(item, kind),
       ),
       [
         (item) => item.lvl,
@@ -369,7 +397,8 @@ export const buildPool = (
     level,
   );
 
-  if (LEVELLESS_SLOTS.has(slotId)) return allowed.slice(0, CATALOG_PAGE);
+  if (ids || LEVELLESS_SLOTS.has(slotId))
+    return allowed.slice(0, BUILD_ITEM_LIST_LIMIT);
 
   const shared = sharedByRarity(allowed);
 
@@ -377,6 +406,14 @@ export const buildPool = (
 };
 
 export type BuildPool = ReadonlyMap<BuildSlotId, readonly CatalogItemDto[]>;
+
+export const hasBuildEquipment = (
+  pool: BuildPool,
+  worn: EquipmentSet["items"],
+) =>
+  pool.size === 0 ||
+  BUILD_SLOTS.some((slot) => worn[slot] !== undefined) ||
+  [...pool.values()].some((items) => items.length > 0);
 
 const loadTier = async (
   queryClient: QueryClient,
@@ -413,6 +450,27 @@ const loadSlotHits = async (
   filters: BuildItemFilters,
   kind: BuildItemKind,
 ) => {
+  const ids = candidateIds(filters);
+
+  if (ids) {
+    if (!ids.length) return [];
+
+    return loadTier(
+      queryClient,
+      character,
+      slotId,
+      filters,
+      {
+        ids,
+        rarities: filters.rarities,
+        minLevel: LEVELLESS_SLOTS.has(slotId)
+          ? undefined
+          : (filters.minLevel ?? poolMinLevel(character.level) ?? undefined),
+      },
+      kind,
+    );
+  }
+
   const tiers = poolTiers(character.level, slotId, filters);
 
   const ranked = (
@@ -423,9 +481,21 @@ const loadSlotHits = async (
     )
   ).flat();
 
-  return ranked.length > 0 || filters.rarities.length > 0
+  return LEVELLESS_SLOTS.has(slotId) ||
+    filters.rarities.length > 0 ||
+    ranked.some((item) => !isSkippedItem(item, filters) && isOfKind(item, kind))
     ? ranked
-    : loadTier(queryClient, character, slotId, filters, ANY_RARITY, kind);
+    : loadTier(
+        queryClient,
+        character,
+        slotId,
+        filters,
+        {
+          ...ANY_RARITY,
+          minLevel: filters.minLevel ?? undefined,
+        },
+        kind,
+      );
 };
 
 export const loadBuildPool = async (

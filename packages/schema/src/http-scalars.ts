@@ -110,6 +110,11 @@ export const DEFAULT_PERIOD: Period = "7d";
 
 const WORLD_MAX_LENGTH = 64;
 
+export const ExcludedLootCharacters = Schema.String.check(
+  Schema.isMaxLength(4096),
+  Schema.isPattern(/^[^,:]{1,64}:\d{1,10}(?:,[^,:]{1,64}:\d{1,10})*$/),
+);
+
 export const WorldParam = Schema.String.check(
   Schema.isMinLength(1),
   Schema.isMaxLength(WORLD_MAX_LENGTH),

@@ -71,7 +71,7 @@ function assignedGuard(
   return status;
 }
 
-function automaticGuards(
+function mapVisitors(
   online: PlayerPresenceResponse,
   hero: Hero,
   maps: EventMapResponseDto[],
@@ -88,7 +88,10 @@ function automaticGuards(
 
       if (prior !== "absent" && prior !== "afk") continue;
 
-      if (isGuardLevelEligible(hero, player.lvl, location.dropDestroyLevel))
+      if (
+        hero.guardMode === "ASSIGNED" ||
+        isGuardLevelEligible(hero, player.lvl, location.dropDestroyLevel)
+      )
         coverage.set(location.mapId, isAfk ? "afk" : player);
     }
   }
@@ -103,13 +106,16 @@ export function useGuardPresence(
   hero: Hero,
   maps: EventMapResponseDto[],
   enabled: boolean,
+  scope: "guards" | "visitors" = "guards",
 ) {
   const { socket } = useSocket();
-  const automatic = hero.guardMode === "AUTOMATIC";
+
+  const includeVisitors =
+    scope === "visitors" || hero.guardMode === "AUTOMATIC";
 
   const observe =
     enabled &&
-    (automatic
+    (includeVisitors
       ? maps.length > 0
       : maps.some((map) => map.assignedMembers.length > 0));
 
@@ -133,7 +139,7 @@ export function useGuardPresence(
       return undefined;
     const online = snapshot.onlinePlayers;
 
-    if (automatic) return automaticGuards(online, hero, maps, world);
+    if (includeVisitors) return mapVisitors(online, hero, maps, world);
     const coverage: Coverage = new Map();
 
     for (const map of maps)

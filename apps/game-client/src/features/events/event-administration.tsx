@@ -1,4 +1,3 @@
-import { useNow } from "@/hooks/ui/use-now";
 import { useState } from "react";
 import { getFixedT } from "@/i18n/translation";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
@@ -21,27 +20,59 @@ const t = getFixedT("events");
 
 type Action = "open" | "reset" | "clear" | "close" | "effort";
 
+function windowDraft(
+  from: string,
+  to: string,
+  recovery: boolean,
+  now: number,
+  previewSignup?: (from: string, to: string) => string | undefined,
+) {
+  if (!from || !to) return { valid: false };
+
+  const end = Date.parse(to);
+
+  if (!(end > Date.parse(from)) || (recovery && end <= now))
+    return { valid: false, notice: recovery ? t("invalidWindow") : undefined };
+
+  return { valid: true, notice: previewSignup?.(from, to) };
+}
+
 export function EventAdministration({
   targetRef,
   settlementPolicy,
   access,
   timer,
+  now,
+  recovery,
+  previewSignup,
 }: {
   targetRef: EventTargetRef;
   settlementPolicy?: "BOTH" | "EFFORT" | "KILL";
   access: AccessPolicy;
   timer?: EventTimerResponseDto;
+  now: number;
+  recovery: boolean;
+  previewSignup?: (from: string, to: string) => string | undefined;
 }) {
   const queryClient = useQueryClient();
   const [chosen, setChosen] = useState<Action | null>(null);
   const [reason, setReason] = useState("");
   const [from, setFrom] = useState("");
   const [to, setTo] = useState("");
-  const now = useNow(15000);
   const { guildId, eventId, heroId } = targetRef;
   const path = { guildId, eventId, heroId };
-  const actions = availableActions(access, timer, settlementPolicy, now);
+
+  const actions = availableActions(
+    access,
+    timer,
+    settlementPolicy,
+    now,
+    recovery,
+  );
+
   const action = chosen && actions.includes(chosen) ? chosen : null;
+
+  const draft = windowDraft(from, to, recovery, now, previewSignup);
 
   const mutation = useMutation({
     mutationFn: (current: Action) => {
@@ -95,6 +126,7 @@ export function EventAdministration({
           <strong className="ll:w-full">{t(action)}</strong>
           {action === "open" ? (
             <>
+              <p className="ll:w-full">{t("localWindow")}</p>
               <label className="ll:flex ll:w-full ll:flex-col ll:gap-1">
                 {t("from")}
                 <Input
@@ -111,15 +143,25 @@ export function EventAdministration({
                   onChange={(event) => setTo(event.target.value)}
                 />
               </label>
+              {draft.notice && (
+                <p role="status" className="ll:w-full">
+                  {draft.notice}
+                </p>
+              )}
             </>
           ) : (
             action !== "clear" && (
-              <Input
-                placeholder={t("reason")}
-                aria-label={t("reason")}
-                value={reason}
-                onChange={(event) => setReason(event.target.value)}
-              />
+              <>
+                {action === "reset" && (
+                  <p className="ll:w-full">{t("cancelWindowHint")}</p>
+                )}
+                <Input
+                  placeholder={t("reason")}
+                  aria-label={t("reason")}
+                  value={reason}
+                  onChange={(event) => setReason(event.target.value)}
+                />
+              </>
             )
           )}
           <Button
@@ -128,6 +170,7 @@ export function EventAdministration({
             disabled={mutation.isPending}
             onClick={() => {
               setChosen(null);
+              setReason("");
               mutation.reset();
             }}
           >
@@ -138,7 +181,7 @@ export function EventAdministration({
             loading={mutation.isPending}
             disabled={
               action === "open"
-                ? !(Date.parse(to) > Date.parse(from))
+                ? !draft.valid
                 : (action === "reset" || action === "effort") && !reason.trim()
             }
             onClick={() => mutation.mutate(action)}
@@ -161,11 +204,14 @@ function availableActions(
   timer: EventTimerResponseDto | undefined,
   settlementPolicy: "BOTH" | "KILL" | "EFFORT" | undefined,
   now: number,
+  recovery: boolean,
 ) {
   const actions: Action[] = [];
 
   if (access.allows(Capability.LOOTLOG_EVENTS_MANAGE_WINDOWS))
     actions.push(timer?.windowId ? "reset" : "open");
+
+  if (recovery) return actions;
 
   if (
     timer?.windowId &&

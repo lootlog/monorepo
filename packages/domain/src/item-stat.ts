@@ -11,6 +11,11 @@ const parseEntry = (entry: string): ItemStatEntry => {
     : { key: entry.slice(0, separator), value: entry.slice(separator + 1) };
 };
 
+export const currentEquipmentStat = (type: string | null, stat: string) =>
+  type === "SHIELD"
+    ? stat.replace(/(^|;)pierceb=60(?=;|$)/g, "$1pierceb=50")
+    : stat;
+
 export const parseItemStatEntries = (stat: string): ItemStatEntry[] =>
   stat.split(";").filter(Boolean).map(parseEntry);
 

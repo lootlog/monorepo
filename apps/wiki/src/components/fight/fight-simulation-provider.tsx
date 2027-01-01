@@ -16,6 +16,7 @@ import { STORED_OPPONENT } from "@/lib/fight/fight-opponent";
 import {
   DEFAULT_FIGHT_CONDITIONS,
   type FightConditionValues,
+  setForFight,
 } from "@/lib/fight/fight-conditions";
 import {
   cancelFightSimulation,
@@ -34,13 +35,13 @@ export function FightSimulationProvider({ children }: { children: ReactNode }) {
   const search = useSearch({ from: "/simulator" });
   const { set: mySet } = useEquipmentSet();
   const [opponentSet, updateOpponent] = useSharedStoredState(STORED_OPPONENT);
-  const mine = useFighterProfile(mySet);
-  const opponent = useFighterProfile(opponentSet);
   const names = useFighterNames();
   const simulation = useFightSimulationStore();
 
   const conditions = { ...DEFAULT_FIGHT_CONDITIONS, ...search };
-  const { runs, levelAdvantage, starter } = conditions;
+  const { runs, levelAdvantage, starter, withoutBlessings } = conditions;
+  const mine = useFighterProfile(setForFight(mySet, conditions));
+  const opponent = useFighterProfile(setForFight(opponentSet, conditions));
 
   const sharedSets = {
     [EQUIPMENT_SET_PARAM]: encodeEquipmentSet(mySet),
@@ -60,9 +61,12 @@ export function FightSimulationProvider({ children }: { children: ReactNode }) {
       resetScroll: false,
     });
 
-  const inputs = [...Object.values(sharedSets), levelAdvantage, starter].join(
-    "|",
-  );
+  const inputs = [
+    ...Object.values(sharedSets),
+    levelAdvantage,
+    starter,
+    ...(withoutBlessings ? ["withoutBlessings"] : []),
+  ].join("|");
 
   const blocker = fightBlocker(mine, opponent);
 

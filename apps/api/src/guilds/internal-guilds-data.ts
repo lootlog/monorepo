@@ -36,6 +36,7 @@ type GuildRecord = typeof guildTable.$inferSelect;
 export interface MemberIdentity {
   readonly userId: string;
   readonly memberId: number;
+  readonly reservationTimeGranularityMinutes: number;
 }
 
 export interface InternalGuildsPersistence extends UserGuildPermissionsPersistence {
@@ -125,6 +126,8 @@ export class InternalGuildsData extends Context.Service<
               .select({
                 userId: memberTable.globalUserId,
                 memberId: memberTable.id,
+                reservationTimeGranularityMinutes:
+                  guildTable.reservationTimeGranularityMinutes,
               })
               .from(guildTable)
               .innerJoin(memberTable, activeGuildMemberJoin(discordId))
@@ -132,9 +135,7 @@ export class InternalGuildsData extends Context.Service<
               .limit(1)
               .pipe(
                 Effect.map(([member]) =>
-                  member?.userId
-                    ? { userId: member.userId, memberId: member.memberId }
-                    : null,
+                  member?.userId ? { ...member, userId: member.userId } : null,
                 ),
               ),
           ...makeUserGuildPermissionsPersistence(database),

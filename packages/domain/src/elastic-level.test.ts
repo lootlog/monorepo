@@ -19,6 +19,25 @@ const glovesAt40 = gloves(
   "ac=38;artisanbon=150;crit=2;da=18;evade=4;hp=601;legbon=lastheal,40;lowevade=4;lvl=40;permbound;rarity=legendary;sa=38",
 );
 
+it("uses today's shield pierce block without changing the observed item or unrelated bonuses", () => {
+  const shield = {
+    type: "SHIELD",
+    rarity: "LEGENDARY",
+    lvl: 200,
+    stat: "blok=60;pierceb=60;contra=60",
+  };
+
+  expect(itemForCharacter(shield, 200).stat).toBe(
+    "blok=60;pierceb=50;contra=60",
+  );
+  expect(itemForCharacter({ ...shield, type: "ARMOR" }, 200).stat).toBe(
+    "blok=60;pierceb=60;contra=60",
+  );
+  expect(itemForCharacter({ ...shield, stat: "pierceb=40" }, null).stat).toBe(
+    "pierceb=40",
+  );
+});
+
 describe("elastic items", () => {
   it("takes the highest level of the item class's ladder not above the looter's", () => {
     expect(elasticItemLevel("GLOVES", 53)).toBe(52);

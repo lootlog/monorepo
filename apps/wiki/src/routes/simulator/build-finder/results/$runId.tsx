@@ -26,6 +26,7 @@ import {
 import { recommendedBuild } from "@/lib/build-finder/build-run";
 import { buildSearchInputs } from "@/lib/build-finder/build-search-inputs";
 import { type FightSide, RIVAL_SIDE } from "@/lib/fight/fight-run";
+import { fightRules } from "@/lib/fight/fight-conditions";
 
 export const Route = createFileRoute("/simulator/build-finder/results/$runId")({
   component: BuildResultRoute,
@@ -186,7 +187,10 @@ function BuildResultRoute() {
           substitute?.set ?? recommendedBuild(selected.run),
         );
         applySet(RIVAL_SIDE[selected.side], rival);
-        void navigate({ to: "/simulator" });
+        void navigate({
+          to: "/simulator",
+          search: fightRules(selected.settings),
+        });
       }}
     />
   );

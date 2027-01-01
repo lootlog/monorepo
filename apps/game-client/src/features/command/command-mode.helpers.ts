@@ -11,7 +11,7 @@ const MODE_PREFIXES = {
 export const getCommandMode = (messageValue: string): CommandMode => {
   const { kind } = getChatSubmitAction({ canClearChat: false, messageValue });
 
-  return kind === "clear" ? "message" : kind;
+  return kind === "clear" || kind === "mute" ? "message" : kind;
 };
 
 export const toggleCommandMode = (messageValue: string, mode: CommandMode) => {

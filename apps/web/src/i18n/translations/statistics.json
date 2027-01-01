@@ -106,6 +106,8 @@
   "onlinePerDay": "Średnio na dzień gry",
   "wholeAccount": "Całe konto",
   "unnamedCharacter": "Postać {{id}}",
+  "excludeCharacters": "Pomiń postacie",
+  "excludedCharacters": "Pominięte: {{count}}",
   "characterHistory": "Bicia postaci zapisujemy od {{date}}. Wcześniejsze dni pokazujemy jako brak danych, a nie zero.",
   "playedDays_one": "{{count}} dzień gry",
   "playedDays_few": "{{count}} dni gry",

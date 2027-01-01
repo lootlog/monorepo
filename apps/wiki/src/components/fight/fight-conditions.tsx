@@ -1,5 +1,5 @@
 import { ChevronDown, SlidersHorizontal } from "lucide-react";
-import { type ReactNode, useId } from "react";
+import { useId } from "react";
 import { Button } from "@lootlog/ui/components/button";
 import {
   Popover,
@@ -10,14 +10,12 @@ import { formatNumber } from "@lootlog/domain/locale";
 import { SettingRow } from "@/components/common/setting-row";
 import { SwitchRow } from "@/components/common/switch-row";
 import { t } from "@/i18n/messages";
-import type { FightStarter } from "@/lib/fight/fight-run";
+import type { FightConditionValues } from "@/lib/fight/fight-conditions";
 import { FightRunsSelect } from "./fight-runs-select";
 import { FightStarterSelect } from "./fight-starter-select";
 
-type Conditions<Runs extends number> = {
+type Conditions<Runs extends number> = FightConditionValues & {
   runs: Runs;
-  starter: FightStarter;
-  levelAdvantage: boolean;
 };
 
 type FightConditionsProps<Runs extends number> = {
@@ -27,17 +25,15 @@ type FightConditionsProps<Runs extends number> = {
   conditions: Conditions<Runs>;
   onChange: (change: Partial<Conditions<Runs>>) => void;
   disabled: boolean;
-  children?: ReactNode;
 };
 
 export function FightConditions<Runs extends number>({
   runOptions,
   runsLabel,
   runsHint,
-  conditions: { runs, starter, levelAdvantage },
+  conditions: { runs, starter, levelAdvantage, withoutBlessings },
   onChange,
   disabled,
-  children,
 }: FightConditionsProps<Runs>) {
   const runsId = useId();
   const starterId = useId();
@@ -83,7 +79,12 @@ export function FightConditions<Runs extends number>({
           onChange={(levelAdvantage) => onChange({ levelAdvantage })}
           disabled={disabled}
         />
-        {children}
+        <SwitchRow
+          label={t("buildFinder.withoutBlessings")}
+          checked={withoutBlessings}
+          onChange={(withoutBlessings) => onChange({ withoutBlessings })}
+          disabled={disabled}
+        />
       </PopoverContent>
     </Popover>
   );

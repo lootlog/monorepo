@@ -8,6 +8,7 @@ import { buildResultValues } from "./build-result-values";
 import type { BuildSearchEntry } from "@/lib/build-finder/build-search-store";
 import { t } from "@/i18n/messages";
 import { scoreLead } from "@/lib/fight/fight-run";
+import { fightRules } from "@/lib/fight/fight-conditions";
 import { CONFIDENCE_Z } from "@/lib/fight/fight-summary";
 import { BuildImpactSummary } from "./build-impact-summary";
 import { BuildOutcomeRow } from "./build-outcome-row";
@@ -54,7 +55,11 @@ export function BuildResultSummary({
         <Undo2 aria-hidden="true" />
         {t("buildFinder.undoApply")}
       </Button>
-      <Button size="sm" nativeButton={false} render={<Link to="/simulator" />}>
+      <Button
+        size="sm"
+        nativeButton={false}
+        render={<Link to="/simulator" search={fightRules(entry.settings)} />}
+      >
         <Swords aria-hidden="true" />
         {t("buildFinder.openFight")}
       </Button>

@@ -60,6 +60,24 @@ it("reads the hero from its own element", () => {
   });
 });
 
+it("tracks the visible step on a scaled SI map before the hero reaches the inline destination", () => {
+  const hero = map.addHero({ sprite: SPRITE, rx: 6, ry: 5 });
+  Object.defineProperty(hero, "offsetParent", { value: map.base });
+  vi.spyOn(map.base, "getBoundingClientRect").mockReturnValue(
+    new DOMRect(-120, 40, 1600, 1200),
+  );
+  const bounds = vi.spyOn(hero, "getBoundingClientRect");
+  bounds.mockReturnValue(new DOMRect(200, 328, 64, 96));
+
+  expect(legacyAuraRuntimeAdapter.getHero()?.frame).toMatchObject({
+    dx: 160,
+    dy: 144,
+  });
+
+  bounds.mockReturnValue(new DOMRect(225, 328, 64, 96));
+  expect(legacyAuraRuntimeAdapter.getHero()?.frame.dx).toBe(172.5);
+});
+
 it("has no character for an other that left or whose sprite is not loaded", () => {
   map.addOther("42", { sprite: SPRITE, rx: 1, ry: 1 });
   map.addOther("43", {

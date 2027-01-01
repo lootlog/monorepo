@@ -25,6 +25,12 @@ const item = (overrides: Partial<CreatedItem>): CreatedItem => ({
 const stat = (created: CreatedItem, key: string) =>
   itemStatValue(createdItemStats(created), key);
 
+it("applies the shield rebalance to custom items outside the loot catalog", () => {
+  expect(
+    stat(item({ type: "SHIELD", bonuses: { pierceb: 2 } }), "pierceb"),
+  ).toBe("50");
+});
+
 describe("created item", () => {
   it("rolls the native weapon damage of its type, rarity and level", () => {
     expect(stat(item({}), "dmg")).toBe("1119,1368");

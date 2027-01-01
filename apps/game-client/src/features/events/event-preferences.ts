@@ -1,4 +1,5 @@
 import { Option, Schema } from "effect";
+import { optionalOrUndefined } from "@lootlog/schema/stored-value";
 import { create } from "zustand";
 import { createJSONStorage, persist } from "zustand/middleware";
 import { storageKey } from "@/lib/storage-key";
@@ -8,6 +9,12 @@ import { useGameStore } from "@/store/game.store";
 const id = Schema.NonEmptyString.check(Schema.isMaxLength(160));
 
 const preferences = Schema.Struct({
+  selectionByGuild: optionalOrUndefined(
+    Schema.Record(
+      Schema.String,
+      Schema.Struct({ targetId: id, secondaryId: Schema.optionalKey(id) }),
+    ),
+  ),
   subscriptions: Schema.Array(
     Schema.Struct({ guildId: id, eventId: id, heroId: id, world: id }),
   ).check(Schema.isMaxLength(4)),

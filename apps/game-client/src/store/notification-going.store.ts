@@ -27,6 +27,7 @@ type NotificationGoingState = {
 };
 
 export type NotificationGoingScope = {
+  readonly guildIds?: readonly string[];
   readonly notificationIds: readonly string[];
   readonly npcKey?: string;
 };
@@ -87,7 +88,11 @@ export const selectNotificationGoing = (
 ): NotificationGoingPlayer[] => [
   ...new Map(
     selectScopeEntries(state, scope)
-      .flatMap(([, entry]) => Object.values(entry.byGuild).flat())
+      .flatMap(([, entry]) =>
+        scope.guildIds
+          ? scope.guildIds.flatMap((id) => entry.byGuild[id] ?? [])
+          : Object.values(entry.byGuild).flat(),
+      )
       .map((player) => [player.userId, player]),
   ).values(),
 ];

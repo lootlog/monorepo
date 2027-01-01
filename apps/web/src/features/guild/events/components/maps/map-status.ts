@@ -9,7 +9,7 @@ import type { PlayerPresence } from "@/lib/gateway-client";
 export type MapOccupancy =
   | { state: "GUARDED"; name: string }
   | { state: "CHECKED"; name: string; at: string }
-  | { state: "EMPTY"; at?: string; afk?: string }
+  | { state: "EMPTY"; at?: string; name?: string; afk?: string }
   | { state: "UNKNOWN" };
 
 export const OCCUPANCY_BACKGROUND_CLASS: Record<MapOccupancy["state"], string> =
@@ -30,7 +30,7 @@ export type GuardPolicy = Pick<
   | "minCharacterLevel"
   | "maxCharacterLevel"
   | "patrolFreshMinutes"
->;
+> & { maxSpawnTime?: string };
 
 export const onEventMap = (
   map: Pick<EventMap, "mapId" | "mapName">,
@@ -99,7 +99,12 @@ export function getMapOccupancy({
   if (!presenceData && !(reservable && map.assignedMembers.length === 0))
     return { state: "UNKNOWN" };
 
-  return { state: "EMPTY", at: visit?.at, afk: guard?.name };
+  return {
+    state: "EMPTY",
+    at: visit?.at,
+    name: visit?.memberName,
+    afk: guard?.name,
+  };
 }
 
 export const isMapCovered = ({ state }: MapOccupancy) =>

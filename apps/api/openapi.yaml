@@ -2160,6 +2160,12 @@ paths:
             examples:
               - guild_123
           required: true
+        - name: includeDeleted
+          in: query
+          schema:
+            type: boolean
+            description: Include NPCs whose automatic timer was deleted. Defaults to false.
+          required: false
         - name: search
           in: query
           schema:
@@ -4483,6 +4489,12 @@ paths:
             type: string
             minLength: 1
             maxLength: 100
+          required: false
+        - name: excludedCharacters
+          in: query
+          schema:
+            type: string
+            maxLength: 4096
           required: false
       security:
         - bearer: []
@@ -23859,6 +23871,7 @@ components:
                                     - eligible
                                     - memberPresentAtKill
                                     - wasPresent
+                                    - respawnDelayServed
                                 value:
                                   type: boolean
                               required:
@@ -24174,6 +24187,7 @@ components:
                                     - eligible
                                     - memberPresentAtKill
                                     - wasPresent
+                                    - respawnDelayServed
                                 value:
                                   type: boolean
                               required:
@@ -26474,6 +26488,7 @@ components:
                                           - eligible
                                           - memberPresentAtKill
                                           - wasPresent
+                                          - respawnDelayServed
                                       value:
                                         type: boolean
                                     required:
@@ -26782,6 +26797,7 @@ components:
                                 - eligible
                                 - memberPresentAtKill
                                 - wasPresent
+                                - respawnDelayServed
                             value:
                               type: boolean
                           required:
@@ -27300,6 +27316,7 @@ components:
                                 - eligible
                                 - memberPresentAtKill
                                 - wasPresent
+                                - respawnDelayServed
                             value:
                               type: boolean
                           required:
@@ -27631,6 +27648,7 @@ components:
                                           - eligible
                                           - memberPresentAtKill
                                           - wasPresent
+                                          - respawnDelayServed
                                       value:
                                         type: boolean
                                     required:
@@ -35998,6 +36016,22 @@ components:
     UserLootStatsResponseDto:
       type: object
       properties:
+        characters:
+          type: array
+          items:
+            type: object
+            properties:
+              world:
+                type: string
+              characterId:
+                type: string
+              name:
+                type: string
+            required:
+              - world
+              - characterId
+              - name
+            additionalProperties: false
         overview:
           type: object
           properties:
@@ -36203,6 +36237,7 @@ components:
               - caught
             additionalProperties: false
       required:
+        - characters
         - overview
         - timeline
         - topNpcs

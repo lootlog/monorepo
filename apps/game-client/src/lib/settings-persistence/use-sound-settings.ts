@@ -126,6 +126,11 @@ const projectTimerSoundSettings = memoizeByDocuments(
 export const readSoundSettings = () =>
   getSoundSettingsFromDocuments(readCurrentSettingsDocuments());
 
+export const UNMUTED_VOLUME = 0.5;
+
+export const toggleCategoryVolume = (volume: number) =>
+  volume === 0 ? UNMUTED_VOLUME : 0;
+
 export const useSoundSettings = () => {
   const query = useSettingsDocuments();
 

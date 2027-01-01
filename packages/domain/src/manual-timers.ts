@@ -7,6 +7,9 @@ const SECONDS_IN_HOUR = 3600;
 
 const SECONDS_IN_MINUTE = 60;
 
+export const fiveMinutesAgo = () =>
+  new Date(Date.now() - 5 * SECONDS_IN_MINUTE * 1000);
+
 const DURATION_PATTERN = /^(?:(\d+)\s*h\s*)?(?:(\d+)\s*m\s*)?(?:(\d+)\s*s)?$/i;
 
 export const MANUAL_TIMER_MAX_DURATION_SECONDS = 300 * SECONDS_IN_HOUR;
@@ -59,7 +62,7 @@ export type ManualTimerRespawnSource = {
   readonly latestRespawnRandomness?: number | null;
 };
 
-export const manualTimerDurationsFromRespawn = ({
+const manualTimerRespawnSeconds = ({
   latestRespBaseSeconds,
   latestRespawnRandomness,
 }: ManualTimerRespawnSource) => {
@@ -69,10 +72,19 @@ export const manualTimerDurationsFromRespawn = ({
   });
 
   return {
-    minDuration: formatTimerDuration(
-      Math.max(Math.round(minOffsetMs / 1000), 0),
-    ),
-    maxDuration: formatTimerDuration(Math.round(maxOffsetMs / 1000)),
+    minSeconds: Math.max(Math.round(minOffsetMs / 1000), 0),
+    maxSeconds: Math.round(maxOffsetMs / 1000),
+  };
+};
+
+export const manualTimerDurationsFromRespawn = (
+  npc: ManualTimerRespawnSource,
+) => {
+  const { minSeconds, maxSeconds } = manualTimerRespawnSeconds(npc);
+
+  return {
+    minDuration: formatTimerDuration(minSeconds),
+    maxDuration: formatTimerDuration(maxSeconds),
   };
 };
 
@@ -82,6 +94,7 @@ export type ManualTimerFormValues = {
   readonly type?: ManualTimerNpcType | "";
   readonly minDuration?: string;
   readonly maxDuration?: string;
+  readonly killedAt?: string;
   readonly startDate?: string;
   readonly endDate?: string;
   readonly useDates?: boolean;
@@ -182,10 +195,25 @@ const durationIssues = ({
   return issues;
 };
 
-const dateIssues = ({
-  startDate,
-  endDate,
-}: ManualTimerFormValues): ManualTimerFormIssue[] => {
+const afterSeconds = (date: string, seconds: number) =>
+  new Date(Date.parse(date) + seconds * 1000).toISOString();
+
+const customEnd = (
+  { startDate, endDate }: ManualTimerFormValues,
+  npc?: ManualTimerRespawnSource,
+) => {
+  if (hasText(endDate) || !npc || !startDate) return endDate;
+  const { maxSeconds } = manualTimerRespawnSeconds(npc);
+
+  return maxSeconds > 0 ? afterSeconds(startDate, maxSeconds) : undefined;
+};
+
+const dateIssues = (
+  values: ManualTimerFormValues,
+  npc?: ManualTimerRespawnSource,
+): ManualTimerFormIssue[] => {
+  const { startDate } = values;
+  const endDate = customEnd(values, npc);
   const issues: ManualTimerFormIssue[] = [];
 
   if (!hasText(startDate))
@@ -206,13 +234,14 @@ const dateIssues = ({
 
 export const validateManualTimerForm = (
   values: ManualTimerFormValues,
+  npc?: ManualTimerRespawnSource,
 ): ManualTimerFormIssue[] => {
   const issues = [...nameIssues(values), ...levelIssues(values)];
 
   if (values.useDates !== undefined)
     return [
       ...issues,
-      ...(values.useDates ? dateIssues(values) : durationIssues(values)),
+      ...(values.useDates ? dateIssues(values, npc) : durationIssues(values)),
     ];
 
   const usingDurations =
@@ -226,7 +255,7 @@ export const validateManualTimerForm = (
   return [
     ...issues,
     ...(usingDurations ? durationIssues(values) : []),
-    ...(usingDates ? dateIssues(values) : []),
+    ...(usingDates ? dateIssues(values, npc) : []),
   ];
 };
 
@@ -241,22 +270,45 @@ export type ManualTimerRequest = {
   customMaxSpawnTime?: string;
 };
 
+const manualTimerWindow = (
+  values: ManualTimerFormValues,
+  useDates: boolean,
+  npc?: ManualTimerRespawnSource,
+) => {
+  if (useDates) {
+    const end = customEnd(values, npc);
+
+    if (!values.startDate || !end) return {};
+
+    return {
+      customMinSpawnTime: new Date(values.startDate).toISOString(),
+      customMaxSpawnTime: new Date(end).toISOString(),
+    };
+  }
+
+  if (!values.minDuration || !values.maxDuration) return {};
+  const minSeconds = parseTimerDuration(values.minDuration);
+  const maxSeconds = parseTimerDuration(values.maxDuration);
+
+  if (!values.killedAt) return { minSeconds, maxSeconds };
+
+  return {
+    customMinSpawnTime: afterSeconds(values.killedAt, minSeconds),
+    customMaxSpawnTime: afterSeconds(values.killedAt, maxSeconds),
+  };
+};
+
 export const buildManualTimerRequest = (
   values: ManualTimerFormValues,
-  { useDates, prof }: { useDates: boolean; prof?: string },
+  {
+    useDates,
+    prof,
+    npc,
+  }: { useDates: boolean; prof?: string; npc?: ManualTimerRespawnSource },
 ): ManualTimerRequest => ({
   name: values.name,
   ...(hasText(values.lvl) && { lvl: Number(values.lvl) }),
   ...(prof !== undefined && { prof }),
   ...(values.type && { type: values.type }),
-  ...(useDates && hasText(values.startDate) && hasText(values.endDate)
-    ? {
-        customMinSpawnTime: new Date(values.startDate).toISOString(),
-        customMaxSpawnTime: new Date(values.endDate).toISOString(),
-      }
-    : hasText(values.minDuration) &&
-      hasText(values.maxDuration) && {
-        minSeconds: parseTimerDuration(values.minDuration),
-        maxSeconds: parseTimerDuration(values.maxDuration),
-      }),
+  ...manualTimerWindow(values, useDates, npc),
 });

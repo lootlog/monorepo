@@ -21,6 +21,7 @@ export const links = {
   installationGuide: docsPageUrl("installation"),
   battleGuide: docsPageUrl("battle-panel"),
   organizationGuide: docsPageUrl("clan-features"),
+  auraGuide: `${docsPageUrl("settings")}#aura-postaci`,
   addonGuide: docsPageUrl("features"),
   github: COMMUNITY_LINKS.github,
   discord: COMMUNITY_LINKS.discord,

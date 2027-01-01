@@ -49,6 +49,19 @@ const opponentSummary = ({ opponentCounts }: BuildSettings) =>
       })
     : t("buildFinder.counts.equal");
 
+const itemListsSummary = ({ items: { all } }: BuildSettings) => [
+  all.availableOnly
+    ? t("buildFinder.summary.available", {
+        count: all.availableItems?.length ?? 0,
+      })
+    : "",
+  all.excludedItems.length > 0
+    ? t("buildFinder.summary.excludedItems", {
+        count: all.excludedItems.length,
+      })
+    : "",
+];
+
 export const buildSearchSummary = (
   side: FightSide,
   against: BuildRival,
@@ -95,11 +108,7 @@ export const buildSearchSummary = (
     settings.maxItemChanges !== null
       ? t("buildFinder.summary.itemLimit", { count: settings.maxItemChanges })
       : "",
-    settings.equipment && all.excludedItems.length > 0
-      ? t("buildFinder.summary.excludedItems", {
-          count: all.excludedItems.length,
-        })
-      : "",
+    ...(settings.equipment ? itemListsSummary(settings) : []),
     t("buildFinder.summary.runs", { runs: formatNumber(settings.runs) }),
   ]
     .filter(Boolean)

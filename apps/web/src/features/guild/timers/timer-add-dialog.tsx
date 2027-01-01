@@ -3,12 +3,14 @@ import { NpcLevelFormField } from "@/components/common/npc-level-form-field";
 import { DialogForm } from "@/components/common/dialog-form";
 import { ScrollableDialogContent } from "@/components/common/scrollable-dialog-content";
 import {
+  fiveMinutesAgo,
   MANUAL_TIMER_MAX_LEVEL,
   MANUAL_TIMER_MIN_LEVEL,
   MANUAL_TIMER_NPC_TYPES,
   resolveManualTimerNpcType,
 } from "@lootlog/domain/manual-timers";
 import { DateTimePicker } from "@lootlog/ui/components/date-time-picker";
+import { Button } from "@lootlog/ui/components/button";
 import { Dialog } from "@lootlog/ui/components/dialog";
 import {
   Form,
@@ -48,6 +50,7 @@ export const TimerAddDialog = ({ open, onOpenChange }: TimerAddDialogProps) => {
     asksForWorld,
     worlds,
     npcs,
+    hasNpcMaximum,
     usesDates,
     isPending,
     close,
@@ -82,13 +85,25 @@ export const TimerAddDialog = ({ open, onOpenChange }: TimerAddDialogProps) => {
     />
   );
 
-  const renderDate = (name: "startDate" | "endDate") => (
+  const renderDate = (name: "startDate" | "endDate" | "killedAt") => (
     <FormField
       control={form.control}
       name={name}
       render={({ field }) => (
         <FormItem>
-          <FormLabel>{t(`timers.add.${name}`)}</FormLabel>
+          <div className="flex items-center justify-between">
+            <FormLabel>{t(`timers.add.${name}`)}</FormLabel>
+            {name === "killedAt" && (
+              <Button
+                type="button"
+                variant="ghost"
+                size="sm"
+                onClick={() => field.onChange(fiveMinutesAgo().toISOString())}
+              >
+                {t("timers.add.fiveMinutesAgo")}
+              </Button>
+            )}
+          </div>
           <FormControl
             render=<DateTimePicker
               value={field.value ? new Date(field.value) : undefined}
@@ -99,6 +114,11 @@ export const TimerAddDialog = ({ open, onOpenChange }: TimerAddDialogProps) => {
               className="w-full"
             />
           />
+          {name === "endDate" && hasNpcMaximum && !field.value && (
+            <p className="text-sm text-muted-foreground">
+              {t("timers.add.endDateHint")}
+            </p>
+          )}
           <FormMessage />
         </FormItem>
       )}
@@ -232,6 +252,7 @@ export const TimerAddDialog = ({ open, onOpenChange }: TimerAddDialogProps) => {
                 </>
               )}
             </div>
+            {!usesDates && renderDate("killedAt")}
           </DialogForm>
         </Form>
       </ScrollableDialogContent>

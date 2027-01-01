@@ -1,6 +1,7 @@
 import { type BuildSubstitute, substituteOf } from "./build-substitutes";
 import { referenceBuilds } from "./reference-builds";
-import { setForBuildFight, tunesItems } from "./build-settings";
+import { setForFight } from "@/lib/fight/fight-conditions";
+import { tunesItems } from "./build-settings";
 import { groupBy, orderBy, pick, sum, uniqBy } from "es-toolkit";
 import type { CatalogItemDto } from "@lootlog/client/catalog";
 import {
@@ -1178,7 +1179,7 @@ export const findBuild = async (
   };
 
   const search = async () => {
-    const bare = setForBuildFight(input.set, options);
+    const bare = setForFight(input.set, options);
     const wearing = wearable(bare);
     const worn = withoutSkipped(wearing);
 

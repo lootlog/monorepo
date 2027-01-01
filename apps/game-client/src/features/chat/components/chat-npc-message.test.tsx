@@ -6,6 +6,7 @@ import { ChatTranscriptPopups } from "./chat-transcript-popups";
 import { createGuildPreferencesTest } from "@/test/guild-preferences-test";
 import userEvent from "@testing-library/user-event";
 import {
+  act,
   fireEvent,
   render as renderUi,
   screen,
@@ -19,6 +20,7 @@ import type {
 } from "@lootlog/client/main";
 
 import { ChatNpcMessage } from "./chat-npc-message";
+import { useNotificationsStore } from "@/store/notifications.store";
 
 const render = (ui: ReactElement) =>
   renderUi(ui, { wrapper: createChatTestWrapper().wrapper });
@@ -64,6 +66,38 @@ const member: GuildMember = {
 };
 
 describe("ChatNpcMessage", () => {
+  it("marks only reports preceding a kill in the same organization and world, even without a notification", () => {
+    const npc = { ...makeChatMessage().npc!, world: "luvia" };
+    const message = makeChatMessage({ npc });
+
+    const view = (report: ChatMessageType) => (
+      <ChatNpcMessage all={false} guildName="Guild" message={report} />
+    );
+
+    const { rerender } = render(view(message));
+
+    const kill = {
+      guildId: message.guildId,
+      world: npc.world,
+      npcId: npc.id,
+      killedAtMs: Date.parse(message.timestamp) + 1000,
+    };
+
+    act(() => {
+      useNotificationsStore
+        .getState()
+        .markNpcKilled({ ...kill, guildId: "other" });
+      useNotificationsStore
+        .getState()
+        .markNpcKilled({ ...kill, world: "other" });
+    });
+    expect(screen.queryByText("Zbity")).not.toBeInTheDocument();
+    act(() => useNotificationsStore.getState().markNpcKilled(kill));
+    expect(screen.getByText("Zbity")).toBeVisible();
+    rerender(view({ ...message, timestamp: "2026-01-01T10:01:00.000Z" }));
+    expect(screen.queryByText("Zbity")).not.toBeInTheDocument();
+  });
+
   it("copies the NPC location through the context menu", async () => {
     const user = userEvent.setup();
     const writeText = vi.spyOn(navigator.clipboard, "writeText");

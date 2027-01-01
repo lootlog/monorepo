@@ -267,6 +267,12 @@ const TimerNpcId = Schema.Number.check(Schema.isInt()).check(
 export type TimerNpcSearchQuery = typeof TimerNpcSearchQuery.Type;
 
 export const TimerNpcSearchQuery = Schema.Struct({
+  includeDeleted: Schema.optionalKey(
+    Schema.Boolean.annotate({
+      description:
+        "Include NPCs whose automatic timer was deleted. Defaults to false.",
+    }),
+  ),
   search: Schema.optionalKey(
     SearchText.annotate({
       description: "Case-insensitive substring of the NPC name.",

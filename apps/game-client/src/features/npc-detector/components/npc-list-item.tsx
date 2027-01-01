@@ -3,6 +3,9 @@ import { HeroTrackerStatus } from "@/components/hero-tracker-status";
 import { ListRow } from "@/components/list-row";
 import { ListRowArrival } from "@/components/list-row-arrival";
 import { NpcTile } from "@/components/npc-tile";
+import { NotificationGoingList } from "@/components/common/notification-going-list";
+import { getNpcWorldKey } from "@/store/notifications.store";
+import { useGlobalStore } from "@/store/global.store";
 import { IconButton } from "@/components/ui/icon-button";
 import { NpcType } from "@/api/npcs.api";
 import { cn } from "cn";
@@ -12,9 +15,10 @@ import {
   type DetectorSettings,
 } from "@lootlog/schema/account-preferences";
 import type { NpcTypeColors } from "@lootlog/schema/npc-appearance";
-import type {
-  GameNpcWithLocation,
-  NpcDetectorState,
+import {
+  markNpcNotificationsSent,
+  type GameNpcWithLocation,
+  type NpcDetectorState,
 } from "@/store/npc-detector.store";
 import { AlertTriangle, Megaphone, Users, XIcon } from "lucide-react";
 import {
@@ -55,7 +59,6 @@ type NpcListItemProps = {
     | "startNpcPartyGathering"
   >;
   removeNpc: NpcDetectorState["removeNpc"];
-  setNpcStates: NpcDetectorState["setNpcStates"];
   setOpen: ReturnType<typeof useWindowsStore.getState>["setOpen"];
   npcTypeColors?: NpcTypeColors;
 };
@@ -69,11 +72,14 @@ export const NpcListItem = ({
   hasMultipleNpcs,
   orchestration,
   removeNpc,
-  setNpcStates,
   setOpen,
   npcTypeColors,
 }: NpcListItemProps) => {
   const selectedGuildId = useSelectedLootlogGuildId();
+
+  const joinedGuilds = useGlobalStore(
+    (state) => state.socketState.joinedGuilds,
+  );
 
   const {
     isCreatingNpcPartyGathering,
@@ -112,12 +118,9 @@ export const NpcListItem = ({
     });
   };
 
-  const markNotificationSent = () =>
-    setNpcStates([{ npcId: npc.id, npc: { notificationSentAt: Date.now() } }]);
-
   const handleSendNotification = async () => {
     const markAlertSent = () => {
-      markNotificationSent();
+      markNpcNotificationsSent([npc.id]);
 
       if (selectOwnedReadyRoom(readReadyRoomCache()))
         setOpen("party-finder", true);
@@ -145,7 +148,7 @@ export const NpcListItem = ({
 
     try {
       await startNpcPartyGathering({ npc, guildId: gatheringGuildId, world });
-      markNotificationSent();
+      markNpcNotificationsSent([npc.id]);
     } catch (error) {
       console.warn("Failed to gather party:", error);
       showRuntimeMessage(t("actions.gatherPartyFailed"));
@@ -195,6 +198,14 @@ export const NpcListItem = ({
           <span className="ll:shrink-0 ll:tabular-nums">
             ({npc.x}, {npc.y})
           </span>
+          <NotificationGoingList
+            compact
+            scope={{
+              notificationIds: [],
+              npcKey: getNpcWorldKey(npc.id, world),
+              guildIds: joinedGuilds,
+            }}
+          />
         </div>
       </div>
       <div className="ll:relative ll:flex ll:shrink-0 ll:items-center">

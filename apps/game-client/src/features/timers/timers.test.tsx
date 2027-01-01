@@ -264,6 +264,61 @@ it("offers no manual timer to a member who cannot write timers", () => {
   ).not.toBeInTheDocument();
 });
 
+it("keeps the lower level and matching timers when replacing the upper level", async () => {
+  const user = userEvent.setup();
+  mountTimers(() => useTimersStore.setState({ timerFiltersEnabled: true }));
+  fireEvent.change(screen.getByLabelText("Poziom od"), {
+    target: { value: "100" },
+  });
+  const upper = screen.getByLabelText("Poziom do");
+  await user.clear(upper);
+  expect(screen.getByText(/\[H\] Tanroth/)).toBeVisible();
+  await user.type(upper, "150");
+  await user.tab();
+  expect(screen.getByLabelText("Poziom od")).toHaveValue(100);
+  expect(upper).toHaveValue(150);
+  expect(screen.getByText(/\[H\] Tanroth/)).toBeVisible();
+});
+
+it("previews timers outside the saved range within the current search and Organization", async () => {
+  const user = userEvent.setup();
+  mountTimers(({ queryClient }) => {
+    const timer = createVisibleTimer();
+    queryClient.setQueryData(queryKeys.timers("gefion"), [
+      timer,
+      {
+        ...timer,
+        guildId: "guild-2",
+        npc: { ...timer.npc, name: "Tanroth II" },
+      },
+      { ...timer, timerKey: "kic", npc: { ...timer.npc, name: "Kic" } },
+    ]);
+    useTimersStore.setState({
+      timerFiltersEnabled: true,
+      timerFiltersSearchText: "tan",
+    });
+  });
+  fireEvent.change(screen.getByLabelText("Poziom do"), {
+    target: { value: "90" },
+  });
+  expect(screen.queryByText(/\[H\] Tanroth/)).not.toBeInTheDocument();
+  await user.click(screen.getByRole("button", { name: "Opcje timerów" }));
+  const preview = await screen.findByRole("button", { name: /Pokaż ukryte/ });
+  await user.click(preview);
+  expect(screen.getByText(/\[H\] Tanroth/)).toBeVisible();
+  expect(screen.queryByText(/Tanroth II|Kic/)).not.toBeInTheDocument();
+  expect(screen.getByLabelText("Poziom do")).toHaveValue(90);
+  expect(useTimersStore.getState().timerFiltersSearchText).toBe("tan");
+  await user.click(preview);
+  expect(screen.queryByText(/\[H\] Tanroth/)).not.toBeInTheDocument();
+  await user.click(preview);
+  await user.keyboard("{Escape}");
+  fireEvent.change(screen.getByLabelText("Poziom do"), {
+    target: { value: "95" },
+  });
+  expect(screen.queryByText(/\[H\] Tanroth/)).not.toBeInTheDocument();
+});
+
 it("recovers from empty filters without erasing the user's saved hidden timers", async () => {
   const user = userEvent.setup();
   mountTimers(() =>

@@ -16,6 +16,34 @@ const t = getFixedT("events");
 
 type Data = ReturnType<typeof useEventTarget>;
 
+function guardLabel(mode: NonNullable<Data["hero"]>["guardMode"]) {
+  if (mode === "AUTOMATIC") return t("automatic");
+
+  return t(mode === "ACTIVE_ASSIGNED" ? "activeAssigned" : "assigned");
+}
+
+function managementMode(
+  connected: boolean,
+  showManagement: boolean,
+  options: ReactNode,
+  automatic: boolean,
+  access: Data["access"],
+  status: ReturnType<typeof useEventSignup>["status"],
+) {
+  if (!connected) return null;
+
+  if (showManagement) return "settings";
+
+  if (
+    options ||
+    automatic ||
+    !access.allows(Capability.LOOTLOG_EVENTS_MANAGE_WINDOWS)
+  )
+    return null;
+
+  return status === "NO_TIMER" || status === "OVERDUE" ? "recovery" : null;
+}
+
 export function EventBoard({
   targetRef,
   connected,
@@ -46,42 +74,46 @@ export function EventBoard({
   const locations = mapsForTarget(hero);
   const automatic = hero.guardMode === "AUTOMATIC";
 
-  const { signupNotice, assignmentCap } = useEventSignup(
+  const { signupNotice, assignmentCap, status, previewSignup } = useEventSignup(
     targetRef,
     hero,
     timer,
     now,
   );
 
+  const mode = managementMode(
+    connected,
+    showManagement,
+    options,
+    automatic,
+    access,
+    status,
+  );
+
   return (
     <>
       <div
-        hidden={!options}
+        hidden={!options && !mode}
         className="ll:min-h-0 ll:overflow-y-auto ll:space-y-2 ll:p-2"
       >
         {options}
         {alerts}
         {showManagement && (
-          <>
-            <p className="ll:text-muted-foreground">
-              {t(
-                automatic
-                  ? "automatic"
-                  : hero.guardMode === "ACTIVE_ASSIGNED"
-                    ? "activeAssigned"
-                    : "assigned",
-              )}
-            </p>
-            {connected && (
-              <EventAdministration
-                key={timer?.windowId ?? timer?.maxSpawnTime ?? hero.id}
-                targetRef={targetRef}
-                access={access}
-                timer={timer}
-                settlementPolicy={hero.settlementPolicy}
-              />
-            )}
-          </>
+          <p className="ll:text-muted-foreground">
+            {guardLabel(hero.guardMode)}
+          </p>
+        )}
+        {mode && (
+          <EventAdministration
+            key={timer?.windowId ?? timer?.maxSpawnTime ?? hero.id}
+            targetRef={targetRef}
+            access={access}
+            timer={timer}
+            settlementPolicy={hero.settlementPolicy}
+            now={now}
+            recovery={mode === "recovery"}
+            previewSignup={automatic ? undefined : previewSignup}
+          />
         )}
       </div>
       <div

@@ -325,6 +325,7 @@ describe("chat helpers", () => {
         kind: "npc-group",
         key: "npc-group:npc-1",
         count: 2,
+        lastReportAt: secondNpcMessage.timestamp,
         messageIds: ["npc-1", "npc-2"],
         message: firstNpcMessage,
       },
@@ -394,6 +395,7 @@ describe("chat helpers", () => {
         kind: "npc-group",
         key: "npc-group:npc-a-1",
         count: 2,
+        lastReportAt: "2026-01-01T10:00:10.000Z",
         messageIds: ["npc-a-1", "npc-a-2"],
         message: expect.objectContaining({ id: "npc-a-1" }),
       },
@@ -401,52 +403,56 @@ describe("chat helpers", () => {
         kind: "npc-group",
         key: "npc-group:npc-b-1",
         count: 2,
+        lastReportAt: "2026-01-01T10:00:15.000Z",
         messageIds: ["npc-b-1", "npc-b-2"],
         message: expect.objectContaining({ id: "npc-b-1" }),
       },
     ]);
   });
 
-  it("does not group NPC messages when their payload differs", () => {
-    const renderables = getChatRenderableMessages([
-      makeChatMessage({
-        id: "npc-1",
-        message: "",
-        timestamp: "2026-01-01T10:00:00.000Z",
-        type: MessageType.NPC,
-        npc: { ...hydraNpc },
-      }),
-      makeChatMessage({
-        id: "npc-2",
-        message: "",
-        timestamp: "2026-01-01T10:00:30.000Z",
-        type: MessageType.NPC,
-        npc: { ...hydraNpc, x: 4 },
-      }),
-    ]);
+  it.each([{ x: 4 }, { world: "tempest" }])(
+    "keeps separate NPC reports for a different %o",
+    (difference) => {
+      const renderables = getChatRenderableMessages([
+        makeChatMessage({
+          id: "npc-1",
+          message: "",
+          timestamp: "2026-01-01T10:00:00.000Z",
+          type: MessageType.NPC,
+          npc: { ...hydraNpc },
+        }),
+        makeChatMessage({
+          id: "npc-2",
+          message: "",
+          timestamp: "2026-01-01T10:00:30.000Z",
+          type: MessageType.NPC,
+          npc: { ...hydraNpc, ...difference },
+        }),
+      ]);
 
-    expect(renderables).toEqual([
-      {
-        kind: "date-divider",
-        key: "date-divider:2026-01-01",
-        timestamp: "2026-01-01T10:00:00.000Z",
-      },
-      {
-        kind: "npc-group",
-        key: "npc-group:npc-1",
-        count: 1,
-        messageIds: ["npc-1"],
-        message: expect.objectContaining({ id: "npc-1" }),
-      },
-      {
-        kind: "npc-group",
-        key: "npc-group:npc-2",
-        count: 1,
-        messageIds: ["npc-2"],
-        message: expect.objectContaining({ id: "npc-2" }),
-      },
-    ]);
-  });
+      expect(renderables).toEqual([
+        {
+          kind: "date-divider",
+          key: "date-divider:2026-01-01",
+          timestamp: "2026-01-01T10:00:00.000Z",
+        },
+        {
+          kind: "npc-group",
+          key: "npc-group:npc-1",
+          count: 1,
+          messageIds: ["npc-1"],
+          message: expect.objectContaining({ id: "npc-1" }),
+        },
+        {
+          kind: "npc-group",
+          key: "npc-group:npc-2",
+          count: 1,
+          messageIds: ["npc-2"],
+          message: expect.objectContaining({ id: "npc-2" }),
+        },
+      ]);
+    },
+  );
 
   it("keeps the first report stable while counting a fifteen-message NPC burst", () => {
     const firstMessage = makeChatMessage({
@@ -480,6 +486,7 @@ describe("chat helpers", () => {
         kind: "npc-group",
         key: "npc-group:npc-0",
         count: 15,
+        lastReportAt: "2026-01-01T10:00:14.000Z",
         messageIds: messages.map((message) => message.id),
         message: firstMessage,
       },

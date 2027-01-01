@@ -6,6 +6,9 @@ export type ChatSubmitAction =
       kind: "clear";
     }
   | {
+      kind: "mute";
+    }
+  | {
       kind: "party";
       description?: string;
     }
@@ -38,6 +41,8 @@ export const getChatSubmitAction = ({
   canClearChat: boolean;
   messageValue: string;
 }): ChatSubmitAction => {
+  if (messageValue.trim() === "/mute") return { kind: "mute" };
+
   if (messageValue.trim() === "/clr" && canClearChat) {
     return {
       kind: "clear",

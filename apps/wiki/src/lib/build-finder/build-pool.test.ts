@@ -4,8 +4,11 @@ import type { CatalogItemDto } from "@lootlog/client/catalog";
 import { configureApiClients } from "@lootlog/client/transport";
 import {
   buildPool,
+  hasBuildEquipment,
   isSkippedItem,
   loadBuildPool,
+  slotItemFilters,
+  withSlotFilters,
   withoutDominated,
 } from "./build-pool";
 
@@ -76,12 +79,14 @@ const CATALOG = [
 ];
 
 const catalogAnswer = (url: URL) => {
+  const ids = url.searchParams.getAll("ids").map(Number);
   const rarities = url.searchParams.getAll("rarities");
   const minLevel = Number(url.searchParams.get("minLevel") ?? 0);
   const maxLevel = Number(url.searchParams.get("maxLevel") ?? Infinity);
 
   const hits = CATALOG.filter(
-    ({ rarity, lvl }) =>
+    ({ id, rarity, lvl }) =>
+      (ids.length === 0 || ids.includes(id)) &&
       lvl >= minLevel &&
       lvl <= maxLevel &&
       (rarities.length === 0 || (rarity !== null && rarities.includes(rarity))),
@@ -110,6 +115,13 @@ const answerFromCatalog = () =>
   );
 
 describe("build pool", () => {
+  it("keeps equipped builds optimizable when the shortlist allows no replacements", () => {
+    const pool = new Map([["helmet" as const, []]]);
+
+    expect(hasBuildEquipment(pool, { weapon: 42 })).toBe(true);
+    expect(hasBuildEquipment(pool, {})).toBe(false);
+  });
+
   let restore = () => {};
 
   afterEach(() => {
@@ -122,6 +134,49 @@ describe("build pool", () => {
       TOP,
       OTHER_KIND,
     ]);
+  });
+
+  it("looks up shortlisted replacements outside ranked tiers and never widens disjoint lists", async () => {
+    restore = configureApiClients({
+      catalog: { baseUrl: "https://catalog.test" },
+    });
+    answerFromCatalog();
+    const client = new QueryClient();
+
+    const helmets = async (
+      allowedItems: CatalogItemDto[],
+      availableOnly = true,
+    ) => {
+      const rules = withSlotFilters(
+        {
+          all: {
+            ...NO_FILTERS,
+            availableItems: [COMMON, OLD_LEGENDARY, EVENT_HELMET],
+            availableOnly,
+            withoutEvents: true,
+          },
+          slots: {},
+        },
+        "helmet",
+        { allowedItems },
+      );
+
+      const pool = await loadBuildPool(
+        client,
+        { profession: "h", level: 300 },
+        ["helmet"],
+        (slot) => slotItemFilters(rules, slot),
+      );
+
+      return pool.get("helmet");
+    };
+
+    expect(await helmets([COMMON, EVENT_HELMET, RETIRED_HELMET])).toEqual([
+      COMMON,
+    ]);
+    expect(await helmets([RETIRED_HELMET])).toEqual([]);
+    expect(await helmets([RETIRED_HELMET], false)).toEqual([RETIRED_HELMET]);
+    expect(await helmets([])).toEqual([COMMON, OLD_LEGENDARY]);
   });
 
   it("keeps the same candidates when the catalog reshuffles tied helmets", () => {
@@ -172,6 +227,32 @@ describe("build pool", () => {
     expect((pool.get("helmet") ?? []).map(({ id }) => id)).toEqual([
       OLD_LEGENDARY.id,
     ]);
+  });
+
+  it("falls back to common gear when every ranked item is excluded without ignoring an explicit level floor", async () => {
+    restore = configureApiClients({
+      catalog: { baseUrl: "https://catalog.test" },
+    });
+    answerFromCatalog();
+    const client = new QueryClient();
+
+    const eligible = async (minLevel: number) => {
+      const pool = await loadBuildPool(
+        client,
+        { profession: "h", level: 300 },
+        ["helmet"],
+        () => ({
+          ...NO_FILTERS,
+          minLevel,
+          excludedItems: [...HEROIC_HELMETS, EVENT_HELMET, RETIRED_HELMET],
+        }),
+      );
+
+      return pool.get("helmet");
+    };
+
+    expect(await eligible(290)).toEqual([COMMON]);
+    expect(await eligible(301)).toEqual([]);
   });
 
   it("allows only current auction weapons through the reference event filter", () => {

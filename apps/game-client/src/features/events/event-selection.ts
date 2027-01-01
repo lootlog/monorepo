@@ -1,5 +1,3 @@
-import { create } from "zustand";
-
 export type EventTargetRef = {
   guildId: string;
   world: string;
@@ -12,10 +10,3 @@ export type Monster = EventTargetRef & {
   name: string;
   eventName: string;
 };
-
-type Selection = {
-  targetId?: string;
-  secondaryId?: string;
-};
-
-export const useEventSelection = create<Selection>(() => ({}));

@@ -1,4 +1,3 @@
-import { type EquipmentSet, unequipSlot } from "@lootlog/domain/equipment-set";
 import {
   PROFESSION_SHORTNAMES,
   type ProfessionShortname,
@@ -12,14 +11,9 @@ import type {
   BuildItemFilters,
   BuildItemRules,
   BuildSlotId,
-  ExcludedItem,
+  BuildItemRef,
 } from "./build-pool";
 import type { BuildSearchOptions } from "./build-search";
-
-export const setForBuildFight = (
-  set: EquipmentSet,
-  settings: Pick<BuildSearchOptions, "withoutBlessings">,
-) => (settings.withoutBlessings ? unequipSlot(set, "blessing") : set);
 
 export const BUILD_RUN_OPTIONS = [100, 200, 500, 1000] as const;
 
@@ -98,7 +92,7 @@ export const withSlotsLocked = (
 
 export const withItemExcluded = (
   settings: BuildSettings,
-  item: ExcludedItem,
+  item: BuildItemRef,
 ): BuildSettings => {
   const { all } = settings.items;
 

@@ -1,6 +1,7 @@
 import { getSubtleBackgroundColor } from "@/utils/notifications-and-detector/background";
 import { getNpcType } from "@lootlog/domain/npc-type";
 import { Message } from "@/components/ui/message";
+import { NpcKilledBadge } from "@/components/common/npc-killed-badge";
 import { cn } from "cn";
 import { format } from "@/utils/local-date";
 import type { ChatMessageResponseDto as ChatMessageType } from "@lootlog/client/main";
@@ -22,6 +23,7 @@ type ChatNpcMessageViewProps = {
   appearance?: ChatAppearanceSettings;
   count?: number;
   guildName: string;
+  isKilled?: boolean;
   memberColor: string;
   message: ChatMessageType;
   npcTypeColors?: NpcTypeColors;
@@ -94,6 +96,7 @@ export const ChatNpcMessageView: FC<ChatNpcMessageViewProps> = (props) => {
           </span>
         ) : null}
         {wrapSender ? wrapSender(sender) : sender}{" "}
+        {props.isKilled ? <NpcKilledBadge /> : null}
         {appearance.npcLayout === "text" ? (
           <ChatNpcTextName
             appearance={appearance}

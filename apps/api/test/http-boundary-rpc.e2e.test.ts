@@ -14,7 +14,10 @@ import { Effect, Redacted, type Schema } from "effect";
 import type { ApiDatabaseValue } from "../src/database/drizzle/database.js";
 import { userWrappedTable } from "../src/database/drizzle/user.schema.js";
 import { payloadWith } from "./wrapped-fixtures.js";
-import { memberTable } from "../src/database/drizzle/organization.schema.js";
+import {
+  guildTable,
+  memberTable,
+} from "../src/database/drizzle/organization.schema.js";
 import { USER_PLANS } from "../src/plans/plan-catalog.js";
 import { omit } from "es-toolkit";
 import {
@@ -374,6 +377,12 @@ describe("API RPC boundary", () => {
   it("resolves a member identity only for an active member of that Organization", async () => {
     await databaseRuntime.runPromise(
       database
+        .update(guildTable)
+        .set({ reservationTimeGranularityMinutes: 30 })
+        .where(eq(guildTable.id, authorizedGuildId)),
+    );
+    await databaseRuntime.runPromise(
+      database
         .update(memberTable)
         .set({ active: false })
         .where(eq(memberTable.guildId, forbiddenGuildId)),
@@ -412,6 +421,7 @@ describe("API RPC boundary", () => {
     expect(active).toMatchObject({
       userId: caller.userId,
       memberId: member?.id,
+      reservationTimeGranularityMinutes: 30,
     });
     expect(missing.map((failure) => failure._tag)).toEqual([
       "RpcNotFoundError",

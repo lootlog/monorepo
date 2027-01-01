@@ -1,3 +1,4 @@
+import { currentEquipmentStat } from "./item-stat.js";
 import {
   itemClassPower,
   itemRarityFactor,
@@ -660,12 +661,14 @@ export const createdItemStats = (item: CreatedItem) => {
 
   const professions = canonicalProfessions(item.professions);
 
-  return [
+  const stat = [
     ...entries,
     `rarity=${CREATED_ITEM_RARITY_STAT[item.rarity]}`,
     ...(professions === "" ? [] : [`reqp=${professions}`]),
     `lvl=${item.level}`,
   ].join(";");
+
+  return currentEquipmentStat(item.type, stat);
 };
 
 const VALUE_RARITY: Record<CreatedItemRarity, number> = {

@@ -2,12 +2,14 @@ import { WorldSwitcher } from "@/components/common/world-switcher";
 import { KillStatsNpcTypeSelect } from "@/features/kills/components/kill-stats-npc-type-select";
 import { TRACKABLE_NPC_TYPES } from "@lootlog/domain/npc-type";
 import { StatisticsPeriodSelect } from "./statistics-period-select";
+import { StatisticsExcludedCharacters } from "./statistics-excluded-characters";
 import {
   toNpcType,
   type StatisticsDays,
   type StatisticsNpcType,
   type StatisticsSort,
   type StatisticsSortTab,
+  type StatisticsSearch,
 } from "./statistics-search";
 import type { StatisticsSortValue } from "./statistics-sort";
 
@@ -17,6 +19,7 @@ export type StatisticsFiltersProps = {
   onWorldChange: (world: string | undefined) => void;
   days: StatisticsDays;
   onDaysChange: (days: StatisticsDays) => void;
+  lootSearch?: StatisticsSearch;
   npcType?: {
     value: StatisticsNpcType | undefined;
     onChange: (type: StatisticsNpcType | undefined) => void;
@@ -36,6 +39,7 @@ export function StatisticsFilters({
   days,
   onDaysChange,
   npcType,
+  lootSearch,
 }: StatisticsFiltersProps) {
   return (
     <>
@@ -46,6 +50,7 @@ export function StatisticsFilters({
         showAllOption
       />
       <StatisticsPeriodSelect value={days} onValueChange={onDaysChange} />
+      {lootSearch && <StatisticsExcludedCharacters search={lootSearch} />}
       {npcType && (
         <KillStatsNpcTypeSelect
           types={TRACKABLE_NPC_TYPES}

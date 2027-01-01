@@ -2,17 +2,24 @@ import type { EquipmentSet } from "@lootlog/domain/equipment-set";
 import type { EquipmentSlotId } from "@lootlog/domain/equipment-slots";
 import { EquipmentGrid } from "@/components/equipment/equipment-grid";
 import { SavedSetSlot } from "@/components/equipment/saved-set-slot";
-import { useFighterProfile } from "@/hooks/use-fighter-profile";
+import { useSocketCatalog } from "@/hooks/use-socket-items";
+import {
+  hasSocketSymbol,
+  type SetItems,
+  wornItemsOf,
+} from "@/hooks/use-worn-items";
 import { t } from "@/i18n/messages";
 
 type BuildDollProps = {
   set: EquipmentSet;
+  itemsById: SetItems["itemsById"];
   label: string;
   changed: ReadonlySet<EquipmentSlotId>;
 };
 
-export function BuildDoll({ set, label, changed }: BuildDollProps) {
-  const { wornItems } = useFighterProfile(set);
+export function BuildDoll({ set, itemsById, label, changed }: BuildDollProps) {
+  const { items: symbols } = useSocketCatalog(hasSocketSymbol(set));
+  const wornItems = wornItemsOf({ set, itemsById, symbols });
 
   return (
     <figure className="flex flex-col items-center gap-2">

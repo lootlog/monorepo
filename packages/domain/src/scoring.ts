@@ -55,6 +55,7 @@ export const EVENT_SCORING_BOOLEAN_FACTORS = [
   "eligible",
   "memberPresentAtKill",
   "wasPresent",
+  "respawnDelayServed",
 ] as const;
 
 export const EVENT_SCORING_CONDITION_TYPES = [
@@ -409,7 +410,7 @@ const toOutcome = (met: boolean) => (met ? MET : NOT_MET);
 type EventScoringJoin =
   | { status: "UNKNOWN"; reason: EventScoringUnknownReason }
   | { status: "ABSENT" }
-  | { status: "JOINED"; delayMs: number };
+  | { status: "JOINED"; delayMs: number; elapsedSinceJoinMs: number };
 
 export function resolveEventScoringJoin(
   presence: EventScoringContext["presence"],
@@ -430,7 +431,12 @@ export function resolveEventScoringJoin(
 
   return participant.joinDelayMs === null
     ? { status: "ABSENT" }
-    : { status: "JOINED", delayMs: participant.joinDelayMs };
+    : {
+        status: "JOINED",
+        delayMs: participant.joinDelayMs,
+        elapsedSinceJoinMs:
+          presence.analysis.windowMs - participant.joinDelayMs,
+      };
 }
 
 function evaluateJoinCondition(
@@ -532,6 +538,18 @@ function evaluateCondition(params: {
   }
 
   if (condition.type === "BOOLEAN") {
+    if (condition.factor === "respawnDelayServed") {
+      const join = resolveEventScoringJoin(context.presence);
+
+      if (join.status === "UNKNOWN") return unknown(join.reason);
+
+      if (join.status === "ABSENT") return toOutcome(false);
+
+      const waitMs = Math.min(join.delayMs, 30 * 60_000);
+
+      return toOutcome(join.elapsedSinceJoinMs >= waitMs === condition.value);
+    }
+
     const values: Partial<Record<EventScoringBooleanFactor, boolean | null>> = {
       ...context.evidence,
       eligible: context.eligible,

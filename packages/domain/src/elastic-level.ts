@@ -1,5 +1,6 @@
 import { clamp } from "es-toolkit";
 import { itemAtLevel, levelFromStats } from "./item-level-scaling.js";
+import { currentEquipmentStat } from "./item-stat.js";
 
 export const ELASTIC_LEVELS = { min: 40, max: 300 } as const;
 
@@ -42,9 +43,12 @@ export const blessingLevel = (item: Parameters<typeof itemAtLevel>[0]) => {
 };
 
 export const itemForCharacter = <Item extends ElasticItem>(
-  item: Item,
+  observed: Item,
   characterLevel: number | null,
 ): Item => {
+  const stat = currentEquipmentStat(observed.type, observed.stat);
+  const item = stat === observed.stat ? observed : { ...observed, stat };
+
   if (item.elasticLevel) {
     return itemAtLevel(
       item,

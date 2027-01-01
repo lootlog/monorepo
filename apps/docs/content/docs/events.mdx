@@ -116,8 +116,13 @@ zależnie od ustawień potwora.
 
 ## Poszukiwania w grze
 
-Otwórz **Eventy** z menu dodatku. Wybierz organizację na górze okna,
-a potem potwora. Timery, Poszukiwania i Eventy korzystają z tego samego wyboru
+Otwórz **Eventy** z menu dodatku lub skrótem `Shift+E`. Skrót zmienisz
+w **Ustawienia → Sterowanie**. Wybierz organizację na górze okna,
+a potem potwora. Po ponownym zalogowaniu w tej samej przeglądarce zobaczysz
+ostatnio wybranego potwora, jeśli nadal jest dostępny. Dodatek pamięta wybór
+osobno dla każdego świata i organizacji.
+
+Timery, Poszukiwania i Eventy korzystają z tego samego wyboru
 organizacji dla danej postaci. Przy godzinach respu zobaczysz datę.
 Jeśli resp przechodzi przez północ, zobaczysz obie daty.
 
@@ -132,13 +137,29 @@ gracza i kliknij **Poproś o zmianę**. Nadal obstawiasz mapę, dopóki ktoś
 nie przyjmie prośby. Jeśli chcesz zejść od razu, wybierz **Wypisz się**.
 W trybie automatycznym nie trzeba się zapisywać.
 
+Jeśli zapisy ruszają np. 5 minut przed min respem, bez timera nie da się
+wyliczyć tej godziny. Osoba zarządzająca oknami może wtedy wybrać nad listą
+map **Otwórz okno respu**. Podaj znane godziny min i max respu. Przed
+potwierdzeniem zobaczysz, kiedy ruszą zapisy. Okno dotyczy tylko tego potwora
+w evencie i nie zmienia wspólnego timera.
+
+Jeśli zapisy blokuje błędne okno po max respie, wybierz **Anuluj okno respu**
+i podaj powód. Trafi on do historii. Anulowanie nie daje punktów i samo
+nie otwiera zapisów. Jeśli nie znasz godzin respu, zamiast je zgadywać,
+ustaw w edycji eventu konkretny termin zapisów dla całego eventu.
+
 - **Moje** pokazuje Twoje zapisy na wybranego potwora.
 - **Bez obstawy** pokazuje wolne mapy i potwierdzone luki, np. gdy jedyny
   zapisany gracz jest AFK. Przed minimalnym respem pokazuje tylko mapy bez zapisu. Pomija mapy, na których ktoś był niedawno.
   Brak danych o obecności nie oznacza wolnej mapy.
 - Kliknij **Wizyta**, żeby zacząć od najdawniej odwiedzonych map.
   Ponowne kliknięcie przywraca domyślną kolejność.
-- Wizyta mówi, że ktoś był na mapie. Zapis mówi, kto podjął się obstawy.
+- **Wolna** oznacza brak zapisu. Ktoś może sprawdzać tę mapę bez zapisu.
+  W kolumnie **Wizyta** zobaczysz wtedy **Teraz**. Po wyjściu gracza
+  pojawi się czas od ostatniej wizyty. Rozwiń wiersz, żeby zobaczyć nick,
+  jeśli masz włączone **Nicki graczy**.
+- **Po max** przy wizycie oznacza, że ktoś był na mapie już po maksymalnym
+  czasie respu. Samo sprawdzenie mapy nie jest zapisem na obstawę.
 - Herosi eventowi nie mają limitu poziomu w grze. Postać na 300. poziomie
   może obstawiać herosa eventowego na 40. poziomie i odwrotnie.
   Organizator może ustawić własny zakres poziomów obstawy.
@@ -264,6 +285,12 @@ Najczęstsze warunki:
   oknie. Dopuszczalne spóźnienie wpisujesz w minutach i sekundach, 0 to brak
   tolerancji. Długość obstawy sprawdź osobnym warunkiem, np. „% respu
   obstawionego co najmniej 90%”.
+- **Minął czas kary za spóźnienie** (Tak / nie) ustaw na **Tak** w każdej
+  regule podstawy lub bonusu, którą chcesz wstrzymać. Gracz, który dołączył
+  5 minut po początku respu, musi odczekać kolejne 5 minut. Przy spóźnieniu
+  o 30 minut lub więcej czeka 30 minut. Czas biegnie od pierwszego dołączenia
+  do końca okna respu, również podczas przerw. Punktualni nie czekają, a reguły
+  bez tego warunku działają jak wcześniej.
 - **Wielkość grupy** liczy osoby razem z ocenianym graczem. Może uwzględniać wszystkich w
   oknie, obecnych przy biciu, z wymaganym udziałem w całym oknie albo
   liczebność zmieniającą się w czasie. Ostatni sposób sprawdza, jaki procent

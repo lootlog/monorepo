@@ -41,10 +41,10 @@ export function MapCardStatus({
         <MapOccupancyLabel
           occupancy={occupancy}
           now={now}
-          signedUp={signedUp}
+          maxSpawnTime={policy?.maxSpawnTime}
         />
       )}
-      {!windowActive && !eventEnded && missesSignups && (
+      {!eventEnded && missesSignups && (
         <span className="text-xs text-muted-foreground">
           {t("events.occupancy.noSignups")}
         </span>

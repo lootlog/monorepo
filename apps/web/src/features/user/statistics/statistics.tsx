@@ -50,6 +50,15 @@ function hasComparisonHistory(
   );
 }
 
+function useStatisticsWorlds(selectedWorld: StatisticsSearch["world"]) {
+  const lifetime = useGetUserKillStats();
+  const worlds = lifetime.data?.worlds ?? [];
+
+  return selectedWorld && !worlds.includes(selectedWorld)
+    ? [...worlds, selectedWorld]
+    : worlds;
+}
+
 export function Statistics() {
   const { t } = useTranslation();
   const search = useSearch({ from: "/_authenticated/@me/statistics" });
@@ -80,11 +89,7 @@ export function Statistics() {
     },
   );
 
-  const lifetime = useGetUserKillStats();
-
-  const worlds = [...(lifetime.data?.worlds ?? [])];
-
-  if (search.world && !worlds.includes(search.world)) worlds.push(search.world);
+  const worlds = useStatisticsWorlds(search.world);
   const data = analytics.data;
 
   const inset =
@@ -93,6 +98,7 @@ export function Statistics() {
       : data.meta.coverage === "unavailable";
 
   const filterProps: StatisticsFiltersProps = {
+    lootSearch: isLoots && !search.characterId ? search : undefined,
     world: search.world,
     worlds,
     onWorldChange: (world) =>
@@ -137,6 +143,7 @@ export function Statistics() {
               days: 30,
               world: undefined,
               characterId: undefined,
+              excludedCharacters: undefined,
               npcType: undefined,
               sort: undefined,
               asc: undefined,

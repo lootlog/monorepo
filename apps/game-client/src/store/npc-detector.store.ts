@@ -42,6 +42,16 @@ const hasNpcFieldChange = (
   return false;
 };
 
+export const markNpcNotificationsSent = (npcIds: readonly number[]) => {
+  const notificationSentAt = Date.now();
+
+  useNpcDetectorStore
+    .getState()
+    .setNpcStates(
+      npcIds.map((npcId) => ({ npcId, npc: { notificationSentAt } })),
+    );
+};
+
 export const useNpcDetectorStore = create<NpcDetectorState>()((set) => ({
   npcs: [],
   activeDetectionAnimations: {},

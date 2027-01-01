@@ -1,5 +1,10 @@
 import { useSharedContextMenuTarget } from "@/components/common/shared-context-menu-registry";
 import { getMemberColorHex } from "@/utils/member-color";
+import {
+  getNpcKillKey,
+  useNotificationsStore,
+} from "@/store/notifications.store";
+import { getTimerNpcId } from "@lootlog/domain/npc-identity";
 import type {
   ChatMessageResponseDto as ChatMessageType,
   MemberSummaryResponseDto as GuildMember,
@@ -16,6 +21,7 @@ type ChatNpcMessageProps = {
   all: boolean;
   appearance?: ChatAppearanceSettings;
   count?: number;
+  lastReportAt?: string;
   guildName?: string;
   member?: GuildMember;
   message: ChatMessageType;
@@ -26,6 +32,7 @@ export const ChatNpcMessage: FC<ChatNpcMessageProps> = ({
   all,
   appearance,
   count = 1,
+  lastReportAt,
   guildName,
   member,
   message,
@@ -33,6 +40,14 @@ export const ChatNpcMessage: FC<ChatNpcMessageProps> = ({
 }) => {
   const memberColor = getMemberColorHex(member);
   const { npc } = message;
+
+  const killKey = npc?.world
+    ? getNpcKillKey(message.guildId, npc.world, getTimerNpcId(npc))
+    : undefined;
+
+  const killedAt = useNotificationsStore((state) =>
+    killKey ? state.recentNpcKills.get(killKey) : undefined,
+  );
 
   const menuTarget = useSharedContextMenuTarget(
     message.id,
@@ -52,6 +67,10 @@ export const ChatNpcMessage: FC<ChatNpcMessageProps> = ({
         appearance={appearance}
         count={count}
         guildName={guildName}
+        isKilled={
+          killedAt !== undefined &&
+          Date.parse(lastReportAt ?? message.timestamp) <= killedAt
+        }
         memberColor={memberColor}
         message={message}
         npcTypeColors={npcTypeColors}

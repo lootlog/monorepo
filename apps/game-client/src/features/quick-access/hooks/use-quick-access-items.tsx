@@ -71,6 +71,7 @@ export const useQuickAccessItems = () => {
     {
       windowId: "events",
       label: t("buttons.events"),
+      hotkeyAction: "toggle-events",
       icon: <CalendarRange aria-hidden="true" className={ICON_CLASS_NAME} />,
     },
     {

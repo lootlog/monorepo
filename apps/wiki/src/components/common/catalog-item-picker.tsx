@@ -1,7 +1,6 @@
 import { keepPreviousData } from "@tanstack/react-query";
 import { useState } from "react";
 import { type CatalogItemDto, useGetItems } from "@lootlog/client/catalog";
-import { CREATED_ITEM_TYPES } from "@lootlog/domain/item-creation";
 import { CommandDialog, CommandList } from "@lootlog/ui/components/command";
 import { useDebounce } from "@lootlog/ui/hooks/use-debounce";
 import {
@@ -18,17 +17,23 @@ import { EMPTY_ITEMS_SEARCH } from "@/navigation/wiki-navigation";
 
 const HITS = 40;
 
-type BaseItemPickerProps = {
+type CatalogItemPickerProps = {
+  types: readonly string[];
+  title: string;
+  description: string;
   open: boolean;
   onOpenChange: (open: boolean) => void;
   onPick: (item: CatalogItemDto) => void;
 };
 
-export function BaseItemPicker({
+export function CatalogItemPicker({
+  types,
+  title,
+  description,
   open,
   onOpenChange,
   onPick,
-}: BaseItemPickerProps) {
+}: CatalogItemPickerProps) {
   const [query, setQuery] = useState("");
   const [selectedValue, setSelectedValue] = useState("");
   const debouncedQuery = useDebounce(query.trim(), 150);
@@ -40,7 +45,7 @@ export function BaseItemPicker({
           ...EMPTY_ITEMS_SEARCH,
           query: debouncedQuery,
           scope: "equipment",
-          types: CREATED_ITEM_TYPES.join(","),
+          types: types.join(","),
         }),
         limit: HITS,
       },
@@ -62,8 +67,8 @@ export function BaseItemPicker({
       onOpenChange={onOpenChange}
       value={highlightedValue}
       onValueChange={setSelectedValue}
-      title={t("itemCreator.basePickerTitle")}
-      description={t("itemCreator.basePickerDescription")}
+      title={title}
+      description={description}
       className={ITEM_PICKER_DIALOG_CLASS}
     >
       <ItemPickerInput

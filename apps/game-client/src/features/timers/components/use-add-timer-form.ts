@@ -1,4 +1,4 @@
-import { useRef, useState, type KeyboardEvent } from "react";
+import { useState, type KeyboardEvent } from "react";
 import { Schema } from "effect";
 import { useCreateManualTimer } from "@/hooks/api/use-create-manual-timer";
 import { useDebounce } from "@lootlog/ui/hooks/use-debounce";
@@ -26,22 +26,30 @@ const FormSchema = Schema.Struct({
   name: Schema.String,
   minDuration: Schema.optional(Schema.String),
   maxDuration: Schema.optional(Schema.String),
+  killedAt: Schema.optional(Schema.String),
   lvl: Schema.optional(Schema.String),
   type: Schema.optional(Schema.Literals([...MANUAL_TIMER_NPC_TYPES, ""])),
   startDate: Schema.optional(Schema.String),
   endDate: Schema.optional(Schema.String),
 });
 
-const ValidatedFormSchema = Schema.toStandardSchemaV1(
-  FormSchema.check(
-    Schema.makeFilter((data) =>
-      validateManualTimerForm(data).map(({ field, code, params }) => ({
-        path: [field],
-        issue: t(`addForm.validation.${code}`, params),
-      })),
+const createFormSchema = (
+  useDates: boolean,
+  npc?: SearchTimersNpcResponseDto,
+) =>
+  Schema.toStandardSchemaV1(
+    FormSchema.check(
+      Schema.makeFilter((data) =>
+        validateManualTimerForm(
+          useDates ? { ...data, useDates } : data,
+          npc,
+        ).map(({ field, code, params }) => ({
+          path: [field],
+          issue: t(`addForm.validation.${code}`, params),
+        })),
+      ),
     ),
-  ),
-);
+  );
 
 type FormValues = typeof FormSchema.Type;
 
@@ -77,6 +85,7 @@ const INITIAL_VALUES: FormValues = {
   name: "",
   minDuration: "",
   maxDuration: "",
+  killedAt: "",
   lvl: "",
   type: "",
   startDate: "",
@@ -93,14 +102,20 @@ export function useAddTimerForm({
   const [searchQuery, setSearchQuery] = useState("");
   const [customDatesEnabled, setCustomDatesEnabled] = useState(false);
 
-  const selectedNpcRef = useRef<SearchTimersNpcResponseDto | null>(null);
-  const debouncedSearch = useDebounce(searchQuery, 300);
+  const [selectedNpc, setSelectedNpc] = useState<SearchTimersNpcResponseDto>();
+  const debouncedSearch = useDebounce(searchQuery.trim(), 300);
 
   const selectedGuildId = resolveTargetGuildId(guildId);
-  const npcSearchParams = { limit: 10, search: debouncedSearch, world };
+
+  const npcSearchParams = {
+    limit: 10,
+    search: debouncedSearch,
+    world,
+    includeDeleted: true,
+  };
 
   const {
-    data: npcResults,
+    data,
     isError: npcSearchFailed,
     isFetching: npcSearchLoading,
     refetch: retryNpcSearch,
@@ -110,16 +125,17 @@ export function useAddTimerForm({
     {
       query: {
         enabled: debouncedSearch.length >= 2 && !!selectedGuildId,
-        staleTime: 60000,
+        staleTime: 0,
       },
     },
   );
 
+  const npcResults = searchQuery.trim() === debouncedSearch ? data : undefined;
   const suggestions = useSuggestionList(npcResults ?? []);
   const showSuggestions = suggestions.isOpen;
 
   const { values, errors, field, setValues, handleSubmit } = useSchemaForm({
-    schema: ValidatedFormSchema,
+    schema: createFormSchema(customDatesEnabled, selectedNpc),
     initialValues: INITIAL_VALUES,
   });
 
@@ -128,12 +144,12 @@ export function useAddTimerForm({
 
     setValues({
       name: npc.name,
-      minDuration,
-      maxDuration,
-      lvl: String(npc.lvl),
+      minDuration: customDatesEnabled ? "" : minDuration,
+      maxDuration: customDatesEnabled ? "" : maxDuration,
+      lvl: npc.lvl > 0 ? String(npc.lvl) : "",
       type: resolveManualTimerNpcType(npc.type),
     });
-    selectedNpcRef.current = npc;
+    setSelectedNpc(npc);
     setSearchQuery("");
     suggestions.close();
   };
@@ -144,7 +160,11 @@ export function useAddTimerForm({
     setValues(
       enabled
         ? { minDuration: "", maxDuration: "" }
-        : { startDate: "", endDate: "" },
+        : {
+            startDate: "",
+            endDate: "",
+            ...(selectedNpc && manualTimerDurationsFromRespawn(selectedNpc)),
+          },
     );
   };
 
@@ -157,10 +177,8 @@ export function useAddTimerForm({
     const timerData = {
       ...buildManualTimerRequest(data, {
         useDates: customDatesEnabled,
-        prof:
-          selectedNpcRef.current?.name === data.name
-            ? selectedNpcRef.current.prof
-            : undefined,
+        prof: selectedNpc?.prof,
+        npc: selectedNpc,
       }),
       world,
       guildIds: [selectedGuildId],
@@ -193,7 +211,7 @@ export function useAddTimerForm({
     hasSearchResults,
     isFailed: npcSearchFailed,
     isLoading: npcSearchLoading,
-    showSuggestions,
+    showSuggestions: showSuggestions && searchQuery.trim() === debouncedSearch,
   });
 
   return {
@@ -204,7 +222,8 @@ export function useAddTimerForm({
     showSuggestions,
     suggestions,
     customDatesEnabled,
-    selectedNpcRef,
+    forgetNpc: () => setSelectedNpc(undefined),
+    hasNpcMaximum: (selectedNpc?.latestRespBaseSeconds ?? 0) > 0,
     selectedGuildId,
     npcResults,
     npcSearchFailed,

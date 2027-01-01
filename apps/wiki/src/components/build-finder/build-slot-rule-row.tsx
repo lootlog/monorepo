@@ -2,6 +2,7 @@ import { Checkbox } from "@lootlog/ui/components/checkbox";
 import { Input } from "@lootlog/ui/components/input";
 import { MAX_CHARACTER_LEVEL } from "@lootlog/domain/equipment-set";
 import { t } from "@/i18n/messages";
+import { BuildItemList } from "./build-item-list";
 import {
   type BuildItemFilters,
   type BuildSlotId,
@@ -97,6 +98,14 @@ export function BuildSlotRuleRow({
           }}
         />
       )}
+      <div className="col-span-full @xl:mt-1">
+        <BuildItemList
+          scope={slotId}
+          items={filters.allowedItems ?? []}
+          disabled={areItemsOff}
+          onChange={(allowedItems) => onFiltersChange({ allowedItems })}
+        />
+      </div>
     </li>
   );
 }

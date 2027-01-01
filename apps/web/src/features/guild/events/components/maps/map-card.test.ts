@@ -98,7 +98,11 @@ describe("map occupancy", () => {
       name: "Runner",
       at: minutesAgo(4),
     });
-    expect(read(5)).toEqual({ state: "EMPTY", at: minutesAgo(5) });
+    expect(read(5)).toEqual({
+      state: "EMPTY",
+      at: minutesAgo(5),
+      name: "Runner",
+    });
   });
 
   it("claims emptiness without presence only when nobody signed up", () => {

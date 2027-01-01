@@ -45,7 +45,7 @@ export const TimersFilters: FC<TimersFiltersProps> = ({
     displayConfig: { legacyAppearance },
   } = useTimersStore();
 
-  const { filters, setFilters } = useTimerFilters(filtersKey, world);
+  const { filterKey, filters, setFilters } = useTimerFilters(filtersKey, world);
   const selectedColors = new Set(filters.selectedColors);
 
   const colors = getTimerColorOptions({
@@ -87,6 +87,7 @@ export const TimersFilters: FC<TimersFiltersProps> = ({
           className="ll:min-w-0"
         />
         <LevelRangeFilter
+          key={filterKey}
           value={filters}
           min={MIN_LVL}
           max={MAX_LVL}

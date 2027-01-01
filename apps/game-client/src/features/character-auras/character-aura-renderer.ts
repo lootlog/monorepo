@@ -57,6 +57,7 @@ export class CharacterAuraRenderer<C extends RuntimeAuraCharacter> {
   private targets: ReadonlyMap<string, CharacterAuraId> = new Map();
   private othersLimit: number | null = null;
   private readonly drawn = new Map<string, DrawnAura>();
+  private readonly characters = new Map<string, C | null>();
   private readonly silhouettes = new SilhouetteCache();
   private unsubscribe: (() => void) | null = null;
   private mapId: number | undefined;
@@ -94,6 +95,7 @@ export class CharacterAuraRenderer<C extends RuntimeAuraCharacter> {
     this.unsubscribe?.();
     this.unsubscribe = null;
     this.dropAll();
+    this.characters.clear();
     this.surface.presentArrival(null);
     this.silhouettes.clear();
   }
@@ -147,21 +149,20 @@ export class CharacterAuraRenderer<C extends RuntimeAuraCharacter> {
 
     if (!view) return;
     this.silhouettes.beginFrame();
-    const nearby = this.guard(FRAME_KEY, () => this.nearbyTargets());
+    const shown = this.guard(FRAME_KEY, () => this.readTargets());
 
-    if (nearby === undefined) return;
-    const shown = nearby ?? this.targets;
+    if (!shown) return;
 
     for (const key of this.drawn.keys()) {
       if (!shown.has(key)) this.drop(key);
     }
 
-    for (const key of shown.keys()) {
+    for (const [key, character] of shown) {
       const auraId = this.targets.get(key);
 
       if (auraId)
         this.guard(key, () =>
-          this.drawTarget(key, auraId, view, dt, nearby?.get(key)),
+          this.drawTarget(key, auraId, view, dt, character),
         );
     }
 
@@ -189,31 +190,39 @@ export class CharacterAuraRenderer<C extends RuntimeAuraCharacter> {
     return darkest;
   }
 
-  private nearbyTargets(): ReadonlyMap<string, C | null | undefined> | null {
+  private readTargets(): ReadonlyMap<string, C | null> {
     const limit = this.othersLimit;
+    const shown = this.characters;
+    shown.clear();
 
-    if (limit === null) return null;
     const heroAura = this.targets.get(HERO_AURA_KEY);
 
-    if (this.targets.size - (heroAura ? 1 : 0) <= limit) return null;
+    const limited =
+      limit !== null && this.targets.size - (heroAura ? 1 : 0) > limit;
 
-    const hero = this.surface.getHero();
+    const hero =
+      heroAura || limited
+        ? this.guard(HERO_AURA_KEY, () => this.surface.getHero(), "hero:read")
+        : null;
 
     const nearest: { key: string; character: C; distance: number }[] = [];
 
-    const shown = new Map<string, C | null | undefined>();
-
-    if (heroAura) shown.set(HERO_AURA_KEY, hero);
-
     for (const [key, auraId] of this.targets) {
-      if (key === HERO_AURA_KEY) continue;
-
-      if (isAdminCharacterAuraId(auraId)) {
-        shown.set(key, undefined);
+      if (key === HERO_AURA_KEY) {
+        shown.set(key, hero ?? null);
         continue;
       }
 
-      const other = this.surface.getOther(key);
+      const other = this.guard(
+        key,
+        () => this.surface.getOther(key),
+        `${key}:read`,
+      );
+
+      if (!limited || isAdminCharacterAuraId(auraId)) {
+        shown.set(key, other ?? null);
+        continue;
+      }
 
       if (!other) continue;
 
@@ -227,6 +236,7 @@ export class CharacterAuraRenderer<C extends RuntimeAuraCharacter> {
       nearest.push({ key, character: other, distance });
     }
 
+    if (!limited) return shown;
     nearest.sort((a, b) => a.distance - b.distance);
 
     for (let index = 0; index < limit; index++) {
@@ -255,9 +265,7 @@ export class CharacterAuraRenderer<C extends RuntimeAuraCharacter> {
     auraId: CharacterAuraId,
     view: AuraView,
     dt: number,
-    character: C | null = key === HERO_AURA_KEY
-      ? this.surface.getHero()
-      : this.surface.getOther(key),
+    character: C | null,
   ): void {
     const drawn = this.drawnAura(key, auraId);
 

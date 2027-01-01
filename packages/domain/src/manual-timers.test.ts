@@ -103,6 +103,42 @@ describe("validateManualTimerForm", () => {
 });
 
 describe("buildManualTimerRequest", () => {
+  it("counts both bounds from the estimated kill, even across midnight", () => {
+    const values = {
+      name: "Renegat Baulus",
+      killedAt: "2026-04-22T23:55:00Z",
+      minDuration: "54m",
+      maxDuration: "1h 6m",
+    };
+
+    expect(validateManualTimerForm(values)).toEqual([]);
+    expect(buildManualTimerRequest(values, { useDates: false })).toEqual({
+      name: values.name,
+      customMinSpawnTime: "2026-04-23T00:49:00.000Z",
+      customMaxSpawnTime: "2026-04-23T01:01:00.000Z",
+    });
+  });
+
+  it("fills a missing custom end only from a known NPC maximum", () => {
+    const values = {
+      name: "Renegat Baulus",
+      startDate: "2026-04-22T10:00:00Z",
+      endDate: "",
+      useDates: true,
+    };
+
+    const npc = { latestRespBaseSeconds: 3600, latestRespawnRandomness: 10 };
+    expect(validateManualTimerForm(values, npc)).toEqual([]);
+    expect(buildManualTimerRequest(values, { useDates: true, npc })).toEqual({
+      name: values.name,
+      customMinSpawnTime: "2026-04-22T10:00:00.000Z",
+      customMaxSpawnTime: "2026-04-22T11:06:00.000Z",
+    });
+    expect(
+      validateManualTimerForm(values, { latestRespBaseSeconds: 0 }),
+    ).toEqual([{ field: "endDate", code: "endDateRequired" }]);
+  });
+
   it("sends durations unless custom dates are chosen", () => {
     expect(
       buildManualTimerRequest(

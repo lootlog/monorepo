@@ -45,7 +45,7 @@ const getChatMessageTimestamp = (timestamp: string) =>
   new Date(timestamp).getTime();
 
 const getChatMessageDedupeKey = (message: ChatMessageType) => {
-  return `${message.message?.trim() ?? ""}_${message.senderId}_${message.npc?.id ?? ""}`;
+  return `${message.message?.trim() ?? ""}_${message.senderId}_${message.npc?.id ?? ""}_${message.npc?.world ?? ""}`;
 };
 
 type ChatDateDividerRow = {
@@ -63,6 +63,7 @@ export type ChatRenderableMessage =
     }
   | {
       kind: "npc-group";
+      lastReportAt?: string;
       key: string;
       count: number;
       messageIds: string[];
@@ -87,6 +88,7 @@ export const areChatRenderablesEqual = (
     right.kind === "npc-group" &&
     left.message === right.message &&
     left.count === right.count &&
+    left.lastReportAt === right.lastReportAt &&
     isEqual(left.messageIds, right.messageIds)
   );
 };
@@ -247,6 +249,7 @@ const getChatNpcGroupKey = (message: ChatMessageType) => {
   return [
     getChatMessageDayKey(message.timestamp),
     message.guildId,
+    npc.world,
     npc.id,
     npc.name,
     npc.location,
@@ -285,6 +288,7 @@ export const getChatRenderableMessages = (
 
     if (group && timestamp - group.firstTimestamp <= CHAT_NPC_GROUP_WINDOW_MS) {
       group.row.count += 1;
+      group.row.lastReportAt = message.timestamp;
       group.row.messageIds.push(message.id);
       continue;
     }

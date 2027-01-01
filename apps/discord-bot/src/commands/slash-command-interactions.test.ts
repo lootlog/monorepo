@@ -840,39 +840,55 @@ describe("slash commands", () => {
     },
   );
 
-  it("books the next slot without requiring a reminder that is already due", async () => {
-    setSystemTime(new Date(at(4)));
-    rpcOverrides = {
-      getMemberIdentity: linkedMember,
-      createGuildReservation: ({ spotId, startsAt, endsAt }) =>
-        Effect.succeed({
-          id: 33,
-          spotId,
-          spotName: "Titan A",
-          startsAt,
-          endsAt,
-          canCancel: true,
-          author: { displayName: "Aria" },
-          sourceOrganization: { name: "One", isCurrent: true },
-        }),
-    };
+  it.each([
+    { step: undefined, start: undefined, expected: 15 },
+    { step: 30, start: "teraz", expected: 30 },
+    { step: 10, start: "+30m", expected: 40 },
+    { step: 60, start: undefined, expected: 60 },
+  ])(
+    "books the next slot for $start on a $step minute grid without requiring a reminder",
+    async ({ step, start, expected }) => {
+      setSystemTime(new Date(at(4)));
+      rpcOverrides = {
+        getMemberIdentity:
+          step === undefined
+            ? linkedMember
+            : () =>
+                Effect.succeed({
+                  userId: "user-1",
+                  memberId: 1,
+                  reservationTimeGranularityMinutes: step,
+                }),
+        createGuildReservation: ({ spotId, startsAt, endsAt }) =>
+          Effect.succeed({
+            id: 33,
+            spotId,
+            spotName: "Titan A",
+            startsAt,
+            endsAt,
+            canCancel: true,
+            author: { displayName: "Aria" },
+            sourceOrganization: { name: "One", isCurrent: true },
+          }),
+      };
 
-    await invoke("rezerwacje", {
-      subcommand: "zarezerwuj",
-      strings: { miejsce: "titan-a" },
-    });
+      await invoke("rezerwacje", {
+        subcommand: "zarezerwuj",
+        strings: start ? { miejsce: "titan-a", start } : { miejsce: "titan-a" },
+      });
 
-    const reservation = rpcCalls.find(
-      ({ method }) => method === "api.createGuildReservation",
-    )?.payload;
+      const reservation = rpcCalls.find(
+        ({ method }) => method === "api.createGuildReservation",
+      )?.payload;
 
-    expect(reservation).toMatchObject({
-      spotId: "titan-a",
-      startsAt: at(15),
-      endsAt: at(75),
-    });
-    expect(reservation).not.toHaveProperty("reminderMinutesBefore");
-  });
+      expect(reservation).toMatchObject({
+        spotId: "titan-a",
+        startsAt: at(expected),
+        endsAt: at(expected + 60),
+      });
+      expect(reservation).not.toHaveProperty("reminderMinutesBefore");
+    },
+  );
 
   it("does not replay a timer reset after an ambiguous RPC failure", async () => {
     rpcOverrides = {

@@ -3,7 +3,8 @@ import { practiceRivals } from "@/lib/fight/practice-rivals";
 import type { QueryClient } from "@tanstack/react-query";
 import { getGetItemsQueryOptions } from "@lootlog/client/catalog";
 import { socketItemsQuery } from "@/hooks/use-socket-items";
-import { type BuildSettings, setForBuildFight } from "./build-settings";
+import { setForFight } from "@/lib/fight/fight-conditions";
+import type { BuildSettings } from "./build-settings";
 import type { EquipmentSet } from "@lootlog/domain/equipment-set";
 import { startFightScorer } from "@/lib/fight/fight-scorer";
 import { setFighterProfile } from "@/lib/fight/fighter-profile";
@@ -11,6 +12,7 @@ import { hasSocketSymbol, wornItemsOf } from "@/hooks/use-worn-items";
 import {
   BUILD_SLOTS,
   type BuildPool,
+  hasBuildEquipment,
   loadBuildPool,
   slotItemFilters,
 } from "./build-pool";
@@ -149,7 +151,7 @@ export const runBuildSearch = async (
 
   if (!pool || !symbols) return "failed";
 
-  if (pool.size > 0 && [...pool.values()].every((items) => items.length === 0))
+  if (!hasBuildEquipment(pool, setForFight(input.set, settings).items))
     return "noItems";
 
   const scorer = startFightScorer(
@@ -219,7 +221,7 @@ export const runBuildSearch = async (
 
       if (known) return known;
 
-      const set = setForBuildFight(build, settings);
+      const set = setForFight(build, settings);
 
       const profile = setFighterProfile(
         set,

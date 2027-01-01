@@ -16,9 +16,13 @@ const t = getFixedT("notifications");
 
 type NotificationGoingListProps = {
   scope: NotificationGoingScope;
+  compact?: boolean;
 };
 
-export function NotificationGoingList({ scope }: NotificationGoingListProps) {
+export function NotificationGoingList({
+  scope,
+  compact,
+}: NotificationGoingListProps) {
   const going = useNotificationGoingStore(
     useShallow((state) => selectNotificationGoing(state, scope)),
   );
@@ -30,6 +34,7 @@ export function NotificationGoingList({ scope }: NotificationGoingListProps) {
       <TooltipTrigger asChild>
         <span
           tabIndex={0}
+          style={compact ? { maxWidth: "50%", flexShrink: 0 } : undefined}
           className="ll:block ll:truncate ll:text-[11px] ll:text-green-300 ll:outline-none ll:focus-visible:outline-2 ll:focus-visible:outline-ring"
         >
           {t("going.list", {

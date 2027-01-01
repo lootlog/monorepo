@@ -25,6 +25,7 @@ export function StatisticsBarSearch({
             search: (current) => ({
               ...current,
               characterId: character?.characterId,
+              excludedCharacters: undefined,
               world: character ? character.world : current.world,
             }),
           })

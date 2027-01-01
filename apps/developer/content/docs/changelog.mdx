@@ -3,6 +3,13 @@ title: Contract changelog
 description: Every change to the HTTP, realtime and game client contracts, by the date it reached production.
 ---
 
+## Unreleased — Timer NPC search
+
+`GET /guilds/{guildId}/timers/npcs/search` accepts `includeDeleted=true` to
+include NPCs whose automatic timer was deleted. Omitting it keeps the previous
+behavior. The same Organization, world and NPC visibility rules apply, and
+manual timers never appear in the results.
+
 ## Unreleased — Notification schedules (breaking)
 
 Creating or updating an enabled personal `SCHEDULED_MESSAGE` rule now schedules

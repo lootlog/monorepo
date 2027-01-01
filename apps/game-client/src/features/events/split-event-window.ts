@@ -1,12 +1,7 @@
 import { useWindowsStore } from "@/store/windows.store";
 import { measureWindowViewport } from "@/hooks/ui/window-viewport";
-import { useEventSelection, type Monster } from "./event-selection";
 
-export function splitEventWindow(
-  target: Monster,
-  next: Monster,
-  button: HTMLElement,
-) {
+export function splitEventWindow(button: HTMLElement) {
   const state = useWindowsStore.getState();
   const frame = button.closest("[data-ll-draggable-window]");
   const second = state["event-secondary"];
@@ -31,6 +26,4 @@ export function splitEventWindow(
 
     state.setPosition("event-secondary", { x: Math.max(x, 0), y: top });
   }
-
-  useEventSelection.setState({ targetId: target.id, secondaryId: next.id });
 }

@@ -15,6 +15,7 @@ import {
   waitFor,
 } from "@testing-library/react";
 import { expect, it, onTestFinished } from "vitest";
+import { configureApiClients } from "@lootlog/client/transport";
 import {
   getGetCurrentUserAccessibleGuildsQueryKey,
   getGetUserPreferencesQueryKey,
@@ -28,7 +29,11 @@ import {
   createOnlinePlayersTest,
   createOnlinePresence,
 } from "@/test/online-players-fixtures";
-import { captureRuntimeMessages } from "@/test/test-runtime-window";
+import {
+  captureRuntimeMessages,
+  setTestRuntimeGame,
+} from "@/test/test-runtime-window";
+import { storageKey } from "@/lib/storage-key";
 import { useMobileUiStore } from "@/store/mobile-ui.store";
 import { useSettingsStore } from "@/store/settings.store";
 import { useWindowsStore } from "@/store/windows.store";
@@ -84,7 +89,7 @@ async function openEvents(
   const heroNpcs = dual ? [hero, frost] : [hero];
 
   test.queryClient.setQueryData(getListEventsQueryKey(targetRef, { world }), [
-    createEventListItem({ id: eventId, heroNpcs }),
+    createEventListItem({ id: eventId, heroNpcs, assignmentTimeoutMinutes: 5 }),
   ]);
   test.queryClient.setQueryData(
     getListEventMapsQueryKey(targetRef, { heroId }),
@@ -117,6 +122,73 @@ it("lets a delegated window manager open a target without a separate event reade
     await screen.findByRole("button", { name: "Otwórz okno respu" }),
   );
   expect(screen.getByRole("button", { name: "Potwierdź" })).toBeDisabled();
+});
+
+it("recovers a blocked signup from the map list and cancels only the selected local window with a reason", async () => {
+  const { queryClient } = await openEvents([
+    Capability.LOOTLOG_EVENTS_MANAGE_WINDOWS,
+  ]);
+
+  fireEvent.click(
+    await screen.findByRole("button", { name: "Otwórz okno respu" }),
+  );
+  fireEvent.change(screen.getByLabelText("Min resp"), {
+    target: { value: "2099-02-11T12:00" },
+  });
+  fireEvent.change(screen.getByLabelText("Max resp"), {
+    target: { value: "2099-02-11T13:00" },
+  });
+  expect(screen.getByText(/Zapisy od .*11:55/)).toBeVisible();
+
+  act(() =>
+    queryClient.setQueryData(getListEventHeroTimersQueryKey(targetRef), [
+      createEventTimer({ heroId: targetRef.heroId, windowId: "local" }),
+    ]),
+  );
+  fireEvent.click(
+    await screen.findByRole("button", { name: "Anuluj okno respu" }),
+  );
+  const reason = screen.getByLabelText("Powód zmiany");
+  fireEvent.change(reason, { target: { value: "   " } });
+  const confirm = screen.getByRole("button", { name: "Potwierdź" });
+  expect(confirm).toBeDisabled();
+  fireEvent.change(reason, { target: { value: "  Błędny resp  " } });
+  const submitted: unknown[] = [];
+  onTestFinished(
+    configureApiClients({
+      main: {
+        baseUrl: "https://api.example.test",
+        fetch: async (input, init) => {
+          const request = new Request(input, init);
+          const path = new URL(request.url).pathname;
+
+          if (path.endsWith("/timers")) return Response.json([]);
+
+          if (path.endsWith("/maps"))
+            return Response.json(
+              queryClient.getQueryData(
+                getListEventMapsQueryKey(targetRef, {
+                  heroId: targetRef.heroId,
+                }),
+              ),
+            );
+          submitted.push({ path, body: await request.json() });
+
+          return new Response(null);
+        },
+      },
+    }),
+  );
+  fireEvent.click(confirm);
+  expect(
+    await screen.findByRole("button", { name: "Otwórz okno respu" }),
+  ).toBeVisible();
+  expect(submitted).toEqual([
+    {
+      path: "/guilds/guild-1/events/ev/heroes/ice/reset-respawn-window",
+      body: { windowId: "local", reason: "Błędny resp" },
+    },
+  ]);
 });
 
 it("opens the map list from the mobile menu", async () => {
@@ -158,6 +230,34 @@ it("keeps the chosen monster on merge without duplicating a second assignment li
   fireEvent.click(screen.getByRole("button", { name: "Hipotermia" }));
   expect(screen.getByText("Grota")).toBeVisible();
   expect(test.requests.filter((path) => path.includes("/maps"))).toEqual([]);
+});
+
+it("saves the chosen monster for the next login without reusing it on another world", async () => {
+  const { queryClient } = await openEvents(
+    [Capability.LOOTLOG_EVENTS_READ],
+    undefined,
+    true,
+  );
+
+  const events = queryClient.getQueryData(
+    getListEventsQueryKey(targetRef, { world: targetRef.world }),
+  );
+
+  queryClient.setQueryData(
+    getListEventsQueryKey(targetRef, { world: "alpha" }),
+    events,
+  );
+
+  fireEvent.click(await screen.findByRole("button", { name: "Władca Mrozu" }));
+  expect(await screen.findByText("Śnieżna Knieja")).toBeVisible();
+  act(() => setTestRuntimeGame({ world: "alpha" }));
+  expect(await screen.findByText("Grota")).toBeVisible();
+  act(() => setTestRuntimeGame({ world: targetRef.world }));
+  expect(await screen.findByText("Śnieżna Knieja")).toBeVisible();
+  expect(localStorage.getItem(storageKey("ll:event-displays:v1"))).toContain(
+    "frost",
+  );
+  fireEvent.click(screen.getByRole("button", { name: "Hipotermia" }));
 });
 
 it("receives one settlement with background alerts both while open and after closing the map list", async () => {

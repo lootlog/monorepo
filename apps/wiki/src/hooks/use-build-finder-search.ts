@@ -10,7 +10,6 @@ import { t } from "@/i18n/messages";
 import { type BuildRival, runBuildSearch } from "@/lib/build-finder/build-run";
 import {
   type BuildSettings,
-  setForBuildFight,
   tunesItems,
   DEFAULT_BUILD_SETTINGS,
   opponentWeight,
@@ -36,6 +35,7 @@ import {
   starterFacing,
 } from "@/lib/fight/fight-run";
 import { useFighterNames } from "@/lib/fight/fight-names";
+import { setForFight } from "@/lib/fight/fight-conditions";
 import { loadFighterProfile } from "@/lib/fight/load-fighter-profile";
 
 const hasScope = (settings: BuildSettings) =>
@@ -77,7 +77,7 @@ export const useBuildFinderSearch = (
   const searchedItems = useSetCatalogItems(source);
 
   const rival = useFighterProfile(
-    setForBuildFight(rivalSetOf({ side, against, sets, settings }), settings),
+    setForFight(rivalSetOf({ side, against, sets, settings }), settings),
   );
 
   const active = runningSearch(entries);
@@ -117,10 +117,10 @@ export const useBuildFinderSearch = (
               opponentWeight(set.profession, chosen.opponentCounts) > 0,
           )
           .map(async ({ archetype, set: reference }) => {
-            const set = setForBuildFight(reference, chosen);
+            const set = setForFight(reference, chosen);
             const profile = await loadFighterProfile(queryClient, set);
 
-            return profile ? { archetype, set, profile } : null;
+            return profile ? { archetype, set: reference, profile } : null;
           }),
       );
 
@@ -151,7 +151,7 @@ export const useBuildFinderSearch = (
           ? roster?.[0]?.profile
           : await loadFighterProfile(
               queryClient,
-              setForBuildFight(rivalSet, chosen),
+              setForFight(rivalSet, chosen),
             ).catch(() => null);
 
         if (signal.aborted) return "aborted";

@@ -27,6 +27,11 @@ describe("command-suggestions.helpers", () => {
         label: "suggestions.partySearchLabel",
         description: "suggestions.partySearchDescription",
       },
+      {
+        prefix: "/mute",
+        label: "suggestions.muteLabel",
+        description: "suggestions.muteDescription",
+      },
     ]);
   });
 

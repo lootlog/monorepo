@@ -5,6 +5,7 @@ import {
 import {
   type GameNpcWithLocation,
   useNpcDetectorStore,
+  markNpcNotificationsSent,
 } from "@/store/npc-detector.store";
 import { useWindowsStore } from "@/store/windows.store";
 import {
@@ -480,14 +481,7 @@ export class NpcsDetectionProcessor {
       return;
     }
 
-    const notificationSentAt = Date.now();
-
-    useNpcDetectorStore.getState().setNpcStates(
-      successfulNotifications.map(({ npc }) => ({
-        npcId: npc.id,
-        npc: { notificationSentAt },
-      })),
-    );
+    markNpcNotificationsSent(successfulNotifications.map(({ npc }) => npc.id));
 
     await Promise.all(
       successfulNotifications.map(async ({ npc, guildIds }) => {

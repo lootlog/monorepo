@@ -240,6 +240,37 @@ describe("timer NPC search", () => {
     ]);
   });
 
+  it("keeps a deleted titan available to manual timer suggestions only within its visibility scope", async () => {
+    const titan = { name: "Renegat Baulus", lvl: 300, type: "TITAN" };
+    await boundary.run(
+      boundary.database.insert(timerTable).values([
+        timer(guild.id, "rewir", 701, titan, fixedNow),
+        timer(guild.id, "other", 702, titan, fixedNow),
+        timer("other-organization", "rewir", 703, titan, fixedNow),
+        timer(guild.id, "rewir", 704, {
+          ...titan,
+          margonemType: TIMER_TYPES.CUSTOM_MANUAL,
+        }),
+      ]),
+    );
+
+    const reader = [
+      role([
+        Capability.LOOTLOG_TIMERS_READ,
+        Capability.LOOTLOG_TIMERS_TITANS_READ,
+      ]),
+    ];
+
+    const query = { world: "rewir", search: "reneg", includeDeleted: true };
+
+    expect(await search(reader, query)).toEqual([
+      expect.objectContaining({ npcId: 701, latestRespBaseSeconds: 3600 }),
+    ]);
+    expect(
+      await search([role([Capability.LOOTLOG_TIMERS_READ])], query),
+    ).toEqual([]);
+  });
+
   it("searches every Organization world by identity without manual, deleted or foreign timers", async () => {
     const admin = [role([Capability.ADMIN])];
 

@@ -120,6 +120,17 @@
     "exclude": "Nie proponuj",
     "excludeHint": "Pomija ten przedmiot i szuka jeszcze raz."
   },
+  "shortlist": {
+    "title": "Tylko przedmioty z mojej listy",
+    "hint": "Wskaż przedmioty, które masz lub możesz zdobyć. Nie sprawdzam dostępności na Twoim świecie. Pusta lista nie pozwala na żadne wymiany.",
+    "list": "Moje przedmioty",
+    "add": "Dodaj przedmiot",
+    "remove": "Usuń z listy: {{item}}",
+    "slot": "Dodaj zamiennik: {{slot}}",
+    "slotHint": "Dodaj zamienniki, żeby ograniczyć wybór w danym slocie. Usuń ostatni, żeby zdjąć ograniczenie. Jeśli korzystasz z własnej listy, zamiennik musi być także na niej.",
+    "filters": "Listy dotyczą tylko nowych przedmiotów. Nadal obowiązują pozostałe filtry i wykluczenia.",
+    "limit": "Limit listy: {{count}}"
+  },
   "slotRules": {
     "title": "Ustawienia slotów",
     "slot": "Slot",
@@ -156,6 +167,7 @@
     "locked": "Bez wymiany: {{slots}}.",
     "itemLimit": "Najwyżej nowych przedmiotów: {{count}}.",
     "excludedItems": "Pominięte przedmioty: {{count}}.",
+    "available": "Tylko z mojej listy ({{count}}).",
     "runs": "{{runs}} walk na wariant.",
     "nothing": "nic"
   },
@@ -271,7 +283,7 @@
   "skillsHint": "Rozkład punktów.",
   "mastery": "Mistrzostwo walk",
   "ai": "Taktyka AI",
-  "aiHint": "AI dokładniej uczy się walki z przeciwnikiem. Zachowuje aktywne reguły i zastępuje kolejkę. Wyłącza dobór Mistrzostwa walk.",
+  "aiHint": "AI działa tylko w symulatorze. Uczy się walki z przeciwnikiem, zachowuje aktywne reguły i zastępuje kolejkę. Wyłącza dobór Mistrzostwa walk.",
   "aiChanges": "Taktyka AI z dokładnym uczeniem",
   "masteryHint": "Kolejka i reguły inteligentnego MW. Zastąpią sposób walki tej postaci.",
   "runsLabel": "Liczba walk na wariant",
