@@ -10,7 +10,7 @@ import { Button } from "@/components/ui/button";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { SearchInput } from "@/components/ui/search-input";
 import { useLoadedHeroSightings } from "@/hooks/api/use-hero-sightings";
-import { useLoadedTimers } from "@/hooks/api/use-timers";
+import { useLoadedHeroTimers } from "@/hooks/api/use-timers";
 import { getFixedT } from "@/i18n/translation";
 import {
   addPickedHero,
@@ -32,7 +32,7 @@ export const HeroPicker = ({ guildId, world, onClose }: HeroPickerProps) => {
   const picked = useHeroRunsStore((state) => state.heroes);
   const [search, setSearch] = useState("");
   const debouncedSearch = useDebounce(search.trim(), 300);
-  const timers = useLoadedTimers(world) ?? [];
+  const timers = useLoadedHeroTimers(world) ?? [];
   const sightings = useLoadedHeroSightings([world]);
 
   const { data: found = [] } = useSearchNpcsWithTimerData(

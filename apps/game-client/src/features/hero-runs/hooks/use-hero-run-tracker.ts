@@ -56,9 +56,11 @@ export const useHeroRunTracker = (
   const heroInSight = useNpcsStore(
     ({ npcsById }) =>
       run !== undefined &&
-      Object.values(npcsById).some(
-        ({ name, level }) => name === run.hero.name && level === run.hero.lvl,
-      ),
+      Object.keys(npcsById).some((id) => {
+        const npc = npcsById[Number(id)];
+
+        return npc?.name === run.hero.name && npc.level === run.hero.lvl;
+      }),
   );
 
   const announceFind = useEffectEvent(() => {

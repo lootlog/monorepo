@@ -1,3 +1,4 @@
+import { isHeroTimer } from "@lootlog/domain/hero-sightings";
 import { skipToken, useQuery, useQueryClient } from "@tanstack/react-query";
 import { queryKeys } from "@/lib/query-keys";
 import { fetchTimers, type Timer } from "@/api/timers.api";
@@ -24,12 +25,15 @@ export const useTimers = ({ world, select }: UseTimersOptions) => {
   });
 };
 
-export const useLoadedTimers = (
+const selectHeroTimers = (timers: Timer[]) => timers.filter(isHeroTimer);
+
+export const useLoadedHeroTimers = (
   world: string,
   subscribed = true,
 ): Timer[] | undefined =>
   useQuery<Timer[]>({
     queryKey: queryKeys.timers(world),
     queryFn: skipToken,
+    select: selectHeroTimers,
     subscribed,
   }).data;

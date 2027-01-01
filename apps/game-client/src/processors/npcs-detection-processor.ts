@@ -12,7 +12,7 @@ import {
   resolveNpcEventIcon,
 } from "@lootlog/margonem/game-events";
 import type { RuntimeNpc } from "@/lib/margonem-runtime/runtime.types";
-import { useNpcsStore } from "@/store/npcs.store";
+import { listNpcs, useNpcsStore } from "@/store/npcs.store";
 import { useGameStore } from "@/store/game.store";
 import { NpcType } from "@/api/npcs.api";
 import {
@@ -326,7 +326,7 @@ export class NpcsDetectionProcessor {
     const { npcsById, status } = useNpcsStore.getState();
 
     if (status !== "ready") return false;
-    const npcs = Object.values(npcsById);
+    const npcs = listNpcs(npcsById);
 
     if (npcs.length > 0) this.processInitialDetection(npcs, context);
 

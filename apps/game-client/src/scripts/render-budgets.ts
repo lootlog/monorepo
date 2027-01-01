@@ -16,6 +16,7 @@ const budgets = {
   "party-health-change": idle,
   "farm-mob-fight": idle,
   "timers-clock-tick": idle,
+  "hero-runs-unrelated-timer": idle,
   "character-tooltip": local,
   "map-aura-arrival": local,
   "map-change": { ...local, renders: 2 },

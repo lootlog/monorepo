@@ -67,10 +67,15 @@ function trackerEntrance(entry: AppliedNpcEntry) {
   );
 }
 
-function changesOtherProjection(
-  entry: NonNullable<GameEvent["other"]>[string],
-) {
-  return "relation" in entry || "action" in entry || "del" in entry;
+function changesOtherProjection(others: NonNullable<GameEvent["other"]>) {
+  for (const id of Object.keys(others)) {
+    const entry = others[id];
+
+    if (entry && ("relation" in entry || "action" in entry || "del" in entry))
+      return true;
+  }
+
+  return false;
 }
 
 function needsGameSnapshot(envelope: RuntimeEventEnvelope) {
@@ -334,7 +339,7 @@ export class RuntimeStateProjection {
     if (
       mapChanged ||
       reloaded ||
-      (event.other && Object.values(event.other).some(changesOtherProjection))
+      (event.other && changesOtherProjection(event.other))
     ) {
       const entries = Object.entries(event.other ?? {});
       this.applyOthers(entries, mapChanged, reloaded);
@@ -421,7 +426,7 @@ export class RuntimeStateProjection {
   }
 
   private cacheNpcMetadata(event: GameEvent): void {
-    for (const template of event.npc_tpls ?? []) {
+    event.npc_tpls?.forEach((template) => {
       this.npcTemplates.set(
         template.id,
         Object.freeze({
@@ -429,11 +434,11 @@ export class RuntimeStateProjection {
           tracker: isHeroTrackerName(template.nick),
         }),
       );
-    }
+    });
 
-    for (const icon of event.icons ?? []) {
+    event.icons?.forEach((icon) => {
       this.icons.set(icon.id, normalizeNpcIcon(icon.icon));
-    }
+    });
   }
 
   private applyOthers(
@@ -490,15 +495,15 @@ export class RuntimeStateProjection {
   }
 
   private applyNpcs(event: GameEvent, mapChanged: boolean): void {
-    const removeIds = (event.npcs_del ?? []).map((npc) => npc.id);
+    const removeIds = event.npcs_del?.map((npc) => npc.id);
     const upserts: RuntimeNpc[] = [];
     const heroLevel = useGameStore.getState().game?.hero.level;
 
-    for (const rawNpc of event.npcs ?? []) {
+    event.npcs?.forEach((rawNpc) => {
       const npc = this.composeNpc(rawNpc, heroLevel);
 
       if (npc) upserts.push(npc);
-    }
+    });
 
     if (mapChanged) {
       if (!event.npcs) useNpcsStore.getState().clearNpcs(true);
@@ -540,7 +545,7 @@ export class RuntimeStateProjection {
       x !== undefined &&
       y !== undefined
     ) {
-      return {
+      return Object.freeze({
         icon,
         id: entry.id,
         isHeroFromEvent: template?.isHeroFromEvent,
@@ -554,7 +559,7 @@ export class RuntimeStateProjection {
         weight,
         x,
         y,
-      };
+      });
     }
 
     return this.readNativeNpc(entry);

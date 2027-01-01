@@ -6,7 +6,7 @@ import {
   type NpcPresenceReport,
   type NpcPresenceReportAck,
 } from "@lootlog/schema/npc-presence";
-import { useNpcsStore } from "@/store/npcs.store";
+import { listNpcs, useNpcsStore } from "@/store/npcs.store";
 
 export const NPC_PRESENCE_REPORT_DELAY_MS = 250;
 
@@ -26,8 +26,10 @@ type ReporterContext = {
 };
 
 const toReportedNpcs = (): NpcPresenceNpc[] =>
-  Object.values(useNpcsStore.getState().npcsById)
-    .filter((npc) => npc.weight >= NPC_PRESENCE_MIN_WT)
+  listNpcs(
+    useNpcsStore.getState().npcsById,
+    (npc) => npc.weight >= NPC_PRESENCE_MIN_WT,
+  )
     .sort((first, second) => first.id - second.id)
     .slice(0, NPC_PRESENCE_MAX_NPCS)
     .map((npc) => ({

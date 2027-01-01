@@ -60,11 +60,14 @@ describe("NPC presence reporter", () => {
   it("reports the timer NPCs of the map only when they change, and again on a new connection", async () => {
     useNpcsStore
       .getState()
-      .replaceNpcs([runtimeNpc(1, 25), runtimeNpc(2, 5)], true);
+      .replaceNpcs(
+        [runtimeNpc(310_289, 30), runtimeNpc(2, 5), runtimeNpc(1, 25)],
+        true,
+      );
     configure(true);
     await settle();
     expect(reports.map((report) => report.npcs.map(({ id }) => id))).toEqual([
-      [1],
+      [1, 310_289],
     ]);
     expect(reports[0]?.map).toBe("Ithan");
 
@@ -74,7 +77,7 @@ describe("NPC presence reporter", () => {
     await settle();
     expect(send).toHaveBeenCalledTimes(1);
 
-    useNpcsStore.getState().applyNpcBatch({ removeIds: [1] });
+    useNpcsStore.getState().applyNpcBatch({ removeIds: [1, 310_289] });
     await settle();
     expect(reports.at(-1)?.npcs).toEqual([]);
 

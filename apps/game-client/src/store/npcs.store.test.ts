@@ -22,16 +22,28 @@ describe("useNpcsStore", () => {
 
   it("keeps immutable npc snapshots while applying map changes", () => {
     const firstNpc = createNpc(501, "Pierwszy");
-    useNpcsStore.getState().replaceNpcs([firstNpc, createNpc(502, "Drugi")]);
+    useNpcsStore
+      .getState()
+      .replaceNpcs([
+        firstNpc,
+        createNpc(502, "Drugi"),
+        createNpc(310_289, "Trzeci"),
+      ]);
+    const before = useNpcsStore.getState().npcsById;
 
     firstNpc.name = "Zmieniony poza storem";
     expect(useNpcsStore.getState().getNpc(501)?.name).toBe("Pierwszy");
 
+    const updated = { ...createNpc(501, "Zaktualizowany"), x: 8 };
     useNpcsStore.getState().applyNpcBatch({
       removeIds: [502],
-      upserts: [{ ...createNpc(501, "Zaktualizowany"), x: 8 }],
+      upserts: [updated],
     });
+    updated.x = 9;
 
+    expect(before[501]?.x).toBe(1);
+    expect(before[502]?.name).toBe("Drugi");
+    expect(useNpcsStore.getState().getNpc(310_289)?.name).toBe("Trzeci");
     expect(useNpcsStore.getState().getNpc(501)).toEqual(
       expect.objectContaining({ name: "Zaktualizowany", x: 8 }),
     );

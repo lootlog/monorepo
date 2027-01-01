@@ -1,5 +1,5 @@
 import { TimersView } from "@/features/timers/timers-view";
-import { useWindowPresence } from "@/hooks/ui/use-window-presence";
+import { useWindowRetention } from "@/hooks/ui/use-window-presence";
 import { useTimersSocket } from "@/features/timers/hooks/use-timers-socket";
 import { useTimersWorld } from "@/features/timers/hooks/use-timers-world";
 import { useTimerSounds } from "@/features/timers/hooks/use-timer-sounds";
@@ -25,7 +25,7 @@ export const Timers = () => {
 
   const gameInterface = useGameStore((state) => state.game?.interface);
   const isUnderBag = !isMobile && timersUnderBag && gameInterface === "ni";
-  const { shouldRender: shouldRenderTimersView } = useWindowPresence(open);
+  const { shouldRender: shouldRenderTimersView } = useWindowRetention(open);
 
   if (isUnderBag) {
     return open ? <TimersView isOpen isUnderBag /> : null;

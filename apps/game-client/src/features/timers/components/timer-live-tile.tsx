@@ -2,13 +2,14 @@ import { useState } from "react";
 import { useTimersStore } from "@/store/timers.store";
 import type { Timer } from "@/api/timers.api";
 import {
+  getTimerCountdownMs,
   getTimerPhase,
   type TimerCountdownMode,
   type TimerPhase,
 } from "@lootlog/domain/timers";
 import { useNowSelector } from "@/hooks/ui/use-now";
 import { getTimerTimeLeft } from "../utils/timers-utils";
-import { TimerCountdownLabel } from "./timer-countdown-label";
+import { CountdownLabel } from "@/components/common/countdown-label";
 import { TimerTileView, type TimerTileViewProps } from "./timer-tile-view";
 
 const FLASHING_PHASES: ReadonlySet<TimerPhase> = new Set([
@@ -51,9 +52,10 @@ export const TimerLiveTile = ({
       {...tileProps}
       phase={phase}
       phaseFlashCount={phaseFlash.count}
-      timeLabel=<TimerCountdownLabel
-        countdownMode={countdownMode}
-        timer={timer}
+      timeLabel=<CountdownLabel
+        remainingMs={(epoch) =>
+          getTimerCountdownMs(getTimerTimeLeft(timer, epoch), countdownMode)
+        }
       />
     />
   );

@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useChatMessagesListener } from "@/features/chat/hooks/use-chat-messages";
 import { useWindowOpen } from "@/hooks/ui/use-window-open";
-import { useWindowPresence } from "@/hooks/ui/use-window-presence";
+import { useWindowRetention } from "@/hooks/ui/use-window-presence";
 import { getSelectedChatGuildId, useChatStore } from "@/store/chat.store";
 import { useGameStore } from "@/store/game.store";
 import { ChatView } from "./chat-view";
@@ -34,7 +34,7 @@ export const Chat = () => {
       return before === after ? current : { ...current, [accountId]: after };
     });
 
-  const { shouldRender } = useWindowPresence(open);
+  const { shouldRender } = useWindowRetention(open);
   const { hiddenNpcTypes } = useHiddenNpcTypes();
 
   useChatMessagesListener({

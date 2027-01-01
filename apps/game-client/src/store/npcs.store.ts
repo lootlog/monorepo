@@ -25,7 +25,7 @@ type NpcsState = {
 };
 
 const createNpcSnapshot = (npc: RuntimeNpc): NpcSnapshot =>
-  Object.freeze({ ...npc });
+  Object.isFrozen(npc) ? npc : Object.freeze({ ...npc });
 
 const areNpcSnapshotsEqual = (
   current: NpcSnapshot,
@@ -47,10 +47,44 @@ const areNpcSnapshotsEqual = (
 
 const MAX_REMOVED_NPCS = 256;
 
-const indexNpcs = (npcs: readonly RuntimeNpc[]): NpcsById =>
-  Object.freeze(
-    Object.fromEntries(npcs.map((npc) => [npc.id, createNpcSnapshot(npc)])),
-  );
+const indexNpcs = (npcs: readonly RuntimeNpc[]): NpcsById => {
+  const index: Record<number, NpcSnapshot> = {};
+
+  for (const npc of npcs) index[npc.id] = createNpcSnapshot(npc);
+
+  return Object.freeze(index);
+};
+
+const forEachNpc = (current: NpcsById, visit: (npc: NpcSnapshot) => void) => {
+  for (const key of Object.keys(current)) {
+    const npc = current[Number(key)];
+
+    if (npc) visit(npc);
+  }
+};
+
+export const listNpcs = (
+  current: NpcsById,
+  include?: (npc: NpcSnapshot) => boolean,
+) => {
+  const result: NpcSnapshot[] = [];
+
+  forEachNpc(current, (npc) => {
+    if (!include || include(npc)) result.push(npc);
+  });
+
+  return result;
+};
+
+const copyNpcIndex = (current: NpcsById) => {
+  const index: Record<number, NpcSnapshot> = {};
+
+  forEachNpc(current, (npc) => {
+    index[npc.id] = npc;
+  });
+
+  return index;
+};
 
 export const useNpcsStore = create<NpcsState>()((set, get) => {
   const removedNpcsById = new Map<number, NpcSnapshot>();
@@ -79,13 +113,15 @@ export const useNpcsStore = create<NpcsState>()((set, get) => {
         if (npc) rememberRemovedNpc(npc);
       }
 
-      for (const npc of upserts) removedNpcsById.delete(npc.id);
+      if (removedNpcsById.size) {
+        for (const npc of upserts) removedNpcsById.delete(npc.id);
+      }
 
       set((state) => {
         let nextNpcsById: Record<number, NpcSnapshot> | undefined;
 
         const getMutableNpcs = () => {
-          nextNpcsById ??= { ...state.npcsById };
+          nextNpcsById ??= copyNpcIndex(state.npcsById);
 
           return nextNpcsById;
         };
@@ -96,22 +132,20 @@ export const useNpcsStore = create<NpcsState>()((set, get) => {
           }
         }
 
-        for (const npc of upserts) {
+        upserts.forEach((npc) => {
           const currentNpc = (nextNpcsById ?? state.npcsById)[npc.id];
 
-          if (currentNpc && areNpcSnapshotsEqual(currentNpc, npc)) {
-            continue;
-          }
+          if (currentNpc && areNpcSnapshotsEqual(currentNpc, npc)) return;
 
           getMutableNpcs()[npc.id] = createNpcSnapshot(npc);
-        }
+        });
 
         if (!nextNpcsById && state.status === "ready") {
           return state;
         }
 
         return {
-          npcsById: Object.freeze(nextNpcsById ?? { ...state.npcsById }),
+          npcsById: Object.freeze(getMutableNpcs()),
           status: "ready",
         };
       });

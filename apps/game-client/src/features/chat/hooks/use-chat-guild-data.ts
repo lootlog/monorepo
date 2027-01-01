@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { isEqual } from "es-toolkit";
 import { useShallow } from "zustand/react/shallow";
 import {
@@ -58,9 +59,10 @@ type MentionContextCacheEntry = MentionContextInput & {
   context: ChatMentionContext;
 };
 
-const mentionContextCache = new Map<string, MentionContextCacheEntry>();
+type MentionContextCache = Map<string, MentionContextCacheEntry>;
 
 const getStableChatMentionContext = (
+  mentionContextCache: MentionContextCache,
   guildId: string,
   input: MentionContextInput,
 ): ChatMentionContext => {
@@ -148,6 +150,34 @@ const summarizeMessageQueries = (
   fetching: results.some((result) => result.isFetching),
 });
 
+const useChatGuildLookups = (
+  guildIdsToLoad: string[],
+  histories: (ChatMessageType[] | undefined)[],
+) => {
+  const members = useQueries({
+    queries: guildIdsToLoad.map((guildId) =>
+      getGuildMembersSummaryQueryOptions({ guildId }),
+    ),
+    combine: combineData,
+  });
+
+  const messagesByGuildId = Object.fromEntries(
+    guildIdsToLoad.map((guildId, index) => [
+      guildId,
+      histories[index] ?? EMPTY_MESSAGES,
+    ]),
+  );
+
+  const membersByGuildId = Object.fromEntries(
+    guildIdsToLoad.map((guildId, index) => [
+      guildId,
+      mapGuildMembersByUserId(members[index]),
+    ]),
+  );
+
+  return { members, messagesByGuildId, membersByGuildId };
+};
+
 export const useChatGuildData = ({
   currentCharacterNick,
   guilds,
@@ -156,7 +186,13 @@ export const useChatGuildData = ({
   const queryClient = useQueryClient();
   const snapshotReady = useRealtimeSnapshotReady();
   const guildIds = getGuildIds(guilds);
-  const guildIdsToLoad = getGuildIdsToLoad(guildIds, selectedGuildId);
+
+  const selectGuilds = useShallow((ids: string[]) =>
+    getGuildIdsToLoad(ids, selectedGuildId),
+  );
+
+  const guildIdsToLoad = selectGuilds(guildIds);
+  const [mentionContextCache] = useState<MentionContextCache>(() => new Map());
 
   const results = useQueries({
     queries: guildIdsToLoad.map((guildId) => {
@@ -206,12 +242,10 @@ export const useChatGuildData = ({
     getChatCharacterNames(history ?? EMPTY_MESSAGES),
   );
 
-  const members = useQueries({
-    queries: guildIdsToLoad.map((guildId) =>
-      getGuildMembersSummaryQueryOptions({ guildId }),
-    ),
-    combine: combineData,
-  });
+  const { members, messagesByGuildId, membersByGuildId } = useChatGuildLookups(
+    guildIdsToLoad,
+    histories,
+  );
 
   const hasMentionCandidates = histories.map(
     (messages) =>
@@ -268,30 +302,26 @@ export const useChatGuildData = ({
     retry: retryFailed,
   };
 
-  const messagesByGuildId = Object.fromEntries(
-    guildIdsToLoad.map((guildId, index) => [
-      guildId,
-      histories[index] ?? EMPTY_MESSAGES,
-    ]),
-  );
-
-  const membersByGuildId = Object.fromEntries(
-    guildIdsToLoad.map((guildId, index) => [
-      guildId,
-      mapGuildMembersByUserId(members[index]),
-    ]),
-  );
-
   const mentionContextsByGuildId: Record<string, ChatMentionContext> = {};
 
   for (const [index, guildId] of guildIdsToLoad.entries()) {
-    mentionContextsByGuildId[guildId] = getStableChatMentionContext(guildId, {
-      currentCharacterNick,
-      currentMember: currentMembers[index],
-      members: members[index],
-      characterNames: characterNames[index] ?? [],
-      roles: roles[index],
-    });
+    mentionContextsByGuildId[guildId] = getStableChatMentionContext(
+      mentionContextCache,
+      guildId,
+      {
+        currentCharacterNick,
+        currentMember: currentMembers[index],
+        members: members[index],
+        characterNames: characterNames[index] ?? [],
+        roles: roles[index],
+      },
+    );
+  }
+
+  if (mentionContextCache.size > guildIdsToLoad.length) {
+    for (const guildId of mentionContextCache.keys())
+      if (!Object.hasOwn(mentionContextsByGuildId, guildId))
+        mentionContextCache.delete(guildId);
   }
 
   return {

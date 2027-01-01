@@ -3,7 +3,7 @@ import type { ChatMessageResponseDto as ChatMessageType } from "@lootlog/client/
 import { CHAT_MESSAGE_LIMIT } from "@lootlog/schema/chat";
 import type { ChatFilter } from "@/store/chat.store";
 import { MessageType } from "@/api/chat.api";
-import { format } from "@/utils/local-date";
+import { format, isSameLocalDay } from "@/utils/local-date";
 import { resolveNpcType } from "@lootlog/domain/npc-routing";
 import type { NpcTypeEnum } from "@lootlog/schema/npc-type";
 
@@ -13,8 +13,28 @@ const CHAT_NPC_GROUP_WINDOW_MS = 60_000;
 
 export const CHAT_VISIBLE_MESSAGE_LIMIT = 500;
 
-const getChatMessageDedupeKey = (message: ChatMessageType) => {
-  return `${message.message?.trim() ?? ""}_${message.senderId}_${message.npc?.id ?? ""}`;
+type ChatMessageKeys = {
+  timestamp: number;
+  dedupeKey: string;
+  npcType?: NpcTypeEnum | null;
+  npcGroupKey?: string;
+  npcDayKey?: string;
+};
+
+const keysByMessage = new WeakMap<ChatMessageType, ChatMessageKeys>();
+
+const getChatMessageKeys = (message: ChatMessageType) => {
+  let keys = keysByMessage.get(message);
+
+  if (!keys) {
+    keys = {
+      timestamp: Date.parse(message.timestamp),
+      dedupeKey: `${message.message?.trim() ?? ""}_${message.senderId}_${message.npc?.id ?? ""}`,
+    };
+    keysByMessage.set(message, keys);
+  }
+
+  return keys;
 };
 
 type ChatDateDividerRow = {
@@ -82,15 +102,6 @@ export const getNextSelectedGuildId = (
   return guilds[0]?.id;
 };
 
-export const getMessagesForSelectedGuild = (
-  messageCache: Record<string, ChatMessageType[]>,
-  selectedGuildId?: string,
-) =>
-  (selectedGuildId === "all"
-    ? Object.values(messageCache).flat()
-    : (messageCache[selectedGuildId ?? ""] ?? [])
-  ).filter((message) => message.timestamp);
-
 export type ChatMessageGroup = {
   message: ChatMessageType;
   messageIds: string[];
@@ -101,42 +112,44 @@ type TimedChatMessageGroup = {
   group: ChatMessageGroup;
 };
 
+type ChatMessageMatches =
+  | TimedChatMessageGroup
+  | Map<number, TimedChatMessageGroup>;
+
+const getChatTimeBucket = (timestamp: number) =>
+  Math.floor(timestamp / CHAT_MESSAGE_DEDUPE_WINDOW_MS);
+
+const findDuplicateChatMessage = (
+  matches: ChatMessageMatches,
+  timestamp: number,
+) => {
+  if (!(matches instanceof Map))
+    return Math.abs(matches.timestamp - timestamp) <=
+      CHAT_MESSAGE_DEDUPE_WINDOW_MS
+      ? matches.group
+      : undefined;
+
+  const bucket = getChatTimeBucket(timestamp);
+
+  for (let index = bucket - 1; index <= bucket + 1; index += 1) {
+    const candidate = matches.get(index);
+
+    if (
+      candidate &&
+      Math.abs(candidate.timestamp - timestamp) <= CHAT_MESSAGE_DEDUPE_WINDOW_MS
+    )
+      return candidate.group;
+  }
+};
+
 export const groupDuplicateChatMessages = (messages: ChatMessageType[]) => {
   const unique: TimedChatMessageGroup[] = [];
-
-  const groupsByDedupeKeyAndBucket = new Map<
-    string,
-    Map<number, TimedChatMessageGroup>
-  >();
+  const groupsByKey = new Map<string, ChatMessageMatches>();
 
   for (const message of messages) {
-    const timestamp = Date.parse(message.timestamp);
-    const dedupeKey = getChatMessageDedupeKey(message);
-    const bucket = Math.floor(timestamp / CHAT_MESSAGE_DEDUPE_WINDOW_MS);
-    let duplicate: ChatMessageGroup | undefined;
-    let groupsByBucket = groupsByDedupeKeyAndBucket.get(dedupeKey);
-
-    if (groupsByBucket) {
-      for (
-        let comparedBucket = bucket - 1;
-        comparedBucket <= bucket + 1;
-        comparedBucket += 1
-      ) {
-        const candidate = groupsByBucket.get(comparedBucket);
-
-        if (
-          candidate &&
-          Math.abs(candidate.timestamp - timestamp) <=
-            CHAT_MESSAGE_DEDUPE_WINDOW_MS
-        ) {
-          duplicate = candidate.group;
-          break;
-        }
-      }
-    } else {
-      groupsByBucket = new Map();
-      groupsByDedupeKeyAndBucket.set(dedupeKey, groupsByBucket);
-    }
+    const { timestamp, dedupeKey } = getChatMessageKeys(message);
+    const matches = groupsByKey.get(dedupeKey);
+    const duplicate = matches && findDuplicateChatMessage(matches, timestamp);
 
     if (duplicate) {
       duplicate.messageIds.push(message.id);
@@ -144,8 +157,18 @@ export const groupDuplicateChatMessages = (messages: ChatMessageType[]) => {
     }
 
     const entry = { timestamp, group: { message, messageIds: [message.id] } };
-    groupsByBucket.set(bucket, entry);
     unique.push(entry);
+
+    if (!matches) {
+      groupsByKey.set(dedupeKey, entry);
+    } else if (matches instanceof Map) {
+      matches.set(getChatTimeBucket(timestamp), entry);
+    } else {
+      const byBucket = new Map<number, TimedChatMessageGroup>();
+      byBucket.set(getChatTimeBucket(matches.timestamp), matches);
+      byBucket.set(getChatTimeBucket(timestamp), entry);
+      groupsByKey.set(dedupeKey, byBucket);
+    }
   }
 
   return unique
@@ -158,11 +181,16 @@ export const getReadChatMessageIds = (
   visibleIds: readonly string[],
   atEnd = false,
 ) => {
-  const visible = new Set(visibleIds);
+  const visible = atEnd ? undefined : new Set(visibleIds);
+  const ids: string[] = [];
 
-  return groups.flatMap((group) =>
-    atEnd || visible.has(group.message.id) ? group.messageIds : [],
-  );
+  for (const group of groups) {
+    if (visible && !visible.has(group.message.id)) continue;
+
+    for (const id of group.messageIds) ids.push(id);
+  }
+
+  return ids;
 };
 
 const EMPTY_HIDDEN_NPC_TYPES: ReadonlySet<NpcTypeEnum> = new Set();
@@ -174,42 +202,68 @@ export const isHiddenNpcChatMessage = (
   if (hiddenNpcTypes.size === 0) return false;
 
   if (message.type !== MessageType.NPC || !message.npc) return false;
-  const npcType = resolveNpcType(message.npc);
+  const keys = getChatMessageKeys(message);
 
-  return npcType !== null && hiddenNpcTypes.has(npcType);
+  if (keys.npcType === undefined) keys.npcType = resolveNpcType(message.npc);
+
+  return keys.npcType !== null && hiddenNpcTypes.has(keys.npcType);
 };
 
-export const filterChatMessages = (
-  messages: ChatMessageType[],
-  chatFilter: ChatFilter,
+const matchesChatFilter = (message: ChatMessageType, filter: ChatFilter) => {
+  if (message.type === MessageType.PARTY_GATHERING) return false;
+
+  if (filter === "all") return true;
+
+  if (filter === "normal")
+    return (
+      message.type === MessageType.NORMAL ||
+      message.type === MessageType.NOTIFICATION
+    );
+
+  return message.type === MessageType.NPC;
+};
+
+export const getMessagesForSelectedGuild = (
+  messageCache: Record<string, ChatMessageType[]>,
+  selectedGuildId?: string,
+  chatFilter: ChatFilter = "all",
   hiddenNpcTypes: ReadonlySet<NpcTypeEnum> = EMPTY_HIDDEN_NPC_TYPES,
-) =>
-  messages.filter((message) => {
-    if (
-      message.type === MessageType.PARTY_GATHERING ||
-      isHiddenNpcChatMessage(message, hiddenNpcTypes)
-    )
-      return false;
+) => {
+  const histories =
+    selectedGuildId === "all"
+      ? Object.values(messageCache)
+      : [messageCache[selectedGuildId ?? ""] ?? []];
 
-    if (chatFilter === "all") return true;
+  const visible: ChatMessageType[] = [];
 
-    if (chatFilter === "normal")
-      return (
-        message.type === MessageType.NORMAL ||
-        message.type === MessageType.NOTIFICATION
-      );
+  for (const history of histories) {
+    for (const message of history) {
+      if (
+        message.timestamp &&
+        matchesChatFilter(message, chatFilter) &&
+        !isHiddenNpcChatMessage(message, hiddenNpcTypes)
+      )
+        visible.push(message);
+    }
+  }
 
-    return message.type === MessageType.NPC;
-  });
+  return visible;
+};
 
-const getChatNpcGroupKey = (message: ChatMessageType, dayKey: string) => {
+const getChatNpcGroupKey = (
+  message: ChatMessageType,
+  dayKey: string,
+  keys: ChatMessageKeys,
+) => {
+  if (keys.npcGroupKey && keys.npcDayKey === dayKey) return keys.npcGroupKey;
   const npc = message.npc;
 
   if (!npc) {
     return "";
   }
 
-  return [
+  keys.npcDayKey = dayKey;
+  keys.npcGroupKey = [
     dayKey,
     message.guildId,
     npc.id,
@@ -224,6 +278,8 @@ const getChatNpcGroupKey = (message: ChatMessageType, dayKey: string) => {
     npc.x ?? "",
     npc.y ?? "",
   ].join(":");
+
+  return keys.npcGroupKey;
 };
 
 type ChatNpcGroupRow = Extract<ChatRenderableMessage, { kind: "npc-group" }>;
@@ -232,7 +288,9 @@ export const getChatRenderableMessages = (
   messages: ChatMessageType[],
 ): ChatRenderableMessage[] => {
   const rows: ChatRenderableMessage[] = [];
-  let previousDayKey: string | null = null;
+  let previousDayKey = "";
+  const previousDay = new Date(Number.NaN);
+  const date = new Date(0);
 
   const activeNpcGroups = new Map<
     string,
@@ -240,14 +298,18 @@ export const getChatRenderableMessages = (
   >();
 
   for (const message of messages) {
-    const date = new Date(message.timestamp);
-    const dayKey = format(date, "yyyy-MM-dd");
+    const keys = getChatMessageKeys(message);
+    const timestamp = keys.timestamp;
+    date.setTime(timestamp);
+
+    const dayKey = isSameLocalDay(date, previousDay)
+      ? previousDayKey
+      : format(date, "yyyy-MM-dd");
 
     let row: Exclude<ChatRenderableMessage, ChatDateDividerRow>;
 
     if (message.type === MessageType.NPC && message.npc) {
-      const timestamp = date.getTime();
-      const groupKey = getChatNpcGroupKey(message, dayKey);
+      const groupKey = getChatNpcGroupKey(message, dayKey, keys);
       const group = activeNpcGroups.get(groupKey);
 
       if (
@@ -279,6 +341,7 @@ export const getChatRenderableMessages = (
         timestamp: message.timestamp,
       });
       previousDayKey = dayKey;
+      previousDay.setTime(timestamp);
     }
 
     rows.push(row);
@@ -294,8 +357,9 @@ export const getCurrentChatMessages = (
   hiddenNpcTypes: ReadonlySet<NpcTypeEnum> = EMPTY_HIDDEN_NPC_TYPES,
 ) => {
   const groups = groupDuplicateChatMessages(
-    filterChatMessages(
-      getMessagesForSelectedGuild(messageCache, selectedGuildId),
+    getMessagesForSelectedGuild(
+      messageCache,
+      selectedGuildId,
       chatFilter,
       hiddenNpcTypes,
     ),

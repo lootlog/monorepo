@@ -16,7 +16,13 @@ type TooltipController = {
   onOpenChange: OpenChangeHandler | undefined;
 };
 
-let hideActiveTooltip: ((event: Event) => void) | null = null;
+type HideTooltip = (
+  trigger: HTMLElement | null,
+  reason: OpenChangeReason,
+  event: Event,
+) => void;
+
+let hideActiveTooltip: HideTooltip | null = null;
 
 export const createTooltipHandle = <Payload = undefined>() => {
   let state: TooltipState<Payload> = {
@@ -31,9 +37,18 @@ export const createTooltipHandle = <Payload = undefined>() => {
   const listeners = new Set<() => void>();
 
   const setState = (next: TooltipState<Payload>) => {
+    if (!next.open && hideActiveTooltip === hide) hideActiveTooltip = null;
     state = next;
 
     for (const listener of listeners) listener();
+  };
+
+  const hide: HideTooltip = (trigger, reason, event) => {
+    if (!state.open || (trigger && state.trigger !== trigger)) return;
+
+    if (requestOpenChange(controller?.onOpenChange, false, reason, event)) {
+      setState({ ...state, open: false });
+    }
   };
 
   return {
@@ -52,11 +67,11 @@ export const createTooltipHandle = <Payload = undefined>() => {
       if (!trigger) return undefined;
 
       if (!state.open && state.trigger !== trigger) {
-        state = { ...state, trigger };
+        state = { ...state, trigger, payload: undefined };
       }
 
       return () => {
-        if (!state.open || state.trigger !== trigger) return;
+        if (state.trigger !== trigger) return;
 
         queueMicrotask(() => {
           if (state.trigger !== trigger || trigger.isConnected) return;
@@ -84,23 +99,9 @@ export const createTooltipHandle = <Payload = undefined>() => {
         return;
       }
 
-      const hideThis = (hidingEvent: Event) => {
-        if (
-          state.open &&
-          requestOpenChange(
-            controller?.onOpenChange,
-            false,
-            "trigger-hover",
-            hidingEvent,
-          )
-        ) {
-          setState({ ...state, open: false });
-        }
-      };
+      if (!state.open) hideActiveTooltip?.(null, "trigger-hover", event);
 
-      if (!state.open) hideActiveTooltip?.(event);
-
-      hideActiveTooltip = hideThis;
+      hideActiveTooltip = hide;
       setState({ open: true, trigger, payload, reason });
     },
     refresh: (trigger: HTMLElement, payload: Payload | undefined) => {
@@ -112,17 +113,7 @@ export const createTooltipHandle = <Payload = undefined>() => {
         setState({ ...state, payload });
       }
     },
-    hide: (
-      trigger: HTMLElement | null,
-      reason: OpenChangeReason,
-      event: Event,
-    ) => {
-      if (!state.open || (trigger && state.trigger !== trigger)) return;
-
-      if (requestOpenChange(controller?.onOpenChange, false, reason, event)) {
-        setState({ ...state, open: false });
-      }
-    },
+    hide,
   };
 };
 

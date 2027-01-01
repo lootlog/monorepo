@@ -30,13 +30,13 @@ type ClaimedTracker = {
 
 const findClaimedTracker = (
   npc: EventNpc,
+  entranceSecondsLeft: number,
   event: GameEvent,
   ingress: RuntimeIngressSnapshot | undefined,
 ): ClaimedTracker | null => {
-  const entranceClosesAt = getEntranceClosesAt(npc.killSeconds, undefined);
+  const entranceClosesAt = getEntranceClosesAt(entranceSecondsLeft, undefined);
 
-  if (entranceClosesAt === undefined || npc.killSeconds === undefined)
-    return null;
+  if (entranceClosesAt === undefined) return null;
 
   const template = event.npc_tpls?.find(({ id }) => id === npc.tpl);
 
@@ -50,7 +50,7 @@ const findClaimedTracker = (
 
   return {
     entranceClosesAt,
-    entranceSecondsLeft: npc.killSeconds,
+    entranceSecondsLeft,
     icon: known?.icon ?? "",
     level,
     name,
@@ -67,11 +67,12 @@ export class HeroTrackerTimerProcessor {
 
     if (!game || isSignedOut()) return;
 
-    for (const npc of event.npcs ?? []) {
-      const tracker = findClaimedTracker(npc, event, ingress);
+    event.npcs?.forEach((npc) => {
+      if (npc.killSeconds === undefined) return;
+      const tracker = findClaimedTracker(npc, npc.killSeconds, event, ingress);
 
       if (tracker && this.isNewEntrance(tracker)) this.report(tracker, game);
-    }
+    });
   }
 
   private isNewEntrance({ npc, entranceClosesAt }: ClaimedTracker): boolean {

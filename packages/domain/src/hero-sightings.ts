@@ -262,6 +262,11 @@ export const suggestKnownHeroes = (
     .slice(0, MAX_SUGGESTED_HEROES);
 };
 
+export const isHeroTimer = (timer: {
+  readonly npc?: { readonly type: string } | null;
+}): timer is { readonly npc: { readonly type: "HERO" | "EVENT_HERO" } } =>
+  timer.npc?.type === "HERO" || timer.npc?.type === "EVENT_HERO";
+
 export const isSightedHeroTimer = (
   timer: {
     readonly guildId: string;
@@ -270,7 +275,7 @@ export const isSightedHeroTimer = (
   },
   sighting: Pick<SightingIdentity, "guildId" | "world" | "hero">,
 ): boolean =>
-  (timer.npc?.type === "HERO" || timer.npc?.type === "EVENT_HERO") &&
+  isHeroTimer(timer) &&
   timer.guildId === sighting.guildId &&
   timer.world === sighting.world &&
   getHeroSightingKey(timer.npc.name) === sighting.hero.key;

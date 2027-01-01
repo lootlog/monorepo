@@ -139,26 +139,29 @@ const placeInStack = (
     ...placed.map((rect) => rect.y + rect.height + WINDOW_GAP),
   ].sort((first, second) => first - second);
 
+  const candidate = { x: 0, y: 0, ...size };
+
   const findFreeSpot = (
     bounds: Bounds,
     clearOf: readonly StackZone[],
     keepHeroVisible: boolean,
   ) => {
-    const clearZones = new Set(clearOf);
+    const blocksSpot = (other: PlacedRect) =>
+      clearOf.includes(other.zone) && overlaps(candidate, other);
 
-    return columns
-      .flatMap((x) => rows.map((y) => ({ x, y, ...size })))
-      .find(
-        (rect) =>
-          rect.x >= bounds.left &&
-          rect.x + rect.width <= bounds.right &&
-          rect.y >= bounds.top &&
-          rect.y + rect.height <= bounds.bottom &&
-          !(keepHeroVisible && overlaps(rect, hero)) &&
-          !placed.some(
-            (other) => clearZones.has(other.zone) && overlaps(rect, other),
-          ),
-      );
+    for (const x of columns) {
+      if (!(x >= bounds.left && x + size.width <= bounds.right)) continue;
+      candidate.x = x;
+
+      for (const y of rows) {
+        if (!(y >= bounds.top && y + size.height <= bounds.bottom)) continue;
+        candidate.y = y;
+
+        if (keepHeroVisible && overlaps(candidate, hero)) continue;
+
+        if (!placed.some(blocksSpot)) return { x, y };
+      }
+    }
   };
 
   const spot =
@@ -169,7 +172,7 @@ const placeInStack = (
     findFreeSpot(mapAndChat, avoid, false) ??
     findFreeSpot(mapChatAndBottomBar, avoid, false);
 
-  if (spot) return { x: spot.x, y: spot.y };
+  if (spot) return spot;
 
   return {
     x: anchor === "right" ? map.right - size.width : map.left,

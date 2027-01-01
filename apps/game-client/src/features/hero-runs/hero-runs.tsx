@@ -1,6 +1,6 @@
 import { useWindowOpen } from "@/hooks/ui/use-window-open";
-import { useWindowPresence } from "@/hooks/ui/use-window-presence";
-import { useLoadedTimers } from "@/hooks/api/use-timers";
+import { useWindowRetention } from "@/hooks/ui/use-window-presence";
+import { useLoadedHeroTimers } from "@/hooks/api/use-timers";
 import { useHeroRuns } from "@/hooks/api/use-hero-runs";
 import { useGameStore } from "@/store/game.store";
 import { HeroRunsWindow } from "./hero-runs-window";
@@ -17,11 +17,12 @@ export const HeroRuns = () => {
   const world = useGameStore((state) => state.game?.world);
   const open = useWindowOpen("hero-runs");
   const hasPicks = useHeroRunsStore((state) => state.heroes.length > 0);
-  const { shouldRender } = useWindowPresence(open);
+  const { shouldRender } = useWindowRetention(open);
   const { query, runs } = useHeroRuns(world, open || hasPicks);
 
   const timers =
-    useLoadedTimers(world ?? "", hasPicks || runs.length > 0) ?? EMPTY_TIMERS;
+    useLoadedHeroTimers(world ?? "", hasPicks || runs.length > 0) ??
+    EMPTY_TIMERS;
 
   const active = useHeroRunTracker(runs, timers);
 

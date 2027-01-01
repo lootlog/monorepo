@@ -14,7 +14,7 @@ import { getShortnameByProf } from "@lootlog/domain/profession";
 import { useAddHeroSighting } from "@/features/hero-sightings/hooks/use-add-hero-sighting";
 import { useAddHeroSightingTargets } from "@/features/hero-sightings/hooks/use-add-hero-sighting-targets";
 import { useLoadedHeroSightings } from "@/hooks/api/use-hero-sightings";
-import { useLoadedTimers } from "@/hooks/api/use-timers";
+import { useLoadedHeroTimers } from "@/hooks/api/use-timers";
 import { useSchemaForm } from "@/hooks/ui/use-schema-form";
 import { useSuggestionList } from "@/hooks/ui/use-suggestion-list";
 import { showRuntimeMessage } from "@/lib/margonem-runtime/adapters/legacy-ui-runtime-adapter";
@@ -115,7 +115,7 @@ export function useAddHeroSightingForm({
 
   const knownHeroes = collectKnownHeroes(
     useLoadedHeroSightings([world]),
-    useLoadedTimers(world) ?? [],
+    useLoadedHeroTimers(world) ?? [],
   );
 
   const suggestedHeroes = suggestKnownHeroes(knownHeroes, values.name);

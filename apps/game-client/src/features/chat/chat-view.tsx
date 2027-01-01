@@ -16,7 +16,7 @@ import type {
   ChatMessageResponseDto as ChatMessageType,
   MemberSummaryResponseDto as GuildMember,
 } from "@lootlog/client/main";
-import { useChatStore } from "@/store/chat.store";
+import { type ChatFilter, useChatStore } from "@/store/chat.store";
 import { useGameStore } from "@/store/game.store";
 import { useWindowsStore } from "@/store/windows.store";
 import {
@@ -142,6 +142,34 @@ const resolveChatGuildTargets = (
     : "",
 });
 
+type ChatGuildData = ReturnType<typeof useChatGuildData>;
+
+const useChatTranscript = (
+  messagesByGuildId: ChatGuildData["messagesByGuildId"],
+  membersByGuildId: ChatGuildData["membersByGuildId"],
+  effectiveSelectedGuildId: string,
+  effectiveFilter: ChatFilter,
+) => {
+  const { hiddenNpcTypes } = useHiddenNpcTypes();
+
+  const { messages, groups } = getCurrentChatMessages(
+    messagesByGuildId,
+    effectiveSelectedGuildId,
+    effectiveFilter,
+    hiddenNpcTypes,
+  );
+
+  const currentMessages = resolveChatReplyNames(
+    messages,
+    messagesByGuildId,
+    membersByGuildId,
+  );
+
+  const currentRenderableMessages = getChatRenderableMessages(currentMessages);
+
+  return { hiddenNpcTypes, groups, currentRenderableMessages };
+};
+
 export const ChatView = ({
   isOpen,
   selectedGuildId: storedSelectedGuildId,
@@ -217,7 +245,16 @@ export const ChatView = ({
     selectedGuildId: effectiveSelectedGuildId,
   });
 
-  const { hiddenNpcTypes } = useHiddenNpcTypes();
+  const effectiveFilter = filtersVisible ? chatFilter : "all";
+
+  const { hiddenNpcTypes, groups, currentRenderableMessages } =
+    useChatTranscript(
+      messagesByGuildId,
+      membersByGuildId,
+      effectiveSelectedGuildId,
+      effectiveFilter,
+    );
+
   useChatReadStateReconciliation({
     visibleGuilds,
     hasMessagesResponse,
@@ -242,23 +279,6 @@ export const ChatView = ({
             id !== effectiveSelectedGuildId),
       ),
   );
-
-  const effectiveFilter = filtersVisible ? chatFilter : "all";
-
-  const { messages, groups } = getCurrentChatMessages(
-    messagesByGuildId,
-    effectiveSelectedGuildId,
-    effectiveFilter,
-    hiddenNpcTypes,
-  );
-
-  const currentMessages = resolveChatReplyNames(
-    messages,
-    messagesByGuildId,
-    membersByGuildId,
-  );
-
-  const currentRenderableMessages = getChatRenderableMessages(currentMessages);
 
   const positionKey = `${world}:${characterId}:${effectiveSelectedGuildId}:${effectiveFilter}`;
 

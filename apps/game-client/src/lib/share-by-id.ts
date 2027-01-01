@@ -4,7 +4,10 @@ export const shareById = <Item extends { readonly id: string }>(
   previous: readonly Item[],
   next: readonly Item[],
 ): readonly Item[] => {
-  const previousById = new Map(previous.map((item) => [item.id, item]));
+  if (previous === next) return previous;
+  const previousById = new Map<string, Item>();
+
+  for (const item of previous) previousById.set(item.id, item);
 
   const shared = next.map((item) => {
     const previousItem = previousById.get(item.id);

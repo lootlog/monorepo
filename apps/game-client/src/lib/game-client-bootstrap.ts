@@ -60,8 +60,7 @@ const createBootstrapParts = (): BootstrapParts => ({
 });
 
 type Bootstrap = {
-  settled: boolean;
-  readonly parts: Promise<BootstrapParts>;
+  parts: Promise<BootstrapParts> | undefined;
   readonly invalidated: Set<BootstrapPart>;
 };
 
@@ -216,11 +215,10 @@ export const startGameClientBootstrap = (queryClient: QueryClient) => {
 
   const bootstrap: Bootstrap = {
     invalidated,
-    settled: false,
     parts: load(queryClient, controller.signal, invalidated)
       .catch(createBootstrapParts)
       .finally(() => {
-        bootstrap.settled = true;
+        bootstrap.parts = undefined;
       }),
   };
 
@@ -234,7 +232,7 @@ export const startGameClientBootstrap = (queryClient: QueryClient) => {
 };
 
 export const invalidateGameClientBootstrap = (part: BootstrapPart) => {
-  if (current && !current.settled) current.invalidated.add(part);
+  if (current?.parts) current.invalidated.add(part);
 };
 
 export const readGameClientBootstrap = async <Part extends BootstrapPart>(
@@ -243,8 +241,7 @@ export const readGameClientBootstrap = async <Part extends BootstrapPart>(
 ): Promise<BootstrapPartData[Part] | undefined> => {
   const bootstrap = current;
 
-  if (!bootstrap || bootstrap.settled || bootstrap.invalidated.has(part))
-    return undefined;
+  if (!bootstrap?.parts || bootstrap.invalidated.has(part)) return undefined;
 
   return (await bootstrap.parts)[part].get(hashKey(queryKey));
 };

@@ -7,7 +7,6 @@ import type { ChatMessageResponseDto as ChatMessageType } from "@lootlog/client/
 import {
   areChatRenderablesEqual,
   groupDuplicateChatMessages,
-  filterChatMessages,
   getCurrentChatMessages,
   getChatRenderableMessages,
   getMessagesForSelectedGuild,
@@ -206,6 +205,17 @@ describe("chat helpers", () => {
 
     const original = makeChatMessage();
 
+    const repeated = makeChatMessage({
+      id: "repeated",
+      timestamp: "2026-01-01T10:00:00.400Z",
+    });
+
+    const overlappingCopy = makeChatMessage({
+      id: "cross-post",
+      guildId: "guild-2",
+      timestamp: "2026-01-01T10:00:00.200Z",
+    });
+
     const laterNpcMessage = {
       ...npcMessage,
       timestamp: "2026-01-01T10:00:30.000Z",
@@ -216,13 +226,21 @@ describe("chat helpers", () => {
         original,
         notificationMessage,
         duplicate,
+        repeated,
+        overlappingCopy,
         laterNpcMessage,
-      ]).map((group) => group.message.id),
-    ).toEqual(["message-1", "message-3", "message-4"]);
+      ]).map((group) => group.messageIds),
+    ).toEqual([
+      ["message-1", "message-2", "cross-post"],
+      ["repeated"],
+      ["message-3"],
+      ["message-4"],
+    ]);
 
     expect(
-      filterChatMessages(
-        [makeChatMessage(), notificationMessage, npcMessage],
+      getMessagesForSelectedGuild(
+        { "guild-1": [makeChatMessage(), notificationMessage, npcMessage] },
+        "guild-1",
         "normal",
       ).map((message) => message.id),
     ).toEqual(["message-1", "message-4"]);
@@ -268,19 +286,24 @@ describe("chat helpers", () => {
       },
     });
 
-    const messages = [makeChatMessage(), titanMessage, elite2Message];
+    const messages = {
+      "guild-1": [makeChatMessage(), titanMessage, elite2Message],
+    };
+
     const hidden = new Set<NpcTypeEnum>(["TITAN"]);
 
     expect(
-      filterChatMessages(messages, "all", hidden).map((message) => message.id),
+      getMessagesForSelectedGuild(messages, "guild-1", "all", hidden).map(
+        (message) => message.id,
+      ),
     ).toEqual(["message-1", "elite2"]);
     expect(
-      filterChatMessages(messages, "reports", hidden).map(
+      getMessagesForSelectedGuild(messages, "guild-1", "reports", hidden).map(
         (message) => message.id,
       ),
     ).toEqual(["elite2"]);
     expect(
-      filterChatMessages(messages, "all", new Set()).map(
+      getMessagesForSelectedGuild(messages, "guild-1", "all").map(
         (message) => message.id,
       ),
     ).toEqual(["message-1", "titan", "elite2"]);
@@ -522,30 +545,39 @@ describe("chat helpers", () => {
     ]);
   });
 
-  it("starts a new day at the player's local midnight, not at UTC midnight", () => {
+  it("splits an NPC burst at local midnight when the player's time zone changes", () => {
     const timeZone = process.env.TZ;
-    process.env.TZ = "Europe/Warsaw";
+    process.env.TZ = "UTC";
 
     try {
       const lateEvening = makeChatMessage({
         id: "late-evening",
-        timestamp: "2026-01-01T22:30:00.000Z",
+        type: MessageType.NPC,
+        npc: hydraNpc,
+        timestamp: "2026-01-01T22:59:50.000Z",
       });
 
       const afterMidnight = makeChatMessage({
         id: "after-midnight",
-        timestamp: "2026-01-01T23:30:00.000Z",
+        type: MessageType.NPC,
+        npc: hydraNpc,
+        timestamp: "2026-01-01T23:00:10.000Z",
       });
 
-      expect(
-        getChatRenderableMessages([lateEvening, afterMidnight]).map(
-          (row) => row.key,
-        ),
-      ).toEqual([
+      const reports = [lateEvening, afterMidnight];
+
+      expect(getChatRenderableMessages(reports).map((row) => row.key)).toEqual([
         "date-divider:2026-01-01",
-        "late-evening",
+        "npc-group:late-evening",
+      ]);
+
+      process.env.TZ = "Europe/Warsaw";
+
+      expect(getChatRenderableMessages(reports).map((row) => row.key)).toEqual([
+        "date-divider:2026-01-01",
+        "npc-group:late-evening",
         "date-divider:2026-01-02",
-        "after-midnight",
+        "npc-group:after-midnight",
       ]);
     } finally {
       if (timeZone === undefined) delete process.env.TZ;
@@ -632,6 +664,8 @@ it("excludes legacy party cards from every chat filter", () => {
   const legacy = makeChatMessage({ type: MessageType.PARTY_GATHERING });
 
   for (const filter of ["all", "normal", "reports"] as const) {
-    expect(filterChatMessages([legacy], filter)).toEqual([]);
+    expect(
+      getMessagesForSelectedGuild({ "guild-1": [legacy] }, "all", filter),
+    ).toEqual([]);
   }
 });

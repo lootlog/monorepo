@@ -58,7 +58,9 @@ function list<T>(check: Guard<T>): Guard<T[]> {
   return (value): value is T[] => {
     if (!Array.isArray(value)) return false;
 
-    for (const row of value) if (!check(row)) return false;
+    for (let index = 0; index < value.length; index++) {
+      if (!check(value[index])) return false;
+    }
 
     return true;
   };
@@ -70,7 +72,7 @@ function dictionary<T>(check: Guard<T>): Guard<Record<string, T>> {
 
     if (!isGamePacket(value)) return false;
 
-    for (const entry of Object.values(value)) if (!check(entry)) return false;
+    for (const key of Object.keys(value)) if (!check(value[key])) return false;
 
     return true;
   };

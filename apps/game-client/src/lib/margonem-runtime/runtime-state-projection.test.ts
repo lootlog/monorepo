@@ -1104,6 +1104,7 @@ describe("RuntimeStateProjection", () => {
         79: { ...otherCreate(2), clan: { id: 30 } },
       });
       apply({
+        76: { x: 10, y: 12, dir: 1 },
         77: { action: "REMOVE", relation: 1, clan: { id: "invalid" } },
         78: { relation: 3 },
       });

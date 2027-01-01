@@ -3,7 +3,7 @@ import { useTimersWorld } from "@/features/timers/hooks/use-timers-world";
 import { useHeroSightings } from "@/hooks/api/use-hero-sightings";
 import { useTimersStore } from "@/store/timers.store";
 import { useNow } from "@/hooks/ui/use-now";
-import { useLoadedTimers } from "@/hooks/api/use-timers";
+import { useLoadedHeroTimers } from "@/hooks/api/use-timers";
 
 export const useHeroSightingRows = (showOlder = false) => {
   const { guildId, world } = useTimersWorld();
@@ -14,7 +14,7 @@ export const useHeroSightingRows = (showOlder = false) => {
 
   const query = useHeroSightings(world);
   const sightings = query.data ?? [];
-  const timers = useLoadedTimers(world, sightings.length > 0);
+  const timers = useLoadedHeroTimers(world, sightings.length > 0);
   const now = useNow(60_000, sightings.length > 0);
 
   const rows = projectHeroSightingRows(sightings, {
